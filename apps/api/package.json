@@ -86,7 +86,8 @@
     "stripe": "^23.1.0",
     "zod": "^4.6.7",
     "@videoq/domain": "0.1.0",
-    "js-tiktoken": "1.0.21"
+    "js-tiktoken": "1.0.21",
+    "undici": "8.12.4"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.8.3",

@@ -7,6 +7,8 @@ import pg from "pg";
 import { nodeBindings, integerSetting } from "./node-config";
 import { createNodeApp } from "./node-app";
 import { postgresRateLimitBackend } from "./postgres-rate-limit";
+import { createNodeLlmTransport } from "./llm-transport";
+import { llmTimeoutMs } from "../lib/llm";
 import {
   RETENTION_CRON,
   runMaintenanceSweep,
@@ -14,6 +16,8 @@ import {
 } from "../lib/scheduled-maintenance";
 
 const env = nodeBindings(process.env);
+const llmTransport = createNodeLlmTransport(Math.max(llmTimeoutMs(env), llmTimeoutMs(env, true)));
+env.LLM_FETCH = llmTransport.fetch;
 const pool = new pg.Pool({
   connectionString: env.DATABASE_URL,
   max: integerSetting(process.env, "DATABASE_POOL_MAX", 10, 2, 100),
@@ -36,7 +40,7 @@ ratePool.on("error", () =>
 );
 env.DATABASE_POOL = pool;
 env.RATE_LIMIT_BACKEND = postgresRateLimitBackend(ratePool);
-const closePools = () => Promise.all([pool.end(), ratePool.end()]);
+const closePools = () => Promise.all([pool.end(), ratePool.end(), llmTransport.close()]);
 
 const command = process.argv[2] || "serve";
 if (command === "embedding-preflight") {

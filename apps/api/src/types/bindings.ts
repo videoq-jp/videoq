@@ -69,6 +69,8 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     OPENAI_BASE_URL?: string;
     LLM_BASE_URL?: string;
     LLM_API_KEY?: string;
+    /** Runtime-supplied HTTP transport for bounded Node inference requests. */
+    LLM_FETCH?: typeof fetch;
     LLM_MAX_TOKENS?: string;
     EMBEDDING_BASE_URL?: string;
     EMBEDDING_API_KEY?: string;
