@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { copyFile, mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { Bindings } from '../src/types/bindings';
 
 const fixture = vi.hoisted(() => ({ search: vi.fn(), close: vi.fn() }));
@@ -50,4 +55,42 @@ describe.each([false, true])('onprem AI protocol (separate tool schema=%s)', sep
     expect(result?.answer.sources).toHaveLength(1);
     expect(fixture.close).toHaveBeenCalledTimes(1);
   });
+});
+
+it.each([false, true])('starts the AI fixture as a CLI (projected ConfigMap=%s)', async projected => {
+  const directory = await mkdtemp(join(tmpdir(), 'videoq-inference-entry-'));
+  const version = join(directory, '..version');
+  await mkdir(version);
+  const regularFile = join(version, 'inference.mjs');
+  await copyFile(new URL('../../../.github/onprem-lab/inference.mjs', import.meta.url), regularFile);
+  // Kubernetes projects ConfigMaps through both a version link and a file link.
+  await symlink('..version', join(directory, '..data'));
+  const projectedFile = join(directory, 'inference.mjs');
+  await symlink('..data/inference.mjs', projectedFile);
+  const child = fork(projected ? projectedFile : await realpath(regularFile), [], {
+    execArgv: [], silent: true,
+    env: { ...process.env, VIDEOQ_LAB_INFERENCE_PORT: '0' },
+  });
+  try {
+    const port = await new Promise<number>((resolve, reject) => {
+      child.once('error', reject);
+      child.once('exit', code => reject(new Error(`Fixture exited before listening: ${code}`)));
+      child.once('message', message => {
+        if (typeof message === 'object' && message !== null && 'port' in message
+          && typeof message.port === 'number' && Number.isInteger(message.port) && message.port > 0) resolve(message.port);
+        else reject(new Error('Invalid fixture listening receipt'));
+      });
+    });
+    const response = await fetch(`http://127.0.0.1:${port}/counts`);
+    expect(response.status).toBe(200);
+    const counts: unknown = await response.json();
+    expect(counts).toEqual({ transcription: 0, embeddings: 0, chat: 0 });
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = once(child, 'exit');
+      child.kill();
+      await exited;
+    }
+    await rm(directory, { recursive: true, force: true });
+  }
 });

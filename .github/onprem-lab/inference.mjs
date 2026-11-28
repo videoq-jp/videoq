@@ -1,5 +1,6 @@
 // Deterministic protocol fixture, not a model. Never deploy outside the lab.
 import { createServer } from 'node:http';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 export function createInferenceServer() {
   const counts = { transcription: 0, embeddings: 0, chat: 0 };
@@ -45,6 +46,10 @@ export function createInferenceServer() {
     res.writeHead(404); res.end();
   });
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createInferenceServer().listen(8080, '0.0.0.0');
+// ConfigMaps expose a symlink, while Node resolves the module's actual path.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  const server = createInferenceServer();
+  server.listen(Number(process.env.VIDEOQ_LAB_INFERENCE_PORT ?? 8080), '0.0.0.0', () => {
+    process.send?.({ port: server.address().port });
+  });
 }
