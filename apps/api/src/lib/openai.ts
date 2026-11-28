@@ -72,7 +72,7 @@ export function llmMaxTokens(env: Pick<Bindings, "LLM_MAX_TOKENS" | "LLM_BASE_UR
 
 /** Answer generation and image inspection share a connection, with optional overrides. */
 export function resolveLlmConnection(
-  env: ConnectionSettings & Pick<Bindings, "LLM_API_KEY" | "LLM_BASE_URL" | "LLM_MODEL" | "AI">,
+  env: ConnectionSettings & Pick<Bindings, "LLM_API_KEY" | "LLM_BASE_URL" | "LLM_MODEL" | "LLM_FETCH" | "AI">,
 ): { apiKey: string; baseURL: string; fetch?: typeof fetch } {
   if (env.LLM_MODEL === WORKERS_AI_LLM_MODEL && !env.LLM_BASE_URL) {
     if (!env.AI) throw new LlmConfigurationError("Gemma requires the AI binding or LLM_BASE_URL and LLM_API_KEY.");
@@ -83,5 +83,5 @@ export function resolveLlmConnection(
     throw new LlmConfigurationError("Workers AI requires a dedicated LLM_API_KEY.");
   }
   const apiKey = env.LLM_API_KEY || resolveOpenAiKey(env, "LLM");
-  return { apiKey, baseURL };
+  return { apiKey, baseURL, ...(env.LLM_FETCH ? { fetch: env.LLM_FETCH } : {}) };
 }
