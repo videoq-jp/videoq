@@ -203,12 +203,7 @@ export async function createTranscriptionCheckpoints(env: Bindings): Promise<imp
 export async function finishWorkerTranscriptionRun(env: Bindings, videoId: number, runId: string, transcript: string | null) {
   const checkpoints = await createTranscriptionCheckpoints(env);
   const transcription = await createWorkerTranscriptionRepository(env);
-  const result = await finishTranscriptionRun(checkpoints, transcription, videoId, runId, transcript);
-  if (result.completed && !result.stale) {
-    const { notifyVideoSkillInput } = await import('../integrations/course-skill-inputs');
-    await notifyVideoSkillInput(env, videoId);
-  }
-  return result;
+  return finishTranscriptionRun(checkpoints, transcription, videoId, runId, transcript);
 }
 
 export async function createVisualCheckpoints(env: Bindings): Promise<import("./contracts/visual-checkpoints").VisualCheckpoints> {

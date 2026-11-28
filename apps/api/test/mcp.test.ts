@@ -276,7 +276,7 @@ describe("MCP JSON-RPC", () => {
     expect(body.result.protocolVersion).toBe("2025-03-26");
     expect(body.result.serverInfo).toEqual({
       name: "videoq-api",
-      version: "0.4.0",
+      version: "0.3.0",
     });
   });
 
@@ -301,7 +301,6 @@ describe("MCP JSON-RPC", () => {
         "confirm_video_upload",
         "create_youtube_video",
         "list_courses",
-        "list_course_skills", "get_course_skill", "read_course_skill_resource",
         "get_course",
         "create_course",
         "add_video_to_course",
@@ -342,7 +341,7 @@ describe("MCP JSON-RPC", () => {
         (tool) =>
           (tool.annotations as { readOnlyHint?: boolean }).readOnlyHint === true,
       ),
-    ).toHaveLength(17);
+    ).toHaveLength(14);
     expect(
       tools.filter(
         (tool) =>
@@ -606,7 +605,7 @@ describe("MCP JSON-RPC", () => {
     });
   });
 
-  it.each(["list_videos", "list_course_skills", "get_course_skill", "read_course_skill_resource"])("returns a tool error when the per-user MCP rate limit is exhausted for %s", async name => {
+  it("returns a tool error when the per-user MCP rate limit is exhausted", async () => {
     setRateLimitBackendForTests({
       consume: async () => ({ allowed: false, retryAfterSec: 17 }),
       release: async () => {},
@@ -614,7 +613,7 @@ describe("MCP JSON-RPC", () => {
       record: async () => {},
     });
     const res = await post(
-      jsonrpc("tools/call", { name, arguments: name === "get_course_skill" || name === "read_course_skill_resource" ? { uri: "skill://unavailable" } : {} }),
+      jsonrpc("tools/call", { name: "list_videos", arguments: {} }),
     );
     const result = (await res.json()).result;
     expect(result.isError).toBe(true);
