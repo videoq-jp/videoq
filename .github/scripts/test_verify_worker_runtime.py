@@ -57,3 +57,10 @@ sys.modules['worker_python']=package
                     else:
                         self.assertNotEqual(result.returncode, 0)
                         self.assertIn('Runtime source differs', result.stderr)
+            expected = {name: digest for name in module.FILES}
+            wrong_import = "package.lambda_handler.__file__='/alternate/lambda_handler.py'\n"
+            with self.subTest(optimize=optimize, altered_import=True):
+                result = subprocess.run([sys.executable, '-c', prefix + wrong_import + module.PROBE, json.dumps(expected)],
+                    env={**os.environ, 'PYTHONOPTIMIZE': optimize}, capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('Loaded module differs', result.stderr)
