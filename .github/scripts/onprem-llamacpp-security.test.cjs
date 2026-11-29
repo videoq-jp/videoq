@@ -3,11 +3,15 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {createHash}=require('node:crypto');
 const {join}=require('node:path');
-const yaml=require('yaml');
 const {assessStrictLlamacpp}=require('./onprem-upstream-security.cjs');
 const root=join(__dirname,'../..');
 const policy=JSON.parse(readFileSync(join(root,'apps/inference/llamacpp/security/runtime-pins.json')));
-const models=yaml.parse(readFileSync(join(root,'charts/videoq-inference/values.yaml'),'utf8')).servers;
+// The deployment-policy job deliberately has no npm dependencies. Exercise its
+// model-binding contract with explicit fixtures; native CI renders the real chart.
+const models=Object.fromEntries(['chat','embedding'].map((name,index)=>[name,{
+ modelRepo:`fixture/${name}`,modelRevision:(index?'b':'a').repeat(40),
+ modelFile:`${name}.gguf`,modelSha256:(index?'2':'1').repeat(64),
+}]));
 
 function fixture(architecture='amd64') {
  const containers=['chat','embedding'].map(name=>({name,image:policy.image,
