@@ -155,3 +155,12 @@ choose compatible available hardware/driver and costs, and enforce the runner
 identity and serving model-cache/rootfs constraints noted in the plan. No GPU
 has been allocated and no model has been downloaded for this plan. A missing
 GPU, model-access failure or setup failure cannot count as successful acceptance.
+
+The read-only check in `provenance/gpu-model-access-preflight.json` observed the
+three exact model revisions via the public provider API, matched their commit
+SHA, and received HTTP200 for an anonymous HEAD of one safetensors member per
+model. Provider metadata reported `gated=false` and `private=false` at the recorded
+time. No weights were downloaded, no license was accepted and no token/GPU was
+used. This is a dated access preflight, not complete snapshot integrity, future
+availability or inference acceptance; actual model setup must still verify all
+pinned bytes before paid runtime checks.
