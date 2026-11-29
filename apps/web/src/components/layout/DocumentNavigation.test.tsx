@@ -47,6 +47,15 @@ it('operates the shared static masthead without mounting React', async () => {
       expect(new URL(link.href).searchParams.get('source')).toBe('header-test');
       expect(new URL(link.href).searchParams.get('billing')).toBe('cancel');
     }
+    history.replaceState(null, '', '/en/pricing?source=history&interval=month#usage');
+    fireEvent(window, new Event('popstate'));
+    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+      expect(new URL(link.href).searchParams.get('source')).toBe('history');
+      expect(new URL(link.href).hash).toBe('#usage');
+    }
+    history.replaceState(null, '', '/en/pricing?source=history&interval=month#details');
+    fireEvent(window, new Event('hashchange'));
+    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) expect(new URL(link.href).hash).toBe('#details');
     expect(host.querySelectorAll('[aria-controls="document-main-menu"]')).toHaveLength(1);
     expect(host.querySelectorAll('#document-main-menu')).toHaveLength(1);
   } finally { host.remove(); history.replaceState(null, '', previousUrl); }
