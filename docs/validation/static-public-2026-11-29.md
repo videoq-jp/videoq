@@ -264,3 +264,27 @@ unchanged public-entry gzip accounting is 2,429 B, below each public route's
 existing budget. This is build accounting rather than browser execution or
 wire-transfer evidence. The report is saved in
 `static-public-2026-11-29/audience-fidelity/javascript-budget.json`.
+
+## Shared public masthead correction
+
+The simplified document navigation has been replaced with the existing
+`AppHeaderView`, `BrandLogo`, language selector and hamburger button, including
+the same masthead CSS and menu icons. Anonymous primary links match the
+existing application header (home and pricing when enabled); login, languages
+and signup use their original placements. Locale links preserve the pricing
+query and current fragment. The static page does not import the application
+header's authentication/query providers into browser JavaScript.
+
+A small DOM controller owns expansion, backdrop dismissal, language outside
+click, Escape focus restoration, pageshow reset and measured header offset.
+The controller test operates server-rendered markup without React mounting.
+Type checking, ESLint, the complete frontend/RSC build, eight focused tests and
+29 HTTP/runtime/document tests passed. Public initial-JS accounting is 2,882 B
+with unchanged limits; no React/Router application bootstrap was added.
+
+This is implementation and automated behavior evidence, not final browser
+visual parity. Native video controls still require comparison/restoration.
+Session-dependent public navigation (including authenticated pricing),
+script-disabled mobile navigation and actual mobile/desktop keyboard behavior
+remain acceptance work; the earlier simplified-header screenshots cannot
+prove this version.
