@@ -276,13 +276,15 @@ only the four VideoQ application/gateway images. It does not override engine
 pins or publish a VideoQ vLLM image. The gateway is built from
 `apps/inference/whisper/Dockerfile` (amd64/arm64).
 
-External-image findings are evaluated against the actual deployment before
-blocking promotion. See the [upstream inference runtime assessments and maintenance
-policy](../../apps/inference/llamacpp/security/README.md). The scoped APT assessment
-does not patch the upstream image or apply to operator overrides, host package
-management or upstream image builds. CI retains raw findings, verifies the chart's
-non-root/read-only runtime, rejects unassessed findings and requires review before
-the assessment expires. Daily Operations scans continue independently of PRs.
+CPU images use strict scans without VEX or runtime finding exceptions. The
+llama.cpp pin contains the fixed APT packages, and native AMD64/ARM64 checks
+exercise chat, SSE and 1536-dimensional embeddings with the exact chart models.
+The gate binds those receipts to the immutable image, source, platform and
+rendered startup arguments. Missing native proof and HIGH/CRITICAL/UNKNOWN
+findings block promotion; lower-severity findings remain visible. See the
+[CPU runtime security policy](../../apps/inference/llamacpp/security/README.md).
+Daily Operations scans continue independently of PRs. NVIDIA applicability
+reviews remain separate and do not inherit the CPU runtime checks.
 
 Use that file with the selected inference/application pair above. The overlay
 assumes namespace `videoq`; update the service URLs if changing namespace,

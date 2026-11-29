@@ -1,0 +1,67 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {createHash}=require('node:crypto');
+const {join}=require('node:path');
+const yaml=require('yaml');
+const {assessStrictLlamacpp}=require('./onprem-upstream-security.cjs');
+const root=join(__dirname,'../..');
+const policy=JSON.parse(readFileSync(join(root,'apps/inference/llamacpp/security/runtime-pins.json')));
+const models=yaml.parse(readFileSync(join(root,'charts/videoq-inference/values.yaml'),'utf8')).servers;
+
+function fixture(architecture='amd64') {
+ const containers=['chat','embedding'].map(name=>({name,image:policy.image,
+  args:['--model',`/models/${models[name].modelRevision}/${models[name].modelFile}`,'--offline'],
+  env:[{name:'HF_HUB_OFFLINE',value:'1'}],securityContext:{allowPrivilegeEscalation:false,readOnlyRootFilesystem:true,capabilities:{drop:['ALL']}},
+  volumeMounts:[{name:'models',mountPath:'/models',readOnly:true},{name:'tmp',mountPath:'/tmp'}]}));
+ const profiles=Array.from({length:3},()=>[{kind:'Deployment',spec:{template:{spec:{automountServiceAccountToken:false,
+  securityContext:{runAsNonRoot:true,runAsUser:10001},containers:structuredClone(containers),volumes:[{name:'tmp',emptyDir:{sizeLimit:'256Mi'}}]}}}}]);
+ const report={SchemaVersion:2,ArtifactType:'container_image',Metadata:{RepoDigests:[policy.image],OS:policy.os,
+  ImageConfig:{architecture,os:'linux',config:{Entrypoint:policy.imageEntrypoint,Labels:{'org.opencontainers.image.revision':policy.sourceRevision}}}},
+  Results:[{Class:'os-pkgs',Type:'ubuntu',Packages:Object.entries(policy.requiredOsPackages).map(([Name,Version])=>({Name,Version,
+   Identifier:{PURL:`pkg:deb/ubuntu/${Name}@${Version}?arch=${architecture}&distro=ubuntu-${policy.os.Name}`}})),Vulnerabilities:[]}]};
+ const runtime={schemaVersion:1,engine:'llamacpp',image:policy.image,architecture,nativeArchitecture:architecture,
+  platformImage:policy.platformImages[architecture],sourceRevision:policy.sourceRevision,
+  verifierSha256:createHash('sha256').update(readFileSync(join(root,'apps/inference/llamacpp/verify_runtime.py'))).digest('hex'),
+  servers:Object.fromEntries(containers.map(c=>[c.name,{args:c.args,model:{repo:models[c.name].modelRepo,revision:models[c.name].modelRevision,file:models[c.name].modelFile,sha256:models[c.name].modelSha256},
+   health:{status:'ok'},confinement:{user:'10001:10001',networkMode:'none',readOnlyRootfs:true,capDrop:['ALL']}}]))};
+ runtime.servers.chat.chat={answer:'確認完了',streamedAnswer:'確認完了',streamDone:true};
+ runtime.servers.embedding.embedding={count:2,dimensions:[1536,1536],finiteNonzero:true,vectorsDiffer:true};
+ return {report,runtime,profiles,architecture};
+}
+const assess=f=>assessStrictLlamacpp(f.report,policy,f.architecture,f.profiles,f.runtime,models);
+
+test('both native platforms require real fixed APT packages and accept no finding exceptions',()=>{
+ for(const architecture of ['amd64','arm64']){
+  const f=fixture(architecture);const result=assess(f);
+  assert.equal(result.mode,'strict-no-exceptions');assert.deepEqual(result.accepted,[]);assert.deepEqual(result.blocking,[]);
+  f.report.Results[0].Vulnerabilities.push({Severity:'HIGH',VulnerabilityID:'CVE-2026-109518',PkgName:'apt'});
+  assert.equal(assess(f).blocking.length,1);
+ }
+});
+
+test('new HIGH, CRITICAL and UNKNOWN findings block while lower findings remain visible',()=>{
+ const f=fixture();f.report.Results[0].Vulnerabilities=['HIGH','CRITICAL','UNKNOWN','MEDIUM','LOW'].map(Severity=>({Severity,VulnerabilityID:'new-'+Severity}));
+ assert.equal(assess(f).blocking.length,3);assert.equal(f.report.Results[0].Vulnerabilities.length,5);
+});
+
+test('missing or old packages, changed image identity and suppression cannot pass an empty clean scan',()=>{
+ for(const mutate of [f=>f.report.Results=[],f=>f.report.Results[0].Packages=[],
+  f=>f.report.Results[0].Packages[0].Version='2.8.3',f=>f.report.Results[0].Packages[0].Identifier.PURL+='-wrong',
+  f=>f.report.Metadata.RepoDigests=[],f=>f.report.Metadata.ImageConfig.architecture='arm64',
+  f=>f.report.Metadata.ImageConfig.config.Labels['org.opencontainers.image.revision']='other',
+  f=>f.report.Results[0].ModifiedFindings=[{}],f=>f.report.Results[0].ExperimentalModifiedFindings=[{}]]){
+  const f=fixture();mutate(f);assert.throws(()=>assess(f));
+ }
+});
+
+test('native model evidence must match exact chart arguments, models, platform, source and confinement',()=>{
+ for(const mutate of [f=>delete f.runtime,f=>f.runtime.nativeArchitecture='arm64',
+  f=>f.runtime.platformImage=policy.platformImages.arm64,f=>f.runtime.verifierSha256='stale',
+  f=>f.runtime.sourceRevision='other',f=>f.runtime.servers.chat.args=['--model','other'],
+  f=>f.runtime.servers.chat.model.sha256='bad',f=>f.runtime.servers.chat.confinement.networkMode='bridge',
+  f=>f.runtime.servers.chat.confinement.readOnlyRootfs=false,f=>f.runtime.servers.chat.chat.streamDone=false,
+  f=>f.runtime.servers.embedding.embedding.dimensions=[384,384],f=>f.runtime.servers.embedding.embedding.finiteNonzero=false]){
+  const f=fixture();mutate(f);assert.throws(()=>assess(f));
+ }
+});
