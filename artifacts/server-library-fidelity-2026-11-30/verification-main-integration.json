@@ -32,6 +32,22 @@
     },
     "budget": {
       "sha256": "0e2004fd26e715726ef48a20f2419eaa0404d25dd4b99cfbe1222a6f0019f43b"
+    },
+    "node": {
+      "sha256": "c54eddcbcf5038c997d06fe56ebf361a3b36a0693763e8b41ed83869a921e68e"
+    },
+    "worker": {
+      "sha256": "89650b6fd7a708e3fa01fd0fb5b4cc92bd8068f9b9fcbc10d519b9977f9ae5fc"
     }
+  },
+  "node": {
+    "passed": 37,
+    "failed": 0
+  },
+  "worker": {
+    "passed": 10,
+    "failed": 0,
+    "todo": 1,
+    "limitation": "Local pre-header HTTP/1 disconnect cancellation remains an expected failure; explicit Request abort passes."
   }
 }
