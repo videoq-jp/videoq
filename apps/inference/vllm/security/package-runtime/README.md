@@ -47,3 +47,16 @@ acceptance are still required. No paid GPU has been started.
 
 References: [Ubuntu snapshots](https://snapshot.ubuntu.com/),
 [APT advisory](https://ubuntu.com/security/CVE-2026-109518).
+
+## Offline payload preparation
+
+Run `python3 fetch.py --output /an/absent/directory` from this directory using
+Python with a working HTTPS trust store. The fetcher bounds each transfer to its
+pinned size, verifies every SHA256, and publishes the directory only after all
+16 payloads pass. An existing output is refused. Run
+`python3 fetch.py --verify-only --output /the/prepared/directory` immediately
+before an offline image build; this rejects missing, altered and symlinked
+payload files. This verifies reviewed payload pins, not a fresh archive-signature
+chain. The retained signed-index provenance above supplies that separate chain.
+No package is installed by this command. Failure controls are exercised with
+`python3 -m unittest discover -s . -p test_fetch.py`.
