@@ -318,3 +318,26 @@ The corrected full frontend/RSC build, type checking and ESLint passed. Public
 entry accounting is 2,957 B with unchanged caps, saved under
 `static-public-2026-11-29/video-fidelity/javascript-budget.json`. This is not a
 new browser CPU or real-media measurement.
+
+## Authenticated pricing navigation
+
+Pricing now supplies its already-read session and account admin flag to the
+shared document masthead. Logged-in pages render video/course/settings links
+and logout, hide signup, and expose admin navigation only for an admin. No
+additional session/account requests or client auth/query providers were added.
+Anonymous build-only documents still use anonymous navigation; session-aware
+behavior on those documents remains separate acceptance work.
+
+A small logout module uses the existing same-origin JSON sign-out endpoint,
+a bounded request timeout and the existing cross-tab auth notification. Both
+logout buttons are disabled for one pending request. Failure keeps the user
+on the page with a localized error and re-enables retry; success notifies
+other tabs and navigates to the localized login page.
+
+The DOM test covers duplicate prevention, failure, retry and the successful
+notification/navigation protocol. The actual Node renderer additionally
+checks anonymous/member/admin pricing documents, including private caching
+and not serializing the account data. Thirty Node HTTP/runtime/document tests
+passed. Full frontend/RSC build, type checking and ESLint passed; public-entry
+accounting is 3,212 B with unchanged limits. These are automated/local checks,
+not final browser acceptance or fresh CPU/production transfer measurements.

@@ -67,7 +67,7 @@ export async function pricingResponse(): Promise<Response> {
     if (session.status === 'fulfilled') {
       model.authenticated = Boolean(session.value);
       if (session.value) {
-        try { model.currentPlan = (await rpc.account.me.query()).plan_code; }
+        try { const account = await rpc.account.me.query(); model.currentPlan = account.plan_code; model.admin = Boolean(account.is_admin); }
         catch (error) { model.unavailable = true; status = authorizationStatus(error) === 403 ? 403 : 503; }
         if (!model.currentPlan) model.unavailable = true;
       }
