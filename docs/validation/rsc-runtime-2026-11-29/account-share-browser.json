@@ -1,0 +1,114 @@
+{
+  "scope": "Synthetic local API; actual local workerd Service Binding and ARM nginx/Node container. No production data, live AI, identity provider, or account persistence mutation. Node edit/cancel and share observations include the earlier runtime image; fixed home and expiry use a derived image with newly built on-prem app artifacts. This does not prove AMD64 CI startup acceptance.",
+  "runtimeBaseImage": "sha256:41e1ec228eacf8a389c5e4bf716ff42c4017170ad0a2a6d254140c41924f662d",
+  "updatedArmImage": "sha256:6352e53b030fd2e18f127f08a4f863557b6f7b68a00fe15d9fea0c59d9eb6e4c",
+  "updatedArmRelease": "dea5c071d97b8b3e68d1500d0c4e5957171e4413557ac8144e66c4f64499d7ef",
+  "observations": {
+    "nodeSettings": {
+      "url": "http://videoq-runtime.localhost:49188/en/settings",
+      "initialDocument": "http://videoq-runtime.localhost:49188/en/",
+      "lang": "en",
+      "text": "VideoQ\nHome\nLibrary\nCourses\nSettings\nLanguage\nLog out\nAll menus\nSettings\nAccount\nSystem integrations\nAccount\nUsername\n\n計測ユーザー\n\nEdit\nEmail address\n\nperformance@example.test\n\nSystem integrations\nConnected Apps\n\nReview and manage apps you have allowed to access VideoQ.\n\nSet up Moodle\nNo apps are currently connected.\nDeveloper API keys\n\nConnect external apps to VideoQ.\n\nCreate API key\n\nNo API keys have been created yet.\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nSign in\n\n© 2026 VideoQ",
+      "flight": [
+        "/assets/entry.rsc-CZw1-2d_.js",
+        "/en/settings.rsc"
+      ],
+      "editAndCancel": true
+    },
+    "nodeHomeJa": {
+      "url": "http://videoq-runtime.localhost:50172/",
+      "lang": "ja",
+      "text": "VideoQ\nホーム\nライブラリ\n講座\n設定\nLanguage\nログアウト\nすべてのメニュー\n\nホーム\n\n計測ユーザーさん\n\n動画を講座にまとめて、AIに質問できます。\n\n動画を登録\nはじめかた\nガイドを閉じる\nステップ\n1\n完了\n動画を登録する\nステップ\n2\n完了\n文字起こしの完了を待つ\nステップ\n3\n完了\n講座を作成する\nステップ\n4\n講座で質問する\n\n回答の時刻から、元の場面を再生できます。\n\n講座を開く\n概要\n総動画数\n1\n分析完了\n1\n処理中\n0\n講座数\n1\n利用メニュー\n動画を登録\nライブラリ\n動画 1本\n講座管理\n1講座\n利用状況\n\n現在の利用量と上限\n\nストレージ\n0.0\nGB\n/\n1.0\nGB\n今月のアップロード\n0.0\nGB\n/\n2.0\nGB\n文字起こし\n1\n分\n/\n45\n分\nAI回答\n3\n/\n30\n最近アップロードした動画\nすべて表示\n計測用の講義動画\n完了|2026/09/01 09:00:00\n\nVideoQ\n\n動画講座の質問に、講義動画から自動で回答\n\nホーム\nログイン\n\n© 2026 VideoQ",
+      "timeOrigin": 1795959844543.9
+    },
+    "nodeSettingsJa": {
+      "url": "http://videoq-runtime.localhost:50172/settings",
+      "lang": "ja",
+      "text": "VideoQ\nホーム\nライブラリ\n講座\n設定\nLanguage\nログアウト\nすべてのメニュー\n設定\nアカウント\nシステム連携\nアカウント\nユーザー名\n\n計測ユーザー\n\n変更\nメールアドレス\n\nperformance@example.test\n\nシステム連携\n連携アプリ\n\nVideoQへのアクセスを許可したアプリを確認・管理できます。\n\nMoodleの設定方法\n現在連携中のアプリはありません。\n開発者向けAPIキー\n\n外部アプリからVideoQに接続します。\n\nAPIキーを作成\n\nAPIキーはまだありません。\n\nVideoQ\n\n動画講座の質問に、講義動画から自動で回答\n\nホーム\nログイン\n\n© 2026 VideoQ",
+      "timeOrigin": 1795959844543.9,
+      "flight": [
+        "/settings.rsc"
+      ]
+    },
+    "nodeShare": {
+      "url": "http://videoq-runtime.localhost:49188/en/share/performance",
+      "lang": "en",
+      "sessionCookiePresent": false,
+      "text": "VideoQ\n計測用の講座\nPublic share link\n計測用の講義動画\nOverview\nQ&A\nQuestions in this course (0)\nAsk a question\nSearch course questions\nSearch\nCurrent lecture\nUnanswered only\nMost recent\n\nNo questions yet. Be the first to ask.\n\nVideos\nAsk AI\nAI Assistant\n\nHello! Ask me anything about your videos."
+    },
+    "nodeAuthBoundaries": {
+      "revoked": {
+        "url": "http://videoq-runtime.localhost:49188/en/share/revoked",
+        "status": 404,
+        "text": "Page not found\nHome"
+      },
+      "anonymousSettings": "http://videoq-runtime.localhost:49188/en/login?next=%2Fen%2Fsettings",
+      "expiredSettings": "http://videoq-runtime.localhost:49188/en/login?next=%2Fen%2Fsettings"
+    },
+    "nodeExpiredSessionFixed": {
+      "before": {
+        "url": "http://videoq-runtime.localhost:49792/en/login?next=%2Fen%2Fsettings",
+        "timeOrigin": 1795959655317
+      },
+      "after": {
+        "url": "http://videoq-runtime.localhost:49792/en/login?next=%2Fen%2Fsettings",
+        "timeOrigin": 1795959655317,
+        "username": true,
+        "passwordToggleWorks": true
+      },
+      "sameDocument": true
+    },
+    "workerAccounts": {
+      "preferenceRedirect": {
+        "url": "http://videoq-worker-flows.localhost:51071/en/",
+        "initial": "http://videoq-worker-flows.localhost:51071/",
+        "lang": "en",
+        "text": "VideoQ\nHome\nLibrary\nCourses\nPricing\nSettings\nLanguage\nLog out\nAll menus\n\nHome\n\n計測ユーザー\n\nOrganize videos into courses and ask AI questions.\n\nRegister a video\nGetting started\nHide guide\nStep\n1\nCompleted\nRegister a video\nStep\n2\nCompleted\nWait for transcription\nStep\n3\nCompleted\nCreate a course\nStep\n4\nAsk in the course\n\nSelect an answer’s timestamp to play the source.\n\nOpen the course\nOverview\nTotal Videos\n1\nAnalysis Completed\n1\nProcessing\n0\nCourses\n1\nMenus\nRegister a video\nLibrary\n1 videos\nCourse management\n1 courses\nUsage\n\nCurrent usage and limits\n\nStorage\n0.0\nGB\n/\n1.0\nGB\nUploads this month\n0.0\nGB\n/\n2.0\nGB\nTranscription\n1\nmin\n/\n45\nmin\nAI Answers\n3\n/\n30\nUpgrade your plan\nRecently Uploaded\nView all\n計測用の講義動画\nCompleted|09/01/2026, 09:00:00 AM\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nPricing\nGuides\nTerms of Service\nPrivacy Policy\nRefund and Cancellation Policy\nLegal notice (Japan)\nSign in\nCreate account\n\n© 2026 VideoQ",
+        "flight": [
+          {
+            "path": "/en/_.rsc",
+            "status": 0
+          },
+          {
+            "path": "/en/_.rsc",
+            "status": 200
+          }
+        ]
+      },
+      "settings": {
+        "url": "http://videoq-worker-flows.localhost:51071/en/settings",
+        "lang": "en",
+        "text": "VideoQ\nHome\nLibrary\nCourses\nPricing\nSettings\nLanguage\nLog out\nAll menus\nSettings\nAccount\nPlan and billing\nYouTube imports\nIntegrations\nAccount\nUsername\n\n計測ユーザー\n\nEdit\nEmail address\n\nperformance@example.test\n\nEdit\nPlan and billing\n\nSee your current plan and manage payment methods or cancellation.\n\nCurrent plan\n\nFree\n\nView plans\nYouTube imports\nNot configured\n\nSubtitle imports incur separate TranscriptAPI charges.\n\nTranscriptAPI key\nShow entered key\n\nEnter your own TranscriptAPI key.\n\nGet your API key from TranscriptAPI\n\nSave\nIntegrations\nConnected Apps\n\nReview and manage apps you have allowed to access VideoQ.\n\nSet up Moodle\nNo apps are currently connected.\nDeveloper API keys\n\nConnect external apps to VideoQ.\n\nCreate API key\n\nNo API keys have been created yet.\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nPricing\nGuides\nTerms of Service\nPrivacy Policy\nRefund and Cancellation Policy\nLegal notice (Japan)\nSign in\nCreate account\n\n© 2026 VideoQ"
+      },
+      "editAndCancel": true
+    },
+    "workerDirectoryFlight": {
+      "url": "http://videoq-worker-flows.localhost:51071/en/",
+      "initial": "http://videoq-worker-flows.localhost:51071/",
+      "lang": "en",
+      "text": "VideoQ\nHome\nLibrary\nCourses\nPricing\nSettings\nLanguage\nLog out\nAll menus\n\nHome\n\n計測ユーザー\n\nOrganize videos into courses and ask AI questions.\n\nRegister a video\nGetting started\nHide guide\nStep\n1\nCompleted\nRegister a video\nStep\n2\nCompleted\nWait for transcription\nStep\n3\nCompleted\nCreate a course\nStep\n4\nAsk in the course\n\nSelect an answer’s timestamp to play the source.\n\nOpen the course\nOverview\nTotal Videos\n1\nAnalysis Completed\n1\nProcessing\n0\nCourses\n1\nMenus\nRegister a video\nLibrary\n1 videos\nCourse management\n1 courses\nUsage\n\nCurrent usage and limits\n\nStorage\n0.0\nGB\n/\n1.0\nGB\nUploads this month\n0.0\nGB\n/\n2.0\nGB\nTranscription\n1\nmin\n/\n45\nmin\nAI Answers\n3\n/\n30\nUpgrade your plan\nRecently Uploaded\nView all\n計測用の講義動画\nCompleted|09/01/2026, 09:00:00 AM\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nPricing\nGuides\nTerms of Service\nPrivacy Policy\nRefund and Cancellation Policy\nLegal notice (Japan)\nSign in\nCreate account\n\n© 2026 VideoQ",
+      "flight": [
+        {
+          "path": "/en/_.rsc",
+          "status": 0
+        },
+        {
+          "path": "/en/_.rsc",
+          "status": 200
+        }
+      ]
+    },
+    "workerShare": {
+      "share": {
+        "url": "http://videoq-worker-flows.localhost:51071/en/share/performance",
+        "lang": "en",
+        "text": "VideoQ\n計測用の講座\nPublic share link\n計測用の講義動画\nOverview\nQ&A\nQuestions in this course (0)\nSearch course questions\nSearch\nCurrent lecture\nUnanswered only\nMost recent\nLoading…\nVideos\nAsk AI\nAI Assistant\n\nHello! Ask me anything about your videos."
+      },
+      "revoked": {
+        "status": 404,
+        "text": "Page not found\nHome"
+      },
+      "anonymousSettings": "http://videoq-worker-flows.localhost:51071/en/login?next=%2Fen%2Fsettings"
+    }
+  }
+}

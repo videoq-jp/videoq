@@ -11,6 +11,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -20,6 +21,40 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location("videoq", Path(__file__).with_name("videoq.py"))
 videoq = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(videoq)
+
+
+def retain_web_diagnostics(directory):
+    """Keep bounded, allowlisted startup evidence before disposable containers go away."""
+    destination = os.environ.get("VIDEOQ_ONPREM_DIAGNOSTICS")
+    if not destination:
+        return
+    report = {}
+    try:
+        result = videoq.docker(directory, "ps", "--all", "--quiet", "web", capture_output=True, text=True, timeout=10)
+        identity = result.stdout.strip()
+        if not re.fullmatch(r"[a-f0-9]{12,64}", identity):
+            raise ValueError("No unique web container")
+        result = subprocess.run([*videoq.docker_command(), "inspect", "--format", "{{json .State}}", identity],
+                                check=True, capture_output=True, text=True, timeout=10)
+        state = json.loads(result.stdout)
+        report["status"] = state.get("Status") if state.get("Status") in {"running", "restarting", "exited", "dead", "created"} else "unknown"
+        report["exitCode"] = state.get("ExitCode") if type(state.get("ExitCode")) is int else None
+        report["oomKilled"] = state.get("OOMKilled") is True
+        health = state.get("Health", {})
+        report["health"] = health.get("Status") if health.get("Status") in {"starting", "healthy", "unhealthy"} else "unknown"
+        report["healthExitCodes"] = [entry["ExitCode"] for entry in health.get("Log", []) if type(entry.get("ExitCode")) is int]
+        logs = videoq.docker(directory, "logs", "--no-color", "--tail", "100", "web", capture_output=True, text=True, timeout=10)
+        # Never retain arbitrary logs, URLs, environment, health output or exception messages.
+        report["startupCodes"] = sorted(set(re.findall(r"\b(?:ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND|EADDRINUSE|ECONNREFUSED)\b", logs.stdout + logs.stderr)))
+        report["nginxEmergency"] = "[emerg]" in logs.stdout + logs.stderr
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        report["diagnosticErrorType"] = type(error).__name__
+    try:
+        output = Path(destination)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / (directory.name + "-web.json")).write_text(json.dumps(report, indent=2) + "\n")
+    except OSError:
+        print("Web diagnostic artifact could not be written; continuing container cleanup")
 
 
 @unittest.skipUnless(os.environ.get("VIDEOQ_ONPREM_LIFECYCLE") == "1", "opt-in Docker lifecycle")
@@ -91,6 +126,7 @@ assert messages[0]['Body']=='retained'
             finally:
                 for directory in (restored, target):
                     if (directory / "compose.json").exists():
+                        retain_web_diagnostics(directory)
                         videoq.docker(directory, "down", "--timeout", "30", "--volumes", "--remove-orphans")
 
 

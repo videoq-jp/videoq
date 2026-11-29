@@ -65,6 +65,9 @@ test('workerd health identifies the release without requiring an API session', a
 
 test('workerd serves private HTML and Flight through a local API Service Binding', async () => {
   const cases = [
+    ['/', 'member', 200, 'ja'], ['/en/', 'member', 200, 'en'],
+    ['/_.rsc', 'member', 200, null], ['/en/_.rsc', 'member', 200, null],
+    ['/share/revoked/_.rsc', null, 404, null],
     ['/admin', 'admin', 200, 'ja'], ['/en/admin', 'member', 403, 'en'],
     ['/videos', 'expired', 302, null], ['/videos', 'unavailable', 503, null],
     ['/share/revoked', null, 404, 'ja'], ['/share/revoked.rsc', null, 404, null],
@@ -75,6 +78,7 @@ test('workerd serves private HTML and Flight through a local API Service Binding
     assert.equal(response.headers.get('cache-control'), 'private, no-store', path);
     const body = await response.text();
     if (locale) assert.match(body, new RegExp(`<html lang="${locale}"`));
+    if (path === '/' || path === '/en/') assert.ok(body.includes(locale === 'en' ? 'Loading…' : '読み込み中…'), 'private home must render the application route');
     if (path.endsWith('.rsc')) assert.match(response.headers.get('content-type'), /^text\/x-component/);
     assert.doesNotMatch(body, /private API error/);
   }));

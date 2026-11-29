@@ -15,6 +15,7 @@ export default {
       console.log('fixture_api_waiting');
     });
     if (cookie.includes('=unavailable')) return new Response(null, { status: 500 });
+    if (url.pathname === '/api/teaching/connections') return Response.json({ connections: [] });
     if (url.pathname === '/api/auth/get-session') return Response.json(member ? {
       ...fixtureSession,
       user: { ...fixtureSession.user, id: cookie.includes('=admin') ? 'admin' : 'member' },
