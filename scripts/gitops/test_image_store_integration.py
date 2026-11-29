@@ -4,6 +4,8 @@ import hashlib
 import os
 from pathlib import Path
 import subprocess
+import shutil
+import tarfile
 import uuid
 import tempfile
 import time
@@ -13,6 +15,8 @@ from unittest.mock import patch
 
 import image_store as m
 from import_proof import native_import_ready, wait_for_native_import
+from integration_registry import (acquisition_reference, bootstrap_pull_arguments, cache_enabled,
+                                  configure_node_cache, run_captured)
 
 
 def native_import_diagnostics(name):
@@ -46,7 +50,7 @@ class ImageStoreIntegration(unittest.TestCase):
         oras = os.environ['VIDEOQ_ORAS']
         real_run = subprocess.run
         def command(*args, **kw):
-            return real_run(args, check=True, text=True, capture_output=True, timeout=300, **kw).stdout.strip()
+            return run_captured(real_run, args, check=True, text=True, capture_output=True, timeout=300, **kw)
         names = ['videoq-store-acceptance-source', 'videoq-store-acceptance-destination']
         # Never replace a container from another invocation or the user's work.
         for name in names:
@@ -58,7 +62,7 @@ class ImageStoreIntegration(unittest.TestCase):
         try:
             for name in names:
                 options = ['--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges', '-v', volume + ':/var/lib/registry'] if name == names[1] else []
-                command('docker', 'run', '-d', '--name', name, '-p', '127.0.0.1::5000', *options, image)
+                command('docker', 'run', '-d', '--name', name, '-p', '127.0.0.1::5000', *options, acquisition_reference(image))
                 created.append(name)
             endpoints = []
             for name in names:
@@ -74,7 +78,7 @@ class ImageStoreIntegration(unittest.TestCase):
             digest = image.split('@')[1]
             images = {n: {'repository': 'ghcr.io/videoq-jp/videoq-' + n, 'digest': digest} for n in m.COMPONENTS}
             for n in sorted(m.COMPONENTS):
-                fixture_source = image if n == 'api' else source + '/videoq-jp/videoq-api@' + digest
+                fixture_source = acquisition_reference(image) if n == 'api' else source + '/videoq-jp/videoq-api@' + digest
                 flags = [] if n == 'api' else ['--from-plain-http']
                 command(oras, 'copy', *flags, '--to-plain-http', fixture_source, source + '/videoq-jp/videoq-' + n + ':fixture')
             transfers = []
@@ -94,7 +98,7 @@ class ImageStoreIntegration(unittest.TestCase):
                 command('docker', 'rm', '-f', '-v', names[1])
                 command('docker', 'run', '-d', '--name', names[1], '-p', '127.0.0.1::5000',
                         '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges',
-                        '-v', volume + ':/var/lib/registry', image)
+                        '-v', volume + ':/var/lib/registry', acquisition_reference(image))
                 # A recreated pod has no container filesystem from the old one.
                 destination = '127.0.0.1:' + command('docker', 'port', names[1], '5000/tcp').split(':')[-1]
                 m.REGISTRY = destination
@@ -126,7 +130,7 @@ class K3sImageStoreIntegration(unittest.TestCase):
         image = pins['image_store']['image']
         name = 'videoq-store-k3s-acceptance'
         def command(*args, input=None):
-            return subprocess.run(args, input=input, check=True, text=True, capture_output=True, timeout=240).stdout.strip()
+            return run_captured(subprocess.run, args, input=input, check=True, text=True, capture_output=True, timeout=240)
         def node(*args, input=None): return command('docker', 'exec', '-i', name, *args, input=input)
         def read_import_state():
             outputs = []
@@ -151,12 +155,15 @@ class K3sImageStoreIntegration(unittest.TestCase):
         self.assertNotEqual(subprocess.run(['docker', 'inspect', name], capture_output=True).returncode, 0)
         with tempfile.TemporaryDirectory() as temporary:
             config = Path(temporary)
-            (config / 'registries.yaml').write_text('mirrors:\n  ghcr.io:\n    endpoint: ["http://127.0.0.1:5000"]\n')
+            (config / 'registries.yaml').write_text('mirrors:\n  ghcr.io:\n    endpoint: ["http://127.0.0.1:5000"]\n' +
+                ('  docker.io:\n    endpoint: ["https://mirror.gcr.io"]\n' if cache_enabled() else ''))
+            configure_node_cache(config)
             created = False
             try:
                 command('docker', 'run', '--privileged', '-d', '--name', name,
                         '--mount', 'type=bind,source=' + str(config) + ',target=/etc/rancher/k3s',
-                        os.environ['VIDEOQ_K3S_IMAGE'], 'server', '--disable', 'traefik', '--disable', 'servicelb')
+                        acquisition_reference(os.environ['VIDEOQ_K3S_IMAGE']), 'server', '--disable', 'traefik', '--disable', 'servicelb',
+                        *(['--disable-default-registry-endpoint'] if cache_enabled() else []))
                 created = True
                 for _ in range(90):
                     try:
@@ -175,7 +182,7 @@ class K3sImageStoreIntegration(unittest.TestCase):
                 node('kubectl', 'apply', '-f', '-', input=manifest)
                 node('kubectl', '-n', 'kube-system', 'rollout', 'status', 'deployment/videoq-image-store', '--timeout=180s')
                 source = 'ghcr.io/videoq-jp/videoq-api@' + image.split('@')[1]
-                node('/tmp/videoq-oras', 'copy', '--to-plain-http', image,
+                node('/tmp/videoq-oras', 'copy', '--to-plain-http', acquisition_reference(image),
                      '127.0.0.1:5000/videoq-jp/videoq-api:fixture')
                 def pod(podname, policy='Always'):
                     node('kubectl', 'run', podname, '--image=' + source, '--image-pull-policy=' + policy, '--restart=Never', '--command', '--', '/bin/registry', '--version')
@@ -192,15 +199,37 @@ class K3sImageStoreIntegration(unittest.TestCase):
                 pull = next(t['ansible.builtin.command']['argv'] for t in block if t['name'] == 'Fetch the digest-pinned registry image')
                 pull = [Template(a, autoescape=True).render(image_store=pins['image_store']) for a in pull[1:]]
                 pull = [platform if a == 'linux/amd64' else a for a in pull]
-                node(*pull)
+                node(*bootstrap_pull_arguments(pull))
                 aliases = [m.archive_ref(ref) for ref in (image, source)]
                 export_aliases = aliases + ([m.archive_ref(source) + '-additional'] if extra_alias else [])
                 for alias in export_aliases:
                     node('ctr', 'images', 'tag', '--force', source, alias)
-                node('ctr', 'images', 'export', '--platform', platform, '/tmp/videoq-store-proof.tar', *export_aliases)
+                # Exercise the production synchronous export path, including
+                # the platform selection, before exposing it to the watcher.
+                export = next(t['ansible.builtin.command']['argv'] for t in block if t['name'] == 'Export the registry for native boot-time import')
+                export = [Template(a, autoescape=True).render(image_store=pins['image_store']) for a in export[1:]]
+                self.assertIn('--local', export, 'Boot archives require synchronous export')
+                export = [platform if a == 'linux/amd64' else '/tmp/videoq-store-proof.tar' if a == '/var/lib/rancher/k3s/agent/images/videoq-image-store.partial' else a for a in export]
+                node(*export[:-1], *export_aliases)
+                # Check actual bytes, not only a successful command or equal
+                # source/copy hashes. The old transfer path could exit zero
+                # with a tar ending inside a blob.
+                from archive_integrity import verify_archive
+                exported = config / 'exported-image.tar'
+                command('docker', 'cp', name + ':/tmp/videoq-store-proof.tar', str(exported))
+                try:
+                    integrity = verify_archive(exported)
+                except (ValueError, tarfile.TarError):
+                    if directory := os.environ.get('VIDEOQ_K3S_PROOF_DIR'):
+                        target = Path(directory)
+                        target.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(exported, target / ('invalid-export-' + uuid.uuid4().hex + '.tar'))
+                    raise
                 archive = '/var/lib/rancher/k3s/agent/images/videoq-store-proof.tar'
                 size = int(node('stat', '-c', '%s', '/tmp/videoq-store-proof.tar'))
                 archive_sha = node('sha256sum', '/tmp/videoq-store-proof.tar').split()[0]
+                self.assertEqual(integrity['archiveSha256'], archive_sha)
+                self.assertEqual(integrity['archiveBytes'], size)
                 digest = image.split('@')[1]
                 node('mkdir', '-p', '/var/lib/rancher/k3s/agent/images')
                 # K3s already tracks imports internally. Enabling checkpoint
@@ -257,6 +286,8 @@ class K3sImageStoreIntegration(unittest.TestCase):
                          'runId': os.environ.get('GITHUB_RUN_ID'), 'platform': platform,
                          'k3sVersion': version, 'k3sImage': os.environ['VIDEOQ_K3S_IMAGE'],
                          'digest': digest, 'requiredAliases': aliases, 'archiveSha256': archive_sha,
+                         'archiveIntegrity': integrity, 'exportMode': 'local',
+                         'archiveVerifierSha256': hashlib.sha256((root / 'scripts/gitops/archive_integrity.py').read_bytes()).hexdigest(),
                          'archive': archive, 'restoredArchive': restored, 'finalArchive': final_archive,
                          'finalNativeState': final_state,
                          'import': imported, 'reimport': reimported, 'pullPolicyNever': 'passed',

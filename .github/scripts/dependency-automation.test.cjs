@@ -55,3 +55,25 @@ test('historical automated repair notices do not veto newly verified automatic u
   assert.equal(policy.eligiblePull(pull(), files(), 'no-automerge', [notice]), true);
   assert.equal(policy.eligiblePull(pull(), files(), 'no-automerge', [{ ...notice, user: { login: 'someone' } }]), true);
 });
+
+test('configured maintenance packages, tools and provider locks qualify with signed metadata', () => {
+  for (const [ecosystem, paths] of [
+    ['npm_and_yarn', ['infra/db-maintenance/runtime/package.json', 'infra/db-maintenance/runtime/package-lock.json']],
+    ['pip', ['.github/runtime-tools/requirements.txt', 'infra/ansible/requirements.txt', 'infra/scripts/requirements.txt']],
+    ['terraform', ['infra/identity/.terraform.lock.hcl', 'infra/search-evaluation/.terraform.lock.hcl']],
+  ]) {
+    const changed = paths.map(filename => ({ filename, status: 'modified', patch: '@@ -1 +1 @@\n-old\n+new' }));
+    assert.equal(policy.eligiblePull(pull(), changed, 'no-automerge'), true);
+    assert.equal(policy.autoMergeMetadata({ ecosystem, updateType: 'version-update:semver-patch', maintainerChanges: 'false' }, changed), true);
+    assert.equal(policy.autoMergeMetadata({ ecosystem: 'docker', updateType: 'version-update:semver-patch', maintainerChanges: 'false' }, changed), false);
+  }
+});
+
+test('submodule automation accepts only an exact whisper.cpp gitlink update', () => {
+  const metadata = { ecosystem: 'gitsubmodule', updateType: 'version-update:semver-patch', maintainerChanges: 'false' };
+  const file = { filename: 'whisper.cpp', status: 'modified', patch: `@@ -1 +1 @@\n-Subproject commit ${'a'.repeat(40)}\n+Subproject commit ${'b'.repeat(40)}` };
+  assert.equal(policy.autoMergeMetadata(metadata, [file]), true);
+  for (const changed of [{ ...file, filename: '.gitmodules' }, { ...file, patch: file.patch + '\n+untrusted' }, { ...file, patch: '' }]) {
+    assert.equal(policy.autoMergeMetadata(metadata, [changed]), false);
+  }
+});

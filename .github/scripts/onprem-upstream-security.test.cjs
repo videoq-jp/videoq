@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { assess } = require('./onprem-upstream-security.cjs');
-const policy = JSON.parse(readFileSync(join(__dirname, '../../apps/inference/llamacpp/security/apt-runtime-assessment.json')));
+const policy = JSON.parse(readFileSync(join(__dirname, 'fixtures/llamacpp-legacy-apt-policy.json')));
 const now = new Date('2026-11-05T12:00:00Z');
 
 // Fields from the raw Ubuntu 24.04 report produced by the merge-queue scan.

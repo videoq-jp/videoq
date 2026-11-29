@@ -479,7 +479,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -490,10 +490,22 @@ jobs:
         with:
           name: onprem-release-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: release
+      # main may advance its workflow files while native builds and model tests run.
+      # Creating a release for that historical SHA then requires workflows:write.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: publication-token
+        with:
+          app-id: ${{ vars.PATCH_BOT_APP_ID }}
+          private-key: ${{ secrets.PATCH_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           SOURCE_SHA: ${{ needs.source.outputs.sha }}
         with:
+          github-token: ${{ steps.publication-token.outputs.token }}
           script: |
             const publish = require('./.github/scripts/publish-onprem-release.cjs');
             const result = await publish({ github, context, sourceSha: process.env.SOURCE_SHA, runId: context.runId, attempt: process.env.GITHUB_RUN_ATTEMPT, directory: 'release' });

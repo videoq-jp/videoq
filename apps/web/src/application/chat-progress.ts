@@ -33,6 +33,9 @@ export function updateChatProgress(progress: ChatProgress, event: ChatStreamEven
   if (event.type === 'tool_progress') {
     const tools = [...(progress.tools ?? [])];
     const index = tools.findIndex(step => step.id === event.call_id);
+    // Only an execution start establishes usage. An unstarted rejection (or a
+    // late terminal event) must not fabricate a failed/used tool in the UI.
+    if (index < 0 && event.status !== 'running') return progress;
     const step = { id: event.call_id, tool: event.tool, status: event.status };
     if (index < 0) tools.push(step);
     else {
