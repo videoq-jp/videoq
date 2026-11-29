@@ -1,4 +1,5 @@
 import { notFound } from './errors';
+import { assertUserIdText } from './user-id';
 
 export type ProvisionOnpremAccount = { email: string; username: string; admin?: boolean };
 export interface OnpremAccountSession {
@@ -34,6 +35,7 @@ export function createOnpremAccountService(deps: OnpremAccountDependencies) {
     },
     async resetAccess(id: string) {
       if (!deps.enabled) throw notFound();
+      assertUserIdText(id);
       return deps.session(async accounts => {
         const email = await accounts.findEmail(id);
         if (email === null) throw notFound('User not found');

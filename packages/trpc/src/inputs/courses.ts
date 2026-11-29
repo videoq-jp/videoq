@@ -35,7 +35,7 @@ export const coursesInputSchemas = {
   "courseMemberships.decline": z.object({ token: z.string().min(1).max(256) }),
   "courseMemberships.resend": z.object({ courseId: id, invitationId: id }),
   "courseMemberships.revoke": z.object({ courseId: id, invitationId: id }),
-  "courseMemberships.removeMember": z.object({ courseId: id, userId: z.string().min(1) }),
+  "courseMemberships.removeMember": z.object({ courseId: id, userId: textValueSchema.min(1) }),
   "courseMemberships.leave": z.object({ courseId: id }),
   "memberships.addTags": z.object({ videoId: id, tagIds: z.array(id).min(1) }),
   "memberships.removeTag": z.object({ videoId: id, tagId: id }),

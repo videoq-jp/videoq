@@ -1,4 +1,5 @@
 import { adminSelfLockout, type AdminDeleteResult, type AdminFlagsPatch } from '../../domain/identity/admin';
+import { assertUserIdText } from '../../application/user-id';
 
 export interface AdminDependencies<User> {
   patchFlags(actorId: string, targetId: string, patch: AdminFlagsPatch): Promise<User | null>;
@@ -11,6 +12,7 @@ export interface AdminDependencies<User> {
 export function createAdminService<User>(deps: AdminDependencies<User>) {
   return {
     async patchFlags(actorId: string, targetId: string, patch: AdminFlagsPatch) {
+      assertUserIdText(actorId, targetId);
       if (adminSelfLockout(actorId, targetId, patch)) {
         return { selfLockout: true as const };
       }
@@ -21,6 +23,7 @@ export function createAdminService<User>(deps: AdminDependencies<User>) {
       return { job_id: await deps.enqueueReindexAll() };
     },
     async deleteUser(actorId: string, targetId: string) {
+      assertUserIdText(actorId, targetId);
       if (actorId === targetId) return { self: true as const };
       const locked = await deps.lockForHardDelete(targetId);
       if (!('taskId' in locked)) return locked;
