@@ -2719,5 +2719,9 @@
       "CVE-2025-71202": "Includes arch/x86/Kconfig plus IOMMU/kernel implementation/internal header files. Not an installed UAPI header.",
       "CVE-2026-99586": "Includes ARM64 errata documentation and arm-smmu-v3 implementation/internal header files. No GPU-driver or running-host conclusion."
     }
+  },
+  "packageInventory": {
+    "path": "provenance/kernel-package-files.json",
+    "sha256": "c70e94ad398d647ca1a6353850e58e6b94e763e0b76acd0858b14cbb32319c7d"
   }
 }

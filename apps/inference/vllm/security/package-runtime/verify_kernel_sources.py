@@ -1,9 +1,13 @@
 """Verify primary CNA review inputs, without issuing runtime applicability clearance."""
 import argparse
+import concurrent.futures
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import tempfile
+from urllib.request import Request, urlopen
 
 LINUX_CNA = '416baaa9-dc9f-4396-8d5f-8c081fb06d67'
 
@@ -23,12 +27,59 @@ def exported_uapi_path(value):
     return None
 
 
-def verify_record(row, data, revision):
-    identifier = row['id']
+def source_url(identifier, revision):
     if not re.fullmatch(r'CVE-[0-9]{4}-[0-9]{4,}', identifier) or not re.fullmatch(r'[0-9a-f]{40}', revision):
         raise ValueError('Invalid primary-source identity')
     year, number = identifier.split('-')[1:]
-    expected_url = f'https://raw.githubusercontent.com/CVEProject/cvelistV5/{revision}/cves/{year}/{number[:-3]}xxx/{identifier}.json'
+    return f'https://raw.githubusercontent.com/CVEProject/cvelistV5/{revision}/cves/{year}/{number[:-3]}xxx/{identifier}.json'
+
+
+def fetch_sources(inputs, records, opener=urlopen):
+    records = Path(records)
+    if records.exists() or records.is_symlink():
+        raise ValueError('Fresh primary-record output directory required')
+    def read(url):
+        request = Request(url, headers={'User-Agent': 'VideoQ-primary-source-verifier', 'Cache-Control': 'no-cache'})
+        with opener(request, timeout=40) as response:
+            data = response.read(2 * 1024 * 1024 + 1)
+        if len(data) > 2 * 1024 * 1024:
+            raise ValueError('Primary-source response exceeds limit')
+        return data
+    # Freeze the current public head first: reproduce the exact read and catch
+    # changes to existing CVE records, not just new IDs in the scanner database.
+    revision = json.loads(read('https://api.github.com/repos/CVEProject/cvelistV5/commits/main'))['sha']
+    if not re.fullmatch(r'[0-9a-f]{40}', revision):
+        raise ValueError('Invalid current CVE-list revision')
+    rows = inputs['rows']
+    if len(rows) != len({r['id'] for r in rows}):
+        raise ValueError('Duplicate primary record')
+    with tempfile.TemporaryDirectory(dir=records.parent, prefix='.cna-source-fetch-') as temporary:
+        staged = Path(temporary) / 'records'
+        staged.mkdir()
+        def one(row):
+            if row['source'] != source_url(row['id'], inputs['cveListRevision']):
+                raise ValueError('Unreviewed primary-source URL')
+            url = source_url(row['id'], revision)
+            data = read(url)
+            # A changed current record fails against the reviewed digest even
+            # when its CVE ID and programFiles appear superficially unchanged.
+            verify_record(row, data, inputs['cveListRevision'])
+            (staged / (row['id'] + '.json')).write_bytes(data)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(one, rows))
+        metadata = {'currentCveListRevision': revision, 'reviewedCveListRevision': inputs['cveListRevision'],
+                    'retrievedAt': datetime.now(timezone.utc).isoformat(), 'records': len(rows),
+                    'allCurrentRecordsMatchReviewedHashes': True}
+        (staged / 'fetch.json').write_text(json.dumps(metadata, indent=2) + '\n')
+        if records.exists() or records.is_symlink():
+            raise ValueError('Primary-record output appeared during fetch')
+        staged.rename(records)
+    return metadata
+
+
+def verify_record(row, data, revision):
+    identifier = row['id']
+    expected_url = source_url(identifier, revision)
     if row['source'] != expected_url or hashlib.sha256(data).hexdigest() != row['sha256']:
         raise ValueError('Primary-source URL or checksum mismatch')
     record = json.loads(data)
@@ -75,6 +126,10 @@ if __name__ == '__main__':
     parser.add_argument('--inputs', required=True, type=Path)
     parser.add_argument('--records', required=True, type=Path)
     parser.add_argument('--raw-scan', required=True, type=Path)
+    parser.add_argument('--download', action='store_true', help='Fetch the current public revision and reject any changed reviewed record')
     args = parser.parse_args()
-    print(json.dumps(verify(json.loads(args.inputs.read_text()), args.records,
-                            json.loads(args.raw_scan.read_text()))))
+    inputs = json.loads(args.inputs.read_text())
+    freshness = fetch_sources(inputs, args.records) if args.download else None
+    result = verify(inputs, args.records, json.loads(args.raw_scan.read_text()))
+    result['currentSourceFetch'] = freshness
+    print(json.dumps(result))

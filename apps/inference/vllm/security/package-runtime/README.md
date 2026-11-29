@@ -183,3 +183,22 @@ result is not runtime/GPU qualification. Default strict invocation never defers
 CLI failures, even if the GPU is missing. The GPU plan requires strict success
 and all real-model checks on actual hardware before adoption. `--cli-only` is a
 separate diagnostic mode and cannot be combined with `--cpu-only`.
+
+## Exact exported-header evidence and current primary sources
+
+`provenance/kernel-package-files.json` pins all 990 regular files from the
+signed-snapshot `linux-libc-dev` Deb: 988 non-executable exported headers and two
+documentation files. `verify_header_package.py` binds these bytes and metadata
+to the actual image configuration, SBOM, application receipt and filesystem
+inventory. Missing, extra, changed or executable package files, known kernel
+objects/packages and affected exported-UAPI source paths fail this check.
+
+The candidate workflow downloads all reviewed CVE records from the current
+CVEProject main revision before checking their reviewed hashes and the exact raw
+High/Critical/Unknown finding set. A changed primary record or new finding
+requires review; an existing offline cache cannot count as a fresh check. Raw
+records and retrieval metadata are retained with the candidate evidence.
+
+This is evidence about one candidate header package. It neither suppresses the
+raw findings nor changes production policy, and provides no host-kernel,
+registry-signature or GPU clearance. Actual GPU acceptance remains required.

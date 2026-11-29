@@ -182,6 +182,7 @@ jobs:
             > "$RUNNER_TEMP/package-evidence/filesystem.json"
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges             --entrypoint python3 videoq-vllm-package-candidate:local             -c 'from pathlib import Path; print(Path("/opt/videoq-package-runtime.json").read_text())'             > "$RUNNER_TEMP/package-evidence/application.json"
       - name: Scan the actual candidate without suppressions or acceptance exceptions
+        id: package_scan
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         uses: ./.github/actions/scan-image
         with:
@@ -189,6 +190,20 @@ jobs:
           platform: linux/amd64
           output: ${{ runner.temp }}/package-evidence/security.json
           gate: assess
+      - name: Verify current primary CVEs against the exact exported-header payload
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' && steps.package_scan.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          probe=apps/inference/vllm/security/package-runtime
+          evidence="$RUNNER_TEMP/package-evidence"
+          python3 "$probe/verify_kernel_sources.py" --download \
+            --inputs "$probe/provenance/kernel-cna-review-inputs.json" \
+            --records "$evidence/current-kernel-cna" \
+            --raw-scan "$evidence/security.json.grype.json" \
+            > "$evidence/current-kernel-sources.json"
+          python3 "$probe/verify_header_package.py" --artifact "$evidence" \
+            --records "$evidence/current-kernel-cna" \
+            --output "$evidence/header-package-assessment.json"
       - name: Prepare the unchanged production audio overlay
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         run: |
