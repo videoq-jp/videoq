@@ -1,6 +1,15 @@
 {
-  "expiresAt": "2026-12-05T00:00:00Z",
-  "vex": [
-    "apps/worker/security/ffmpeg.openvex.json"
+  "requiredPackages": [
+    {
+      "name": "ffmpeg",
+      "version": "9.1",
+      "type": "binary",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "foundBy": "elf-binary-package-cataloger",
+      "locations": [
+        "/usr/local/bin/ffmpeg",
+        "/usr/local/bin/ffprobe"
+      ]
+    }
   ]
 }

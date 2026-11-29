@@ -153,6 +153,7 @@ test('shared domain changes select both API and frontend verification', () => {
 
 test('hashlib proof changes select native workers and a selected AMD64 check cannot skip', () => {
   for (const path of ['apps/worker/security/cpython-hashlib/build.py',
+    'apps/worker/security/verify_lambda_ffmpeg.py', 'apps/worker/security/ffmpeg-lambda/download.py',
     '.github/scripts/verify-worker-runtime.py', '.github/scripts/check-worker-backport-controls.py',
     '.github/scripts/test_worker_backport_controls.py', '.github/scripts/grype-scan.py']) {
     assert.equal(filter('worker', [path]), 'true', path);
