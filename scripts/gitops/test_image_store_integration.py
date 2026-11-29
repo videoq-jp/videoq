@@ -4,6 +4,8 @@ import hashlib
 import os
 from pathlib import Path
 import subprocess
+import shutil
+import tarfile
 import uuid
 import tempfile
 import time
@@ -197,10 +199,32 @@ class K3sImageStoreIntegration(unittest.TestCase):
                 export_aliases = aliases + ([m.archive_ref(source) + '-additional'] if extra_alias else [])
                 for alias in export_aliases:
                     node('ctr', 'images', 'tag', '--force', source, alias)
-                node('ctr', 'images', 'export', '--platform', platform, '/tmp/videoq-store-proof.tar', *export_aliases)
+                # Exercise the production synchronous export path, including
+                # the platform selection, before exposing it to the watcher.
+                export = next(t['ansible.builtin.command']['argv'] for t in block if t['name'] == 'Export the registry for native boot-time import')
+                export = [Template(a, autoescape=True).render(image_store=pins['image_store']) for a in export[1:]]
+                self.assertIn('--local', export, 'Boot archives require synchronous export')
+                export = [platform if a == 'linux/amd64' else '/tmp/videoq-store-proof.tar' if a == '/var/lib/rancher/k3s/agent/images/videoq-image-store.partial' else a for a in export]
+                node(*export[:-1], *export_aliases)
+                # Check actual bytes, not only a successful command or equal
+                # source/copy hashes. The old transfer path could exit zero
+                # with a tar ending inside a blob.
+                from archive_integrity import verify_archive
+                exported = config / 'exported-image.tar'
+                command('docker', 'cp', name + ':/tmp/videoq-store-proof.tar', str(exported))
+                try:
+                    integrity = verify_archive(exported)
+                except (ValueError, tarfile.TarError):
+                    if directory := os.environ.get('VIDEOQ_K3S_PROOF_DIR'):
+                        target = Path(directory)
+                        target.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(exported, target / ('invalid-export-' + uuid.uuid4().hex + '.tar'))
+                    raise
                 archive = '/var/lib/rancher/k3s/agent/images/videoq-store-proof.tar'
                 size = int(node('stat', '-c', '%s', '/tmp/videoq-store-proof.tar'))
                 archive_sha = node('sha256sum', '/tmp/videoq-store-proof.tar').split()[0]
+                self.assertEqual(integrity['archiveSha256'], archive_sha)
+                self.assertEqual(integrity['archiveBytes'], size)
                 digest = image.split('@')[1]
                 node('mkdir', '-p', '/var/lib/rancher/k3s/agent/images')
                 # K3s already tracks imports internally. Enabling checkpoint
@@ -257,6 +281,8 @@ class K3sImageStoreIntegration(unittest.TestCase):
                          'runId': os.environ.get('GITHUB_RUN_ID'), 'platform': platform,
                          'k3sVersion': version, 'k3sImage': os.environ['VIDEOQ_K3S_IMAGE'],
                          'digest': digest, 'requiredAliases': aliases, 'archiveSha256': archive_sha,
+                         'archiveIntegrity': integrity, 'exportMode': 'local',
+                         'archiveVerifierSha256': hashlib.sha256((root / 'scripts/gitops/archive_integrity.py').read_bytes()).hexdigest(),
                          'archive': archive, 'restoredArchive': restored, 'finalArchive': final_archive,
                          'finalNativeState': final_state,
                          'import': imported, 'reimport': reimported, 'pullPolicyNever': 'passed',

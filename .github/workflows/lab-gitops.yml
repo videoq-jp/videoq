@@ -75,6 +75,12 @@ jobs:
               assert p['k3sVersion'] == pins['k3s']['version'] and p['platform'] == 'linux/amd64'
               assert p['digest'] == pins['image_store']['image'].split('@')[1]
               assert p['pullPolicyNever'] == 'passed'
+              assert p['exportMode'] == 'local'
+              assert p['archiveIntegrity']['archiveSha256'] == p['archiveSha256']
+              assert p['archiveIntegrity']['archiveBytes'] == p['import']['size']
+              assert p['archiveIntegrity']['blobCount'] > 0
+              assert p['archiveIntegrity']['allPresentBlobsSizeAndSha256Verified'] is True
+              assert p['archiveVerifierSha256'] == hashlib.sha256(pathlib.Path('scripts/gitops/archive_integrity.py').read_bytes()).hexdigest()
               for field, filename in [('verifierSha256', 'import_proof.py'), ('testSha256', 'test_image_store_integration.py')]:
                   assert p[field] == hashlib.sha256((pathlib.Path('scripts/gitops') / filename).read_bytes()).hexdigest()
               assert native_import_ready(p['finalNativeState'], p['finalArchive'], p['requiredAliases'], p['reimport']['size'], p['digest'])
@@ -89,6 +95,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: k3s-native-import-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/k3s-import-proofs/*.json
+          path: |
+            ${{ runner.temp }}/k3s-import-proofs/*.json
+            ${{ runner.temp }}/k3s-import-proofs/invalid-export-*.tar
           if-no-files-found: warn
           retention-days: 30
