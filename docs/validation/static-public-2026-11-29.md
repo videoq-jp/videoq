@@ -439,5 +439,12 @@ change with source, billing and fragment state. The actual Node renderer
 checks those query parameters in the returned script-disabled locale link.
 Two focused tests, 34 Node runtime tests, type checking, ESLint and the full
 frontend/RSC build passed with Node 26.13.1 / npm 12.2.3. Public JS accounting
-is 3,200 B under unchanged caps, recorded in `locale-query/` below. No browser
+is 3,211 B under unchanged caps, recorded in `locale-query/` below. No browser
 interaction was performed; final visual/keyboard acceptance remains pending.
+
+Locale-link synchronization also runs after `hashchange`, `popstate` and
+`pageshow`, and is reused by pricing interval changes. The focused test
+checks a later source/query change and a later fragment change, so links do
+not retain their first-load state after native history navigation. This
+follow-up uses the same pinned toolchain and passes the same focused, build
+and Node checks. Its current receipt supersedes the earlier 3,200 B entry.
