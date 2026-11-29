@@ -63,6 +63,7 @@ To stop a queued PR, remove it in GitHub's queue view.
 - Claude repairs cover same-repository Dependabot major/minor/patch PRs and verified managed runtime PRs to main.
   Both current and next runtime lines can receive CI repairs and conflict resolution. Only current lines can automerge; new runtime lines, forks and unverified commits added by people do not automerge.
 - Dependabot owns Docker image pins as well as supported package dependencies; runtime discovery owns only local/CI version files and verified tool-download metadata. See [RUNTIME-UPDATES.md](RUNTIME-UPDATES.md).
+- Standalone maintenance npm packages, verification/Ansible requirements, runtime-tool pip pins, and configured Terraform provider lockfiles are included in the dependency file policy. The whisper.cpp submodule accepts only a gitlink SHA replacement; `.gitmodules` changes still require manual handling. Deployment-tool npm packages retain manual review.
 - The original Dependabot signature, update type, and permitted changed files are verified through the API.
   Even when a GitHub rebase does not carry the signature, the original signed diff and follow-up record are compared every time.
   Terraform's automatic production apply uses the same verification, but production applies of provider major updates keep approval.

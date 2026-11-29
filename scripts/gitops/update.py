@@ -185,7 +185,9 @@ class Host(Lifecycle):
         archive = root / 'application-images.tar'
         if not archive.exists():
             staging = root / 'application-images.partial'
-            run('k3s', 'ctr', 'images', 'export', '--platform', 'linux/amd64', str(staging), *archived)
+            # Transfer-mode export receives bytes in a separate goroutine; use
+            # the synchronous writer before atomically publishing a boot file.
+            run('k3s', 'ctr', 'images', 'export', '--local', '--platform', 'linux/amd64', str(staging), *archived)
             os.replace(staging, archive)
         os.chmod(archive, 0o600)
         # Native K3s imports these archives on boot (and watches while running).

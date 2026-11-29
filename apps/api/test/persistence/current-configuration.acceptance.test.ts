@@ -118,7 +118,7 @@ describe.skipIf(!enabled)('current 768 configuration isolated acceptance', () =>
         return timed('answer_provider', async()=> {
           const body = JSON.parse(requestBodyText(init.body));
           if (JSON.stringify(body.response_format).includes('"requested_video"')) return chatCompletionResponse({ choices: [{ finish_reason: 'stop', message: {
-            role: 'assistant', content: JSON.stringify({ requested_video: null, query: 'What does recovery keep?', video_ids: null }),
+            role: 'assistant', content: JSON.stringify({ needs_course_info: false, requested_video: null, query: 'What does recovery keep?', video_ids: null }),
           } }] }, false, randomUUID());
           const searched = body.messages.some((message: {role:string})=>message.role==='tool');
           const message = searched ? {role:'assistant',content:JSON.stringify({segments:[{text:'Recovery keeps the current revision.',sourceIds:[1]}]})}
