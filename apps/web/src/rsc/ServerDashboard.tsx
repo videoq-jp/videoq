@@ -15,7 +15,7 @@ import '../index.css';
 const heading = 'mb-4 text-std-24B-150 md:text-std-32B-150';
 const section = 'mb-16 md:mb-24';
 const row = 'flex flex-wrap items-baseline justify-between gap-4 border-b border-solid-gray-200 py-4';
-const action = 'inline-block rounded-8 bg-blue-900 px-6 py-3 text-white no-underline focus-visible:outline-4 focus-visible:outline-offset-4';
+const action = 'inline-block rounded-8 bg-blue-900 px-6 py-3 text-white no-underline focus-visible:outline-4 focus-visible:outline-black focus-visible:outline-offset-4';
 const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFixed((value ?? 0) >= 10 * 1024 ** 3 ? 0 : 1);
 
 export async function ServerDashboard() {
@@ -54,7 +54,7 @@ export async function ServerDashboard() {
         </nav>
       </header>
       <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}>
-        <div className="mb-12 flex flex-wrap items-start justify-between gap-6">
+        <div className="mb-12 flex flex-col items-start justify-between gap-6 sm:flex-row">
           <div className="min-w-0 flex-1"><p>{t('home.welcome.badge')}</p><h1 className="mb-4 break-words text-std-32B-150">{t('home.welcome.greeting', { username: account.username })}</h1><p>{t('home.welcome.dailyMotivation')}</p></div>
           <ApplicationLink to={upload} className={action}>{t('home.actions.upload.title')}</ApplicationLink>
         </div>
@@ -72,7 +72,7 @@ export async function ServerDashboard() {
           </ol>
         </DashboardGuide>}
         {statistics.total > 0 && <section className={section}><h2 className={heading}>{t('home.stats.summaryTitle')}</h2>
-          <dl className="grid grid-cols-1 border-t border-solid-gray-420 sm:grid-cols-2 lg:grid-cols-4">{summary.map(([label, value]) => <div key={label} className={row}><dt>{label}</dt><dd className="text-std-20B-150">{value}</dd></div>)}</dl>
+          <dl className="grid grid-cols-1 border-t border-solid-gray-420 sm:grid-cols-2 lg:grid-cols-4">{summary.map(([label, value]) => <div key={label} className={`${row} sm:pr-6`}><dt>{label}</dt><dd className="text-std-20B-150">{value}</dd></div>)}</dl>
         </section>}
         <section className={section}><h2 className={heading}>{t('home.actions.sectionTitle')}</h2><ul className="border-t border-solid-gray-420">
           {actions.map(item => <li key={item.href} className="border-b border-solid-gray-200"><ApplicationLink to={item.href} className="block py-4"><span className="block text-std-17B-170">{item.title}</span>{item.description && <span className="block">{item.description}</span>}</ApplicationLink></li>)}

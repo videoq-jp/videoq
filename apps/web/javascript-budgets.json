@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums.",
+  "note": "Completed routes enforce their exit budgets; remaining regression ceilings preserve the pre-migration baseline. Targets are mandatory exit gates, run with --target; the full matrix is not yet satisfied. Bytes are individual gzip level 9 sums.",
   "routes": [
     {
       "name": "landing-ja",
@@ -176,9 +176,20 @@
     {
       "name": "dashboard",
       "path": "/ (authenticated)",
-      "regressionLimitGzipBytes": 417000,
+      "regressionLimitGzipBytes": 150000,
       "targetGzipBytes": 150000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -186,16 +197,30 @@
         "node_modules/@tanstack/react-query/",
         "node_modules/react-i18next/",
         "node_modules/i18next/",
-        "node_modules/katex/"
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
       ],
       "rscDocument": "dashboard"
     },
     {
       "name": "dashboard-en",
       "path": "/en/ (authenticated)",
-      "regressionLimitGzipBytes": 417000,
+      "regressionLimitGzipBytes": 150000,
       "targetGzipBytes": 150000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -203,7 +228,10 @@
         "node_modules/@tanstack/react-query/",
         "node_modules/react-i18next/",
         "node_modules/i18next/",
-        "node_modules/katex/"
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
       ],
       "rscDocument": "dashboard-en"
     },

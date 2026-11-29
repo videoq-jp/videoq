@@ -13,6 +13,7 @@ export function SessionBoundary({ subject, expiresAt, login, checkingLabel, fail
   const content = useRef<HTMLDivElement>(null);
   const epoch = useRef(0);
   const pending = useRef<AbortController | null>(null);
+  const focused = useRef(false);
   const hide = useCallback(() => {
     // Hide synchronously on tab/page suspension, including the BFCache snapshot.
     if (content.current) content.current.hidden = true;
@@ -49,31 +50,41 @@ export function SessionBoundary({ subject, expiresAt, login, checkingLabel, fail
     }
   }, [hide, login, subject]);
   useEffect(() => {
-    const visibility = () => { if (document.hidden) hide(); else void check(); };
-    const focus = () => { if (!document.hidden) void check(); };
+    focused.current = document.hasFocus();
+    const suspended = () => { focused.current = false; hide(); };
+    const visibility = () => { if (document.hidden) suspended(); else { focused.current = document.hasFocus(); void check(); } };
+    const focus = () => {
+      if (!document.hidden && !focused.current) { focused.current = true; void check(); }
+    };
+    const requested = () => { void check(); };
     const restored = (event: PageTransitionEvent) => { if (event.persisted) void check(); };
     // The pinned Better Auth client publishes session changes through this storage key.
     const storage = (event: StorageEvent) => { if (event.key === 'better-auth.message') void check(); };
-    const timer = setTimeout(() => { void check(); }, Math.min(2147483647, Math.max(0, deadline.time - Date.now())));
     window.addEventListener('focus', focus);
+    window.addEventListener('blur', suspended);
     window.addEventListener('pageshow', restored);
-    window.addEventListener('pagehide', hide);
+    window.addEventListener('pagehide', suspended);
     window.addEventListener('storage', storage);
     window.addEventListener(changingEvent, hide);
-    window.addEventListener(checkEvent, focus);
+    window.addEventListener(checkEvent, requested);
     document.addEventListener('visibilitychange', visibility);
     return () => {
       pending.current?.abort();
-      clearTimeout(timer);
       window.removeEventListener('focus', focus);
+      window.removeEventListener('blur', suspended);
       window.removeEventListener('pageshow', restored);
-      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pagehide', suspended);
       window.removeEventListener('storage', storage);
       window.removeEventListener(changingEvent, hide);
-      window.removeEventListener(checkEvent, focus);
+      window.removeEventListener(checkEvent, requested);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [check, deadline, hide]);
+  }, [check, hide]);
+  useEffect(() => {
+    // Renewing the expiry alarm must not cancel a newer identity check.
+    const timer = setTimeout(() => { void check(); }, Math.min(2147483647, Math.max(0, deadline.time - Date.now())));
+    return () => { clearTimeout(timer); };
+  }, [check, deadline]);
   return <>
     <div ref={content} hidden={status !== 'ready'}>{children}</div>
     {status === 'checking' && <p role="status" className="p-6">{checkingLabel}</p>}

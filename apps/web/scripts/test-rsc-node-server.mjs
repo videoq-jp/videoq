@@ -129,6 +129,7 @@ test('a presented session selects the private root without making anonymous root
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   const html = await response.text();
   assert.match(html, /<h1[^>]*>計測ユーザーさん<\/h1>/);
+  assert.match(html, /<title>ホーム \| VideoQ<\/title>/);
   assert.ok(html.includes('計測用の講義動画'));
   assert.doesNotMatch(html, /performance@example\.test|must-not-be-serialized|\/assets\/LegacyApp-/);
   for (const path of ['/_.rsc', '/en/_.rsc']) {

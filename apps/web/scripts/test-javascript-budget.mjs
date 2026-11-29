@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { htmlJavascript, staticClosure } from './javascript-budget.mjs';
 import { measureBuild } from './javascript-budget.mjs';
+import { automaticDiscoveryPaths, discoveryJavascript } from './rsc-discovery-budget.mjs';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,6 +31,7 @@ test('requires rendered RSC HTML and follows its bootstrap dependencies rather t
     assert.deepEqual(report.rows[0].files, ['assets/entry.js']);
     assert.equal(report.rows[0].targetPassed, true);
     assert.ok(report.rows[0].inlineJavascriptBytes > 0);
+    await assert.rejects(measureBuild({ directory, graph, budgets, documents: { dashboard: '<a href="/legacy" data-discover="true">Legacy</a><script>import("/assets/entry.js")</script>' } }), /automatic route discovery/);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
@@ -82,4 +84,37 @@ test('includes shared static dependencies once, tolerates cycles, excludes inter
   ];
   assert.deepEqual(staticClosure(chunks, ['a.js', 'b.js']), ['a.js', 'b.js', 'shared.js']);
   assert.throws(() => staticClosure(chunks, ['missing.js']), /Missing JavaScript chunk/);
+});
+
+
+test('accounts for route-discovery imports and rejects unknown references', () => {
+  assert.deepEqual(automaticDiscoveryPaths('<a data-discover="true" href="/en/?q=1">EN</a><a href="/legacy">Other</a><form data-discover="true" action="/search"></form>'), ['/en/', '/search']);
+  assert.throws(() => automaticDiscoveryPaths('<a data-discover="true" href="https://other.invalid/">Other</a>'), /external route discovery/);
+  const flight = '1:I["dashboard",[],"meta",1]\n2:I["dashboard",[],"meta",1]\n0:{"type":"manifest"}';
+  assert.deepEqual(discoveryJavascript(flight, { dashboard: { js: ['/assets/home.js', '/assets/shared.js'] } }), ['assets/home.js', 'assets/shared.js']);
+  assert.throws(() => discoveryJavascript(flight, {}), /Unaccounted discovery client reference/);
+  assert.throws(() => discoveryJavascript('0:{}', {}), /Missing discovery import records/);
+});
+
+test('adds captured discovery dependencies to the same forbidden-module and gzip checks', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'videoq-discovery-budget-'));
+  try {
+    await writeFile(join(directory, 'entry.js'), 'console.log("entry");');
+    await writeFile(join(directory, 'discovered.js'), 'console.log("discovered");');
+    const graph = { schemaVersion: 1, chunks: [
+      { file: 'entry.js', imports: [], modules: ['entry.ts'] },
+      { file: 'discovered.js', imports: [], modules: ['forbidden.ts'] },
+    ] };
+    const options = { directory, graph,
+      budgets: { schemaVersion: 1, routes: [{ name: 'home', path: '/', rscDocument: 'home', forbiddenModules: ['forbidden.ts'], regressionLimitGzipBytes: 1000, targetGzipBytes: 1000 }] },
+      documents: { home: '<script src="/entry.js"></script><a data-discover="true" href="/en/">EN</a>' },
+      discovery: { home: { paths: ['/en/'], files: ['discovered.js'], payloadBytes: 200 } },
+    };
+    const report = await measureBuild(options);
+    assert.deepEqual(report.rows[0].files, ['discovered.js', 'entry.js']);
+    assert.equal(report.rows[0].regressionPassed, false);
+    assert.equal(report.rows[0].discoveryPayloadBytes, 200);
+    options.discovery.home.paths = ['/other'];
+    await assert.rejects(measureBuild(options), /unaccounted client dependencies/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });

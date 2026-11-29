@@ -31,32 +31,61 @@ boundary. It hides content while checking changed sessions and handles focus,
 visibility, storage events, expiry and page restoration. Full authentication and
 route-cache ownership must be validated and completed before release.
 
-## Current checks
+## Current checks (updated 2026-11-30)
 
-- Complete web/RSC build, typechecks and lint passed.
-- Frontend suite: **137 files / 1,626 tests**, line coverage 94.72%.
-- Six new server tests exercise one-request reuse/batching, concurrent account
-  and language isolation, anonymous/expired native-document redirects, preserved
-  API rejection and independent server translations.
-- Node HTTP/security/pricing: **26 passed**. Root checks require an actual h1 and
-  video content, no unused account email/session secrets and no LegacyApp preload.
-- Local workerd: **7 passed / 1 existing HTTP/1 disconnect TODO**; it also requires
-  actual home content in both languages rather than just a loading response.
+- RSC build, application typechecks and standalone lint passed after the route split.
+- Focused server/session tests: **13 passed**. Budget accounting tests: **8 passed**.
+- Local workerd: **7 passed / 1 existing HTTP/1 disconnect TODO**.
+- Node HTTP/security/pricing: **26 passed**, including actual account/video content
+  and localized document titles. Earlier full frontend and workerd results are
+  historical; they are not a new full-suite run of this revision.
+- Dedicated Japanese/English dashboard route modules isolate legacy Client
+  references. The legacy ServerComponent imports its Client leaf dynamically, so
+  route metadata does not pull the legacy app's dependencies into discovery.
+- Application links disable eager discovery. Language links retain framework
+  discovery: disabling it reproduced a blank root navigation from English;
+  changing route discovery to initial mode alone did not fix that behavior.
+- Build accounting now captures the actual framework discovery response for the
+  rendered discovery links, resolves its Client references through Vite's emitted
+  asset manifest, and adds their static imports to the same gzip/module budget.
+  Missing discovery evidence or unknown references fail the check. Inline scripts,
+  literal bootstrap imports and the separate RSC client graph remain included.
+- Current individual gzip sums: Japanese **124,155 bytes**, English **123,888
+  bytes**, including language-route discovery dependencies. Both are below the
+  150,000-byte dashboard cap, with no forbidden legacy/auth/query/i18n/chart/media
+  modules in the closure. Other unmigrated pages still miss their final targets.
+- A real Ego browser against the synthetic local workerd fixture downloaded
+  exactly the nine files in the English budget closure. English → Japanese →
+  English retained account content, titles and language. This verifies dependency
+  accounting and navigation, not compressed production transfer or CPU savings.
+- At 390 CSS pixels the page had no horizontal overflow; visual inspection
+  prompted a stacked mobile greeting/action layout, then confirmed the fix.
+  Evidence: [browser](server-dashboard-2026-11-30/browser.json),
+  [build accounting](server-dashboard-2026-11-30/javascript-budget.json).
 
 ## Remaining before dashboard acceptance
 
-- Verify actual browser bootstrapping, responsive presentation, guide preference,
-  timezone/language changes, navigation into/out of legacy routes and logout.
+- Complete guide preference, navigation into/out of legacy routes and logout
+  checks. Initial bootstrapping, language round trips and responsive presentation
+  have been checked against the synthetic fixture.
 - Finish persistent identity ownership across route changes/cached Flight data;
   test account switching, expiry, API failure, hidden/restored pages and BFCache.
 - Revalidate Server-owned dashboard data after focus and relevant mutations;
   identity verification alone must not leave counts/profile/video state stale.
-- Account for the actual RSC HTML, bootstrap imports and client module graph in
-  the dashboard budget. The current dashboard budget still starts from the old
-  SPA shell and cannot establish the new route's JavaScript size. Capture matched
-  browser transfer/CPU/interaction evidence before tightening the exit budget.
+- Capture matched before/after browser transfer, CPU and interaction evidence.
+  The current budget establishes the built dependency closure and gzip sum; local
+  browser resource matching does not establish production performance.
 - Migrate shared courses, lists, detail, settings and admin with their appropriate
   interaction islands; this first home route does not complete #1820.
 - Keep the base CI/native installer lifecycle gates and known workerd limitation
   visible. The AMD64 library failure is fixed locally in the base PR; this branch
   does not waive its CI acceptance.
+
+## Base CI observation
+
+The native lifecycle job in run 46272267633 completed its web image build
+successfully (image `sha256:c137c0b303574d0623ca839a0eb72b52a09141e99650bb096d8df2aff8c4fcf5`).
+The combined build step failed because the API image's OpenSSL test attempted to
+bind an occupied address (`70-test_sslrecords.t`, `BIO_bind: Address in use`).
+Artifact 15315084814 retains the component logs. Later web smoke/install gates
+were skipped, so this is not full native acceptance of the runtime PR.

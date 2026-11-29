@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Link, useNavigate, type LinkProps } from 'react-router';
 
 /** Server-rendered text/children use the app router without importing AppRoot. */
-export function ApplicationLink(props: LinkProps) { return <Link {...props} />; }
+export function ApplicationLink(props: LinkProps) { return <Link {...props} discover="none" prefetch="none" />; }
 
 function rememberLocale(locale: 'ja' | 'en') {
   try { localStorage.setItem('videoq.locale', locale); } catch { /* URL still selects the language */ }
@@ -11,7 +11,7 @@ function rememberLocale(locale: 'ja' | 'en') {
 }
 
 export function LanguageLink({ locale, ...props }: LinkProps & { locale: 'ja' | 'en' }) {
-  return <Link {...props} onClick={() => { rememberLocale(locale); }} />;
+  return <Link {...props} discover="render" prefetch="none" onClick={() => { rememberLocale(locale); }} />;
 }
 
 /** Bridge existing explicit localStorage preferences to a server-readable cookie. */

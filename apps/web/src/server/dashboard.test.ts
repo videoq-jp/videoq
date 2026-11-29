@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import api from '../../scripts/fixtures/rsc-api.mjs';
 import { createRequestScope, withRequestScope } from './request-scope.server';
-import { dashboardData } from './dashboard.server';
+import { dashboardData, dashboardLoader } from './dashboard.server';
 import { serverTranslations } from './translations.server';
 
-function scope(identity: string | null, locale: 'ja' | 'en' = 'ja') {
+function scope(identity: string | null, locale: 'ja' | 'en' = 'ja', preference?: 'ja' | 'en') {
   const fetchApi = vi.fn((request: Request) => api.fetch(request));
   const context = createRequestScope(new Request(`https://web.example.test/${locale === 'en' ? 'en/' : ''}`, {
-    headers: identity ? { Cookie: `better-auth.session_token=${identity}` } : {},
+    headers: identity ? { Cookie: `better-auth.session_token=${identity}${preference ? `; videoq.locale=${preference}` : ''}` } : {},
   }), { apiOrigin: 'https://api.example.test', fetchApi, release: 'dashboard-test', environment: 'test' });
   return { context, fetchApi };
 }
@@ -16,6 +16,7 @@ describe('server dashboard initial reads', () => {
   it('shares loader/render data within one request and keeps independent reads in one batch', async () => {
     const { context, fetchApi } = scope('member');
     await withRequestScope(context, async () => {
+      expect(await dashboardLoader()).toEqual({ title: 'ホーム | VideoQ' });
       const [first, second] = await Promise.all([dashboardData(), dashboardData()]);
       expect(first).toBe(second);
       expect(first.account.username).toBe('計測ユーザー');
@@ -62,6 +63,32 @@ describe('server dashboard initial reads', () => {
     const { context } = scope('denied');
     await withRequestScope(context, async () => {
       await expect(dashboardData()).rejects.toMatchObject({ status: 403 });
+    });
+  });
+
+  it('uses an explicit English preference before reading private dashboard data', async () => {
+    const { context, fetchApi } = scope('member', 'ja', 'en');
+    await withRequestScope(context, async () => {
+      try { await dashboardLoader(); throw new Error('Expected preference redirect'); }
+      catch (error) {
+        expect(error).toBeInstanceOf(Response);
+        expect((error as Response).headers.get('Location')).toBe('/en/');
+      }
+    });
+    expect(fetchApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not expose an unavailable API response after valid authentication', async () => {
+    const { context, fetchApi } = scope('member');
+    fetchApi.mockImplementation(request => new URL(request.url).pathname === '/api/auth/get-session'
+      ? api.fetch(request) : Promise.resolve(new Response('private upstream details', { status: 500 })));
+    await withRequestScope(context, async () => {
+      try { await dashboardData(); throw new Error('Expected API failure'); }
+      catch (error) {
+        expect(error).toBeInstanceOf(Response);
+        expect((error as Response).status).toBe(503);
+        expect(await (error as Response).text()).toBe('');
+      }
     });
   });
 });

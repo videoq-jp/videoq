@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
 import { parse as parseJavascript } from 'acorn';
+import { automaticDiscoveryPaths } from './rsc-discovery-budget.mjs';
 
 export function htmlJavascript(html) {
   const files = new Set();
@@ -67,7 +68,7 @@ function inlineJavascript(html) {
   return scripts.filter(script => script.length > 0);
 }
 
-export async function measureBuild({ directory, graph, budgets, documents = {}, rscGraph = graph }) {
+export async function measureBuild({ directory, graph, budgets, documents = {}, discovery = {}, rscGraph = graph }) {
   if (graph.schemaVersion !== 1 || budgets.schemaVersion !== 1) throw new Error('Unsupported budget/graph schema');
   const rows = [];
   for (const route of budgets.routes) {
@@ -75,6 +76,12 @@ export async function measureBuild({ directory, graph, budgets, documents = {}, 
     const html = route.rscDocument ? documents[route.rscDocument] : await readFile(resolve(directory, route.html), 'utf8');
     if (typeof html !== 'string') throw new Error(`Missing rendered document for ${route.name}`);
     const roots = htmlJavascript(html);
+    const paths = route.rscDocument ? automaticDiscoveryPaths(html, route.path) : [];
+    if (paths.length) {
+      const captured = discovery[route.rscDocument];
+      if (!captured || JSON.stringify(captured.paths) !== JSON.stringify(paths) || !captured.files?.length) throw new Error(`${route.name}: automatic route discovery loads unaccounted client dependencies`);
+      roots.push(...captured.files);
+    }
     if (route.source) {
       const matches = routeGraph.chunks.filter(chunk => chunk.modules.some(id => `/${id}`.endsWith(route.source)));
       if (matches.length !== 1) throw new Error(`${route.name}: expected one route chunk for ${route.source}, got ${matches.length}`);
@@ -89,6 +96,7 @@ export async function measureBuild({ directory, graph, budgets, documents = {}, 
     const targetForbidden = (route.targetForbiddenModules ?? []).filter(pattern => modules.some(id => id.includes(pattern)));
     rows.push({
       name: route.name, path: route.path, htmlBytes: Buffer.byteLength(html),
+      discoveryPayloadBytes: discovery[route.rscDocument]?.payloadBytes ?? 0,
       inlineJavascriptBytes: inline.reduce((sum, content) => sum + content.length, 0),
       javascriptBytes: contents.reduce((sum, content) => sum + content.length, 0), gzipBytes,
       regressionLimitGzipBytes: route.regressionLimitGzipBytes, targetGzipBytes: route.targetGzipBytes,
@@ -98,7 +106,7 @@ export async function measureBuild({ directory, graph, budgets, documents = {}, 
   }
   return {
     schemaVersion: 1,
-    method: 'Actual configured HTML scripts/preloads/literal bootstrap imports + transitive static chunk imports + named route chunk + executable inline script bodies; individual gzip level 9 sums (inline is also part of HTML, not additive wire transfer); later dynamic imports excluded until selected. Not observed browser transfers or execution.',
+    method: 'Actual configured HTML scripts/preloads/literal bootstrap imports + captured automatic route-discovery client references + transitive static chunk imports + named route chunk + executable inline script bodies; individual gzip level 9 sums (inline is also part of HTML, not additive wire transfer); later dynamic imports excluded until selected. Not observed browser transfers or execution.',
     rows,
   };
 }
@@ -109,6 +117,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const graph = JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-javascript-graph.json'), 'utf8'));
   let documents;
   let rscGraph;
+  let discovery;
   if (budgets.routes.some(route => route.rscDocument)) {
     const rsc = JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-rsc-javascript-graph.json'), 'utf8'));
     const captured = JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-rsc-budget-documents.json'), 'utf8'));
@@ -116,10 +125,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (rsc.schemaVersion !== 1 || captured.schemaVersion !== 1 || captured.release !== release.id) throw new Error('Missing or stale RSC build evidence');
     rscGraph = rsc;
     documents = captured.documents;
+    discovery = captured.discovery;
   }
   const report = await measureBuild({
     directory: resolve(web, 'dist'),
-    graph, budgets, documents, rscGraph,
+    graph, budgets, documents, discovery, rscGraph,
   });
   const outputIndex = process.argv.indexOf('--output');
   if (outputIndex !== -1) await writeFile(process.argv[outputIndex + 1], JSON.stringify(report, null, 2) + '\n');

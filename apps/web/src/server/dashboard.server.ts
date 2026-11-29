@@ -16,6 +16,7 @@ async function readDashboard() {
   const scope = requestScope();
   const session = await scope.session();
   if (!session) throw redirect(scope.locale === 'en' ? '/en/' : '/', { headers: { 'X-Remix-Reload-Document': 'true' } });
+  if (scope.locale === 'ja' && (scope.request.headers.get('Cookie') ?? '').split(';').some(part => part.trim() === 'videoq.locale=en')) throw redirect('/en/');
   // These independent reads share one API batch; no browser query waterfall.
   const [account, videos, courses, statistics] = await Promise.all([
     checkedQuery(scope.rpc.account.me.query()),
@@ -30,4 +31,9 @@ async function readDashboard() {
     guide: gettingStartedState({ hasVideos: statistics.total > 0, hasProcessingVideos: processing > 0,
       hasCompletedVideos: statistics.completed > 0, hasCourse: ownedCourse !== null,
       hasCourseVideos: (ownedCourse?.video_count ?? 0) > 0, hasAskedQuestion: (history?.meta.total ?? 0) > 0 }) };
+}
+
+export async function dashboardLoader() {
+  await dashboardData();
+  return { title: requestScope().locale === 'en' ? 'Home | VideoQ' : 'ホーム | VideoQ' };
 }
