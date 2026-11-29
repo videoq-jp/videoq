@@ -525,7 +525,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       const planning = JSON.stringify(body.response_format).includes('"requested_video"');
       if (!planning) bodies.push(body);
       const content = planning
-        ? { requested_video: null, query: plannedQuery, video_ids: null }
+        ? { needs_course_info: false, requested_video: null, query: plannedQuery, video_ids: null }
         : { segments: [{ text: 'Grounded answer.', sourceIds: plannedQuery === 'second' ? [2] : [1] }] };
       return Promise.resolve(chatCompletionResponse({ choices: [{ finish_reason: 'stop',
         message: { role: 'assistant', content: JSON.stringify(content) },
