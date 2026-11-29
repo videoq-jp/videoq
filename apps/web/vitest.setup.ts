@@ -271,8 +271,8 @@ globalThis.__setMockLanguage = (language: 'en' | 'ja') => {
   mockLanguage = language
 }
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
+vi.mock('react-router', async () => {
+  const actual = await vi.importActual('react-router')
   type MockLinkProps = {
     children?: React.ReactNode
     to?: unknown

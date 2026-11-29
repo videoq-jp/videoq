@@ -6,6 +6,10 @@
 **/node_modules
 **/dist
 apps/docs/build
+apps/web/build
+apps/web/.rsc-version-probe.config.ts
+# Architecture lint tests create short-lived source examples.
+**/eslint-config-*
 apps/docs/.docusaurus
 **/.wrangler
 **/__pycache__

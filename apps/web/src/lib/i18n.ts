@@ -1,6 +1,6 @@
 import { isOnprem } from "@/lib/deployment";
 import { createElement } from 'react';
-import { useNavigate, useLocation, useParams, Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom';
+import { useNavigate, useLocation, useParams, Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect } from 'react';
 import { locales, defaultLocale, type Locale } from '@/i18n/config';

@@ -36,6 +36,22 @@ test('web uploads include the hashed Text module imported by the prebuilt Worker
   const result = deploymentConfig({ name: 'videoq-web', env: { production: { name: 'videoq-web' } } }, 'web', '/artifacts');
   assert.ok(result.rules.some(rule => rule.type === 'Text' && rule.globs.includes('**/*-_headers')));
   assert.equal(result.preserve_file_names, true);
+  assert.equal(result.main, '/artifacts/web/worker/rsc.js');
+});
+
+test('RSC production artifacts carry API binding, version metadata and server source maps', () => {
+  const original = { name: 'videoq-web-dev', services: [{ binding: 'API', service: 'videoq-api-dev' }],
+    version_metadata: { binding: 'DEV_VERSION' }, upload_source_maps: true,
+    env: { production: { name: 'videoq-web', services: [{ binding: 'API', service: 'videoq-api' }], version_metadata: { binding: 'VERSION' } } } };
+  const production = deploymentConfig(original, 'web', '/artifacts');
+  assert.deepEqual(production.services, [{ binding: 'API', service: 'videoq-api' }]);
+  assert.deepEqual(production.version_metadata, { binding: 'VERSION' });
+  assert.equal(production.upload_source_maps, true);
+  delete original.env.production.services;
+  delete original.env.production.version_metadata;
+  const missing = deploymentConfig(original, 'web', '/artifacts');
+  assert.equal(missing.services, undefined);
+  assert.equal(missing.version_metadata, undefined);
 });
 
 test('symlinked artifacts fail before credentials are used', () => {

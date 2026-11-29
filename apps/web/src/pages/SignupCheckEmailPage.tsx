@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { getSafeNextPath } from '@/lib/authRedirect';
 import { Link } from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';

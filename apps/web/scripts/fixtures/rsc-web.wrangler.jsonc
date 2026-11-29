@@ -1,0 +1,16 @@
+{
+  "name": "videoq-rsc-test-web",
+  "main": "./rsc-web.mjs",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat", "request_signal_passthrough"],
+  "services": [{ "binding": "API", "service": "videoq-rsc-test-api" }],
+  "version_metadata": { "binding": "VERSION" },
+  "vars": { "ENVIRONMENT": "development" },
+  "assets": {
+    "directory": "../../dist",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+  "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": false }]
+}

@@ -2,7 +2,7 @@ import { startLandingVisit } from '@/lib/landingAnalytics';
 import { planPurchaseAction } from '@/application/plan-purchase';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { trpc } from '@/lib/trpc';
 import { useAuthSession } from '@/lib/authSession';

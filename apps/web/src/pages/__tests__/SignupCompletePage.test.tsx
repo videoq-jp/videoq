@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import SignupCompletePage from '../SignupCompletePage';
 import { completeSignupTracking } from '@/lib/landingAnalytics';
 import * as authSession from '@/lib/authSession';

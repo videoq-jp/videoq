@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { moodleManagementContext, parseMoodleManagementSearch } from '@videoq/trpc/moodle-management';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { MessageAlert } from '@/components/common/MessageAlert';

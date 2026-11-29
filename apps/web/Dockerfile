@@ -81,11 +81,15 @@ RUN npm run build --workspace @videoq/web
 RUN if [ "$VITE_DEPLOYMENT_EDITION" = onprem ]; then node apps/web/scripts/check-onprem-build.mjs apps/web/dist; fi
 RUN node apps/web/scripts/nginx-headers.mjs /tmp/security-headers.inc.template
 
+FROM build AS runtime-dependencies
+RUN npm prune --omit=dev --workspace @videoq/web --ignore-scripts --no-audit --no-fund
 
 FROM nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7 AS runtime
 
 # Refresh the pinned base's Brotli, curl, Expat and libxslt security fixes.
 RUN apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' 'libexpat>=2.10.0-r0' 'libxslt>=1.1.43-r4'
+RUN apk add --no-cache libstdc++
+COPY --from=openssl-security-base /usr/local/bin/node /usr/local/bin/node
 # Alpine stable still ships OpenSSL 3.5.9-r0. The official r1 backports fix
 # CVE-2026-88823, CVE-2026-95691, CVE-2026-95692 and CVE-2026-107496.
 RUN apk add --no-cache --upgrade \
@@ -103,6 +107,20 @@ COPY --chmod=755 apps/web/scripts/15-videoq-csp.envsh /docker-entrypoint.d/15-vi
 ENV VIDEOQ_CSP_STORAGE_ORIGINS=""
 
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
+COPY --from=runtime-dependencies /workspace/node_modules /opt/videoq/node_modules
+COPY --from=runtime-dependencies /workspace/apps/web/node_modules /opt/videoq/apps/web/node_modules
+COPY --from=build /workspace/apps/web/build/rsc/server /opt/videoq/apps/web/build/rsc/server
+COPY --from=build /workspace/apps/web/build/rsc/release.json /opt/videoq/apps/web/build/rsc/release.json
+COPY --from=build /workspace/apps/web/package.json /opt/videoq/apps/web/package.json
+COPY apps/web/public/_headers /opt/videoq/apps/web/public/_headers
+COPY apps/web/scripts/rsc-node-server.mjs apps/web/scripts/runtime-security.mjs /opt/videoq/apps/web/scripts/
+COPY --chmod=755 apps/web/scripts/start-web.sh /usr/local/bin/videoq-web
+RUN ln -s /usr/share/nginx/html /opt/videoq/apps/web/dist
+ENV NODE_ENV=production
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=3 CMD node -e 'fetch("http://127.0.0.1/health",{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'
+ENTRYPOINT ["/usr/local/bin/videoq-web"]
+CMD []
 COPY LICENSE /usr/share/licenses/videoq/LICENSE
 
 EXPOSE 80

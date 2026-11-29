@@ -65,7 +65,17 @@ An isolated Node production probe has verified these exact versions can build an
 
 Registry peer constraints for `@react-router/dev@7.18.5` include Vite 8, `@vitejs/plugin-rsc ~0.5.21`, and `react-server-dom-webpack ^19.2.3`; the probe resolved the exact versions above. This is Node evidence, not proof of Workers integration or full application compatibility. Build warnings about directive preservation were emitted; actual Server output and the counter click were checked. Probe: `node apps/web/scripts/rsc-compatibility-probe.mjs`.
 
-For Workers integration, registry metadata for `@cloudflare/vite-plugin@1.70.2` requires Vite `^6.1 || ^7 || ^8` and Wrangler `^4.168.0`; current Wrangler is older. #1818 must select and pin a matching pair, test the actual Worker runtime, and record it before claiming platform compatibility.
+For Workers integration, registry metadata for `@cloudflare/vite-plugin@1.70.2` requires Vite `^6.1 || ^7 || ^8` and Wrangler `^4.168.0`. The baseline lockfile had an older Wrangler. That adapter pairing was considered; the integration below instead calls the prebuilt renderer's Fetch handler from the Worker.
+
+The #1818 integration now uses React Router / `@react-router/dev` **8.5.3**,
+React / React DOM / RSC **19.3.1**, Vite **8.3.8**, plugin-rsc **0.5.39**, and
+Wrangler **4.169.1**. Version 8 supplies nonce support in the maintained RSC/SSR
+request handler. The same prebuilt renderer executes under Node and workerd;
+Workers does not require a second Vite platform plugin for this arrangement.
+There is no `react-router-dom@8.5.3`; application and demo imports use
+`react-router`. The current client leaf is transitional and must be replaced
+with the display/interaction boundaries described above. Runtime verification
+and remaining gates are recorded in [the integration report](../validation/rsc-runtime-2026-11-29.md).
 
 Pin React/RSC/router/plugin versions in the application lockfile as one validated set. Do not follow canary automatically. Update security patches promptly, rerun dual-runtime, CSP, navigation, cache-isolation and version-skew checks. React Router RSC remains experimental; even minor/patch updates require release-note review and measured bundle comparison.
 

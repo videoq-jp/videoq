@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc'
 import path from 'path'
 import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { deploymentEdition } from '../../packages/domain/src/deployment'
+import { deploymentAliases } from './deployment-aliases'
 
 // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
 const reactPlugin = react() as unknown as PluginOption
@@ -27,7 +28,7 @@ const onprem = deploymentEdition(process.env.VITE_DEPLOYMENT_EDITION) === 'onpre
 
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8787'
 const vendorChunks: Record<string, string[]> = {
-  'vendor-router': ['react-router-dom'],
+  'vendor-router': ['react-router'],
   'vendor-i18n': ['i18next', 'react-i18next'],
   'vendor-ui': ['lucide-react'],
   'vendor-charts': ['recharts'],
@@ -57,13 +58,7 @@ export default defineConfig({
     },
   }] : [])],
   resolve: {
-    alias: [
-      ...(onprem ? ['LandingPage', 'TryPage', 'PricingPage', 'LegalPage', 'SignupPage', 'SignupCheckEmailPage',
-        'SignupCompletePage', 'ForgotPasswordPage', 'VerifyEmailPage', 'EmailChangeConfirmPage', 'GuideIndexPage', 'GuidePage'].map(page => ({
-        find: new RegExp(`^@/pages/${page}$`), replacement: path.resolve(__dirname, 'src/pages/UnavailablePage.tsx'),
-      })) : []),
-      { find: '@', replacement: path.resolve(__dirname, './src') },
-    ],
+    alias: deploymentAliases(import.meta.dirname, onprem),
   },
   server: {
     // CLI `--host 0.0.0.0` (compose) overrides; default stays loopback for host-only Vite.

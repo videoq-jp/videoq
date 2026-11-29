@@ -1,6 +1,6 @@
 import { useAuthSession } from '@/lib/authSession';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router';
 import { isOnprem } from '@/lib/deployment';
 import LandingPage from '@/pages/LandingPage';
 

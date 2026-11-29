@@ -7,7 +7,7 @@ type Fixture = { user: { id: string; email: string } | null; navigate: ReturnTyp
 const fixture = vi.hoisted<Fixture>(() => ({ user: { id: 'alice', email: 'alice@school.example' }, navigate: vi.fn() }));
 vi.mock('@/lib/authSession', () => ({ useAuthSession: () => ({ data: { user: fixture.user }, isPending: false }) }));
 vi.mock('@/lib/i18n', () => ({ useI18nNavigate: () => fixture.navigate }));
-vi.mock('react-router-dom', () => ({ useLocation: () => ({ pathname: '/ja/teaching/connect', search: '?ticket=' + 'a'.repeat(64) }) }));
+vi.mock('react-router', () => ({ useLocation: () => ({ pathname: '/ja/teaching/connect', search: '?ticket=' + 'a'.repeat(64) }) }));
 function mount() { return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><TeachingConnectPage /></QueryClientProvider>); }
 const review = { provider: 'classroom', title: 'Math', teacherName: 'Teacher A', contextId: 'class-a', courses: [{ id: 12, name: 'Basic' }, { id: 13, name: 'Advanced' }] };
 beforeEach(() => {

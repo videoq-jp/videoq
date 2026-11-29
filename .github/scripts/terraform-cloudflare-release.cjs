@@ -6,6 +6,13 @@ const os = require('node:os');
 const {spawnSync} = require('node:child_process');
 const ACCOUNT = '12daec56fdba43f677f2766ee26a5a39';
 const WORKERS = {api:'videoq-api',web:'videoq-web',docs:'videoq-docs',maintenance:'videoq-maintenance-prod'};
+function singleReleaseVersion(state) {
+  const versions=(state.resources || []).filter(resource=>resource.type==='cloudflare_worker_version')
+    .flatMap(resource=>resource.instances || []).filter(instance=>!instance.deposed);
+  const version=versions[0]?.attributes;
+  if(versions.length!==1 || typeof version?.id!=='string' || !/^[a-zA-Z0-9_-]+$/.test(version.id)) throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
+  return version;
+}
 function releaseVersion(config, settings, versionId, migrationTag) {
   const existing = new Map(settings.bindings.map(binding=>[binding.name,binding]));
   const bindings = new Map();
@@ -27,7 +34,15 @@ function releaseVersion(config, settings, versionId, migrationTag) {
   }
   if (config.ai) add({type:'ai',name:config.ai.binding});
   if (config.assets?.binding) add({type:'assets',name:config.assets.binding});
-  if (config.hyperdrive?.length || config.services?.length || config.kv_namespaces?.length) throw Error('UNREVIEWED_BINDING_TYPE');
+  // cloudflare_worker_version 5.29.0: service and version_metadata bindings.
+  for (const binding of config.services || []) {
+    if (!binding.binding || !binding.service) throw Error('INVALID_SERVICE_BINDING');
+    add({type:'service',name:binding.binding,service:binding.service,
+      ...(binding.environment ? {environment:binding.environment}:{}),
+      ...(binding.entrypoint ? {entrypoint:binding.entrypoint}:{})});
+  }
+  if (config.version_metadata) add({type:'version_metadata',name:config.version_metadata.binding});
+  if (config.hyperdrive?.length || config.kv_namespaces?.length) throw Error('UNREVIEWED_BINDING_TYPE');
   const crons=config.triggers?.crons || [];
   const expected=config.name==='videoq-api'?['17 3 * * *']:[];
   if(JSON.stringify(crons)!==JSON.stringify(expected))throw Error('CRON_DEFINITIONS_BELONG_TO_TERRAFORM_FOUNDATION');
@@ -92,10 +107,7 @@ async function main() {
   try {
     tf(['init','-lockfile=readonly','-input=false']);
     const state=tf(['state','pull'],{json:true});
-    const versions=state.resources.find(resource=>resource.type==='cloudflare_worker_version')?.instances.filter(instance=>!instance.deposed) || [];
-    if(versions.length!==1)throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
-    const version=versions[0].attributes;
-    if(!version?.id)throw Error('TERRAFORM_RELEASE_MUST_BE_ADOPTED_FIRST');
+    const version=singleReleaseVersion(state);
     async function assertActive() {
       const live=await api('deployments');const active=live.deployments[0]?.versions;
       if(active?.length!==1 || active[0].version_id!==version.id || active[0].percentage!==100)throw Error('ACTIVE_VERSION_DRIFT_REQUIRES_RECONCILIATION');
@@ -114,8 +126,12 @@ async function main() {
     }
     await assertActive();
     tf(['apply','-json','-input=false',plan]);
+    if(component==='web' && process.env.GITHUB_OUTPUT) {
+      const deployed=singleReleaseVersion(tf(['state','pull'],{json:true}));
+      fs.appendFileSync(process.env.GITHUB_OUTPUT,`version_id=${deployed.id}\n`);
+    }
     console.log(`Deployed ${name} through Terraform with R2 state.`);
   } finally {fs.rmSync(work,{recursive:true,force:true});}
 }
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={releaseVersion,releaseMigrationTag};
+module.exports={releaseVersion,releaseMigrationTag,singleReleaseVersion};

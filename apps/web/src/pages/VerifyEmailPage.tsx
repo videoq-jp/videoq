@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useI18nNavigate } from '@/lib/i18n';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';

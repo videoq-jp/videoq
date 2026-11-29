@@ -1,12 +1,12 @@
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 import App from '@/App';
 import i18n from '@/i18n/config';
 import { trpc } from '@/lib/trpc';
 
 // Exercise the real router, translated links, and persistent layout together.
-vi.unmock('react-router-dom');
+vi.unmock('react-router');
 vi.unmock('react-i18next');
 vi.unmock('@/lib/i18n');
 vi.unmock('@/components/layout/AppNav');

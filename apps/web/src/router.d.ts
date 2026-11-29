@@ -1,4 +1,4 @@
-import type { NavigateOptions, To } from 'react-router-dom';
+import type { NavigateOptions, To } from 'react-router';
 
 // AppRoot uses BrowserRouter (declarative mode), whose navigate returns void.
 declare module 'react-router' {

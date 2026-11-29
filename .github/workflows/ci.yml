@@ -917,6 +917,10 @@ jobs:
         run: |
           npm run test:javascript --workspace @videoq/web
           npm run check:javascript --workspace @videoq/web
+      - name: Test RSC Node HTTP contract
+        run: npm run test:rsc --workspace @videoq/web
+      - name: Test RSC API Service Binding in workerd
+        run: npm run test:rsc:worker --workspace @videoq/web
       - name: Lint demo compositions
         run: npm run lint --workspace @videoq/demo-video
       - name: Check demo composition types
