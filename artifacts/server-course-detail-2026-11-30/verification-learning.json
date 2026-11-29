@@ -1,0 +1,55 @@
+{
+  "source": "3f8a922ef47f03c8cd0770ecda0671fb0977a547",
+  "scope": "Server-prepared overview/learning panels, interaction-only existing QA island, shared prepared tab binding. Main detail Server route remains unconnected.",
+  "checks": {
+    "focused": {
+      "files": 5,
+      "passed": 76
+    },
+    "coverage": {
+      "files": 177,
+      "passed": 1944,
+      "lines": 95.66,
+      "branches": 86.12
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed for identical production code before a test-only type-annotation correction; final typecheck/lint/full units cover final tests",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "unchangedJavascriptRegressionBudgets": "passed",
+    "overviewComparison": {
+      "reference": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+      "passed": 3,
+      "states": [
+        "video and course descriptions",
+        "course description only",
+        "no descriptions"
+      ],
+      "method": "Original main learning-details and tab modules compared with prepared Server learning view in a real Router/selection/viewer fixture. Canonicalized generated ID/ARIA reference values and attribute order. Inactive original QA content stubbed null, because new hidden QA is intentionally not loaded. Temporary fixtures removed."
+    }
+  },
+  "verifiedBehavior": [
+    "No QA module load while overview is shown",
+    "Draft retained across tabs, selection changes and admission checks",
+    "Selected ID/title and citation playback use existing selection/viewer",
+    "Module load failure shows original alert/button presentation and retries a new lazy component",
+    "Owner/course/locale changes discard private learning lifetime",
+    "Late module completion cannot mount after unmount",
+    "QA waits for expected authenticated subject, mismatches notify root",
+    "Inactive/unadmitted QA disables query activity and citation callbacks",
+    "Language readiness and subscription cleanup"
+  ],
+  "notAcceptance": [
+    "Actual browser/Flight/QA API end-to-end",
+    "Detail initial bundle/Flight size and execution",
+    "Full Server route, actions and chat integration",
+    "Whole-page visual/physical input/history/BFCache"
+  ]
+}
