@@ -83,3 +83,14 @@ has the corrected startup semantics. Its final image runs the same native
 SHA256/HMAC/PBKDF2 and FIPS startup checks without replacing the distro extension.
 The old generic Python FIPS applicability VEX is removed. The on-prem FFmpeg
 inventory requirement is separate from the Lambda hashlib backport proof.
+
+## Lambda native media
+
+The Lambda image retains the supplier's glibc-2.28-compatible LGPL codec set,
+including AV1 software decoding, at FFmpeg 9.1 plus exact source commit
+`b2efecda3dee39d2c66c6600ee2852961a103761`. See
+[ffmpeg-lambda](ffmpeg-lambda/README.md) for the checksum-pinned retained archives,
+unchanged-code packaging checks, license receipt and native regression probes.
+Its production and candidate scan policies require the same two-executable
+standard ELF package identity as the on-prem worker. A successful hashlib proof
+does not waive the required FFmpeg inventory.

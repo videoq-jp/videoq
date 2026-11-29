@@ -14,10 +14,22 @@ allocated section. The receipt contains the actual upstream build suffix,
 source commit, original and packaged executable hashes. Release version 9.1
 is not a replacement for the complete upstream source identity.
 
-This directory is preparation for the Lambda image update. It is not yet used
-by the Dockerfile. The daily upstream asset must be retained at a permanent,
-checksum-verified location before integrating it into the production recipe.
-Native ARM64 media checks and an isolated two-executable Syft/Grype scan have
-passed locally; these do not replace native AMD64 validation or a complete
-final-image scan. In particular, the FFmpeg package note does not inventory
-all separately maintained libraries statically linked by the supplier.
+The Lambda Dockerfile uses this helper in a disposable compiler stage. The
+unchanged archives are retained in the public
+[dependency snapshot](https://github.com/videoq-jp/videoq/releases/tag/dependency-ffmpeg-9.1-btbn-20261128),
+so builds do not depend on the supplier's 14-day daily retention. `download.py`
+retrieves an architecture-specific archive without authentication, bounds its
+size and verifies its pinned SHA256 before moving it into place. Packaging
+checks that hash again and verifies the exact extracted executable hashes.
+
+The final image includes the supplier's LGPL notice, source receipt and
+`verify_lambda_ffmpeg.py`. Build-time and isolated native CI probes check the
+receipt, actual executable hashes/version, AV1 CPU encode/decode, H264/AAC MP4
+audio/frame extraction, MP3 encode/decode and real HTTP range/probe/seek/clip.
+The native AMD64 job is a required worker check; the production ARM64 candidate
+scan also records a networkless, read-only, non-root native media result.
+
+Both Lambda production and candidate scan policies require the FFmpeg package
+identity at both executable paths. The standard package note does not inventory
+all separately maintained libraries statically linked by the supplier; do not
+interpret it as a separate SBOM for every embedded dependency.

@@ -2,5 +2,18 @@
   "workerCandidateProof": "worker-runtime-candidate-proof.json",
   "vex": [
     "apps/worker/security/python-hashlib-backport.openvex.json"
+  ],
+  "requiredPackages": [
+    {
+      "name": "ffmpeg",
+      "version": "9.1",
+      "type": "binary",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "foundBy": "elf-binary-package-cataloger",
+      "locations": [
+        "/usr/local/bin/ffmpeg",
+        "/usr/local/bin/ffprobe"
+      ]
+    }
   ]
 }

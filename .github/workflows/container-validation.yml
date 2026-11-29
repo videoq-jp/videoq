@@ -98,6 +98,13 @@ jobs:
       # and scanning PR code. The Dockerfile also validates runtime imports.
       - name: Build the production target
         run: docker build --platform linux/arm64 --target production -t videoq-worker:ci apps/worker
+      - name: Exercise the native Lambda media build with public egress blocked
+        run: |
+          test "$(uname -m)" = aarch64
+          docker run --rm --platform linux/arm64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --entrypoint python videoq-worker:ci /opt/videoq-runtime/ffmpeg/verify_lambda_ffmpeg.py \
+            > worker-native-media.json
       - name: Bind the native Lambda candidate proof to this exact local build
         run: |
           test "$(uname -m)" = aarch64
@@ -117,5 +124,6 @@ jobs:
           path: |
             worker-security.json*
             worker-runtime-candidate-proof.json
+            worker-native-media.json
           if-no-files-found: warn
           retention-days: 30

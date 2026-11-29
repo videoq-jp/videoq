@@ -10,6 +10,15 @@ RUN dnf install -y gcc openssl-devel && dnf clean all
 COPY security/cpython-hashlib /src/hashlib-backport
 RUN python /src/hashlib-backport/build.py --output /out
 
+# Preserve the supplier's Lambda-compatible codec set. Retain the unchanged
+# daily archive in our dependency release; checksum pins, not the tag, are trust.
+# GNU objcopy and download/extraction tools stay in this disposable stage.
+FROM hashlib-backport AS ffmpeg-package
+ARG TARGETARCH
+COPY security/ffmpeg-lambda/download.py security/ffmpeg-lambda/package.py security/ffmpeg-lambda/pins.json /src/ffmpeg-package/
+RUN python /src/ffmpeg-package/download.py --architecture "${TARGETARCH}" --output /tmp/ffmpeg.tar.xz \
+    && python /src/ffmpeg-package/package.py --architecture "${TARGETARCH}" --archive /tmp/ffmpeg.tar.xz --output /ffmpeg-out
+
 FROM lambda-base AS lambda-local
 COPY --from=hashlib-backport /out /opt/videoq-runtime/hashlib-backport
 COPY security/cpython-hashlib/build.py /tmp/install-hashlib-backport.py
@@ -32,39 +41,11 @@ ARG PYTHON_VERSION=3.14.10
 RUN python -c "import sys; print('AWS Lambda Python:', sys.version); assert sys.version_info[:2] == tuple(map(int, '${PYTHON_VERSION}'.split('.')[:2]))"
 COPY --from=uv /uv /usr/local/bin/uv
 
-# buildx sets TARGETARCH; both binaries target glibc >= 2.28 (Lambda uses 2.34).
-ARG TARGETARCH=arm64
-ARG FFMPEG_BUILD=autobuild-2026-09-30-13-08
-ARG FFMPEG_VERSION=n9.0.2-17-g2a571b6068
-
-# FFmpeg / ffprobe for uploaded-video audio and frame extraction.
-# Pin a retained monthly BtbN build and verify the architecture-specific archive.
-# These LGPL builds are linked from https://ffmpeg.org/download.html.
-RUN set -eux; \
-  case "${TARGETARCH}" in \
-    amd64|x86_64) FFARCH=linux64; FFSHA=2d41cbea0ca1a15029b638330740f78d6f5aeb062355bf425433fc938705350a ;; \
-    arm64|aarch64) FFARCH=linuxarm64; FFSHA=b8cc09200780d37801179c803f597c22440b0b06c556addd2e6a07b27475ce37 ;; \
-    *) echo "unsupported TARGETARCH=${TARGETARCH}" >&2; exit 1 ;; \
-  esac; \
-  dnf install -y tar xz libstdc++; \
-  asset_name="ffmpeg-${FFMPEG_VERSION}-${FFARCH}-lgpl-9.0.tar.xz"; \
-  if ! curl -fsSL --connect-timeout 10 --max-time 120 --retry 2 --retry-max-time 120 \
-    "https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_BUILD}/${asset_name}" -o /tmp/ffmpeg.tar.xz; then \
-    asset_id="$(curl -fsSL --connect-timeout 10 --max-time 30 --retry 2 --retry-max-time 30 \
-      "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/tags/${FFMPEG_BUILD}" \
-      | python -c 'import json,sys; r=json.load(sys.stdin); a=[x for x in r.get("assets",[]) if x.get("name")==sys.argv[1]]; assert r.get("tag_name")==sys.argv[2] and len(a)==1 and type(a[0].get("id")) is int and a[0]["id"]>0, "Unexpected FFmpeg release asset"; print(a[0]["id"])' "$asset_name" "$FFMPEG_BUILD")"; \
-    curl -fsSL --connect-timeout 10 --max-time 120 --retry 2 --retry-max-time 120 -H 'Accept: application/octet-stream' \
-      "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/assets/${asset_id}" -o /tmp/ffmpeg.tar.xz; \
-  fi; \
-  echo "${FFSHA}  /tmp/ffmpeg.tar.xz" | sha256sum -c -; \
-  tar -xJf /tmp/ffmpeg.tar.xz -C /tmp; \
-  cp /tmp/ffmpeg-${FFMPEG_VERSION}-${FFARCH}-lgpl-9.0/bin/ffmpeg /usr/local/bin/; \
-  cp /tmp/ffmpeg-${FFMPEG_VERSION}-${FFARCH}-lgpl-9.0/bin/ffprobe /usr/local/bin/; \
-  rm -rf /tmp/ffmpeg*; \
-  dnf remove -y tar xz; \
-  dnf clean all; \
-  ffmpeg -version >/dev/null; \
-  ffprobe -version >/dev/null
+# The upstream LGPL static executables target glibc >= 2.28 (Lambda uses 2.34).
+COPY --from=ffmpeg-package /ffmpeg-out/ffmpeg /ffmpeg-out/ffprobe /usr/local/bin/
+COPY --from=ffmpeg-package /ffmpeg-out/LICENSE.txt /ffmpeg-out/source.json /usr/share/doc/videoq-ffmpeg/
+RUN dnf install -y libstdc++ && dnf clean all \
+    && ffmpeg -version >/dev/null && ffprobe -version >/dev/null
 
 # Lambda base images can lag Amazon Linux security advisories.
 RUN dnf upgrade -y --releasever=latest && dnf clean all
@@ -78,6 +59,10 @@ COPY handler.py ./
 RUN uv export --quiet --locked --no-dev --no-emit-project --format requirements-txt --output-file /tmp/requirements.txt \
     && pip install --no-cache-dir --require-hashes --only-binary=:all: -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt
+
+# Keep the native regression probe in the image for isolated CI/Operations runs.
+COPY security/verify_lambda_ffmpeg.py security/verify_ffmpeg.py security/ffmpeg-lambda/pins.json /opt/videoq-runtime/ffmpeg/
+RUN python /opt/videoq-runtime/ffmpeg/verify_lambda_ffmpeg.py
 
 # Lambda handler: handler.handler
 CMD ["handler.handler"]

@@ -186,6 +186,8 @@ class GrypeScan(unittest.TestCase):
         production = json.loads((root / 'apps/worker/security/production-grype.json').read_text())
         self.assertIn('workerCandidateProof', candidate); self.assertNotIn('workerRuntimeProof', candidate)
         self.assertIn('workerRuntimeProof', production); self.assertNotIn('workerCandidateProof', production)
+        for policy in [candidate, production]:
+            self.assertEqual(policy['requiredPackages'], json.loads((root / 'apps/worker/security/grype.json').read_text())['requiredPackages'])
 
     def test_local_openssl_backports_require_pinned_patch_bytes_and_exact_package_revision(self):
         import hashlib
