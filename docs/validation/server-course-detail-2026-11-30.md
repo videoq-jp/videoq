@@ -57,3 +57,14 @@ Focused unit tests pass 3 files / 54 cases; full coverage 172 files / 1,895 case
 All existing regression budgets pass. Course list JA 149,130 / EN 148,628 B, library 149,137 / 149,038 B and dashboard 145,491 / 144,426 B remain under unchanged 150,000 B targets. Three heavier routes still exceed final targets. This is not detail migration or browser execution evidence.
 
 Previous [CI 46312478603](https://github.com/videoq-jp/videoq/actions/runs/46312478603) succeeded for `b0325dbf1538753fa57730516aeea7d413211467` (Chromium 66 files / 866 stories). Actual checkout `57a72bf44af21a054fe2f5234f1276f054303f9d` and source share tree `942b00d4e0e01a2051789c7dcd464f5ea39d54e2`; it does not certify this later resource. Main viewer Server rendering and its selected-view controller are still unconnected. Client response identity/race handling, physical input, same-data appearance, BFCache and browser performance remain outstanding. No local browser control was taken. Evidence: `verification-selection-resource.json`, `javascript-selection-resource.json`, `ci-46312478603.json`.
+
+
+## Prepared-media selection controller
+
+Source `a20703c69d2f669970c83841913bd99c00c879de` adds a Client controller around the existing prepared native media, heading and overview. Initial media needs no additional request. Real-router tests cover matching owner/course/video/view/request identities, rapid changes, late replies, timeout and retry, missing membership and changed owner/course/locale. Correlation tokens use crypto.getRandomValues; server authorization remains independent.
+
+Native DOM bindings carry selected ID and lifetime. Old cleanup cannot clear a newer binding; hidden containers cannot consume pending autoplay. Removed videos lose pending seeks. Reordering the server default retains the initial native element and its currentTime. Disabling unmounts and pauses media and cancels pending citation playback; position retention across disable/resume is not claimed.
+
+Focused checks pass 34 cases; full coverage passes 173 files / 1,920 cases (lines 95.57%, branches 85.93%). Typecheck, full lint, full build, Node 40 and Worker 13 pass, with the existing Worker cancellation TODO 1. Worker browser hydration was disabled. Unchanged JS gates pass: library JA/EN 149,148/149,051 B, course list 149,131/148,632 B, dashboard 145,495/144,433 B. Three heavier routes still miss final targets.
+
+Main Server viewer and root admission wiring remain incomplete. This controller is not yet imported by a production Server page, so budgets do not measure its eventual page cost. Original full controls/dialogs/chat/QA, responsive appearance, actual playback, history/BFCache and browser CPU/transfer still need integration and verification. No browser control resumed. Evidence: verification-selection-controller.json.
