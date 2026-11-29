@@ -1,6 +1,6 @@
 import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { Button } from '@/components/ui/button';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight, BarChart3, BookOpen, Briefcase, Check, ChevronDown, FileText, GraduationCap, UserPlus, MessageCircle, MonitorPlay, Play, School, Search, Sparkles, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocale } from '@/lib/i18n';
@@ -42,6 +42,7 @@ export default function LandingPage({ staticDocument = false }: { staticDocument
   useMeasuredPageReady('landing');
   const { t } = useTranslation();
   const locale = useLocale();
+  const [activeUse, setActiveUse] = useState<(typeof USES)[number]['key']>('courses');
   useEffect(() => { startLandingVisit(); }, []);
 
   return (
@@ -130,22 +131,26 @@ export default function LandingPage({ staticDocument = false }: { staticDocument
           <p className="lp-eyebrow">{t('landing.uses.eyebrow')}</p>
           <h2 id="landing-uses-title">{t('landing.uses.title')}</h2>
           <p>{t('landing.uses.intro')}</p>
+          <div data-public-use-options={staticDocument ? "" : undefined} className="lp-use-options" role="group" aria-label={t('landing.uses.select')}>
+            {USES.map(({ key, icon: Icon }) => (
+              <button key={key} type="button" data-public-use={staticDocument ? key : undefined} aria-pressed={activeUse === key} aria-controls="landing-use-detail" onClick={staticDocument ? undefined : () => setActiveUse(key)}>
+                <Icon size={20} aria-hidden="true" /><span>{t(`landing.uses.${key}.label`)}</span><ArrowRight size={17} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="lp-use-documents">
-          {USES.map(({ key: activeUse, icon: Icon }, index) => <details className="lp-use-detail" key={activeUse} open={index === 0}>
-            <summary><Icon size={20} aria-hidden="true" /><span>{t(`landing.uses.${activeUse}.label`)}</span><ChevronDown size={18} aria-hidden="true" /></summary>
-            <div className="lp-use-content">
-            <span className="lp-use-tag">{t(`landing.uses.${activeUse}.tag`)}</span>
-            <h3>{t(`landing.uses.${activeUse}.title`)}</h3>
-            <p>{t(`landing.uses.${activeUse}.body`)}</p>
-            <div className="lp-use-example">
-              <div className="lp-use-file"><Play size={20} aria-hidden="true" /><span>{t(`landing.uses.${activeUse}.video`)}</span><span>MP4</span></div>
-              <ArrowDown size={18} aria-hidden="true" />
-              <p><MessageCircle size={18} aria-hidden="true" />{t(`landing.uses.${activeUse}.question`)}</p>
-            </div>
-            <span className="lp-use-caption">{t('landing.uses.exampleNote')}</span>
-            </div>
-          </details>)}
+        <div className="lp-use-detail" id="landing-use-detail" aria-live="polite" aria-atomic="true">
+          {(staticDocument ? USES.map(use => use.key) : [activeUse]).map(activeUse => <div key={activeUse} className="lp-use-panel" data-public-use-panel={staticDocument ? activeUse : undefined} hidden={staticDocument && activeUse !== 'courses'}>
+          <span className="lp-use-tag">{t(`landing.uses.${activeUse}.tag`)}</span>
+          <h3>{t(`landing.uses.${activeUse}.title`)}</h3>
+          <p>{t(`landing.uses.${activeUse}.body`)}</p>
+          <div className="lp-use-example">
+            <div className="lp-use-file"><Play size={20} aria-hidden="true" /><span>{t(`landing.uses.${activeUse}.video`)}</span><span>MP4</span></div>
+            <ArrowDown size={18} aria-hidden="true" />
+            <p><MessageCircle size={18} aria-hidden="true" />{t(`landing.uses.${activeUse}.question`)}</p>
+          </div>
+          <span className="lp-use-caption">{t('landing.uses.exampleNote')}</span>
+          </div>)}
           <ul className="mt-6 space-y-2">
             {USES.map(use => {
               const guide = GUIDE_CATALOG.find(entry => entry.slug === use.guide)!;
