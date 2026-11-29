@@ -50,14 +50,23 @@ The on-prem worker uses a digest-pinned Wolfi serving runtime and its maintained
 Python 3.14, SQLite, zlib and C/C++ libraries. Locked wheels are prepared in a
 separate canonical Python build stage. Pip, uv and compilers are not shipped.
 
-FFmpeg 9.0.2 is built from checksum-pinned official source. It retains file/pipe
-and HTTP(S)/TCP/TLS for the existing object-storage range reads, and LAME for MP3
-output. RTSP/SDP/RTP demuxers and RTSP/RTP muxers are disabled. The build requires
-`libavformat/rtsp.o` to be absent, so the vulnerable RTSP redirect implementation
-is not linked. The final-image check exercises WAV, MP3 and PNG output and checks
-the actual binary configuration and protocol/demuxer inventories. The exact
-FFmpeg 9.0.2 / CVE-2026-107696 assessment retains the raw finding and expires with
-the worker policy on 2026-12-05. Other CVEs or versions remain blocking.
+FFmpeg 9.1 is built from checksum-pinned official source, whose release signature
+was verified against the FFmpeg signing key
+`FCF986EA15E6E293A5644F10B4322F04D67658D8`. It retains file/pipe and HTTP(S)/TCP/TLS
+for object-storage range reads, and LAME for MP3 output. RTSP/SDP/RTP demuxers and
+RTSP/RTP muxers remain disabled; the build requires `libavformat/rtsp.o` to be
+absent. The final-image check verifies the actual version, source digest,
+configuration and protocol inventory, and exercises WAV, MP3 encode/decode, PNG, MP4 audio/frame extraction and a real
+loopback HTTP byte-range probe/seek/clip with exact sample comparison.
+
+Both native executables carry standard ELF `.note.package` metadata. The default
+Syft ELF cataloger must identify `pkg:generic/ffmpeg@9.1` at both
+`/usr/local/bin/ffmpeg` and `/usr/local/bin/ffprobe`; the scan fails if either
+location or the reviewed package identity is missing, even in assess mode.
+Previously the custom binaries were absent from the inventory. Raw scanner
+reports remain unfiltered. A real binary with its package note removed was
+rejected by this required-inventory check. The old 9.0.2 RTSP applicability VEX
+and its expiry are retired; new HIGH/CRITICAL findings block distribution.
 
 ## Periodic production inspection
 
@@ -72,6 +81,5 @@ Containerd image/index IDs are distinguished from the actual config digest.
 The on-prem worker uses the distribution-maintained Wolfi Python, which already
 has the corrected startup semantics. Its final image runs the same native
 SHA256/HMAC/PBKDF2 and FIPS startup checks without replacing the distro extension.
-The old generic Python FIPS applicability VEX is removed. The separate FFmpeg
-code-removal assessment above remains time-limited and is not a Python fix.
-The production Lambda policy never applies that on-prem-specific FFmpeg VEX.
+The old generic Python FIPS applicability VEX is removed. The on-prem FFmpeg
+inventory requirement is separate from the Lambda hashlib backport proof.

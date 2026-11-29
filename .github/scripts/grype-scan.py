@@ -47,6 +47,18 @@ def verify_backport_policy(policy, inventory, source_argument=None):
         verifier.validate_scan_binding(receipt, inventory)
 
 
+def verify_required_packages(policy, inventory):
+    """A clean scan cannot pass when a required native component is invisible."""
+    for expected in policy.get('requiredPackages', []):
+        identity = {key: expected[key] for key in ('name', 'version', 'type', 'purl', 'foundBy')}
+        locations = set(expected['locations'])
+        matches = [artifact for artifact in inventory['artifacts']
+                   if all(artifact.get(key) == value for key, value in identity.items())]
+        observed = {location['path'] for artifact in matches for location in artifact.get('locations', [])}
+        if not matches or not locations <= observed:
+            raise ValueError('Required package missing from scanner inventory: ' + json.dumps(expected, sort_keys=True))
+
+
 def normalize(sbom, raw, vex_paths=()):
     if not isinstance(sbom.get('artifacts'), list) or not isinstance(raw.get('matches'), list):
         raise ValueError('Incomplete Syft/Grype report')
@@ -135,6 +147,7 @@ def main():
     if policy.get('expiresAt') and datetime.now(timezone.utc) >= datetime.fromisoformat(policy['expiresAt'].replace('Z', '+00:00')):
         raise ValueError('Scanner assessment expired')
     inventory_data = json.loads(pathlib.Path(inventory).read_text())
+    verify_required_packages(policy, inventory_data)
     verify_backport_policy(policy, inventory_data, args.source)
     report = normalize(inventory_data, json.loads(pathlib.Path(raw_path).read_text()), policy.get('vex', []))
     output.write_text(json.dumps(report, indent=2) + '\n')

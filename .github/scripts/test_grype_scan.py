@@ -26,6 +26,44 @@ def fixture():
 
 
 class GrypeScan(unittest.TestCase):
+    def test_required_native_media_package_must_be_cataloged_with_both_executables(self):
+        expected = {'name': 'ffmpeg', 'version': '9.1', 'type': 'binary',
+                    'purl': 'pkg:generic/ffmpeg@9.1', 'foundBy': 'elf-binary-package-cataloger',
+                    'locations': ['/usr/local/bin/ffmpeg', '/usr/local/bin/ffprobe']}
+        policy = {'requiredPackages': [expected]}
+        artifact = dict(expected, locations=[{'path': path} for path in expected['locations']])
+        scan.verify_required_packages(policy, {'artifacts': [artifact]})
+        mutations = [{}, dict(artifact, version='9.0.2'), dict(artifact, foundBy='unverified'),
+                     dict(artifact, purl='pkg:generic/ffmpeg@9.0.2'),
+                     dict(artifact, locations=[{'path': '/usr/local/bin/ffmpeg'}])]
+        for mutated in mutations:
+            with self.subTest(mutated=mutated), self.assertRaisesRegex(ValueError, 'Required package missing'):
+                scan.verify_required_packages(policy, {'artifacts': [mutated] if mutated else []})
+
+    def test_required_inventory_is_enforced_even_when_no_findings_and_assess_mode(self):
+        sbom, raw = fixture()
+        raw['matches'] = []
+        for gate in ['strict', 'assess']:
+            with self.subTest(gate=gate), tempfile.TemporaryDirectory() as directory:
+                output = pathlib.Path(directory) / 'security.json'
+                policy = pathlib.Path(directory) / 'policy.json'
+                policy.write_text(json.dumps({'requiredPackages': [{'name': 'ffmpeg', 'version': '9.1',
+                    'type': 'binary', 'purl': 'pkg:generic/ffmpeg@9.1',
+                    'foundBy': 'elf-binary-package-cataloger', 'locations': ['/usr/local/bin/ffmpeg']}]}))
+
+                def run(command, **kwargs):
+                    suffix, data = ('.syft.json', sbom) if command[0] == 'syft' else ('.grype.json', raw)
+                    pathlib.Path(str(output) + suffix).write_text(json.dumps(data))
+
+                with patch.object(scan.subprocess, 'run', side_effect=run), patch('sys.argv', [
+                    'scan', '--source', 'registry:example/server', '--output', str(output),
+                    '--policy', str(policy), '--gate', gate]):
+                    with self.assertRaisesRegex(ValueError, 'Required package missing'):
+                        scan.main()
+                self.assertFalse(output.exists())
+                self.assertEqual(json.loads(pathlib.Path(str(output) + '.grype.json').read_text()), raw)
+                self.assertEqual(json.loads(pathlib.Path(str(output) + '.syft.json').read_text()), sbom)
+
     def test_inventory_identity_and_unfixed_findings_are_preserved(self):
         sbom, raw = fixture()
         before = copy.deepcopy((sbom, raw))
