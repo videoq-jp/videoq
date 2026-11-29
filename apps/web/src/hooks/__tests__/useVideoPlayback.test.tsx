@@ -83,4 +83,60 @@ describe('useVideoPlayback', () => {
     expect(element.currentTime).toBe(0);
     expect(element.play).not.toHaveBeenCalled();
   });
+  it('discards a pending file seek when the selection lifetime changes', () => {
+    const { result, rerender } = renderHook(({ scope, selectedVideo }) => useVideoPlayback({
+      scope, selectedVideo, onVideoSelect: vi.fn(),
+    }), { initialProps: { scope: {}, selectedVideo: video(1) } });
+    act(() => result.current.handleVideoPlayFromTime(2, '00:02:00'));
+    rerender({ scope: {}, selectedVideo: video(2) });
+    const element = player(); result.current.videoRef.current = element;
+    act(() => result.current.handleVideoCanPlay());
+    expect(element.currentTime).toBe(0); expect(element.play).not.toHaveBeenCalled();
+  });
+
+  it('does not restore a previous YouTube target when returning to an equivalent course', () => {
+    const { result, rerender } = renderHook(({ scope }) => useVideoPlayback({
+      scope, selectedVideo: video(1, 'youtube'), onVideoSelect: vi.fn(),
+    }), { initialProps: { scope: { course: 42 } } });
+    act(() => result.current.handleVideoPlayFromTime(1, '00:02:00'));
+    expect(result.current.youtubeStartSeconds).toBe(120);
+    rerender({ scope: { course: 43 } }); expect(result.current.youtubeStartSeconds).toBeNull();
+    rerender({ scope: { course: 42 } }); expect(result.current.youtubeStartSeconds).toBeNull();
+  });
+
+  it('ignores a previous scope callback even when its old selected ID matches the request', () => {
+    const onVideoSelect = vi.fn();
+    const { result, rerender } = renderHook(({ scope, selectedVideo }) => useVideoPlayback({ scope, selectedVideo, onVideoSelect }), {
+      initialProps: { scope: {}, selectedVideo: video(1) },
+    });
+    const oldPlay = result.current.handleVideoPlayFromTime, oldSelect = result.current.handleVideoSelect;
+    rerender({ scope: {}, selectedVideo: video(2) });
+    const element = player(); result.current.videoRef.current = element;
+    act(() => { oldPlay(1, '00:02:00'); oldSelect(1); });
+    expect(element.currentTime).toBe(0); expect(element.play).not.toHaveBeenCalled();
+    expect(onVideoSelect).not.toHaveBeenCalled();
+  });
+
+  it('ignores playback callbacks after their owner unmounts', () => {
+    const onVideoSelect = vi.fn();
+    const { result, unmount } = renderHook(() => useVideoPlayback({ selectedVideo: video(1), onVideoSelect }));
+    const oldPlay = result.current.handleVideoPlayFromTime, oldSelect = result.current.handleVideoSelect;
+    unmount();
+    act(() => { oldPlay(2, '00:02:00'); oldSelect(2); });
+    expect(onVideoSelect).not.toHaveBeenCalled();
+  });
+
+  it('uses the committed selected ID when a same-course citation callback is retained', () => {
+    const onVideoSelect = vi.fn();
+    const { result, rerender } = renderHook(({ selectedVideo }) => useVideoPlayback({ selectedVideo, onVideoSelect }), {
+      initialProps: { selectedVideo: video(1) },
+    });
+    const retainedPlay = result.current.handleVideoPlayFromTime;
+    rerender({ selectedVideo: video(2) });
+    const element = player(); result.current.videoRef.current = element;
+    act(() => retainedPlay(1, '00:02:00'));
+    expect(element.currentTime).toBe(0); expect(element.play).not.toHaveBeenCalled();
+    expect(onVideoSelect).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
 });

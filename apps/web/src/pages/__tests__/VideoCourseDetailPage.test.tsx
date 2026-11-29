@@ -414,6 +414,24 @@ describe('VideoCourseDetailPage', () => {
     })
   })
 
+  it('preserves a newer video selection when an earlier selected video finishes removal', async () => {
+    let resolveRemove!: () => void
+    courseTrpcMocks.removeVideo.mockImplementation(() => new Promise<void>(resolve => { resolveRemove = resolve }))
+    courseTrpcMocks.get.mockResolvedValue({ ...mockCourse, videos: [...mockCourse.videos, { ...mockCourse.videos[0], id: 3, title: 'Video 3', file: 'video3.mp4', order: 2 }] })
+    const { container } = render(<VideoCourseDetailPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Video 2/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1])
+    const dialog = await screen.findByRole('dialog', { name: /videos\.courseDetail\.removeVideoConfirm/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.confirm' }))
+    await waitFor(() => expect(courseTrpcMocks.removeVideo).toHaveBeenCalledWith({ courseId: 1, videoId: 2 }))
+    fireEvent.click(screen.getByRole('button', { name: /^Video 3/ }))
+    expect(screen.getByRole('button', { name: /^Video 3/ })).toHaveAttribute('aria-pressed', 'true')
+    await act(async () => { resolveRemove() })
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1]).not.toBeDisabled())
+    expect(screen.getByRole('button', { name: /^Video 3/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(container.querySelector('video')?.getAttribute('src')).toContain('video3.mp4')
+  })
+
   it('blocks reordering, editing, adding and deleting the course while a video removal is in flight', async () => {
     let resolveRemove: () => void = () => {}
     courseTrpcMocks.removeVideo.mockImplementation(
