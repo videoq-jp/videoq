@@ -5,14 +5,15 @@ import { CourseDragEngine } from './CourseDragEngine';
 import { courseDragRegistry } from './course-drag-contract';
 const ids = [1, 2];
 describe('detached course drag sensors', () => {
-  it('attaches and removes sensors without replacing rows, handles or keyboard focus', async () => {
+  it.each(['li', 'div'] as const)('attaches and removes sensors for %s rows without replacing DOM or keyboard focus', async tag => {
     const binding = vi.fn();
     const move = vi.fn(async () => {});
     function Harness() {
       const [registry] = useState(courseDragRegistry);
       const [enabled, setEnabled] = useState(false);
+      const Row = tag, List = tag === 'li' ? 'ul' : 'div';
       return <>
-        <ul>{ids.map(id => <li key={id} ref={node => registry.attachRow(id, node)} data-testid={`stable-row-${id}`}><button ref={node => registry.attachHandle(id, node)}>Drag {id}</button></li>)}</ul>
+        <List>{ids.map(id => <Row key={id} ref={(node: HTMLElement | null) => registry.attachRow(id, node)} data-testid={`stable-row-${id}`}><button ref={node => registry.attachHandle(id, node)}>Drag {id}</button></Row>)}</List>
         <button onClick={() => setEnabled(value => !value)}>Toggle sensors</button>
         {enabled && <CourseDragEngine ids={ids} disabled={false} contextId="course-test" registry={registry} onBinding={binding} onMove={move} />}
       </>;

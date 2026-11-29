@@ -12,7 +12,7 @@ export type CourseDragBinding = {
 
 /** Mounted DOM stays in the presentation tree while sensor controllers can load separately. */
 export function courseDragRegistry() {
-  const rows = new Map<number, HTMLLIElement>();
+  const rows = new Map<number, HTMLElement>();
   const handles = new Map<number, HTMLButtonElement>();
   let owner: Document | null = null;
   let pending: PendingCoursePointer | null = null;
@@ -25,7 +25,7 @@ export function courseDragRegistry() {
     },
     row: (id: number) => rows.get(id) ?? null,
     handle: (id: number) => handles.get(id) ?? null,
-    attachRow(id: number, node: HTMLLIElement | null) { if (node) { owner = node.ownerDocument; rows.set(id, node); } else rows.delete(id); },
+    attachRow(id: number, node: HTMLElement | null) { if (node) { owner = node.ownerDocument; rows.set(id, node); } else rows.delete(id); },
     attachHandle(id: number, node: HTMLButtonElement | null) { if (node) { owner = node.ownerDocument; handles.set(id, node); } else handles.delete(id); },
   };
 }
