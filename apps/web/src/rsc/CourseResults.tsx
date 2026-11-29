@@ -45,9 +45,6 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
   }, [identity]);
   const retries = useRef(new Map<number, () => void>());
   const register = useCallback((page: number, retry: (() => void) | null) => { if (retry) retries.current.set(page, retry); else retries.current.delete(page); }, []);
-  const retryFailed = useCallback(() => {
-    if (unavailable) void revalidate(); else if (failedPage) retries.current.get(failedPage.page)?.();
-  }, [unavailable, revalidate, failedPage]);
   const allowed = useRef(false);
   useLayoutEffect(() => { allowed.current = more && !busy && !failedPage && !unavailable && navigation.state === 'idle' && revalidation === 'idle'; }, [more, busy, failedPage, unavailable, navigation.state, revalidation]);
   const next = useCallback(() => {
@@ -56,7 +53,7 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
   }, []);
   const sentinel = useInfiniteScroll({ hasNextPage: more, isFetching: busy || navigation.state !== 'idle' || revalidation !== 'idle', isFetchNextPageError: !!failedPage || unavailable, fetchNextPage: next });
   return <>
-    {(unavailable || failedPage) && <div className="mb-6">{failure}{cloneElement(retry, { disabled: busy || revalidation !== 'idle', 'aria-busy': busy || revalidation !== 'idle', onClick: retryFailed })}</div>}
+    {(unavailable || failedPage) && <div className="mb-6">{failure}<RetryControl disabled={busy || revalidation !== 'idle'} onClick={() => { if (unavailable) void revalidate(); else if (failedPage) retries.current.get(failedPage.page)?.(); }}>{retry}</RetryControl></div>}
     <div data-results-frame className="min-h-96">
       {!rows.owned.length && !rows.joined.length ? !unavailable && empty : <>
         {rows.owned.length > 0 && <CourseOrdering key={identity} rows={rows.owned} locale={locale} list={list} failure={failure} />}
@@ -84,4 +81,8 @@ function CoursePage({ action, base, subject, page, report, register }: {
   }, [belongs, response, subject]);
   useLayoutEffect(() => { report(page, { busy: state !== 'idle' || !belongs, failed: belongs && !accepted, more: accepted && response.hasNext, response: accepted ? response : saved }); }, [report, page, state, belongs, accepted, response, saved]);
   return null;
+}
+
+function RetryControl({ children, disabled, onClick }: { children: ReactElement<ComponentProps<'button'>>; disabled: boolean; onClick: () => void }) {
+  return cloneElement(children, { disabled, 'aria-busy': disabled, onClick });
 }
