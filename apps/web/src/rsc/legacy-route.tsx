@@ -1,6 +1,6 @@
 import { redirect, isRouteErrorResponse } from 'react-router'
 import { requestScope } from '../server/request-scope.server'
-import { unlocalizedPath } from '../server/runtime'
+import { documentPathname, unlocalizedPath } from '../server/runtime'
 import { isPublicAuthPath } from '../lib/authConfig'
 import { isKnownPath } from '../lib/seo'
 import { resolveFirstByteCopy } from '../lib/pageCopy'
@@ -26,7 +26,7 @@ export async function loader() {
     if (!await scope.session()) {
       const login = scope.locale === 'en' ? '/en/login' : '/login'
       const current = new URL(scope.request.url)
-      throw redirect(`${login}?next=${encodeURIComponent(current.pathname.replace(/\.rsc$/, '') + current.search)}`)
+      throw redirect(`${login}?next=${encodeURIComponent(documentPathname(current.href) + current.search)}`)
     }
     if (path === '/admin' && !(await checkedQuery(scope.rpc.account.me.query())).is_admin) throw new Response(null, { status: 403 })
   }

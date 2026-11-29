@@ -126,7 +126,22 @@ test('a presented session selects the private root without making anonymous root
   const response = await fetch(origin + '/', { headers: { Cookie: 'better-auth.session_token=member' } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
-  await response.body.cancel();
+  assert.match(await response.text(), /読み込み中…/);
+  for (const path of ['/_.rsc', '/en/_.rsc']) {
+    const flight = await fetch(origin + path, { headers: { Cookie: 'better-auth.session_token=member' } });
+    assert.equal(flight.status, 200, path);
+    assert.match(flight.headers.get('content-type'), /^text\/x-component/);
+    await flight.body.cancel();
+  }
+});
+
+test('directory Flight redirects preserve the document return URL for expired sessions', async () => {
+  const response = await fetch(origin + '/en/videos/_.rsc?tab=all', { redirect: 'manual', headers: { Cookie: 'session=expired' } });
+  assert.equal(response.status, 202, 'Flight carries redirects in its payload');
+  assert.match(response.headers.get('content-type'), /^text\/x-component/);
+  const payload = await response.text();
+  assert.match(payload, /"type":"redirect"/);
+  assert.ok(payload.includes(JSON.stringify('/en/login?next=%2Fen%2Fvideos%3Ftab%3Dall')));
 });
 
 test('stale route manifests require document reload and current manifests remain usable', async () => {

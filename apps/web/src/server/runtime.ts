@@ -12,8 +12,14 @@ export function requestLocale(url: string): 'ja' | 'en' {
   catch { return 'ja' }
 }
 
+export function documentPathname(url: string): string {
+  // React Router encodes directory documents as /_.rsc (including /en/_.rsc).
+  const pathname = new URL(url).pathname.replace(/\/_\.rsc$/, '/').replace(/\.rsc$/, '') || '/'
+  return pathname.replace(/\/+$/, '') || '/'
+}
+
 export function unlocalizedPath(url: string): string {
-  const pathname = new URL(url).pathname.replace(/\.rsc$/, '') || '/'
+  const pathname = documentPathname(url)
   const prefix = pathname.split('/')[1]
   let decoded: string
   try { decoded = decodeURIComponent(prefix) } catch { return pathname }

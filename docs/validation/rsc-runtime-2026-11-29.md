@@ -142,8 +142,9 @@ or verify this transport limitation before claiming complete disconnect coverage
 
 ## Still required
 
-- Complete authenticated dashboard/account/share browser flows beyond the admin
-  and library cases above.
+- Continue the AMD64 image/CI startup diagnosis; the previously failing web
+  container has not yet been reproduced or cleared. The additional local
+  dashboard/account/share checks are recorded below.
 - Revisit the known local HTTP/1 cancellation TODO and verify Cloudflare edge
   behavior when the release can be exercised there.
 - Run CI for the concrete PR and retain the existing JS budget guard. All
@@ -172,3 +173,57 @@ coverage for `src/server/runtime.ts`; both changed navigation calls were execute
 Overall measured line coverage was 94.95%. Typecheck and changed-file lint passed.
 This fixes the measured gap without relaxing the coverage gate. GitHub's updated
 patch result remains authoritative after the follow-up commit runs in CI.
+
+## Account, home and shared-course browser follow-up
+
+The additional Ego checks found and corrected three concrete problems:
+
+- An expired session object returned by the synthetic session endpoint remained
+  signed in on the browser while the server rejected it. On-prem login then
+  redirected to settings, which redirected back to login repeatedly. The common
+  browser session hook now rejects expired, invalid or missing expiry values as
+  well as 401/403. The updated on-prem application stayed on the login document
+  and its password visibility control worked with the same expired fixture.
+- The wildcard-only route configuration rendered just the shared layout at `/`.
+  An explicit index route now renders the home application. HTTP checks require
+  its actual loading representation, rather than only a 200/private header.
+- React Router uses `/_.rsc` for directory
+  documents, including `/en/_.rsc`. The URL adapter had retained the underscore
+  and rejected this as an unknown page. Normalization now matches the installed
+  Router's `matchRSCServerRequest` path normalization and preserves encoded resource identifiers.
+  Both Node and workerd HTTP suites exercise these paths. Normalization also
+  removes trailing directory separators before authorization/share guards and
+  keeps the actual document path in an expired session’s login return URL.
+  The tests require a revoked directory Flight request to remain 404 and an
+  expired private directory request to carry the correct Flight redirect.
+
+[Raw browser observations](rsc-runtime-2026-11-29/account-share-browser.json)
+include: English dashboard → settings via Flight without a document reload;
+username edit/cancel; visible account email and empty connected-app/key states;
+Japanese home → settings in nginx/Node; anonymous public course → Q&A; revoked
+share 404; anonymous settings → login with the return URL; and expired-session
+login remaining stable. Local workerd also exercised the returning-English-user
+redirect from `/` to `/en/` and recorded `/en/_.rsc` returning 200 before settings
+navigation. The fixture now models the preceding API route in production and
+uses the same local Service Binding for browser and renderer API requests.
+Missing settings fixture procedures were added; their earlier errors were not
+production API failures. No account update was submitted and no live video/AI
+provider was validated by these checks.
+
+The Node follow-up used a derived ARM runtime image with freshly built on-prem
+application assets/server bundles, not a newly completed AMD64 production image.
+Its image/release identity and the earlier-image observations are distinguished
+in the raw record. These checks do not explain the AMD64 lifecycle failure.
+
+Validation after the fixes: complete SaaS and on-prem application builds passed;
+frontend coverage **135 files / 1,615 tests** passed (94.88% lines); **21** Node
+HTTP/security/bootstrap tests passed; local workerd **4 pass / 1 existing HTTP/1
+disconnect TODO**, including root and directory Flight paths. Baseline JavaScript
+regression budgets pass; strict migration targets remain separate work.
+
+The previous CI failure had removed the web container without retaining its
+state. CI now runs the existing image startup/header test immediately after
+image build, and retains allowlisted web startup state/exit codes before lifecycle
+cleanup. The diagnostics exclude environment, URLs, arbitrary logs and health
+output; installer tests (17) passed. The actual AMD64 Dockerfile build and CI
+startup acceptance are still pending, not marked successful by the ARM probe.
