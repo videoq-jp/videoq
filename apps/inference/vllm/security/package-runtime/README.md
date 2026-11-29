@@ -60,3 +60,25 @@ payload files. This verifies reviewed payload pins, not a fresh archive-signatur
 chain. The retained signed-index provenance above supplies that separate chain.
 No package is installed by this command. Failure controls are exercised with
 `python3 -m unittest discover -s . -p test_fetch.py`.
+
+## Offline image recipe (not yet executed on native AMD64)
+
+The Dockerfile expects a build context with `Dockerfile`, `apply.py`, `fetch.py`,
+`inputs.json`, and the verified `payloads/` directory. Build it with BuildKit on
+native AMD64 using `docker buildx build --platform linux/amd64 --network=none`.
+The RUN step also enforces network isolation; payloads are read-only bind mounts
+and are not committed into the final layer. The inherited upstream user and
+entrypoint are retained. Native application uses Python 3.12; local unit controls
+require Python 3.11 or newer.
+
+The applier first checks original package versions, Deb control metadata, wheel
+version, all pinned native binary hashes and removal boundaries. It then runs
+only offline `dpkg --install` and `pip --no-index --no-deps --no-compile`, and
+removes contents of the four already-masked directories. Unexpected changes to
+other Debian package versions, failed dpkg audit, target-version mismatches or
+changes in measured vLLM/Torch/NVIDIA/Triton/CUDA engine trees fail the build.
+The receipt reports the measured scope; this is not a whole-filesystem diff or
+an ABI/GPU proof. Header, full-image scan and actual-runtime qualification remain
+required before this recipe can replace the serving image. Preflight controls
+also reject directory symlinks, escaping binary symlinks and altered originals,
+and exercise restoration of the original binary after a rejected mutation.
