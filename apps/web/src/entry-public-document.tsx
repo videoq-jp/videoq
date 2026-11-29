@@ -25,6 +25,11 @@ export async function renderPublicDocument(path: string, locale: SiteLocale): Pr
         <Routes>
           <Route path="/" element={<LandingPage staticDocument />} />
           <Route path="/en" element={<LandingPage staticDocument />} />
+          {['/pricing', '/en/pricing'].map(path => <Route key={path} path={path} element={<>
+            <h1 className="mb-6 text-std-32B-150">{translations.t('pricing.title')}</h1>
+            <p className="mb-6">{translations.t('pricing.subtitle')}</p>
+            <div role="alert"><p>{translations.t('pricing.catalogUnavailable')}</p><a href={url}>{translations.t('pricing.retry')}</a></div>
+          </>} />)}
           <Route path="/:locale?/guides" element={<GuideIndexPage />} />
           <Route path="/:locale?/guides/:slug" element={<GuidePage />} />
           <Route path="/:locale?/terms" element={<LegalPage page="terms" />} />

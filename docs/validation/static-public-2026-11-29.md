@@ -210,3 +210,29 @@ The 48-sample browser performance matrix retains its original source hashes and
 was not relabeled as a fresh CPU measurement of this integration merge. The
 public enhancement and its build-accounted size are unchanged. Base AMD64 image
 startup/CI acceptance remains pending, so #1819 and the parent goal remain open.
+
+## CI follow-up — 2026-11-30
+
+The required Worker browser check exposed a lost saved-language redirect when
+public pages stopped hydrating. The small public enhancement now preserves an
+English localStorage preference, including query/hash, and explicit language
+links synchronize the cookie consumed by the RSC root. The browser check also
+switches back to Japanese and verifies storage/cookie consistency.
+
+The build-only pricing fallback previously retained a non-hydrated AppNav, whose
+language button could not work. It now uses DocumentNavigation and an explicit
+catalog-unavailable/retry state. The request-time pricing renderer still replaces
+the full marked body with actual API plans; the fallback does not invent prices.
+
+Storybook navigation cases now distinguish application routes from native public
+documents. LP cases exercise native details, rather than the removed React
+buttons. Testing Library's synthetic keyboard does not invoke native summary
+activation, so the required Worker browser suite additionally uses real
+Space/Enter input with JavaScript disabled. All 22 Worker tests passed locally
+with the CI Chrome channel. App's 68 stories and Landing's 11 stories passed;
+the new remote run must confirm the complete Storybook suite.
+
+The current public shared-JS gzip sum is 2,317 bytes (previous measurement was
+2,200 bytes). Earlier transfer/CPU artifacts describe their recorded source,
+not a new measurement of this follow-up. Full web/RSC build and local HTTP
+security/pricing checks passed; this does not waive the runtime PR's gates.

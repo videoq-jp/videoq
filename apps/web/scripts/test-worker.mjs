@@ -271,7 +271,7 @@ test('local development is marked noindex and has no production API access', asy
 
 // Requires a browser only when explicitly enabled by the frontend build job.
 // Exercise the emitted assets: DOM-only unit tests cannot catch orphaned SSR nodes.
-test('saved language redirects hydrate one complete pricing page', {
+test('saved language opens one complete native pricing document', {
   skip: process.env.VERIFY_PRERENDER_HYDRATION !== 'true',
 }, async () => {
   const { chromium } = await import('playwright');
@@ -291,12 +291,43 @@ test('saved language redirects hydrate one complete pricing page', {
         : JSON.stringify(url.pathname.split('/trpc/').at(-1).split(',').map(() => ({ result: { data: [] } })));
       return route.fulfill({ status: 200, contentType: 'application/json', body });
     });
-    await page.addInitScript(() => localStorage.setItem('videoq.locale', 'en'));
-    await page.goto(`http://${worker.address}:${worker.port}/pricing`, { waitUntil: 'networkidle' });
-    await page.waitForURL('**/en/pricing');
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('videoq.fixture.locale-seeded')) {
+        localStorage.setItem('videoq.locale', 'en');
+        sessionStorage.setItem('videoq.fixture.locale-seeded', '1');
+      }
+    });
+    await page.goto(`http://${worker.address}:${worker.port}/pricing?source=locale-fixture#plans`, { waitUntil: 'networkidle' });
+    await page.waitForURL(url => url.pathname === '/en/pricing' && url.searchParams.get('source') === 'locale-fixture' && url.hash === '#plans');
     await page.waitForFunction(() => document.querySelectorAll('h1').length === 1 && document.querySelector('h1').textContent === 'Pricing');
     assert.equal(await page.locator('h1').count(), 1);
+    await page.locator('header').getByRole('link', { name: '日本語', exact: true }).click();
+    await page.waitForURL(url => url.pathname === '/pricing');
+    await page.waitForFunction(() => document.querySelector('h1')?.textContent === '料金プラン');
+    assert.equal(await page.evaluate(() => localStorage.getItem('videoq.locale')), 'ja');
+    assert.match(await page.evaluate(() => document.cookie), /(?:^|;\s*)videoq\.locale=ja(?:;|$)/);
     assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+// Testing Library's synthetic keyboard does not activate native <summary>.
+// Verify the emitted document using real browser keys with scripting disabled.
+test('landing details support native keyboard interaction without JavaScript', {
+  skip: process.env.VERIFY_PRERENDER_HYDRATION !== 'true',
+}, async () => {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.CI ? 'chrome' : undefined });
+  try {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto(`http://${worker.address}:${worker.port}/en/`);
+    const details = page.locator('.lp-use-detail').last();
+    assert.equal(await details.getAttribute('open'), null);
+    await details.locator('summary').focus();
+    await page.keyboard.press('Space');
+    assert.notEqual(await details.getAttribute('open'), null);
+    assert.equal(await details.locator('h3').isVisible(), true);
+    await page.keyboard.press('Enter');
+    assert.equal(await details.getAttribute('open'), null);
   } finally { await browser.close(); }
 });
 
