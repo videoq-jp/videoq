@@ -7,9 +7,7 @@ const STATIC_PUBLIC_PATHS = ['/', '/pricing', '/terms', '/privacy', '/refund', '
 const NOINDEX_PREFIXES = [
   '/login',
   '/signup',
-  '/forgot-password',
   '/reset-password',
-  '/verify-email',
   '/change-email',
   '/consent',
   '/moodle/connect',

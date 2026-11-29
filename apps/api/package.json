@@ -22,7 +22,6 @@
     "db:migrate": "sh scripts/db-migrate.sh",
     "db:stamp": "node scripts/stamp-baseline.mjs",
     "db:studio": "drizzle-kit studio",
-    "user:password:local": "node scripts/reset-local-password.mjs",
     "user:admin": "node scripts/create-admin.mjs",
     "rate-limit:reset": "sh scripts/reset-rate-limit.sh",
     "workers-ai:check": "tsx scripts/check-workers-ai.ts",

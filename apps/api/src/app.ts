@@ -77,6 +77,7 @@ export function createApp() {
       "/api/auth/change-email", "/api/auth/update-user/email",
     ].includes(path)) return c.json(toErrorBody("FEATURE_DISABLED", "This feature is unavailable in this deployment."), 404);
     const browserOnly = [
+      "/api/auth/sign-in/magic-link", "/api/auth/magic-link/verify",
       "/api/auth/get-session", "/api/auth/sign-in/social", "/api/auth/callback/google",
     ].includes(new URL(c.req.url).pathname);
     return withAuth(c.env, auth => auth.handler(c.req.raw), browserOnly ? "browser" : "full");

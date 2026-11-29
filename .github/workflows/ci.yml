@@ -99,7 +99,7 @@ jobs:
         with:
           manager: npm
       - name: Test production deployment policy
-        run: node --test .github/scripts/*.test.cjs
+        run: node --test .github/scripts/*.test.cjs apps/api/scripts/acceptance/sign-in.test.mjs
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6.2.0
         with:
           python-version-file: .python-version
@@ -306,6 +306,9 @@ jobs:
               - '.github/scripts/db-maintenance-cd.cjs'
               - 'infra/db-maintenance/**'
               - 'infra/sql/neon-security.sql'
+              - 'infra/sql/operations-auth.sql'
+              - '.github/scripts/apply-operations-auth.cjs'
+              - '.github/scripts/operations-magic-link*'
               - 'apps/demo-video/**'
               - 'apps/api/scripts/d1-postgres-login-fence.ts'
               - 'apps/api/scripts/d1-production-recovery.ts'

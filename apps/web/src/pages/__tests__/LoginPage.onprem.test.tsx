@@ -1,6 +1,6 @@
 import { act, render, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import LoginPage from '../LoginPage';
+import LoginPage from '../OnpremLoginPage';
 import { useI18nNavigate } from '@/lib/i18n';
 
 vi.mock('@/lib/deployment', () => ({ features: { publicSignup: false, googleLogin: false, emailDelivery: false } }));

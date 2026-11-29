@@ -20,11 +20,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Login: Story = {};
 export const Signup: Story = { parameters: { pathname: '/signup' } };
-export const CheckEmail: Story = { parameters: { pathname: '/signup/check-email' } };
 export const SignupGoogleFailure: Story = { parameters: { pathname: '/signup/complete?error=access_denied' } };
 export const SignupEmailFailure: Story = { parameters: { pathname: '/signup/verified?error=invalid_token' } };
-export const ForgotPassword: Story = { parameters: { pathname: '/forgot-password' } };
-export const ResetPasswordInvalid: Story = { parameters: { pathname: '/reset-password' } };
 export const Consent: Story = { parameters: { pathname: '/consent', api: { auth: authFixtures.user } } };
 export const Invitation: Story = { parameters: {
   pathname: '/course-invitations/sample', api: { auth: authFixtures.user, trpc: [trpcQuery('courseMemberships.preview', success(invitation))] },

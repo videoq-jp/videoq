@@ -349,12 +349,10 @@ vi.mock('@/lib/api', async (importOriginal) => {
   return {
   ...actual,
   apiClient: {
-    signup: vi.fn(() => Promise.resolve()),
-    verifyEmail: vi.fn(() => Promise.resolve()),
     login: vi.fn(() => Promise.resolve()),
-    loginWithGoogle: vi.fn(() => Promise.resolve()),
-    requestPasswordReset: vi.fn(() => Promise.resolve()),
     confirmPasswordReset: vi.fn(() => Promise.resolve()),
+    requestMagicLink: vi.fn(() => Promise.resolve()),
+    loginWithGoogle: vi.fn(() => Promise.resolve()),
     requestEmailChange: vi.fn(() => Promise.resolve()),
     updateUsername: vi.fn(() => Promise.resolve()),
     confirmEmailChange: vi.fn(() => Promise.resolve()),

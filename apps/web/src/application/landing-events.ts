@@ -2,7 +2,7 @@
 export const LANDING_EVENTS = [
   'landing_view', 'demo_open', 'demo_engaged', 'demo_complete', 'demo_question', 'demo_source', 'sample_download',
   'signup_click', 'signup_view', 'email_signup_created', 'email_verified', 'first_answer',
-  'google_auth_started', 'google_signup_created',
+  'email_auth_started', 'google_auth_started', 'google_signup_created',
   'video_upload_started', 'video_upload_accepted', 'video_upload_failed',
   'course_share_created', 'course_invite_queued',
 ] as const;

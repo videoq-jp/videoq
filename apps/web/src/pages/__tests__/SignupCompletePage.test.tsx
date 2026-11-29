@@ -25,6 +25,22 @@ describe('Google signup completion', () => {
     expect(useNavigate()).toHaveBeenCalledWith('/videos', { replace: true });
   });
 
+  it.each(['email', 'google'] as const)('resumes OAuth with a document navigation after %s signup', method => {
+    const originalLocation = window.location;
+    const replace = vi.fn();
+    const next = '/api/auth/oauth2/authorize?client_id=mcp&redirect_uri=https%3A%2F%2Fclient.example%2Fcb&response_type=code&state=signed-state';
+    Object.defineProperty(window, 'location', { configurable: true, value: { origin: originalLocation.origin, replace } });
+    try {
+      globalThis.__setMockSearchParams(`next=${encodeURIComponent(next)}`);
+      globalThis.__setMockAuthSession({ user: { id: 'new-user', emailVerified: true } });
+      render(<SignupCompletePage method={method} />);
+      expect(replace).toHaveBeenCalledExactlyOnceWith(next);
+      expect(useNavigate()).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    }
+  });
+
   it('does not count a failed or unauthenticated callback', () => {
     globalThis.__setMockAuthSession(null);
     render(<SignupCompletePage method="google" />);

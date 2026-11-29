@@ -1,8 +1,8 @@
+import { loginFixture } from '../helpers/login-fixture';
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { createD1Connection } from "../../src/db/d1/connection";
-import { users, account, oauthClient } from "../../src/db/schema/sqlite";
+import { users, oauthClient } from "../../src/db/schema/sqlite";
 import { createD1Auth } from "../../src/persistence/d1/auth";
 import { withAuth } from "../../src/persistence/auth";
 import { createD1Fixture } from "./d1-fixture";
@@ -23,16 +23,14 @@ beforeAll(async () => {
   const db = createD1Connection(fixture.database);
   await db.insert(users).values({ id: "auth-user", username: "authuser", email: "auth@example.test", emailVerified: true,
     isOverQuota: false, usedAiAnswers: 0, usedProcessingSeconds: 0, usedStorageBytes: 0, passwordResetRequired: false });
-  await db.insert(account).values({ id: "credential", accountId: "auth-user", providerId: "credential", userId: "auth-user",
-    password: await hashPassword("D1-contract-password-123") });
 });
 afterAll(async () => { await fixture?.dispose(); });
 
 describe("Better Auth on D1", () => {
   it("logs in, reads and revokes a session through the runtime factory without loading PostgreSQL", () =>
     withAuth({ ...env, DB: fixture.database }, async auth => {
-      const signedIn = await auth.api.signInEmail({ body: { email: "auth@example.test", password: "D1-contract-password-123" }, returnHeaders: true });
-      expect(signedIn.response.user.id).toBe("auth-user");
+      const signedIn = await loginFixture(auth, "auth@example.test");
+      expect((await signedIn.json()).user.id).toBe("auth-user");
       const cookie = signedIn.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
       expect(cookie).toContain("session_token=");
       const session = await auth.api.getSession({ headers: new Headers({ cookie }), query: { disableCookieCache: true } });

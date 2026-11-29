@@ -450,7 +450,7 @@ Better Auth (`/api/auth/*`) is the source of truth.
 ### Browser sessions
 
 - Cookie sessions through Better Auth. The SPA uses `credentials: "include"` + `better-auth/react`
-- Email verification, password resets, and email changes use Better Auth verification flows
+- Cloud email sign-in uses Better Auth magic links (15-minute expiry, hashed tokens, single use) with password authentication/reset APIs disabled. On-premises deployments retain username/password login and administrator-issued password reset links without a mail service. Email changes retain the Better Auth approval flow
 - Secret: `BETTER_AUTH_SECRET` / public URL: `BETTER_AUTH_URL`
 - Google sign-in (optional): `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`
   Redirect URI: `{BETTER_AUTH_URL}/api/auth/callback/google`

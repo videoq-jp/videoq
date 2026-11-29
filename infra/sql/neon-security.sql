@@ -1,5 +1,6 @@
 -- Apply through the administration connection, never from an application role.
 -- Existing schema owner remains stable when its LOGIN is retired.
+-- Follow with operations-auth.sql as videoq_migrate_20260918 in the same transaction.
 DO $roles$
 DECLARE name text;
 BEGIN
@@ -91,26 +92,6 @@ CREATE OR REPLACE VIEW videoq_security.smoke_scene_embeddings WITH (security_bar
   SELECT e.user_id,e.video_id FROM public.scene_embeddings e JOIN videoq_security.smoke_users u ON u.id=e.user_id;
 CREATE OR REPLACE VIEW videoq_security.smoke_chat_logs WITH (security_barrier=true) AS
   SELECT l.id,l.user_id FROM public.chat_logs l JOIN videoq_security.smoke_users u ON u.id=l.user_id;
-CREATE OR REPLACE FUNCTION videoq_security.smoke_create(p_id uuid, p_hash text, p_ai boolean)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
-BEGIN
-  IF length(p_hash)<32 OR length(p_hash)>1024 THEN RAISE EXCEPTION 'INVALID_HASH'; END IF;
-  INSERT INTO public.users(id,username,email,name,role,email_verified,password_reset_required,is_over_quota,
-    used_ai_answers,used_processing_seconds,used_storage_bytes,quota_source,processing_limit_minutes,
-    ai_answers_limit,storage_limit_gb,monthly_upload_limit_gb)
-    VALUES(p_id::text,'ops_smoke_'||p_id::text,p_id::text||'@example.invalid','VideoQ automated smoke check',
-      'user',true,false,false,0,0,0,'admin',1,CASE WHEN p_ai THEN 3 ELSE 0 END,0.01,0.01);
-  INSERT INTO videoq_security.smoke_identities(user_id) VALUES(p_id::text);
-  INSERT INTO public.account(id,account_id,provider_id,user_id,password)
-    VALUES(gen_random_uuid()::text,p_id::text,'credential',p_id::text,p_hash);
-END $$;
-CREATE OR REPLACE FUNCTION videoq_security.smoke_password(p_id text, p_hash text)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
-BEGIN
-  IF length(p_hash)<32 OR length(p_hash)>1024 OR NOT EXISTS
-    (SELECT FROM videoq_security.smoke_users WHERE id=p_id) THEN RAISE EXCEPTION 'UNSAFE_SMOKE_IDENTITY'; END IF;
-  UPDATE public.account SET password=p_hash WHERE user_id=p_id AND provider_id='credential';
-END $$;
 CREATE OR REPLACE FUNCTION videoq_security.smoke_expire(p_id text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 BEGIN
@@ -134,41 +115,14 @@ CREATE OR REPLACE VIEW videoq_security.demo_videos WITH (security_barrier=true) 
   SELECT v.id,v.user_id,v.description FROM public.videos v WHERE user_id IN(SELECT id FROM videoq_security.demo_users);
 CREATE OR REPLACE VIEW videoq_security.demo_scene_embeddings WITH (security_barrier=true) AS
   SELECT e.user_id,e.video_id FROM public.scene_embeddings e WHERE user_id IN(SELECT id FROM videoq_security.demo_users);
-CREATE OR REPLACE FUNCTION videoq_security.demo_prepare(p_id uuid, p_hash text)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
-DECLARE existing record;
-BEGIN
-  IF length(p_hash)<32 OR length(p_hash)>1024 THEN RAISE EXCEPTION 'INVALID_HASH'; END IF;
-  IF (SELECT count(*) FROM videoq_security.demo_users)>1 THEN RAISE EXCEPTION 'DEMO_OWNER_COLLISION'; END IF;
-  SELECT * INTO existing FROM videoq_security.demo_users FOR UPDATE;
-  IF FOUND THEN
-    IF existing.id<>p_id::text OR existing.username IS DISTINCT FROM 'videoq_public_demo' OR existing.email IS DISTINCT FROM 'public-demo@videoq.jp'
-      OR existing.name IS DISTINCT FROM 'VideoQ public demo' OR existing.role IS DISTINCT FROM 'user' OR existing.quota_source IS DISTINCT FROM 'admin'
-      OR existing.is_over_quota IS DISTINCT FROM false THEN RAISE EXCEPTION 'DEMO_OWNER_IDENTITY_MISMATCH'; END IF;
-    UPDATE public.users SET ai_answers_limit=100,processing_limit_minutes=20,storage_limit_gb=0.1,
-      monthly_upload_limit_gb=0.1 WHERE id=existing.id;
-    UPDATE public.account SET password=p_hash WHERE user_id=existing.id AND provider_id='credential';
-    IF NOT FOUND THEN RAISE EXCEPTION 'DEMO_CREDENTIAL_ACCOUNT_MISMATCH'; END IF;
-  ELSE
-    INSERT INTO public.users(id,username,email,name,role,email_verified,password_reset_required,is_over_quota,
-      used_ai_answers,used_processing_seconds,used_storage_bytes,quota_source,processing_limit_minutes,
-      ai_answers_limit,storage_limit_gb,monthly_upload_limit_gb)
-      VALUES(p_id::text,'videoq_public_demo','public-demo@videoq.jp','VideoQ public demo','user',true,false,
-        false,0,0,0,'admin',20,100,0.1,0.1);
-    INSERT INTO public.account(id,account_id,provider_id,user_id,password)
-      VALUES(gen_random_uuid()::text,p_id::text,'credential',p_id::text,p_hash);
-  END IF;
-END $$;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA videoq_security FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA videoq_security FROM PUBLIC;
 GRANT SELECT ON videoq_security.smoke_users,videoq_security.smoke_videos,videoq_security.smoke_visual_runs,
   videoq_security.smoke_external_tasks,videoq_security.smoke_courses,videoq_security.smoke_scene_embeddings,
   videoq_security.smoke_chat_logs TO videoq_smoke_access;
-GRANT EXECUTE ON FUNCTION videoq_security.smoke_create(uuid,text,boolean),videoq_security.smoke_password(text,text),
-  videoq_security.smoke_expire(text),videoq_security.smoke_delete(text) TO videoq_smoke_access;
+GRANT EXECUTE ON FUNCTION videoq_security.smoke_expire(text),videoq_security.smoke_delete(text) TO videoq_smoke_access;
 GRANT SELECT ON videoq_security.demo_users,videoq_security.demo_courses,videoq_security.demo_videos,
   videoq_security.demo_scene_embeddings TO videoq_audit_access,videoq_demo_access;
-GRANT EXECUTE ON FUNCTION videoq_security.demo_prepare(uuid,text) TO videoq_demo_access;
 GRANT SELECT ON ALL TABLES IN SCHEMA videoq_security TO videoq_backup_access;
 ALTER DEFAULT PRIVILEGES IN SCHEMA videoq_security GRANT SELECT ON TABLES TO videoq_backup_access;
 RESET ROLE;

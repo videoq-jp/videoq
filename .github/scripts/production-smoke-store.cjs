@@ -23,8 +23,8 @@ function postgresSmokeStore(db){
  return{
   connect:()=>db.connect(),close:()=>db.end(),rollback:()=>db.query('ROLLBACK'),
   oldUsers:()=>rows(`SELECT id,username,email,name,role,quota_source FROM videoq_security.smoke_users WHERE username='ops_smoke_'||id AND email=id||'@example.invalid' AND name='VideoQ automated smoke check' AND role='user' AND quota_source='admin' ORDER BY created_at LIMIT 10`),
-  createUser:async(user,password,ai)=>{await db.query('BEGIN');await db.query('SELECT videoq_security.smoke_create($1::uuid,$2,$3)',[user.id,password,ai]);await db.query('COMMIT');},
-  password:(user,hash)=>db.query('SELECT videoq_security.smoke_password($1,$2)',[user.id,hash]),
+  createUser:async(user,ai)=>{await db.query('BEGIN');await db.query('SELECT videoq_security.smoke_create($1::uuid,$2)',[user.id,ai]);await db.query('COMMIT');},
+  magicLink:(user,digest)=>db.query('SELECT videoq_security.smoke_magic_link($1,$2)',[user.id,digest]),
   expire:user=>db.query('SELECT videoq_security.smoke_expire($1)',[user.id]),
   videos:user=>rows('SELECT id,status FROM videoq_security.smoke_videos WHERE user_id=$1',[user.id]),
   processingVisuals:async user=>Number((await rows(`SELECT count(*) FROM videoq_security.smoke_visual_runs r JOIN videoq_security.smoke_videos v ON v.id=r.video_id WHERE v.user_id=$1 AND r.status='processing'`,[user.id]))[0].count),
@@ -57,23 +57,16 @@ function scopedD1SmokeStore({env=process.env,fetcher=fetch}={}){
  return{
   connect:assertTarget,close:async()=>{},rollback:async()=>{},
   oldUsers:async()=>(await query("SELECT id,username,email,name,role,quota_source,image FROM users WHERE username='ops_smoke_'||id AND email=id||'@example.invalid' AND name='VideoQ automated smoke check' AND role='user' AND quota_source='admin' ORDER BY created_at LIMIT 100")).results.filter(proven).slice(0,10),
-  createUser:async(user,password,ai)=>{
-   if(!synthetic(user)||typeof password!=='string'||password.length<32||password.length>1024||typeof ai!=='boolean')throw Error('UNSAFE_SMOKE_IDENTITY');
-   // Each insert is independently retry-safe. A failed account creation leaves a
-   // proven synthetic user that the next run can safely reconcile; no customer
-   // record can satisfy the signed predicate.
+  createUser:async(user,ai)=>{
+   if(!synthetic(user)||typeof ai!=='boolean')throw Error('UNSAFE_SMOKE_IDENTITY');
+   // No credential account is required for email-link authentication.
    const created=await query(`INSERT INTO users(id,username,email,name,image,role,email_verified,password_reset_required,is_over_quota,used_ai_answers,used_processing_seconds,used_storage_bytes,quota_source,processing_limit_minutes,ai_answers_limit,storage_limit_gb,monthly_upload_limit_gb) VALUES(?,?,?,?,?,'user',1,0,0,0,0,0,'admin',1,?,0.01,0.01) RETURNING id`,[user.id,user.username,user.email,user.name,marker(user),ai?3:0]);
    if(created.results.length!==1||created.results[0].id!==user.id)throw Error('SMOKE_IDENTITY_CHANGED');
-   const credential=await scoped(user,`INSERT INTO account(id,account_id,provider_id,user_id,password) SELECT ?,?,'credential',?,? FROM users u WHERE ${predicate} RETURNING user_id`,[randomUUID(),user.id,user.id,password]);
-   if(credential.results.length!==1||credential.results[0].user_id!==user.id)throw Error('SMOKE_IDENTITY_CHANGED');
   },
-  password:async(user,password)=>{
-   if(typeof password!=='string'||password.length<32||password.length>1024)throw Error('UNSAFE_SMOKE_PASSWORD');
-   const found=await owned(user),p=parameters(found);
-   const existing=(await query(`SELECT count(*) AS count FROM account WHERE provider_id='credential' AND user_id IN(SELECT u.id FROM users u WHERE ${predicate})`,p)).results[0].count;
-   if(existing===0){const result=await scoped(user,`INSERT INTO account(id,account_id,provider_id,user_id,password) SELECT ?,?,'credential',?,? FROM users u WHERE ${predicate} RETURNING user_id`,[randomUUID(),user.id,user.id,password]);if(result.results.length!==1||result.results[0].user_id!==user.id)throw Error('SMOKE_IDENTITY_CHANGED');return;}
-   if(existing!==1)throw Error('SMOKE_CREDENTIAL_COLLISION');
-   const result=await scoped(user,`UPDATE account SET password=? WHERE provider_id='credential' AND user_id IN(SELECT u.id FROM users u WHERE ${predicate}) RETURNING user_id`,[password]);if(result.results.length!==1||result.results[0].user_id!==user.id)throw Error('SMOKE_IDENTITY_CHANGED');
+  magicLink:async(user,digest)=>{
+   if(typeof digest!=='string'||!(/^[A-Za-z0-9_-]{43}$/).test(digest))throw Error('INVALID_MAGIC_LINK_DIGEST');
+   const result=await scoped(user,`INSERT INTO verification(id,identifier,value,expires_at) SELECT ?,?,json_object('type','magic-link','email',u.email),strftime('%Y-%m-%dT%H:%M:%fZ','now','+1 minute') FROM users u WHERE ${predicate} RETURNING id`,[randomUUID(),'magic-link:'+digest]);
+   if(result.results.length!==1)throw Error('SMOKE_IDENTITY_CHANGED');
   },
   expire:user=>scoped(user,`UPDATE session SET expires_at=min(expires_at,strftime('%Y-%m-%dT%H:%M:%fZ','now','+1 hour')) WHERE user_id IN(SELECT u.id FROM users u WHERE ${predicate})`),
   videos:async user=>(await scoped(user,`SELECT id,status FROM videos WHERE user_id IN(SELECT u.id FROM users u WHERE ${predicate})`)).results,

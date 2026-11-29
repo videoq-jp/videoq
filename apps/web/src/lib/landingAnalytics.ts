@@ -58,8 +58,11 @@ export function completeSignupTracking(method: 'google' | 'email') {
   if (!enabled()) return;
   try {
     // An ordinary login or a direct visit to the completion page is not a signup.
-    const started = method === 'google' ? 'google_auth_started' : 'email_signup_created';
+    const started = method === 'google' ? 'google_auth_started' : 'email_auth_started';
     if (!readVisit()?.seen.includes(started)) return;
+    // The provider chooses the signup callback only when it creates an account.
+    // A link request alone also serves existing users and must not count signup.
+    if (method === 'email') trackLandingEvent('email_signup_created');
     trackLandingEvent(method === 'google' ? 'google_signup_created' : 'email_verified');
   } catch { /* Analytics must not prevent the post-signup redirect. */ }
 }

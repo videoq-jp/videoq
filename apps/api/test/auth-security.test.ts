@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hashPassword } from "better-auth/crypto";
 import { verifyJwsAccessToken } from "better-auth/oauth2";
 import { createHash } from "node:crypto";
 import { decodeJwt } from "jose";
@@ -19,6 +18,7 @@ vi.mock("../src/db/pool", () => ({
   withDb: (_env: unknown, fn: (db: object) => unknown) => fn({}),
 }));
 
+import { sendMail } from "../src/lib/mail";
 import { createAuth } from "../src/persistence/postgres/auth";
 import { createApp } from "../src/app";
 import type { AppEnv, Bindings } from "../src/types/bindings";
@@ -29,7 +29,6 @@ import { onError } from "../src/middleware/error-handler";
 const BASE = "https://auth-security.example";
 const RESOURCE = `${BASE}/api/mcp`;
 const USER_ID = "10000000-0000-4000-8000-000000000001";
-const PASSWORD = "isolated-test-password-123";
 const VERIFIER = "isolated-test-pkce-verifier-with-at-least-43-characters";
 const SCOPES = ["offline_access", "videoq.read", "videoq.write"];
 const OIDC_SCOPES = ["openid", "profile", "email", ...SCOPES];
@@ -44,7 +43,7 @@ let env = {
 
 afterEach(() => vi.useRealTimers());
 
-beforeEach(async () => {
+beforeEach(() => {
   // createAuth uses the environment identity as the JWKS cache key. Reset it
   // along with the database so each test sees its own newly generated keys.
   env = { ...env };
@@ -60,14 +59,9 @@ beforeEach(async () => {
     role: "admin", isActive: true, banned: false,
     createdAt: now, updatedAt: now,
   });
-  store.data.account.push({
-    id: "test-account", userId: USER_ID, accountId: USER_ID,
-    providerId: "credential", issuer: "local:credential",
-    password: await hashPassword(PASSWORD), createdAt: now, updatedAt: now,
-  });
 });
 
-function makeAuth() { return createAuth(env, {} as Db); }
+function makeAuth() { return createAuth(env, { select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }) } as unknown as Db); }
 type Auth = ReturnType<typeof makeAuth>;
 async function post(auth: Auth, path: string, body: unknown, cookie = "", origin = BASE) {
   return auth.handler(new Request(`${BASE}/api/auth${path}`, {
@@ -77,9 +71,16 @@ async function post(auth: Auth, path: string, body: unknown, cookie = "", origin
     }, body: JSON.stringify(body),
   }));
 }
+async function magicLogin(auth: Auth, email: string) {
+  await post(auth, "/sign-in/magic-link", { email });
+  const url = vi.mocked(sendMail).mock.calls.at(-1)![3].find(line => line.startsWith(`${BASE}/api/auth/`))!;
+  const response = await auth.handler(new Request(url));
+  vi.mocked(sendMail).mockClear();
+  return response;
+}
 async function login(auth: Auth) {
-  const response = await post(auth, "/sign-in/username", { username: "testuser", password: PASSWORD });
-  expect(response.status, await response.clone().text()).toBe(200);
+  const response = await magicLogin(auth, "security@example.test");
+  expect(response.status, await response.clone().text()).toBe(302);
   return response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
 }
 async function register(auth: Auth, confidential = false, scope?: string) {
@@ -301,12 +302,11 @@ describe("account suspension across Better Auth endpoints", () => {
 
   it("uses native signup field protection and the Admin plugin's default role", async () => {
     const auth = makeAuth();
-    const body = {
-      email: "signup@example.test", username: "newsignup", name: "New signup", password: PASSWORD,
-    };
-    expect((await post(auth, "/sign-up/email", { ...body, role: "admin" })).status).toBe(400);
-    const response = await post(auth, "/sign-up/email", { ...body, banned: true, isSuperuser: true, isActive: false });
-    expect(response.status, await response.clone().text()).toBe(200);
+    await post(auth, "/sign-in/magic-link", {
+      email: "signup@example.test", role: "admin", banned: true, isSuperuser: true, isActive: false,
+    });
+    const url = vi.mocked(sendMail).mock.calls.at(-1)![3].find(line => line.startsWith(`${BASE}/api/auth/`))!;
+    expect((await auth.handler(new Request(url))).status).toBe(302);
     const user = store.data.user.find((row) => row.email === "signup@example.test");
     expect(user).toMatchObject({ role: "user", banned: false });
   });
@@ -318,9 +318,8 @@ describe("account suspension across Better Auth endpoints", () => {
     const key = await auth.api.createApiKey({ body: { userId: USER_ID } });
     const adminId = "10000000-0000-4000-8000-000000000002";
     store.data.user.push({ ...store.data.user[0], id: adminId, username: "otheradmin", email: "admin@example.test" });
-    store.data.account.push({ ...store.data.account[0], id: "other-admin-account", userId: adminId, accountId: adminId });
-    const adminLogin = await post(auth, "/sign-in/username", { username: "otheradmin", password: PASSWORD });
-    expect(adminLogin.status).toBe(200);
+    const adminLogin = await magicLogin(auth, "admin@example.test");
+    expect(adminLogin.status).toBe(302);
     const adminCookie = adminLogin.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
     const headers = new Headers({ cookie: adminCookie });
 
@@ -375,11 +374,9 @@ describe("account suspension across Better Auth endpoints", () => {
       : { error: { code: "UNAUTHORIZED" } });
   });
 
-  it.each(["/sign-in/username", "/sign-in/email"])("rejects new sessions for inactive users at %s", async (path) => {
+  it("rejects magic-link sessions for banned users", async () => {
     store.data.user[0].banned = true;
-    const response = await post(makeAuth(), path, {
-      username: "testuser", email: "security@example.test", password: PASSWORD,
-    });
+    const response = await magicLogin(makeAuth(), "security@example.test");
     expect(response.status).toBe(403);
     expect(store.data.session).toHaveLength(0);
   });

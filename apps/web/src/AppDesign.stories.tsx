@@ -127,17 +127,7 @@ export const Signup: Story = { parameters: { pathname: '/signup', ...guest } };
 export const SignupMobile: Story = { ...Signup, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const SignupEnglishMobile: Story = { ...Signup, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
-export const ForgotPassword: Story = { parameters: { pathname: '/forgot-password', ...guest } };
-export const ForgotPasswordMobile: Story = { ...ForgotPassword, globals: { viewport: { value: 'mobile', isRotated: false } } };
-export const ForgotPasswordEnglishMobile: Story = { ...ForgotPassword, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
-export const ResetPassword: Story = { parameters: { pathname: '/reset-password?token=design-preview', ...guest } };
-export const ResetPasswordMobile: Story = { ...ResetPassword, globals: { viewport: { value: 'mobile', isRotated: false } } };
-export const ResetPasswordEnglishMobile: Story = { ...ResetPassword, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
-
-export const CheckEmail: Story = { parameters: { pathname: '/signup/check-email', ...guest } };
-export const CheckEmailMobile: Story = { ...CheckEmail, globals: { viewport: { value: 'mobile', isRotated: false } } };
-export const CheckEmailEnglishMobile: Story = { ...CheckEmail, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
 export const SignupCallbackError: Story = { parameters: { pathname: '/signup/complete?error=callback', ...{ ...guest, ...compact } } };
 export const SignupCallbackErrorMobile: Story = { ...SignupCallbackError, globals: { viewport: { value: 'mobile', isRotated: false } } };
@@ -146,10 +136,6 @@ export const SignupCallbackErrorEnglishMobile: Story = { ...SignupCallbackError,
 export const SignupVerificationError: Story = { parameters: { pathname: '/signup/verified?error=verification', ...{ ...guest, ...compact } } };
 export const SignupVerificationErrorMobile: Story = { ...SignupVerificationError, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const SignupVerificationErrorEnglishMobile: Story = { ...SignupVerificationError, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
-
-export const VerifyEmail: Story = { parameters: { pathname: '/verify-email?error=invalid', ...guest } };
-export const VerifyEmailMobile: Story = { ...VerifyEmail, globals: { viewport: { value: 'mobile', isRotated: false } } };
-export const VerifyEmailEnglishMobile: Story = { ...VerifyEmail, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
 export const EmailChange: Story = { parameters: { pathname: '/change-email?step=verify-new', ...guest } };
 export const EmailChangeMobile: Story = { ...EmailChange, globals: { viewport: { value: 'mobile', isRotated: false } } };

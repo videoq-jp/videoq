@@ -1,3 +1,4 @@
+import { loginFixture } from './helpers/login-fixture';
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -47,7 +48,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       id: crypto.randomUUID(), accountId: adminId, userId: adminId,
       issuer: "local:credential", providerId: "credential", password: await hashPassword(password),
     });
-    const response = await createAuth(env, db).api.signInEmail({ body: { email: "admin@example.test", password }, asResponse: true });
+    const response = await loginFixture(createAuth(env, db), "admin@example.test");
     expect(response.status).toBe(200);
     headers = new Headers({ cookie: response.headers.getSetCookie().map(value => value.split(";")[0]).join("; ") });
   }, 30_000);
