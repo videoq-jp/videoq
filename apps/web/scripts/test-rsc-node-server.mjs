@@ -34,6 +34,8 @@ before(async () => {
         if (name === 'courses.list' && cookie === 'session=course-multi') return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureCourse, id: i + 1, name: `Course ${i + 1}`, access_role: i < 30 ? 'owner' : 'member' })), inputs[index]) } };
         if (name === 'courses.list' && cookie === 'session=course-empty') return { result: { data: fixturePage([], inputs[index]) } };
         if (name === 'courses.list' && cookie === 'session=course-unavailable') return { error: { message: 'private course diagnostic', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
+        if (name === 'courses.get' && cookie === 'session=selection-unavailable') return { error: { message: 'private selection diagnostic', code: -32603, data: { httpStatus: 500 } } };
+        if (name === 'courses.get' && cookie === 'session=selection-denied') return { error: { message: 'private selection diagnostic', code: -32603, data: { httpStatus: 403 } } };
         if (name === 'account.me') return { result: { data: { ...fixtureProfile, is_admin: cookie === 'session=admin' } } };
         if (name === 'courses.shared' && inputs[index]?.slug === 'revoked') return {
           error: { message: 'private share error', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: name } },
@@ -297,4 +299,41 @@ test('course pagination Flight carries isolated owned and joined prepared rows',
   assert.ok(root.matches.every(match => !['course-list-en', '../../application-route'].includes(match.id)));
   assert.match(body, /Course 25/); assert.match(body, /Course 48/);
   assert.doesNotMatch(body, /private course diagnostic|"courses":|"account":/);
+});
+
+test('course selection Flight preserves private prepared media and isolated routing', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/videos/courses/42', 'course-selection-ja'], ['/en/videos/courses/42', 'course-selection-en']]) {
+    const from = apiRequests.length;
+    const url = `${base}/_selection.rsc?_view=${view}&_request=${token}&_video=7&_routes=${routeId}`;
+    const response = await fetch(origin + url, { headers: { Cookie: 'session=member' } });
+    const body = await response.text();
+    assert.equal(response.status, 200); assert.match(response.headers.get('cache-control'), /private.*no-store/);
+    const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+    const selected = root.loaderData[routeId].selection;
+    assert.equal(selected.ok, true); assert.equal(selected.subject, 'session=member');
+    assert.equal(selected.courseId, 42); assert.equal(selected.videoId, 7);
+    assert.equal(selected.view, view); assert.equal(selected.request, token);
+    assert.deepEqual(selected.playback, { id: 7, source_type: 'uploaded' });
+    assert.equal(selected.kind, 'file'); assert.match(body, /計測用の講義動画/);
+    assert.ok(root.matches.every(match => !['course-list-ja', 'course-list-en', '../../application-route'].includes(match.id)));
+    assert.doesNotMatch(body, /share_slug|"transcript":|"videos":|"account":|private selection diagnostic/);
+    const reads = apiRequests.slice(from);
+    assert.equal(reads.filter(read => read.path === '/api/auth/get-session').length, 1);
+    assert.equal(reads.filter(read => read.path.includes('courses.get')).length, 1);
+    assert.ok(reads.every(read => !read.path.includes('account.me')));
+    const missing = await fetch(origin + url.replace('_video=7', '_video=99'), { headers: { Cookie: 'session=member' } });
+    assert.equal(missing.status, 404); assert.match(await missing.text(), /"ok":false/);
+    const failed = await fetch(origin + url, { headers: { Cookie: 'session=selection-unavailable' } });
+    const failedBody = await failed.text(); assert.equal(failed.status, 503); assert.match(failedBody, /"ok":false/); assert.doesNotMatch(failedBody, /private selection diagnostic/);
+    const denied = await fetch(origin + url, { headers: { Cookie: 'session=selection-denied' } });
+    const deniedBody = await denied.text(); assert.equal(denied.status, 403); assert.doesNotMatch(deniedBody, /計測用の講義動画|private selection diagnostic/);
+    const expired = await fetch(origin + url, { redirect: 'manual', headers: { Cookie: 'session=expired' } });
+    const destination = `${base.startsWith('/en/') ? '/en' : ''}/login?next=${encodeURIComponent(base)}`;
+    assert.equal(expired.status, 202, 'Flight redirects are encoded in the component payload');
+    const redirectBody = await expired.text(); assert.match(redirectBody, /"type":"redirect"/); assert.ok(redirectBody.includes(JSON.stringify(destination)));
+    const documentRedirect = await fetch(origin + url.replace('/_selection.rsc', '/_selection'), { redirect: 'manual', headers: { Cookie: 'session=expired' } });
+    assert.equal(documentRedirect.status, 302); assert.equal(documentRedirect.headers.get('Location'), destination);
+
+  }
 });

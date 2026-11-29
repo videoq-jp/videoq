@@ -3,7 +3,7 @@ import type { Course } from '@videoq/trpc';
 import api from '../../scripts/fixtures/rsc-api.mjs';
 import { createRequestScope, withRequestScope } from './request-scope.server';
 import { accountData } from './account.server';
-import { courseDetailData, courseDetailLoader } from './course-detail.server';
+import { courseDetailData, courseDetailLoader, courseVideoData } from './course-detail.server';
 
 function setup({ identity = 'member', locale = 'en', path, role = 'owner', status, accountStatus, returnedId = 42, videos = [] }: {
   identity?: string; locale?: 'ja' | 'en'; path?: string; role?: Course['access_role']; status?: number; accountStatus?: number; returnedId?: number; videos?: Course['videos'];
@@ -43,7 +43,7 @@ describe('server course detail preparation', () => {
     const { scope, fetchApi, course } = setup();
     await withRequestScope(scope, async () => {
       const [model, again, account] = await Promise.all([courseDetailData(), courseDetailData(), accountData()]);
-      expect(model).toBe(again); expect(model.account).toBe(account);
+      expect(model).toBe(again); expect(model.subject).toBe(account.id);
       expect(model).toMatchObject({ id: 42, subject: 'member', course, unavailable: false, canManage: true, initialVideo: null });
       const metadata = await courseDetailLoader();
       expect(metadata).toEqual({ title: 'member private course | VideoQ' });
@@ -83,7 +83,7 @@ describe('server course detail preparation', () => {
     const entries = [setup({ identity: 'admin', locale: 'ja' }), setup({ identity: 'member', locale: 'en', role: 'member' })];
     const models = await Promise.all(entries.map(({ scope }) => withRequestScope(scope, courseDetailData)));
     expect(models.map(model => model.course?.name)).toEqual(['admin private course', 'member private course']);
-    expect(models.map(model => model.account.id)).toEqual(['admin', 'member']);
+    expect(models.map(model => model.subject)).toEqual(['admin', 'member']);
     expect(models.map(model => model.canManage)).toEqual([true, false]);
     entries.forEach(({ fetchApi }, index) => expect(fetchApi.mock.calls.every(([request]) => request.headers.get('Accept-Language') === (index === 0 ? 'ja' : 'en'))).toBe(true));
   });
@@ -103,9 +103,10 @@ describe('server course detail preparation', () => {
     });
   });
 
-  it('does not swallow account admission failures as a course outage', async () => {
-    const { scope } = setup({ accountStatus: 403 });
-    await expect(withRequestScope(scope, courseDetailData)).rejects.toMatchObject({ status: 403 });
+  it('does not fetch an unrelated account profile for the fullscreen viewer', async () => {
+    const { scope, fetchApi } = setup({ accountStatus: 403 });
+    expect(await withRequestScope(scope, courseDetailData)).toMatchObject({ subject: 'member', unavailable: false });
+    expect(fetchApi.mock.calls.some(([request]) => new URL(request.url).pathname.includes('account.me'))).toBe(false);
   });
 
   it('rejects an upstream record for another resource', async () => {
@@ -141,5 +142,37 @@ describe('server course detail preparation', () => {
     const { scope, fetchApi } = setup({ identity: 'unavailable' });
     await expect(withRequestScope(scope, courseDetailData)).rejects.toMatchObject({ status: 503 });
     expect(fetchApi).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('authorized course video selection', () => {
+  const videos = [7, 2].map((id, order) => ({ id, order, title: `Video ${id}`, description: 'Selected description', file: '/media.webm', source_type: 'uploaded' as const, status: 'completed' as const, uploaded_at: '2026-01-01' }));
+  it('shares the course read and selects only the requested membership', async () => {
+    const { scope, fetchApi } = setup({ videos, path: '/en/videos/courses/42/_selection?_video=2' });
+    await withRequestScope(scope, async () => {
+      const [initial, selected] = await Promise.all([courseDetailData(), courseVideoData(2)]);
+      expect(selected).toMatchObject({ subject: 'member', courseId: 42, video: { id: 2 }, courseDescription: 'Private description' });
+      expect(selected.video).toBe(initial.course?.videos?.[1]);
+    });
+    expect(fetchApi.mock.calls.filter(([request]) => new URL(request.url).pathname.includes('courses.get'))).toHaveLength(1);
+    expect(fetchApi.mock.calls.some(([request]) => new URL(request.url).pathname.includes('account.me'))).toBe(false);
+  });
+  it('does not fetch an unrelated video when it is not in the course', async () => {
+    const { scope, fetchApi } = setup({ videos });
+    await expect(withRequestScope(scope, () => courseVideoData(99))).rejects.toMatchObject({ status: 404 });
+    expect(fetchApi.mock.calls.some(([request]) => new URL(request.url).pathname.includes('videos.get'))).toBe(false);
+  });
+  it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])('rejects invalid selection %s before the network', async id => {
+    const { scope, fetchApi } = setup({ videos });
+    await expect(withRequestScope(scope, () => courseVideoData(id))).rejects.toMatchObject({ status: 400 });
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+  it('preserves a course outage and cannot turn it into an absent selected video', async () => {
+    const { scope } = setup({ videos, status: 500 });
+    await expect(withRequestScope(scope, () => courseVideoData(2))).rejects.toMatchObject({ status: 503 });
+  });
+  it('cleans internal selection controls from an expired-session return URL', async () => {
+    const { scope } = setup({ identity: 'expired', path: '/en/videos/courses/42/_selection.rsc?_routes=resource&_view=private&_request=old&_video=2&source=menu' });
+    expect(await redirectOf(() => withRequestScope(scope, () => courseVideoData(2)))).toBe('/en/login?next=%2Fen%2Fvideos%2Fcourses%2F42%3Fsource%3Dmenu');
   });
 });
