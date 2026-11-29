@@ -192,6 +192,8 @@ jobs:
           gate: assess
       - name: Verify current primary CVEs against the exact exported-header payload
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' && steps.package_scan.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           probe=apps/inference/vllm/security/package-runtime

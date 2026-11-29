@@ -215,6 +215,13 @@ High/Critical/Unknown finding set. A changed primary record or new finding
 requires review; an existing offline cache cannot count as a fresh check. Raw
 records and retrieval metadata are retained with the candidate evidence.
 
+The CI source-verification step supplies its existing read-only `github.token`
+as `GH_TOKEN` to avoid the public revision API's anonymous rate limit. The
+fetcher sends it only to the fixed GitHub revision API URL, never to raw CVE
+downloads, containers or retained metadata. Redirects and API errors fail;
+there is no stale-cache or anonymous fallback after an authenticated error.
+No additional workflow permission or repository secret is required.
+
 This is evidence about one candidate header package. It neither suppresses the
 raw findings nor changes production policy, and provides no host-kernel,
 registry-signature or GPU clearance. Actual GPU acceptance remains required.

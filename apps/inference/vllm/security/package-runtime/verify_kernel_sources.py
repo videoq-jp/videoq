@@ -4,12 +4,20 @@ import concurrent.futures
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import tempfile
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 LINUX_CNA = '416baaa9-dc9f-4396-8d5f-8c081fb06d67'
+CURRENT_REVISION_URL = 'https://api.github.com/repos/CVEProject/cvelistV5/commits/main'
+
+
+class NoSourceRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        # Never forward the revision API credential or change a reviewed URL.
+        return None
 
 
 def exported_uapi_path(value):
@@ -34,12 +42,17 @@ def source_url(identifier, revision):
     return f'https://raw.githubusercontent.com/CVEProject/cvelistV5/{revision}/cves/{year}/{number[:-3]}xxx/{identifier}.json'
 
 
-def fetch_sources(inputs, records, opener=urlopen):
+def fetch_sources(inputs, records, opener=None, github_token=None):
     records = Path(records)
     if records.exists() or records.is_symlink():
         raise ValueError('Fresh primary-record output directory required')
+    if opener is None:
+        opener = build_opener(NoSourceRedirect()).open
     def read(url):
-        request = Request(url, headers={'User-Agent': 'VideoQ-primary-source-verifier', 'Cache-Control': 'no-cache'})
+        headers = {'User-Agent': 'VideoQ-primary-source-verifier', 'Cache-Control': 'no-cache'}
+        if url == CURRENT_REVISION_URL and github_token:
+            headers['Authorization'] = 'Bearer ' + github_token
+        request = Request(url, headers=headers)
         with opener(request, timeout=40) as response:
             data = response.read(2 * 1024 * 1024 + 1)
         if len(data) > 2 * 1024 * 1024:
@@ -47,7 +60,7 @@ def fetch_sources(inputs, records, opener=urlopen):
         return data
     # Freeze the current public head first: reproduce the exact read and catch
     # changes to existing CVE records, not just new IDs in the scanner database.
-    revision = json.loads(read('https://api.github.com/repos/CVEProject/cvelistV5/commits/main'))['sha']
+    revision = json.loads(read(CURRENT_REVISION_URL))['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', revision):
         raise ValueError('Invalid current CVE-list revision')
     rows = inputs['rows']
@@ -129,7 +142,7 @@ if __name__ == '__main__':
     parser.add_argument('--download', action='store_true', help='Fetch the current public revision and reject any changed reviewed record')
     args = parser.parse_args()
     inputs = json.loads(args.inputs.read_text())
-    freshness = fetch_sources(inputs, args.records) if args.download else None
+    freshness = fetch_sources(inputs, args.records, github_token=os.environ.get('GH_TOKEN')) if args.download else None
     result = verify(inputs, args.records, json.loads(args.raw_scan.read_text()))
     result['currentSourceFetch'] = freshness
     print(json.dumps(result))
