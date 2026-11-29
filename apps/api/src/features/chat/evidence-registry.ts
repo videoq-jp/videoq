@@ -56,6 +56,11 @@ export class SceneCollector {
     return this.savedSources.filter(source => this.allowed.includes(source.video_id));
   }
 
+  /** Restored identities keep their IDs, but require fresh evidence before citation. */
+  get currentSources(): ChatSource[] {
+    return this.sources.filter(source => this.order[source.id - 1].content.trim().length > 0);
+  }
+
   get savedSources(): ChatSource[] {
     return this.order.map((hit, index) => ({
       id: index + 1, video_id: hit.videoId, title: hit.videoTitle,
@@ -64,4 +69,3 @@ export class SceneCollector {
     }));
   }
 }
-

@@ -174,7 +174,7 @@ it.each([false, true])('retains native tool history and stable citations across 
     const query = turn === 1 ? 'first' : turn === 4 ? 'second' : undefined;
     const message = query ? { role: 'assistant', content: null, tool_calls: [{ id: `tool_${turn}`, type: 'function' as const,
       function: { name: 'search_scenes', arguments: JSON.stringify({ query, video_ids: null }) } }] }
-      : { role: 'assistant', content: JSON.stringify({ segments: [{ text: 'Grounded answer.', sourceIds: turn === 5 ? [1, 2] : [1] }] }) };
+      : { role: 'assistant', content: JSON.stringify({ segments: [{ text: 'Grounded answer.', sourceIds: turn === 2 ? [1] : turn === 5 ? [2] : [] }] }) };
     return Promise.resolve(chatCompletionResponse({ choices: [{ finish_reason: query ? 'tool_calls' : 'stop', message }] }, !!body.stream, crypto.randomUUID()));
   });
   let checkpointId: string | null = null;
@@ -193,12 +193,13 @@ it.each([false, true])('retains native tool history and stable citations across 
   expect(first.answer.sources).toEqual([expect.objectContaining({ id: 1, video_id: 60 })]);
   const followup = await execute('Explain that again');
   expect(queries).toEqual(['first']);
-  expect(followup.answer.segments[0].sourceIds).toEqual([1]);
+  expect(followup.answer.segments[0].sourceIds).toEqual([]);
+  expect(followup.answer.sources).toEqual([]);
   expect(JSON.stringify(requests.at(-1)?.messages)).toContain('Evidence for first');
   const next = await execute('Find second');
   expect(queries).toEqual(['first', 'second']);
-  expect(next.answer.sources).toEqual([expect.objectContaining({ id: 1, video_id: 60 }), expect.objectContaining({ id: 2, video_id: 61 })]);
-  expect(next.answer.segments[0].sourceIds).toEqual([1, 2]);
+  expect(next.answer.sources).toEqual([expect.objectContaining({ id: 2, video_id: 61 })]);
+  expect(next.answer.segments[0].sourceIds).toEqual([2]);
   const snapshot = await saver.get({ configurable: { thread_id: 'sources', checkpoint_id: checkpointId } });
   expect((snapshot!.channel_values.messages as HumanMessage[]).filter(message => message.type === 'tool')).toHaveLength(2);
   // Continue across multiple agent instances.
@@ -206,11 +207,13 @@ it.each([false, true])('retains native tool history and stable citations across 
   // A large new question triggers official history summarization.
   const compacted = await execute('More detail '.repeat(4000));
   expect(requests.some(request => !request.response_format)).toBe(true);
-  expect(compacted.answer.sources.map(source => source.id)).toEqual([1, 2]);
+  expect(compacted.answer.sources).toEqual([]);
+  const compactedState = await saver.get({ configurable: { thread_id: 'sources', checkpoint_id: checkpointId } });
+  expect(compactedState!.channel_values.evidenceSources).toHaveLength(2);
   // Sources removed from the current authorized video set cannot be cited;
   // their IDs are reserved, never reassigned to another video.
   const narrowed = await execute('Only the second video is available', [61]);
-  expect(narrowed.answer.sources).toEqual([expect.objectContaining({ id: 2, video_id: 61 })]);
+  expect(narrowed.answer.sources).toEqual([]);
   expect(narrowed.answer.segments[0].sourceIds).toEqual([]);
   checkpointId = null;
   const fresh = await execute('Retry without any committed answer');

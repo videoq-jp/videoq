@@ -888,6 +888,25 @@ describe("POST /messages（非ストリーミング）", () => {
 });
 
 describe.each([false, true])("ReAct 障害の利用枠返却（stream=%s）", (stream) => {
+  it("候補外の引用は検証エラーにし、誤リンクと回答保存を防ぐ", async () => {
+    stubOpenAi({ answer: { segments: [{ text: "回答", sourceIds: [1, 99] }] } });
+    const res = await post(stream ? "/messages/stream" : "/messages",
+      { messages: [{ role: "user", content: "説明して" }], course_id: 3 },
+      { userId: TEST_USER_ID, env: OPENAI_ENV });
+    if (stream) {
+      const events = sseEvents(await res.text());
+      expect(events.at(-1)).toMatchObject({ type: "error", code: "LLM_PROVIDER_ERROR" });
+      expect(events.some(event => event.type === "done" || (event.type === "citation" && event.sourceId === 99))).toBe(false);
+    } else {
+      expect(res.status).toBe(500);
+      expect(await trpcError(res)).toMatchObject({ code: "INTERNAL_ERROR" });
+    }
+    // Existing billing keeps the reservation once provisional text was delivered.
+    expect(calls.filter(call => call.sql.includes("GREATEST")).map(call => call.args))
+      .toEqual(stream ? [] : [[TEST_USER_ID, QUOTA_PERIOD_START]]);
+    expect(calls.some(call => call.sql.includes("chat_logs") && call.sql.includes("returning"))).toBe(false);
+  });
+
   it("空の最終回答を保存・送信せず、予約した利用枠を返す", async () => {
     stubOpenAi({ content: " \n\t", preamble: "調べますね。" });
     const res = await post(
@@ -1069,7 +1088,7 @@ describe("POST /messages/stream（SSE）", () => {
   });
 
   it.each(["owner", "public"])("%s: streamed, stored and nonstream answers agree after validation", async access => {
-    const answer = { segments: [{ text: "回答", sourceIds: [1, 1, 99] }, { text: " 数式 \u001b[0m$x[1]$ コード `a[1]`.", sourceIds: [1] }] };
+    const answer = { segments: [{ text: "回答", sourceIds: [1, 1] }, { text: " 数式 \u001b[0m$x[1]$ コード `a[1]`.", sourceIds: [1] }] };
     const log = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       stubOpenAi({ answer });

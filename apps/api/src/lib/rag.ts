@@ -11,7 +11,7 @@ import { REMOVE_ALL_MESSAGES, StateSchema } from "@langchain/langgraph";
 import { conversationConfig, requireConversationCheckpoint, ConversationCommitError, type ConversationMemory } from "./conversation";
 import { AnswerContentStream } from "./answer-content-stream";
 import { LlmProviderError } from "./openai";
-import { validateChatAnswer } from "./chat-citations";
+import { answerSchemaForSources, validateChatAnswer } from "./chat-citations";
 import { chatSourceSchema, modelAnswerSchema, chatToolNameSchema, chatToolProgressEventSchema, chatGenerationProgressEventSchema, type ChatGenerationProgressEvent, type ChatToolProgressEvent, type ChatSource, type ChatContentPart } from "@videoq/trpc/chat";
 import { MAX_COURSE_INFO_CALLS, MAX_SCENE_SEARCHES } from '../domain/conversation/evidence';
 import { MAX_TOOL_ROUNDS, AnswerAgentBudget, hasAgentContext } from '../domain/conversation/agent-execution';
@@ -105,7 +105,7 @@ async function prepareAgent(
   }) : undefined;
   try {
     let selectedVideoIds: number[] | null = null;
-    const answerSources = () => collector.sources.filter(source => selectedVideoIds === null || selectedVideoIds.includes(source.video_id));
+    const answerSources = () => collector.currentSources.filter(source => selectedVideoIds === null || selectedVideoIds.includes(source.video_id));
     const evidenceOptions = {
       addSource: (hit: Parameters<SceneCollector["add"]>[0]) => collector.add(hit),
       collectContext: (text: string) => collector.courseContexts.add(text),
@@ -185,6 +185,7 @@ async function prepareAgent(
           } satisfies RagGenerationProgress);
           return handler({
             ...request,
+            responseFormat: providerStrategy(answerSchemaForSources(answerSources())),
             // Prepend trusted application instructions to the current conversation context.
             messages: [new SystemMessage(systemPrompt + (selectedVideoIds ? `\nFor this answer, use evidence only from selected video IDs: ${selectedVideoIds.join(", ")}. Earlier evidence from other videos is outside this question's scope.` : "")), ...request.messages],
             modelSettings: {
@@ -221,12 +222,14 @@ function toResult(
   queryText: string,
   collector: SceneCollector,
   answer: unknown,
-  sources: readonly ChatSource[] = collector.sources,
+  sources: readonly ChatSource[],
 ): RagResult {
   const hits = collector.hits.filter(hit => sources.some(source => source.video_id === hit.videoId));
   return {
     queryText,
-    answer: validateChatAnswer(answer, sources),
+    // Reject candidate violations even if a provider bypasses schema enforcement.
+    // The existing provider-error path lets clients retry without saving a bad answer.
+    answer: validateChatAnswer(answerSchemaForSources(sources).parse(answer), sources),
     retrievedContexts: [
       ...hits.map((hit) => hit.evidenceType === "visual"
         ? `Visual observation at ${hit.startTime}: ${hit.content}` : hit.content).filter((text) => text !== ""),
@@ -324,7 +327,7 @@ export async function* streamRag(
     let parser = new AnswerContentStream();
     let toolTurn = false;
     let emittedAnswer = false;
-    let sentSources = 0;
+    const sentSources = new Set<number>();
     // Abort our request before closing the graph iterator in finally. Recent
     // LangGraph versions cancel active tools when return() is called; implicit
     // for-await cleanup otherwise surfaces that expected cancellation as an error.
@@ -356,8 +359,11 @@ export async function* streamRag(
         }
         if (toolTurn || message.event !== "content-block-delta" || message.delta.type !== "text-delta") continue;
         const sources = prepared.sources();
-        for (const source of sources.slice(sentSources)) yield { source };
-        sentSources = sources.length;
+        for (const source of sources) {
+          if (sentSources.has(source.id)) continue;
+          sentSources.add(source.id);
+          yield { source };
+        }
         for (const part of parser.push(message.delta.text, sources)) {
           emittedAnswer = true;
           yield { part };
@@ -368,7 +374,9 @@ export async function* streamRag(
 
     const final = prepared.result();
     const { answer } = final;
-    for (const source of answer.sources.slice(sentSources)) yield { source };
+    for (const source of answer.sources) {
+      if (!sentSources.has(source.id)) yield { source };
+    }
     for (const part of parser.finish(answer)) yield { part };
     const checkpoint = params.memory ? await params.memory.saver.getTuple({ configurable: { thread_id: params.memory.threadId } }) : undefined;
     yield { final: { ...final, checkpointId: checkpoint?.config.configurable?.checkpoint_id as string | undefined } };
