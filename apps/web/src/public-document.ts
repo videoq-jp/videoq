@@ -79,3 +79,36 @@ useOptions?.addEventListener('click', event => {
     panel.hidden = panel.dataset.publicUsePanel !== selected;
   }
 });
+
+// The public masthead shares its markup/styles with the application, without hydration.
+const header = document.querySelector<HTMLElement>('[data-public-header]');
+if (header) {
+  const buttons = { menu: header.querySelector<HTMLButtonElement>('[data-public-header-toggle="menu"]')!, language: header.querySelector<HTMLButtonElement>('[data-public-header-toggle="language"]')! };
+  const panels = { menu: header.querySelector<HTMLElement>('[data-public-header-panel="menu"]')!, language: header.querySelector<HTMLElement>('[data-public-header-panel="language"]')! };
+  const backdrop = header.querySelector<HTMLElement>('[data-public-header-backdrop]')!;
+  const setOpen = (kind: 'menu' | 'language', open: boolean) => {
+    buttons[kind].setAttribute('aria-expanded', String(open));
+    panels[kind].hidden = !open;
+    if (kind === 'menu') {
+      backdrop.hidden = !open;
+      header.querySelector<HTMLElement>('[data-public-menu-closed]')!.hidden = open;
+      header.querySelector<HTMLElement>('[data-public-menu-open]')!.hidden = !open;
+    } else header.querySelector('[data-slot="language-selector-arrow-icon"]')?.classList.toggle('rotate-180', open);
+  };
+  for (const kind of ['menu', 'language'] as const) buttons[kind].addEventListener('click', () => setOpen(kind, panels[kind].hidden !== false));
+  backdrop.addEventListener('click', () => { setOpen('menu', false); buttons.menu.focus(); });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const active = !panels.menu.hidden ? 'menu' : !panels.language.hidden ? 'language' : null;
+    setOpen('menu', false); setOpen('language', false);
+    if (active) buttons[active].focus();
+  });
+  document.addEventListener('mousedown', event => {
+    if (event.target instanceof Node && !header.querySelector('[data-public-language-root]')?.contains(event.target)) setOpen('language', false);
+  });
+  window.addEventListener('pageshow', () => { setOpen('menu', false); setOpen('language', false); });
+  const resize = () => document.documentElement.style.setProperty('--app-header-offset', `${Math.ceil(header.querySelector('header')!.getBoundingClientRect().height)}px`);
+  resize(); window.addEventListener('resize', resize);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(header.querySelector('header')!);
+  for (const link of header.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) link.hash = location.hash;
+}
