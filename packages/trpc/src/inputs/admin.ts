@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { textValueSchema } from '../text-value';
 
-const userId = z.object({ id: z.string().min(1) });
+const userId = z.object({ id: textValueSchema.min(1) });
 // Quota and monthly usage counters use PostgreSQL integer columns.
 const nonNegativeInt32 = z.number().int().nonnegative().max(2_147_483_647);
 

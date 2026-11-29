@@ -1,3 +1,4 @@
+import {assertUserIdText} from '../application/user-id';
 import {createInvitationCreateRepository,createInvitationWriteRepository,createInvitationDeliveryRepository,createInvitationReadRepository} from '../persistence/factory';
 import type {Bindings} from '../types/bindings';
 import type {ExternalTaskLease} from '../persistence/contracts/external-task-repository';
@@ -24,5 +25,5 @@ export async function acceptCourseInvitation(env:Bindings,hash:string,user:strin
 export async function declineCourseInvitation(env:Bindings,hash:string,user:string,now:Date){return (await createInvitationWriteRepository(env)).decide('decline',hash,user,now);}
 export async function rotatePendingCourseInvitation(env:Bindings,course:number,id:number,owner:string,hash:string,expiresAt:Date,now:Date){return (await createInvitationWriteRepository(env)).control('resend',course,id,owner,now,{tokenHash:hash,expiresAt});}
 export async function revokePendingCourseInvitation(env:Bindings,course:number,id:number,owner:string,now:Date){return (await createInvitationWriteRepository(env)).control('revoke',course,id,owner,now);}
-export async function removeCourseUserMember(env:Bindings,course:number,member:string,owner:string){return (await createInvitationWriteRepository(env)).remove(course,member,owner);}
+export async function removeCourseUserMember(env:Bindings,course:number,member:string,owner:string){assertUserIdText(member,owner);return (await createInvitationWriteRepository(env)).remove(course,member,owner);}
 export async function leaveCourseMembership(env:Bindings,course:number,user:string){return (await createInvitationWriteRepository(env)).leave(course,user);}
