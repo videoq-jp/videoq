@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "status": "planning-only-not-executed",
+  "profile": "charts/videoq-inference/examples/gpt-oss-embeddinggemma.yaml",
+  "baselineImage": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
+  "candidateImage": null,
+  "scope": "Representative canonical default profile. Three real model roles tested sequentially on one NVIDIA GPU, not concurrent Kubernetes placement/capacity or all GPU profiles. Public ports forbidden.",
+  "existingGpuAvailable": false,
+  "newPaidGpuStarted": false,
+  "executableHarnessProfile": false,
+  "renderedModels": {
+    "chat": {
+      "repository": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "args": [
+        "/models/6cee5e81ee83917806bbde320786a8fb61efebee",
+        "--served-model-name",
+        "videoq-chat",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--max-model-len",
+        "8192",
+        "--generation-config",
+        "vllm",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "openai",
+        "--reasoning-parser",
+        "openai_gptoss",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--max-num-seqs",
+        "2"
+      ],
+      "env": {
+        "PYTHONPATH": "/opt/videoq-audio",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1",
+        "HOME": "/tmp",
+        "VLLM_CONFIG_ROOT": "/tmp/vllm",
+        "VLLM_CACHE_ROOT": "/tmp/vllm-cache"
+      },
+      "modelMountReadOnly": true,
+      "podSecurityContext": {
+        "runAsNonRoot": true,
+        "runAsUser": 10001,
+        "runAsGroup": 10001,
+        "fsGroup": 10001,
+        "seccompProfile": {
+          "type": "RuntimeDefault"
+        }
+      },
+      "containerSecurityContext": {
+        "allowPrivilegeEscalation": false,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        },
+        "readOnlyRootFilesystem": true
+      },
+      "declaredResources": {
+        "limits": {
+          "cpu": "8",
+          "memory": "16Gi",
+          "nvidia.com/gpu": 1
+        },
+        "requests": {
+          "cpu": "2",
+          "memory": "8Gi",
+          "nvidia.com/gpu": 1
+        }
+      },
+      "nativeMasks": [
+        "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec",
+        "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs",
+        "/usr/local/lib/python3.12/dist-packages/mooncake",
+        "/usr/local/lib/python3.12/dist-packages/torchcodec"
+      ]
+    },
+    "embedding": {
+      "repository": "google/embeddinggemma-2",
+      "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "args": [
+        "/models/f9972ac22e696a105c482202646979e33e4b5a1e",
+        "--served-model-name",
+        "embeddinggemma-2-f9972ac",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--max-model-len",
+        "8192",
+        "--generation-config",
+        "vllm",
+        "--runner",
+        "pooling",
+        "--gpu-memory-utilization",
+        "0.85",
+        "--max-num-seqs",
+        "8",
+        "--attention-backend",
+        "FLEX_ATTENTION",
+        "--enforce-eager",
+        "--pooler-config",
+        "{\"use_activation\":true}"
+      ],
+      "env": {
+        "PYTHONPATH": "/opt/videoq-audio",
+        "TORCHDYNAMO_DISABLE": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1",
+        "HOME": "/tmp",
+        "VLLM_CONFIG_ROOT": "/tmp/vllm",
+        "VLLM_CACHE_ROOT": "/tmp/vllm-cache"
+      },
+      "modelMountReadOnly": true,
+      "podSecurityContext": {
+        "runAsNonRoot": true,
+        "runAsUser": 10001,
+        "runAsGroup": 10001,
+        "fsGroup": 10001,
+        "seccompProfile": {
+          "type": "RuntimeDefault"
+        }
+      },
+      "containerSecurityContext": {
+        "allowPrivilegeEscalation": false,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        },
+        "readOnlyRootFilesystem": true
+      },
+      "declaredResources": {
+        "limits": {
+          "cpu": "2",
+          "memory": "8Gi",
+          "nvidia.com/gpu": 1
+        },
+        "requests": {
+          "cpu": "1",
+          "memory": "4Gi",
+          "nvidia.com/gpu": 1
+        }
+      },
+      "nativeMasks": [
+        "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec",
+        "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs",
+        "/usr/local/lib/python3.12/dist-packages/mooncake",
+        "/usr/local/lib/python3.12/dist-packages/torchcodec"
+      ]
+    },
+    "whisper": {
+      "repository": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "args": [
+        "/models/41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+        "--served-model-name",
+        "whisper-local",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8081",
+        "--dtype",
+        "float16",
+        "--gpu-memory-utilization",
+        "0.70",
+        "--max-num-batched-tokens",
+        "2048",
+        "--max-num-seqs",
+        "8"
+      ],
+      "env": {
+        "PYTHONPATH": "/opt/videoq-audio",
+        "HF_HUB_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1",
+        "HOME": "/tmp"
+      },
+      "modelMountReadOnly": true,
+      "podSecurityContext": {
+        "runAsNonRoot": true,
+        "runAsUser": 10001,
+        "runAsGroup": 10001,
+        "fsGroup": 10001,
+        "seccompProfile": {
+          "type": "RuntimeDefault"
+        }
+      },
+      "containerSecurityContext": {
+        "allowPrivilegeEscalation": false,
+        "capabilities": {
+          "drop": [
+            "ALL"
+          ]
+        },
+        "readOnlyRootFilesystem": true
+      },
+      "declaredResources": {
+        "limits": {
+          "cpu": "4",
+          "memory": "16Gi",
+          "nvidia.com/gpu": 1
+        },
+        "requests": {
+          "cpu": "2",
+          "memory": "8Gi",
+          "nvidia.com/gpu": 1
+        }
+      },
+      "nativeMasks": [
+        "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec",
+        "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs",
+        "/usr/local/lib/python3.12/dist-packages/mooncake",
+        "/usr/local/lib/python3.12/dist-packages/torchcodec"
+      ]
+    }
+  },
+  "sourceSha256": {
+    "charts/videoq-inference/values.yaml": "17ca21736690fc4cc078f555f672c23dc08d70052c86a771fa1dc39a8f3fb472",
+    "charts/videoq-inference/examples/gpt-oss-embeddinggemma.yaml": "eb1e61a2b849b41e7e9a1e9e1257546a94578792630e80d0a23ca4cee7d061fe",
+    "charts/videoq-inference/templates/_helpers.tpl": "7f93632a9f57a5441269a86b313e408995cc28aa52f20c87d4defafc32f188c3",
+    "charts/videoq-inference/templates/networkpolicy.yaml": "4b695ea87c9465fc7614de6578728f27b8516717890d1aeec429771c140f48c3",
+    "charts/videoq-inference/templates/openai-servers.yaml": "0a2cc62254235abc8b5e6a70a7c0f8063be8e6ce0034a015bd811ced870c99fe",
+    "charts/videoq-inference/templates/services.yaml": "5e17017537942218e7f2cc96c4de2448e1c2c95db92224415a98845768f190cf",
+    "charts/videoq-inference/templates/storage.yaml": "a1ade873755e8e8d8d2dcd45cc147e263d3cf4eeff18f022281e408bc38943b2",
+    "charts/videoq-inference/templates/vllm-audio.yaml": "7a29f1875b6933c2faef957b2e4328d22b5aca38f5d52a7904df7810afd7ad6b",
+    "charts/videoq-inference/templates/whisper.yaml": "2e201755780211eff49b31f17a6b3ab18ed1e08e45bf8f70474b1760983f7f10",
+    ".github/scripts/vllm-model-smoke.py": "5a0c07ef81249ddc274a120ef638d2f8dde9df453294642782fd0673682653ed",
+    ".github/scripts/vllm-client-smoke.ts": "308385e3f5c28f07208a27ee448e374620d948f852894f18098e74ed784f8898",
+    "apps/inference/whisper/provision.py": "eaa366e26e5f2f13006a400dc9b109e718956d8382cc63fb6c506198d0bacf7e",
+    "charts/videoq-inference/files/vllm-audio-wheels.json": "d3cac735065eacc6822abfd3bd6ced9f86d280017beb81bdedd1d7b888fbccc0"
+  },
+  "helmRenderSha256": "29ea452599a54651f809a8d2fbc23d666012232c0e758910f5469fb921cfbdfa",
+  "harness": {
+    "controller": ".github/scripts/vllm-model-smoke.py",
+    "client": ".github/scripts/vllm-client-smoke.ts",
+    "mode": "sequential one-GPU real inference",
+    "checks": [
+      "Production chat reply with sourceIds, streaming and tool invocation",
+      "API/worker 768-dimensional normalized EmbeddingGemma2 vectors and cross-language retrieval",
+      "Pinned Japanese FLEURS transcription with segments"
+    ],
+    "requiredBeforeRun": [
+      "Prepare a signed/pinned candidate registry image and bind runtime receipts to its exact config/digest",
+      "Choose available native AMD64 NVIDIA hardware/driver compatible with the image; record GPU/driver/CUDA identity and costs before any paid start",
+      "Stage exact provisioner, client bundle, Node executable, worker source, fixed model snapshots, audio overlay and public fixture",
+      "Compare baseline and candidate using identical pinned inputs and model arguments; change only host binding to loopback",
+      "Retain engine logs/responses, failures and cleanup evidence; do not count setup/GPU errors as successful negative controls"
+    ],
+    "existingLimitations": [
+      "Controller report image field alone does not prove the parent container identity; require OCI binding externally",
+      "Existing controller provisions models as root then starts serving as UID10001; runner must enforce serving model-cache immutability and rootfs constraints",
+      "Sequential hardware test does not prove shared-GPU admission, performance budgets, full customer journey or host-kernel remediation"
+    ]
+  }
+}

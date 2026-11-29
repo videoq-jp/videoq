@@ -137,3 +137,21 @@ exported headers and rejects unreviewed UAPI architecture mappings. Its output
 explicitly does not provide runtime, host-kernel or GPU clearance. The 198
 retained primary records passed this source-only check; image qualification is
 still pending. Failure/recovery and namespace controls are part of the unit suite.
+
+## GPU acceptance preparation (not executed)
+
+`provenance/gpu-acceptance-plan.json` records the canonical default
+`gpt-oss-embeddinggemma` Helm render after the existing workload verifier passes.
+It retains exact model revisions, engine arguments/environments, security and
+mount settings, and source hashes for the chart, provisioner and existing real
+model/client harnesses. The planned comparison uses all three production model
+roles sequentially on one NVIDIA GPU, with the same inputs for baseline and
+candidate. It is not evidence for three concurrent Pods, capacity, shared-GPU
+profiles or a complete customer deployment. The plan has no candidate image and
+is deliberately not directly consumable as an executable harness profile.
+
+Before any hardware run, bind a signed immutable candidate image to its receipts,
+choose compatible available hardware/driver and costs, and enforce the runner
+identity and serving model-cache/rootfs constraints noted in the plan. No GPU
+has been allocated and no model has been downloaded for this plan. A missing
+GPU, model-access failure or setup failure cannot count as successful acceptance.
