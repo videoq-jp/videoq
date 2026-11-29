@@ -68,7 +68,8 @@ test('public pages carry their body and metadata in the first HTML', async () =>
     const [h1] = html.match(/<h1[\s\S]*?<\/h1>/) ?? [''];
     assert.ok(htmlText(h1).includes(heading), `${path}: ${h1}`);
     assert.equal(html.match(/<h1[\s>]/g).length, 1, path);
-    assert.doesNotMatch(html, /<noscript>/);
+    assert.match(html, /<noscript><nav data-public-navigation-fallback/);
+    assert.doesNotMatch(html, /操作デモの再生にはJavaScriptを有効にしてください/);
     assert.doesNotMatch(html, /<script(?![^>]*(type="application\/ld\+json"|type="module"[^>]*src=))/, path);
   }
   const guide = await (await worker.fetch('/guides/online-course-questions')).text();
@@ -301,6 +302,7 @@ test('saved language opens one complete native pricing document', {
     await page.waitForURL(url => url.pathname === '/en/pricing' && url.searchParams.get('source') === 'locale-fixture' && url.hash === '#plans');
     await page.waitForFunction(() => document.querySelectorAll('h1').length === 1 && document.querySelector('h1').textContent === 'Pricing');
     assert.equal(await page.locator('h1').count(), 1);
+    await page.locator('[data-public-header-toggle="language"]').click();
     await page.locator('header').getByRole('link', { name: '日本語', exact: true }).click();
     await page.waitForURL(url => url.pathname === '/pricing');
     await page.waitForFunction(() => document.querySelector('h1')?.textContent === '料金プラン');
@@ -310,24 +312,32 @@ test('saved language opens one complete native pricing document', {
   } finally { await browser.close(); }
 });
 
-// Testing Library's synthetic keyboard does not activate native <summary>.
-// Verify the emitted document using real browser keys with scripting disabled.
-test('landing details support native keyboard interaction without JavaScript', {
+// Exercise native button/link keyboard activation against emitted public assets.
+test('landing audience buttons and script-disabled navigation preserve keyboard access', {
   skip: process.env.VERIFY_PRERENDER_HYDRATION !== 'true',
 }, async () => {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: process.env.CI ? 'chrome' : undefined });
   try {
-    const page = await browser.newPage({ javaScriptEnabled: false });
+    const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
     await page.goto(`http://${worker.address}:${worker.port}/en/`);
-    const details = page.locator('.lp-use-detail').last();
-    assert.equal(await details.getAttribute('open'), null);
-    await details.locator('summary').focus();
-    await page.keyboard.press('Space');
-    assert.notEqual(await details.getAttribute('open'), null);
-    assert.equal(await details.locator('h3').isVisible(), true);
-    await page.keyboard.press('Enter');
-    assert.equal(await details.getAttribute('open'), null);
+    const guides = page.locator('[data-public-navigation-fallback] a[href="/en/guides"]');
+    assert.equal(await guides.isVisible(), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await guides.focus(); await page.keyboard.press('Enter');
+    await page.waitForURL(url => url.pathname === '/en/guides');
+    assert.equal(await page.locator('h1').count(), 1);
+    await page.close();
+    const enabled = await browser.newPage();
+    await enabled.goto(`http://${worker.address}:${worker.port}/en/`);
+    const options = enabled.locator('[data-public-use-options] button');
+    await options.nth(1).focus(); await enabled.keyboard.press('Enter');
+    assert.equal(await options.nth(1).getAttribute('aria-pressed'), 'true');
+    assert.equal(await enabled.locator('[data-public-use-panel="schools"]').isVisible(), true);
+    assert.equal(await enabled.locator('[data-public-use-panel="courses"]').isVisible(), false);
+    await options.first().focus(); await enabled.keyboard.press('Space');
+    assert.equal(await options.first().getAttribute('aria-pressed'), 'true');
+    assert.equal(await enabled.locator('[data-public-use-panel="courses"]').isVisible(), true);
   } finally { await browser.close(); }
 });
 

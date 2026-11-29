@@ -1,3 +1,5 @@
+import { personalizedPublicDocument } from '../server/public-document.server'
+import { isPersonalizablePublicDocument } from '../../scripts/runtime-security.mjs'
 import { pricingResponse } from '../server/pricing.server'
 import defaultEntry from '@react-router/dev/config/default-rsc-entries/entry.rsc'
 import { createRequestScope, withRequestScope } from '../server/request-scope.server'
@@ -11,6 +13,7 @@ export default {
     return withRequestScope(scope, async () => {
       if (pricing) return pricingResponse()
       const url = new URL(request.url)
+      if (isPersonalizablePublicDocument(url.pathname)) return personalizedPublicDocument()
       if ((url.pathname === '/' || url.pathname === '/en/') && runtime.publicDocument && !await scope.session()) return runtime.publicDocument(request)
       const response = await defaultEntry.fetch(request)
       response.headers.set('X-VideoQ-Release', runtime.release)
