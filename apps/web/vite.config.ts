@@ -7,6 +7,22 @@ import { deploymentEdition } from '../../packages/domain/src/deployment'
 // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
 const reactPlugin = react() as unknown as PluginOption
 
+// Keep the module graph outside dist: source names are build evidence, not public assets.
+const javascriptGraph: PluginOption = {
+  name: 'videoq-javascript-graph',
+  generateBundle(_options, bundle) {
+    const chunks = Object.values(bundle).filter(item => item.type === 'chunk').map(chunk => ({
+      file: chunk.fileName,
+      imports: chunk.imports,
+      dynamicImports: chunk.dynamicImports,
+      modules: Object.keys(chunk.modules).map(id => path.relative(import.meta.dirname, id).replaceAll('\\', '/')),
+    }))
+    const directory = path.resolve(import.meta.dirname, 'node_modules/.cache')
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(path.join(directory, 'videoq-javascript-graph.json'), JSON.stringify({ schemaVersion: 1, chunks }, null, 2))
+  },
+}
+
 const onprem = deploymentEdition(process.env.VITE_DEPLOYMENT_EDITION) === 'onprem'
 
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8787'
@@ -23,7 +39,7 @@ const vendorChunks: Record<string, string[]> = {
 // https://vite.dev/config/
 export default defineConfig({
   publicDir: onprem ? false : 'public',
-  plugins: [reactPlugin, ...(onprem ? [{
+  plugins: [reactPlugin, javascriptGraph, ...(onprem ? [{
     name: 'videoq-onprem-assets',
     transformIndexHtml: {
       order: 'pre' as const,

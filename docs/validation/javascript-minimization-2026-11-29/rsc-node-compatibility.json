@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "node": "26.13.1",
+  "scope": "Isolated Node production build and ego-browser counter hydration; not Cloudflare or application compatibility",
+  "resolved": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
+    "react-router": "7.18.5",
+    "@react-router/dev": "7.18.5",
+    "@react-router/serve": "7.18.5",
+    "@vitejs/plugin-rsc": "0.5.39",
+    "vite": "8.3.8"
+  },
+  "build": "passed; React Router experimental RSC Framework Mode, directive preservation warnings emitted",
+  "browser": {
+    "heading": "VideoQ RSC compatibility probe",
+    "counterBefore": "Count 0",
+    "counterAfter": "Count 1",
+    "result": "passed"
+  },
+  "reproduce": "node apps/web/scripts/rsc-compatibility-probe.mjs; serve printed folder with PORT=4280 npm start; verify counter in ego-browser"
+}

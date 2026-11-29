@@ -1,0 +1,718 @@
+{
+  "schemaVersion": 1,
+  "scope": "Synthetic local API; six samples per scenario. Medians of main-document Resource Timing and CDP counters; compilation is not pure parse time, root commit is not full lazy-route hydration, event durations are not field INP. Operation elapsed includes automation. Worker execution and real API CPU are not inferred.",
+  "rows": [
+    {
+      "scenario": "landing",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 632507,
+            "htmlEncodedBodyBytes": 10314,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 399765,
+            "javascriptEncodedBodyBytesTransferred": 395865,
+            "scriptDurationMs": 365.696,
+            "v8CompileDurationMs": 1.313,
+            "fcpMs": 3580,
+            "observedLcpMs": 3580,
+            "initialReactRootCommitMs": 20.80000001192093,
+            "longTaskCount": 2,
+            "apiRequestCountIncludingOperations": 2,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 395865
+          },
+          "operations": [
+            {
+              "name": "open-and-close-navigation",
+              "samples": 3,
+              "elapsedMedianMs": 3069.3672080000397,
+              "sameDocumentScriptMedianMs": 68.894,
+              "observedEventMaxMedianMs": 2056,
+              "transferredResourceBytesMedian": 0
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 86398,
+            "htmlEncodedBodyBytes": 10314,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 354.86699999999996,
+            "v8CompileDurationMs": 0.149,
+            "fcpMs": 504,
+            "observedLcpMs": 880,
+            "initialReactRootCommitMs": 34.19999998807907,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 2,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "open-and-close-navigation",
+              "samples": 3,
+              "elapsedMedianMs": 3041.8396249997895,
+              "sameDocumentScriptMedianMs": 41.95500000000002,
+              "observedEventMaxMedianMs": 1056,
+              "transferredResourceBytesMedian": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "guide",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 557975,
+            "htmlEncodedBodyBytes": 5103,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 400577,
+            "javascriptEncodedBodyBytesTransferred": 396377,
+            "scriptDurationMs": 303.174,
+            "v8CompileDurationMs": 0.541,
+            "fcpMs": 3176,
+            "observedLcpMs": 3176,
+            "initialReactRootCommitMs": 22.30000001192093,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 1,
+            "initialBrowserApiRequestCount": 1,
+            "serverJavascriptEncodedBytesIncludingOperations": 409686
+          },
+          "operations": [
+            {
+              "name": "navigate-to-guide-article",
+              "samples": 3,
+              "elapsedMedianMs": 2096.5132500000764,
+              "sameDocumentScriptMedianMs": 55.796000000000014,
+              "observedEventMaxMedianMs": 1040,
+              "transferredResourceBytesMedian": 13609
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 6380,
+            "htmlEncodedBodyBytes": 5103,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 234.496,
+            "v8CompileDurationMs": 0.61,
+            "fcpMs": 356,
+            "observedLcpMs": 356,
+            "initialReactRootCommitMs": 93.60000002384186,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 1,
+            "initialBrowserApiRequestCount": 1,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "navigate-to-guide-article",
+              "samples": 3,
+              "elapsedMedianMs": 178.45941699994728,
+              "sameDocumentScriptMedianMs": 25.52499999999999,
+              "observedEventMaxMedianMs": 72,
+              "transferredResourceBytesMedian": 4674
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "pricing",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 561051,
+            "htmlEncodedBodyBytes": 5396,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 401823,
+            "javascriptEncodedBodyBytesTransferred": 397623,
+            "scriptDurationMs": 382.733,
+            "v8CompileDurationMs": 1.367,
+            "fcpMs": 3200,
+            "observedLcpMs": 3200,
+            "initialReactRootCommitMs": 23.80000001192093,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 2,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 397623
+          },
+          "operations": [
+            {
+              "name": "toggle-yearly-and-monthly-pricing",
+              "samples": 3,
+              "elapsedMedianMs": 3089.7438329998404,
+              "sameDocumentScriptMedianMs": 24.13500000000002,
+              "observedEventMaxMedianMs": 944,
+              "transferredResourceBytesMedian": 0
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 12884,
+            "htmlEncodedBodyBytes": 5396,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 275.053,
+            "v8CompileDurationMs": 0.114,
+            "fcpMs": 348,
+            "observedLcpMs": 348,
+            "initialReactRootCommitMs": 20.399999976158142,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 2,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "toggle-yearly-and-monthly-pricing",
+              "samples": 3,
+              "elapsedMedianMs": 2164.491333000129,
+              "sameDocumentScriptMedianMs": 30.70099999999998,
+              "observedEventMaxMedianMs": 960,
+              "transferredResourceBytesMedian": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "dashboard",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 638103,
+            "htmlEncodedBodyBytes": 10314,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 401706,
+            "javascriptEncodedBodyBytesTransferred": 396906,
+            "scriptDurationMs": 310.807,
+            "v8CompileDurationMs": 0.148,
+            "fcpMs": 3512,
+            "observedLcpMs": 3512,
+            "initialReactRootCommitMs": 17.399999976158142,
+            "longTaskCount": 2,
+            "apiRequestCountIncludingOperations": 8,
+            "initialBrowserApiRequestCount": 7,
+            "serverJavascriptEncodedBytesIncludingOperations": 417275
+          },
+          "operations": [
+            {
+              "name": "client-navigation-to-library",
+              "samples": 3,
+              "elapsedMedianMs": 2845.495957999956,
+              "sameDocumentScriptMedianMs": 60.738000000000014,
+              "observedEventMaxMedianMs": 968,
+              "transferredResourceBytesMedian": 25342
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 90053,
+            "htmlEncodedBodyBytes": 10314,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 303.585,
+            "v8CompileDurationMs": 0.953,
+            "fcpMs": 304,
+            "observedLcpMs": 328,
+            "initialReactRootCommitMs": 17.5,
+            "longTaskCount": 2,
+            "apiRequestCountIncludingOperations": 8,
+            "initialBrowserApiRequestCount": 7,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "client-navigation-to-library",
+              "samples": 3,
+              "elapsedMedianMs": 3852.639874999877,
+              "sameDocumentScriptMedianMs": 57.861999999999966,
+              "observedEventMaxMedianMs": 968,
+              "transferredResourceBytesMedian": 773
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "library",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 583661,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 424921,
+            "javascriptEncodedBodyBytesTransferred": 416521,
+            "scriptDurationMs": 293.831,
+            "v8CompileDurationMs": 1.258,
+            "fcpMs": 3284,
+            "observedLcpMs": 3284,
+            "initialReactRootCommitMs": 22.80000001192093,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 6,
+            "initialBrowserApiRequestCount": 3,
+            "serverJavascriptEncodedBytesIncludingOperations": 424656
+          },
+          "operations": [
+            {
+              "name": "filter-no-results-and-restore",
+              "samples": 3,
+              "elapsedMedianMs": 2080.503999999957,
+              "sameDocumentScriptMedianMs": 49.86799999999997,
+              "observedEventMaxMedianMs": 1020,
+              "transferredResourceBytesMedian": 3304
+            },
+            {
+              "name": "client-navigation-to-detail",
+              "samples": 3,
+              "elapsedMedianMs": 2043.8583339999896,
+              "sameDocumentScriptMedianMs": 47.117999999999995,
+              "observedEventMaxMedianMs": 1040,
+              "transferredResourceBytesMedian": 9682
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 9282,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 279.017,
+            "v8CompileDurationMs": 0.094,
+            "fcpMs": 332,
+            "observedLcpMs": 332,
+            "initialReactRootCommitMs": 20.900000035762787,
+            "longTaskCount": 2,
+            "apiRequestCountIncludingOperations": 5,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "filter-no-results-and-restore",
+              "samples": 3,
+              "elapsedMedianMs": 1143.6732499999925,
+              "sameDocumentScriptMedianMs": 51.481,
+              "observedEventMaxMedianMs": 72,
+              "transferredResourceBytesMedian": 3304
+            },
+            {
+              "name": "client-navigation-to-detail",
+              "samples": 3,
+              "elapsedMedianMs": 2016.6029580000322,
+              "sameDocumentScriptMedianMs": 43.171000000000014,
+              "observedEventMaxMedianMs": 1032,
+              "transferredResourceBytesMedian": 647
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "detail",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 573261,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 420013,
+            "javascriptEncodedBodyBytesTransferred": 412213,
+            "scriptDurationMs": 252.283,
+            "v8CompileDurationMs": 0.8989999999999999,
+            "fcpMs": 3256,
+            "observedLcpMs": 4724,
+            "initialReactRootCommitMs": 11.699999988079071,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 3,
+            "initialBrowserApiRequestCount": 3,
+            "serverJavascriptEncodedBytesIncludingOperations": 412213
+          },
+          "operations": [
+            {
+              "name": "transcript-tab-filter-and-seek",
+              "samples": 3,
+              "elapsedMedianMs": 1175.6680840000045,
+              "sameDocumentScriptMedianMs": 24.488999999999983,
+              "observedEventMaxMedianMs": 1024,
+              "transferredResourceBytesMedian": 4674
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 9347,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 219.504,
+            "v8CompileDurationMs": 0.08600000000000001,
+            "fcpMs": 284,
+            "observedLcpMs": 896,
+            "initialReactRootCommitMs": 15.899999976158142,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 3,
+            "initialBrowserApiRequestCount": 3,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "transcript-tab-filter-and-seek",
+              "samples": 3,
+              "elapsedMedianMs": 400.107124999864,
+              "sameDocumentScriptMedianMs": 24.036,
+              "observedEventMaxMedianMs": 88,
+              "transferredResourceBytesMedian": 2231
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "admin",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 570705,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 414723,
+            "javascriptEncodedBodyBytesTransferred": 407523,
+            "scriptDurationMs": 276.284,
+            "v8CompileDurationMs": 0.9359999999999999,
+            "fcpMs": 3284,
+            "observedLcpMs": 3284,
+            "initialReactRootCommitMs": 21.30000001192093,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 5,
+            "initialBrowserApiRequestCount": 3,
+            "serverJavascriptEncodedBytesIncludingOperations": 407523
+          },
+          "operations": [
+            {
+              "name": "search-admin-directory-and-restore",
+              "samples": 3,
+              "elapsedMedianMs": 1223.520041000098,
+              "sameDocumentScriptMedianMs": 25.673999999999975,
+              "observedEventMaxMedianMs": 936,
+              "transferredResourceBytesMedian": 374
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 9638,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 276.22400000000005,
+            "v8CompileDurationMs": 0.46099999999999997,
+            "fcpMs": 356,
+            "observedLcpMs": 808,
+            "initialReactRootCommitMs": 19.100000023841858,
+            "longTaskCount": 3,
+            "apiRequestCountIncludingOperations": 5,
+            "initialBrowserApiRequestCount": 3,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "search-admin-directory-and-restore",
+              "samples": 3,
+              "elapsedMedianMs": 1189.3793750000186,
+              "sameDocumentScriptMedianMs": 25.919999999999998,
+              "observedEventMaxMedianMs": 1024,
+              "transferredResourceBytesMedian": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "shared",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 721781,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 32623,
+            "javascriptTransferBytes": 558929,
+            "javascriptEncodedBodyBytesTransferred": 550829,
+            "scriptDurationMs": 358.00300000000004,
+            "v8CompileDurationMs": 1.027,
+            "fcpMs": 3292,
+            "observedLcpMs": 5180,
+            "initialReactRootCommitMs": 18.899999976158142,
+            "longTaskCount": 2,
+            "apiRequestCountIncludingOperations": 7,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 1101658
+          },
+          "operations": [
+            {
+              "name": "stream-markdown-math-and-citation",
+              "samples": 3,
+              "elapsedMedianMs": 3196.553125000093,
+              "sameDocumentScriptMedianMs": 76.83299999999998,
+              "observedEventMaxMedianMs": 2056,
+              "transferredResourceBytesMedian": 46533
+            },
+            {
+              "name": "citation-playback-and-feedback",
+              "samples": 3,
+              "elapsedMedianMs": 1680.5457079999615,
+              "sameDocumentScriptMedianMs": 30.717999999999968,
+              "observedEventMaxMedianMs": 952,
+              "transferredResourceBytesMedian": 359
+            },
+            {
+              "name": "reload-and-restore-conversation",
+              "samples": 3,
+              "elapsedMedianMs": 5695.602041000035,
+              "sameDocumentScriptMedianMs": null,
+              "observedEventMaxMedianMs": null,
+              "transferredResourceBytesMedian": 723165
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 8337,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 249.976,
+            "v8CompileDurationMs": 0.5199999999999999,
+            "fcpMs": 420,
+            "observedLcpMs": 956,
+            "initialReactRootCommitMs": 15.5,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 7,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "stream-markdown-math-and-citation",
+              "samples": 3,
+              "elapsedMedianMs": 2045.5336250001565,
+              "sameDocumentScriptMedianMs": 66.474,
+              "observedEventMaxMedianMs": 928,
+              "transferredResourceBytesMedian": 19961
+            },
+            {
+              "name": "citation-playback-and-feedback",
+              "samples": 3,
+              "elapsedMedianMs": 1745.4294999998529,
+              "sameDocumentScriptMedianMs": 33.457999999999984,
+              "observedEventMaxMedianMs": 1032,
+              "transferredResourceBytesMedian": 26931
+            },
+            {
+              "name": "reload-and-restore-conversation",
+              "samples": 3,
+              "elapsedMedianMs": 1055.1211669999175,
+              "sameDocumentScriptMedianMs": null,
+              "observedEventMaxMedianMs": null,
+              "transferredResourceBytesMedian": 9721
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "upload",
+      "source": {
+        "revision": "90bdd126e90e7756e6510fd55f339ac5bf233943",
+        "dirty": true,
+        "artifactHtmlSha256": "ef30937d491c9e5dff6fd21d63ed4e6e981b5acd4aa3aa7f4942c2bcbd5116ca",
+        "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+        "data": "Synthetic fixed user/course/video/API, never real account credentials or AI. Server CPU is fixture process usage, not production API CPU. Upload uses the 1.9kB Storybook WebM, so not representative of long videos."
+      },
+      "summaries": [
+        {
+          "cache": "cold",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 583661,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 24452,
+            "javascriptTransferBytes": 424921,
+            "javascriptEncodedBodyBytesTransferred": 416521,
+            "scriptDurationMs": 285.67199999999997,
+            "v8CompileDurationMs": 0.11900000000000001,
+            "fcpMs": 3264,
+            "observedLcpMs": 3264,
+            "initialReactRootCommitMs": 20.700000047683716,
+            "longTaskCount": 1,
+            "apiRequestCountIncludingOperations": 7,
+            "initialBrowserApiRequestCount": 3,
+            "serverJavascriptEncodedBytesIncludingOperations": 572277
+          },
+          "operations": [
+            {
+              "name": "open-upload-and-select-file",
+              "samples": 3,
+              "elapsedMedianMs": 2109.625958000077,
+              "sameDocumentScriptMedianMs": 42.28399999999999,
+              "observedEventMaxMedianMs": 1072,
+              "transferredResourceBytesMedian": 375
+            },
+            {
+              "name": "compress-and-upload-to-fixture",
+              "samples": 3,
+              "elapsedMedianMs": 2852.028541999869,
+              "sameDocumentScriptMedianMs": 71.544,
+              "observedEventMaxMedianMs": 936,
+              "transferredResourceBytesMedian": 157730
+            }
+          ]
+        },
+        {
+          "cache": "warm",
+          "samples": 3,
+          "medians": {
+            "observedHtmlAndResourceTransferBytes": 9282,
+            "htmlEncodedBodyBytes": 1506,
+            "cssTransferBytes": 0,
+            "javascriptTransferBytes": 0,
+            "javascriptEncodedBodyBytesTransferred": 0,
+            "scriptDurationMs": 251.305,
+            "v8CompileDurationMs": 0.118,
+            "fcpMs": 348,
+            "observedLcpMs": 348,
+            "initialReactRootCommitMs": 32.39999997615814,
+            "longTaskCount": 2,
+            "apiRequestCountIncludingOperations": 6,
+            "initialBrowserApiRequestCount": 2,
+            "serverJavascriptEncodedBytesIncludingOperations": 0
+          },
+          "operations": [
+            {
+              "name": "open-upload-and-select-file",
+              "samples": 3,
+              "elapsedMedianMs": 1147.2495839998592,
+              "sameDocumentScriptMedianMs": 47.29499999999997,
+              "observedEventMaxMedianMs": 1064,
+              "transferredResourceBytesMedian": 2606
+            },
+            {
+              "name": "compress-and-upload-to-fixture",
+              "samples": 3,
+              "elapsedMedianMs": 2080.7218750000466,
+              "sameDocumentScriptMedianMs": 69.907,
+              "observedEventMaxMedianMs": 1048,
+              "transferredResourceBytesMedian": 2792
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

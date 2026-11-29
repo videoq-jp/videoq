@@ -255,6 +255,34 @@ Views and hooks use `useQuery(trpc.*.queryOptions(input))` /
 protocol-specific adapters for operations outside tRPC, such as SSE,
 multipart/direct uploads, CSV, media URLs, and Better Auth.
 
+## Browser JavaScript budgets
+
+The server-first rendering decision and migration exit conditions are documented in
+[`docs/architecture/browser-javascript.md`](../../docs/architecture/browser-javascript.md).
+After a production build, run:
+
+```bash
+npm run test:javascript --workspace @videoq/web
+npm run check:javascript --workspace @videoq/web
+npm run check:javascript --workspace @videoq/web -- --target
+```
+
+The default check enforces baseline regression ceilings; `--target` enforces the
+smaller migration budgets and prohibited dependencies, and intentionally fails
+until those routes migrate. Neither command measures browser execution time.
+The private module graph lives under `node_modules/.cache`, outside `dist`.
+Use `scripts/browser-javascript-measurement.mjs` with ego-browser for repeatable
+local browser measurements; see the architecture document for conditions and limits.
+
+For fixture-backed authenticated, streaming and upload measurements, start
+`npm run preview:performance --workspace @videoq/web` and, in another terminal,
+`npm run preview:performance --workspace @videoq/web -- --authenticated`.
+These loopback-only servers use synthetic APIs and production assets. After
+claiming a TaskSpace, run `npm run measure:performance --workspace @videoq/web --
+--space ID --scenario all`. Summarize the compressed evidence with
+`node apps/web/scripts/summarize-performance.mjs`. Use `--label after` for migration
+measurements so the reference baseline is retained.
+
 ## Cloudflare Workers
 
 The frontend is published through the `videoq-web` Worker with Static Assets.
