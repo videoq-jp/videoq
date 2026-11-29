@@ -675,76 +675,28 @@
       "title": "Sign in",
       "badge": "Welcome back",
       "submit": "Sign in",
-      "submitting": "Signing in...",
-      "orDivider": "or",
       "continueWithGoogle": "Continue with Google",
       "googleRedirecting": "Redirecting to Google...",
       "googleFailed": "Google sign-in failed",
       "oauthCallbackFailed": "Google sign-in failed. Please try again.",
-      "oauthEmailVerificationRequired": "Please verify your email address using the link in your verification email.",
-      "oauthAccountNotLinked": "This Google account is not linked. Sign in with your username and password, or reset your password if you have forgotten it.",
       "footerQuestion": "Don't have an account?",
-      "footerLink": "Register here",
-      "forgotPassword": "Forgot your password?"
+      "footerLink": "Register here"
     },
     "signup": {
       "title": "Create account",
       "badge": "Welcome",
       "submit": "Create account",
-      "submitting": "Creating...",
-      "orDivider": "or",
-      "continueWithGoogle": "Sign up with Google",
       "legalBefore": "Before registering, please review the ",
       "legalAnd": " and ",
       "legalAfter": ". By registering, you agree to the Terms of Service.",
       "footerQuestion": "Already have an account?",
-      "footerLink": "Sign in here",
-      "passwordMismatch": "Passwords do not match"
-    },
-    "checkEmail": {
-      "badge": "Account registration",
-      "title": "Check your email",
-      "description": "Check your email and open the verification link to finish signing up.",
-      "alert": "Please open the confirmation link before it expires.",
-      "help": "Check your spam folder if it hasn’t arrived.",
-      "backToLogin": "Back to sign-in"
-    },
-    "forgotPassword": {
-      "badge": "Password reset",
-      "noAccount": "Don't have an account?",
-      "signUp": "Sign up",
-      "title": "Forgot your password?",
-      "description": "We’ll send a reset link to your registered email.",
-      "success": "We sent a password reset email. If you don't see it within a few minutes, please check your spam folder.",
-      "submit": "Send reset link",
-      "submitting": "Sending...",
-      "backToLogin": "Back to sign-in"
-    },
-    "resetPassword": {
-      "badge": "Password reset",
-      "title": "Set a new password",
-      "description": "Enter a secure new password.",
-      "invalidLink": "The reset link is invalid. Please request a new password reset.",
-      "passwordMismatch": "Passwords do not match",
-      "success": "Your password has been reset. Please sign in with your new password.",
-      "submit": "Update password",
-      "submitting": "Updating...",
-      "backToLogin": "Back to sign-in",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm new password"
+      "footerLink": "Sign in here"
     },
     "verifyEmail": {
       "badge": "Email verification",
       "title": "Email verification",
-      "description": "We are confirming the email address associated with your account.",
-      "loading": "Checking your email verification...",
-      "invalidLink": "The verification link is invalid.",
-      "success": "Email verification completed. Please sign in.",
-      "redirectLink": "here",
       "error": "Email verification failed. The link may have expired.",
-      "retry": "If the link is invalid, please register again or contact support.",
-      "backToLogin": "Back to sign-in",
-      "redirectPart1": "You will be redirected to the sign-in page shortly. If not, click"
+      "backToLogin": "Back to sign-in"
     },
     "emailChange": {
       "badge": "Email change",
@@ -768,9 +720,6 @@
         "show": "Show password",
         "hide": "Hide password",
         "minLengthHint": "Use at least {{min}} characters."
-      },
-      "passwordConfirmation": {
-        "label": "Confirm password"
       }
     },
     "moodleConnect": {
@@ -799,13 +748,34 @@
       "navigation": "VideoQ management",
       "library": "Videos, uploads and tags",
       "courses": "Independent VideoQ courses",
-      "account": "Account profile and password",
+      "account": "Account profile",
       "integrations": "Connected apps and integration API keys",
       "searchKey": "Video search API key",
       "billing": "Plans, billing and payment portal",
       "admin": "VideoQ system administration",
       "switchAccount": "Sign in with a different account",
       "retry": "Check again"
+    },
+    "magicLink": {
+      "description": "We will email you a sign-in link. No password needed.",
+      "submit": "Send sign-in link",
+      "submitting": "Sending…",
+      "sent": "Check your email for a sign-in link. Open it within 15 minutes. Please also check your spam folder.",
+      "retry": "Send another link",
+      "invalidLink": "This link is invalid or has expired. Please request a new sign-in link."
+    },
+    "resetPassword": {
+      "badge": "Password reset",
+      "title": "Set a new password",
+      "description": "Enter a secure new password.",
+      "invalidLink": "The reset link is invalid. Please request a new password reset.",
+      "passwordMismatch": "Passwords do not match",
+      "success": "Your password has been reset. Please sign in with your new password.",
+      "submit": "Update password",
+      "submitting": "Updating...",
+      "backToLogin": "Back to sign-in",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password"
     }
   },
   "chat": {

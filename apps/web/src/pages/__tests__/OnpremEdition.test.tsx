@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import LoginPage from '../LoginPage';
+import LoginPage from '../OnpremLoginPage';
+import { apiClient } from '@/lib/api';
 import SettingsPage from '../SettingsPage';
 import { AppFooter } from '@/components/layout/AppFooter';
 import { AppNav } from '@/components/layout/AppNav';
@@ -23,8 +24,18 @@ describe('on-prem user flows', () => {
     render(<LoginPage />);
     expect(screen.getByText('onprem.loginHelp')).toBeInTheDocument();
     expect(document.querySelector('a[href*="signup"], a[href*="forgot-password"]')).toBeNull();
-    expect(screen.queryByText('auth.login.orDivider')).not.toBeInTheDocument();
     expect(screen.queryByText('auth.login.google')).not.toBeInTheDocument();
+  });
+  it('submits username and password without requesting an email link', async () => {
+    globalThis.__setMockAuthSession(null);
+    vi.mocked(apiClient.login).mockClear();
+    vi.mocked(apiClient.requestMagicLink).mockClear();
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/auth.fields.username.label/), { target: { value: 'operator' } });
+    fireEvent.change(screen.getByLabelText(/auth.fields.password.label/), { target: { value: 'onprem-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'auth.login.submit' }));
+    await waitFor(() => expect(apiClient.login).toHaveBeenCalledExactlyOnceWith({ username: 'operator', password: 'onprem-password' }));
+    expect(apiClient.requestMagicLink).not.toHaveBeenCalled();
   });
   it('excludes commercial pages from navigation and footer', async () => {
     render(<><AppNav /><AppFooter /></>);

@@ -1,3 +1,4 @@
+import { loginFixture } from './helpers/login-fixture';
 import { URL } from "node:url";
 import { migrateDatabase } from "../scripts/migrate-database";
 import { convertHistoricalAnswer } from "../scripts/migrations/structured-answer/convert";
@@ -302,7 +303,7 @@ migrationDescribe("Drizzle migration chain", () => {
         name: "Native Admin", email: "created-admin@example.test", role: "admin",
       } });
       expect(createdAdmin.user.role).toBe("admin");
-      const signedIn = await auth.api.signInEmail({ body: { email: "admin@example.test", password }, asResponse: true });
+      const signedIn = await loginFixture(auth, "admin@example.test");
       expect(signedIn.status).toBe(200);
       const headers = new Headers({ cookie: signedIn.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ") });
       expect(await isAdmin(env, targetId)).toBe(false);

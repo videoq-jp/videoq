@@ -1,5 +1,6 @@
 /** Bounded, fixed-target disposable rehearsal driver. Never prints credentials. */
 import assert from 'node:assert/strict';
+import {signInFixture} from './sign-in.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -56,9 +57,8 @@ async function rpc(name,input,mutation=false,authenticated=true) {
  const json=await response.json();return {status:response.status,data:json.result?.data,error:json.error?.data?.code};
 }
 async function signIn() {
- const response=await fetch(applicationUrl('/api/auth/sign-in/email'),{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{origin,'content-type':'application/json'},body:JSON.stringify({email:'acceptance@example.test',password:state.password})});
- if(response.status!==200) {await response.body?.cancel();throw Error('Isolated sign in failed '+response.status);}
- state.cookie=response.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');privateSave();return {status:response.status,cookieFlags:response.headers.getSetCookie().every(value=>value.includes('HttpOnly'))};
+ const {cookie,...result}=await signInFixture({sql});
+ state.cookie=cookie;privateSave();return result;
 }
 const remoteDatabase=await cf(`/accounts/${account}/d1/database/${database}`);assert.equal(remoteDatabase.name,name);
 const wrangler=new URL('../../../../node_modules/.bin/wrangler',import.meta.url).pathname;

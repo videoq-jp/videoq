@@ -107,13 +107,13 @@ async function verifyRole(purpose, url) {
       await client.query('SELECT id FROM videoq_security.demo_users');
       await denied(client,'SELECT password FROM public.account LIMIT 0');
       await denied(client,'UPDATE public.users SET ai_answers_limit=100 WHERE false');
-      if(purpose==='audit') await denied(client,"SELECT videoq_security.demo_prepare(gen_random_uuid(),repeat('x',64))");
+      if(purpose==='audit') await denied(client,"SELECT videoq_security.demo_prepare(gen_random_uuid())");
       if(purpose==='demo') {
         await client.query('BEGIN');
         try {
           const {rows:before}=await client.query('SELECT id,used_ai_answers FROM videoq_security.demo_users');
           if(before.length!==1) throw new Error('DEMO_IDENTITY_NOT_UNIQUE');
-          await client.query("SELECT videoq_security.demo_prepare($1::uuid,repeat('x',64))",[before[0].id]);
+          await client.query("SELECT videoq_security.demo_prepare($1::uuid)",[before[0].id]);
           const {rows:after}=await client.query('SELECT id,used_ai_answers FROM videoq_security.demo_users');
           if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error('DEMO_USAGE_COUNTER_CHANGED');
         } finally {await client.query('ROLLBACK');}
@@ -126,7 +126,7 @@ async function verifyRole(purpose, url) {
       await client.query('BEGIN');
       try {
         const {rows:[{id}]}=await client.query('SELECT gen_random_uuid()::text AS id');
-        await client.query("SELECT videoq_security.smoke_create($1::uuid,repeat('x',64),false)",[id]);
+        await client.query("SELECT videoq_security.smoke_create($1::uuid,false)",[id]);
         const {rows}=await client.query('SELECT id,ai_answers_limit FROM videoq_security.smoke_users WHERE id=$1',[id]);
         if(rows.length!==1||rows[0].ai_answers_limit!==0) throw new Error('SMOKE_IDENTITY_SCOPE_FAILED');
         await client.query('SELECT videoq_security.smoke_delete($1)',[id]);
@@ -138,7 +138,7 @@ async function verifyRole(purpose, url) {
 async function securitySchema(admin) {
   await using(admin, async client=>{
     await client.query('BEGIN');
-    try {await client.query(readFileSync(join(__dirname,'../../infra/sql/neon-security.sql'),'utf8'));await client.query('COMMIT');}
+    try {await client.query(readFileSync(join(__dirname,'../../infra/sql/neon-security.sql'),'utf8'));await client.query('SET LOCAL ROLE videoq_migrate_20260918');await client.query(readFileSync(join(__dirname,'../../infra/sql/operations-auth.sql'),'utf8'));await client.query('COMMIT');}
     catch(e){await client.query('ROLLBACK');throw e;}
   });
 }

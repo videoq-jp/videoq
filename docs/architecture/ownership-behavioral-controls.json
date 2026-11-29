@@ -1453,12 +1453,12 @@
         "bypass": {
           "testFile": "test/account-registration.test.ts",
           "test": "preserves supplied identity fields while enforcing fresh usage and configured quotas",
-          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(16) }"
+          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(15) }"
         },
         "ignore-result": {
           "testFile": "test/account-registration.test.ts",
           "test": "preserves supplied identity fields while enforcing fresh usage and configured quotas",
-          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(16) }"
+          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(15) }"
         }
       }
     },

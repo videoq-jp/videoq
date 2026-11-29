@@ -1,5 +1,5 @@
 import { createAuthClient } from 'better-auth/react';
-import { usernameClient } from 'better-auth/client/plugins';
+import { magicLinkClient, usernameClient } from 'better-auth/client/plugins';
 import { apiKeyClient } from '@better-auth/api-key/client';
 import { oauthProviderClient } from '@better-auth/oauth-provider/client';
 import { fetchJsonResponse } from './jsonFetch';
@@ -19,5 +19,5 @@ export const authClient = createAuthClient({
     credentials: 'include',
     customFetchImpl: fetchJsonResponse,
   },
-  plugins: [usernameClient(), apiKeyClient(), oauthProviderClient()],
+  plugins: [magicLinkClient(), usernameClient(), apiKeyClient(), oauthProviderClient()],
 });

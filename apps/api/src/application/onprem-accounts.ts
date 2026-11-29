@@ -20,7 +20,7 @@ async function activation(accounts: OnpremAccountSession, email: string): Promis
 }
 
 /** The adapter keeps creation and activation-token issuance on one transaction.
- * Password generation and token handling remain inside the account provider. */
+ * Password generation and reset-token handling remain inside the account provider. */
 export function createOnpremAccountService(deps: OnpremAccountDependencies) {
   return {
     async provision(input: ProvisionOnpremAccount) {

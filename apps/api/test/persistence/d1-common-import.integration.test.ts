@@ -1,3 +1,4 @@
+import { loginFixture } from '../helpers/login-fixture';
 import {runStagingMigration} from '../../scripts/migrations/d1/staging-migration';
 import {verifyArchiveSceneDelivery} from '../../scripts/migrations/d1/verify-scene-delivery';
 import type {R2Bucket} from '@cloudflare/workers-types';
@@ -92,13 +93,13 @@ describe.skipIf(!url)('offline common table imports',()=>{
   await source.pool.query("UPDATE users SET email_verified=true,password_reset_required=false WHERE id='alice'");await source.pool.query("UPDATE account SET password=$1 WHERE id='a'",[await hashPassword('Migration-contract-password-123')]);
   const settings={ENVIRONMENT:'test',BETTER_AUTH_URL:'https://migration.example.test',FRONTEND_URL:'https://migration.example.test',BETTER_AUTH_SECRET:'migration-contract-secret-012345678901234567890'};
   const auth=createAuth({...settings,DEPLOYMENT_EDITION:'onprem',DATABASE_POOL:source.pool} as Bindings,drizzle(source.pool,{schema}),'browser');
-  const signedIn=await auth.api.signInEmail({body:{email:'alice@example.test',password:'Migration-contract-password-123'},asResponse:true});expect(signedIn.status).toBe(200);
+  const signedIn=await loginFixture(auth, 'alice@example.test');expect(signedIn.status).toBe(200);
   const headers=new Headers({cookie:signedIn.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ')});
   const original=await auth.api.getSession({headers,query:{disableCookieCache:true}});expect(original?.user.id).toBe('alice');
   await rm(path);const client=await source.pool.connect();try{await exportPostgresArchive(client,manifest,path,{schema:sourceSchema});}finally{client.release();}
   await run();const migrated=createD1Auth({...settings,DEPLOYMENT_EDITION:'cloud',DB:target.database} as Bindings,target.database,'browser');
   expect((await migrated.api.getSession({headers,query:{disableCookieCache:true}}))?.session.id).toBe(original!.session.id);
-  const login=await migrated.api.signInEmail({body:{email:'alice@example.test',password:'Migration-contract-password-123'},asResponse:true});expect(login.status).toBe(200);
+  const login=await loginFixture(migrated, 'alice@example.test');expect(login.status).toBe(200);
  });
  it('resumes after an ambiguous committed batch response without duplicate rows',async()=>{
   let lost=false;const wrapped=new Proxy(target.database,{get(object,key){if(key==='batch')return async(statements:D1PreparedStatement[])=>{const result=await object.batch(statements);if(!lost&&(await rows('users')).length===1){lost=true;throw new Error('lost response');}return result;};const value=Reflect.get(object,key);return typeof value==='function'?value.bind(object):value;}});

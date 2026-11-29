@@ -164,3 +164,22 @@ when `CLOUDFLARE_INFRA_TOKEN` is renewed. Existing infrastructure review rules a
 preserved; scheduled rotation needs no human approval.
 
 Conversation checkpoints use the library-owned `chat_memory` schema. The deployment migration initializes `PostgresSaver` and grants the stable API role schema usage and DML on its checkpoint tables and the public conversation registry/transcript. The backup role receives schema usage and read-only access, including the checkpoint migration table. Runtime roles receive no schema/table creation rights. Reapplying `infra/sql/neon-security.sql` preserves these grants. Local/on-prem installations without the optional stable roles use their configured owner connection.
+
+### Operations login functions
+
+Cloud smoke and public-demo operators use single-use magic links, scoped to their
+dedicated identities. `sql/operations-auth.sql` owns these function definitions and
+grants. Bootstrap applies `neon-security.sql` followed by `operations-auth.sql` in
+one transaction, both as the stable schema owner. When applying the profile
+manually, apply both files in that order with the same owner role.
+
+The canonical PostgreSQL migration job applies `operations-auth.sql` after the
+application migrations using the existing migration login. A failure blocks the
+job before deployment or smoke continues. Deploy the updated maintenance bundle
+and complete this migration before running the updated PostgreSQL smoke or demo
+operator, or rotating PostgreSQL logins. D1 does not run these PostgreSQL steps;
+on-prem password authentication is unchanged. No admin credential is added to the
+migration or smoke job.
+
+Local PostgreSQL verification (creates and removes a private disposable cluster):
+`VIDEOQ_TEST_PG_BIN=/path/to/postgres/bin node --test .github/scripts/operations-auth.postgres.test.cjs`.

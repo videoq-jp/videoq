@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { TRPCClientError } from '@trpc/client';
 import { getApiError } from '../api-error';
+import { startLandingVisit, completeSignupTracking } from '../landingAnalytics';
 
 vi.unmock('@/lib/api');
 
@@ -11,13 +12,10 @@ const { authClientMock } = vi.hoisted(() => {
     authClientMock: {
       signOut: vi.fn(() => ok()),
       signIn: {
-        username: vi.fn(() => ok()),
+        magicLink: vi.fn(() => ok()),
         social: vi.fn(() => ok()),
       },
-      signUp: { email: vi.fn(() => ok()) },
       verifyEmail: vi.fn(() => ok()),
-      requestPasswordReset: vi.fn(() => ok()),
-      resetPassword: vi.fn(() => ok()),
       changeEmail: vi.fn(() => ok()),
       updateUser: vi.fn(() => ok()),
       oauth2: {
@@ -270,40 +268,67 @@ describe('ApiClient protocol adapters', () => {
     expect(authClientMock.signOut).not.toHaveBeenCalled();
   });
 
-  it('uses Better Auth for sign-in, signup, recovery, and profile changes', async () => {
-    await client.login({ username: 'user', password: 'pw' });
-    await client.loginWithGoogle('/videos');
-    await client.signup({ username: 'u', email: 'e@example.com', password: 'p' });
-    await client.verifyEmail({ token: 'verify-token' });
-    await client.requestPasswordReset({ email: 'e@example.com' });
-    await client.confirmPasswordReset({ token: 'reset-token', new_password: 'new' });
+  it('uses magic links and keeps the requested destination', async () => {
+    await client.requestMagicLink({ email: 'e@example.com', callbackURL: '/videos' });
+    expect(authClientMock.signIn.magicLink).toHaveBeenCalledWith({
+      email: 'e@example.com',
+      callbackURL: 'http://frontend.example.com/videos',
+      newUserCallbackURL: 'http://frontend.example.com/signup/verified?next=%2Fvideos',
+      errorCallbackURL: 'http://frontend.example.com/login?next=%2Fvideos',
+    });
     await client.requestEmailChange({ email: 'new@example.com' });
-    await client.updateUsername({ username: ' new_name ' });
+    expect(authClientMock.changeEmail).toHaveBeenCalledWith({ newEmail: 'new@example.com', callbackURL: 'http://frontend.example.com/change-email' });
+  });
 
-    expect(authClientMock.signIn.username).toHaveBeenCalledWith({ username: 'user', password: 'pw' });
-    expect(authClientMock.signIn.social).toHaveBeenCalledWith({
-      provider: 'google', callbackURL: '/videos',
-      newUserCallbackURL: '/signup/complete?next=%2Fvideos',
-    });
-    expect(authClientMock.signUp.email).toHaveBeenCalledWith({
-      username: 'u',
-      name: 'u',
-      email: 'e@example.com',
-      password: 'p',
-      callbackURL: '/signup/verified?next=%2F',
-    });
-    expect(authClientMock.requestPasswordReset).toHaveBeenCalledWith({
-      email: 'e@example.com',
-      redirectTo: 'http://frontend.example.com/reset-password',
-    });
-    expect(authClientMock.changeEmail).toHaveBeenCalledWith({
-      newEmail: 'new@example.com',
-      callbackURL: 'http://frontend.example.com/change-email',
-    });
-    expect(authClientMock.updateUser).toHaveBeenCalledWith({
-      username: 'new_name',
-      displayUsername: 'new_name',
-    });
+  it.each([false, true])('counts signup only on the new-user callback (new account: %s)', async newAccount => {
+    const send = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubEnv('PROD', true);
+    vi.stubGlobal('fetch', send);
+    sessionStorage.clear();
+    Object.defineProperty(window, 'location', { configurable: true, value: new URL('https://videoq.jp/?audience=school') });
+    try {
+      startLandingVisit();
+      const next = '/api/auth/oauth2/authorize?client_id=mcp&state=signed-state';
+      await client.requestMagicLink({ email: 'owner@example.com', callbackURL: next });
+      const sentEvents = () => send.mock.calls.map(([, init]) => JSON.parse(init.body).event);
+      expect(sentEvents()).toEqual(['landing_view', 'email_auth_started']);
+      const callback = authClientMock.signIn.magicLink.mock.calls.at(-1)![0];
+      const destination = newAccount ? callback.newUserCallbackURL : callback.callbackURL;
+      Object.defineProperty(window, 'location', { configurable: true, value: new URL(destination) });
+      if (newAccount) {
+        expect(new URL(destination).searchParams.get('next')).toBe(next);
+        completeSignupTracking('email');
+        completeSignupTracking('email');
+      }
+      expect(sentEvents()).toEqual(newAccount
+        ? ['landing_view', 'email_auth_started', 'email_signup_created', 'email_verified']
+        : ['landing_view', 'email_auth_started']);
+      expect(JSON.stringify(send.mock.calls)).not.toContain('owner@example.com');
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      sessionStorage.clear();
+      Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    }
+  });
+
+  it('does not record an email-auth attempt when sending the link fails', async () => {
+    const send = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubEnv('PROD', true);
+    vi.stubGlobal('fetch', send);
+    sessionStorage.clear();
+    Object.defineProperty(window, 'location', { configurable: true, value: new URL('https://videoq.jp/') });
+    try {
+      startLandingVisit();
+      authClientMock.signIn.magicLink.mockRejectedValueOnce(new Error('Delivery failed'));
+      await expect(client.requestMagicLink({ email: 'owner@example.com' })).rejects.toThrow('Delivery failed');
+      expect(send.mock.calls.map(([, init]) => JSON.parse(init.body).event)).toEqual(['landing_view']);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      sessionStorage.clear();
+      Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    }
   });
 
   it('maps Better Auth failures to ApiError', async () => {

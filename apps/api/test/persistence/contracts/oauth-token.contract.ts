@@ -1,12 +1,12 @@
+import { loginFixture } from '../../helpers/login-fixture';
+import type { createAuthWithPersistence } from '../../../src/lib/auth';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
 const base='https://oauth-persistence.example.test',resource=base+'/api/mcp';
 const verifier='database-contract-pkce-verifier-with-at-least-43-characters';
-const password='Isolated-OAuth-contract-password-2026';
 export const oauthTokenUserId='20000000-0000-4000-8000-000000000001';
-export {password as oauthTokenPassword};
 export type OAuthTokenFixture={
- auth:{handler(request:Request):Promise<Response>};
+ auth:ReturnType<typeof createAuthWithPersistence>;
  ban(value:boolean):Promise<void>;
  counts():Promise<{refresh:number;access:number}>;
  refreshTokens():Promise<Array<{token:string;revoked:boolean}>>;
@@ -20,7 +20,7 @@ export function oauthTokenContract(name:string,create:()=>Promise<OAuthTokenFixt
  const post=(path:string,body:unknown,cookie='')=>f.auth.handler(new Request(base+'/api/auth'+path,{method:'POST',headers:{'content-type':'application/json',origin:base,'cf-connecting-ip':'192.0.2.10',...(cookie?{cookie}:{})},body:JSON.stringify(body)}));
  const token=(clientId:string,params:Record<string,string>,withResource=true)=>f.auth.handler(new Request(base+'/api/auth/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded','cf-connecting-ip':'192.0.2.11'},body:new URLSearchParams({client_id:clientId,...(withResource?{resource}:{}),...(params.grant_type==='authorization_code'?{redirect_uri:'http://127.0.0.1:54321/callback'}:{}),...params})}));
  async function connect(withResource=true){
-  const login=await post('/sign-in/username',{username:'oauthcontract',password});expect(login.status,await login.clone().text()).toBe(200);
+  const login=await loginFixture(f.auth, 'oauth-contract@example.test');expect(login.status,await login.clone().text()).toBe(200);
   const cookie=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   const registered=await post('/oauth2/register',{client_name:'Database contract',application_type:'native',token_endpoint_auth_method:'none',redirect_uris:['http://127.0.0.1:54321/callback'],grant_types:['authorization_code','refresh_token']});expect(registered.status,await registered.clone().text()).toBe(201);
   const {client_id:clientId}=await registered.json<{client_id:string}>();

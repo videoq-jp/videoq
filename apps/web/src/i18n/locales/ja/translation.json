@@ -673,76 +673,28 @@
       "title": "ログイン",
       "badge": "おかえりなさい",
       "submit": "ログイン",
-      "submitting": "ログイン中...",
-      "orDivider": "または",
       "continueWithGoogle": "Googleで続行",
       "googleRedirecting": "Googleへ移動中...",
       "googleFailed": "Googleログインに失敗しました",
       "oauthCallbackFailed": "Googleログインに失敗しました。もう一度お試しください。",
-      "oauthEmailVerificationRequired": "メールアドレスの確認が必要です。確認メールのリンクを開いてください。",
-      "oauthAccountNotLinked": "このGoogleアカウントは連携されていません。ユーザー名とパスワードでログインしてください。パスワードが不明な場合は再設定できます。",
       "footerQuestion": "アカウントをお持ちでない方は",
-      "footerLink": "こちらから登録",
-      "forgotPassword": "パスワードをお忘れですか？"
+      "footerLink": "こちらから登録"
     },
     "signup": {
       "title": "新規登録",
       "badge": "はじめまして",
       "submit": "新規登録する",
-      "submitting": "登録中...",
-      "orDivider": "または",
-      "continueWithGoogle": "Googleで登録",
       "legalBefore": "登録前に",
       "legalAnd": "と",
       "legalAfter": "をご確認ください。登録すると利用規約に同意したものとみなされます。",
       "footerQuestion": "すでにアカウントをお持ちの方は",
-      "footerLink": "こちらからログイン",
-      "passwordMismatch": "パスワードが一致しません"
-    },
-    "checkEmail": {
-      "badge": "アカウント登録",
-      "title": "メールをご確認ください",
-      "description": "確認メールを送りました。メールのリンクを開いて登録を完了してください。",
-      "alert": "確認リンクの有効期限が切れる前にメールを開いてください。",
-      "help": "届かない場合は迷惑メールを確認してください。",
-      "backToLogin": "ログイン画面に戻る"
-    },
-    "forgotPassword": {
-      "badge": "パスワードリセット",
-      "noAccount": "アカウントをお持ちでないですか？",
-      "signUp": "新規登録",
-      "title": "パスワードをお忘れですか？",
-      "description": "登録したメールアドレスに再設定リンクを送ります。",
-      "success": "パスワードリセット用のメールを送信しました。数分待っても届かない場合は迷惑メールフォルダをご確認ください。",
-      "submit": "リセットリンクを送信",
-      "submitting": "送信中...",
-      "backToLogin": "ログイン画面に戻る"
-    },
-    "resetPassword": {
-      "badge": "パスワードリセット",
-      "title": "新しいパスワードの設定",
-      "description": "安全な新しいパスワードを入力してください。",
-      "invalidLink": "リセットリンクが無効です。もう一度パスワードリセットを実行してください。",
-      "passwordMismatch": "パスワードが一致しません",
-      "success": "パスワードをリセットしました。新しいパスワードでログインしてください。",
-      "submit": "パスワードを更新",
-      "submitting": "更新中...",
-      "backToLogin": "ログイン画面に戻る",
-      "newPassword": "新しいパスワード",
-      "confirmPassword": "新しいパスワード（確認）"
+      "footerLink": "こちらからログイン"
     },
     "verifyEmail": {
       "badge": "メール認証",
       "title": "メール認証",
-      "description": "登録されたメールアドレスを確認し、アカウントの有効化を進めています。",
-      "loading": "メール認証を確認しています...",
-      "invalidLink": "無効な認証リンクです。",
-      "success": "メール認証が完了しました。ログインしてください。",
-      "redirectLink": "こちら",
       "error": "メール認証に失敗しました。リンクの有効期限が切れている可能性があります。",
-      "retry": "リンクが無効の場合は、再度新規登録を行うかサポートまでお問い合わせください。",
-      "backToLogin": "ログイン画面に戻る",
-      "redirectPart1": "まもなくログイン画面に移動します。移動しない場合は"
+      "backToLogin": "ログイン画面に戻る"
     },
     "emailChange": {
       "badge": "メールアドレス変更",
@@ -766,9 +718,6 @@
         "show": "パスワードを表示",
         "hide": "パスワードを隠す",
         "minLengthHint": "{{min}}文字以上で入力してください。"
-      },
-      "passwordConfirmation": {
-        "label": "パスワード（確認）"
       }
     },
     "moodleConnect": {
@@ -797,13 +746,34 @@
       "navigation": "VideoQの管理",
       "library": "動画・アップロード・タグ",
       "courses": "独立したVideoQコース",
-      "account": "アカウント情報・パスワード",
+      "account": "アカウント情報",
       "integrations": "連携アプリ・連携用APIキー",
       "searchKey": "動画検索用APIキー",
       "billing": "プラン・課金・決済ポータル",
       "admin": "VideoQのシステム管理",
       "switchAccount": "別のアカウントでログイン",
       "retry": "もう一度確認"
+    },
+    "magicLink": {
+      "description": "メールアドレスにログイン用のリンクを送信します。パスワードは不要です。",
+      "submit": "ログインリンクを送信",
+      "submitting": "送信中…",
+      "sent": "ログイン用のメールを送信しました。15分以内にメールのリンクを開いてください。迷惑メールフォルダーもご確認ください。",
+      "retry": "もう一度送信する",
+      "invalidLink": "リンクが無効か、有効期限が切れています。ログインリンクを再送信してください。"
+    },
+    "resetPassword": {
+      "badge": "パスワードリセット",
+      "title": "新しいパスワードの設定",
+      "description": "安全な新しいパスワードを入力してください。",
+      "invalidLink": "リセットリンクが無効です。もう一度パスワードリセットを実行してください。",
+      "passwordMismatch": "パスワードが一致しません",
+      "success": "パスワードをリセットしました。新しいパスワードでログインしてください。",
+      "submit": "パスワードを更新",
+      "submitting": "更新中...",
+      "backToLogin": "ログイン画面に戻る",
+      "newPassword": "新しいパスワード",
+      "confirmPassword": "新しいパスワード（確認）"
     }
   },
   "chat": {

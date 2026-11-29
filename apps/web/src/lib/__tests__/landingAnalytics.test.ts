@@ -106,10 +106,10 @@ describe('landing funnel measurement', () => {
     Object.defineProperty(window, 'location', { configurable: true, value: new URL('https://videoq.jp/guides/online-course-questions') });
     startLandingVisit();
     Object.defineProperty(window, 'location', { configurable: true, value: new URL('https://videoq.jp/signup') });
-    trackLandingEvent('email_signup_created');
+    trackLandingEvent('email_auth_started');
     completeSignupTracking('email');
     const events = send.mock.calls.map(([, init]) => JSON.parse(init.body));
-    expect(events.map(event => event.event)).toEqual(['landing_view', 'email_signup_created', 'email_verified']);
+    expect(events.map(event => event.event)).toEqual(['landing_view', 'email_auth_started', 'email_signup_created', 'email_verified']);
     expect(events.every(event => event.acquisition === 'search_referral')).toBe(true);
     expect(JSON.stringify(send.mock.calls) + JSON.stringify(sessionStorage)).not.toMatch(/private-query|google.com|online-course-questions/);
   });
@@ -148,14 +148,14 @@ describe('landing funnel measurement', () => {
     ) });
     startLandingVisit();
     Object.defineProperty(window, 'location', { configurable: true, value: new URL('https://videoq.jp/signup') });
-    trackLandingEvent('email_signup_created');
+    trackLandingEvent('email_auth_started');
     completeSignupTracking('email');
     Object.defineProperty(window, 'location', { configurable: true, value: new URL('https://videoq.jp/videos') });
     trackLandingEvent('video_upload_started');
     trackLandingEvent('video_upload_accepted');
     const events = send.mock.calls.map(([, init]) => JSON.parse(init.body));
     expect(events.map(event => event.event)).toEqual([
-      'landing_view', 'email_signup_created', 'email_verified', 'video_upload_started', 'video_upload_accepted',
+      'landing_view', 'email_auth_started', 'email_signup_created', 'email_verified', 'video_upload_started', 'video_upload_accepted',
     ]);
     expect(events.every(event => event.audience === 'school' && event.acquisition === 'x_paid_teacher_qa')).toBe(true);
     for (const data of [JSON.stringify(send.mock.calls), JSON.stringify(sessionStorage)]) {
@@ -164,15 +164,24 @@ describe('landing funnel measurement', () => {
     }
   });
 
+  it('does not count an existing-user login or an unverified link request as signup', () => {
+    startLandingVisit();
+    trackLandingEvent('email_auth_started');
+    trackLandingEvent('email_auth_started');
+    // Existing accounts return directly to their destination, without a signup callback.
+    expect(send.mock.calls.map(([, init]) => JSON.parse(init.body).event))
+      .toEqual(['landing_view', 'email_auth_started']);
+  });
+
   it('counts email verification only after a same-tab email signup and deduplicates the callback', () => {
     startLandingVisit();
     completeSignupTracking('email');
     expect(fetch).toHaveBeenCalledTimes(1);
-    trackLandingEvent('email_signup_created');
+    trackLandingEvent('email_auth_started');
     completeSignupTracking('email');
     completeSignupTracking('email');
     expect(vi.mocked(fetch).mock.calls.map(([, init]) => JSON.parse(init!.body as string).event))
-      .toEqual(['landing_view', 'email_signup_created', 'email_verified']);
+      .toEqual(['landing_view', 'email_auth_started', 'email_signup_created', 'email_verified']);
   });
 
   it('counts a Google signup only after a same-tab OAuth attempt and deduplicates the callback', () => {

@@ -19,12 +19,7 @@ import type {
   EmailChangeRequest,
   IntegrationApiKeyCreateRequest,
   IntegrationApiKeyCreateResponse,
-  LoginRequest,
-  PasswordResetConfirmRequest,
-  PasswordResetRequest,
-  SignupRequest,
   UsernameChangeRequest,
-  VerifyEmailRequest,
   Video,
   VideoUploadRequest,
 } from './api-types';
@@ -136,30 +131,28 @@ export class ApiClient {
     throw new Error("Authentication failed");
   }
 
-  async signup(data: SignupRequest): Promise<void> {
-    const localePrefix = /^\/en(?:\/|$)/.test(window.location.pathname) ? '/en' : '';
-    const nextPath = getSafeNextPath(data.callbackURL ?? null) ?? `${localePrefix}/`;
-    const { error } = await authClient.signUp.email({
-      email: data.email,
-      password: data.password,
-      name: data.username,
-      username: data.username,
-      callbackURL: `${localePrefix}/signup/verified?next=${encodeURIComponent(nextPath)}`,
-    });
-    if (error) throw new ApiError(error.message || 'Signup failed', error.code || 'SIGNUP_FAILED');
-  }
-
-  async verifyEmail(data: VerifyEmailRequest): Promise<void> {
-    const { error } = await authClient.verifyEmail({ query: { token: data.token } });
-    if (error) throw new ApiError(error.message || 'Verification failed', error.code || 'VERIFY_FAILED');
-  }
-
-  async login(data: LoginRequest): Promise<void> {
-    const { error } = await authClient.signIn.username({
-      username: data.username,
-      password: data.password,
-    });
+  async login(data: { username: string; password: string }): Promise<void> {
+    const { error } = await authClient.signIn.username(data);
     if (error) throw new ApiError(error.message || 'Login failed', error.code || 'LOGIN_FAILED');
+    await authClient.getSession();
+  }
+
+  async confirmPasswordReset(data: { token: string; new_password: string }): Promise<void> {
+    const { error } = await authClient.resetPassword({ token: data.token, newPassword: data.new_password });
+    if (error) throw new ApiError(error.message || 'Reset failed', error.code || 'RESET_FAILED');
+  }
+
+  async requestMagicLink(data: { email: string; callbackURL?: string }): Promise<void> {
+    const localePrefix = /^\/en(?:\/|$)/.test(window.location.pathname) ? '/en' : '';
+    const next = getSafeNextPath(data.callbackURL ?? null) ?? `${localePrefix}/`;
+    const { error } = await authClient.signIn.magicLink({
+      email: data.email,
+      callbackURL: new URL(next, window.location.origin).href,
+      newUserCallbackURL: `${window.location.origin}${localePrefix}/signup/verified?next=${encodeURIComponent(next)}`,
+      errorCallbackURL: `${window.location.origin}${localePrefix}/login?next=${encodeURIComponent(next)}`,
+    });
+    if (error) throw new ApiError(error.message || 'Request failed', error.code || 'MAGIC_LINK_FAILED');
+    trackLandingEvent('email_auth_started');
   }
 
   /** Redirects to Google OAuth via Better Auth (`signIn.social`). */
@@ -177,22 +170,6 @@ export class ApiClient {
     if (error) {
       throw new ApiError(error.message || 'Google sign-in failed', error.code || 'GOOGLE_SIGN_IN_FAILED');
     }
-  }
-
-  async requestPasswordReset(data: PasswordResetRequest): Promise<void> {
-    const { error } = await authClient.requestPasswordReset({
-      email: data.email,
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) throw new ApiError(error.message || 'Request failed', error.code || 'RESET_FAILED');
-  }
-
-  async confirmPasswordReset(data: PasswordResetConfirmRequest): Promise<void> {
-    const { error } = await authClient.resetPassword({
-      token: data.token,
-      newPassword: data.new_password,
-    });
-    if (error) throw new ApiError(error.message || 'Reset failed', error.code || 'RESET_FAILED');
   }
 
   async requestEmailChange(data: EmailChangeRequest): Promise<void> {

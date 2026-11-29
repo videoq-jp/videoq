@@ -10,6 +10,7 @@ import { oauthProvider } from "@better-auth/oauth-provider";
 import {
   admin,
   jwt,
+  magicLink,
   username,
 } from "better-auth/plugins";
 import type { Bindings } from "../types/bindings";
@@ -108,14 +109,14 @@ type AuthRateLimitStorage = NonNullable<
 /** Better Auth 側のレート制限窓。DO に載るのでこの値が全 isolate 共通になる。 */
 const AUTH_RATE_LIMIT_WINDOW_SEC = 60;
 
-/** パスワード再設定トークンの有効期限。案内メールの文面と必ず一致させる。 */
-const PASSWORD_RESET_TOKEN_TTL_SEC = 15 * 60;
+/** ログイン・パスワード再設定リンクの有効期限（秒）。 */
+const AUTH_LINK_TTL_SEC = 15 * 60;
 
 /**
  * Better Auth のレート制限を RateLimiter Durable Object に載せる。
  *
  * 既定の `memory` ストレージは isolate ごとに独立するため、Workers では
- * ログイン・登録・パスワード再設定・OAuth の制限を、別 isolate に当たるだけで
+ * ログイン・登録・OAuth の制限を、別 isolate に当たるだけで
  * 迂回できてしまう。DO なら 1 キー = 1 インスタンスで直列化される。
  */
 export function durableRateLimitStorage(env: Bindings): AuthRateLimitStorage {
@@ -137,7 +138,7 @@ export function durableRateLimitStorage(env: Bindings): AuthRateLimitStorage {
 /**
  * Per-request Better Auth configuration with injected persistence operations.
  * Do not reuse across requests — the adapter lifetime belongs to the caller.
- * The browser profile serves only session reads and native Google sign-in;
+ * The browser profile serves session reads and deployment-specific sign-in;
  * MCP/OAuth/API-key callers must use the default full profile.
  */
 export type AuthPersistence = {
@@ -148,6 +149,7 @@ export type AuthPersistence = {
 };
 
 export function createAuthWithPersistence(env: Bindings, persistence: AuthPersistence, profile: "full" | "browser" = "full", delivery?: { passwordReset: (link: { url: string; token: string }) => Promise<void> }) {
+  const onprem = !features(env).publicSignup;
   const quota = resolveSignupQuotaDefaults(env);
   const baseURL = authBaseURL(env);
   const googleClientId = env.GOOGLE_CLIENT_ID?.trim();
@@ -176,33 +178,26 @@ export function createAuthWithPersistence(env: Bindings, persistence: AuthPersis
       },
     },
     // OAuth provider owns /oauth2/token; disable BA's first-party /token alias.
-    disabledPaths: ["/token"],
-    verification: {
-      // OAuth codes already have provider-owned hashing; only reset identifiers
-      // need this core option. No custom digest format or cleanup namespace.
+    disabledPaths: onprem ? ["/token", "/sign-up/email"] : [
+      "/token", "/sign-in/email", "/sign-in/username", "/sign-up/email",
+      "/request-password-reset", "/reset-password", "/change-password", "/set-password",
+      "/admin/set-user-password",
+    ],
+    verification: onprem ? {
       storeIdentifier: { default: "plain", overrides: { "reset-password:": "hashed" } },
-    },
-    emailAndPassword: {
+    } : undefined,
+    emailAndPassword: onprem ? {
       enabled: true,
-      disableSignUp: !features(env).publicSignup,
-      requireEmailVerification: features(env).publicSignup,
+      disableSignUp: true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
-      // 案内メールの文面と同じ値を明示しておき、既定値の変更で乖離させない。
-      resetPasswordTokenExpiresIn: PASSWORD_RESET_TOKEN_TTL_SEC,
-      sendResetPassword: async ({ user, url, token }) => {
-        if (delivery) return delivery.passwordReset({ url, token });
-        await sendMail(env, user.email, "[VideoQ] パスワード再設定のご案内", [
-          "VideoQ のパスワード再設定リクエストを受け付けました。",
-          `${PASSWORD_RESET_TOKEN_TTL_SEC / 60}分以内に、以下のURLから新しいパスワードを設定してください。`,
-          "",
-          url,
-          "",
-          "もしこのリクエストに心当たりがない場合は、このメールを破棄してください。",
-        ]);
+      resetPasswordTokenExpiresIn: AUTH_LINK_TTL_SEC,
+      sendResetPassword: async ({ url, token }) => {
+        if (!delivery) throw new Error("Password reset links must be issued by an administrator");
+        await delivery.passwordReset({ url, token });
       },
-    },
+    } : { enabled: false },
     emailVerification: {
       sendOnSignUp: features(env).publicSignup,
       autoSignInAfterVerification: true,
@@ -305,12 +300,6 @@ export function createAuthWithPersistence(env: Bindings, persistence: AuthPersis
           defaultValue: "",
           input: false,
         },
-        passwordResetRequired: {
-          type: "boolean",
-          required: true,
-          defaultValue: false,
-          input: false,
-        },
       },
       changeEmail: {
         enabled: true,
@@ -379,6 +368,19 @@ export function createAuthWithPersistence(env: Bindings, persistence: AuthPersis
       },
     },
     plugins: [
+      ...(onprem ? [] : [magicLink({
+        expiresIn: AUTH_LINK_TTL_SEC,
+        storeToken: "hashed",
+        disableSignUp: !features(env).publicSignup,
+        sendMagicLink: async ({ email, url }) => {
+          await sendMail(env, email, "[VideoQ] ログインリンク / Sign-in link", [
+            "以下のリンクから VideoQ にログインしてください。リンクは15分間有効で、1回だけ使用できます。",
+            "Sign in to VideoQ using the link below. It expires in 15 minutes and can be used once.",
+            "", url, "",
+            "心当たりがない場合は、このメールを破棄してください。 / If you did not request this, ignore this email.",
+          ]);
+        },
+      })]),
       username({
         minUsernameLength: 3,
         maxUsernameLength: 150,
