@@ -16,8 +16,12 @@ const ecosystemFiles = {
     'package.json', 'package-lock.json',
     'apps/api/package.json', 'apps/web/package.json', 'apps/docs/package.json',
     'apps/demo-video/package.json', 'packages/trpc/package.json',
+    'infra/db-maintenance/runtime/package.json', 'infra/db-maintenance/runtime/package-lock.json',
   ],
-  pip: ['apps/worker/pyproject.toml', 'apps/worker/uv.lock'],
+  pip: ['apps/worker/pyproject.toml', 'apps/worker/uv.lock',
+    'scripts/onprem/requirements.txt', 'infra/ansible/requirements.txt',
+    'infra/scripts/requirements.txt', '.github/runtime-tools/requirements.txt'],
+  gitsubmodule: ['whisper.cpp'],
   uv: ['apps/worker/pyproject.toml', 'apps/worker/uv.lock',
     'apps/inference/whisper/pyproject.toml', 'apps/inference/whisper/uv.lock'],
   docker: [
@@ -30,6 +34,9 @@ const ecosystemFiles = {
   terraform: [
     'infra/versions.tf', 'infra/.terraform.lock.hcl',
     'infra/bootstrap/main.tf', 'infra/bootstrap/.terraform.lock.hcl',
+    ...['r2-state', 'cloudflare', 'cloudflare-releases/api', 'cloudflare-releases/web',
+      'cloudflare-releases/docs', 'cloudflare-releases/maintenance', 'identity', 'search-evaluation']
+      .flatMap(directory => [`infra/${directory}/versions.tf`, `infra/${directory}/.terraform.lock.hcl`]),
     'infra/db-maintenance/terraform/versions.tf', 'infra/db-maintenance/terraform/.terraform.lock.hcl',
   ],
 };
@@ -86,6 +93,7 @@ function autoMergeMetadata(metadata, files) {
     metadata.maintainerChanges === 'false' &&
     files.length > 0 && files.length <= 50 &&
     files.every(file => dependencyFile(file, metadata.ecosystem)) &&
+    (metadata.ecosystem !== 'gitsubmodule' || files.every(file => /^@@ -1(?:,1)? \+1(?:,1)? @@\n-Subproject commit [a-f0-9]{40}\n\+Subproject commit [a-f0-9]{40}\n?$/.test(file.patch || ''))) &&
     (metadata.ecosystem !== 'github_actions' || actionPinsOnly(files)) &&
     (metadata.ecosystem !== 'terraform' || terraformVersionsOnly(files));
 }
