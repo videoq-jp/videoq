@@ -82,7 +82,20 @@ RUN if [ "$VITE_DEPLOYMENT_EDITION" = onprem ]; then node apps/web/scripts/check
 RUN node apps/web/scripts/nginx-headers.mjs /tmp/security-headers.inc.template
 
 FROM build AS runtime-dependencies
-RUN npm prune --omit=dev --workspace @videoq/web --ignore-scripts --no-audit --no-fund
+# Install into an empty tree. Pruning the combined API/web build tree leaves
+# unrelated workspace tools in the image. Omit optional peers as well: the
+# browser auth client does not need Better Auth's drizzle-kit database tooling.
+WORKDIR /runtime
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/docs/package.json apps/docs/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/trpc/package.json packages/trpc/package.json
+COPY packages/domain/package.json packages/domain/package.json
+RUN npm ci --omit=dev --omit=optional --workspace @videoq/web --ignore-scripts --no-audit --no-fund \
+    && mkdir -p apps/web/node_modules \
+    && test ! -e node_modules/drizzle-kit \
+    && test ! -e node_modules/@esbuild-kit/core-utils
 
 FROM nginx:alpine@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7 AS runtime
 
@@ -109,8 +122,8 @@ COPY --chmod=755 apps/web/scripts/15-videoq-csp.envsh /docker-entrypoint.d/15-vi
 ENV VIDEOQ_CSP_STORAGE_ORIGINS=""
 
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
-COPY --from=runtime-dependencies /workspace/node_modules /opt/videoq/node_modules
-COPY --from=runtime-dependencies /workspace/apps/web/node_modules /opt/videoq/apps/web/node_modules
+COPY --from=runtime-dependencies /runtime/node_modules /opt/videoq/node_modules
+COPY --from=runtime-dependencies /runtime/apps/web/node_modules /opt/videoq/apps/web/node_modules
 COPY --from=build /workspace/apps/web/build/rsc/server /opt/videoq/apps/web/build/rsc/server
 COPY --from=build /workspace/apps/web/build/rsc/release.json /opt/videoq/apps/web/build/rsc/release.json
 COPY --from=build /workspace/apps/web/package.json /opt/videoq/apps/web/package.json
