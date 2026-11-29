@@ -1,15 +1,14 @@
 'use client';
-import { cloneElement, createContext, useContext, useId, type ComponentProps, type JSX, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, createContext, useContext, useId, useCallback, useState, type ComponentProps, type JSX, type ReactElement, type ReactNode } from 'react';
 import { useNavigate, useRevalidator } from 'react-router';
-import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { CourseDragEngine } from './CourseDragEngine';
+import { courseDragRegistry, type CourseDragBinding, type CourseDragRegistry } from './course-drag-contract';
 import { preparedElement } from './prepared-element';
 import { useCourseOrder } from './useCourseOrder';
 export type PreparedCourseRow = { id: number; content: JSX.Element };
-type Order = ReturnType<typeof useCourseOrder>;
+type Order = ReturnType<typeof useCourseOrder> & { registry: CourseDragRegistry; contextId: string; bindings: ReadonlyMap<number, CourseDragBinding> };
 const OrderContext = createContext<Order | null>(null);
-const RowContext = createContext<{ id: number; sortable: ReturnType<typeof useSortable> } | null>(null);
+const RowContext = createContext<{ id: number } | null>(null);
 function useOrder() { const order = useContext(OrderContext); if (!order) throw new Error('Missing course ordering'); return order; }
 function useRow() { const row = useContext(RowContext); if (!row) throw new Error('Missing sortable course row'); return row; }
 
@@ -20,33 +19,41 @@ export function CourseOrdering({ rows, locale, list, failure }: {
   const { revalidate } = useRevalidator();
   const dragId = useId();
   const order = useCourseOrder(rows.map(row => row.id), locale, revalidate);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const [registry] = useState(courseDragRegistry);
+  const [bindings, setBindings] = useState<ReadonlyMap<number, CourseDragBinding>>(() => new Map());
+  const onBinding = useCallback((id: number, binding: CourseDragBinding | null) => {
+    setBindings(current => {
+      const previous = current.get(id);
+      if (!binding && !previous) return current;
+      if (binding && previous && previous.attributes === binding.attributes && previous.listeners.onPointerDown === binding.listeners.onPointerDown && previous.listeners.onKeyDown === binding.listeners.onKeyDown && previous.dragging === binding.dragging && previous.style.transform === binding.style.transform && previous.style.transition === binding.style.transition) return current;
+      const next = new Map(current); if (binding) next.set(id, binding); else next.delete(id); return next;
+    });
+  }, []);
   const byId = new Map(rows.map(row => [row.id, row.content]));
-  return <OrderContext value={order}>
+  return <OrderContext value={{ ...order, registry, contextId: dragId, bindings }}>
     {order.failed && <div className="mb-6">{failure}</div>}
-    <DndContext id={dragId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
-      if (over) void order.move(Number(active.id), Number(over.id));
-    }}>
-      <SortableContext items={order.ids} strategy={verticalListSortingStrategy}>
-        {cloneElement(preparedElement<ComponentProps<'ul'>>(list), { children: order.ids.map(id => <SortableRow key={id} id={id}>{byId.get(id)!}</SortableRow>) })}
-      </SortableContext>
-    </DndContext>
+    {cloneElement(preparedElement<ComponentProps<'ul'>>(list), { children: order.ids.map(id => <SortableRow key={id} id={id}>{byId.get(id)!}</SortableRow>) })}
+    <CourseDragEngine ids={order.ids} disabled={order.pending} contextId={dragId} registry={registry} onBinding={onBinding} onMove={order.move} />
   </OrderContext>;
 }
 function SortableRow({ id, children }: { id: number; children: ReactElement<ComponentProps<'li'>> }) {
   const element = preparedElement<ComponentProps<'li'>>(children);
   const order = useOrder();
-  const sortable = useSortable({ id, disabled: order.pending || order.ids.length < 2 });
-  return <RowContext value={{ id, sortable }}>{cloneElement(element, {
-    ref: sortable.setNodeRef,
-    style: { ...element.props.style, transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition, opacity: sortable.isDragging ? 0.5 : 1 },
-    className: `${element.props.className ?? ''}${sortable.isDragging ? ' z-50 bg-white' : ''}`,
+  const attach = useCallback((node: HTMLLIElement | null) => order.registry.attachRow(id, node), [order.registry, id]);
+  const binding = order.bindings.get(id);
+  return <RowContext value={{ id }}>{cloneElement(element, {
+    ref: attach,
+    style: { ...element.props.style, ...(binding?.style ?? { opacity: 1 }) },
+    className: `${element.props.className ?? ''}${binding?.dragging ? ' z-50 bg-white' : ''}`,
   })}</RowContext>;
 }
+
 export function CourseDragHandle({ children }: { children: ReactElement<ComponentProps<'button'>> }) {
-  const order = useOrder(), { sortable } = useRow();
+  const order = useOrder(), { id } = useRow();
+  const attach = useCallback((node: HTMLButtonElement | null) => order.registry.attachHandle(id, node), [order.registry, id]);
+  const binding = order.bindings.get(id);
   if (order.ids.length < 2) return null;
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ref: sortable.setActivatorNodeRef, ...sortable.attributes, ...sortable.listeners,
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ref: attach, role: 'button', tabIndex: 0, 'aria-roledescription': 'sortable', 'aria-describedby': order.contextId, ...binding?.attributes, ...binding?.listeners,
     'aria-disabled': order.pending, onClick: event => event.stopPropagation(),
   });
 }
