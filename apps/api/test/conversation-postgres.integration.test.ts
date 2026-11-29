@@ -526,7 +526,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       if (!planning) bodies.push(body);
       const content = planning
         ? { requested_video: null, query: plannedQuery, video_ids: null }
-        : { segments: [{ text: 'Grounded answer.', sourceIds: plannedQuery === 'second' ? [1, 2] : [1] }] };
+        : { segments: [{ text: 'Grounded answer.', sourceIds: plannedQuery === 'second' ? [2] : [1] }] };
       return Promise.resolve(chatCompletionResponse({ choices: [{ finish_reason: 'stop',
         message: { role: 'assistant', content: JSON.stringify(content) },
       }] }, !!body.stream, crypto.randomUUID()));
@@ -546,8 +546,9 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
     expect(JSON.stringify(bodies[2].messages)).toContain('Evidence for first');
     const detail = await getConversation(env, scope, { conversationId: id, limit: 50 });
     expect(detail.turns[1].answer.segments[0].sourceIds).toEqual([1]);
-    expect(detail.turns[2].answer.segments[0].sourceIds).toEqual([1, 2]);
-    expect(detail.turns[2].answer.sources).toEqual([expect.objectContaining({ id: 1, video_id: 60 }), expect.objectContaining({ id: 2, video_id: 61 })]);
+    // Persist all stable identities, but cite only evidence acquired for this turn.
+    expect(detail.turns[2].answer.segments[0].sourceIds).toEqual([2]);
+    expect(detail.turns[2].answer.sources).toEqual([expect.objectContaining({ id: 2, video_id: 61 })]);
     const chat = await openConversation(env, scope, id, true);
     try {
       const snapshot = await chat.saver.get({ configurable: { thread_id: chat.threadId, checkpoint_id: chat.checkpointId } });
