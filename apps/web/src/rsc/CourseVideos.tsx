@@ -4,6 +4,7 @@ import { useRevalidator } from 'react-router';
 import { useCourseSelection } from './CourseSelection';
 import { useCourseViewer } from './CourseViewer';
 import { useCourseFeedback } from './CourseFeedback';
+import { CourseLibraryPickerButton, useCourseLibraryPicker } from './CourseLibraryPicker';
 import { useCourseVideoMembership } from './useCourseVideoMembership';
 import { courseDragRegistry, type CourseDragBinding } from './course-drag-contract';
 import { deferredCourseDrag, type DeferredCourseDragState } from './deferred-course-drag';
@@ -28,12 +29,14 @@ export function CourseVideos(props: Props) {
 function useVideosState(props: Props) {
   const selection = useCourseSelection(), viewer = useCourseViewer(), feedback = useCourseFeedback();
   const { revalidate } = useRevalidator();
+  const picker = useCourseLibraryPicker();
+  const blocked = !!props.blocked || !!picker?.open;
   const membership = useCourseVideoMembership({ ...props, ids: props.rows.map(row => row.id), enabled: selection.enabled,
-    reorderEnabled: !viewer.isMobile, confirmRemove: () => feedback.confirm({ title: props.messages.confirmRemove, variant: 'danger' }),
+    blocked, reorderEnabled: !viewer.isMobile, confirmRemove: () => feedback.confirm({ title: props.messages.confirmRemove, variant: 'danger' }),
     refresh: revalidate, onRemoved: selection.clear,
     onFailure: failure => { void feedback.toast({ message: failure.kind === 'remove' ? props.messages.removeError : props.messages.reorderError, variant: 'error' }); },
   });
-  const pending = membership.pending || !!props.blocked;
+  const pending = membership.pending || blocked;
   const canDrag = selection.enabled && props.canManage && !pending && !viewer.isMobile && viewer.activeTab === 'videos';
   const dragAllowed = useRef(canDrag);
   useLayoutEffect(() => { dragAllowed.current = canDrag; }, [canDrag]);
@@ -123,4 +126,10 @@ export function CourseVideoRemove({ template, spinner }: { template: ReactNode; 
       onClick: () => { void state.membership.remove(id); },
     })}
   </span>;
+}
+
+export function CourseVideoAdd({ template }: { template: ReactNode }) {
+  const state = useVideos();
+  if (!state.canManage) return null;
+  return <CourseLibraryPickerButton template={template} disabled={state.pending || !state.selection.enabled} />;
 }

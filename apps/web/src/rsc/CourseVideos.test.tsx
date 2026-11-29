@@ -76,7 +76,7 @@ it('saves confirmed removal once, keeps a newer selection and revalidates rows',
   const app = setup(); let finish!: () => void; save.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
   fireEvent.click(remove(1)); await screen.findByRole('dialog'); fireEvent.click(confirm());
   await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith(42, { kind: 'remove', videoId: 1 }, 'en', expect.any(AbortSignal)));
-  expect(remove(1)).toBeDisabled(); expect(remove(1)).toHaveAttribute('aria-busy', 'true'); expect(remove(2)).toBeDisabled();
+  expect(remove(1)).toBeDisabled(); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled(); expect(remove(1)).toHaveAttribute('aria-busy', 'true'); expect(remove(2)).toBeDisabled();
   fireEvent.click(remove(2).parentElement!); expect(screen.getByTestId('selected')).toHaveTextContent('1');
   fireEvent.click(screen.getByTitle('Video 2')); await screen.findByTestId('media-2');
   app.frame.ids = [2]; await act(async () => { finish(); });
@@ -142,4 +142,24 @@ it('discards a late drag module after switching panels and clears loading on ret
   fireEvent.focus(handle); await waitFor(() => expect(loadDrag).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(handle).toHaveAttribute('aria-busy', 'false'));
   expect(row(1)).toHaveClass('bg-blue-50'); expect(app.main).not.toHaveBeenCalled();
+});
+
+it('opens the original library picker from the prepared header and updates Server rows after adding', async () => {
+  globalThis.__setMockAuthSession({ user: { id: 'member', name: 'Member', email: 'member@example.test' } });
+  const app = setup();
+  const video = (id: number) => ({ id, title: `Video ${id}`, description: `Description ${id}`, file: null, uploaded_at: '2026-09-23T00:00:00Z', status: 'completed', source_type: 'uploaded', tags: [] });
+  const read = vi.fn(() => ({ id: 42, name: 'Course', description: '', display_order: 0, created_at: '2026-09-23T00:00:00Z', video_count: app.frame.ids.length, videos: app.frame.ids.map(id => ({ ...video(id), order: id })), access_role: 'owner' }));
+  const list = vi.fn(() => ({ data: [video(1), video(2), video(3)], meta: { total: 3, limit: 24, offset: 0 } }));
+  const add = vi.fn(() => { app.frame.ids = [1, 2, 3]; return { message: 'Added', added_count: 1, skipped_count: 0 }; });
+  globalThis.__setTrpcHandler('courses.get', read); globalThis.__setTrpcHandler('videos.list', list); globalThis.__setTrpcHandler('memberships.addVideos', add);
+  globalThis.__setTrpcHandler('tags.list', () => ({ data: [], meta: { total: 0, limit: 100, offset: 0 } }));
+  expect(read).not.toHaveBeenCalled(); expect(list).not.toHaveBeenCalled();
+  const trigger = screen.getByLabelText('videos.courseDetail.pickFromLibrary'); trigger.focus(); fireEvent.click(trigger);
+  const choice = await screen.findByRole('checkbox', { name: 'Video 3 Description 3' });
+  expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(remove(1)).toBeDisabled();
+  fireEvent.click(choice); fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.add' }));
+  await waitFor(() => expect(add).toHaveBeenCalledExactlyOnceWith({ courseId: 42, videoIds: [3] }));
+  await screen.findByTitle('Video 3'); await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(screen.getByTestId('selected')).toHaveTextContent('1'); expect(app.main).toHaveBeenCalledTimes(1);
+  expect(trigger).toHaveFocus(); expect(loadMutation).not.toHaveBeenCalled();
 });
