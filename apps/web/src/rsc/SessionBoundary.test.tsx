@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('persistent root identity and freshness', () => {
   it('uses the initial server read and keeps old data hidden until a new snapshot commits', async () => {
@@ -82,4 +82,60 @@ describe('persistent root identity and freshness', () => {
     expect(refresh).not.toHaveBeenCalled();
     expect(screen.getByText('Private account content')).toBeVisible();
   });
+
+  it('ignores an old refresh failure while a newer check and snapshot take ownership', async () => {
+    let failOld!: (error: Error) => void;
+    refresh.mockImplementationOnce(() => new Promise((_, reject) => { failOld = reject; }));
+    const root = render(view());
+    fireEvent.blur(window); fireEvent.focus(window);
+    fireEvent(window, new StorageEvent('storage', { key: 'better-auth.message' }));
+    await waitFor(() => { expect(refresh).toHaveBeenCalledTimes(2); });
+    root.rerender(view({ snapshot: 'newer' }, 'Fresh server result'));
+    await act(async () => { failOld(new Error('Old request failed late')); });
+    expect(screen.getByText('Fresh server result')).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('does not reveal private content when an older refresh settles during a new check', async () => {
+    let finishOld!: () => void;
+    refresh.mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; }));
+    render(view());
+    fireEvent.blur(window); fireEvent.focus(window);
+    fireEvent(window, new StorageEvent('storage', { key: 'better-auth.message' }));
+    await act(async () => { finishOld(); });
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+  });
+
+  it('does not hide public content for an unsuccessful transitional logout', () => {
+    render(view({ subject: null }));
+    fireEvent(window, new Event('videoq:session-changing'));
+    fireEvent(window, new Event('videoq:session-check'));
+    expect(screen.getByText('Private account content')).toBeVisible();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+
+  it('offers a retry when the server refresh never completes', async () => {
+    vi.useFakeTimers();
+    refresh.mockImplementation(() => new Promise(() => {}));
+    render(view()); fireEvent.blur(window); fireEvent.focus(window);
+    await act(async () => { await vi.advanceTimersByTimeAsync(15001); });
+    expect(screen.getByRole('alert')).toHaveTextContent('Session unavailable');
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps a hidden tab concealed even when fresh data arrives', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const root = render(view());
+    hidden.mockReturnValue(true); fireEvent(document, new Event('visibilitychange'));
+    root.rerender(view({ snapshot: 'while-hidden' }));
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+    hidden.mockReturnValue(false); fireEvent(document, new Event('visibilitychange'));
+    root.rerender(view({ snapshot: 'visible-again' }));
+    expect(screen.getByText('Private account content')).toBeVisible();
+  });
+
 });

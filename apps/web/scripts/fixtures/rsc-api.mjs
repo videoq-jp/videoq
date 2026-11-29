@@ -1,5 +1,6 @@
 // Synthetic API for a fully local workerd Service Binding. Never deployed.
 import { fixtureProcedure, fixtureProfile, fixtureSession } from '../performance-fixtures.mjs';
+const slow = { active: 0, finished: 0, cancelled: 0 };
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -7,6 +8,21 @@ export default {
     const member = /(?:^|;\s*)better-auth\.session_token=[^;]+/.test(cookie);
     const identity = cookie.includes('=admin') ? 'admin' : 'member';
     const updated = cookie.includes('videoq.fixture.revision=updated');
+    if (url.pathname === '/api/__fixture/slow-status') return Response.json(slow);
+    if (url.pathname === '/api/auth/get-session' && cookie.includes('videoq.fixture.delay=slow')) {
+      slow.active++;
+      console.log('fixture_slow_api_started');
+      const outcome = await new Promise(resolve => {
+        const finish = value => { clearTimeout(timer); request.signal.removeEventListener('abort', aborted); resolve(value); };
+        const aborted = () => { finish('cancelled'); };
+        const timer = setTimeout(() => { finish('finished'); }, 750);
+        if (request.signal.aborted) aborted();
+        else request.signal.addEventListener('abort', aborted, { once: true });
+      });
+      slow.active--; slow[outcome]++;
+      console.log(`fixture_slow_api_${outcome}`);
+      if (outcome === 'cancelled') return new Response(null, { status: 499 });
+    }
     if (cookie.includes('=cancel')) return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(new Response(null, { status: 504 })), 5000);
       request.signal.addEventListener('abort', () => {

@@ -90,8 +90,8 @@ remaining interaction/performance cases below require further evidence.
 
 ## Remaining before dashboard acceptance
 
-- Complete guide dismissal persistence and full interaction acceptance. Legacy
-  navigation, logout, account switching, expiry, API failure and tab return have
+- Complete the remaining interaction acceptance. Guide dismissal persistence,
+  legacy navigation, logout, account switching, expiry, API failure and tab return have
   been checked with synthetic local users; production sessions were not used.
 - Prove actual BFCache restoration behavior and further adversarial stale/inflight
   Flight responses. Do not treat a normal history document load as BFCache proof.
@@ -123,3 +123,38 @@ smoke/install/security gates remain unproven until that attempt completes.
 Framework reference: https://reactrouter.com/api/hooks/useRevalidator documents
 focus-driven revalidation and its promise-returning API. Mutations should use
 framework action revalidation as the remaining Client routes are replaced.
+
+## Guide and CI follow-up
+
+Guide dismissal now keys its visit-local fallback by account, preserving multiple
+accounts independently when storage is blocked. Component tests cover saved
+preferences, remounts, cross-tab dismissal and blocked storage/account changes.
+The browser confirmed a member's dismissal survived reload while the admin's
+guide remained visible. Only the two synthetic preference keys were restored at
+the end of that test.
+
+The delayed-auth fixture lets a previous authentication call remain active while
+a newer refresh displays the updated profile and counts. The old auth call then
+finished and the fresh root snapshot remained unchanged; no old visible heading
+was observed by frame sampling. The old Flight stream's complete delivery was
+not independently tracked, so the wider delayed-Flight requirement remains open.
+The old API call was not cancelled by local workerd HTTP/1 ingress, consistent
+with the separately retained disconnect TODO. Unit tests additionally cover late
+refresh failures, old promise completion, hidden tabs and refresh timeouts.
+
+Fresh results: 141 frontend files / 1,653 tests passed, line coverage 94.58%;
+SessionBoundary's reported line coverage is 100%. This is local evidence; the
+remote Codecov patch check must still confirm its own gate. Saved evidence:
+[guide/race browser](server-dashboard-2026-11-30/guide-and-races/browser.json) and
+[current build accounting](server-dashboard-2026-11-30/guide-and-races/javascript-budget.json).
+The new gzip sums are JA 124,830 B / EN 124,423 B for home, with the 150,000 B cap
+unchanged. Public-document shared JS is now 2,317 B after saved-locale support.
+
+The failed PR Build check was traced to a missing saved-language redirect in
+native public documents, while Storybook still clicked pricing as an internal
+SPA route and expected removed LP buttons. Public fixes are backported to the
+parent PR #1825. Saved-locale and native details are exercised against emitted
+Worker HTML, including real keyboard input with scripts disabled. Local Worker
+checks now pass 22/22 and HTTP/security/pricing 26/26. A complete Storybook run
+first passed 65 files and identified the remaining stale LP cases; App 68/68 and
+the repaired LP file 11/11 passed separately. New CI must confirm all 66 files.
