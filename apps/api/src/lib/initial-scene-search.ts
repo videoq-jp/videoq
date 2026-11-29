@@ -10,7 +10,8 @@ import { VideoSelectionError } from "./video-selection-error";
 import { callRagEvidenceTool, type loadRagMcpTools, type RagEvidenceOptions } from "./rag-mcp-tools";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { MAX_COURSE_INFO_CALLS } from "../domain/conversation/evidence";
-import type { ChatSource, ChatToolProgressEvent } from "@videoq/trpc/chat";
+import { chatToolNameSchema, type ChatSource, type ChatToolProgressEvent } from "@videoq/trpc/chat";
+import { LlmProviderError } from "./openai";
 
 export const sceneSearchPlanSchema = z.object({
   requested_video: z.string().trim().min(1).max(2000).nullable(),
@@ -106,6 +107,7 @@ export async function planInitialSceneSearch(params: {
     && positions.size === catalogTotal && identifiedVideos.size === catalogTotal
     && [...positions.keys()].every(position => position <= catalogTotal!);
   let modelCalls = 0;
+  let finalizePlan = false;
   const agent = createAgent({
     model: createChatModel(params.env, { maxTokens: 1024, timeoutMs: params.timeoutMs, costLedger: params.costLedger }),
     // Confirmed IDs and follow-up scopes need no catalog lookup. Enforce this
@@ -116,12 +118,24 @@ export async function planInitialSceneSearch(params: {
     middleware: [createMiddleware({
       name: "searchPlanningInstructions",
       wrapToolCall: async (request, handler) => {
+        const requestedName = request.toolCall.name;
+        const progressName = chatToolNameSchema.safeParse(requestedName);
         const callId = params.nextCallId?.();
         const emit = (status: ChatToolProgressEvent["status"]) => {
-          if (callId !== undefined) params.writer?.({ toolProgress: {
-            type: "tool_progress", call_id: callId, tool: "get_course_info", status,
+          if (callId !== undefined && progressName.success) params.writer?.({ toolProgress: {
+            type: "tool_progress", call_id: callId, tool: progressName.data, status,
           } });
         };
+        if (finalizePlan) throw new LlmProviderError("Search planner requested a tool after finalization.");
+        if (requestedName !== "get_course_info" || !request.tool) {
+          // Reject before dispatch. A provider may return names absent from the
+          // advertised tools; one bounded recovery must not become a retry loop.
+          finalizePlan = true;
+          console.warn("Search planner rejected tool", { tool: requestedName, reason: "unavailable_tool" });
+          emit("error");
+          return new ToolMessage({ name: requestedName, tool_call_id: request.toolCall.id!, status: "error",
+            content: "This tool is unavailable during search planning. Return the structured search plan now; do not call tools." });
+        }
         emit("running");
         try {
           const result = await handler(request);
@@ -133,7 +147,7 @@ export async function planInitialSceneSearch(params: {
         } catch (error) { emit("error"); throw error; }
       },
       wrapModelCall: (request, handler) => handler({ ...request,
-        tools: ++modelCalls <= MAX_COURSE_INFO_CALLS ? request.tools : [],
+        tools: ++modelCalls <= MAX_COURSE_INFO_CALLS && !finalizePlan ? request.tools : [],
         messages: [new SystemMessage(INSTRUCTIONS), ...request.messages],
       }),
     })],
