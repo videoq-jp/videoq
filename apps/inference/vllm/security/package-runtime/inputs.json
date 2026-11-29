@@ -604,7 +604,7 @@
     ],
     "addedPaths": [],
     "removedPaths": [],
-    "status": "Native SHA256 baseline and GPU impact require verification; not classified unaffected",
+    "status": "Actual native baseline SHA256 comparison verified; GPU impact remains unclassified",
     "nativeSha256Comparison": {
       "path": "provenance/header-byte-comparison.json",
       "sha256": "a93792dcb22b225b11d5f03f50800bc38bd0e91b2a8d54ec891b79256eb31d41",

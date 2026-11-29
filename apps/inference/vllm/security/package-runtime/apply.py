@@ -1,6 +1,7 @@
 """Apply only reviewed payloads inside a disposable, network-disabled AMD64 build."""
 import hashlib
 import importlib.metadata
+import io
 import json
 import os
 from pathlib import Path
@@ -8,8 +9,10 @@ import platform
 import shutil
 import subprocess
 import sys
+import tarfile
 
 from fetch import payloads, verify
+from filesystem import EXCLUDED, canonical_path, changes, snapshot
 
 HERE = Path(__file__).resolve().parent
 SITE = Path('/usr/local/lib/python3.12/dist-packages')
@@ -73,6 +76,45 @@ def protected_inventory():
             'sha256': hashlib.sha256(canonical).hexdigest()}
 
 
+
+def declared_changes(inputs, directory):
+    exact = {'/var/lib/dpkg/status', '/var/lib/dpkg/status-old',
+             '/var/lib/dpkg/lock', '/var/lib/dpkg/lock-frontend',
+             '/var/lib/dpkg/triggers/Lock', '/var/lib/dpkg/triggers/Unincorp',
+             '/etc/ld.so.cache', '/var/cache/ldconfig/aux-cache',
+             '/var/log/dpkg.log', '/var/log/alternatives.log'}
+    for pin in inputs['osPackages']:
+        exact.update(canonical_path(path) for path in run('dpkg-query', '-L', pin['name']).splitlines())
+        qualified = run('dpkg-query', '-W', '-f=${binary:Package}', pin['name']).strip()
+        exact.update(str(path) for path in Path('/var/lib/dpkg/info').glob(qualified + '.*'))
+        deb = str(directory / pin['url'].rsplit('/', 1)[1])
+        for argument in ['--fsys-tarfile', '--ctrl-tarfile']:
+            data = subprocess.check_output(['dpkg-deb', argument, deb], timeout=90)
+            with tarfile.open(fileobj=io.BytesIO(data), mode='r:') as archive:
+                for member in archive:
+                    name = member.name.removeprefix('./').rstrip('/')
+                    if name in ('', '.'):
+                        continue
+                    if argument == '--fsys-tarfile':
+                        exact.add(canonical_path('/' + name))
+                    else:
+                        if '/' in name or name in ('.', '..'):
+                            raise ValueError('Unexpected Debian control member path')
+                        exact.add('/var/lib/dpkg/info/' + qualified + '.' + name)
+        exact.update('/var/lib/dpkg/info/' + qualified + '.' + suffix for suffix in ('list', 'md5sums'))
+    wheel = inputs['pythonPatch']
+    current = importlib.metadata.distribution(wheel['name'])
+    for relative in current.files or []:
+        path = Path(current.locate_file(relative))
+        if not path.is_relative_to(SITE) or '..' in path.parts:
+            raise ValueError('dnspython distribution inventory escaped site-packages')
+        exact.add(str(path))
+    subtrees = set(inputs['existingMaskedDirectoriesToRemove'])
+    subtrees.update([str(SITE / 'dns'), str(SITE / ('dnspython-' + wheel['beforeVersion'] + '.dist-info')),
+                     str(SITE / ('dnspython-' + wheel['version'] + '.dist-info'))])
+    return exact, subtrees
+
+
 def apply(directory):
     if platform.machine() != 'x86_64' or sys.version_info[:2] != (3, 12):
         raise ValueError('Candidate build requires native AMD64 Python 3.12')
@@ -98,6 +140,8 @@ def apply(directory):
         raise ValueError('Unexpected base dnspython version')
     masks = native_paths(inputs)  # Validate every original hash before any mutation.
     protected_before = protected_inventory()
+    exact, subtrees = declared_changes(inputs, directory)
+    filesystem_before = snapshot()
     debs = [str(directory / name) for name, _ in pins if name.endswith('.deb')]
     run('dpkg', '--install', *debs)  # No APT, dependency resolver, network or force flags.
     run(sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--no-compile',
@@ -123,10 +167,27 @@ def apply(directory):
     protected_after = protected_inventory()
     if protected_after != protected_before:
         raise ValueError('Protected engine/toolkit file contents changed')
+    filesystem_after = snapshot()
+    approved, rejected = changes(filesystem_before, filesystem_after, exact, subtrees)
+    if rejected:
+        raise ValueError('Undeclared filesystem mutations: ' + json.dumps({
+            'count': len(rejected), 'first50': rejected[:50]}, sort_keys=True))
+    inventory = {'schemaVersion': 1, 'before': filesystem_before, 'after': filesystem_after,
+                 'excludedBuildMounts': sorted(EXCLUDED),
+                 'postComparisonGeneratedFiles': ['/opt/videoq-package-runtime-files.json',
+                                                  '/opt/videoq-package-runtime.json'],
+                 'exactMutationPaths': sorted(exact), 'mutationSubtrees': sorted(subtrees),
+                 'approvedChanges': approved, 'undeclaredChanges': []}
+    inventory_bytes = (json.dumps(inventory, sort_keys=True, separators=(',', ':')) + '\n').encode()
+    Path('/opt/videoq-package-runtime-files.json').write_bytes(inventory_bytes)
     return {'schemaVersion': 1, 'status': 'applied-not-qualified',
             'baseImage': inputs['baseImage'], 'osPackages': inputs['osPackages'],
             'pythonPatch': wheel, 'removedNativeDirectories': masks,
             'protectedEngineInventory': protected_after,
+            'filesystemInventory': {'path': '/opt/videoq-package-runtime-files.json',
+                'sha256': hashlib.sha256(inventory_bytes).hexdigest(),
+                'beforeEntries': len(filesystem_before), 'afterEntries': len(filesystem_after),
+                'declaredChanges': len(approved), 'undeclaredChanges': 0},
             'gpuCompatibilityVerified': False, 'runtimeQualified': False}
 
 

@@ -68,7 +68,7 @@ No package is installed by this command. Failure controls are exercised with
 
 ## Offline image recipe (not yet executed on native AMD64)
 
-The Dockerfile expects a build context with `Dockerfile`, `apply.py`, `fetch.py`,
+The Dockerfile expects a build context with `Dockerfile`, `apply.py`, `fetch.py`, `filesystem.py`,
 `inputs.json`, and the verified `payloads/` directory. Build it with BuildKit on
 native AMD64 using `docker buildx build --platform linux/amd64 --network=none`.
 The RUN step also enforces network isolation; payloads are read-only bind mounts
@@ -82,8 +82,8 @@ only offline `dpkg --install` and `pip --no-index --no-deps --no-compile`, and
 removes contents of the four already-masked directories. Unexpected changes to
 other Debian package versions, failed dpkg audit, target-version mismatches or
 changes in measured vLLM/Torch/NVIDIA/Triton/CUDA engine trees fail the build.
-The receipt reports the measured scope; this is not a whole-filesystem diff or
-an ABI/GPU proof. Header, full-image scan and actual-runtime qualification remain
+The receipt reports the measured scope. The latest recipe additionally compares
+the build root before/after; this is not an ABI/GPU proof. Header, full-image scan and actual-runtime qualification remain
 required before this recipe can replace the serving image. Preflight controls
 also reject directory symlinks, escaping binary symlinks and altered originals,
 and exercise restoration of the original binary after a rejected mutation.
@@ -94,3 +94,16 @@ SHA/HMAC/PBKDF2 known vectors, the system CA store, a certificate- and hostname-
 verified loopback TLS handshake, dnspython wire parsing/rejection, native
 OpenSSL/APT/GPG commands, and vLLM CLI help. These checks exercise CPU package
 compatibility only and are not GPU qualification or FIPS certification.
+
+The latest root comparison measures regular file bytes, permissions, uid/gid,
+directory metadata and symlink targets without following symlinks. Only exact
+old/new Debian payload paths and target dpkg metadata, explicit maintenance
+logs/linker caches, the dnspython namespace and the four existing codec masks
+may change. Other mutations fail the build. BuildKit's virtual mounts are
+excluded; `/tmp` and `/run` are explicit tmpfs mounts so excluded scratch files
+cannot enter the committed layer. Both complete inventories, declared changes
+and exclusions are saved in `/opt/videoq-package-runtime-files.json`, and its
+SHA256 is bound by the application receipt. The two generated evidence JSON
+files are written after the comparison and identified as such. Negative controls
+cover unrelated mutations, restoration, prefix boundaries, symlinks, permissions
+and hidden filenames. Native qualification of this strengthened recipe is pending.

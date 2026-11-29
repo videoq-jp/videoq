@@ -151,7 +151,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/package-context"
-          cp apps/inference/vllm/security/package-runtime/{Dockerfile,apply.py,fetch.py,inputs.json} "$RUNNER_TEMP/package-context/"
+          cp apps/inference/vllm/security/package-runtime/{Dockerfile,apply.py,fetch.py,filesystem.py,inputs.json} "$RUNNER_TEMP/package-context/"
           python3 apps/inference/vllm/security/package-runtime/fetch.py --output "$RUNNER_TEMP/package-context/payloads"             | tee "$RUNNER_TEMP/package-evidence/payloads.json"
           python3 apps/inference/vllm/security/package-runtime/fetch.py --verify-only --output "$RUNNER_TEMP/package-context/payloads"
       - name: Reserve disk on this disposable hosted runner
@@ -171,6 +171,10 @@ jobs:
           set -euo pipefail
           docker buildx build --platform linux/amd64 --network=none --load --progress=plain             --tag videoq-vllm-package-candidate:local "$RUNNER_TEMP/package-context"             2>&1 | tee "$RUNNER_TEMP/package-evidence/build.log"
           docker image inspect videoq-vllm-package-candidate:local > "$RUNNER_TEMP/package-evidence/image.json"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --entrypoint python3 videoq-vllm-package-candidate:local \
+            -c 'from pathlib import Path; print(Path("/opt/videoq-package-runtime-files.json").read_text())' \
+            > "$RUNNER_TEMP/package-evidence/filesystem.json"
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges             --entrypoint python3 videoq-vllm-package-candidate:local             -c 'from pathlib import Path; print(Path("/opt/videoq-package-runtime.json").read_text())'             > "$RUNNER_TEMP/package-evidence/application.json"
       - name: Scan the actual candidate without suppressions or acceptance exceptions
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
