@@ -11,9 +11,9 @@ export async function serverVideoPage(base: string) {
   const scope = requestScope();
   const prefix = scope.locale === 'en' ? '/en' : '';
   if (documentPathname(scope.request.url) !== `${prefix}/videos/_page`) throw new Response(null, { status: 404 });
-  const session = await scope.session();
-  if (!session) throw redirectDocument(`${prefix}/login?next=${encodeURIComponent(`${prefix}/videos`)}`);
   const query = libraryParameters(new URL(scope.request.url).searchParams);
+  const session = await scope.session();
+  if (!session) throw redirectDocument(`${prefix}/login?next=${encodeURIComponent(`${prefix}/videos` + librarySearch(query, { page: 1, upload: false }))}`);
   if (query.page < 2 || textValueFailure(query.q)) throw new Response(null, { status: 400 });
   const [videos, t] = await Promise.all([checkedQuery(scope.rpc.videos.list.query(libraryApiInput(query))), serverTranslations(scope.locale)]);
   return { ok: true as const, base, subject: session.user.id, page: query.page,

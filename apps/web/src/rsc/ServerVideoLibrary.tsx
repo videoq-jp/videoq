@@ -41,7 +41,7 @@ export async function ServerVideoLibrary() {
           <p className="text-std-17N-170 text-solid-gray-700">{t('videos.list.noMatchHint')}</p>
           <ServerButtonLink className="mt-6" variant="outline" to={base + librarySearch(query, { q: '', status: 'all', tags: [], page: 1 })}>{t('videos.list.clearFilters')}</ServerButtonLink>
         </section>
-        : <LibraryResults key={scope.requestId} snapshot={scope.requestId} subject={session.user.id} action={`${base}/_page`} filter={librarySearch(query, { page: 1, upload: false })} firstPage={query.page} hasNext={query.page * LIBRARY_PAGE_SIZE < videos.meta.total}
+        : <LibraryResults key={JSON.stringify([session.user.id, base, librarySearch(query, { page: 1, upload: false }), query.page])} snapshot={scope.requestId} subject={session.user.id} action={`${base}/_page`} filter={librarySearch(query, { page: 1, upload: false })} firstPage={query.page} hasNext={query.page * LIBRARY_PAGE_SIZE < videos.meta.total}
             loadingLabel={t('videos.list.loadingMore')} failureLabel={t('common.messages.connectionFailed')} retryLabel={t('settings.retry')}>
             <MenuList className="border-t border-solid-gray-420"><ServerVideoRows videos={videos.data} locale={scope.locale} t={t} /></MenuList>
           </LibraryResults>}

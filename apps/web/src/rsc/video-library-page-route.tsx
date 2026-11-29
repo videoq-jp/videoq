@@ -1,5 +1,15 @@
 import { requestScope } from '../server/request-scope.server';
 import { serverVideoPage } from './ServerVideoPage';
+import { libraryParameters, librarySearch } from '../lib/video-library-parameters';
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
+
+export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) {
+  if (currentUrl.pathname.replace(/\/+$/, '') !== nextUrl.pathname.replace(/\/+$/, '')) return false;
+  const key = (url: URL) => librarySearch(libraryParameters(url.searchParams), { upload: false });
+  // The visible Server list refreshes on same-view navigations as well. Keep
+  // retained pages fresh with it, but abandon a previous filter's fetchers.
+  return key(currentUrl) === key(nextUrl);
+}
 
 type AppendResponse = Awaited<ReturnType<typeof serverVideoPage>> | { ok: false; base: string };
 export async function loader(): Promise<{ append: AppendResponse }> {

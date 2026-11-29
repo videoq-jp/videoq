@@ -1,4 +1,4 @@
-import { parseResourceId } from '@videoq/trpc/schema';
+import { parseResourceId } from '@videoq/trpc/resource-id';
 
 export const LIBRARY_PAGE_SIZE = 24;
 export const LIBRARY_STATUSES = ['all', 'completed', 'processing', 'error'] as const;

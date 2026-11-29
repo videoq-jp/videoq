@@ -32,6 +32,10 @@
       "types": "./src/router.ts",
       "default": "./src/router.ts"
     },
+    "./resource-id": {
+      "types": "./src/resource-id.ts",
+      "default": "./src/resource-id.ts"
+    },
     "./schema": {
       "types": "./src/schema.ts",
       "default": "./src/schema.ts"

@@ -27,8 +27,13 @@ describe('isolated server library page loader', () => {
     expect(await withRequestScope(scope, loader)).toEqual({ append: { ok: false, base } });
   });
   it('redirects an expired session before fetching rows', async () => {
-    const { scope, fetchApi } = setup(undefined, 'expired');
-    await expect(withRequestScope(scope, loader)).rejects.toMatchObject({ status: 302 });
+    const { scope, fetchApi } = setup(`?page=3&q=lecture&tags=2&_append=${base}`, 'expired');
+    try { await withRequestScope(scope, loader); throw new Error('Missing login redirect'); }
+    catch (error) {
+      expect(error).toMatchObject({ status: 302 });
+      const redirect = new URL((error as Response).headers.get('Location')!, scope.request.url);
+      expect(redirect.searchParams.get('next')).toBe('/en/videos?q=lecture&tags=2');
+    }
     expect(fetchApi).toHaveBeenCalledTimes(1);
   });
   it.each(['?page=2', '?page=2&_append=bad', `?page=1&_append=${base}`, `?page=2&q=bad%00text&_append=${base}`])('rejects invalid page input without a list query: %s', async search => {

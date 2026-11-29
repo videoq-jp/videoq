@@ -54,17 +54,17 @@ export function VideoPlaceholder() {
 }
 
 /** Identical row presentation for the client application and Server Components. */
-export function VideoCardView({ title, thumbnail, date, tags, status, statusLabel, statusBadge, className, ...props }: Omit<ComponentProps<'div'>, 'title'> & {
-  title: string; thumbnail: ReactNode; date: ReactNode; tags?: ReactNode; status: string; statusLabel: string; statusBadge?: ReactNode;
+export function VideoCardView({ title, thumbnail, date, tags, tagContent, status, statusLabel, statusContent, className, ...props }: Omit<ComponentProps<'div'>, 'title'> & {
+  title: string; thumbnail: ReactNode; date: ReactNode; tags?: ReactNode; tagContent?: ReactNode; status: string; statusLabel: string; statusContent?: ReactNode;
 }) {
   return <div {...props} data-video-card className={cn('group grid w-full cursor-pointer grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 px-2 py-6 sm:flex sm:items-center md:px-4', className)}>
     <div className="row-span-2 aspect-video w-28 shrink-0 overflow-hidden border border-solid-gray-420 bg-solid-gray-100 sm:w-36">{thumbnail}</div>
     <div className="min-w-0 flex-1">
       <p className="break-words text-std-17B-170 text-solid-gray-800 group-hover:underline">{title}</p>
       <p className="mt-1 text-dns-14N-130 text-solid-gray-600">{date}</p>
-      {tags && <div className="mt-2 flex flex-wrap gap-1">{tags}</div>}
+      {tagContent ?? (tags && <VideoCardTags>{tags}</VideoCardTags>)}
     </div>
-    <div className="col-start-2 shrink-0">{statusBadge ?? <StatusBadgeWithIcon status={status} label={statusLabel} />}</div>
+    {statusContent ?? <VideoCardStatus status={status} label={statusLabel} />}
   </div>;
 }
 
@@ -87,4 +87,12 @@ export function MissingVideoPlaceholder() {
           </svg>
         </div>
   );
+}
+
+export function VideoCardStatus({ status, label }: { status: string; label: string }) {
+  return <div className="col-start-2 shrink-0"><StatusBadgeWithIcon status={status} label={label} /></div>;
+}
+
+export function VideoCardTags({ children }: { children: ReactNode }) {
+  return <div className="mt-2 flex flex-wrap gap-1">{children}</div>;
 }

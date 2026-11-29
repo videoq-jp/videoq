@@ -1,1 +1,1 @@
-export { loader, ServerComponent } from './video-library-page-route';
+export { loader, ServerComponent, shouldRevalidate } from './video-library-page-route';

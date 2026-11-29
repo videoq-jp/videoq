@@ -13,7 +13,7 @@ import { LibraryThumbnail } from './LibraryThumbnail';
 import { requestScope } from '../server/request-scope.server';
 
 export function ServerVideoCard({ video, locale, t, presentation }: { video: VideoListItem; locale: 'ja' | 'en'; t: TFunction;
-  presentation?: { statusBadge: ReactNode; tags?: ReactNode; previewPlaceholder: ReactNode; missingPlaceholder: ReactNode };
+  presentation?: { statusContent: ReactNode; tagContent?: ReactNode; previewPlaceholder: ReactNode; missingPlaceholder: ReactNode };
 }) {
   const scope = requestScope();
   const api = new URL(API_URL, scope.runtime.publicOrigin ?? scope.request.url);
@@ -25,7 +25,7 @@ export function ServerVideoCard({ video, locale, t, presentation }: { video: Vid
   const status = getVideoDisplayStatus(video);
   return <ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} className="block no-underline"><VideoCardView title={video.title} thumbnail={thumbnail}
     date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />}
-    tags={presentation ? presentation.tags : video.tags?.length ? video.tags.map(tag => <TagBadgeView key={tag.id} tag={tag} size="sm" />) : undefined}
-    status={status} statusLabel={t(getStatusLabel(status))} statusBadge={presentation?.statusBadge}
+    tags={presentation ? undefined : video.tags?.length ? video.tags.map(tag => <TagBadgeView key={tag.id} tag={tag} size="sm" />) : undefined}
+    tagContent={presentation?.tagContent} status={status} statusLabel={t(getStatusLabel(status))} statusContent={presentation?.statusContent}
   /></ApplicationLink>;
 }

@@ -12,6 +12,14 @@ Infinite scrolling requests 24 server-rendered rows from `/videos/_page` or `/en
 
 `ServerVideoRows` reuses the identities of identical status badges, tags and placeholders within one render. Flight can reference their existing representation rather than serializing each subtree again. The maps are local to that render and never share user data or locale between requests. The legacy and Server card still use the same `VideoCardView`.
 
+## Loaded-page revalidation follow-up
+
+The view identity now includes owner, locale/action, canonical filters and initial page, rather than the changing root request ID. Same-view focus/session revalidation retains owned rows while active fetchers refresh them. A stable view token lets React Router perform one refresh per loaded page without a second manual query round. Equivalent query spelling and trailing slashes still refresh retained pages; leaving the canonical view abandons its page requests.
+
+The real-router tests cover multiple retained pages, a held refresh, late superseded responses, owner/filter changes, equivalent URLs, partial failures with explicit retry and deletion that shortens the list. A fresh first page with no next page clears appended rows. The tests use the actual resource revalidation policy, but simulated loader responses; final browser acceptance is still required. Expired resource sessions preserve user filters in the login return URL and strip internal append parameters.
+
+Canonical query comparison imports only the pure `@videoq/trpc/resource-id` helper, preserving the old schema export for API consumers. Status-side and ordered tag-group element identities are reused only within a server render, retaining the same existing card markup while reducing repeated Flight serialization.
+
 ## Build accounting and payload evidence
 
 The library budget now uses a synthetic 50-video catalog, its full first page of 24 cards, and two tags. The capture fails unless the actual HTML contains 24 cards and their 24 status badges. It does not use a one-row fixture to pass the target.
@@ -22,8 +30,8 @@ The unchanged budget sums individual gzip level-9 JS files and executable inline
 | --- | ---: | ---: |
 | Dashboard JA | about 144.6 kB | 150,000 B |
 | Dashboard EN | about 143.5 kB | 150,000 B |
-| Library JA, 24 rows + tags | about 149.6 kB | 150,000 B |
-| Library EN, 24 rows + tags | about 149.5 kB | 150,000 B |
+| Library JA, 24 rows + tags | 149,161 B | 150,000 B |
+| Library EN, 24 rows + tags | 148,970 B | 150,000 B |
 
 The initial closure contains the router/React runtime and small controllers. It excludes tRPC, Query, i18n dictionaries, charts, conversion/upload SDKs, Radix Select, presentation factories and Tailwind merge. The raw payload must still be considered: the full-page fixture is materially larger than the original one-row sample, and the remaining gzip headroom is small.
 
@@ -34,7 +42,7 @@ The before/after budget reports are saved under `artifacts/server-library-fideli
 ## Verification
 
 - The final full frontend/RSC build and 24-card capture passed in an isolated worktree using the same installed dependencies and current source. Final type checking and ESLint also passed.
-- The full unit suite passed 150 files / 1,685 tests with 95.06% line coverage after sharing presentation elements. The final ref-callback adjustment also passed its two masthead tests; it changes registration, not the rendered presentation.
+- The full unit suite passed 150 files / 1,696 tests with 95.10% line coverage after the loaded-page revalidation follow-up. The shared resource-ID module also passed the API consumer tests (44 tests) and package type checking.
 - Relevant follow-up tests verify server-row metadata minimization, SSR without media requests, dialog direct URLs/focus, filter state, menu dismissal/locale navigation and rejecting another owner's appended rows.
 - The actual Node renderer passed 29 HTTP/runtime/security tests, including font links, rendered library controls, one main landmark, localized no-match state, safe errors and the isolated next-page Flight contract.
 - The real local workerd renderer passed 9 tests, including the next-page Flight and recoverable list failure. The pre-existing HTTP/1 pre-header disconnect limitation remains one explicit TODO; explicit Request cancellation is tested separately.
@@ -48,7 +56,7 @@ The actual viewport reported 1829 × 928 despite the attempted viewport override
 
 1. Finish actual browser checks for the final font and prepared-element controllers: desktop/mobile, Japanese/English, menus, Radix keyboard selection, search/status/tag combinations, both dialog triggers, focus restoration, errors, history and infinite scrolling.
 2. Reconcile actual initial browser requests with the full-page budget, including any ancestor metadata loaded during revalidation. The static capture alone does not prove browser resource equality.
-3. Preserve/refresh loaded pages across focus/session revalidation. The current fresh-snapshot key resets appended rows; exact interaction parity with the legacy infinite-query cache is not established.
+3. Verify loaded-page retention through actual RSC patches. Same-view revalidation now preserves and refreshes appended rows in real React Router tests, but those tests do not exercise the browser Flight decoder. Back/forward after route unmount and loaded-range retention across locale changes remain unproven.
 4. Revisit the public document header/accordion changes for design and interaction parity. The authenticated library comparison does not cover them.
 5. Complete same-condition total transfer/CPU/hydration measurements and remaining owner/late-Flight/BFCache cases across all migrated routes.
 6. Integrate the dashboard/shared presentation corrections into its parent draft PR before accepting that PR. None of these drafts represents completion of the broader route migration.
