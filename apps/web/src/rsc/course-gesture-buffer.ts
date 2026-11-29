@@ -1,6 +1,7 @@
+import { COURSE_POINTER_ACTIVATION_DISTANCE } from './course-drag-contract';
 export type PendingCoursePointer = {
   kind: 'pointer'; id: number; handle: HTMLButtonElement; activation: PointerEvent;
-  latest: PointerEvent; completed: boolean; signal: AbortSignal;
+  latest: PointerEvent; activated: boolean; completed: boolean; signal: AbortSignal;
 };
 export type PendingCourseKeyboard = {
   kind: 'keyboard'; id: number; handle: HTMLButtonElement; activation: KeyboardEvent;
@@ -24,6 +25,7 @@ export function courseGestureBuffer() {
       if (gesture.kind !== 'pointer' || event.pointerId !== gesture.activation.pointerId || gesture.completed) return;
       if (event.type === 'pointercancel') { cancel(); return; }
       gesture.latest = event;
+      if (event.type === 'pointermove' && Math.hypot(event.clientX - gesture.activation.clientX, event.clientY - gesture.activation.clientY) > COURSE_POINTER_ACTIVATION_DISTANCE) gesture.activated = true;
       if (event.type === 'pointerup') gesture.completed = true;
     };
     const key = (event: KeyboardEvent) => {
@@ -58,7 +60,7 @@ export function courseGestureBuffer() {
   return {
     pointer(id: number, handle: HTMLButtonElement, event: PointerEvent) {
       if (current || lifetime.signal.aborted || !event.isPrimary || event.button !== 0) return false;
-      current = { kind: 'pointer', id, handle, activation: event, latest: event, completed: false, signal: signal() };
+      current = { kind: 'pointer', id, handle, activation: event, latest: event, activated: false, completed: false, signal: signal() };
       watch(current); return true;
     },
     keyboard(id: number, handle: HTMLButtonElement, event: KeyboardEvent) {
