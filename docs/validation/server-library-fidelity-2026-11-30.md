@@ -157,3 +157,24 @@ full-suite/history snapshots above retain their own recorded source revisions.
 Source `c5d79e07` corrects a remaining fidelity difference: a videos.list outage now keeps the existing toolbar, filters, upload controls and shared ErrorMessage notification in the results frame. The loader preserves HTTP 503; responses remain private/no-store and upstream error details are not serialized. List admission failures (401/403) still propagate, rather than becoming ordinary results errors. Account/statistics/tag failures retain their route-error handling.
 
 The pinned independent build and lint passed. Focused server tests passed 10 cases including list failure and admission errors. Actual Node checks passed 37 cases; workerd passed 11, including Japanese/English outage controls, with the existing pre-header HTTP disconnect TODO unchanged. Synthetic library gzip accounting is 149,912 B Japanese / 149,808 B English under the unchanged 150,000 B target. Evidence: `artifacts/server-library-fidelity-2026-11-30/verification-list-error.json` and `javascript-list-error.json`. These checks do not prove final browser visual or interaction parity.
+
+## Browser comparison resumed with explicit permission
+
+The user explicitly authorized resumption. Ego Browser compared original application
+source `f6b9bb3e` with the latest isolated RSC build `994c227a`, using the same local
+50-video/two-tag member fixture. English desktop (1440 × 1000) header, heading, search
+and first-card computed geometry/fonts matched. Japanese and English mobile
+(390 × 844) heading, search and first-card geometry matched with no horizontal
+document overflow. The original SPA locale preference was switched through its
+actual language link before the Japanese comparison.
+
+The RSC browser exercised keyboard sort, one-result search, opening the original
+tag manager, closing it with focus returned to its trigger, and physical-wheel
+pagination from 24 to 48 rows without replacing the visible route or its controls.
+These are limited library checks; full route/interaction/history acceptance is
+still outstanding. Some emulation screenshots were blank and are excluded as
+visual evidence. Saved computed measurements and exact baseline tooling limits
+are in `artifacts/server-library-fidelity-2026-11-30/browser-resumed/receipt.json`
+(relative to this validation directory). The baseline uses original application
+source with shared installed build tools and original Router 7.18.6; it is not an
+original-lockfile performance measurement. No implementation source changed.

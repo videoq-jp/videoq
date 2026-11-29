@@ -1,0 +1,46 @@
+{
+  "original": {
+    "locale": "ライブラリ",
+    "heading": {
+      "x": 24,
+      "y": 120,
+      "width": 342,
+      "height": 42
+    },
+    "search": {
+      "x": 24,
+      "y": 719.34375,
+      "width": 237,
+      "height": 48
+    },
+    "card": {
+      "x": 24,
+      "y": 1036.34375,
+      "width": 342,
+      "height": 157.078125
+    },
+    "overflow": false
+  },
+  "rsc": {
+    "locale": "ライブラリ",
+    "heading": {
+      "x": 24,
+      "y": 120,
+      "width": 342,
+      "height": 42
+    },
+    "search": {
+      "x": 24,
+      "y": 719.34375,
+      "width": 237,
+      "height": 48
+    },
+    "card": {
+      "x": 24,
+      "y": 1036.34375,
+      "width": 342,
+      "height": 157.078125
+    },
+    "overflow": false
+  }
+}
