@@ -419,6 +419,20 @@ describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ s
     }
   });
 
+  it('reports a metadata backend failure under its actual tool name', async () => {
+    vi.mocked(getCourseInfo).mockRejectedValueOnce(new Error('Catalog unavailable'));
+    plannerTurns = [tool('get_course_info', { video_limit: 20, video_offset: 0 }, 'failed-catalog'), response(plan)];
+    const chunks: any[] = [];
+    if (stream) {
+      await expect((async () => {
+        for await (const chunk of streamRag(runtimeEnv, params)) chunks.push(chunk);
+      })()).rejects.toMatchObject({ name: 'LlmProviderError' });
+      expect(chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress))
+        .toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
+    } else await expect(runRag(runtimeEnv, params)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(fixture.search).not.toHaveBeenCalled();
+  });
+
   it('does not rename an unknown tool to a registered tool', async () => {
     plannerTurns = [tool('invented_tool', {}, 'unknown'), response(plan)];
     const { chunks } = await execute(stream, {}, runtimeEnv);
