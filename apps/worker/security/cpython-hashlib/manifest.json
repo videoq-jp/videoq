@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "pythonVersion": "3.14.10",
+  "sourceCommit": "7d9da9208fc3dc126bebca6844dfe312afc43c34",
+  "vulnerability": "CVE-2026-119170",
+  "files": {
+    "_hashopenssl.c": "d907bf6b22ddd8a55e271d19f8e1e5eda07f931d3e5143698171904f0970e549",
+    "hashlib.h": "2a1c6c324e7e1959bc819fbf20f2727b4cb5d7f9f35057940fc03dbffc46db1a",
+    "clinic/_hashopenssl.c.h": "ed0bff48ead672d17cd75ee8ed5c1c45a295cbcd1fc356e3048b7f4510348013",
+    "LICENSE": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+  }
+}

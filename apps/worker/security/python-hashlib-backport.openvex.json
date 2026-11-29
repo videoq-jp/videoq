@@ -1,0 +1,18 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-python-hashlib-backport-2026-11-29",
+  "author": "VideoQ maintainers",
+  "timestamp": "2026-11-29T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-2026-119170" },
+      "products": [{ "@id": "pkg:generic/python@3.14.10" }],
+      "status": "fixed",
+      "action_statement": "The Lambda image backports the exact upstream CPython _hashlib source at 7d9da9208fc3dc126bebca6844dfe312afc43c34. This applies only after the scanner validates the exact-image source/ABI/binary receipt, fresh-process startup FIPS semantics, and existing fail-closed worker guard against the scanned manifest and config digest. It does not apply to unmodified Python 3.14.10 or attest FIPS certification. The raw binary-version finding remains visible.",
+      "references": [
+        "https://github.com/python/cpython/commit/7d9da9208fc3dc126bebca6844dfe312afc43c34"
+      ]
+    }
+  ]
+}

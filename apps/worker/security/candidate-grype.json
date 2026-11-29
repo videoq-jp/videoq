@@ -1,0 +1,6 @@
+{
+  "workerCandidateProof": "worker-runtime-candidate-proof.json",
+  "vex": [
+    "apps/worker/security/python-hashlib-backport.openvex.json"
+  ]
+}

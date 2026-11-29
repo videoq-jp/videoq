@@ -1,5 +1,19 @@
 # Local long-poll worker (ElasticMQ substitute for Lambda).
-FROM python:3.14.10-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d
+FROM python:3.14.10-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d AS python-base
+
+FROM python-base AS hashlib-backport
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=0 update \
+    && apt-get -o Acquire::Retries=0 install -y --no-install-recommends gcc libc6-dev libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY security/cpython-hashlib /src/hashlib-backport
+RUN python /src/hashlib-backport/build.py --output /out
+
+FROM python-base
+COPY --from=hashlib-backport /out /opt/videoq-runtime/hashlib-backport
+COPY security/cpython-hashlib/build.py /tmp/install-hashlib-backport.py
+RUN python /tmp/install-hashlib-backport.py --install /opt/videoq-runtime/hashlib-backport \
+    && rm /tmp/install-hashlib-backport.py
 
 # BEGIN managed pip
 ARG PIP_VERSION=26.2.2
@@ -13,8 +27,9 @@ RUN python -c 'import hashlib,os,pathlib,sys,urllib.request; b=urllib.request.ur
 ARG PYTHON_VERSION=3.14.10
 RUN python -c "import sys; assert '.'.join(map(str, sys.version_info[:3])) == '${PYTHON_VERSION}'"
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg ca-certificates \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+  && apt-get -o Acquire::Retries=0 update \
+  && apt-get -o Acquire::Retries=0 install -y --no-install-recommends ffmpeg ca-certificates apt \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -145,7 +145,7 @@ jobs:
         run: |
           registry="${IMAGE%%/*}"
           aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
-      - name: Prove the Python FIPS refusal in the exact production image
+      - name: Prove the upstream hashlib backport and FIPS refusal in the exact production image
         env:
           IMAGE: ${{ steps.image.outputs.ref }}
           DOCKER_CONFIG: ${{ runner.temp }}/ecr-scan-auth

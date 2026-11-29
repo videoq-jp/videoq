@@ -100,11 +100,54 @@ class GrypeScan(unittest.TestCase):
         self.assertNotEqual(scan.policy_purl(original.replace('amd64', 'arm64')), original)
         self.assertNotEqual(scan.policy_purl(original.replace('@2.8.3', '@2.8.4')), original)
 
+    def test_fixed_python_policy_cannot_bypass_runtime_proof_even_in_assess_mode(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        sbom, raw = fixture()
+        artifact = sbom['artifacts'][0]
+        artifact.update(name='python', version='3.14.10', type='binary', purl='pkg:generic/python@3.14.10')
+        raw['matches'][0]['artifact'] = copy.deepcopy(artifact)
+        raw['matches'][0]['vulnerability']['id'] = 'CVE-2026-119170'
+        for gate in ['strict', 'assess']:
+            with self.subTest(gate=gate), tempfile.TemporaryDirectory() as directory:
+                output = pathlib.Path(directory) / 'report.json'
+                policy = pathlib.Path(directory) / 'policy.json'
+                policy.write_text(json.dumps({'vex': [str(root / 'apps/worker/security/python-hashlib-backport.openvex.json')]}))
+
+                def run(command, **kwargs):
+                    if command[0] == 'syft':
+                        pathlib.Path(str(output) + '.syft.json').write_text(json.dumps(sbom))
+                    else:
+                        pathlib.Path(str(output) + '.grype.json').write_text(json.dumps(raw))
+
+                with patch.object(scan.subprocess, 'run', side_effect=run), patch('sys.argv', [
+                    'scan', '--source', 'registry:example/worker', '--output', str(output),
+                    '--policy', str(policy), '--gate', gate]):
+                    with self.assertRaisesRegex(ValueError, 'requires exact-image runtime proof'):
+                        scan.main()
+                self.assertFalse(output.exists())
+                self.assertEqual(json.loads(pathlib.Path(str(output) + '.grype.json').read_text()), raw)
+
     def test_scanner_failure_cannot_produce_success(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(scan.subprocess, 'run', side_effect=RuntimeError('scan failed')):
             with patch('sys.argv', ['scan', '--source', 'dir:/example', '--output', directory + '/report.json']):
                 with self.assertRaises(RuntimeError):
                     scan.main()
+
+    def test_fixed_python_requires_one_explicit_scope_and_candidate_cannot_use_registry_scan(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        vex = str(root / 'apps/worker/security/python-hashlib-backport.openvex.json')
+        for fields in [{}, {'workerRuntimeProof': 'prod.json', 'workerCandidateProof': 'ci.json'},
+                       {'workerRuntimeProof': '', 'workerCandidateProof': 'ci.json'}, {'workerCandidateProof': ''}]:
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, 'exactly one scope'):
+                scan.verify_backport_policy({'vex': [vex], **fields}, {})
+        workflow = (root / '.github/workflows/container-validation.yml').read_text()
+        self.assertIn('--local-image videoq-worker:ci --output worker-runtime-candidate-proof.json', workflow)
+        self.assertIn('security-config: apps/worker/security/candidate-grype.json', workflow)
+        self.assertLess(workflow.index('--local-image videoq-worker:ci'), workflow.index('security-config: apps/worker/security/candidate-grype.json'))
+        candidate = json.loads((root / 'apps/worker/security/candidate-grype.json').read_text())
+        production = json.loads((root / 'apps/worker/security/production-grype.json').read_text())
+        self.assertIn('workerCandidateProof', candidate); self.assertNotIn('workerRuntimeProof', candidate)
+        self.assertIn('workerRuntimeProof', production); self.assertNotIn('workerCandidateProof', production)
 
     def test_local_openssl_backports_require_pinned_patch_bytes_and_exact_package_revision(self):
         import hashlib
