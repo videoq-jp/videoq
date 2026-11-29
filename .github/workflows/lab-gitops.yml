@@ -49,6 +49,7 @@ jobs:
       - name: Verify retained images, CRI mirror and native boot import
         env:
           VIDEOQ_IMAGE_STORE_INTEGRATION: '1'
+          VIDEOQ_TEST_DOCKER_HUB_CACHE: '1'
           VIDEOQ_K3S_PROOF_DIR: ${{ runner.temp }}/k3s-import-proofs
           VIDEOQ_K3S_IMAGE: rancher/k3s@sha256:21ea6e0fac4e3930c2ce8aa40ddd41a8b18cb3e9a0222c030dc005e7e88c4332
         run: |
