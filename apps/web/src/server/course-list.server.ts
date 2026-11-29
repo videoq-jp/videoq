@@ -8,6 +8,24 @@ import { checkedQuery } from './query.server';
 export const COURSE_PAGE_SIZE = 24;
 const key = Symbol('course-list');
 
+/** Server-only page reads; no global cache or client DTO of course records. */
+export async function coursePageData(page: number) {
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger((page - 1) * COURSE_PAGE_SIZE)) throw new Response(null, { status: 400 });
+  const scope = requestScope();
+  const session = await scope.session();
+  if (!session) {
+    const search = new URL(scope.request.url).searchParams;
+    for (const key of ['_append', '_routes', 'page']) search.delete(key);
+    const destination = `${scope.locale === 'en' ? '/en' : ''}/videos/courses${search.size ? `?${search}` : ''}`;
+    throw redirectDocument(`${scope.locale === 'en' ? '/en' : ''}/login?next=${encodeURIComponent(destination)}`);
+  }
+  const result = await checkedQuery(scope.rpc.courses.list.query({ limit: COURSE_PAGE_SIZE, cursor: (page - 1) * COURSE_PAGE_SIZE }));
+  return {
+    subject: session.user.id, page, courses: result.data, ...partitionCourseAccess(result.data),
+    hasNext: result.data.length > 0 && result.meta.offset + result.data.length < result.meta.total,
+  };
+}
+
 /** Request-local initial data. Full course records stay on the server. */
 export function courseListData() {
   const scope = requestScope();
@@ -19,16 +37,16 @@ export function courseListData() {
     if (!await scope.session()) throw redirectDocument(`${scope.locale === 'en' ? '/en' : ''}/login?next=${encodeURIComponent(canonical + url.search)}`);
     const [account, page] = await Promise.all([
       accountData(),
-      checkedQuery(scope.rpc.courses.list.query({ limit: COURSE_PAGE_SIZE, cursor: 0 })).catch((error: unknown) => {
+      coursePageData(1).catch((error: unknown) => {
         if (!(error instanceof Response) || error.status !== 503) throw error;
         return null;
       }),
     ]);
-    const courses = page?.data ?? [];
+    const courses = page?.courses ?? [];
     return {
       account, courses, ...partitionCourseAccess(courses),
       unavailable: page === null,
-      hasNext: !!page && courses.length > 0 && page.meta.offset + courses.length < page.meta.total,
+      hasNext: page?.hasNext ?? false,
     };
   });
 }

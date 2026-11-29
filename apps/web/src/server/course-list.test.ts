@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import api from '../../scripts/fixtures/rsc-api.mjs';
 import { createRequestScope, withRequestScope } from './request-scope.server';
 import { accountData } from './account.server';
-import { courseListData, courseListLoader } from './course-list.server';
+import { courseListData, courseListLoader, coursePageData } from './course-list.server';
 
 function setup(identity = 'member', locale = 'en', result: 'ok' | 'empty' | number = 'ok') {
   const fetchApi = vi.fn(async (request: Request) => {
@@ -10,6 +10,7 @@ function setup(identity = 'member', locale = 'en', result: 'ok' | 'empty' | numb
     if (!url.pathname.startsWith('/api/trpc/')) return api.fetch(request);
     const response = await api.fetch(request);
     const output = await response.json();
+    const inputs = JSON.parse(url.searchParams.get('input')!);
     url.pathname.slice('/api/trpc/'.length).split(',').forEach((name, index) => {
       if (name !== 'courses.list') return;
       output[index] = typeof result === 'number'
@@ -17,7 +18,7 @@ function setup(identity = 'member', locale = 'en', result: 'ok' | 'empty' | numb
         : { result: { data: { data: result === 'empty' ? [] : [
           { id: 1, name: `${identity} owned`, description: '', display_order: 0, created_at: '2026-01-01', video_count: 2, access_role: 'owner' },
           { id: 2, name: `${identity} joined`, description: '', display_order: 1, created_at: '2026-01-01', video_count: 3, access_role: 'member' },
-        ], meta: { offset: 0, limit: 24, total: 50 } } } };
+        ], meta: { offset: inputs[index].cursor ?? 0, limit: 24, total: 50 } } } };
     });
     return Response.json(output);
   });
@@ -74,6 +75,39 @@ describe('server course list preparation', () => {
   it.each([401, 403])('preserves API admission status %s', async status => {
     const { scope } = setup('member', 'en', status);
     await expect(withRequestScope(scope, courseListData)).rejects.toMatchObject({ status });
+  });
+
+  it('fetches exactly the requested next page with the verified owner and API cursor', async () => {
+    const { scope, fetchApi } = setup('admin', 'ja');
+    const page = await withRequestScope(scope, () => coursePageData(2));
+    expect(page).toMatchObject({ subject: 'admin', page: 2, hasNext: true });
+    expect(page.ownedCourses.map(course => course.id)).toEqual([1]);
+    expect(page.joinedCourses.map(course => course.id)).toEqual([2]);
+    const call = fetchApi.mock.calls.map(([request]) => new URL(request.url)).find(url => url.pathname.endsWith('/courses.list'))!;
+    expect(JSON.parse(call.searchParams.get('input')!)['0']).toEqual({ limit: 24, cursor: 24 });
+    expect(fetchApi.mock.calls).toHaveLength(2);
+  });
+
+  it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER])('rejects invalid or overflowing page %s before network access', async page => {
+    const { scope, fetchApi } = setup();
+    await expect(withRequestScope(scope, () => coursePageData(page))).rejects.toMatchObject({ status: 400 });
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
+  it('does not turn a failed appended page into a successful end of the list', async () => {
+    const { scope } = setup('member', 'en', 500);
+    await expect(withRequestScope(scope, () => coursePageData(2))).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('cleans internal page controls from an expired-session login return URL', async () => {
+    const { scope, fetchApi } = setup('expired');
+    const pageScope = createRequestScope(new Request('https://web.test/en/videos/courses/_page?page=2&_append=internal&_routes=resource&source=menu', { headers: { Cookie: 'better-auth.session_token=expired' } }), scope.runtime);
+    try { await withRequestScope(pageScope, () => coursePageData(2)); throw new Error('Expected login redirect'); }
+    catch (error) {
+      expect(error).toBeInstanceOf(Response);
+      expect((error as Response).headers.get('Location')).toBe('/en/login?next=%2Fen%2Fvideos%2Fcourses%3Fsource%3Dmenu');
+    }
+    expect(fetchApi).toHaveBeenCalledTimes(1);
   });
 
   it('canonicalizes before querying and preserves the query in the redirect', async () => {
