@@ -1,0 +1,86 @@
+{
+  "baselineArtifact": 15296975225,
+  "baselineRun": 46226565224,
+  "baselineConfigDigest": "sha256:ce429874fcb2f22e87abec76226e454b90390720c14fc3e5238d0ec564008a27",
+  "method": "Actual native baseline SHA256 inventory vs SHA256 of authenticated candidate Deb data.tar members; Linux member strings, no case-insensitive extraction",
+  "baselineHeaders": 988,
+  "candidateHeaders": 988,
+  "changed": [
+    {
+      "path": "/usr/include/linux/bpf.h",
+      "beforeSha256": "86b6c4af14bfea0acbc77bed3aaa247d4e155570347f221c3e0549fbe9dc7bcb",
+      "afterSha256": "69f6566ab51435fc497fe38832d6429abbf9c4b3ee1b15ac34307e496dc7ee4d"
+    },
+    {
+      "path": "/usr/include/linux/dma-heap.h",
+      "beforeSha256": "6768fe059c5daab89aca2e2ab3590280c1cafb92b2348f8a3c6b774b8bd28e0b",
+      "afterSha256": "5c6594df60b0c6555716e7ceca3d64f4432dc724f7bc4c52b9da743267bd7a76"
+    },
+    {
+      "path": "/usr/include/linux/ethtool.h",
+      "beforeSha256": "813cd39c50b0babc8b754988e1662df49933b7599e9e0d5f1316328f72176abe",
+      "afterSha256": "7907319ac704584aaf87bfa51eeb1d364f01f3f4313614939b02842dc723ffad"
+    },
+    {
+      "path": "/usr/include/linux/if_link.h",
+      "beforeSha256": "c2ff2bbdaf3b9d44954ff6f0584d3648a0adaadb0e6194c1e59d9abc2efa1515",
+      "afterSha256": "ec396fdd44325cf60d6794d4569a5545de3f0b6ebc4a9e4ba8ecb38f9bd4512d"
+    },
+    {
+      "path": "/usr/include/linux/iommufd.h",
+      "beforeSha256": "13753d722b649f5098d23db87c92c2e7b30b746ce6a52394ab7fcb06d4ac3b36",
+      "afterSha256": "9572d87806035399f1a92b0047c489c18148371d6e8f874874b5eae4549c49c2"
+    },
+    {
+      "path": "/usr/include/linux/ip_vs.h",
+      "beforeSha256": "4d3d08723ce22414d3ae42d92e978b19c8239e24dc19caddb7e4d477c18ba557",
+      "afterSha256": "f91d84ba3eb0f62e944f8be18f7c13eb38bf42ad4404c3c290c5e1e99954ee9f"
+    },
+    {
+      "path": "/usr/include/linux/landlock.h",
+      "beforeSha256": "75368cf0e1eb2cc00413e116b728d89b640a1e5d7653737fe8198e63f752afe8",
+      "afterSha256": "0b06c2073994038a22e2d0002d642ca7abe2c6e1541d8fc2739e1f1d4476ffc5"
+    },
+    {
+      "path": "/usr/include/linux/nexthop.h",
+      "beforeSha256": "33ef52389ece9b5333eef2a397508c004f43e28054c24cbd4c66b187738de800",
+      "afterSha256": "4bf0d99fd5e34c372e67e9f9895c143c971983c12f5dff0d68d1542df3790c25"
+    },
+    {
+      "path": "/usr/include/linux/pci_regs.h",
+      "beforeSha256": "962bdcab85c2078d01d673ef128d107e9f9ff54971e4ecdf7cbf9df8bdc1beb4",
+      "afterSha256": "6dc44c8ec769e5e878fae46c14e75fe175727daaffa7f5f4cba5e04381d4ad78"
+    },
+    {
+      "path": "/usr/include/linux/raid/md_p.h",
+      "beforeSha256": "9dfe7d6a7c42721207dcdd35c1dc07ac6c2f95691f5e2edea9506fdae46b3391",
+      "afterSha256": "6e3ebbe6b2ad64e8366b112c29654fd4744bf7cc1ed58f90d43bf96186c75386"
+    },
+    {
+      "path": "/usr/include/linux/time_types.h",
+      "beforeSha256": "0de106c280e624c6e8df830c7a898f6636bbb7eb2a731de32df140f9d21f8cf6",
+      "afterSha256": "c52674650503e77abf65d3f68dba9b2f72d3244b27229b15fd8ec4f01e59da1d"
+    },
+    {
+      "path": "/usr/include/linux/virtio_crypto.h",
+      "beforeSha256": "584d28e2c185f87544f14099d0917e1691c66c34b117718df440027fd4ee0b15",
+      "afterSha256": "bcdeab98d9713198d27f8d98ac146db99ff7de25dcf9f579704ce5f1ea968361"
+    },
+    {
+      "path": "/usr/include/rdma/rdma_netlink.h",
+      "beforeSha256": "26831d6fb7f42dcb98c146e046286c75249dd6ad2e00e0e3a5c2f0eff4b44ecc",
+      "afterSha256": "2b295ec2b9b74cd80f2e0da0ffbcbd173263be12ad9fcb4a272acb696a1f8ff0"
+    },
+    {
+      "path": "/usr/include/sound/asound.h",
+      "beforeSha256": "ae7705724d29a5ad98354d48edf594e541490caf65c506e5fb7ac228e14f4d61",
+      "afterSha256": "28945d54316cefe3f7079ae8990a12c7de1070ad8f432606d967d10085350e19"
+    }
+  ],
+  "added": [],
+  "removed": [],
+  "gpuImpactClassified": false,
+  "baselineEvidenceArchiveSha256": "0b711a3cd7f84392ce8ed07a58e7f4ffc58ed22cef3e0eb9998f3c15b64cea24",
+  "baselineInventorySha256": "3b57e02547c502a23b65758fec05a903fd2d342478656de9b047263e8620747e",
+  "candidateTarSha256": "68a0e7ac2226e815dfdd8e9713dd9c53c6db96e1e010c70d190a11c3e5f7409c"
+}

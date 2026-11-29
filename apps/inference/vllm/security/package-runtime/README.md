@@ -30,8 +30,13 @@ Input verification completed:
 
 The kernel headers require further review. A case-sensitive comparison of the
 new Debian data.tar members against the original package inventory finds 14
-changed header files and no additions/removals. The old comparison uses the
-original authenticated dpkg MD5 inventory, not a new native SHA256 measurement.
+changed header files and no additions/removals. The initial comparison used the original authenticated dpkg MD5 inventory.
+`provenance/header-byte-comparison.json` additionally compares actual baseline
+SHA256 values from native CI artifact 15296975225 against the authenticated
+candidate Deb data.tar member bytes: all 988 regular headers are accounted for,
+with the same 14 changes and no additions/removals. The report binds the baseline
+inventory/archive and candidate tar hashes. This is a byte comparison, not an
+ABI or GPU execution proof.
 DMA, IOMMU and RDMA headers are among the changes. Do not classify the update
 as GPU-unaffected from this inventory alone or claim that it patches the host
 kernel. Compare Linux paths inside a case-sensitive filesystem or archive;
