@@ -341,3 +341,31 @@ and not serializing the account data. Thirty Node HTTP/runtime/document tests
 passed. Full frontend/RSC build, type checking and ESLint passed; public-entry
 accounting is 3,212 B with unchanged limits. These are automated/local checks,
 not final browser acceptance or fresh CPU/production transfer measurements.
+
+## Script-disabled basic navigation and template fallback fix
+
+The shared document masthead now includes a `noscript` navigation with normal
+localized home/pricing/guide/login/signup/language links. It wraps independently
+of the collapsed desktop/mobile menus, so it needs no expansion controller.
+It is omitted from the displayed interface when scripting is enabled. This
+does not add public browser JavaScript or enable logout without JavaScript.
+
+The built-file check caught a separate pipeline defect: prerendering removed
+the first `noscript` *after* inserting page content, deleting its new fallback
+and leaving the generic multilingual landing fallback behind. Template
+cleanup now happens before insertion, preserving both navigation and media
+fallbacks. A regression test verifies both survive, including pricing body
+markers and literal replacement characters.
+
+The full build, type checking, ESLint, two masthead tests, four template tests
+and ten pricing/document HTTP tests passed. Parsing all 22 built public
+documents with scripting disabled found usable ordinary fallback links and
+confirmed the stale template text is absent. This is structural artifact
+evidence, not a mobile browser layout or keyboard test. The script and reports
+are in `static-public-2026-11-29/noscript-navigation/`; run the checker from
+the repository root after a build. Public JS accounting remains 3,212 B with
+unchanged budgets.
+
+Authenticated static-document navigation still needs a cache-safe design.
+The final real-browser acceptance, no-script mobile overflow, CPU/transfer
+measurements and the broader migration remain incomplete.

@@ -4,7 +4,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
-import { isStaticPublicDocument, publicDocumentTemplate } from './public-document.mjs';
+import { isStaticPublicDocument, publicDocumentTemplate, prerenderDocument } from './public-document.mjs';
 
 if (process.env.VITE_DEPLOYMENT_EDITION === 'onprem') process.exit(0);
 
@@ -69,7 +69,7 @@ for (const path of publicPaths()) {
     const pageTemplate = staticDocument || path === '/pricing' ? publicDocumentTemplate(template, publicDocumentMetadata(path, locale)).replace('</body>', `<script type="module" src="/${publicEntry.fileName}"></script></body>`) : template;
     const styledTemplate = path === '/pricing'
       ? pageTemplate.replace('</head>', `${publicStyles.map(asset => `<link rel="stylesheet" href="/${asset.fileName}">`).join('')}</head>`) : pageTemplate;
-    const html = styledTemplate.replace(ROOT, () => `<div id="root">${path === "/pricing" ? "<!--videoq:pricing-->" : ""}${body}${path === "/pricing" ? "<!--/videoq:pricing-->" : ""}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
+    const html = prerenderDocument(styledTemplate, body, path === '/pricing');
     const file = resolve(dist, `.${pageFile(url)}`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, html);
