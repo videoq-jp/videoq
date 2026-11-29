@@ -1,10 +1,11 @@
 import { ViewerPlayerLoading } from '@/components/video/ViewerPlayerLoading';
 import { canManageCourse } from '@/application/course-access';
+import { CoursePlayerPanelView } from '@/components/video/CoursePlayerPanelView';
 import { ViewerPlayerFrame } from '@/components/video/ViewerPlayerFrame';
-import { useViewerViewport } from '@/hooks/useViewerViewport';
+import { useCourseViewerLayout } from '@/hooks/useCourseViewerLayout';
 import { CourseLearningDetails } from '@/components/video/CourseLearningDetails';
 import { features } from "@/lib/deployment";
-import { useId, useRef, useState, type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DndContext,
@@ -37,7 +38,7 @@ import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
 import { Link } from '@/lib/i18n';
 import { ViewerActionsMenu } from '@/components/video/ViewerActionsMenu';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
-import { PanelTabs, type PanelTab } from '@/components/video/ViewerPanels';
+import { PanelTabs } from '@/components/video/ViewerPanels';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { ChatPanelLoading } from '@/components/chat/ChatPanelFrame';
 import { DashboardDialog } from '@/components/dashboard/DashboardDialog';
@@ -324,8 +325,7 @@ function GroupPlayerPanel({
 
   return (
     <ViewerPlayerFrame title={selectedVideo?.title ?? t('videos.courseDetail.playerPlaceholder')} expanded={expanded} onExpandedChange={onExpandedChange}>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
-        <div className="w-full aspect-video max-h-[clamp(4rem,calc(100dvh-27rem),28dvh)] bg-black flex items-center justify-center lg:max-h-[72dvh]">
+      <CoursePlayerPanelView>
           {selectedVideo ? (
             features.youtube && selectedVideo.source_type === 'youtube' && selectedVideo.youtube_embed_url ? (
               <iframe
@@ -353,9 +353,7 @@ function GroupPlayerPanel({
           ) : (
             <p className="text-solid-gray-200 text-std-17N-170 text-center px-4">{t('videos.courseDetail.playerPlaceholder')}</p>
           )}
-        </div>
-
-      </div>
+      </CoursePlayerPanelView>
     </ViewerPlayerFrame>
   );
 }
@@ -406,27 +404,10 @@ export function VideoCourseDetailView({
   onCopyShareLink,
 }: VideoCourseDetailViewProps) {
   const { t } = useTranslation();
-  const viewportHeight = useViewerViewport();
-  const [playerExpanded, setPlayerExpanded] = useState(true);
+  const { viewportHeight, playerExpanded, setPlayerExpanded, panelId, pageRef, playerRef,
+    panelTabs, activeTab, setPanelTab, panelProps, revealPlayer, onComposerFocus } = useCourseViewerLayout(isMobile);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
-  const [requestedTab, setPanelTab] = useState<PanelTab>('assistant');
-  const panelId = useId();
-  const pageRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<HTMLDivElement>(null);
-  const panelTabs: PanelTab[] = isMobile ? ['assistant', 'videos', 'details'] : ['videos', 'assistant'];
-  const activeTab = panelTabs.includes(requestedTab) ? requestedTab : 'assistant';
-  const panelProps = (tab: PanelTab) => ({
-    id: `${panelId}-panel-${tab}`,
-    role: 'tabpanel',
-    'aria-labelledby': `${panelId}-tab-${tab}`,
-    className: `absolute inset-0 flex min-h-0 flex-col ${activeTab === tab ? '' : 'invisible'}`,
-  });
-  const revealPlayer = () => {
-    setPlayerExpanded(true);
-    if (pageRef.current) pageRef.current.scrollTop = 0;
-    if (playerRef.current) playerRef.current.scrollTop = 0;
-  };
 
   const canManage = canManageCourse(course);
   const isMutationPending = isDeleting || isReordering || removingVideoId !== null;
@@ -588,7 +569,7 @@ export function VideoCourseDetailView({
                   </div>
                   <div {...panelProps('assistant')}>
                     {course ? <ChatPanel
-                onComposerFocus={() => { if (isMobile) setPlayerExpanded(false); }}
+                onComposerFocus={onComposerFocus}
                       courseId={courseId ?? undefined}
                       showHistory={canManage}
                       showTitle={false}

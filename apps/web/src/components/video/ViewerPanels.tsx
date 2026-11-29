@@ -1,12 +1,12 @@
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CourseOverviewView } from './CourseOverviewView';
-import { AlignLeft, List, Sparkles, MessageCircle } from 'lucide-react';
+import { PANEL_TAB_ICONS } from './ViewerTabIcons';
 import { PanelTabsView } from './PanelTabsView';
 
-export type PanelTab = 'videos' | 'assistant' | 'overview' | 'qa' | 'details';
+import { nextViewerTab, type PanelTab } from '../../lib/video/viewer-tabs';
+export type { PanelTab } from '../../lib/video/viewer-tabs';
 
-const PANEL_TAB_ICONS: Record<PanelTab, typeof List> = { videos: List, assistant: Sparkles, overview: AlignLeft, qa: MessageCircle, details: AlignLeft };
 
 export function PanelTabs({ tabs, activeTab, idPrefix, onChange, label }: {
   label?: string;
@@ -18,13 +18,7 @@ export function PanelTabs({ tabs, activeTab, idPrefix, onChange, label }: {
   const { t } = useTranslation();
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const index = tabs.indexOf(activeTab);
-    const next = {
-      ArrowRight: tabs[(index + 1) % tabs.length],
-      ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
-      Home: tabs[0],
-      End: tabs[tabs.length - 1],
-    }[event.key];
+    const next = nextViewerTab(tabs, activeTab, event.key);
     if (!next) return;
     event.preventDefault();
     onChange(next);
