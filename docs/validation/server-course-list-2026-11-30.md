@@ -27,3 +27,9 @@ Evidence: `javascript-shared-presentation.json` and `verification-shared-present
 The DND provider now renders sensor controllers separately from visible course rows. A per-mount DOM registry attaches existing list items and handles to useSortable, while original row markup and focus remain in place. Three focused unit files / eight tests pass, including the actual keyboard sensor save path and unchanged DOM identity/focus across sensor mounting/removal. Typecheck, changed-source lint, RSC build and 39 Node checks pass.
 
 The engine remains eagerly imported in this preparation step. No new JavaScript reduction or browser gesture acceptance is claimed. Deferred loading must still buffer/replay the first gesture and correctly handle release, cancellation, navigation and loading failure. Source-bound evidence: `artifacts/server-course-list-2026-11-30/verification-detached-engine.json`.
+
+## Pending first input lifecycle
+
+Source `6fa5cad7` adds an owner-lifetime input buffer, with eleven focused tests, typecheck and lint passing. It retains pointer start/final-release coordinates and ordered keyboard movement/completion; cancels on Escape/Tab, pointer cancellation, focus/page departure, removed handles or disposal; rejects replacement of an already pending gesture. Handed-off work still observes owner disposal.
+
+This buffer is not yet connected to deferred DND loading or sensor replay. It does not establish first-gesture acceptance or a smaller bundle. Public sensor integration, timeout/loading failure, completed-before-load gestures and real-browser pointer/touch behavior remain outstanding. Evidence: `verification-gesture-buffer.json` in the course artifact directory.

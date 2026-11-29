@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "6fa5cad7",
+  "status": "Input buffering preparation; not connected to deferred sensor loading or replay",
+  "checks": {
+    "focusedUnitPassed": 11,
+    "typecheck": "passed",
+    "lint": "passed"
+  },
+  "covered": [
+    "Pointer start/final release coordinates and pointer-ID filtering",
+    "Ordered keyboard movement/completion and native-scroll suppression",
+    "Escape/Tab, pointercancel, blur/pagehide and keyboard focus loss",
+    "Removed DOM handles, duplicate activation, disposal after handoff"
+  ],
+  "browserExecuted": false,
+  "runtimeWiringEnabled": false,
+  "javascriptBudgetRemeasured": false,
+  "logs": {
+    "tests": {
+      "sha256": "8d21dcc8782e0aeeab6529d6c0587160f63e4cc75ae16a38d48d14bdd16a1c67"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "81933c838a89435e6085f7912a3e280fc7e8a1d8cdeacae134218a42c86b726c"
+    }
+  }
+}
