@@ -422,3 +422,22 @@ and script-policy assertions remain. CI keyboard cases now target the restored
 audience buttons, script-disabled navigation and actual language-menu opening
 instead of the superseded accordion/visible language link. CI still enables
 these cases; their updated browser execution remains unverified locally.
+
+## Locale links preserve query and fragment state
+
+The original application header preserves `location.search` and
+`location.hash` when changing language. The document header previously
+retained only its prepared interval query and the current fragment, losing
+extra parameters such as source and billing cancellation state. The small
+public controller now copies the complete current search and fragment.
+Subsequent interval changes update that one parameter while retaining the
+others. Pricing's SSR model also passes the original query to both the normal
+and `noscript` locale links, so the request-time fallback works without JS.
+
+The focused masthead test checks initial locale links and a later interval
+change with source, billing and fragment state. The actual Node renderer
+checks those query parameters in the returned script-disabled locale link.
+Two focused tests, 34 Node runtime tests, type checking, ESLint and the full
+frontend/RSC build passed with Node 26.13.1 / npm 12.2.3. Public JS accounting
+is 3,200 B under unchanged caps, recorded in `locale-query/` below. No browser
+interaction was performed; final visual/keyboard acceptance remains pending.

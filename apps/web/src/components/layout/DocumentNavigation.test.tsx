@@ -3,8 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { DocumentNavigation } from './DocumentNavigation';
 
 it('operates the shared static masthead without mounting React', async () => {
+  const previousUrl = location.href;
+  history.replaceState(null, '', '/en/pricing?source=header-test&interval=year&billing=cancel#plans');
   const host = document.createElement('div');
-  host.innerHTML = renderToStaticMarkup(<DocumentNavigation path="/pricing" locale="en" search="?interval=yearly" />);
+  host.innerHTML = renderToStaticMarkup(<DocumentNavigation path="/pricing" locale="en" search="?interval=year" />);
+  host.insertAdjacentHTML('beforeend', '<fieldset data-pricing-interval><input type="radio" name="billing-interval" value="year" checked><input type="radio" name="billing-interval" value="month"></fieldset>');
   document.body.append(host);
   try {
     await import('../../public-document');
@@ -32,11 +35,21 @@ it('operates the shared static masthead without mounting React', async () => {
     fireEvent(window, new Event('pageshow'));
     expect(languagePanel.hidden).toBe(true);
     for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
-      expect(new URL(link.href).searchParams.get('interval')).toBe('yearly');
+      expect(new URL(link.href).searchParams.get('interval')).toBe('year');
+      expect(new URL(link.href).searchParams.get('source')).toBe('header-test');
+      expect(new URL(link.href).searchParams.get('billing')).toBe('cancel');
+      expect(new URL(link.href).hash).toBe('#plans');
+    }
+    fireEvent.click(host.querySelector('input[value="month"]')!);
+    fireEvent.change(host.querySelector('input[value="month"]')!);
+    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+      expect(new URL(link.href).searchParams.get('interval')).toBe('month');
+      expect(new URL(link.href).searchParams.get('source')).toBe('header-test');
+      expect(new URL(link.href).searchParams.get('billing')).toBe('cancel');
     }
     expect(host.querySelectorAll('[aria-controls="document-main-menu"]')).toHaveLength(1);
     expect(host.querySelectorAll('#document-main-menu')).toHaveLength(1);
-  } finally { host.remove(); }
+  } finally { host.remove(); history.replaceState(null, '', previousUrl); }
 });
 
 it('provides ordinary localized navigation links when scripts are disabled', () => {

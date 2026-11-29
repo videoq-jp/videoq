@@ -1,0 +1,14 @@
+{
+  "sourceRevision": "81b6c9fada6252f5ee9f86c34515eb9b3091459a",
+  "nodeVersion": "26.13.1",
+  "npmVersion": "12.2.3",
+  "focusedTests": 2,
+  "nodeRuntimeTests": 34,
+  "typecheck": "passed",
+  "lint": "passed",
+  "webRscBuild": "passed",
+  "publicGzipAccountingBytes": 3200,
+  "browserAcceptance": false,
+  "thresholdsChanged": false,
+  "deployed": false
+}

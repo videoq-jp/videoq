@@ -58,7 +58,7 @@ export async function pricingResponse(): Promise<Response> {
       return redirect(target.href);
     }
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, HEAD' } });
-    const model: PricingDocumentModel = { locale, interval: url.searchParams.get('interval') === 'year' ? 'year' : 'month', plans: [], authenticated: false,
+    const model: PricingDocumentModel = { locale, search: url.search, interval: url.searchParams.get('interval') === 'year' ? 'year' : 'month', plans: [], authenticated: false,
       unavailable: false, canceled: url.searchParams.get('billing') === 'cancel', actionFailed: url.searchParams.get('error') === 'action' };
     let status = 200;
     const [catalog, session] = await Promise.allSettled([rpc.billing.plans.query({ locale }), scope.session()]);
