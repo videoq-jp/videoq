@@ -1,0 +1,145 @@
+import { StrictMode } from 'react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, it, vi } from 'vitest';
+import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
+import type { TFunction } from 'i18next';
+import type { VideoInCourse } from '../lib/api';
+import { ServerCourseVideos } from './ServerCourseVideos';
+import { ServerCourseFeedback } from './ServerCourseFeedback';
+import { CourseSelection, CourseMediaSlot, useCourseSelection } from './CourseSelection';
+import { CourseViewer, useCourseViewer } from './CourseViewer';
+import { SessionAdmission } from './session-admission';
+const { save, loadMutation, loadDrag } = vi.hoisted(() => ({ save: vi.fn(), loadMutation: vi.fn(), loadDrag: vi.fn() }));
+vi.mock('./course-video-mutation-loader', () => ({ loadCourseVideoMutation: loadMutation }));
+vi.mock('./course-drag-loader', () => ({ loadCourseDragEngine: loadDrag }));
+vi.unmock('react-router');
+const t = ((key: string, args?: { count?: number }) => key === 'videos.courseDetail.videoCount' ? `${args?.count} lectures` : key) as TFunction;
+function prepared(id: number | null) {
+  return { kind: id === null ? 'placeholder' as const : 'file' as const, playback: id === null ? null : { id, source_type: 'uploaded' as const },
+    media: id === null ? <p>Empty player</p> : <video data-testid={`media-${id}`} controls src={`/media-${id}.mp4`} />, heading: null, overview: null };
+}
+function Controls() {
+  const viewer = useCourseViewer(), selection = useCourseSelection();
+  return <><button onClick={() => viewer.setPanelTab('videos')}>Open videos</button><button onClick={() => viewer.setPanelTab('assistant')}>Open assistant</button><span data-testid="selected">{selection.selectedId}</span></>;
+}
+function setup(ids = [1, 2], canManage = true) {
+  const frame = { ids, canManage, subject: 'member', ready: true, locale: 'en' as 'en' | 'ja', revision: 1 };
+  const snapshot = () => ({ ...frame, ids: [...frame.ids] });
+  const main = vi.fn(snapshot), resource = vi.fn(({ request }: { request: Request }) => {
+    const url = new URL(request.url), videoId = Number(url.searchParams.get('_video'));
+    return { selection: { ok: true, view: url.searchParams.get('_view'), request: url.searchParams.get('_request'), courseId: 42, videoId, subject: frame.subject, ...prepared(videoId) } };
+  });
+  function Frame() {
+    const state = useLoaderData<typeof frame>();
+    const videos = state.ids.map((id, order) => ({ id, title: `Video ${id}`, order, status: 'completed', source_type: 'uploaded', tags: [] }) as unknown as VideoInCourse);
+    return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseSelection subject={state.subject} courseId={42} action="/selection" snapshot={`revision-${state.revision}`} initial={prepared(state.ids[0] ?? null)}
+      videos={videos.map(({ id, title }) => ({ id, title }))} loading={<p>Loading video</p>} failure={<p>Media failed</p>} retry={<button>Retry media</button>}>
+      <CourseViewer><ServerCourseFeedback subject={state.subject} courseId={42} locale={state.locale} t={t}>
+        <Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} />
+      </ServerCourseFeedback></CourseViewer>
+    </CourseSelection></SessionAdmission>;
+  }
+  const router = createMemoryRouter([{ id: 'main', path: '/', loader: main, element: <Frame /> }, { path: '/selection', loader: resource }], { hydrationData: { loaderData: { main: snapshot() } } });
+  const root = render(<StrictMode><RouterProvider router={router} /></StrictMode>);
+  fireEvent.click(screen.getByText('Open videos'));
+  return { ...root, frame, main, resource, router, refresh: async () => { frame.revision++; await act(async () => { await router.revalidate(); }); } };
+}
+const row = (id: number) => screen.getByTitle(`Video ${id}`).closest('.group')!;
+const remove = (id: number) => within(row(id) as HTMLElement).getByRole('button', { name: 'videos.courseDetail.removeFromCourse' });
+const drag = (id: number) => screen.getByLabelText(`videos.courses.dragHandle: Video ${id}`);
+const confirm = () => screen.getByRole('button', { name: 'common.actions.confirm' });
+beforeEach(() => {
+  save.mockReset().mockResolvedValue(undefined); loadMutation.mockReset().mockResolvedValue({ saveCourseVideos: save }); loadDrag.mockReset().mockImplementation(() => import('./CourseDragEngine'));
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {}); vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+it('shows the original row, status and selected styling without fetching drag or mutation modules', () => {
+  setup(); expect(row(1)).toHaveClass('border-l-4', 'border-key-900', 'bg-blue-50');
+  expect(screen.getByTitle('Video 1')).toHaveAttribute('aria-pressed', 'true');
+  expect(within(row(1) as HTMLElement).getByText('common.status.completed')).toHaveClass('mt-1', 'ml-0');
+  expect(drag(1)).toHaveAttribute('aria-disabled', 'false'); expect(loadMutation).not.toHaveBeenCalled(); expect(loadDrag).not.toHaveBeenCalled();
+});
+it('selects through the original title or row and keeps media selection independent of membership', async () => {
+  const app = setup(); fireEvent.click(screen.getByTitle('Video 2')); await screen.findByTestId('media-2');
+  expect(screen.getByTitle('Video 2')).toHaveAttribute('aria-pressed', 'true'); expect(app.resource).toHaveBeenCalledTimes(1);
+  fireEvent.click(row(1)); await screen.findByTestId('media-1'); expect(screen.getByTitle('Video 1')).toHaveAttribute('aria-pressed', 'true'); expect(loadMutation).not.toHaveBeenCalled();
+});
+it('does not select a row or import mutation code before the original removal confirmation', async () => {
+  setup(); fireEvent.pointerDown(remove(2)); fireEvent.mouseDown(remove(2)); fireEvent.click(remove(2));
+  await screen.findByRole('dialog', { name: 'videos.courseDetail.removeVideoConfirm' });
+  expect(screen.getByTestId('selected')).toHaveTextContent('1'); expect(loadMutation).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'common.actions.cancel' })); expect(save).not.toHaveBeenCalled();
+});
+it('saves confirmed removal once, keeps a newer selection and revalidates rows', async () => {
+  const app = setup(); let finish!: () => void; save.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+  fireEvent.click(remove(1)); await screen.findByRole('dialog'); fireEvent.click(confirm());
+  await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith(42, { kind: 'remove', videoId: 1 }, 'en', expect.any(AbortSignal)));
+  expect(remove(1)).toBeDisabled(); expect(remove(1)).toHaveAttribute('aria-busy', 'true'); expect(remove(2)).toBeDisabled();
+  fireEvent.click(remove(2).parentElement!); expect(screen.getByTestId('selected')).toHaveTextContent('1');
+  fireEvent.click(screen.getByTitle('Video 2')); await screen.findByTestId('media-2');
+  app.frame.ids = [2]; await act(async () => { finish(); });
+  await waitFor(() => expect(screen.queryByTitle('Video 1')).not.toBeInTheDocument());
+  expect(screen.getByTestId('selected')).toHaveTextContent('2'); expect(app.main).toHaveBeenCalledTimes(1); expect(save).toHaveBeenCalledTimes(1);
+});
+it('shows the original error toast after a failed write without clearing the selected video', async () => {
+  setup(); save.mockRejectedValueOnce(new Error('Unavailable'));
+  fireEvent.click(remove(1)); await screen.findByRole('dialog'); fireEvent.click(confirm());
+  expect(await screen.findByRole('alert')).toHaveTextContent('videos.courseDetail.removeVideoError');
+  expect(screen.getByTestId('media-1')).toBeInTheDocument(); expect(screen.getByTitle('Video 1')).toHaveAttribute('aria-pressed', 'true');
+});
+it('keeps one-video drag handles visible and lets members select without management controls', async () => {
+  const app = setup([1]); expect(drag(1)).toBeVisible(); app.frame.canManage = false; await app.refresh();
+  expect(screen.queryByLabelText('videos.courses.dragHandle: Video 1')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('videos.courseDetail.removeFromCourse')).not.toBeInTheDocument();
+  expect(screen.getByTitle('Video 1')).toHaveAttribute('aria-pressed', 'true');
+});
+it('hides dragging on mobile while keeping confirmed removal available', async () => {
+  const app = setup(); act(() => { Object.defineProperty(window, 'innerWidth', { configurable: true, value: 600 }); window.dispatchEvent(new Event('resize')); });
+  expect(screen.queryByLabelText('videos.courses.dragHandle: Video 1')).not.toBeInTheDocument();
+  fireEvent.click(remove(2)); await screen.findByRole('dialog'); app.frame.ids = [1]; fireEvent.click(confirm());
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1)); await waitFor(() => expect(screen.queryByTitle('Video 2')).not.toBeInTheDocument());
+});
+it('cancels confirmation during an admission check without issuing a write', async () => {
+  const app = setup(); fireEvent.click(remove(2)); await screen.findByRole('dialog'); app.frame.ready = false; await app.refresh();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); expect(save).not.toHaveBeenCalled(); expect(remove(2)).toBeDisabled();
+});
+it('uses the actual deferred keyboard sensors on div rows and saves their order', async () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const parentRow = this.closest('.group'), list = parentRow?.parentElement;
+    const index = parentRow && list ? Array.from(list.children).indexOf(parentRow) : 0, top = Math.max(index, 0) * 60;
+    return { x: 0, y: top, top, left: 0, right: 600, bottom: top + 60, width: 600, height: 60, toJSON: () => ({}) };
+  });
+  const app = setup(); const handle = drag(1), original = row(1); handle.focus(); fireEvent.keyDown(handle, { key: ' ', code: 'Space' });
+  await waitFor(() => expect(handle).toHaveAttribute('aria-pressed', 'true'));
+  expect(row(1)).toBe(original); expect(drag(1)).toBe(handle);
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+  fireEvent.keyDown(document, { key: 'ArrowDown', code: 'ArrowDown' });
+  await waitFor(() => expect((row(1) as HTMLElement).style.transform).not.toBe(''));
+  app.frame.ids = [2, 1]; fireEvent.keyDown(document, { key: ' ', code: 'Space' });
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  expect(save.mock.calls[0]).toEqual([42, { kind: 'reorder', videoIds: [2, 1] }, 'en', expect.any(AbortSignal)]);
+  await waitFor(() => expect(app.main).toHaveBeenCalledTimes(1)); expect(screen.getByTestId('selected')).toHaveTextContent('1');
+});
+it('renders the original empty and member states', () => {
+  setup([], false); expect(screen.getByText('videos.courseDetail.videoListEmpty')).toBeVisible();
+  expect(screen.queryByText('videos.courseDetail.videoListEmptyHint')).not.toBeInTheDocument(); expect(screen.getByText('0 lectures')).toBeVisible();
+});
+
+it('discards a late drag module after switching panels and clears loading on return', async () => {
+  const engine = await import('./CourseDragEngine');
+  let finish!: (module: typeof engine) => void;
+  loadDrag.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  const app = setup(); const handle = drag(1); handle.focus();
+  await waitFor(() => expect(loadDrag).toHaveBeenCalledTimes(1));
+  expect(handle).toHaveAttribute('aria-busy', 'true');
+  fireEvent.click(screen.getByText('Open assistant')); expect(handle).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.keyDown(handle, { key: ' ', code: 'Space' }); expect(save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Open videos')); expect(handle).toHaveAttribute('aria-busy', 'false');
+  await act(async () => { finish(engine); });
+  expect(handle).not.toHaveAttribute('aria-pressed', 'true'); expect(save).not.toHaveBeenCalled();
+  fireEvent.focus(handle); await waitFor(() => expect(loadDrag).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(handle).toHaveAttribute('aria-busy', 'false'));
+  expect(row(1)).toHaveClass('bg-blue-50'); expect(app.main).not.toHaveBeenCalled();
+});

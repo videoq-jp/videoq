@@ -10,3 +10,5 @@ export function ArrowDown(props: ComponentProps<'svg'>) { return <CourseIcon nam
 export function ArrowRight(props: ComponentProps<'svg'>) { return <CourseIcon name="arrow-right" {...props}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></CourseIcon>; }
 export function GripVertical(props: ComponentProps<'svg'>) { return <CourseIcon name="grip-vertical" {...props}><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></CourseIcon>; }
 export function Plus(props: ComponentProps<'svg'>) { return <CourseIcon name="plus" {...props}><path d="M5 12h14" /><path d="M12 5v14" /></CourseIcon>; }
+
+export function Trash2(props: ComponentProps<'svg'>) { return <CourseIcon name="trash lucide-trash-2" {...props}><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></CourseIcon>; }

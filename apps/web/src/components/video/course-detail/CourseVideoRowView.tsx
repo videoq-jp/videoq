@@ -1,3 +1,4 @@
+import { courseVideoRowClass } from './course-video-row-presentation';
 import type { ComponentProps, ReactNode } from 'react';
 
 /** Shared original row layout; callers supply sensor, selection and removal behavior. */
@@ -6,9 +7,7 @@ export function CourseVideoRowView({ title, isSelected, isDragging = false, root
   dragHandle?: ReactNode; status: ReactNode; removal?: ReactNode; titleControl?: ReactNode;
 }) {
   return <div {...rootProps}
-    className={`group flex cursor-pointer items-center gap-3 rounded-8 px-4 py-3.5 transition-colors ${
-      isSelected ? 'border-l-4 border-key-900 bg-blue-50' : 'hover:bg-solid-gray-50'
-    } ${isDragging ? 'z-50 border border-solid-gray-420 bg-white' : ''}`}>
+    className={courseVideoRowClass(isSelected, isDragging)}>
     {dragHandle}
     {titleControl ?? <CourseVideoTitleView title={title} isSelected={isSelected}>{status}</CourseVideoTitleView>}
     {removal}

@@ -1,3 +1,4 @@
+import { CourseVideoListView, CourseVideoListEmptyView } from './CourseVideoListView';
 import { ViewerPlayerLoading } from '@/components/video/ViewerPlayerLoading';
 import { canManageCourse } from '@/application/course-access';
 import { CoursePlayerPanelView } from '@/components/video/CoursePlayerPanelView';
@@ -234,13 +235,9 @@ function GroupVideoList({
   const { t } = useTranslation();
 
   return (
-    <aside className="flex h-full min-h-0 flex-col">
-      <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden border border-solid-gray-420 bg-white">
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-solid-gray-200 px-5 py-4">
-          <ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">
+    <CourseVideoListView count={<ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">
             {t('videos.courseDetail.videoCount', { count: course.videos?.length ?? 0 })}
-          </ChipLabel>
-          {canManage ? (
+          </ChipLabel>} add={canManage ? (
             <Button
               type="button"
               variant="outline"
@@ -252,8 +249,7 @@ function GroupVideoList({
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>
-          ) : null}
-        </div>
+          ) : null}>
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {course.videos && course.videos.length > 0 ? (
             <DndContext
@@ -282,25 +278,14 @@ function GroupVideoList({
               </SortableContext>
             </DndContext>
           ) : (
-            <div className="flex flex-col items-center gap-3 py-10 text-center">
-              <p className="text-std-17N-170 text-solid-gray-600">
-                {t('videos.courseDetail.videoListEmpty')}
-              </p>
-              {canManage ? (
-                <>
-                  <p className="text-dns-14N-130 text-solid-gray-600">
-                    {t('videos.courseDetail.videoListEmptyHint')}
-                  </p>
-                  <Button type="button" variant="outline" size="sm" onClick={onOpenAdd} disabled={isMutationPending}>
-                    {t('videos.courseDetail.pickFromLibrary')}
-                  </Button>
-                </>
-              ) : null}
-            </div>
+            <CourseVideoListEmptyView message={t('videos.courseDetail.videoListEmpty')}
+              hint={canManage ? t('videos.courseDetail.videoListEmptyHint') : undefined}
+              add={<Button type="button" variant="outline" size="sm" onClick={onOpenAdd} disabled={isMutationPending}>
+                {t('videos.courseDetail.pickFromLibrary')}
+              </Button>} />
           )}
         </div>
-      </div>
-    </aside>
+    </CourseVideoListView>
   );
 }
 

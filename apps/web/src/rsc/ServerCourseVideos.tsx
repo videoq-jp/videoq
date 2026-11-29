@@ -1,0 +1,42 @@
+import type { ReactNode } from 'react';
+import type { TFunction } from 'i18next';
+import type { VideoInCourse } from '../lib/api';
+import { CourseVideoRowView, CourseVideoTitleView } from '../components/video/course-detail/CourseVideoRowView';
+import { courseVideoRowClass } from '../components/video/course-detail/course-video-row-presentation';
+import { CourseVideoListView, CourseVideoListEmptyView } from '../components/video/course-detail/CourseVideoListView';
+import { StatusBadgeView } from '../components/common/StatusBadgeView';
+import { InlineSpinner } from '../components/common/InlineSpinner';
+import { ButtonView } from '../components/ui/button-view';
+import { ChipLabel } from '../components/ui/chip-label';
+import { GripVertical, Trash2 } from '../components/video/CourseIcons';
+import { getVideoDisplayStatus, getStatusLabel } from '../lib/utils/video';
+import { CourseVideos, CourseVideoRows, CourseVideoTitle, CourseVideoDrag, CourseVideoRemove } from './CourseVideos';
+
+/** Only IDs and prepared original rows cross the Client boundary. Add-dialog triggers are supplied by their controller. */
+export function ServerCourseVideos({ subject, courseId, locale, videos, canManage, t, add, emptyAdd }: {
+  subject: string; courseId: number; locale: 'ja' | 'en'; videos: VideoInCourse[]; canManage: boolean; t: TFunction; add?: ReactNode; emptyAdd?: ReactNode;
+}) {
+  const badges = new Map<string, ReactNode>();
+  const removal = <ButtonView type="button" variant="text" size="xs" aria-label={t('videos.courseDetail.removeFromCourse')} className="min-w-0 shrink-0 p-1.5 text-error-1 hover:bg-red-50"><Trash2 className="w-3.5 h-3.5" /></ButtonView>;
+  const spinner = <InlineSpinner className="h-3.5 w-3.5" />;
+  const rows = videos.map(video => {
+    const status = getVideoDisplayStatus(video);
+    if (!badges.has(status)) badges.set(status, <StatusBadgeView status={status} label={t(getStatusLabel(status))} size="xs" className="mt-1 ml-0" />);
+    const badge = badges.get(status);
+    return { id: video.id, content: CourseVideoRowView({ title: video.title, isSelected: false, status: null,
+      titleControl: <CourseVideoTitle active={<CourseVideoTitleView title={video.title} isSelected>{badge}</CourseVideoTitleView>} inactive={<CourseVideoTitleView title={video.title} isSelected={false}>{badge}</CourseVideoTitleView>} />,
+      dragHandle: canManage && <CourseVideoDrag template={<button type="button" aria-label={`${t('videos.courses.dragHandle')}: ${video.title}`}
+        className="app-focus inline-flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center rounded-4 text-solid-gray-600 cursor-grab active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:text-solid-gray-420"><GripVertical className="h-5 w-5" aria-hidden="true" /></button>} />,
+      removal: canManage && <CourseVideoRemove template={removal} spinner={spinner} /> }) };
+  });
+  const list = <div className="flex-1 space-y-2 overflow-y-auto p-3" />;
+  const empty = <div className="flex-1 space-y-2 overflow-y-auto p-3"><CourseVideoListEmptyView message={t('videos.courseDetail.videoListEmpty')}
+    hint={canManage ? t('videos.courseDetail.videoListEmptyHint') : undefined} add={emptyAdd} /></div>;
+  return <CourseVideos subject={subject} courseId={courseId} locale={locale} canManage={canManage} rows={rows} list={list} empty={empty}
+    rowClasses={{ idle: courseVideoRowClass(false), selected: courseVideoRowClass(true), dragging: courseVideoRowClass(false, true), selectedDragging: courseVideoRowClass(true, true) }}
+    messages={{ confirmRemove: t('videos.courseDetail.removeVideoConfirm'), removeError: t('videos.courseDetail.removeVideoError'), reorderError: t('videos.courseDetail.orderUpdateError') }}>
+    <CourseVideoListView count={<ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">{t('videos.courseDetail.videoCount', { count: videos.length })}</ChipLabel>} add={canManage ? add : undefined}>
+      <CourseVideoRows />
+    </CourseVideoListView>
+  </CourseVideos>;
+}
