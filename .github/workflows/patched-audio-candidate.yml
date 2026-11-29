@@ -12,6 +12,10 @@ on:
         description: Inspect the offline vLLM package candidate without publishing
         type: boolean
         default: false
+      upstream_cli_diagnostic:
+        description: Inspect the pinned upstream CLI only; do not build or publish
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -19,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   native-source:
-    if: ${{ inputs.package_candidate != true }}
+    if: ${{ inputs.package_candidate != true && inputs.upstream_cli_diagnostic != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     defaults:
@@ -125,7 +129,7 @@ jobs:
           retention-days: 90
 
   package-candidate:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_candidate == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_candidate == true && inputs.upstream_cli_diagnostic != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     defaults:
@@ -214,5 +218,64 @@ jobs:
         with:
           name: vllm-package-candidate-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/package-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  upstream-cli-diagnostic:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.upstream_cli_diagnostic == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      BASELINE_IMAGE: vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6.2.0
+        with:
+          python-version-file: .python-version
+      - name: Record native diagnostic source
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          mkdir "$RUNNER_TEMP/cli-diagnostic"
+          git rev-parse HEAD > "$RUNNER_TEMP/cli-diagnostic/source.txt"
+          test "$(cat "$RUNNER_TEMP/cli-diagnostic/source.txt")" = "$GITHUB_SHA"
+          uname -a > "$RUNNER_TEMP/cli-diagnostic/host.txt"
+      - name: Reserve disk on this disposable hosted runner
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/share/swift /usr/local/.ghcup
+      - name: Pull exact upstream baseline without rebuilding
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$BASELINE_IMAGE"
+          docker image inspect "$BASELINE_IMAGE" > "$RUNNER_TEMP/cli-diagnostic/image.json"
+      - name: Prepare unchanged canonical audio overlay
+        run: |
+          python3 apps/inference/whisper/provision_audio.py \
+            --manifest charts/videoq-inference/files/vllm-audio-wheels.json \
+            --cache "$RUNNER_TEMP/cli-audio-cache" --destination "$RUNNER_TEMP/cli-audio" --download
+      - name: Observe native upstream CLI with identical CPU confinement
+        run: |
+          set -euo pipefail
+          docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,size=1g \
+            -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/videoq-audio \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/PyNvVideoCodec:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/mooncake:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/torchcodec:ro,size=1m \
+            -v "$RUNNER_TEMP/cli-audio:/opt/videoq-audio:ro" \
+            -v "$PWD/apps/inference/vllm/security/package-runtime:/package-probe:ro" \
+            --entrypoint python3 "$BASELINE_IMAGE" /package-probe/probe.py --cli-only \
+            > "$RUNNER_TEMP/cli-diagnostic/cli.json"
+      - name: Retain baseline diagnostic even on failure
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vllm-upstream-cli-diagnostic-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cli-diagnostic/
           if-no-files-found: error
           retention-days: 90

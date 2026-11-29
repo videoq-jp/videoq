@@ -1,4 +1,5 @@
 """CPU-only compatibility checks for the package candidate; never GPU qualification."""
+import argparse
 import hashlib
 import hmac
 import importlib.metadata
@@ -105,34 +106,73 @@ def dns_roundtrip():
     return {'wireRoundtrip': True, 'truncatedRejected': True, 'externalNetwork': False}
 
 
-def probe():
+def installed_versions():
     if platform.machine() != 'x86_64' or sys.version_info[:2] != (3, 12):
         raise ValueError('Expected AMD64 Python3.12 candidate runtime')
     pins = json.loads((HERE / 'inputs.json').read_text())
+    actual = {}
     for pin in pins['osPackages']:
-        if command('dpkg-query', '-W', '-f=${Version}', pin['name']).strip() != pin['version']:
-            raise ValueError(f"Wrong installed version: {pin['name']}")
-    if importlib.metadata.version('dnspython') != pins['pythonPatch']['version']:
+        version = command('dpkg-query', '-W', '-f=${Version}', pin['name']).strip()
+        if version != pin['version']:
+            raise ValueError(f"Wrong installed version: {pin['name']}={version}")
+        actual[pin['name']] = version
+    version = importlib.metadata.version('dnspython')
+    if version != pins['pythonPatch']['version']:
         raise ValueError('Wrong dnspython version')
-    checks = {'crypto': crypto_vectors(), 'tls': tls_roundtrip(), 'dns': dns_roundtrip()}
-    checks['nativeCommands'] = {name: command(*args).splitlines()[0] for name, args in {
+    return {'osPackages': actual, 'dnspython': version}
+
+
+def native_commands():
+    return {name: command(*args).splitlines()[0] for name, args in {
         'openssl': ('openssl', 'version'), 'apt': ('apt-cache', '--version'),
         'gpg': ('gpg', '--version'), 'gpgv': ('gpgv', '--version')}.items()}
+
+
+def vllm_cli():
     cli = command(sys.executable, '-m', 'vllm.entrypoints.cli.main', '--help', timeout=120)
     if 'serve' not in cli or 'usage:' not in cli.lower():
         raise ValueError('vLLM CLI help contract missing')
-    checks['vllmCli'] = {'command': 'python3 -m vllm.entrypoints.cli.main --help',
-                         'sha256': hashlib.sha256(cli.encode()).hexdigest(),
-                         'serveSubcommandPresent': True}
-    return {'status': 'passed', 'checks': checks, 'gpuExecution': False,
-            'qualification': 'CPU package compatibility only; not serving or GPU approval'}
+    return {'command': 'python3 -m vllm.entrypoints.cli.main --help',
+            'sha256': hashlib.sha256(cli.encode()).hexdigest(),
+            'serveSubcommandPresent': True}
+
+
+def execute_checks(steps, diagnostic_only=False):
+    result = {'status': 'running', 'checks': {}, 'gpuExecution': False,
+              'diagnosticOnly': diagnostic_only,
+              'qualification': 'CPU compatibility/diagnostic only; not serving or GPU approval'}
+    for name, operation in steps:
+        try:
+            result['checks'][name] = operation()
+        except Exception as error:
+            result.update(status='failed', failedCheck=name,
+                          errorType=type(error).__name__, error=str(error))
+            if isinstance(error, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+                result['command'] = list(error.cmd)
+                result['returnCode'] = getattr(error, 'returncode', None)
+                for field in ('stdout', 'stderr'):
+                    value = getattr(error, field, None) or ''
+                    if isinstance(value, bytes):
+                        value = value.decode(errors='replace')
+                    result[field + 'Tail'] = value[-16000:]
+            return result
+    result['status'] = 'passed'
+    return result
+
+
+def probe(cli_only=False):
+    steps = [('vllmCli', vllm_cli)] if cli_only else [
+        ('installedVersions', installed_versions), ('crypto', crypto_vectors),
+        ('tls', tls_roundtrip), ('dns', dns_roundtrip),
+        ('nativeCommands', native_commands), ('vllmCli', vllm_cli)]
+    return execute_checks(steps, diagnostic_only=cli_only)
 
 
 if __name__ == '__main__':
-    try:
-        result = probe()
-    except Exception as error:
-        result = {'status': 'failed', 'errorType': type(error).__name__, 'error': str(error),
-                  'gpuExecution': False}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cli-only', action='store_true',
+                        help='Diagnostic only: inspect upstream/candidate CLI without package-update assertions')
+    args = parser.parse_args()
+    result = probe(cli_only=args.cli_only)
     print(json.dumps(result))
     sys.exit(0 if result['status'] == 'passed' else 1)
