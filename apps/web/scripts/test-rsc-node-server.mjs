@@ -229,6 +229,16 @@ test('a library query failure retains navigation and one main landmark without u
   assert.match(html, /aria-label="All menus"/);
   assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
   assert.doesNotMatch(html, /private upstream list failure/);
+  const flight = await fetch(origin + '/en/videos.rsc?q=lecture&status=completed', { headers: { Cookie: 'session=library-unavailable' } });
+  const payload = await flight.text();
+  assert.equal(flight.status, 503);
+  assert.match(flight.headers.get('content-type'), /^text\/x-component/);
+  assert.match(flight.headers.get('cache-control'), /no-store/);
+  const root = JSON.parse(payload.split('\n').find(line => line.startsWith('0:')).slice(2));
+  assert.equal(root.loaderData['video-library-en'].title, 'Library | VideoQ');
+  assert.ok(root.matches.some(match => match.id === 'video-library-en'));
+  assert.match(payload, /lecture/);
+  assert.doesNotMatch(payload, /private upstream list failure/);
 });
 
 test('an infinite-scroll Flight returns the next rows without patching the visible application or list', async () => {

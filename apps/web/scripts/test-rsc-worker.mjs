@@ -94,6 +94,14 @@ test('workerd keeps the original library controls and inline error on a list out
     assert.match(body, /data-library-action="upload"/);
     assert.equal((body.match(/<main[ >]/g) ?? []).length, 1);
     assert.doesNotMatch(body, /private upstream list failure/);
+    const flight = await harness.fetch(path + '.rsc?q=lecture&status=completed', { headers: { Cookie: 'better-auth.session_token=library-unavailable' } });
+    const payload = await flight.text();
+    assert.equal(flight.status, 503);
+    assert.match(flight.headers.get('content-type'), /^text\/x-component/);
+    const root = JSON.parse(payload.split('\n').find(line => line.startsWith('0:')).slice(2));
+    assert.ok(root.loaderData[path.startsWith('/en/') ? 'video-library-en' : 'video-library-ja'].title);
+    assert.match(payload, /lecture/);
+    assert.doesNotMatch(payload, /private upstream list failure/);
   }
 });
 
