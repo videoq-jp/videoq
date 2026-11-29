@@ -28,10 +28,10 @@ The unchanged budget sums individual gzip level-9 JS files and executable inline
 
 | Route | Gzip accounting | Limit |
 | --- | ---: | ---: |
-| Dashboard JA | about 144.6 kB | 150,000 B |
-| Dashboard EN | about 143.5 kB | 150,000 B |
-| Library JA, 24 rows + tags | 149,161 B | 150,000 B |
-| Library EN, 24 rows + tags | 148,970 B | 150,000 B |
+| Dashboard JA | 144,607 B | 150,000 B |
+| Dashboard EN | 143,547 B | 150,000 B |
+| Library JA, 24 rows + tags | 149,190 B | 150,000 B |
+| Library EN, 24 rows + tags | 149,100 B | 150,000 B |
 
 The initial closure contains the router/React runtime and small controllers. It excludes tRPC, Query, i18n dictionaries, charts, conversion/upload SDKs, Radix Select, presentation factories and Tailwind merge. The raw payload must still be considered: the full-page fixture is materially larger than the original one-row sample, and the remaining gzip headroom is small.
 
@@ -42,10 +42,10 @@ The before/after budget reports are saved under `artifacts/server-library-fideli
 ## Verification
 
 - The final full frontend/RSC build and 24-card capture passed in an isolated worktree using the same installed dependencies and current source. Final type checking and ESLint also passed.
-- The full unit suite passed 150 files / 1,696 tests with 95.10% line coverage after the loaded-page revalidation follow-up. The shared resource-ID module also passed the API consumer tests (44 tests) and package type checking.
+- The full unit suite passed 153 files / 1,702 tests with 94.70% line coverage after the loaded-page revalidation follow-up. The shared resource-ID module also passed the API consumer tests (44 tests) and package type checking.
 - Relevant follow-up tests verify server-row metadata minimization, SSR without media requests, dialog direct URLs/focus, filter state, menu dismissal/locale navigation and rejecting another owner's appended rows.
-- The actual Node renderer passed 29 HTTP/runtime/security tests, including font links, rendered library controls, one main landmark, localized no-match state, safe errors and the isolated next-page Flight contract.
-- The real local workerd renderer passed 9 tests, including the next-page Flight and recoverable list failure. The pre-existing HTTP/1 pre-header disconnect limitation remains one explicit TODO; explicit Request cancellation is tested separately.
+- The actual Node renderer passed 36 HTTP/runtime/security tests, including font links, rendered library controls, one main landmark, localized no-match state, safe errors and the isolated next-page Flight contract.
+- The real local workerd renderer passed 10 tests, including the next-page Flight and recoverable list failure. The pre-existing HTTP/1 pre-header disconnect limitation remains one explicit TODO; explicit Request cancellation is tested separately.
 - Neither scan gates nor coverage thresholds were lowered. The registry import-boundary test remains unchanged. Button's existing event/disabled behavior remains in its original wrapper; Server-rendered controls share its style definitions.
 
 ## Browser evidence and remaining acceptance work
@@ -66,3 +66,38 @@ Browser control moved to the user during the earlier infinite-scroll check. The 
 ## Upstream CI dependency
 
 Dashboard PR #1830's frontend build, unit, coverage, lint/type and Storybook checks passed at its old head, but overall CI failed in image security checks. Foundation run 46272267633 attempt 2 is terminal with failure at the web-image scan. The full native job log identified old Go stdlib vulnerabilities inside `drizzle-kit` / `@esbuild-kit/core-utils` esbuild binaries. Foundation PR #1824 now installs Web production dependencies into an empty tree and omits optional database tooling. Its AMD64 image passed local startup/security checks and the unchanged strict scan (zero remaining HIGH/CRITICAL); new native CI remains required. The fix is inherited through #1825 and #1830 into this branch. No deployment was made.
+
+## Integrated source verification with pinned tools
+
+The full library branch after inheriting the public navigation/runtime fixes
+was verified at source revision `fcf2ceaef6f805ac4a7b4316cbc60093a556ca69`.
+The isolated build contains the tracked source overlay from that revision;
+its underlying worktree base remains `20b3dcf4`. There are no changed source
+paths outside the copied web/trpc/validation directories relative to that base.
+
+Final checks explicitly used Node 26.13.1 and npm 12.2.3. npm was downloaded
+with the Dockerfile's committed integrity verification. The initial isolated
+check had selected the host's Node 26.12.0; its results were superseded by the
+pinned-tool build and runtime checks. One initial build was mistakenly run
+in the source worktree and updated generated files; subsequent final builds
+ran in the isolated directory. No browser control was taken.
+
+The complete pinned-tool run passed type checking, ESLint, the frontend/RSC
+build, 153 unit files / 1,702 tests (94.70% lines), 36 Node runtime tests,
+10 workerd tests with one existing TODO, and 19 asset Worker HTTP tests.
+The three browser-dependent asset tests were explicitly skipped locally.
+Resolving the parent worker-test merge retained both the delayed complete
+Flight test and the new public-masthead case; the integrated workerd run
+exercised both.
+
+The same 24-card/tag capture and unchanged 150,000 B limit now report
+149,190 B JA / 149,100 B EN for the library. Dashboard values are
+144,607 B JA / 143,547 B EN; public document accounting is 3,192 B. These
+are build gzip sums under this toolchain, not new browser CPU or production
+transfer measurements. The integrated report/receipt are in the artifact
+directory. Previous measurements remain historical evidence under their
+original source/tool conditions.
+
+Native CI run 46293664926 is still awaiting its complete result. Final
+browser parity, history/locale loaded-range behavior and the broader route
+migration remain incomplete. No draft was merged and no deployment occurred.
