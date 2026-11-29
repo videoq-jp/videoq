@@ -64,3 +64,18 @@ if (intervals) {
     if (selected) syncLinks(selected.value);
   });
 }
+
+// Preserve the existing audience buttons and single visible detail panel.
+const useOptions = document.querySelector('[data-public-use-options]');
+useOptions?.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest<HTMLButtonElement>('button[data-public-use]');
+  if (!button || !useOptions.contains(button)) return;
+  const selected = button.dataset.publicUse;
+  for (const option of useOptions.querySelectorAll<HTMLButtonElement>('button[data-public-use]')) {
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  for (const panel of document.querySelectorAll<HTMLElement>('[data-public-use-panel]')) {
+    panel.hidden = panel.dataset.publicUsePanel !== selected;
+  }
+});

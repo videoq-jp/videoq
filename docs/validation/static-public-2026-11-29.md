@@ -16,7 +16,7 @@ The sole browser entry implements existing aggregate analytics respecting DNT an
 and remembers an explicitly selected language, retries media, and synchronizes
 the selected pricing interval with its URL. It imports no React, Router,
 Query, authentication, Markdown, math, chart or media-processing runtime. All
-content and navigation work without that entry. Localized title, description,
+document text and links remain available without that entry; audience selection uses its small DOM controller. Localized title, description,
 canonical and alternate-language metadata are emitted at build time, including
 when the static files are served without the Cloudflare HTMLRewriter.
 
@@ -236,3 +236,31 @@ The current public shared-JS gzip sum is 2,317 bytes (previous measurement was
 2,200 bytes). Earlier transfer/CPU artifacts describe their recorded source,
 not a new measurement of this follow-up. Full web/RSC build and local HTTP
 security/pricing checks passed; this does not waive the runtime PR's gates.
+
+## Audience presentation fidelity correction
+
+The earlier native `details` audience conversion changed the existing design
+and selection behavior. It has been reverted to the original left-hand button
+group and right-hand detail card, including its shared guide links. The legacy
+React screen retains its state-driven selection. Static documents render the
+same content and use a small delegated DOM controller to show one panel and
+update `aria-pressed`; they do not mount React. Native button activation keeps
+keyboard Enter/Space behavior without custom key handlers. FAQ disclosures,
+which already existed in the original screen, are unchanged.
+
+Seven focused tests pass, including switching actual static markup without
+React event handlers and selecting an audience in the legacy React screen.
+The earlier accordion screenshots, no-JavaScript audience-toggle checks and
+performance evidence do not establish acceptance of this corrected version.
+Without the browser entry the initial audience remains visible and all guide
+links remain usable, but audience buttons do not switch panels.
+
+Final visual/keyboard browser comparison is outstanding. The simplified public
+header and native video control replacement still require fidelity work; this
+change does not accept the whole public-page design or the broader migration.
+
+The corrected full frontend/RSC build, type checking and ESLint passed. The
+unchanged public-entry gzip accounting is 2,429 B, below each public route's
+existing budget. This is build accounting rather than browser execution or
+wire-transfer evidence. The report is saved in
+`static-public-2026-11-29/audience-fidelity/javascript-budget.json`.
