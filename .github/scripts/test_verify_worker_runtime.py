@@ -69,6 +69,43 @@ class RuntimeProof(unittest.TestCase):
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 module.validate_scan_binding(proof, changed)
 
+    def test_local_candidate_is_bound_to_exact_docker_tag_config_and_native_runtime(self):
+        expected = {name: hashlib.sha256((module.ROOT / 'apps/worker/worker_python' / name).read_bytes()).hexdigest() for name in module.FILES}
+        proof = {'localCandidate': 'videoq-worker:ci', 'configDigest': 'sha256:' + 'd' * 64,
+                 'runtime': self.valid_receipt(expected)}
+        inventory = {'source': {'type': 'image', 'name': 'videoq-worker', 'metadata': {
+            'imageID': proof['configDigest'], 'tags': ['videoq-worker:ci'],
+            'architecture': 'arm64', 'os': 'linux'}}}
+        self.assertIs(module.validate_candidate_scan_binding(proof, inventory, 'docker:videoq-worker:ci'), proof)
+        for change in [lambda p, i: p.update(image='registry/worker@sha256:' + 'c' * 64),
+                       lambda p, i: p.update(localCandidate='other:ci'),
+                       lambda p, i: p.update(configDigest='sha256:' + 'e' * 64),
+                       lambda p, i: p['runtime'].update(python=[3, 14, 11]),
+                       lambda p, i: p['runtime']['hashlibBackport']['fipsStartup'].update(results=[]),
+                       lambda p, i: i['source'].update(name='other'),
+                       lambda p, i: i['source']['metadata'].update(tags=['other:ci']),
+                       lambda p, i: i['source']['metadata'].update(architecture='amd64')]:
+            changed, scanned = copy.deepcopy(proof), copy.deepcopy(inventory)
+            change(changed, scanned)
+            with self.assertRaises(ValueError):
+                module.validate_candidate_scan_binding(changed, scanned, 'docker:videoq-worker:ci')
+        for source in ['registry:videoq-worker:ci', 'docker:other:ci', None]:
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                module.validate_candidate_scan_binding(proof, inventory, source)
+        with self.assertRaises(ValueError):
+            module.validate_scan_binding(proof, inventory)
+
+    def test_registry_proof_cannot_also_claim_to_be_a_local_candidate(self):
+        expected = {name: hashlib.sha256((module.ROOT / 'apps/worker/worker_python' / name).read_bytes()).hexdigest() for name in module.FILES}
+        image = 'registry.example/worker@sha256:' + 'c' * 64
+        proof = {'image': image, 'localCandidate': 'videoq-worker:ci',
+                 'configDigest': 'sha256:' + 'd' * 64, 'runtime': self.valid_receipt(expected)}
+        inventory = {'source': {'type': 'image', 'metadata': {'repoDigests': [image],
+            'manifestDigest': 'sha256:' + 'c' * 64, 'imageID': proof['configDigest'],
+            'architecture': 'arm64', 'os': 'linux'}}}
+        with self.assertRaises(ValueError):
+            module.validate_scan_binding(proof, inventory)
+
     def test_refuses_mutable_or_option_like_image_before_docker(self):
         for image in ['registry/worker:latest', '--privileged', 'registry/worker@sha256:short']:
             with patch.object(module.subprocess, 'run') as run, self.assertRaises(ValueError):

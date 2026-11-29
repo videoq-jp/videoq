@@ -118,27 +118,46 @@ def validate(receipt, expected, manifest=None):
     return receipt
 
 
-def validate_scan_binding(proof, inventory):
-    """A fixed finding may only use proof for the very image being scanned."""
+def _validate_scan_runtime(proof, inventory):
     if not isinstance(proof, dict) or not isinstance(inventory, dict):
-        raise ValueError('Missing immutable-image proof or inventory')
+        raise ValueError('Missing image proof or inventory')
     if not isinstance(proof.get('runtime'), dict) or proof['runtime'].get('python') != [3, 14, 10]:
         raise ValueError('Fixed hashlib policy requires proof for the exact Python release')
     expected = {name: hashlib.sha256((ROOT / 'apps/worker/worker_python' / name).read_bytes()).hexdigest() for name in FILES}
-    validate(proof.get('runtime') or {}, expected)
+    validate(proof['runtime'], expected)
     source = inventory.get('source') or {}
     metadata = source.get('metadata') or {}
-    image = proof.get('image')
-    if (source.get('type') != 'image' or not isinstance(image, str)
-            or not re.fullmatch(r'[a-z0-9][a-z0-9./:_-]*@sha256:[a-f0-9]{64}', image)
-            or not isinstance(metadata.get('repoDigests'), list)
-            or image not in metadata.get('repoDigests', [])
-            or metadata.get('manifestDigest') != image.rsplit('@', 1)[1]
-            or proof.get('configDigest') != metadata.get('imageID')
+    if (source.get('type') != 'image' or proof.get('configDigest') != metadata.get('imageID')
             or not isinstance(proof.get('configDigest'), str)
             or not re.fullmatch(r'sha256:[a-f0-9]{64}', proof['configDigest'])
             or metadata.get('architecture') != 'arm64' or metadata.get('os') != 'linux'):
+        raise ValueError('Worker proof does not match the scanned image/config/platform')
+    return source, metadata
+
+
+def validate_scan_binding(proof, inventory):
+    """Production requires an immutable registry identity, never a CI proof."""
+    _source, metadata = _validate_scan_runtime(proof, inventory)
+    image = proof.get('image')
+    if ('localCandidate' in proof or not isinstance(image, str)
+            or not re.fullmatch(r'[a-z0-9][a-z0-9./:_-]*@sha256:[a-f0-9]{64}', image)
+            or not isinstance(metadata.get('repoDigests'), list)
+            or image not in metadata['repoDigests']
+            or metadata.get('manifestDigest') != image.rsplit('@', 1)[1]):
         raise ValueError('Worker proof does not match the scanned immutable image')
+    return proof
+
+
+def validate_candidate_scan_binding(proof, inventory, source_argument):
+    """Only the named local Docker build may use a config-bound CI proof."""
+    source, metadata = _validate_scan_runtime(proof, inventory)
+    candidate = proof.get('localCandidate')
+    if ('image' in proof or not isinstance(candidate, str)
+            or not re.fullmatch(r'[a-z0-9][a-z0-9._-]*:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}', candidate)
+            or source_argument != 'docker:' + candidate
+            or source.get('name') != candidate.rsplit(':', 1)[0]
+            or not isinstance(metadata.get('tags'), list) or candidate not in metadata['tags']):
+        raise ValueError('Worker candidate proof requires the exact local Docker scan; registry proof is separate')
     return proof
 
 

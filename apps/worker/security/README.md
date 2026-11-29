@@ -19,6 +19,14 @@ a local candidate proof cannot authorize the production assessment. Missing or
 stale proof fails even in `assess` mode. There is no temporary applicability
 exception for this patched binary.
 
+CI scans the locally built production target with `candidate-grype.json` and a
+fresh `workerCandidateProof`. This separate path requires the exact Docker tag,
+Syft tag/name, config digest, ARM64 platform and the same source/native runtime
+checks. It rejects registry scans and registry-style proofs. Operations continues
+to use `production-grype.json`, which accepts only an immutable registry-image
+proof and rejects a local-candidate marker. Either missing or ambiguous scope
+fails; the local CI result cannot authorize the production assessment.
+
 The worker's existing fail-closed FIPS guard remains at handler import and each
 invocation. This does not enable or certify FIPS operation. The startup probe
 activates FIPS properties with ordinary providers only, verifies that security
