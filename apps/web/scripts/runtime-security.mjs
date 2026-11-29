@@ -17,3 +17,8 @@ export function extendStoragePolicy(policy, origins) {
 export function hasSessionCookie(cookie) {
   return /(?:^|;)\s*(?:__Secure-)?better-auth[.-]session_token=/.test(cookie ?? '');
 }
+
+/** Public document URLs whose masthead may depend on a presented session. */
+export function isPersonalizablePublicDocument(pathname) {
+  return /^\/(?:en\/)?(?:guides(?:\/[a-z0-9-]+)?|terms|privacy|refund|legal)(?:\.html)?\/?$/.test(pathname);
+}

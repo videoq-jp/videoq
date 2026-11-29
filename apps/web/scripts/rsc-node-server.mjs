@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { resolve, sep, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequestListener } from '@remix-run/node-fetch-server';
-import { storageOrigins, extendStoragePolicy, hasSessionCookie } from './runtime-security.mjs';
+import { storageOrigins, extendStoragePolicy, hasSessionCookie, isPersonalizablePublicDocument } from './runtime-security.mjs';
 
 const web = resolve(import.meta.dirname, '..');
 const contentTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -61,7 +61,7 @@ export async function createRendererServer({ apiOrigin, release, environment = '
     if (url.pathname === '/health') return Response.json({ status: 'ok', release }, { headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/api' || url.pathname.startsWith('/api/') || url.pathname === '/.well-known' || url.pathname.startsWith('/.well-known/')) return new Response('Not Found', { status: 404 });
     try {
-      const authenticatedHome = (url.pathname === '/' || url.pathname === '/en/') && hasSessionCookie(request.headers.get('Cookie'));
+      const authenticatedHome = (url.pathname === '/' || url.pathname === '/en/' || isPersonalizablePublicDocument(url.pathname)) && hasSessionCookie(request.headers.get('Cookie'));
       const pricing = /^\/(?:en\/)?pricing(?:\/(?:checkout|portal))?$/.test(url.pathname);
       const file = !authenticatedHome && !pricing && await asset(request);
       if (!file && url.pathname.startsWith('/assets/')) return new Response('Not Found', { status: 404 });
