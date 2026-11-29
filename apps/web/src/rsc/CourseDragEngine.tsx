@@ -30,7 +30,7 @@ function SensorRow({ id, disabled, registry, onBinding }: {
     return () => { setNodeRef(null); setActivatorNodeRef(null); };
   }, [registry, id, setNodeRef, setActivatorNodeRef]);
   useLayoutEffect(() => {
-    onBinding(id, { attributes, listeners: (listeners ?? {}) as CourseDragBinding['listeners'], style: { transform, transition, opacity: isDragging ? 0.5 : 1 }, dragging: isDragging });
+    onBinding(id, { attributes, listeners: listeners ?? {}, style: { transform, transition, opacity: isDragging ? 0.5 : 1 }, dragging: isDragging });
   }, [id, attributes, listeners, transform, transition, isDragging, onBinding]);
   useLayoutEffect(() => () => { onBinding(id, null); }, [id, onBinding]);
   return null;
