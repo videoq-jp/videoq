@@ -125,7 +125,7 @@ if (header) {
   const resize = () => document.documentElement.style.setProperty('--app-header-offset', `${Math.ceil(header.querySelector('header')!.getBoundingClientRect().height)}px`);
   resize(); window.addEventListener('resize', resize);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(header.querySelector('header')!);
-  for (const link of header.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) link.hash = location.hash;
+  for (const link of header.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) { link.search = location.search; link.hash = location.hash; }
 }
 
 initializeDocumentLogout(document);

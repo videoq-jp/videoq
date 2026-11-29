@@ -103,3 +103,13 @@ test('pricing masthead renders session and admin navigation on the server', asyn
     assert.doesNotMatch(html, /must-not-be-serialized/);
   }
 });
+
+test('pricing locale links preserve all original query parameters without browser code', async () => {
+  const response = await fetch(origin + '/en/pricing?interval=year&source=referral&billing=cancel');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const masthead = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+  assert.match(masthead, /href="\/pricing\?interval=year&amp;source=referral&amp;billing=cancel"/);
+  const fallback = masthead.match(/<noscript>[\s\S]*?<\/noscript>/)?.[0] ?? '';
+  assert.match(fallback, /href="\/pricing\?interval=year&amp;source=referral&amp;billing=cancel"/);
+});
