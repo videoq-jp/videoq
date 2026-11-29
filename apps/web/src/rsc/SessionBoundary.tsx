@@ -94,7 +94,7 @@ export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingL
   </>;
 }
 
-export function LogoutButton({ login, label, failureLabel }: { login: string; label: string; failureLabel: string }) {
+export function LogoutButton({ login, label, failureLabel, className }: { login: string; label: string; failureLabel: string; className?: string }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const logout = async () => {
@@ -111,5 +111,5 @@ export function LogoutButton({ login, label, failureLabel }: { login: string; la
       notifySession(checkEvent);
     }
   };
-  return <span><button type="button" disabled={pending} onClick={() => { void logout(); }}>{label}</button>{failed && <span role="alert">{failureLabel}</span>}</span>;
+  return <span><button type="button" className={className} disabled={pending} onClick={() => { void logout(); }}>{label}</button>{failed && <span role="alert">{failureLabel}</span>}</span>;
 }

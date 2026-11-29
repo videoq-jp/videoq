@@ -1,5 +1,7 @@
 'use client';
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode, cloneElement, type ReactElement, type ComponentProps } from 'react';
+
+const GuideContext = createContext<{ label: string; dismiss: () => void } | null>(null);
 
 const eventName = 'videoq:guide-dismissed';
 const subscribe = (listener: () => void) => {
@@ -15,11 +17,14 @@ export function DashboardGuide({ userId, dismissLabel, children }: { userId: str
   }, () => false);
   const [dismissedHere, setDismissedHere] = useState<ReadonlySet<string>>(() => new Set());
   if (dismissed || dismissedHere.has(key)) return null;
-  return <section aria-labelledby="getting-started-title" className="mb-12">
-    <button className="mb-4 underline" type="button" onClick={() => {
+  return <GuideContext value={{ label: dismissLabel, dismiss: () => {
       try { localStorage.setItem(key, '1'); window.dispatchEvent(new Event(eventName)); } catch { /* visit-local state still works */ }
       setDismissedHere(current => new Set(current).add(key));
-    }}>{dismissLabel}</button>
-    {children}
-  </section>;
+    } }}><div className="contents">{children}</div></GuideContext>;
+}
+
+export function DashboardGuideDismiss({ children }: { children: ReactElement<ComponentProps<'button'>> }) {
+  const guide = useContext(GuideContext);
+  if (!guide) throw new Error('Missing guide controls');
+  return cloneElement(children, { onClick: guide.dismiss });
 }

@@ -202,3 +202,25 @@ render test also requires guide instructions without reading browser storage.
 The complete frontend suite now passes **141 files / 1,654 tests**, with reported
 application line coverage **95.07%**. The next remote patch check remains the
 acceptance authority. [Scope evidence](server-dashboard-2026-11-30/complete-flight/coverage-scope.json).
+
+## Existing presentation restored in the dashboard parent PR
+
+The parent branch now includes the shared presentation corrections previously
+only present in the library child: existing masthead/footer, guide, stats,
+actions, usage, recent-video sections and button styles. The legacy components
+and Server dashboard use the same view implementations. Small client
+controllers attach behavior to prepared server elements. The original font
+stylesheet and preconnect links are restored as well.
+
+At this stage the dashboard itself owns the shared shell; the library child
+moves that ownership to its application layout. This preserves one shell and
+one main landmark in each branch, without bringing the library implementation
+into the dashboard PR. Runtime image packaging fixes are also inherited through
+the public-document parent.
+
+The parent full build, type checking, ESLint, six focused controller tests and
+26 Node HTTP/runtime tests passed. The complete parent unit suite passed
+142 files / 1,656 tests. Its unchanged initial-JS accounting is
+142,721 B (JA) / 141,677 B (EN), below 150,000 B. This is synthetic build
+accounting, not measured browser CPU or production wire transfer. Final
+browser visual/interaction parity and the broader migration remain unproven.

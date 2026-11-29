@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { DashboardGuide } from './DashboardGuide';
+import { DashboardGuide, DashboardGuideDismiss } from './DashboardGuide';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const key = (user: string) => `videoq:getting-started-dismissed:${user}`;
-const view = (userId = 'member') => <DashboardGuide userId={userId} dismissLabel="Hide guide"><h2 id="getting-started-title">Getting started</h2><p>Server-rendered instructions</p></DashboardGuide>;
+const view = (userId = 'member') => <DashboardGuide userId={userId} dismissLabel="Hide guide"><h2 id="getting-started-title">Getting started</h2><DashboardGuideDismiss><button>Hide guide</button></DashboardGuideDismiss><p>Server-rendered instructions</p></DashboardGuide>;
 afterEach(() => { cleanup(); localStorage.removeItem(key('member')); localStorage.removeItem(key('admin')); vi.restoreAllMocks(); });
 
 describe('dashboard guide preferences', () => {

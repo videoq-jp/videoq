@@ -1,0 +1,1 @@
+export const dropdownLinkClass = 'site-header-dropdown-link text-blue-1000 underline underline-offset-[0.1875rem] hover:text-blue-900 hover:decoration-[0.1875rem] focus-visible:rounded-4 focus-visible:bg-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black active:text-orange-700';
