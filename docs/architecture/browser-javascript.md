@@ -1,0 +1,120 @@
+# Browser JavaScript architecture (issues #1816–#1822)
+
+Date: 2026-11-29. Status: architecture selected; implementation and platform acceptance pending.
+
+## Decision
+
+Optimize download, parse, evaluation and hydration work on the user's device. Migration cost is not a constraint. A small delayed bundle is not equivalent to removing that bundle from the browser. Do not mark this migration complete merely because RSC renders a page.
+
+Use two rendering entries with a shared design system and domain/API contracts:
+
+1. **Public documents**: build static HTML/CSS with React as a build-time authoring tool, without a React browser root. Ordinary links/forms provide navigation. Small native modules handle only required analytics, language selection and media controls. No global auth, router, i18n or Query provider. Content is built separately per locale. Dynamic prices are fetched/rendered on the server, with an explicit refresh/failure policy.
+2. **Dynamic application**: React Router RSC Framework Mode on Vite. Server route components perform request-scoped authentication, initial API reads and noninteractive rendering. Client modules own only actual interactions. Avoid a client root that imports the entire current App tree. Router-driven navigation is used inside the application; crossing into public documents uses normal document navigation.
+
+Static public documents deliberately do not use the RSC router's hydration/bootstrap. An RSC app, even with a tiny interactive component, still has a React/RSC/router runtime cost. In the isolated Node probe the generated client React and router chunks alone are approximately 113 kB gzip (Vite build estimate). Loading that runtime for a guide or legal document would violate the objective.
+
+Cloudflare serves static assets and delegates dynamic documents/Flight requests to the RSC renderer. On-premises nginx serves static assets and proxies dynamic routes to a Node renderer. Do not require a renderer for static guide/legal delivery. Keep existing Japanese/English paths and API contracts. `/` currently has both landing/dashboard behavior: preserve it at the request boundary (anonymous gets the static page; validate a presented session before selecting the dashboard). Do not inject an authentication SDK into every public document to recover this behavior.
+
+### Options considered
+
+| Option | Browser cost and relevant tradeoff | Decision |
+| --- | --- | --- |
+| Current SPA with lazy loading | Global providers/router still execute, public HTML still hydrates; display code remains downloadable | Does not satisfy end state |
+| One RSC framework for every page | Removes Server Component code but retains browser runtime for documents that need no React interactions | Use only for dynamic application |
+| Static public documents + React Router RSC app | Allows no hydration for documents and server-owned dynamic presentation; both Node and Workers need validation | Selected |
+| Static public documents + Next.js App Router app | Similar boundary model possible; Cloudflare's current recommended vinext path is beta and requires its own compatibility validation | No required capability here justifies a second Next API surface |
+| Bespoke RSC protocol/router | Can customize bytes, but owns protocol/security/cache integration that a maintained framework supplies | Not selected |
+
+This choice is based on the required execution boundary, not on preserving the current router to save migration effort. Reopen the framework choice if the Worker/CSP acceptance in #1818 fails; do not weaken public-page requirements to accommodate it.
+
+## Boundary and ownership
+
+| Surface | Server/build responsibility | Browser responsibility |
+| --- | --- | --- |
+| Landing, guides, legal | All prose, headings, links, selected locale, SEO | Small analytics module; explicit audience/menu/media controls only |
+| Pricing | Fetch plans, formatting, freshness and error rendering | Purchase/sign-in initiation only |
+| Shared course | Resolve slug, enforce access/expiry, initial metadata and descriptions | Player, selected video, chat, panel state |
+| Dashboard, library | Session, counts, initial list, URL search/pagination | Focus/input, optional incremental results and deliberate optimistic interactions |
+| Video/course detail | Permission checks, metadata, learning material | Playback/seek, editing, D&D and persistence feedback |
+| Settings/admin | Authorization, initial account/settings/list data | Forms and actions; static SVG summaries where sufficient |
+| Chat | Stored answers and Markdown/TeX parsing/formatting, structured citation data | Transport, cancel/recover, scroll, citation seek/expand, feedback |
+| Upload | Admission, validation, multipart coordination and server conversion | File selection, direct upload, progress/cancel/retry; load only on use |
+
+Server Components cannot consume client context. Pass only serializable display/operation data across the boundary; never pass an API client, arbitrary callback or session token. Client providers can wrap server-rendered children but must not import the server content tree. Keep shared UI server-compatible; isolate context/browser-dependent wrappers.
+
+### Authentication, data and updates
+
+- Use the existing API as the authoritative authorization/business boundary. The frontend renderer uses an absolute, configured server-only API transport; it forwards only the incoming request's needed credentials and explicit locale, with bounded cancellation/timeouts. A browser's `credentials: include` does not propagate cookies from a server fetch.
+- Initially retain tRPC mutations and SSE; Server Functions are not mandatory. Do not duplicate ownership/membership/admin checks through frontend DB access.
+- Session, locale, server fetch deduplication and QueryClient are request-scoped. `src/lib/queryClient.ts` and the mutable singleton i18n configuration must not become shared server request state.
+- Server owns initial read-only presentation. TanStack Query is retained only for client refresh, polling, optimistic updates or dependent interaction. Where a query is hydrated, one owner defines the query key and stale time; avoid an immediate duplicate fetch.
+- After mutation, invalidate affected client queries and revalidate affected server routes/data. Maintain an explicit mapping (course metadata/membership/order, video status, feedback, account profile). Never leave a server count and a refreshed client list displaying different revisions indefinitely.
+- Public editorial HTML is build/version cached. Price data has a bounded freshness policy and a visible unavailable state, never a silently stale hard-coded offer. User/session data is private and not shared-cacheable. Shared course data is access-controlled on every request; revoked links must not survive a shared HTML/Flight cache. Cache keys distinguish HTML, RSC payload, locale and authorization scope.
+- Preserve server input validation, safe error output, output sanitization and data minimization. New RSC deserialization endpoints join dependency/security monitoring even when Server Functions are unused.
+
+## Runtime acceptance and version policy
+
+An isolated Node production probe has verified these exact versions can build and hydrate a Client counter inside an async Server route:
+
+| Package | Version |
+| --- | --- |
+| react / react-dom / react-server-dom-webpack | 19.3.1 (matching versions) |
+| react-router / @react-router/dev / @react-router/serve | 7.18.5 |
+| @vitejs/plugin-rsc | 0.5.39 |
+| vite | 8.3.8 |
+
+Registry peer constraints for `@react-router/dev@7.18.5` include Vite 8, `@vitejs/plugin-rsc ~0.5.21`, and `react-server-dom-webpack ^19.2.3`; the probe resolved the exact versions above. This is Node evidence, not proof of Workers integration or full application compatibility. Build warnings about directive preservation were emitted; actual Server output and the counter click were checked. Probe: `node apps/web/scripts/rsc-compatibility-probe.mjs`.
+
+For Workers integration, registry metadata for `@cloudflare/vite-plugin@1.70.2` requires Vite `^6.1 || ^7 || ^8` and Wrangler `^4.168.0`; current Wrangler is older. #1818 must select and pin a matching pair, test the actual Worker runtime, and record it before claiming platform compatibility.
+
+Pin React/RSC/router/plugin versions in the application lockfile as one validated set. Do not follow canary automatically. Update security patches promptly, rerun dual-runtime, CSP, navigation, cache-isolation and version-skew checks. React Router RSC remains experimental; even minor/patch updates require release-note review and measured bundle comparison.
+
+## Budgets and evidence
+
+The machine-readable `apps/web/javascript-budgets.json` distinguishes:
+
+- `regressionLimitGzipBytes`: current baseline plus 5%, rounded to 1 kB, a temporary no-growth guard.
+- `targetGzipBytes` and `targetForbiddenModules`: migration exit conditions. These are intentionally not yet satisfied. Public static pages prohibit React, auth SDK, Query, charts, video conversion and math dependencies. Application initial bundles prohibit charts and conversion libraries; interaction-specific loading is measured separately.
+
+Initial target individual-gzip totals: landing/pricing 20 kB, guides 10 kB, legal 5 kB, shared course/dashboard/library/admin 150 kB, video detail 180 kB. These are initial navigation bounds, not permission to eagerly load that many bytes. Static documents should need zero JS for reading/navigation. All required interaction dependencies count in separate before/after operation measurements; reducing initial bytes by moving everything behind a click is insufficient.
+
+`npm run check:javascript --workspace @videoq/web` checks current ceilings. `npm run check:javascript --workspace @videoq/web -- --target` is the migration exit gate and currently fails. Tighten each regression ceiling and promote its forbidden dependencies when the corresponding route migrates. Do not raise targets to make a regression pass without an explicit architectural change and evidence.
+
+The build graph is written to `apps/web/node_modules/.cache/videoq-javascript-graph.json`, outside published assets. The checker follows transitive static imports, including cycles/shared chunks once; adds the named route module when selected; accounts for executable inline script bodies; fails on missing route modules/untracked external script URLs. It does not execute nested dynamic imports, follow a browser interaction, or count API/RSC response bytes. It is a deterministic static guard, not a browser performance result.
+
+### Root cause of chart preload
+
+The current Vite `manualChunks` groups Recharts as `vendor-charts`. The actual emitted chunk also contains `react/cjs/react.production.js`, React's entry, and React DOM's common entry. Those shared dependencies are imported by the app and other vendor chunks, making the chart chunk part of the initial static dependency graph. The generated HTML therefore modulepreloads it. This is confirmed both by `chunk.modules` and browser Resource Timing, not inferred merely from the filename.
+
+Baseline build accounting: landing 395,661 gzip bytes, guide article 408,968, shared course route static closure 550,618. Named-route closure is a lower bound on a real client navigation because further lazy components may load. See the versioned JSON evidence directory. The target gate remains red for every route.
+
+## Browser measurement protocol
+
+Use the installed ego-browser skill for local browser work. Serve a production build, record the exact revision, data/API state, browser version, viewport, CPU/network profile and compression. The reusable helper `scripts/browser-javascript-measurement.mjs` accepts a managed Ego Page and an explicit local URL. It does not clear shared profile state, create browsers or call production analytics.
+
+Example (substitute an absolute workspace path and the TaskSpace ID created for the current goal):
+
+```js
+const task = await taskSpace(199);
+const page = task.page('p1');
+const { measureJavascript } = await import('/absolute/workspace/apps/web/scripts/browser-javascript-measurement.mjs');
+const report = await measureJavascript(page, { baseUrl: 'http://127.0.0.1:4174', path: '/guides', repetitions: 3 });
+// Save report with node:fs/promises to an absolute evidence path.
+```
+
+Defaults: 390×844, 4× CPU slowdown, 150 ms configured latency, 200,000 B/s download, 93,750 B/s upload, three cold/warm pairs. Cold disables cache rather than clearing the user's browser cache; warm permits cache and may still transfer resources depending on headers/cache population. Raw Resource Timing is authoritative; don't count encoded sizes of memory-cached resources as transferred bytes.
+
+Collect document/RSC/API/asset requests, transfer/encoded/decoded sizes, paint/LCP candidates, long tasks, Event Timing, ScriptDuration and compile counters. Capture interaction runs (menu, language, filtering, navigation, playback/seek, send/cancel/recover, upload) with the same data and network conditions. Measure parse/evaluate with a trace when attributing work to a library. CDP aggregate script counters do not isolate hydration. Add explicit hydration marks to the replacement entries. Field INP and server CPU cannot be inferred from navigation Resource Timing: use representative interactions and server request telemetry separately.
+
+The checked-in landing baseline has three cold/warm pairs and the guide smoke has one pair. The preview had no API backend: session/plans requests fail, so these prove public JS cost, not authenticated dashboard performance, API latency, purchase flow or complete field CWV. Authenticated/stream/upload baselines and fixture-backed interactions remain required before #1817 is closed; all-route delivery acceptance remains #1816's exit gate.
+
+## References
+
+- [React Server Components](https://ja.react.dev/reference/rsc/server-components)
+- [Client module boundary and serialization](https://ja.react.dev/reference/rsc/use-client)
+- [React Router RSC integration and CSP](https://reactrouter.com/how-to/react-server-components)
+- [Vite RSC plugin](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-rsc)
+- [Cloudflare React Router](https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/)
+- [Cloudflare Next.js/vinext deployment](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
+- [TanStack Query server rendering](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr)
+- [tRPC RSC](https://trpc.io/docs/client/tanstack-react-query/server-components)

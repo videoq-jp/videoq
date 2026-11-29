@@ -23,7 +23,9 @@
     "build-storybook": "storybook build",
     "test:storybook": "vitest run --project storybook",
     "ui:sync": "node scripts/sync-digital-agency-ui.mjs",
-    "ui:check": "node scripts/sync-digital-agency-ui.mjs --dry-run"
+    "ui:check": "node scripts/sync-digital-agency-ui.mjs --dry-run",
+    "check:javascript": "node scripts/javascript-budget.mjs",
+    "test:javascript": "node --test scripts/test-javascript-budget.mjs"
   },
   "dependencies": {
     "@better-auth/api-key": "^1.7.27",
