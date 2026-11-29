@@ -106,9 +106,13 @@ test('upstream CPU images retain separate architecture scans and a verified asse
   assert.match(cpu, /architecture: \[amd64, arm64\]/);
   assert.match(cpu, /steps.minimal_runtime.outcome == 'success'/);
   assert.match(cpu, /apps\/inference\/whispercpp\/verify_runtime.py/);
-  assert.match(cpu, /matrix.engine == 'whispercpp' && 'strict'/);
+  assert.match(cpu, /apps\/inference\/llamacpp\/verify_runtime.py/);
+  assert.match(cpu, /steps.llamacpp_runtime.outcome == 'success'/);
+  assert.match(cpu, /runs-on:.*matrix.architecture == 'arm64'/);
+  assert.doesNotMatch(cpu, /runs-on:.*matrix.engine == 'whispercpp'/);
   assert.doesNotMatch(cpu, /security-config:.*whispercpp\/security\/grype/);
-  assert.match(cpu, /gate:.*'strict' \|\| 'assess'/);
+  assert.match(cpu, /gate: strict/);
+  assert.doesNotMatch(cpu, /gate:.*assess/);
   assert.match(cpu, /onprem-upstream-security\.cjs upstream-cpu-security\.json/);
   assert.doesNotMatch(cpu, /continue-on-error: true/);
 });

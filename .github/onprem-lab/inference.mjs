@@ -30,7 +30,7 @@ export function createInferenceServer() {
       const searched = body.messages?.some(message => message.role === 'tool' && message.content?.includes('sourceId'));
       const id = 'chatcmpl-lab-' + counts.chat;
       const choice = planning
-        ? {index:0,message:{role:'assistant',content:JSON.stringify({requested_video:null,query:'VideoQ Kubernetes',video_ids:null})},finish_reason:'stop'}
+        ? {index:0,message:{role:'assistant',content:JSON.stringify({needs_course_info:false,requested_video:null,query:'VideoQ Kubernetes',video_ids:null})},finish_reason:'stop'}
         : searched
         ? {index:0,message:{role:'assistant',content:JSON.stringify({segments:[{text:'VideoQ runs on Kubernetes.',sourceIds:[1]}]})},finish_reason:'stop'}
         : {index:0,message:{role:'assistant',content:null,tool_calls:[{id:'call_lab_search',type:'function',function:{name:'search_scenes',arguments:JSON.stringify({query:'VideoQ Kubernetes',video_ids:null})}}]},finish_reason:'tool_calls'};

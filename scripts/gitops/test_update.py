@@ -109,7 +109,8 @@ class ImageCacheTests(unittest.TestCase):
             def command(*args, **kwargs):
                 commands.append(args)
                 if args[:4] == ('k3s', 'ctr', 'images', 'export'):
-                    Path(args[6]).write_bytes(b'exported OCI archive')
+                    self.assertIn('--local', args)
+                    Path(args[7]).write_bytes(b'exported OCI archive')
             with patch.object(u, 'run', side_effect=command), patch.object(u, 'IMAGE_IMPORT_DIRECTORY', root/'imports'):
                 u.Host.cache_images(object.__new__(u.Host), root, objects)
             pulls = [args[-1] for args in commands if args[3] == 'pull']
@@ -127,7 +128,8 @@ class ImageCacheTests(unittest.TestCase):
             def command(*args,**kwargs):
                 commands.append(args)
                 if args[:4]==('k3s','ctr','images','export'):
-                    Path(args[6]).write_bytes(b'exported OCI archive')
+                    self.assertIn('--local', args)
+                    Path(args[7]).write_bytes(b'exported OCI archive')
             host=object.__new__(u.Host)
             with patch.object(u,'run',side_effect=command),patch.object(u,'IMAGE_IMPORT_DIRECTORY',imports):
                 host.cache_images(release,objects)

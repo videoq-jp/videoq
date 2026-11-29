@@ -297,15 +297,14 @@ function stubOpenAi(opts: {
       return jsonBody({ data: [{ index: 0, embedding: testEmbedding(0.1, 0.2) }] });
     }
 
+    if ((body.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name === 'videoq_video_selection') {
+      return chatCompletionResponse({ choices: [{ finish_reason: 'stop', message: {
+        role: 'assistant', content: JSON.stringify({ targets: null }),
+      } }] }, false);
+    }
     if (JSON.stringify(body.response_format).includes('"requested_video"')) {
-      const hasMetadata = (body.messages as { role: string }[]).some(message => message.role === "tool");
-      if (opts.toolCall?.function.name === "get_course_info" && !hasMetadata) {
-        return chatCompletionResponse({ choices: [{ finish_reason: "tool_calls", message: {
-          role: "assistant", content: null, tool_calls: [opts.toolCall],
-        } }] }, false);
-      }
       return chatCompletionResponse({ choices: [{ finish_reason: "stop", message: { role: "assistant",
-        content: JSON.stringify(opts.searchPlan ?? { requested_video: null, query: "scene", video_ids: null }),
+        content: JSON.stringify({ needs_course_info: opts.toolCall?.function.name === "get_course_info", ...(opts.searchPlan ?? { requested_video: null, query: "scene", video_ids: null }) }),
       } }] }, false);
     }
     if (!body.response_format) return chatCompletionResponse({ choices: [{ finish_reason: "stop", message: { role: "assistant", content: "Earlier course evidence." } }] }, false);

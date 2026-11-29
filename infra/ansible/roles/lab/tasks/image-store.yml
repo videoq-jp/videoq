@@ -56,7 +56,8 @@
         argv: [/usr/local/bin/k3s, ctr, images, tag, '--force', "{{ image_store.image }}", "{{ image_store.image.split('@')[0] }}:videoq-sha256-{{ image_store.image.split('sha256:')[1] }}"]
     - name: Export the registry for native boot-time import
       ansible.builtin.command:
-        argv: [/usr/local/bin/k3s, ctr, images, export, '--platform', linux/amd64, /var/lib/rancher/k3s/agent/images/videoq-image-store.partial, "{{ image_store.image.split('@')[0] }}:videoq-sha256-{{ image_store.image.split('sha256:')[1] }}"]
+        # Wait for every byte before publishing the native boot archive.
+        argv: [/usr/local/bin/k3s, ctr, images, export, '--local', '--platform', linux/amd64, /var/lib/rancher/k3s/agent/images/videoq-image-store.partial, "{{ image_store.image.split('@')[0] }}:videoq-sha256-{{ image_store.image.split('sha256:')[1] }}"]
     - name: Publish the completed registry boot archive
       ansible.builtin.command: mv /var/lib/rancher/k3s/agent/images/videoq-image-store.partial /var/lib/rancher/k3s/agent/images/videoq-image-store-{{ image_store.image.split('sha256:')[1] }}.tar
 
