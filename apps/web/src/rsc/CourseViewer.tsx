@@ -1,7 +1,8 @@
 'use client';
-import { Children, cloneElement, createContext, Suspense, useContext, useId, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react';
+import { cloneElement, createContext, Suspense, useContext, useId, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import { useCourseViewerLayout } from '../hooks/useCourseViewerLayout';
-import { nextViewerTab, type PanelTab } from '../lib/video/viewer-tabs';
+import type { PanelTab } from '../lib/video/viewer-tabs';
+import { PreparedTabs } from './PreparedTabs';
 import { preparedElement } from './prepared-element';
 
 type Layout = ReturnType<typeof useCourseViewerLayout> & { playerId: string };
@@ -55,16 +56,5 @@ export function CourseViewerTabs({ desktop, mobile }: { desktop: PreparedViewerT
 }
 function PreparedCourseViewerTabs({ template }: { template: ReactNode }) {
   const { panelTabs, activeTab, panelId, setPanelTab } = useCourseViewer();
-  const keyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const next = nextViewerTab(panelTabs, activeTab, event.key);
-    if (!next) return;
-    event.preventDefault(); setPanelTab(next); document.getElementById(`${panelId}-tab-${next}`)?.focus();
-  };
-  const list = preparedElement<ComponentProps<'div'>>(template);
-  const buttons = Children.toArray(list.props.children);
-  if (buttons.length !== panelTabs.length) throw new Error('Prepared course tabs do not match viewport');
-  return cloneElement(list, { children: buttons.map((button, index) => {
-    const tab = panelTabs[index];
-    return cloneElement(preparedElement<ComponentProps<'button'>>(button), { key: tab, id: `${panelId}-tab-${tab}`, 'aria-controls': `${panelId}-panel-${tab}`, onClick: () => setPanelTab(tab), onKeyDown: keyDown });
-  }) });
+  return <PreparedTabs template={template} tabs={panelTabs} activeTab={activeTab} idPrefix={panelId} onChange={setPanelTab} />;
 }
