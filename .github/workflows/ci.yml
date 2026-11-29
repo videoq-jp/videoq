@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ always() && !(github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && inputs.mode == 'whisper-candidate-publish' && github.ref == 'refs/tags/videoq-whisper-candidate-publisher-20261128-v1') }}
-    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, moodle-installed, hono-test, worker-test, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
+    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, moodle-installed, hono-test, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
     steps:
       - name: Require every selected CI job to pass
         env:
@@ -127,6 +127,7 @@ jobs:
             (['changes', 'delivery-regression', 'supply-chain', 'workflow-security', 'container-result', 'terraform-result'].includes(name) ||
               (name === 'lab-gitops' && jobs.changes.outputs.lab === 'true') ||
               (name === 'operations-fixture' && jobs.changes.outputs.operations === 'true') ||
+              (name === 'worker-backport-amd64' && jobs.changes.outputs.worker === 'true') ||
               (name === 'moodle-installed' && jobs.changes.outputs.moodle === 'true') ||
               (name === 'onprem-validation' && jobs.changes.outputs.onprem === 'true') ||
               (name === 'local-inference-basic' && jobs.changes.outputs.inference === 'true'))
@@ -473,6 +474,12 @@ jobs:
               - ".github/scripts/runtime-versions.py"
               - ".github/scripts/package-managers.py"
             worker:
+              - '.github/scripts/verify-worker-runtime.py'
+              - '.github/scripts/test_verify_worker_runtime.py'
+              - '.github/scripts/check-worker-backport-controls.py'
+              - '.github/scripts/test_worker_backport_controls.py'
+              - '.github/scripts/grype-scan.py'
+              - '.github/scripts/test_grype_scan.py'
               - 'docs/architecture/domain-rule-ownership.json'
               - 'docs/architecture/ownership-behavioral-controls.json'
               - 'apps/worker/**'
@@ -726,7 +733,15 @@ jobs:
       - name: Verify the production ARM64 media image
         if: matrix.production
         run: |
+          test "$(uname -m)" = aarch64
           docker build --platform linux/arm64 -t videoq-worker-test apps/worker
+          python3 .github/scripts/verify-worker-runtime.py --local-image videoq-worker-test --output worker-backport-proof.json
+          docker run --rm --platform linux/arm64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            -v "$PWD/apps/worker/security/cpython-hashlib/verify.py:/probe.py:ro" \
+            -v "$PWD/apps/worker/security/cpython-hashlib/manifest.json:/manifest.json:ro" \
+            --entrypoint python videoq-worker-test -I -S /probe.py /manifest.json > worker-native-crypto-vectors.json
+          python3 .github/scripts/check-worker-backport-controls.py --image videoq-worker-test --directory worker-backport-controls
           uv export --quiet --project apps/worker --locked --extra dev --no-emit-project --format requirements-txt --output-file apps/worker/ci-requirements.txt
           # Production has no package installer. Mount the checksum-verified CI
           # uv binary only for installing the locked test dependencies here.
@@ -734,6 +749,52 @@ jobs:
             -v "$(command -v uv):/ci-uv:ro" \
             -v "$PWD:/workspace:ro" -w /workspace/apps/worker videoq-worker-test \
             -c '/ci-uv pip install --system --python /var/lang/bin/python --require-hashes --only-binary=:all: -r ci-requirements.txt && python -m pytest -p no:cacheprovider tests/test_media_process.py tests/test_remote_media.py tests/test_visual_frames.py tests/test_focus_frames.py tests/test_visual_chunks.py -q'
+      - name: Retain native Lambda backport evidence
+        if: ${{ !cancelled() && matrix.production }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: worker-hashlib-backport-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            worker-backport-proof.json
+            worker-native-crypto-vectors.json
+            worker-backport-controls/
+            apps/worker/security/cpython-hashlib/manifest.json
+          if-no-files-found: error
+          retention-days: 90
+
+  worker-backport-amd64:
+    name: Worker hashlib backport (native AMD64)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.worker == 'true'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure disposable runner DNS
+        run: python3 .github/scripts/configure-onprem-ci-dns.py --docker
+      - name: Build and exercise the native development runtime
+        run: |
+          test "$(uname -m)" = x86_64
+          docker build --platform linux/amd64 -t videoq-worker-development-backport -f apps/worker/Dockerfile.local apps/worker
+          docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            -v "$PWD/apps/worker/security/cpython-hashlib/verify.py:/probe.py:ro" \
+            -v "$PWD/apps/worker/security/cpython-hashlib/manifest.json:/manifest.json:ro" \
+            --entrypoint python videoq-worker-development-backport -I -S /probe.py /manifest.json \
+            > worker-development-backport-proof.json
+      - name: Retain native AMD64 evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: worker-hashlib-backport-amd64-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            worker-development-backport-proof.json
+            apps/worker/security/cpython-hashlib/manifest.json
+          if-no-files-found: error
+          retention-days: 90
 
   frontend-lint:
     name: Frontend Lint & Type Check

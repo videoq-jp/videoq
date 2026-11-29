@@ -151,6 +151,26 @@ test('shared domain changes select both API and frontend verification', () => {
   }
 });
 
+test('hashlib proof changes select native workers and a selected AMD64 check cannot skip', () => {
+  for (const path of ['apps/worker/security/cpython-hashlib/build.py',
+    '.github/scripts/verify-worker-runtime.py', '.github/scripts/check-worker-backport-controls.py',
+    '.github/scripts/test_worker_backport_controls.py', '.github/scripts/grype-scan.py']) {
+    assert.equal(filter('worker', [path]), 'true', path);
+  }
+  const body = ci.split('\n  ci-success:\n')[1].split(/\n  [a-z][\w-]*:\n/)[0];
+  assert.match(body, /needs: \[[^\n]*worker-backport-amd64/);
+  const gate = body.match(/node <<'NODE'\n([\s\S]*?)\n          NODE/)[1];
+  for (const [selected, result, blocks] of [['true', 'success', false], ['true', 'skipped', true],
+    ['true', 'failure', true], ['false', 'skipped', false]]) {
+    const jobs = { changes: { result: 'success', outputs: { worker: selected } },
+      'worker-backport-amd64': { result } };
+    const run = () => runInNewContext(gate, { console: { error() {} },
+      process: { env: { JOB_RESULTS: JSON.stringify(jobs) }, exit(code) { throw new Error(`exit ${code}`); } } });
+    if (blocks) assert.throws(run, /exit 1/);
+    else assert.doesNotThrow(run);
+  }
+});
+
 
 test('extracted speech workflows retain native inference verification without lifecycle rehearsals', () => {
   for (const path of ['apps/worker/worker_python/use_cases/transcription_source.py',

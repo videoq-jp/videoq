@@ -52,10 +52,12 @@ WORKDIR /app
 COPY worker_python ./worker_python
 COPY scripts/run_worker.py ./scripts/run_worker.py
 COPY security/verify_ffmpeg.py /app/verify_ffmpeg.py
+COPY security/cpython-hashlib/verify.py /app/verify_python_crypto.py
 COPY LICENSE /usr/share/licenses/videoq/LICENSE
 USER 10001:10001
 ENV DEPLOYMENT_EDITION=onprem
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN ["python", "/app/verify_ffmpeg.py"]
+RUN ["python", "-I", "-S", "/app/verify_python_crypto.py", "--distro"]
 RUN ["python", "-c", "import ssl, sqlite3, worker_python.lambda_handler; assert sqlite3.sqlite_version == '3.54.1'"]
 CMD ["python", "scripts/run_worker.py"]

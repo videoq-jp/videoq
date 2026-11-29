@@ -5,6 +5,7 @@ The policy view keeps the existing runtime assessors' inventory contract. Raw
 Grype and Syft JSON remain authoritative and are never filtered or overwritten.
 """
 import argparse
+import importlib.util
 import base64
 from datetime import datetime, timezone
 import json
@@ -21,6 +22,23 @@ def policy_purl(value):
     base, query = value.split('?', 1)
     qualifiers = [(k, v) for k, v in parse_qsl(query) if k != 'upstream']
     return base + ('?' + urlencode(qualifiers) if qualifiers else '')
+
+
+def verify_backport_policy(policy, inventory):
+    statements = [statement for path in policy.get('vex', [])
+                  for statement in json.loads(pathlib.Path(path).read_text())['statements']]
+    fixed_hashlib = any(statement.get('status') == 'fixed'
+                       and statement.get('vulnerability', {}).get('name') == 'CVE-2026-119170'
+                       for statement in statements)
+    if not fixed_hashlib:
+        return
+    proof = policy.get('workerRuntimeProof')
+    if not isinstance(proof, str) or not proof:
+        raise ValueError('Fixed hashlib VEX requires exact-image runtime proof')
+    spec = importlib.util.spec_from_file_location('worker_runtime_proof', pathlib.Path(__file__).with_name('verify-worker-runtime.py'))
+    verifier = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verifier)
+    verifier.validate_scan_binding(json.loads(pathlib.Path(proof).read_text()), inventory)
 
 
 def normalize(sbom, raw, vex_paths=()):
@@ -110,7 +128,9 @@ def main():
     policy = json.loads(pathlib.Path(args.policy).read_text()) if args.policy else {}
     if policy.get('expiresAt') and datetime.now(timezone.utc) >= datetime.fromisoformat(policy['expiresAt'].replace('Z', '+00:00')):
         raise ValueError('Scanner assessment expired')
-    report = normalize(json.loads(pathlib.Path(inventory).read_text()), json.loads(pathlib.Path(raw_path).read_text()), policy.get('vex', []))
+    inventory_data = json.loads(pathlib.Path(inventory).read_text())
+    verify_backport_policy(policy, inventory_data)
+    report = normalize(inventory_data, json.loads(pathlib.Path(raw_path).read_text()), policy.get('vex', []))
     output.write_text(json.dumps(report, indent=2) + '\n')
     if args.gate == 'strict' and any(v['Severity'] in ('HIGH', 'CRITICAL') for r in report['Results'] for v in r['Vulnerabilities']):
         for result in report['Results']:

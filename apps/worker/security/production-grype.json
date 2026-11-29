@@ -1,6 +1,6 @@
 {
-  "expiresAt": "2026-12-05T00:00:00Z",
+  "workerRuntimeProof": "worker-runtime-proof.json",
   "vex": [
-    "apps/worker/security/python-fips.openvex.json"
+    "apps/worker/security/python-hashlib-backport.openvex.json"
   ]
 }

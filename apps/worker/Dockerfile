@@ -1,6 +1,20 @@
 # SQS worker Lambda container image (linux/arm64).
 FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
-FROM public.ecr.aws/lambda/python:3.14@sha256:3ec108c3e910eadd0b2a04ca3189a5932a3c657d18fa533d9b70f34009c9066f AS lambda-local
+FROM public.ecr.aws/lambda/python:3.14@sha256:3ec108c3e910eadd0b2a04ca3189a5932a3c657d18fa533d9b70f34009c9066f AS lambda-base
+
+# CPython has published the source fix, but not Python 3.14.11 or its AWS image.
+# Build only the reviewed extension against this exact runtime's own headers.
+# Compiler packages stay in this disposable stage.
+FROM lambda-base AS hashlib-backport
+RUN dnf install -y gcc openssl-devel && dnf clean all
+COPY security/cpython-hashlib /src/hashlib-backport
+RUN python /src/hashlib-backport/build.py --output /out
+
+FROM lambda-base AS lambda-local
+COPY --from=hashlib-backport /out /opt/videoq-runtime/hashlib-backport
+COPY security/cpython-hashlib/build.py /tmp/install-hashlib-backport.py
+RUN python /tmp/install-hashlib-backport.py --install /opt/videoq-runtime/hashlib-backport \
+    && rm /tmp/install-hashlib-backport.py
 
 # BEGIN managed pip
 ARG PIP_VERSION=26.2.2

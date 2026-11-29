@@ -1,4 +1,9 @@
 import importlib.util
+import copy
+import json
+import hashlib
+import io
+import tarfile
 import pathlib
 import unittest
 from unittest.mock import patch
@@ -9,19 +14,95 @@ spec.loader.exec_module(module)
 
 
 class RuntimeProof(unittest.TestCase):
+    def valid_receipt(self, expected):
+        checksum = 'a' * 64
+        return {'python': [3, 14, 10], 'fipsMode': 0, 'sources': expected,
+                'fipsRefusalChecks': ['guard', 'import', 'invocation'],
+                'hashlibBackport': {
+                    'receipt': {'schemaVersion': 1, 'python': [3, 14, 10], 'machine': 'aarch64',
+                                'source': json.loads(module.BACKPORT.read_text()), 'moduleSha256': checksum,
+                                'originalModuleSha256': 'b' * 64},
+                    'moduleSha256': checksum,
+                    'modulePath': '/var/lang/lib/python3.14/lib-dynload/_hashlib.cpython-314-aarch64-linux-gnu.so',
+                    'fipsStartup': copy.deepcopy(module.FIPS_EXPECTED)}}
+
     def test_requires_all_fips_checks_and_source_identity(self):
         expected = {'guard.py': 'a' * 64}
-        valid = {'python': [3, 14, 10], 'fipsMode': 0, 'sources': expected, 'fipsRefusalChecks': ['guard', 'import', 'invocation']}
+        valid = self.valid_receipt(expected)
         self.assertEqual(module.validate(valid, expected), valid)
         for change in [{'sources': {}}, {'python': None}, {'fipsMode': 1}, {'fipsRefusalChecks': ['guard']}, {'fipsRefusalChecks': []}]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 module.validate({**valid, **change}, expected)
+
+    def test_refuses_incomplete_stale_or_unfixed_backport_proof(self):
+        expected = {'guard.py': 'a' * 64}
+        for changed in ['missing', 'source', 'abi', 'binary', 'path', 'native']:
+            receipt = self.valid_receipt(expected)
+            backport = receipt['hashlibBackport']
+            if changed == 'missing': receipt['hashlibBackport'] = None
+            elif changed == 'source': backport['receipt']['source']['sourceCommit'] = '0' * 40
+            elif changed == 'abi': backport['receipt']['machine'] = 'x86_64'
+            elif changed == 'binary': backport['moduleSha256'] = 'b' * 64
+            elif changed == 'path': backport['modulePath'] = '/alternate/_hashlib.so'
+            elif changed == 'native': backport['fipsStartup']['results'][0][2] = 'allowed'
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                module.validate(receipt, expected)
+
+    def test_rejects_reusing_proof_for_another_scanned_image(self):
+        expected = {name: hashlib.sha256((module.ROOT / 'apps/worker/worker_python' / name).read_bytes()).hexdigest() for name in module.FILES}
+        proof = {'image': 'registry.example/worker@sha256:' + 'c' * 64,
+                 'configDigest': 'sha256:' + 'd' * 64, 'runtime': self.valid_receipt(expected)}
+        inventory = {'source': {'type': 'image', 'metadata': {
+            'repoDigests': [proof['image']], 'imageID': proof['configDigest'],
+            'manifestDigest': 'sha256:' + 'c' * 64, 'architecture': 'arm64', 'os': 'linux'}}}
+        self.assertIs(module.validate_scan_binding(proof, inventory), proof)
+        changed = copy.deepcopy(proof)
+        changed['runtime']['python'] = [3, 14, 11]
+        with self.assertRaisesRegex(ValueError, 'exact Python release'):
+            module.validate_scan_binding(changed, inventory)
+        for field, value in [('repoDigests', []), ('repoDigests', proof['image']),
+                             ('imageID', 'sha256:' + 'e' * 64),
+                             ('manifestDigest', 'sha256:' + 'f' * 64),
+                             ('architecture', 'amd64'), ('os', 'windows')]:
+            changed = copy.deepcopy(inventory)
+            changed['source']['metadata'][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                module.validate_scan_binding(proof, changed)
 
     def test_refuses_mutable_or_option_like_image_before_docker(self):
         for image in ['registry/worker:latest', '--privileged', 'registry/worker@sha256:short']:
             with patch.object(module.subprocess, 'run') as run, self.assertRaises(ValueError):
                 module.verify(image)
             run.assert_not_called()
+
+    def test_classic_docker_config_id_needs_no_image_export(self):
+        with patch.object(module.subprocess, 'run') as run:
+            self.assertEqual(module.configuration_digest({'Id': 'sha256:' + 'a' * 64}), 'sha256:' + 'a' * 64)
+        run.assert_not_called()
+
+    def test_containerd_index_is_never_mistaken_for_the_config_digest(self):
+        for change in ['none', 'checksum', 'platform', 'ambiguous', 'traversal']:
+            config = json.dumps({'architecture': 'amd64' if change == 'platform' else 'arm64', 'os': 'linux'}).encode()
+            digest = hashlib.sha256(config).hexdigest()
+            name = 'blobs/sha256/' + ('0' * 64 if change == 'checksum' else digest)
+            if change == 'traversal': name = '../config.json'
+            manifests = [{'Config': name}]
+            if change == 'ambiguous': manifests.append({'Config': name})
+
+            def export(command, **kwargs):
+                output = pathlib.Path(command[command.index('--output') + 1])
+                with tarfile.open(output, 'w') as bundle:
+                    for path, payload in [('manifest.json', json.dumps(manifests).encode()), (name, config)]:
+                        entry = tarfile.TarInfo(path); entry.size = len(payload)
+                        bundle.addfile(entry, io.BytesIO(payload))
+
+            identity = {'Id': 'sha256:' + 'f' * 64, 'Descriptor': {'mediaType': 'application/vnd.oci.image.index.v1+json'}}
+            with self.subTest(change=change), patch.object(module.subprocess, 'run', side_effect=export):
+                if change == 'none':
+                    self.assertEqual(module.configuration_digest(identity), 'sha256:' + digest)
+                    self.assertNotEqual(module.configuration_digest(identity), identity['Id'])
+                else:
+                    with self.assertRaises(ValueError): module.configuration_digest(identity)
 
     def test_probe_checks_source_identity_even_with_python_optimization(self):
         import hashlib
@@ -35,6 +116,7 @@ class RuntimeProof(unittest.TestCase):
 import sys,json,hashlib,pathlib,subprocess,platform,_hashlib,types
 platform.machine=lambda:'aarch64'
 sys.version_info=(3,14,11)
+_hashlib.get_fips_mode=lambda:0
 original=pathlib.Path.read_bytes
 pathlib.Path.read_bytes=lambda p:b'reviewed source' if str(p).startswith('/var/task/') else original(p)
 package=types.ModuleType('worker_python')
