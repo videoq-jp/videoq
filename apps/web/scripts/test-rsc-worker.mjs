@@ -201,3 +201,20 @@ test('the delayed-flight fixture holds a complete real renderer response until r
   assert.match(body, /計測用の講義動画/);
   assert.equal((await (await harness.fetch(control)).json()).phase, 'released');
 });
+
+test('workerd personalizes public mastheads without changing or caching the static body', async () => {
+  for (const path of ['/guides', '/en/terms', '/en/privacy.html']) {
+    const anonymous = await harness.fetch(path);
+    assert.equal(anonymous.status, 200);
+    const original = await anonymous.text();
+    const personalized = await harness.fetch(path, { headers: { Cookie: 'better-auth.session_token=admin' } });
+    assert.equal(personalized.status, 200);
+    assert.equal(personalized.headers.get('cache-control'), 'private, no-store');
+    const html = await personalized.text();
+    assert.match(html, /data-public-logout=/);
+    assert.match(html, /href="\/(en\/)?admin"/);
+    assert.equal(html.match(/<main\b[\s\S]*?<\/main>/)?.[0], original.match(/<main\b[\s\S]*?<\/main>/)?.[0]);
+    const later = await harness.fetch(path);
+    assert.equal(await later.text(), original);
+  }
+});

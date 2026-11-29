@@ -2,7 +2,7 @@ import { NOT_FOUND_COPY, resolveFirstByteCopy } from '../src/lib/pageCopy';
 import headerRules from '../public/_headers';
 import { collectLandingEvent } from './landing-events';
 import { serveLandingVideo } from './landing-media';
-import { hasSessionCookie } from '../scripts/runtime-security.mjs';
+import { hasSessionCookie, isPersonalizablePublicDocument } from '../scripts/runtime-security.mjs';
 import {
   absoluteUrl,
   hreflangEntries,
@@ -75,10 +75,10 @@ export async function serve(request: Request, env: WebEnv, render?: (request: Re
     url.pathname = pathname === '/en' ? '/en/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
     return Response.redirect(url.href, 301);
   }
-  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || path === '/pricing' || !isPublicPath(path) || (path === '/' && hasSessionCookie(request.headers.get('Cookie'))))) {
+  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || path === '/pricing' || !isPublicPath(path) || ((path === '/' || isPersonalizablePublicDocument(pathname)) && hasSessionCookie(request.headers.get('Cookie'))))) {
     // Keep static resources on the asset path, including a real 404 for missing
     // chunks. Only page/protocol requests enter the request-scoped renderer.
-    if (!pathname.startsWith('/assets/') && (!/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest'))) {
+    if (!pathname.startsWith('/assets/') && (!/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || (isPersonalizablePublicDocument(pathname) && hasSessionCookie(request.headers.get('Cookie'))))) {
       return render(request);
     }
   }

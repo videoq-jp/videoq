@@ -369,3 +369,56 @@ unchanged budgets.
 Authenticated static-document navigation still needs a cache-safe design.
 The final real-browser acceptance, no-script mobile overflow, CPU/transfer
 measurements and the broader migration remain incomplete.
+
+## Request-specific navigation on static public documents
+
+Guide and legal documents retain build-time bodies. Node, Worker and nginx
+route requests with an actual Better Auth session cookie through the renderer
+for a request-specific masthead; anonymous requests and lookalike cookie
+values stay on the static path. Root requests retain the existing anonymous
+landing/private dashboard distinction. File aliases and slash redirects are
+covered, and assets/private URLs are excluded from this public-document rule.
+
+The server reads the trusted static document with a 1 MiB bound, resolves the
+session/account per request, renders the existing masthead and replaces exactly
+one matching header. It does not mutate the source asset, serialize account
+objects, add browser auth/query providers or cache a user's header. Individual
+responses are `private, no-store` without the static ETag. A session lookup
+failure uses anonymous navigation; an account lookup failure hides admin links
+while retaining verified-session navigation. Public articles remain readable
+during API outages, with an operational header/log marking the lookup failure.
+Missing/oversized/malformed templates fail safely instead of leaking their body.
+
+Validation at the public-document branch:
+
+- Full frontend/RSC build, type checking and ESLint passed.
+- Full unit/coverage run passed 139 files / 1,626 tests, 94.46% lines.
+- Required Node runtime suite passed 33 tests, including five public-navigation
+  cases covering role/locale concurrency, identical static main content, no
+  anonymous API calls, unchanged subsequent anonymous responses, HEAD, aliases,
+  outages, redirects and oversized/malformed document rejection.
+- Local workerd passed eight tests with its one existing HTTP/1 disconnect TODO.
+  The added case checks actual personalized public responses and static reuse.
+- An AMD64 image assembled from the already-tested runtime base and the current
+  cloud build passed nginx private/static routing, lookalike-cookie exclusion,
+  unchanged articles, anonymous isolation and API-outage readability. The
+  ordinary image startup/CSP/shutdown smoke also passed before tightening the
+  cookie matcher; the final routing test passed with the exact final matcher.
+- Public JS accounting remains 3,212 B under unchanged budgets.
+
+The image check used local AMD64 emulation on an ARM host and a cloud-build
+overlay, not a fresh full production Dockerfile build or native CI result.
+Evidence and hashes are in `static-public-2026-11-29/personalized-navigation/`.
+No deployment was performed. New native CI, real-browser visual/keyboard
+checks, focus/history refresh across auth changes and equivalent-condition
+CPU/transfer measurements remain unproven. Earlier anonymous-only performance
+results are not measurements of the authenticated document path.
+
+The asset Worker HTTP suite also passed 19 tests. Its three existing
+browser-dependent cases were explicitly skipped locally, not counted as
+passes. The old blanket ban on `noscript` now checks for the intentional page
+navigation fallback and absence of stale generic fallback text; the one-H1
+and script-policy assertions remain. CI keyboard cases now target the restored
+audience buttons, script-disabled navigation and actual language-menu opening
+instead of the superseded accordion/visible language link. CI still enables
+these cases; their updated browser execution remains unverified locally.
