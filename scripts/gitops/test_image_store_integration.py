@@ -2,6 +2,7 @@
 import json
 import hashlib
 import os
+import re
 from pathlib import Path
 import subprocess
 import uuid
@@ -126,7 +127,16 @@ class K3sImageStoreIntegration(unittest.TestCase):
         image = pins['image_store']['image']
         name = 'videoq-store-k3s-acceptance'
         def command(*args, input=None):
-            return subprocess.run(args, input=input, check=True, text=True, capture_output=True, timeout=240).stdout.strip()
+            try:
+                return subprocess.run(args, input=input, check=True, text=True, capture_output=True, timeout=240).stdout.strip()
+            except subprocess.CalledProcessError as error:
+                def sanitized(text):
+                    text = re.sub(r'(https?://[^\s?]+)\?[^\s]+', r'\1?[redacted]', text or '')
+                    return '\n'.join(line for line in text.splitlines() if not any(word in line.lower() for word in
+                        ('authorization:', 'bearer ', 'password=', 'access_token', 'refresh_token', '"token"', 'kubeconfig')))[-6000:]
+                print('NATIVE_COMMAND_FAILURE ' + json.dumps({'returncode': error.returncode,
+                    'stderr': sanitized(error.stderr), 'stdout': sanitized(error.stdout)}), flush=True)
+                raise
         def node(*args, input=None): return command('docker', 'exec', '-i', name, *args, input=input)
         def read_import_state():
             outputs = []
