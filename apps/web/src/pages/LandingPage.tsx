@@ -67,7 +67,7 @@ export default function LandingPage({ staticDocument = false }: { staticDocument
           <p className="lp-reassurance"><Check size={15} aria-hidden="true" />{t('landing.startNote')}</p>
         </div>
         <div className="lp-demo-wrap">
-          <LandingDemoVideo nativeControls={staticDocument} />
+          <LandingDemoVideo staticDocument={staticDocument} />
         </div>
       </section>
 

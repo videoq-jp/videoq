@@ -3,11 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import LandingPage from '../LandingPage'
 
 describe('LandingPage', () => {
-  it('renders a native video with the original audience buttons and detail layout', () => {
+  it('renders the original video overlay and audience button layout', () => {
     const { container } = render(<LandingPage staticDocument />)
-    expect(container.querySelector('video')).toHaveAttribute('controls')
+    expect(container.querySelector('video')).not.toHaveAttribute('controls')
     expect(container.querySelector('video')).toHaveAttribute('preload', 'none')
-    expect(screen.queryByRole('button', { name: 'landing.film.play' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'landing.film.play' })).toBeInTheDocument()
     expect(container.querySelectorAll('.lp-use-detail')).toHaveLength(1)
     const panels = container.querySelectorAll<HTMLElement>('[data-public-use-panel]')
     expect(panels).toHaveLength(3)

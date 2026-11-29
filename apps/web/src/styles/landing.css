@@ -198,3 +198,5 @@
   .landing *, .landing *::before, .landing *::after { transition: none !important; scroll-behavior: auto !important; }
 
 }
+
+.lp-film [hidden] { display: none !important; }
