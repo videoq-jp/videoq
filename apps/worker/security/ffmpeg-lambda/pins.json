@@ -1,0 +1,24 @@
+{
+  "version": "9.1",
+  "buildVersion": "n9.1-6-gb2efecda3d",
+  "sourceCommit": "b2efecda3dee39d2c66c6600ee2852961a103761",
+  "upstreamRelease": "autobuild-2026-11-28-13-45",
+  "upstreamRepository": "BtbN/FFmpeg-Builds",
+  "license": "LGPL-3.0-or-later",
+  "architectures": {
+    "arm64": {
+      "machine": 183,
+      "platform": "linuxarm64",
+      "archiveSha256": "8e9d939a9519e451495f83197a1c65ac7c374299fbe99849fb6a3bd8f27d9a55",
+      "ffmpegSha256": "86d29c3a5c8b5c4526ad7938a94c77aed740e9f96726029468d90bcf22d407f9",
+      "ffprobeSha256": "50ff8ae63dcf753fb27995c290a0e7d763bcd8b75472c8e84054bdc591d4085f"
+    },
+    "amd64": {
+      "machine": 62,
+      "platform": "linux64",
+      "archiveSha256": "7f91679d65b5443cf9f2944bebb19a2a386aee8244ee9f5a72d13c8e74508e80",
+      "ffmpegSha256": "b98ec30cfc5035f29660de366cd0af913ca347e5f17acf0ebc2778de8ea01677",
+      "ffprobeSha256": "ff86521acf65c2e74ef9c08afa0376ad8066b78388c46a029491ae7e7b93aad1"
+    }
+  }
+}
