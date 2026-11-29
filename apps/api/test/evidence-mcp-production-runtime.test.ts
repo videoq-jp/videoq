@@ -35,7 +35,7 @@ it("uses internal MCP in a production-like Worker without unsafe eval", async ()
       if (!input.response_format) return Response.json({ choices: [{ finish_reason: "stop", message: { role: "assistant", content: "Earlier course evidence." } }] });
       modelCalls++;
       if (JSON.stringify(input.response_format).includes('"requested_video"')) return Response.json({ choices: [{ finish_reason: "stop", message: {
-        role: "assistant", content: JSON.stringify({ requested_video: null, query: "topic", video_ids: null }),
+        role: "assistant", content: JSON.stringify({ needs_course_info: false, requested_video: null, query: "topic", video_ids: null }),
       } }] });
       const searched = input.messages.some(message => message.role === "tool");
       return Response.json({ choices: [{ finish_reason: searched ? "stop" : "tool_calls", message: searched
