@@ -189,6 +189,7 @@ class K3sImageStoreIntegration(unittest.TestCase):
                 # Never must start by the original digest from imported metadata,
                 # rather than silently fetching through a mirror or upstream.
                 pod('mirror-imported-without-pull', 'Never')
+                print(native_import_diagnostics(name), flush=True)
             except BaseException:
                 if created:
                     print(native_import_diagnostics(name), flush=True)

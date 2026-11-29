@@ -50,4 +50,9 @@ jobs:
         env:
           VIDEOQ_IMAGE_STORE_INTEGRATION: '1'
           VIDEOQ_K3S_IMAGE: rancher/k3s@sha256:21ea6e0fac4e3930c2ce8aa40ddd41a8b18cb3e9a0222c030dc005e7e88c4332
-        run: python -m unittest discover -s scripts/gitops -p test_image_store_integration.py -v
+        run: |
+          set -euo pipefail
+          for proof_pass in 1 2 3; do
+            printf 'Native image-store acceptance repetition %s\n' "$proof_pass"
+            python -m unittest discover -s scripts/gitops -p test_image_store_integration.py -v
+          done
