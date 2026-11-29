@@ -82,3 +82,24 @@ test('pricing preserves API permission denials without exposing private errors',
   const mutation = await post('/en/pricing/checkout', { cookie: 'denied' });
   assert.equal(mutation.status, 403);
 });
+
+test('pricing masthead renders session and admin navigation on the server', async () => {
+  for (const role of ['anonymous', 'member', 'admin']) {
+    const response = await fetch(origin + '/en/pricing', { headers: role === 'anonymous' ? {} : { Cookie: `better-auth.session_token=${role}` } });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    const masthead = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+    if (role === 'anonymous') {
+      assert.doesNotMatch(masthead, /data-public-logout=|href="\/en\/videos"|href="\/en\/admin"/);
+      assert.match(masthead, /href="\/en\/login"/);
+    } else {
+      assert.match(masthead, /data-public-logout="\/en\/login"/);
+      assert.match(masthead, /href="\/en\/videos"/);
+      assert.match(masthead, /href="\/en\/settings"/);
+      assert.doesNotMatch(masthead, /href="\/en\/signup"/);
+      assert.equal(masthead.includes('href="/en/admin"'), role === 'admin');
+    }
+    assert.doesNotMatch(html, /must-not-be-serialized/);
+  }
+});
