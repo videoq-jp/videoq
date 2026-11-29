@@ -163,14 +163,11 @@ export async function planInitialSceneSearch(params: {
     const emit = (status: ChatToolProgressEvent["status"]) => {
       if (callId !== undefined) params.writer?.({ toolProgress: { type: "tool_progress", call_id: callId, tool: "get_course_info", status } });
     };
-    emit("running");
-    try {
-      const content = await callRagEvidenceTool(params.client, params.signal, "get_course_info", args, params.evidenceOptions, params.writer, true);
-      metadataMessages.push(new AIMessage({ content: "", tool_calls: [{ id, name: "get_course_info", args, type: "tool_call" }] }),
-        new ToolMessage({ content, tool_call_id: id, name: "get_course_info" }));
-      emit("complete");
-      return recordCatalog(content);
-    } catch (error) { emit("error"); throw error; }
+    const content = await callRagEvidenceTool(params.client, params.signal, "get_course_info", args,
+      params.evidenceOptions, params.writer, true, emit);
+    metadataMessages.push(new AIMessage({ content: "", tool_calls: [{ id, name: "get_course_info", args, type: "tool_call" }] }),
+      new ToolMessage({ content, tool_call_id: id, name: "get_course_info" }));
+    return recordCatalog(content);
   };
   if (unresolvedId) fail();
   if (plan.needs_course_info) {
@@ -283,19 +280,12 @@ export async function retrieveInitialScenes(params: Parameters<typeof planInitia
   const emit = (status: ChatToolProgressEvent["status"]) => params.writer?.({
     toolProgress: { type: "tool_progress", call_id: callId, tool: "search_scenes", status },
   });
-  emit("running");
-  try {
-    const content = await callRagEvidenceTool(params.client, params.signal, "search_scenes",
-      plan, params.evidenceOptions, params.writer, true);
-    emit("complete");
-    const id = `initial_search_${crypto.randomUUID()}`;
-    return [
-      ...metadataMessages,
-      new AIMessage({ content: "", tool_calls: [{ id, name: "search_scenes", args: plan, type: "tool_call" }] }),
-      new ToolMessage({ content, tool_call_id: id, name: "search_scenes" }),
-    ];
-  } catch (error) {
-    emit("error");
-    throw error;
-  }
+  const content = await callRagEvidenceTool(params.client, params.signal, "search_scenes",
+    plan, params.evidenceOptions, params.writer, true, emit);
+  const id = `initial_search_${crypto.randomUUID()}`;
+  return [
+    ...metadataMessages,
+    new AIMessage({ content: "", tool_calls: [{ id, name: "search_scenes", args: plan, type: "tool_call" }] }),
+    new ToolMessage({ content, tool_call_id: id, name: "search_scenes" }),
+  ];
 }

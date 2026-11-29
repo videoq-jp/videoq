@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemorySaver } from "@langchain/langgraph";
+import { HumanMessage } from "@langchain/core/messages";
 import { requestBodyText } from "./helpers/request-body";
 import { chatCompletionResponse } from "./helpers/chat-completion-response";
 import { getCourseInfo } from "../src/repositories/course-repository";
@@ -19,6 +20,7 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
   transcript: "1\n00:01:00,000 --> 00:01:30,000\nWINDOW_EVIDENCE: LeNet uses convolutions.",
 }) }));
 const { runRag, streamRag } = await import("../src/lib/rag");
+const { planInitialSceneSearch, retrieveInitialScenes } = await import("../src/lib/initial-scene-search");
 const providerFetch = globalThis.fetch;
 const env = { OPENAI_API_KEY: "sk-test", OPENAI_BASE_URL: "https://openai.test/v1" } as Bindings;
 const params = { ownerUserId: "00000000-0000-4000-8000-000000000005", courseId: 3,
@@ -559,4 +561,26 @@ describe.skipIf(process.env.SEARCH_PLANNING_LOCAL_REPLAY !== '1')('local model t
       if (ids === undefined) expect(getCourseInfo).not.toHaveBeenCalled();
     }
   }, 120_000);
+});
+
+describe('initial retrieval dispatch progress', () => {
+  it.each(['search', 'metadata'] as const)('does not count a %s cancelled before MCP dispatch', async stage => {
+    const controller = new AbortController();
+    const callTool = vi.fn();
+    const writer = vi.fn();
+    if (stage === 'metadata') plannerTurns = [response({ ...plan, needs_course_info: true })];
+    const input: Parameters<typeof retrieveInitialScenes>[0] = {
+      env, timeoutMs: 1000, signal: controller.signal, messages: [new HumanMessage('GPTとは')],
+      allowedVideoIds: [60, 61],
+      tools: [{ name: 'get_course_info' }] as Parameters<typeof retrieveInitialScenes>[0]['tools'],
+      client: { callTool } as unknown as Parameters<typeof retrieveInitialScenes>[0]['client'],
+      evidenceOptions: { addSource: () => 1, collectContext: () => {} }, writer,
+      // Cancellation after planning/ID allocation is still before dispatch.
+      nextCallId: () => { controller.abort(); return 1; }, selectVideos: () => {},
+    };
+    await expect(stage === 'search' ? retrieveInitialScenes(input) : planInitialSceneSearch(input))
+      .rejects.toMatchObject({ name: 'AbortError' });
+    expect(callTool).not.toHaveBeenCalled();
+    expect(writer.mock.calls.flatMap(([event]) => event.toolProgress ? [event.toolProgress] : [])).toEqual([]);
+  });
 });
