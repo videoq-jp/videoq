@@ -1,0 +1,15 @@
+{
+  "headSha": "77b134ad851aab41afc2a1842b27e56b4bc41b3e",
+  "conclusion": "success",
+  "status": "completed",
+  "url": "https://github.com/videoq-jp/videoq/actions/runs/46323154002",
+  "scope": "Prior feedback source, excludes later course video-row changes",
+  "actualCheckout": "86b33f68106da233e9b3c1d9561fa2059478d13f",
+  "sourceAndCheckoutTree": "e147fb9dfa9a167e0e5127022a161ef9b23775ed",
+  "treeVerifiedBy": "Local source tree and GitHub checkout commit API; checkout and story counts from CI job log",
+  "storybook": {
+    "job": 141535773330,
+    "filesPassed": 66,
+    "testsPassed": 866
+  }
+}

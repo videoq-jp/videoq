@@ -161,3 +161,56 @@ Prior membership head `994c227a` passed CI 46321720071 and Storybook 66 files /
 866 cases. Actual checkout `2debdc1d2f07614b2eaeaaed1056bc57024919eb` and source
 share tree `2bfd72d7db6add8ad2d05a99ab2d17d8e332c7fd`, verified locally and by
 the GitHub commit API. This CI result excludes the later feedback source.
+
+## Prepared video rows connected to original operations
+
+Source `2fa2149ea9ac85be576f10c3e6542899d57918de` adds ServerCourseVideos and its small Client controller.
+The Server prepares the original row/title/badge/drag/removal presentation, and
+passes only IDs, messages and prepared elements to the Client. Full video records
+remain in the Server factory. Selected and dragging class variants come from the
+same presentation helper as the legacy row. The original list frame and empty
+state now have shared pure views used by the legacy screen and Server factory.
+Library-add triggers remain supplied slots; their dialog/action integration is
+not completed by this change. The main detail Server route remains unconnected.
+
+Rows use the actual selection/viewer contexts, owner-scoped membership hook and
+deferred original confirmation/toast provider. Removal does not bubble selection
+events; pending writes retain the original disabled/spinner behavior while
+another row can still be selected. Confirmed writes revalidate the actual Router,
+and removal cannot clear a newer selection. Errors retain media and use the
+original error notification. Members retain selection without management controls;
+mobile retains removal and hides drag handles, and a single desktop video retains
+its original handle.
+
+The detached DND engine registers these div rows. It loads on interaction and
+keeps the row and handle DOM. Its input lifetime stops when videos are hidden,
+admission is lost, management is disabled or writes are pending. Late modules
+cannot revive that input. Restart now clears stale loading/error state in the
+shared deferred loader. Tests exercise actual keyboard sensors and save complete
+order, plus a held import across panel switches. Physical pointer/touch acceptance
+remains outstanding.
+
+Focused checks pass 5 files / 83 cases. A temporary original-main comparison
+used immutable `f6b9bb3e` GroupVideoList and original row source: 6 states match
+the current legacy output after normalizing generated IDs, including numeric
+DND accessibility references. The initial difference was generated IDs only.
+Reference modules and the temporary test were removed; product code was not
+changed to satisfy the comparison. This proves shared legacy extraction fidelity,
+not complete Server-route or browser fidelity. The new Trash2 SVG also matches
+the original Lucide markup in a permanent test.
+
+Full coverage passes 181 files / 1,998 cases (lines 95.78%, branches 86.26%).
+Typecheck, full lint, full build, Node 40 and Worker 13 pass, with existing
+HTTP/1 cancellation TODO 1 and browser hydration disabled. Final production source
+was built; a later test-only refinement is covered by final static/unit checks.
+Unchanged JS regression gates pass: library JA/EN 149,264/149,164 B, course list
+149,251/148,754 B and dashboard 145,610/144,547 B. Three heavy routes still exceed
+final targets. These are existing-route accounting values, not the eventual
+detail closure or observed browser cost. Full Server detail/actions/chat and
+final browser/media/history/BFCache/performance acceptance remain incomplete.
+Evidence: verification-video-rows.json and javascript-video-rows.json.
+
+Prior feedback head `77b134ad` passed CI 46323154002 and Storybook 66 files /
+866 cases. Actual checkout `86b33f68106da233e9b3c1d9561fa2059478d13f` and source
+share tree `e147fb9dfa9a167e0e5127022a161ef9b23775ed`, checked locally and through
+the GitHub commit API. This result excludes later video-row changes.
