@@ -156,3 +156,19 @@ signatures/attestations for that CLI were checked. CD now records the applied
 Terraform Worker version ID and checks that exact ID, private HTML/Flight and
 nonce coverage after deployment. The health gate also passed against a local
 workerd release. This is not evidence of a production deployment.
+
+## Coverage gate follow-up
+
+The CI patch gate identified six uncovered changed lines, limited to the server
+URL helpers and localized navigation calls. Added URL identity cases for exact,
+encoded and malformed locale prefixes, Flight paths, roots and preserved resource
+encoding, plus localized path/options and history navigation through a
+promise-returning router. An encoded locale previously selected the correct
+language but remained in the server route path; the helper now removes only that
+locale segment and leaves encoded course IDs/slashes untouched.
+
+The base-PR coverage run passed **135 files / 1,605 tests**, with 100% line
+coverage for `src/server/runtime.ts`; both changed navigation calls were executed.
+Overall measured line coverage was 94.95%. Typecheck and changed-file lint passed.
+This fixes the measured gap without relaxing the coverage gate. GitHub's updated
+patch result remains authoritative after the follow-up commit runs in CI.

@@ -14,5 +14,9 @@ export function requestLocale(url: string): 'ja' | 'en' {
 
 export function unlocalizedPath(url: string): string {
   const pathname = new URL(url).pathname.replace(/\.rsc$/, '') || '/'
-  return pathname.replace(/^\/(?:en|ja)(?=\/|$)/, '') || '/'
+  const prefix = pathname.split('/')[1]
+  let decoded: string
+  try { decoded = decodeURIComponent(prefix) } catch { return pathname }
+  // Match requestLocale without decoding course IDs, encoded slashes or paths.
+  return decoded === 'en' || decoded === 'ja' ? pathname.slice(prefix.length + 1) || '/' : pathname
 }
