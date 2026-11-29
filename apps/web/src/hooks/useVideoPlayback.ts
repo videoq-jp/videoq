@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { VideoInCourse } from '@videoq/trpc';
 import { timeStringToSeconds } from '@/lib/utils/video';
 import { seekAndPlay } from '@/lib/video/playback';
@@ -6,6 +6,7 @@ import { seekAndPlay } from '@/lib/video/playback';
 interface UseVideoPlaybackOptions {
   /** Optional mounted selection lifetime, independent of reusable numeric video IDs. */
   scope?: object;
+  requireBoundVideo?: boolean;
   selectedVideo: Pick<VideoInCourse, 'id' | 'source_type'> | null;
   onVideoSelect: (videoId: number) => void;
   onMobileSwitch?: () => void;
@@ -13,6 +14,8 @@ interface UseVideoPlaybackOptions {
 
 interface UseVideoPlaybackReturn {
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  bindVideo: (videoId: number, node: HTMLVideoElement) => () => void;
+  cancelPendingVideo: (videoId: number) => void;
   handleVideoSelect: (videoId: number) => void;
   handleVideoCanPlay: (event?: React.SyntheticEvent<HTMLVideoElement>) => void;
   handleVideoPlayFromTime: (videoId: number, startTime: string) => void;
@@ -27,10 +30,12 @@ export function useVideoPlayback({
   onVideoSelect,
   onMobileSwitch,
   scope,
+  requireBoundVideo = false,
 }: UseVideoPlaybackOptions): UseVideoPlaybackReturn {
   const videoRef = useRef<HTMLVideoElement>(null);
   const owner = useRef({ scope, active: true });
   const selectedId = useRef(selectedVideo?.id);
+  const bound = useRef<{ id: number; node: HTMLVideoElement; scope?: object } | null>(null);
   const pendingStartTimeRef = useRef<PlaybackTarget | null>(null);
   const [youtubeStart, setYoutubeStart] = useState<(PlaybackTarget & { seekId: number }) | null>(null);
 
@@ -41,6 +46,24 @@ export function useVideoPlayback({
   }, [scope]);
   useLayoutEffect(() => { selectedId.current = selectedVideo?.id; }, [selectedVideo?.id]);
   const currentOwner = () => owner.current.active && owner.current.scope === scope;
+
+  const bindVideo = useCallback((id: number, node: HTMLVideoElement) => {
+    const binding = { id, node, scope };
+    bound.current = binding; videoRef.current = node;
+    return () => {
+      node.pause();
+      if (bound.current === binding) {
+        bound.current = null;
+        if (videoRef.current === node) videoRef.current = null;
+      }
+    };
+  }, [scope]);
+  const canUse = (node: HTMLVideoElement, id: number) => !node.closest('[hidden]') && (!requireBoundVideo || (bound.current?.node === node && bound.current.id === id && bound.current.scope === scope));
+  const cancelPendingVideo = useCallback((id: number) => {
+    if (!owner.current.active || owner.current.scope !== scope) return;
+    if (pendingStartTimeRef.current?.videoId === id) pendingStartTimeRef.current = null;
+    setYoutubeStart(previous => previous?.videoId === id ? null : previous);
+  }, [scope]);
 
   const handleVideoSelect = (videoId: number) => {
     if (!currentOwner()) return;
@@ -53,7 +76,7 @@ export function useVideoPlayback({
     if (!currentOwner()) return;
     const target = pendingStartTimeRef.current;
     const videoElement = event?.currentTarget ?? videoRef.current;
-    if (target && target.scope === scope && target.videoId === selectedId.current && videoElement && videoElement === videoRef.current) {
+    if (target && target.scope === scope && target.videoId === selectedId.current && videoElement && videoElement === videoRef.current && canUse(videoElement, target.videoId)) {
       pendingStartTimeRef.current = null;
       seekAndPlay(videoElement, target.seconds);
     }
@@ -65,7 +88,7 @@ export function useVideoPlayback({
 
     onMobileSwitch?.();
 
-    if (selectedId.current === videoId && videoRef.current) {
+    if (selectedId.current === videoId && videoRef.current && canUse(videoRef.current, videoId)) {
       pendingStartTimeRef.current = null;
       setYoutubeStart(null);
       seekAndPlay(videoRef.current, seconds);
@@ -83,6 +106,8 @@ export function useVideoPlayback({
 
   return {
     videoRef,
+    bindVideo,
+    cancelPendingVideo,
     handleVideoSelect,
     handleVideoCanPlay,
     handleVideoPlayFromTime,

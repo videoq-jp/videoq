@@ -1,3 +1,4 @@
+import type { PreparedCourseVideo } from '../rsc/course-selection-contract';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '@videoq/trpc';
 import { CourseOverviewView } from '../components/video/CourseOverviewView';
@@ -7,7 +8,7 @@ import { features } from '../lib/deployment';
 import { requestScope } from './request-scope.server';
 
 /** Native prepared elements; the Client player adds only refs, events and seek state. */
-export function courseVideoPresentation(video: VideoInCourse | null, courseDescription: string, t: TFunction, capabilities = { youtubeEnabled: features.youtube }) {
+export function courseVideoPresentation(video: VideoInCourse | null, courseDescription: string, t: TFunction, capabilities = { youtubeEnabled: features.youtube }): PreparedCourseVideo {
   const title = video?.title ?? t('videos.courseDetail.playerPlaceholder');
   const scope = requestScope();
   const api = new URL(API_URL, scope.runtime.publicOrigin ?? scope.request.url);

@@ -9,6 +9,7 @@ function video(id: number, source_type: VideoInCourse['source_type'] = 'uploaded
 function player() {
   const element = document.createElement('video');
   vi.spyOn(element, 'play').mockResolvedValue();
+  vi.spyOn(element, 'pause').mockImplementation(() => {});
   return element;
 }
 
@@ -137,6 +138,38 @@ describe('useVideoPlayback', () => {
     act(() => retainedPlay(1, '00:02:00'));
     expect(element.currentTime).toBe(0); expect(element.play).not.toHaveBeenCalled();
     expect(onVideoSelect).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it('requires a matching native binding when metadata arrives ahead of the media element', () => {
+    const { result, rerender } = renderHook(({ selectedVideo }) => useVideoPlayback({ selectedVideo, onVideoSelect: vi.fn(), requireBoundVideo: true }), { initialProps: { selectedVideo: video(1) } });
+    const previous = player(), target = player();
+    const detach = result.current.bindVideo(1, previous);
+    act(() => result.current.handleVideoPlayFromTime(2, '00:02:00'));
+    rerender({ selectedVideo: video(2) });
+    act(() => result.current.handleVideoCanPlay()); expect(previous.currentTime).toBe(0);
+    const detachTarget = result.current.bindVideo(2, target);
+    detach(); expect(result.current.videoRef.current).toBe(target);
+    act(() => result.current.handleVideoCanPlay()); expect(target.currentTime).toBe(120);
+    detachTarget(); expect(result.current.videoRef.current).toBeNull(); expect(target.pause).toHaveBeenCalled();
+  });
+
+  it('does not autoplay a pending seek while its private container is hidden', () => {
+    const { result, rerender } = renderHook(({ selectedVideo }) => useVideoPlayback({ selectedVideo, onVideoSelect: vi.fn(), requireBoundVideo: true }), { initialProps: { selectedVideo: video(1) } });
+    act(() => result.current.handleVideoPlayFromTime(2, '00:02:00'));
+    rerender({ selectedVideo: video(2) });
+    const element = player(), container = document.createElement('div'); container.hidden = true; container.append(element);
+    const detach = result.current.bindVideo(2, element);
+    act(() => result.current.handleVideoCanPlay()); expect(element.currentTime).toBe(0); expect(element.play).not.toHaveBeenCalled();
+    detach();
+  });
+
+  it('cancels a removed video seek without cancelling a newer target', () => {
+    const { result, rerender } = renderHook(({ selectedVideo }) => useVideoPlayback({ selectedVideo, onVideoSelect: vi.fn() }), { initialProps: { selectedVideo: video(1) } });
+    act(() => { result.current.handleVideoPlayFromTime(2, '00:02:00'); result.current.cancelPendingVideo(2); });
+    rerender({ selectedVideo: video(2) }); const element = player(); result.current.videoRef.current = element;
+    act(() => result.current.handleVideoCanPlay()); expect(element.currentTime).toBe(0);
+    act(() => { result.current.handleVideoPlayFromTime(3, '00:03:00'); result.current.cancelPendingVideo(2); });
+    rerender({ selectedVideo: video(3) }); act(() => result.current.handleVideoCanPlay()); expect(element.currentTime).toBe(180);
   });
 
 });
