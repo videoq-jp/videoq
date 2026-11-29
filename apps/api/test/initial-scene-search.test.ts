@@ -19,6 +19,7 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
   transcript: "1\n00:01:00,000 --> 00:01:30,000\nWINDOW_EVIDENCE: LeNet uses convolutions.",
 }) }));
 const { runRag, streamRag } = await import("../src/lib/rag");
+const providerFetch = globalThis.fetch;
 const env = { OPENAI_API_KEY: "sk-test", OPENAI_BASE_URL: "https://openai.test/v1" } as Bindings;
 const params = { ownerUserId: "00000000-0000-4000-8000-000000000005", courseId: 3,
   videoIds: [60, 61], locale: "ja", messages: [{ role: "user", content: "GPTとは" }] };
@@ -521,4 +522,41 @@ describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ s
     expect(getCourseInfo).toHaveBeenCalledTimes(1);
     expect(fixture.search).not.toHaveBeenCalled();
   });
+});
+
+// Optional local Qwen replay. Start the pinned CPU model on loopback port 18761;
+// no production data or credentials are sent. Only planning uses the real model.
+describe.skipIf(process.env.SEARCH_PLANNING_LOCAL_REPLAY !== '1')('local model topic/selection replay', () => {
+  it.each([
+    { question: '動画では、インターネットで「敵対的環境コース」を検索すると何の住所が出てくると述べていますか？', ids: undefined },
+    { question: "What do the videos say about searching for 'adversarial environments'?", ids: undefined },
+    { question: 'GPTとは', ids: undefined },
+    { question: '「CNN LeNet」の動画を説明して', ids: [61] },
+    { question: '「TypeScript」と「CNN LeNet」の2本の動画を比較して', ids: [60, 61] },
+    { question: '「存在しない講義」の動画を説明して', ids: null },
+  ])('preserves the application scope for $question', async ({ question, ids }) => {
+    vi.stubGlobal('fetch', async (_url: unknown, init: RequestInit) => {
+      const body = JSON.parse(requestBodyText(init.body));
+      requests.push(body);
+      if (['videoq_search_plan', 'videoq_video_selection'].includes(body.response_format?.json_schema?.name)) {
+        expect(body.tools ?? []).toEqual([]);
+        return providerFetch('http://127.0.0.1:18761/v1/chat/completions', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body), signal: init.signal,
+        });
+      }
+      return chatCompletionResponse(answer(), body.stream);
+    });
+    const runtimeEnv = { LLM_API_KEY: 'local-replay', LLM_BASE_URL: 'http://127.0.0.1:18761/v1',
+      LLM_MODEL: 'chat-local', LLM_MAX_TOKENS: '4096', LLM_SEPARATE_TOOL_SCHEMA: 'true' } as Bindings;
+    const result = execute(false, { messages: [{ role: 'user', content: question }] }, runtimeEnv);
+    if (ids === null) {
+      await expect(result).rejects.toMatchObject({ name: 'VideoSelectionError' });
+      expect(fixture.search).not.toHaveBeenCalled();
+    } else {
+      await result;
+      expect(fixture.search.mock.calls[0][1]).toEqual(ids);
+      if (ids === undefined) expect(getCourseInfo).not.toHaveBeenCalled();
+    }
+  }, 120_000);
 });

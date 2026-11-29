@@ -9,6 +9,19 @@ import type { Bindings } from '../src/types/bindings';
 const fixture = vi.hoisted(() => ({ search: vi.fn(), course: vi.fn() }));
 vi.mock('../src/repositories/vector-repository', () => ({ openSceneSearch: async () => ({ search: fixture.search, close: async () => {} }) }));
 vi.mock('../src/repositories/course-repository', () => ({ getCourseInfo: fixture.course }));
+// Additional subtitle/navigation requests use the same frozen evidence as
+// search; never fall through to a real database in this isolated replay.
+vi.mock('../src/repositories/video-evidence-repository', () => ({ getVideoEvidence: async (
+  _env: unknown, scope: { videoIds: readonly number[] }, id: number,
+) => {
+  if (!scope.videoIds.includes(id)) return null;
+  const hits = await fixture.search.mock.results[0]?.value ?? [];
+  const scenes = hits.filter((hit: any) => hit.videoId === id);
+  if (!scenes.length) return null;
+  const timestamp = (value: string) => value.includes('.') ? value.replace('.', ',') : `${value},000`;
+  return { id, title: scenes[0].videoTitle, sourceType: 'uploaded', fileKey: 'replay', transcriptTooLarge: false,
+    transcript: scenes.map((hit: any, index: number) => `${index + 1}\n${timestamp(hit.startTime)} --> ${timestamp(hit.endTime)}\n${hit.content}`).join('\n\n') };
+} }));
 const { runRag, streamRag } = await import('../src/lib/rag');
 const fetchProvider = globalThis.fetch;
 afterEach(() => vi.unstubAllGlobals());
