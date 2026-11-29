@@ -60,7 +60,9 @@ for (const path of publicPaths()) {
   for (const locale of ['ja', 'en']) {
     const url = localizedPath(path, locale);
     const staticDocument = isStaticPublicDocument(path);
-    const body = staticDocument ? await renderPublicDocument(path, locale) : await renderPage(url, locale);
+    // Pricing's build-only fallback has native navigation and an explicit catalog
+    // outage state; the live renderer replaces its complete body at request time.
+    const body = staticDocument || path === '/pricing' ? await renderPublicDocument(path, locale) : await renderPage(url, locale);
     if (!/<h1[\s>]/.test(body)) throw new Error(`Prerendered ${url} has no heading`);
     // The CSP blocks inline scripts, so one here would break hydration in production.
     if (/<script(?![^>]*type="application\/ld\+json")/.test(body)) throw new Error(`Prerendered ${url} has an inline script`);

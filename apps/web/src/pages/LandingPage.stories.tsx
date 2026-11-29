@@ -39,7 +39,7 @@ export const EnglishMobile: Story = { globals: { locale: 'en', viewport: { value
 export const LegacyAdShowsDefaultUseCase: Story = {
   parameters: { pathname: '/?audience=training' },
   async play({ canvas }) {
-    await expect(canvas.getByRole('button', { name: i18n.t('landing.uses.courses.label') })).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByText(i18n.t('landing.uses.courses.label')).closest('details')).toHaveAttribute('open');
     await expect(canvas.getByRole('heading', { name: i18n.t('landing.uses.courses.title') })).toBeVisible();
   },
 };
@@ -84,9 +84,9 @@ export const CatalogUnavailable: Story = {
 };
 export const UseCasesAndFaq: Story = {
   async play({canvas,userEvent}) {
-    const training=canvas.getByRole('button',{name:i18n.t('landing.uses.training.label')});
-    training.focus();await userEvent.keyboard(' ');
-    await expect(training).toHaveAttribute('aria-pressed','true');
+    const training=canvas.getByText(i18n.t('landing.uses.training.label')).closest('summary')!;
+    await userEvent.click(training);
+    await expect(training.closest('details')).toHaveAttribute('open');
     await expect(canvas.getByRole('heading',{name:i18n.t('landing.uses.training.title')})).toBeVisible();
     await userEvent.click(canvas.getByText(i18n.t('landing.faq.accounts.question')));
     await expect(canvas.getByText(i18n.t('landing.faq.accounts.answer'))).toBeVisible();

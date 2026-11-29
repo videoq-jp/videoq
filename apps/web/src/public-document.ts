@@ -1,6 +1,13 @@
 import { LANDING_PLACEMENTS } from './lib/landingEvents';
 import { startLandingVisit, trackLandingEvent } from './lib/landingAnalytics';
 
+// Preserve the existing saved-language behavior without hydrating the document.
+try {
+  if (document.documentElement.lang === 'ja' && localStorage.getItem('videoq.locale') === 'en') {
+    location.replace(`/en${location.pathname}${location.search}${location.hash}`);
+  }
+} catch { /* The URL remains authoritative when storage is unavailable. */ }
+
 if (/^\/(?:en\/)?pricing$/.test(location.pathname) || /^\/(?:en\/?)?$/.test(location.pathname) || /^\/(?:en\/)?guides(?:\/|$)/.test(location.pathname)) startLandingVisit();
 
 document.addEventListener('click', (event) => {
@@ -10,6 +17,7 @@ document.addEventListener('click', (event) => {
   const locale = link.dataset.publicLocale;
   if (locale === 'ja' || locale === 'en') {
     try { localStorage.setItem('videoq.locale', locale); } catch { /* Navigation works without storage. */ }
+    document.cookie = `videoq.locale=${locale}; Path=/; SameSite=Lax; Max-Age=31536000${location.protocol === 'https:' ? '; Secure' : ''}`;
   }
   const url = new URL(link.href);
   if (url.origin !== location.origin) return;
