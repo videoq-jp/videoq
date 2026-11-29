@@ -35,12 +35,13 @@ const { renderPublicDocument, publicDocumentMetadata } = await import(pathToFile
 const publicBuild = await build({
   configFile: false, root: web, publicDir: false, logLevel: 'error',
   build: { outDir: dist, emptyOutDir: false, minify: true,
-    rollupOptions: { input: resolve(web, 'src/public-document.ts') } },
+    rollupOptions: { input: { public: resolve(web, 'src/public-document.ts'), pricing: resolve(web, 'src/styles/pricing.css') } } },
 });
 const publicOutput = (Array.isArray(publicBuild) ? publicBuild : [publicBuild]).flatMap(result => result.output);
 const publicEntry = publicOutput.find(item => item.type === 'chunk' && item.isEntry);
 if (!publicEntry) throw new Error('Missing public document enhancement');
 const publicStyles = publicOutput.filter(item => item.type === 'asset' && item.fileName.endsWith('.css'));
+if (publicStyles.length !== 1) throw new Error('Expected a dedicated pricing stylesheet');
 const graphPath = resolve(web, 'node_modules/.cache/videoq-javascript-graph.json');
 const graph = JSON.parse(await readFile(graphPath, 'utf8'));
 graph.chunks.push(...publicOutput.filter(item => item.type === 'chunk').map(chunk => ({
@@ -64,7 +65,7 @@ for (const path of publicPaths()) {
     // The CSP blocks inline scripts, so one here would break hydration in production.
     if (/<script(?![^>]*type="application\/ld\+json")/.test(body)) throw new Error(`Prerendered ${url} has an inline script`);
     const pageTemplate = staticDocument || path === '/pricing' ? publicDocumentTemplate(template, publicDocumentMetadata(path, locale)).replace('</body>', `<script type="module" src="/${publicEntry.fileName}"></script></body>`) : template;
-    const styledTemplate = staticDocument && path === '/'
+    const styledTemplate = path === '/pricing'
       ? pageTemplate.replace('</head>', `${publicStyles.map(asset => `<link rel="stylesheet" href="/${asset.fileName}">`).join('')}</head>`) : pageTemplate;
     const html = styledTemplate.replace(ROOT, () => `<div id="root">${path === "/pricing" ? "<!--videoq:pricing-->" : ""}${body}${path === "/pricing" ? "<!--/videoq:pricing-->" : ""}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
     const file = resolve(dist, `.${pageFile(url)}`);

@@ -5,10 +5,10 @@
     {
       "name": "landing-ja",
       "path": "/",
-      "htmlBytes": 48015,
+      "htmlBytes": 47939,
       "inlineJavascriptBytes": 0,
-      "javascriptBytes": 5369,
-      "gzipBytes": 2018,
+      "javascriptBytes": 5925,
+      "gzipBytes": 2200,
       "regressionLimitGzipBytes": 20000,
       "targetGzipBytes": 20000,
       "regressionPassed": true,
@@ -16,16 +16,16 @@
       "forbidden": [],
       "targetForbidden": [],
       "files": [
-        "assets/public-document-C2jB7UZh.js"
+        "assets/public-DKmq31TB.js"
       ]
     },
     {
       "name": "landing-en",
       "path": "/en/",
-      "htmlBytes": 46180,
+      "htmlBytes": 46104,
       "inlineJavascriptBytes": 0,
-      "javascriptBytes": 5369,
-      "gzipBytes": 2018,
+      "javascriptBytes": 5925,
+      "gzipBytes": 2200,
       "regressionLimitGzipBytes": 20000,
       "targetGzipBytes": 20000,
       "regressionPassed": true,
@@ -33,16 +33,16 @@
       "forbidden": [],
       "targetForbidden": [],
       "files": [
-        "assets/public-document-C2jB7UZh.js"
+        "assets/public-DKmq31TB.js"
       ]
     },
     {
       "name": "guide-index",
       "path": "/guides",
-      "htmlBytes": 10984,
+      "htmlBytes": 10975,
       "inlineJavascriptBytes": 0,
-      "javascriptBytes": 5369,
-      "gzipBytes": 2018,
+      "javascriptBytes": 5925,
+      "gzipBytes": 2200,
       "regressionLimitGzipBytes": 10000,
       "targetGzipBytes": 10000,
       "regressionPassed": true,
@@ -50,16 +50,16 @@
       "forbidden": [],
       "targetForbidden": [],
       "files": [
-        "assets/public-document-C2jB7UZh.js"
+        "assets/public-DKmq31TB.js"
       ]
     },
     {
       "name": "guide",
       "path": "/guides/:slug",
-      "htmlBytes": 27774,
+      "htmlBytes": 27765,
       "inlineJavascriptBytes": 0,
-      "javascriptBytes": 5369,
-      "gzipBytes": 2018,
+      "javascriptBytes": 5925,
+      "gzipBytes": 2200,
       "regressionLimitGzipBytes": 10000,
       "targetGzipBytes": 10000,
       "regressionPassed": true,
@@ -67,16 +67,16 @@
       "forbidden": [],
       "targetForbidden": [],
       "files": [
-        "assets/public-document-C2jB7UZh.js"
+        "assets/public-DKmq31TB.js"
       ]
     },
     {
       "name": "legal",
       "path": "/terms",
-      "htmlBytes": 18514,
+      "htmlBytes": 18505,
       "inlineJavascriptBytes": 0,
-      "javascriptBytes": 5369,
-      "gzipBytes": 2018,
+      "javascriptBytes": 5925,
+      "gzipBytes": 2200,
       "regressionLimitGzipBytes": 5000,
       "targetGzipBytes": 5000,
       "regressionPassed": true,
@@ -84,16 +84,16 @@
       "forbidden": [],
       "targetForbidden": [],
       "files": [
-        "assets/public-document-C2jB7UZh.js"
+        "assets/public-DKmq31TB.js"
       ]
     },
     {
       "name": "pricing",
       "path": "/pricing",
-      "htmlBytes": 19465,
+      "htmlBytes": 19515,
       "inlineJavascriptBytes": 0,
-      "javascriptBytes": 5369,
-      "gzipBytes": 2018,
+      "javascriptBytes": 5925,
+      "gzipBytes": 2200,
       "regressionLimitGzipBytes": 20000,
       "targetGzipBytes": 20000,
       "regressionPassed": true,
@@ -101,7 +101,7 @@
       "forbidden": [],
       "targetForbidden": [],
       "files": [
-        "assets/public-document-C2jB7UZh.js"
+        "assets/public-DKmq31TB.js"
       ]
     },
     {

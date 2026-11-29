@@ -13,7 +13,8 @@ is used at build time only; these documents are not hydrated. Links from the
 application into these documents perform a document navigation.
 
 The sole browser entry implements existing aggregate analytics respecting DNT and GPC
-and remembers an explicitly selected language. It imports no React, Router,
+and remembers an explicitly selected language, retries media, and synchronizes
+the selected pricing interval with its URL. It imports no React, Router,
 Query, authentication, Markdown, math, chart or media-processing runtime. All
 content and navigation work without that entry. Localized title, description,
 canonical and alternate-language metadata are emitted at build time, including
@@ -27,7 +28,7 @@ when the static files are served without the Cloudflare HTMLRewriter.
   accounting and performance-fixture tests also passed.
 - Existing legal-page and translation-key unit checks: 12 tests passed.
 - [Build accounting](static-public-2026-11-29/build-budget.json): guide index,
-  guide, terms, pricing and landing documents each require 2,018 bytes of individually gzipped JavaScript,
+  guide, terms, pricing and landing documents each require 2,200 bytes of individually gzipped JavaScript,
   with no forbidden dependencies. Earlier pre-migration accounting was about
   398–411 kB. These are build measurements, not observed wire bytes or CPU/CWV.
 - The lowered regression ceilings now enforce the actual exit budgets (10 kB
@@ -81,7 +82,9 @@ the live view. Cloudflare explicitly routes pricing to the renderer; Node also
 bypasses static lookup for pricing and redirects the `.html` alias to the live
 URL. On-premises feature policy continues to reject the billing routes.
 
-Interval links and language links preserve month/year in the URL. Anonymous
+Native radio controls select the monthly/yearly grids from the same live catalog.
+CSS alone switches prices and purchase forms, including with JavaScript disabled.
+The small enhancement synchronizes the URL and language links when JavaScript is enabled. Anonymous
 visitors receive signup links with their pricing return URL. Free subscribers
 receive checkout forms; paid subscribers manage changes through portal forms.
 The server checks Origin, content type, duplicate fields, an 8 KiB retained-body
@@ -133,7 +136,6 @@ tests**. The complete build passed with the corrected navigation boundary.
 
 ## Remaining
 
-- Apply the measured follow-ups in the public performance report: native pricing interval selection and duplicate LP CSS removal, then verify their effects.
 - Application migration budgets still fail; #1820–#1822 remain.
 - #1818 CI and remaining acceptance evidence; this work is stacked after its
   draft PR and does not make those gates complete.
@@ -144,17 +146,18 @@ tests**. The complete build passed with the corrected navigation boundary.
 See [the comparative report](static-public-2026-11-29/performance.md) and
 [raw summary](static-public-2026-11-29/comparison-summary.json): 48 samples and
 60 verified operations, using the pre-public-migration source with an identical
-dependency lock. Cold initial JavaScript fell about 99.5%; observed total transfer
-fell about 63–72%. Whole-page script counters include extension work and are not
-isolated application CPU. Pricing document reloads add API requests and worst-case
-cold navigation cost; native interval selection from the already-fetched catalog
-is therefore still required. Inspection also found redundant LP CSS delivery.
+dependency lock. Cold initial JavaScript fell about 99.4%; observed total transfer
+fell about 63–73%. Whole-page script counters include extension work and are not
+isolated application CPU. The initial document-navigation implementation added API requests during pricing
+interval selection. The follow-up uses native radio/CSS selection from the same
+catalog, and removes the duplicate landing stylesheet. The original measurements
+are retained in `reload-baseline/` for comparison.
 
 The [script-disabled mobile matrix](static-public-2026-11-29/no-javascript-matrix.json)
 passed 22 Japanese/English cases for localized h1, HTML language and no document
 horizontal overflow. These replace the previously outstanding public display
 matrix and initial performance comparison, without asserting a full assistive
-technology audit or closing the remaining pricing/CSS work.
+technology audit or completion of the application migration.
 
 
 Validation of the measurement follow-up: frontend coverage **136 files / 1,610
@@ -167,3 +170,24 @@ unhealthy; this is an open runtime acceptance failure, not a green CI result.
 The previously built local ARM image remains healthy with the same installer API
 and storage-origin settings, so that probe alone does not explain or resolve the
 CI image failure. Runtime diagnostics/reproduction must continue in #1818.
+
+## Native interval and stylesheet follow-up
+
+Monthly/yearly radio inputs and CSS now select the two grids rendered from the
+same live API catalog. Each grid carries its own correct signup return URL and
+checkout interval/lookup key. The optional URL aid adds 182 gzip bytes, making
+the shared browser entry **2,200 B**. Selection and checkout forms remain usable
+without JavaScript. The landing entry no longer imports its already-included
+stylesheet; cold browser samples request only one landing CSS asset.
+
+The refreshed comparison contains 48 samples / 60 operations. All 12 native
+pricing operations retain their document; each journey reads the HTML once and
+makes only the two initial internal API calls. Pricing journey transfer is
+158,119 B cold / 8,648 B warm, versus 467,012 B / 11,381 B for the superseded
+reload implementation. Delayed favicon/logo loads are included in those totals.
+See the comparative report for limitations and archived reload measurements.
+
+After this change: full lint/typechecks passed, coverage **136 files / 1,610 tests
+passed** (94.96% lines), **9** JavaScript/template/fixture tests and **25** Node
+HTTP/security tests passed. The complete build passed; workerd remains **7 pass /
+1 existing HTTP/1 disconnect TODO**, not a fully passing disconnect test.

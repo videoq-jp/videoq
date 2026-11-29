@@ -21,6 +21,12 @@ for (const scenario of ['landing', 'guide', 'legal', 'pricing']) {
       || ['cold', 'warm'].some(cache => report.runs.filter(run => run.cache === cache).length !== 3)
       || report.runs.some(run => run.operations.length !== (scenario === 'pricing' ? 2 : 1))
       || report.runs.length !== 6 || report.runs.some(run => run.observers.errors.filter(Boolean).length || run.operations.some(operation => operation.after.observers.errors.filter(Boolean).length))) throw new Error(`Incomplete or failed ${scenario}/${variant} samples`);
+    if (scenario === 'pricing' && variant === 'native' && report.runs.some(run =>
+      run.operations.some(operation => !operation.sameDocument)
+      || run.serverRequests.filter(request => request.path === '/pricing').length !== 1
+      || run.serverRequests.filter(request => request.path.startsWith('/api/')).length !== 2)) {
+      throw new Error('Pricing interval selection must retain its document and initial API snapshot');
+    }
     versions[variant] = { source: report.source, summaries: summarize(report).map(summary => {
       const runs = report.runs.filter(run => run.cache === summary.cache);
       return { ...summary, medians: { ...summary.medians,
@@ -29,6 +35,9 @@ for (const scenario of ['landing', 'guide', 'legal', 'pricing']) {
           + run.operations.reduce((sum, operation) => sum + (operation.sameDocument ? 0 : operation.after.navigation[0]?.transferSize ?? 0) + resourceBytes(operation.after), 0))),
       } };
     }) };
+  }
+  for (const key of ['controlHtmlSha256', 'controlSourcePatchSha256', 'fixtureSourceSha256', 'pageReadinessInstrumentationSha256']) {
+    if (versions.control.source[key] !== versions.native.source[key]) throw new Error(`Mismatched ${scenario} comparison input: ${key}`);
   }
   rows.push({ scenario, ...versions });
 }

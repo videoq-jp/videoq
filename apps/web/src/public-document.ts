@@ -1,4 +1,3 @@
-import './styles/landing.css';
 import { LANDING_PLACEMENTS } from './lib/landingEvents';
 import { startLandingVisit, trackLandingEvent } from './lib/landingAnalytics';
 
@@ -32,5 +31,28 @@ for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-publ
   player?.querySelector('[data-public-video-retry]')?.addEventListener('click', () => {
     if (error) error.hidden = true;
     video.load();
+  });
+}
+
+
+const intervals = document.querySelector<HTMLFieldSetElement>('[data-pricing-interval]');
+if (intervals) {
+  const syncLinks = (interval: string) => {
+    const url = new URL(location.href);
+    url.searchParams.set('interval', interval);
+    history.replaceState(history.state, '', url);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+      const target = new URL(link.href);
+      target.searchParams.set('interval', interval);
+      link.href = target.href;
+    }
+  };
+  intervals.addEventListener('change', event => {
+    if (event.target instanceof HTMLInputElement && event.target.name === 'billing-interval') syncLinks(event.target.value);
+  });
+  // Native radio selection, prices and purchase inputs work without this URL aid.
+  window.addEventListener('pageshow', () => {
+    const selected = intervals.querySelector<HTMLInputElement>('input[name="billing-interval"]:checked');
+    if (selected) syncLinks(selected.value);
   });
 }

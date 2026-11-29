@@ -40,9 +40,13 @@ const ready=async page=>{
 };
 const article=async page=>{await page.click('main a[href="/guides/online-course-questions"]',{label:'Read course question guide',timeout:15000});await page.waitForURL('**/guides/online-course-questions');if(variant==='native')await page.waitForLoadState('load',{timeout:45000});await page.waitForFunction(()=>document.body.textContent.includes('動画講座の質問対応をAIで軽くする方法'));};
 const interval=target=>async page=>{
-  await page.click(variant==='control'?'loc=role:button[name="'+(target==='year'?'年額':'月額')+'"]':'a[href="/pricing?interval='+target+'"]',{label:target==='year'?'Show yearly pricing':'Show monthly pricing'});
-  if(variant==='native'){await page.waitForURL('**/pricing?interval='+target);await page.waitForLoadState('load',{timeout:45000});}
-  await page.waitForFunction(text=>document.body?.textContent?.includes(text),target==='year'?'14,800':'1,480');
+  if(variant==='native'){
+    await page.click('label[for="pricing-'+target+'"]',{label:target==='year'?'Show yearly pricing':'Show monthly pricing'});
+    await page.waitForFunction(value=>document.getElementById('pricing-'+value)?.checked&&getComputedStyle(document.querySelector('[data-pricing-period="'+value+'"]')).display!=='none'&&new URLSearchParams(location.search).get('interval')===value,target);
+  }else{
+    await page.click('loc=role:button[name="'+(target==='year'?'年額':'月額')+'"]',{label:target==='year'?'Show yearly pricing':'Show monthly pricing'});
+    await page.waitForFunction(text=>document.body?.textContent?.includes(text),target==='year'?'14,800':'1,480');
+  }
 };
 const interactions=name==='pricing'?[{name:'show-yearly-pricing',run:interval('year')},{name:'show-monthly-pricing',run:interval('month')}]
   :name==='legal'?[{name:'focus-privacy-navigation',run:async page=>{await page.focus('footer a[href="/privacy"]');await page.waitForFunction(()=>document.activeElement?.getAttribute('href')==='/privacy');}}]

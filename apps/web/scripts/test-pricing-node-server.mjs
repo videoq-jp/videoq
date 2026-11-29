@@ -30,7 +30,10 @@ test('Node pricing uses live catalog, private caching and HTML-only bootstrap', 
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   const html = await response.text();
   assert.match(html, /USD\s*123\.40/);
-  assert.match(html, /href="\/en\/pricing\?interval=month"/);
+  assert.match(html, /data-pricing-interval/);
+  assert.match(html, /id="pricing-year"[^>]*checked/);
+  assert.match(html, /data-pricing-period="month"/);
+  assert.match(html, /data-pricing-period="year"/);
   assert.doesNotMatch(html, /entry\.browser|__videoqRecover|<form method="post"/);
   assert.equal([...html.matchAll(/<script\b[^>]*\bsrc=/gi)].length, 1);
   const head = await fetch(origin + '/en/pricing', { method: 'HEAD' });

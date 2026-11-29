@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server.edge';
 import { StaticRouter } from 'react-router';
 import { I18nextProvider, useTranslation } from 'react-i18next';
@@ -20,12 +21,14 @@ function PricingContent({ model }: { model: PricingDocumentModel }) {
     {model.actionFailed && <p role="alert" className="mb-6">{t('pricing.actionFailed')}</p>}
     {model.unavailable && <div role="alert" className="mb-6"><p>{t('pricing.catalogUnavailable')}</p>
       <a className="site-inline-link" href={next}>{t('pricing.retry')}</a></div>}
-    <nav className="mb-8 flex gap-4" aria-label={model.locale === 'en' ? 'Billing interval' : '請求間隔'}>
-      <Button asChild variant={model.interval === 'month' ? 'solid-fill' : 'outline'}><a href={`${base}?interval=month`} aria-current={model.interval === 'month' ? 'page' : undefined}>{t('pricing.monthly')}</a></Button>
-      <Button asChild variant={model.interval === 'year' ? 'solid-fill' : 'outline'}><a href={`${base}?interval=year`} aria-current={model.interval === 'year' ? 'page' : undefined}>{t('pricing.yearly')}</a></Button>
-    </nav>
-    <div className="grid gap-6 md:grid-cols-3">
-      {model.plans.filter(plan => plan.code === 'free' || plan.interval === model.interval).map(plan => {
+    <fieldset className="pricing-document" data-pricing-interval>
+      <legend className="sr-only">{model.locale === 'en' ? 'Billing interval' : '請求間隔'}</legend>
+      {(['month', 'year'] as const).map(interval => <Fragment key={interval}>
+        <input className="sr-only" type="radio" name="billing-interval" id={`pricing-${interval}`} value={interval} defaultChecked={model.interval === interval} />
+        <Button asChild variant="outline" className="mb-8 mr-2"><label htmlFor={`pricing-${interval}`}>{t(interval === 'month' ? 'pricing.monthly' : 'pricing.yearly')}</label></Button>
+      </Fragment>)}
+      {(['month', 'year'] as const).map(interval => <div key={interval} data-pricing-period={interval} className="grid gap-6 md:grid-cols-3">
+      {model.plans.filter(plan => plan.code === 'free' || plan.interval === interval).map(plan => {
         const action = planPurchaseAction(model.currentPlan, plan.code);
         const price = new Intl.NumberFormat(model.locale === 'ja' ? 'ja-JP' : 'en-US', {
           style: 'currency', currency: plan.currency.toUpperCase(), currencyDisplay: plan.currency === 'usd' ? 'code' : 'symbol',
@@ -33,7 +36,7 @@ function PricingContent({ model }: { model: PricingDocumentModel }) {
         return <section key={plan.code} className={`flex flex-col border border-solid-gray-420 p-6 ${plan.code === model.currentPlan ? 'border-2 border-blue-900' : ''}`}>
           <h2 className="mb-2 text-std-20B-150">{t(`pricing.plans.${plan.code}.name`)}</h2>
           <p className="mb-4 text-std-17N-170">{t(`pricing.plans.${plan.code}.blurb`)}</p>
-          <p className="mb-6 text-std-20B-150">{plan.code === 'free' ? t('pricing.freePrice') : `${price}${t(model.interval === 'year' ? 'pricing.perYear' : 'pricing.perMonth')}`}</p>
+          <p className="mb-6 text-std-20B-150">{plan.code === 'free' ? t('pricing.freePrice') : `${price}${t(interval === 'year' ? 'pricing.perYear' : 'pricing.perMonth')}`}</p>
           <ul className="mb-6 flex-1 space-y-2 text-std-17N-170">
             <li>{t('pricing.limits.storage', { gb: plan.entitlements.storage_limit_gb })}</li>
             <li>{t('pricing.limits.processing', { minutes: plan.entitlements.processing_limit_minutes })}</li>
@@ -41,16 +44,17 @@ function PricingContent({ model }: { model: PricingDocumentModel }) {
             <li>{t('pricing.limits.monthlyUpload', { gb: plan.entitlements.monthly_upload_limit_gb })}</li>
           </ul>
           {model.unavailable ? <p>{t('pricing.accountUnavailable')}</p>
-            : !model.authenticated ? <Button asChild><a href={plan.code === 'free' ? `${model.locale === 'en' ? '/en' : ''}/signup` : `${model.locale === 'en' ? '/en' : ''}/signup?next=${encodeURIComponent(next)}`}>{t(plan.code === 'free' ? 'pricing.startFree' : 'pricing.signUpToSubscribe')}</a></Button>
+            : !model.authenticated ? <Button asChild><a href={plan.code === 'free' ? `${model.locale === 'en' ? '/en' : ''}/signup` : `${model.locale === 'en' ? '/en' : ''}/signup?next=${encodeURIComponent(`${base}?interval=${interval}`)}`}>{t(plan.code === 'free' ? 'pricing.startFree' : 'pricing.signUpToSubscribe')}</a></Button>
             : action === 'current' ? <p>{t('pricing.currentPlan')}</p>
             : <form method="post" action={`${base}/${action}`}>
-              <input type="hidden" name="interval" value={model.interval} />
+              <input type="hidden" name="interval" value={interval} />
               {action === 'checkout' && <input type="hidden" name="lookupKey" value={plan.lookup_key ?? ''} />}
               <Button type="submit" disabled={action === 'checkout' && !plan.lookup_key}>{t(action === 'portal' ? (plan.code === model.currentPlan ? 'pricing.manage' : 'pricing.changePlan') : 'pricing.subscribe')}</Button>
             </form>}
         </section>;
       })}
-    </div>
+      </div>)}
+    </fieldset>
     <p className="mt-6 text-std-17N-170 text-solid-gray-600">{t('pricing.ownerNote')}</p>
   </>;
 }
