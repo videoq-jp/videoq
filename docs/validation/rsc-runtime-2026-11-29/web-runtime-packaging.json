@@ -1,0 +1,18 @@
+{
+  "status": "local startup and inventory passed; fresh Grype scan pending",
+  "platform": "linux/amd64",
+  "execution": "emulation on ARM host",
+  "image": "sha256:1c34fc51fdf893152949846fcd59e7c1e6e1c04d91f0d49ae0c1d5f661c08a55",
+  "sizeBytes": 126817598,
+  "previousImage": "sha256:3dab9646b9c20fbec6cb935b97c33119bc77c94afddb25c3019d542392e86619",
+  "previousSizeBytes": 346600128,
+  "dockerfileSha256": "0a9fa42e85405737adcc93a70b9bc387a2564dfdbf733a470bcf78859072ed7e",
+  "syftInventorySha256": "0f6a501d28455c0f95cf984823376ef48811ef3c24e09c754f4f690d45115399",
+  "catalogedPackages": 554,
+  "unwantedPackages": [],
+  "goStdlibPackages": [],
+  "smokeTest": "node apps/web/scripts/test-nginx.mjs videoq-web:rsc-clean-runtime",
+  "smokeResult": "passed: both storage-origin configurations, invalid origins and both supervised child exits",
+  "policyChanged": false,
+  "nativeCI": "pending"
+}

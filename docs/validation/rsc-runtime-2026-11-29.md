@@ -255,3 +255,31 @@ the immutable images, release, Dockerfile hash, Node version and original startu
 errors. Execution used AMD64 emulation on the local ARM host; it is not a native
 CI lifecycle run or a performance measurement. Updated CI and the broader
 installer lifecycle acceptance remain required.
+
+## Web runtime dependency packaging follow-up
+
+Native AMD64 run 46272267633 attempt 2 passed the web startup/header/storage-CSP
+step but subsequently failed the web-image vulnerability scan. The job is
+terminal, not still running. Its findings identify the Go 1.23.12 binaries
+under `drizzle-kit` and `@esbuild-kit/core-utils` in `/opt/videoq/node_modules`.
+
+A clean production-only web installation reproduced the unwanted packages:
+`drizzle-kit` is also an optional Better Auth peer, so omitting development
+dependencies alone does not remove it. The runtime dependency stage now uses
+a separate empty `/runtime` tree with both `--omit=dev` and `--omit=optional`,
+and copies only that tree into the final image. Build assertions require the
+two database tooling packages to be absent. The web renderer uses the remote
+API; it does not run database migration tools. The build still installs its
+normal full dependencies and creates both existing SPA and RSC artifacts.
+
+The new AMD64 final image built successfully. Its real nginx/RSC smoke test
+passed for zero and two storage origins, including security headers, health,
+HEAD/304/404, upstream API failure, invalid CSP origin rejection, clean shutdown
+and termination after either child fails. Syft cataloged 554 packages and found
+neither database tooling package nor an embedded Go stdlib package. The image
+size fell from 346,600,128 B to 126,817,598 B, measured with Docker image inspect;
+this is not a network transfer or browser performance measurement.
+
+No scanner exceptions or vulnerability policies were changed. The fresh Grype
+scan is pending. New native CI and the broader lifecycle acceptance remain
+required; local AMD64 execution used emulation on an ARM host.
