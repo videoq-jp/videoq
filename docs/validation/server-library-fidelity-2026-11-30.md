@@ -151,3 +151,9 @@ unchanged 24-card budget reports 149,893 B JA / 149,789 B EN; public documents
 report 3,211 B. The report is `javascript-locale-query-integrated.json` in the
 artifact directory. This integration did not add browser execution evidence;
 full-suite/history snapshots above retain their own recorded source revisions.
+
+### Original list-error presentation
+
+Source `c5d79e07` corrects a remaining fidelity difference: a videos.list outage now keeps the existing toolbar, filters, upload controls and shared ErrorMessage notification in the results frame. The loader preserves HTTP 503; responses remain private/no-store and upstream error details are not serialized. List admission failures (401/403) still propagate, rather than becoming ordinary results errors. Account/statistics/tag failures retain their route-error handling.
+
+The pinned independent build and lint passed. Focused server tests passed 10 cases including list failure and admission errors. Actual Node checks passed 37 cases; workerd passed 11, including Japanese/English outage controls, with the existing pre-header HTTP disconnect TODO unchanged. Synthetic library gzip accounting is 149,912 B Japanese / 149,808 B English under the unchanged 150,000 B target. Evidence: `artifacts/server-library-fidelity-2026-11-30/verification-list-error.json` and `javascript-list-error.json`. These checks do not prove final browser visual or interaction parity.

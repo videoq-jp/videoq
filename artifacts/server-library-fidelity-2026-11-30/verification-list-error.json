@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "c5d79e0742ddf9c834329eed5afd84b1a8f77af0",
+  "change": "Preserve original library toolbar, upload controls and ErrorMessage results notification when only videos.list fails; retain HTTP 503, no-store and sanitized error. List 401/403 still propagate as admission errors. Statistics/account/tag failures remain route errors.",
+  "toolchain": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "checks": {
+    "build": "passed",
+    "lint": "passed",
+    "focusedServerUnit": {
+      "passed": 10
+    },
+    "node": {
+      "passed": 37
+    },
+    "workerd": {
+      "passed": 11,
+      "todo": 1,
+      "failed": 0
+    }
+  },
+  "javascriptReport": "javascript-list-error.json",
+  "browserExecuted": false,
+  "limitations": [
+    "Final visual and interactive browser parity remains unverified.",
+    "Existing local pre-header HTTP disconnect TODO remains.",
+    "Full 1715-test suite passed before this change; this change ran focused tests and real Node/workerd checks."
+  ],
+  "logs": {
+    "build": {
+      "sha256": "c5dc7fa5fc37db4d0c2177c4917d31d3c4ce63cc4b7d6898ce0126e330ac203e"
+    },
+    "lint": {
+      "sha256": "c772889270d3d8ab486054bdc16317efac08c74dec11e0d09a844dff14b1fe85"
+    },
+    "unit": {
+      "sha256": "5dea126472c5257a827399586dac1d1c25f8f52ccd22c4627734446b36b420b8"
+    },
+    "node": {
+      "sha256": "1e91f2982e76c96e83f7c61453876dcdc285e5717129b8c8a8a716b6dee5b4b7"
+    },
+    "worker": {
+      "sha256": "f1df66dd11b31ee7a96116cbc6613b1d62ee9bb5e589a1fdae690e6b33655c56"
+    },
+    "capture": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "budget": {
+      "sha256": "b93d04d9c38c2ececc2d53f93c1b815ca0a98325d15919a8d446c33f119a74b7"
+    }
+  }
+}
