@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+const {test}=await import(process.env.VITEST==='true'?'vitest':'node:test');
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
