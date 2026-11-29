@@ -274,6 +274,15 @@ The private module graph lives under `node_modules/.cache`, outside `dist`.
 Use `scripts/browser-javascript-measurement.mjs` with ego-browser for repeatable
 local browser measurements; see the architecture document for conditions and limits.
 
+For fixture-backed authenticated, streaming and upload measurements, start
+`npm run preview:performance --workspace @videoq/web` and, in another terminal,
+`npm run preview:performance --workspace @videoq/web -- --authenticated`.
+These loopback-only servers use synthetic APIs and production assets. After
+claiming a TaskSpace, run `npm run measure:performance --workspace @videoq/web --
+--space ID --scenario all`. Summarize the compressed evidence with
+`node apps/web/scripts/summarize-performance.mjs`. Use `--label after` for migration
+measurements so the reference baseline is retained.
+
 ## Cloudflare Workers
 
 The frontend is published through the `videoq-web` Worker with Static Assets.

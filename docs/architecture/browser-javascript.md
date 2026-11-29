@@ -106,7 +106,29 @@ Defaults: 390×844, 4× CPU slowdown, 150 ms configured latency, 200,000 B/s dow
 
 Collect document/RSC/API/asset requests, transfer/encoded/decoded sizes, paint/LCP candidates, long tasks, Event Timing, ScriptDuration and compile counters. Capture interaction runs (menu, language, filtering, navigation, playback/seek, send/cancel/recover, upload) with the same data and network conditions. Measure parse/evaluate with a trace when attributing work to a library. CDP aggregate script counters do not isolate hydration. Add explicit hydration marks to the replacement entries. Field INP and server CPU cannot be inferred from navigation Resource Timing: use representative interactions and server request telemetry separately.
 
-The checked-in landing baseline has three cold/warm pairs and the guide smoke has one pair. The preview had no API backend: session/plans requests fail, so these prove public JS cost, not authenticated dashboard performance, API latency, purchase flow or complete field CWV. Authenticated/stream/upload baselines and fixture-backed interactions remain required before #1817 is closed; all-route delivery acceptance remains #1816's exit gate.
+The original landing/guide smoke files used an API-disconnected preview and remain historical evidence only. The fixture baseline now covers nine scenarios, each with three cold/warm pairs (54 samples, 78 verified interactions): landing navigation, guide article navigation, pricing interval selection, dashboard-to-library navigation, library filters/detail navigation, transcript/seek, administrator search, streamed Markdown/math/citation/feedback/history restoration, and real browser compression/upload of the tiny Storybook video to a synthetic local storage endpoint. The fixture outputs are validated against the real tRPC/SSE contracts. Unknown fixture APIs fail instead of supplying empty success responses.
+
+See `docs/validation/javascript-minimization-2026-11-29/fixture-baseline-summary.json` and the per-scenario `.json.gz` archives. Every archive retains browser version, resource timings, initial root commit markers, long tasks, Event Timing, CDP counters, operation deltas, API request/status logs, asset/fixture source hashes and the source revision/dirty status. `build-measured-baseline.json` accounts for the small opt-in entry instrumentation; the original `build-baseline.json` predates it.
+
+Run the production build, then start the two loopback-only servers in separate terminals:
+
+```bash
+npm run preview:performance --workspace @videoq/web
+npm run preview:performance --workspace @videoq/web -- --authenticated
+```
+
+After creating/claiming a TaskSpace through ego-browser, use its actual ID:
+
+```bash
+npm run measure:performance --workspace @videoq/web -- --space 200 --scenario all
+node apps/web/scripts/summarize-performance.mjs
+```
+
+The driver uses a managed Page, never selects a browser profile or clears its cookies/cache. It primes HTTP cache before warm navigation. For repeatable initial chat state it resets only known synthetic selections for the fixture origin/identities; it leaves real user state alone. During a measured recovery operation that reset script is removed, allowing the stored selection to be restored. Synthetic upload state is reset between samples. To keep migration results separate from the baseline, pass `--label after` to both the driver and summarizer. Finish the TaskSpace separately after observing the result, following ego-browser's guide.
+
+The initial commit marker is an opt-in `measurement=test` measurement in `main.tsx`/`MeasuredRoot.tsx`. It records React root hydration or mounting; it does not claim all lazy routes/data have settled. Scenarios wait for their relevant content/action result and two animation frames. Same-document operation deltas include script/compile/task/layout counters; a full document reload is marked separately rather than subtracting unrelated counters. Unknown/failed fixture endpoints and browser errors prevent successful suite acceptance.
+
+Measurement limits remain explicit: this is a synthetic API/data workload, not real inference, authorization or storage service performance. The 1.9 kB WebM confirms the compression/upload code path and worker download, not long-video throughput or worker CPU. Configured CPU throttling targets the measured renderer; worker execution needs separate profiling in #1822. Navigation Event Timing is not field INP. V8 compilation counters are not isolated parser time. The Ego default profile was used without altering extensions; foreign UserTiming entries named Wappalyzer were observed, so timings may include extension work. Preserve the same environment for paired comparisons and do not report these as clean-profile or production CWV. All-route delivery and real service/dual-runtime acceptance remain #1816's exit gate.
 
 ## References
 
