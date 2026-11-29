@@ -44,7 +44,10 @@ beforeEach(() => {
   }));
   plan = { requested_video: null, query: "GPT Generative Pre-trained Transformer", video_ids: null };
   answerTurns = [answer()]; fixture.close.mockReset();
-  fixture.search.mockReset().mockImplementation(async () => { order.push("search"); return [hit]; });
+  fixture.search.mockReset().mockImplementation(async (_query, videoIds) => {
+    order.push("search");
+    return [{ ...hit, videoId: videoIds?.[0] ?? hit.videoId }];
+  });
   vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
     const body = JSON.parse(requestBodyText(init.body)); requests.push(body);
     const planning = JSON.stringify(body.response_format).includes('"requested_video"');
@@ -109,6 +112,7 @@ describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => 
     let checkpointId: string | null = null;
     for (const [content, scope] of [["動画ID60の内容", [60]], ["動画ID61の内容", [61]], ["この動画の具体例", [61]], ["具体例は？", [61]], ["なぜGPTは文章を生成できる？", null], ["GPTとは", null], ["この動画ではなく講座全体の概要", null]] as const) {
       plan = { requested_video: scope ? "CNN LeNet" : null, query: content, video_ids: scope ? [...scope] : null };
+      answerTurns = [response({ segments: [{ text: "Fixture answer", sourceIds: [scope?.[0] === 60 ? 1 : 2] }] })];
       const { result } = await execute(stream, { videoIds, messages: [{ role: "user", content }], memory: { saver, threadId: "large", checkpointId } });
       checkpointId = result!.checkpointId!;
       const saved = await saver.get({ configurable: { thread_id: "large", checkpoint_id: checkpointId } });
@@ -325,4 +329,60 @@ it("cancels catalog completion without invoking search or the answer model", asy
     await expect(consumed).rejects.toThrow();
     expect(fixture.search).not.toHaveBeenCalled(); expect(order).not.toContain("answer");
   } finally { pending.resolve(null); }
+});
+
+describe.each([false, true])('current evidence citation enforcement (stream=%s)', stream => {
+  async function consume(input: Parameters<typeof runRag>[1], chunks: any[]) {
+    if (!stream) return runRag(env, input);
+    for await (const chunk of streamRag(env, input)) chunks.push(chunk);
+    return chunks.find(chunk => 'final' in chunk)?.final;
+  }
+  const cited = (ids: number[]) => response({ segments: [{ text: 'Evidence-based answer', sourceIds: ids }] });
+  const citationItems = (request: Record<string, any>) => request.response_format.json_schema.schema.properties.segments.items.properties.sourceIds;
+
+  it.each([1, 61, 999])('rejects stale, video, or unknown ID %s without streaming its link', async invalidId => {
+    const saver = new MemorySaver();
+    const first = await runRag(env, { ...params, memory: { saver, threadId: 'collision', checkpointId: null } });
+    fixture.search.mockResolvedValueOnce([{ ...hit, startTime: '00:03:00', endTime: '00:04:00' }]);
+    answerTurns = [cited([invalidId, 2])];
+    const chunks: any[] = [];
+    await expect(consume({ ...params, memory: { saver, threadId: 'collision', checkpointId: first.checkpointId! } }, chunks))
+      .rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(chunks.filter(chunk => 'source' in chunk).map(chunk => chunk.source.id)).not.toContain(invalidId);
+    expect(chunks.filter(chunk => 'part' in chunk && chunk.part.type === 'citation').map(chunk => chunk.part.sourceId)).not.toContain(invalidId);
+    expect(chunks.some(chunk => 'final' in chunk)).toBe(false);
+    expect(citationItems(requests.at(-1)!).items).toEqual(expect.objectContaining({ const: 2 }));
+  });
+
+  it('refreshes candidates after additional retrieval and reuses refetched IDs', async () => {
+    const saver = new MemorySaver();
+    const first = await runRag(env, { ...params, memory: { saver, threadId: 'refetch', checkpointId: null } });
+    fixture.search.mockResolvedValueOnce([{ ...hit, startTime: '00:03:00', endTime: '00:04:00' }]);
+    const refetch = tool('search_scenes', { query: 'refetch', video_ids: null });
+    // Tool preambles can publish current sources before an older ID is refetched.
+    (refetch.choices[0].message as { content: string | null }).content = 'Checking evidence';
+    answerTurns = [refetch, cited([1, 2])];
+    const chunks: any[] = [];
+    const result = await consume({ ...params, memory: { saver, threadId: 'refetch', checkpointId: first.checkpointId! } }, chunks);
+    expect(result?.answer.segments[0].sourceIds).toEqual([1, 2]);
+    const answerRequests = requests.filter(request => !JSON.stringify(request.response_format).includes('"requested_video"'));
+    expect(citationItems(answerRequests.at(-2)!).items.const).toBe(2);
+    expect(citationItems(answerRequests.at(-1)!).items.enum).toEqual([1, 2]);
+    expect(result?.answer.sources.map((source: any) => source.id)).toEqual([1, 2]);
+    if (stream) {
+      expect(chunks.filter(chunk => 'part' in chunk && chunk.part.type === 'citation').map(chunk => chunk.part.sourceId)).toEqual([1, 2]);
+      expect(chunks.filter(chunk => 'source' in chunk).map(chunk => chunk.source.id)).toEqual([2, 1]);
+    }
+  });
+
+  it.each([{ ids: [] }, { ids: [1] }])('limits zero-evidence answers to empty citations: $ids', async ({ ids }) => {
+    fixture.search.mockResolvedValueOnce([]);
+    answerTurns = [cited(ids)];
+    const chunks: any[] = [];
+    const pending = consume(params, chunks);
+    if (ids.length) await expect(pending).rejects.toMatchObject({ name: 'LlmProviderError' });
+    else expect((await pending)?.answer.segments[0].sourceIds).toEqual([]);
+    expect(citationItems(requests.at(-1)!).maxItems).toBe(0);
+    expect(chunks.filter(chunk => 'source' in chunk || ('part' in chunk && chunk.part.type === 'citation'))).toEqual([]);
+  });
 });
