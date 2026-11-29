@@ -1,0 +1,161 @@
+{
+  "runtime": "local static delivery plus actual Node pricing HTTP renderer",
+  "viewport": "390x844",
+  "cases": 22,
+  "rows": [
+    {
+      "path": "/",
+      "language": "ja",
+      "heading": "受講生の質問に、 あなたの講義が答える。",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/guides",
+      "language": "ja",
+      "heading": "動画講座の質問対応ガイド",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/pricing",
+      "language": "ja",
+      "heading": "料金プラン",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/terms",
+      "language": "ja",
+      "heading": "利用規約",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/privacy",
+      "language": "ja",
+      "heading": "プライバシーポリシー",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/refund",
+      "language": "ja",
+      "heading": "返金・解約ポリシー",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/legal",
+      "language": "ja",
+      "heading": "特定商取引法に基づく表記",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/guides/online-course-questions",
+      "language": "ja",
+      "heading": "動画講座の質問対応をAIで軽くする方法",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/guides/class-recordings-for-review",
+      "language": "ja",
+      "heading": "授業の録画を、生徒が質問できる復習教材にする方法",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/guides/training-video-questions",
+      "language": "ja",
+      "heading": "研修動画をAIで検索・質問対応に活用する方法",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/guides/how-ai-answers-work",
+      "language": "ja",
+      "heading": "VideoQのAI回答の仕組みと、確認しておきたいこと",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/",
+      "language": "en",
+      "heading": "Student questions? Let your lectures answer.",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/guides",
+      "language": "en",
+      "heading": "Guides to answering course questions",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/pricing",
+      "language": "en",
+      "heading": "Pricing",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/terms",
+      "language": "en",
+      "heading": "Terms of Service",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/privacy",
+      "language": "en",
+      "heading": "Privacy Policy",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/refund",
+      "language": "en",
+      "heading": "Refund and Cancellation Policy",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/legal",
+      "language": "en",
+      "heading": "Notice under the Specified Commercial Transactions Act",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/guides/online-course-questions",
+      "language": "en",
+      "heading": "How to reduce online course support with AI answers",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/guides/class-recordings-for-review",
+      "language": "en",
+      "heading": "How to turn class recordings into review material students can ask",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/guides/training-video-questions",
+      "language": "en",
+      "heading": "How to let staff ask questions about training videos",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    },
+    {
+      "path": "/en/guides/how-ai-answers-work",
+      "language": "en",
+      "heading": "How VideoQ AI answers work and what to check",
+      "javascriptDisabled": true,
+      "horizontalOverflow": false
+    }
+  ]
+}

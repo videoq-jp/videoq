@@ -1,6 +1,6 @@
 // Use through ego-browser nodejs with a managed Page. Does not launch a browser,
 // clear profile data, choose accounts, or connect to production by default.
-export async function measureJavascript(page, { baseUrl, path = '/', repetitions = 3, ready, interactions = [], fixtureTelemetry = false, resetFixture = false }) {
+export async function measureJavascript(page, { baseUrl, path = '/', repetitions = 3, ready, interactions = [], fixtureTelemetry = false, resetFixture = false, navigationTimeoutMs = 15000, onSample }) {
   const base = new URL(baseUrl);
   if (!['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) throw new Error('Use a local preview, not a production analytics URL');
   const url = new URL(path, base);
@@ -46,7 +46,7 @@ export async function measureJavascript(page, { baseUrl, path = '/', repetitions
         if (cache === 'warm') {
           // A cache-disabled cold load may not populate the HTTP cache. Prime
           // explicitly with caching enabled before calling this a warm sample.
-          await page.goto(url.href);
+          await page.goto(url.href, { timeout: navigationTimeoutMs });
           if (ready) await ready(page);
         }
         let resetScript;
@@ -61,7 +61,7 @@ export async function measureJavascript(page, { baseUrl, path = '/', repetitions
             `if(location.origin===${JSON.stringify(base.origin)}){for(const key of ${JSON.stringify(keys)})localStorage.removeItem(key)}` })).identifier;
         }
         const requestOffset = (await telemetry()).length;
-        try { await page.goto(url.href); }
+        try { await page.goto(url.href, { timeout: navigationTimeoutMs }); }
         finally { if (resetScript) await page.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: resetScript }); }
         await page.waitForSelector('h1');
         if (ready) await ready(page);
@@ -89,9 +89,10 @@ export async function measureJavascript(page, { baseUrl, path = '/', repetitions
         const serverRequests = (await telemetry()).slice(requestOffset);
         if (serverRequests.some(entry => entry.status >= 400)) throw new Error(`Fixture navigation/operation failed: ${JSON.stringify(serverRequests.filter(entry => entry.status >= 400))}`);
         runs.push({ repetition, cache, ...data, operations, ...(fixtureTelemetry ? { serverRequests } : {}) });
+        if (onSample) await onSample(runs.at(-1), runs);
       }
     }
-    return { schemaVersion: 1, conditions: { viewport: '390x844 @1', cpuSlowdown: 4,
+    return { schemaVersion: 1, conditions: { navigationTimeoutMs, viewport: '390x844 @1', cpuSlowdown: 4,
       network: { latencyMs: 150, downloadBytesPerSecond: 200000, uploadBytesPerSecond: 93750 },
       cache: 'cold = cache disabled; warm = cache enabled unmeasured priming navigation followed by measured navigation; no profile-wide cache/storage clear. Optional fixture reset removes only synthetic conversation selections on the fixture origin.',
       scope: 'Local lab navigation + optional labeled interactions, after explicit readiness. Resource Timing includes HTML/CSS/JS and fetch (including RSC); timing is not production CWV. Last observed LCP candidate and Event Timing are not final field LCP/INP. CDP ScriptDuration/compile are not isolated hydration measurements. Operation elapsed includes automation overhead. Synthetic server process CPU includes overlapping requests and is not real API CPU.',

@@ -1,3 +1,4 @@
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
@@ -56,6 +57,7 @@ const RELATED_LINKS: { href: `/${string}`; titleKey: string }[] = [
 ];
 
 export default function LegalPage({ page }: { page: LegalPageId }) {
+  useMeasuredPageReady('legal');
   const { t } = useTranslation();
 
   return (

@@ -133,8 +133,37 @@ tests**. The complete build passed with the corrected navigation boundary.
 
 ## Remaining
 
-- Mobile visual/keyboard review and full English/Japanese browser matrix.
-- Before/after browser CPU and total transfer measurements under the #1817
-  conditions. Application migration budgets still fail.
+- Apply the measured follow-ups in the public performance report: native pricing interval selection and duplicate LP CSS removal, then verify their effects.
+- Application migration budgets still fail; #1820–#1822 remain.
 - #1818 CI and remaining acceptance evidence; this work is stacked after its
   draft PR and does not make those gates complete.
+
+
+## Matched performance and no-JavaScript matrix
+
+See [the comparative report](static-public-2026-11-29/performance.md) and
+[raw summary](static-public-2026-11-29/comparison-summary.json): 48 samples and
+60 verified operations, using the pre-public-migration source with an identical
+dependency lock. Cold initial JavaScript fell about 99.5%; observed total transfer
+fell about 63–72%. Whole-page script counters include extension work and are not
+isolated application CPU. Pricing document reloads add API requests and worst-case
+cold navigation cost; native interval selection from the already-fetched catalog
+is therefore still required. Inspection also found redundant LP CSS delivery.
+
+The [script-disabled mobile matrix](static-public-2026-11-29/no-javascript-matrix.json)
+passed 22 Japanese/English cases for localized h1, HTML language and no document
+horizontal overflow. These replace the previously outstanding public display
+matrix and initial performance comparison, without asserting a full assistive
+technology audit or closing the remaining pricing/CSS work.
+
+
+Validation of the measurement follow-up: frontend coverage **136 files / 1,610
+tests passed**, overall line coverage 94.96%; full web lint, typechecks, complete
+build and **9** JavaScript/fixture/template checks passed. The control preparation
+script rebuilt a second worktree and produced identical HTML hashes for all four
+measured pages. GitHub's #1818 patch coverage gate now passes. Its on-prem lifecycle
+job is still failing because the generated single-server web container became
+unhealthy; this is an open runtime acceptance failure, not a green CI result.
+The previously built local ARM image remains healthy with the same installer API
+and storage-origin settings, so that probe alone does not explain or resolve the
+CI image failure. Runtime diagnostics/reproduction must continue in #1818.

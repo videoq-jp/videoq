@@ -1,3 +1,4 @@
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { startLandingVisit } from '@/lib/landingAnalytics';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import { absoluteUrl } from '@/lib/seo';
 import { breadcrumbStructuredData } from '@/lib/structuredData';
 
 export default function GuideIndexPage() {
+  useMeasuredPageReady('guide');
   useEffect(() => { startLandingVisit(); }, []);
   const { t } = useTranslation();
   const locale = useLocale();

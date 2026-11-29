@@ -1,3 +1,4 @@
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
 import { ArrowDown, ArrowRight, BarChart3, BookOpen, Briefcase, Check, ChevronDown, FileText, GraduationCap, UserPlus, MessageCircle, MonitorPlay, Play, School, Search, Sparkles, Upload } from 'lucide-react';
@@ -38,6 +39,7 @@ const FAQ_KEYS = ['free', 'accounts', 'cost', 'accuracy', 'history'] as const;
 const INSIGHT_BARS = [38, 62, 45, 80, 56] as const;
 
 export default function LandingPage({ staticDocument = false }: { staticDocument?: boolean }) {
+  useMeasuredPageReady('landing');
   const { t } = useTranslation();
   const locale = useLocale();
   useEffect(() => { startLandingVisit(); }, []);
