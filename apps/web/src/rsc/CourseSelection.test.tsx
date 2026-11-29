@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, data, RouterProvider, useLoaderData, useLocation } from 'react-router';
 import { CourseSelection, CourseMediaSlot, CourseHeadingSlot, CourseOverviewSlot, CourseSelectionStatus, useCourseSelection } from './CourseSelection';
 import { shouldRevalidate } from './course-selection-route';
+import { SessionBoundary } from './SessionBoundary';
 import { SESSION_CHECK_EVENT } from '../lib/session-events';
 import type { PreparedCourseVideo } from './course-selection-contract';
 vi.unmock('react-router');
-beforeEach(() => { vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(); vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {}); });
+beforeEach(() => { vi.spyOn(document, 'hidden', 'get').mockReturnValue(false); vi.spyOn(document, 'hasFocus').mockReturnValue(true); vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(); vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {}); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
 function prepared(id: number | null, youtube = false): PreparedCourseVideo {
   return { kind: id === null ? 'placeholder' : youtube ? 'youtube' : 'file', playback: id === null ? null : { id, source_type: youtube ? 'youtube' : 'uploaded' },
@@ -19,7 +20,7 @@ function Controls() {
   const selection = useCourseSelection();
   return <><button onClick={() => selection.select(2)}>Select 2</button><button onClick={() => selection.select(3)}>Select 3</button><button onClick={() => selection.playFromTime(2, '00:02:00')}>Citation 2</button><span data-testid="selected">{selection.selectedId}</span></>;
 }
-function setup(strict = false) {
+function setup(strict = false, rootAdmission = false) {
   const frame = { subject: 'member', courseId: 42, revision: 1, enabled: true, ids: [1, 2, 3], youtube: false };
   const snapshot = () => ({ ...frame, ids: [...frame.ids] });
   const reply = (request: Request) => {
@@ -36,11 +37,13 @@ function setup(strict = false) {
   const main = vi.fn(snapshot);
   function Frame() {
     const state = useLoaderData<typeof frame>(), location = useLocation();
-    return <CourseSelection subject={state.subject} courseId={state.courseId} snapshot={`snapshot-${state.revision}`} action={`${location.pathname}/_selection`}
+    const selection = <CourseSelection subject={state.subject} courseId={state.courseId} snapshot={`snapshot-${state.revision}`} action={`${location.pathname}/_selection`}
       enabled={state.enabled} videos={state.ids.map(id => ({ id, title: `Video ${id}` }))} initial={prepared(state.ids[0] ?? null, state.youtube)}
       loading={<p>Loading selected</p>} failure={<p role="alert">Unavailable</p>} retry={<button>Retry</button>}>
       <Controls /><CourseSelectionStatus /><CourseHeadingSlot /><CourseMediaSlot /><CourseOverviewSlot />
     </CourseSelection>;
+    return rootAdmission ? <SessionBoundary subject={state.subject} expiresAt="2099-01-01T00:00:00Z" snapshot={`root-${state.revision}`}
+      login="/login" checkingLabel="Checking session" failureLabel="Session failure" retryLabel="Retry session" refresh={async () => { await router.revalidate(); }}>{selection}</SessionBoundary> : selection;
   }
   const router = createMemoryRouter([{ id: 'main', path: '/courses/42', loader: main, element: <Frame /> }, { path: '/courses/43', loader: main, element: <Frame /> }, { path: '/en/courses/42', loader: main, element: <Frame /> }, { path: '/courses/:id/_selection', loader: resource, shouldRevalidate }, { path: '/en/courses/:id/_selection', loader: resource, shouldRevalidate }, { path: '/elsewhere', element: <p>Another screen</p> }], { initialEntries: ['/courses/42'], hydrationData: { loaderData: { main: snapshot() } } });
   render(strict ? <StrictMode><RouterProvider router={router} /></StrictMode> : <RouterProvider router={router} />);
@@ -51,6 +54,47 @@ function failure(request: Request, missing = false) {
   return { selection: { ok: false as const, view: url.searchParams.get('_view')!, request: url.searchParams.get('_request')!, courseId: 42, videoId: Number(url.searchParams.get('_video')), missing } };
 }
 describe('selected Server view through real Router fetchers', () => {
+  it('restores the paused native position after root verification without autoplay or an extra selection read', async () => {
+    const app = setup(false, true);
+    const original = screen.getByTestId<HTMLVideoElement>('media-1'); original.currentTime = 45;
+    fireEvent.blur(window);
+    expect(screen.queryByTestId('media-1')).not.toBeInTheDocument();
+    app.frame.revision++; fireEvent.focus(window);
+    const resumed = await screen.findByTestId<HTMLVideoElement>('media-1');
+    expect(resumed).not.toBe(original);
+    fireEvent.canPlay(resumed);
+    expect(resumed.currentTime).toBe(45);
+    expect(resumed.play).not.toHaveBeenCalled();
+    expect(app.resource).not.toHaveBeenCalled();
+    resumed.currentTime = 49; fireEvent.canPlay(resumed);
+    expect(resumed.currentTime).toBe(49);
+  });
+
+
+  it('uses the real root admission gate to pause media, reject a late citation response and resume after a committed check', async () => {
+    const app = setup(false, true);
+    const initial = screen.getByTestId<HTMLVideoElement>('media-1');
+    let finish!: () => void;
+    app.respond(request => { const result = app.reply(request); return new Promise(resolve => { finish = () => resolve(result); }); });
+    fireEvent.click(screen.getByRole('button', { name: 'Citation 2' }));
+    await waitFor(() => expect(finish).toBeTypeOf('function'));
+    fireEvent.blur(window);
+    expect(screen.queryByTestId('media-1')).not.toBeInTheDocument();
+    expect(initial.pause).toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Select 3'));
+    expect(app.resource).toHaveBeenCalledTimes(1);
+    await act(async () => { finish(); });
+    expect(screen.queryByTestId('media-2')).not.toBeInTheDocument();
+    app.respond(app.reply); app.frame.revision++;
+    fireEvent.focus(window);
+    const selected = await screen.findByTestId<HTMLVideoElement>('media-2');
+    expect(selected).toBeVisible();
+    fireEvent.canPlay(selected);
+    expect(selected.play).not.toHaveBeenCalled();
+    expect(selected.currentTime).toBe(0);
+    expect(screen.getByTestId('selected')).toHaveTextContent('2');
+  });
+
   it.each([false, true])('uses the initial prepared view without another fetch and binds the selected native video: strict=%s', async strict => {
     const app = setup(strict), original = screen.getByTestId('media-1');
     expect(app.resource).not.toHaveBeenCalled();

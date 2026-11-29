@@ -1,7 +1,10 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { LibraryHistory } from './LibraryHistory';
+import { SessionAdmission } from './session-admission';
+
+function expired(expiresAt: string | null) { return !(Date.parse(expiresAt ?? '') > Date.now()); }
 
 import { SESSION_CHANGING_EVENT as changingEvent, SESSION_CHECK_EVENT as checkEvent, notifySession } from '../lib/session-events';
 
@@ -23,6 +26,18 @@ export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingL
     if (content.current) content.current.hidden = true;
     setState(current => ({ ...current, status: 'checking' }));
   }, []);
+  const subscribeVisibility = useCallback((changed: () => void) => {
+    const invalidateVisibility = () => {
+      // Invalidate before notifying the external-store subscriber. A fresh
+      // snapshot received while hidden cannot admit controls on visibility alone.
+      if (subject !== null) hide();
+      changed();
+    };
+    document.addEventListener('visibilitychange', invalidateVisibility);
+    return () => document.removeEventListener('visibilitychange', invalidateVisibility);
+  }, [hide, subject]);
+  const unavailable = useSyncExternalStore(subscribeVisibility, () => document.hidden || expired(expiresAt), () => expired(expiresAt));
+  const ready = subject === null || (status === 'ready' && owner === subject && !unavailable);
   const check = useCallback(async () => {
     if (subject === null) return;
     hide();
@@ -90,7 +105,7 @@ export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingL
     return () => { clearTimeout(timer); };
   }, [check, expiresAt, subject]);
   return <>
-    <div ref={content} hidden={status !== 'ready' || (subject !== null && owner !== subject)}><LibraryHistory subject={subject}>{children}</LibraryHistory></div>
+    <div ref={content} hidden={!ready}><SessionAdmission value={{ subject, ready }}><LibraryHistory subject={subject}>{children}</LibraryHistory></SessionAdmission></div>
     {status === 'checking' && <p role="status" className="p-6">{checkingLabel}</p>}
     {status === 'failed' && <div role="alert" className="p-6"><p>{failureLabel}</p><button type="button" onClick={() => { void check(); }}>{retryLabel}</button></div>}
   </>;

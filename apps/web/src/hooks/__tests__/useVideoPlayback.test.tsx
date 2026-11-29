@@ -172,4 +172,25 @@ describe('useVideoPlayback', () => {
     rerender({ selectedVideo: video(3) }); act(() => result.current.handleVideoCanPlay()); expect(element.currentTime).toBe(180);
   });
 
+  it.each(['video', 'owner'] as const)('does not carry paused position into a different %s', changed => {
+    const initialScope = {};
+    const { result, rerender } = renderHook(({ scope, selectedVideo }) => useVideoPlayback({ scope, selectedVideo, onVideoSelect: vi.fn(), requireBoundVideo: true }), { initialProps: { scope: initialScope, selectedVideo: video(1) } });
+    const previous = player(); previous.currentTime = 45;
+    result.current.bindVideo(1, previous)();
+    const id = changed === 'video' ? 2 : 1;
+    rerender({ scope: changed === 'owner' ? {} : initialScope, selectedVideo: video(id) });
+    const target = player(); result.current.bindVideo(id, target);
+    act(() => result.current.handleVideoCanPlay());
+    expect(target.currentTime).toBe(0); expect(target.play).not.toHaveBeenCalled();
+  });
+
+  it('clamps a restored paused position to refreshed media duration and consumes it once', () => {
+    const { result } = renderHook(() => useVideoPlayback({ selectedVideo: video(1), onVideoSelect: vi.fn(), requireBoundVideo: true }));
+    const previous = player(); previous.currentTime = 45; result.current.bindVideo(1, previous)();
+    const target = player(); Object.defineProperty(target, 'duration', { value: 30 }); result.current.bindVideo(1, target);
+    act(() => result.current.handleVideoCanPlay());
+    expect(target.currentTime).toBe(30); expect(target.play).not.toHaveBeenCalled();
+    target.currentTime = 20; act(() => result.current.handleVideoCanPlay()); expect(target.currentTime).toBe(20);
+  });
+
 });

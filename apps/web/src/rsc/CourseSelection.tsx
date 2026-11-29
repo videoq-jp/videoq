@@ -5,6 +5,7 @@ import { useCourseVideoSelection } from '../hooks/useCourseVideoSelection';
 import { useVideoPlayback } from '../hooks/useVideoPlayback';
 import { buildYoutubeEmbedSrc } from '../lib/video/embed';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
+import { useSessionAdmission } from './session-admission';
 import { courseSelectionToken } from './course-selection-token';
 import { preparedElement } from './prepared-element';
 import type { PreparedCourseVideo } from './course-selection-contract';
@@ -37,7 +38,8 @@ export function CourseSelection(props: Props) {
 }
 function CourseSelectionState(props: Props) {
   const { subject, courseId, action, snapshot, videos, initial } = props;
-  const enabled = props.enabled !== false;
+  const admitted = useSessionAdmission(subject);
+  const enabled = props.enabled !== false && admitted;
   const { revalidate } = useRevalidator();
   const { selectedVideoId, selectVideo, clearVideo, lifetime } = useCourseVideoSelection(JSON.stringify([subject, courseId, action]), videos.map(video => video.id));
   const [base] = useState(snapshot);

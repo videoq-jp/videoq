@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { VideoInCourse } from '@videoq/trpc';
 import { timeStringToSeconds } from '@/lib/utils/video';
-import { seekAndPlay } from '@/lib/video/playback';
+import { restorePausedPosition, seekAndPlay } from '@/lib/video/playback';
 
 interface UseVideoPlaybackOptions {
   /** Optional mounted selection lifetime, independent of reusable numeric video IDs. */
@@ -36,6 +36,7 @@ export function useVideoPlayback({
   const owner = useRef({ scope, active: true });
   const selectedId = useRef(selectedVideo?.id);
   const bound = useRef<{ id: number; node: HTMLVideoElement; scope?: object } | null>(null);
+  const pausedPosition = useRef<PlaybackTarget | null>(null);
   const pendingStartTimeRef = useRef<PlaybackTarget | null>(null);
   const [youtubeStart, setYoutubeStart] = useState<(PlaybackTarget & { seekId: number }) | null>(null);
 
@@ -48,11 +49,16 @@ export function useVideoPlayback({
   const currentOwner = () => owner.current.active && owner.current.scope === scope;
 
   const bindVideo = useCallback((id: number, node: HTMLVideoElement) => {
+    if (pausedPosition.current && (pausedPosition.current.videoId !== id || pausedPosition.current.scope !== scope)) pausedPosition.current = null;
     const binding = { id, node, scope };
     bound.current = binding; videoRef.current = node;
     return () => {
       node.pause();
       if (bound.current === binding) {
+        // An admission check may temporarily detach this same selected media.
+        // Restore position after metadata, without resuming playback. Switching
+        // to another ID or owner discards this one-position checkpoint.
+        pausedPosition.current = Number.isFinite(node.currentTime) && node.currentTime > 0 ? { videoId: id, seconds: node.currentTime, scope } : null;
         bound.current = null;
         if (videoRef.current === node) videoRef.current = null;
       }
@@ -78,7 +84,11 @@ export function useVideoPlayback({
     const videoElement = event?.currentTarget ?? videoRef.current;
     if (target && target.scope === scope && target.videoId === selectedId.current && videoElement && videoElement === videoRef.current && canUse(videoElement, target.videoId)) {
       pendingStartTimeRef.current = null;
+      pausedPosition.current = null;
       seekAndPlay(videoElement, target.seconds);
+    } else if (!target && videoElement && videoElement === videoRef.current && pausedPosition.current && pausedPosition.current.videoId === selectedId.current && pausedPosition.current.scope === scope && canUse(videoElement, pausedPosition.current.videoId)) {
+      const saved = pausedPosition.current;
+      if (restorePausedPosition(videoElement, saved.seconds)) pausedPosition.current = null;
     }
   };
 
@@ -90,6 +100,7 @@ export function useVideoPlayback({
 
     if (selectedId.current === videoId && videoRef.current && canUse(videoRef.current, videoId)) {
       pendingStartTimeRef.current = null;
+      pausedPosition.current = null;
       setYoutubeStart(null);
       seekAndPlay(videoRef.current, seconds);
     } else {
