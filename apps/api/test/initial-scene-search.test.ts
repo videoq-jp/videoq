@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemorySaver } from "@langchain/langgraph";
+import { HumanMessage } from "@langchain/core/messages";
 import { requestBodyText } from "./helpers/request-body";
 import { chatCompletionResponse } from "./helpers/chat-completion-response";
 import { getCourseInfo } from "../src/repositories/course-repository";
@@ -8,7 +9,6 @@ let authorizedScope: unknown;
 let duplicateTitles = false;
 let catalogSize = 2;
 let pageSize = 20;
-let plannerOffset = 0;
 let lectureTitles = false;
 const fixture = vi.hoisted(() => ({ search: vi.fn(), close: vi.fn() }));
 vi.mock("../src/repositories/vector-repository", () => ({ openSceneSearch: async (_env: unknown, scope: unknown) => {
@@ -20,6 +20,8 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
   transcript: "1\n00:01:00,000 --> 00:01:30,000\nWINDOW_EVIDENCE: LeNet uses convolutions.",
 }) }));
 const { runRag, streamRag } = await import("../src/lib/rag");
+const { planInitialSceneSearch, retrieveInitialScenes } = await import("../src/lib/initial-scene-search");
+const providerFetch = globalThis.fetch;
 const env = { OPENAI_API_KEY: "sk-test", OPENAI_BASE_URL: "https://openai.test/v1" } as Bindings;
 const params = { ownerUserId: "00000000-0000-4000-8000-000000000005", courseId: 3,
   videoIds: [60, 61], locale: "ja", messages: [{ role: "user", content: "GPTとは" }] };
@@ -28,15 +30,14 @@ let order: string[];
 let requests: Record<string, any>[];
 let plan: { requested_video: string | null; query: string; video_ids: number[] | null };
 let answerTurns: Record<string, unknown>[];
-let planTools: boolean;
 let plannerTurns: Record<string, unknown>[];
-function response(content: unknown) { return { choices: [{ finish_reason: "stop", message: { role: "assistant", content: JSON.stringify(content) } }] }; }
+function response(content: unknown) { return { choices: [{ finish_reason: "stop", message: { role: "assistant", content: JSON.stringify(content && typeof content === "object" && "requested_video" in content ? { needs_course_info: false, ...content } : content) } }] }; }
 function tool(name: string, args: unknown, id = "additional") { return { choices: [{ finish_reason: "tool_calls", message: { role: "assistant", content: null,
   tool_calls: [{ id, type: "function", function: { name, arguments: JSON.stringify(args) } }] } }] }; }
 const answer = () => response({ segments: [{ text: "Fixture answer", sourceIds: [1] }] });
 beforeEach(() => {
-  order = []; requests = []; planTools = false; plannerTurns = []; duplicateTitles = false;
-  catalogSize = 2; pageSize = 20; plannerOffset = 0; lectureTitles = false;
+  order = []; requests = []; plannerTurns = []; duplicateTitles = false;
+  catalogSize = 2; pageSize = 20; lectureTitles = false;
   vi.mocked(getCourseInfo).mockReset().mockImplementation(async (_env, _id, _owner, options) => ({
     name: "Mixed course", description: "", video_count: catalogSize,
     videos: Array.from({ length: catalogSize }, (_, index) => ({ id: index + 60,
@@ -51,12 +52,11 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
     const body = JSON.parse(requestBodyText(init.body)); requests.push(body);
-    const planning = (JSON.stringify(body.response_format) ?? '').includes('"requested_video"') || (!body.response_format && body.tools?.length === 1 && body.tools[0].function.name === 'get_course_info');
+    const planning = ['videoq_search_plan', 'videoq_video_selection'].includes(body.response_format?.json_schema?.name);
     let value;
     if (planning) {
       order.push("plan");
       if (plannerTurns.length) value = plannerTurns.shift();
-      else if (planTools) { planTools = false; value = tool("get_course_info", { video_limit: 20, video_offset: plannerOffset }, "catalog"); }
       else value = response(plan);
     } else { order.push("answer"); value = answerTurns.shift() ?? answer(); }
     return chatCompletionResponse(value, body.stream, `request-${requests.length}`);
@@ -103,7 +103,7 @@ describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => 
     expect(fixture.search.mock.calls[0][1]).toBeUndefined();
   });
   it("validates a list position independently of duplicate titles", async () => {
-    duplicateTitles = true; planTools = true;
+    duplicateTitles = true;
     plan = { requested_video: "CNN LeNet", query: "CNN", video_ids: [61] };
     await execute(stream, { messages: [{ role: "user", content: "2本目の動画の内容を教えて" }] });
     expect(fixture.search.mock.calls[0][1]).toEqual([61]);
@@ -145,13 +145,13 @@ describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => 
     expect(fixture.search.mock.calls[0][1]).toEqual([61]);
   });
   it("uses registered lecture numbers rather than list positions", async () => {
-    lectureTitles = true; planTools = true;
+    lectureTitles = true;
     plan = { requested_video: "第8回 論理回路", query: "論理回路", video_ids: [61] };
     await execute(stream, { messages: [{ role: "user", content: "第8回の内容を説明して" }] });
     expect(fixture.search.mock.calls[0][1]).toEqual([61]);
   });
   it("rejects an ID inferred from the lecture number as a list position", async () => {
-    lectureTitles = true; planTools = true;
+    lectureTitles = true;
     plan = { requested_video: "第8回 論理回路", query: "論理回路", video_ids: [60] };
     await expect(execute(stream, { messages: [{ role: "user", content: "第8回の内容" }] })).rejects.toMatchObject({ name: "VideoSelectionError" });
     expect(fixture.search).not.toHaveBeenCalled();
@@ -166,26 +166,26 @@ describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => 
     expect(fixture.search.mock.calls[0][1]).toEqual([61]);
   });
   it("identifies a video with metadata and constrains additional searches", async () => {
-    planTools = true; plan = { requested_video: "CNN LeNetの動画", query: "LeNet", video_ids: [61] };
+    plan = { requested_video: "CNN LeNet", query: "LeNet", video_ids: [61] };
     answerTurns = [tool("search_scenes", { query: "CNN", video_ids: null }), answer()];
     await execute(stream, { messages: [{ role: "user", content: "CNN LeNetの動画を説明して" }] });
     expect(fixture.search.mock.calls.map(call => call.slice(0, 2))).toEqual([["LeNet", [61]], ["CNN", [61]]]);
     expect(authorizedScope).toMatchObject({ videoIds: [60, 61] });
   });
   it("resolves a unique registered title when the planner omits its numeric ID", async () => {
-    planTools = true; plan = { requested_video: "CNN LeNet", query: "LeNet", video_ids: null };
+    plan = { requested_video: "CNN LeNet", query: "LeNet", video_ids: null };
     await execute(stream, { messages: [{ role: "user", content: "CNN LeNetの動画について" }] });
     expect(fixture.search.mock.calls[0].slice(0, 2)).toEqual(["LeNet", [61]]);
   });
   it("does not widen an ambiguous title selection", async () => {
-    duplicateTitles = true; planTools = true;
+    duplicateTitles = true;
     plan = { requested_video: "CNN LeNet", query: "LeNet", video_ids: null };
     await expect(execute(stream, { messages: [{ role: "user", content: "CNN LeNetの動画について" }] })).rejects.toThrow();
     expect(fixture.search).not.toHaveBeenCalled(); expect(order).not.toContain("answer");
   });
   it.each([
     { requested_video: "unknown video", query: "unknown video", video_ids: null },
-    { requested_video: "CNN LeNetの動画", query: "private video", video_ids: [999] },
+    { requested_video: "CNN LeNet", query: "private video", video_ids: [999] },
     { requested_video: "GPTとは", query: "invented video", video_ids: [60] },
   ])("does not broaden unresolved or unauthorized selection: %j", async invalid => {
     plan = invalid; await expect(execute(stream)).rejects.toThrow();
@@ -209,25 +209,25 @@ describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => 
     expect(fixture.search.mock.calls[0][1]).toBeUndefined();
   });
   it("checks hidden duplicate titles on the next page even with model-supplied IDs", async () => {
-    duplicateTitles = true; pageSize = 1; planTools = true;
+    duplicateTitles = true; pageSize = 1;
     plan = { requested_video: "CNN LeNet", query: "CNN", video_ids: [60] };
     await expect(execute(stream)).rejects.toMatchObject({ name: "VideoSelectionError" });
     expect(getCourseInfo).toHaveBeenCalledTimes(2); expect(fixture.search).not.toHaveBeenCalled();
   });
   it("completes pagination before filling a unique title's ID", async () => {
-    pageSize = 1; planTools = true; plan = { requested_video: "TypeScript", query: "TypeScript", video_ids: null };
+    pageSize = 1; plan = { requested_video: "TypeScript", query: "TypeScript", video_ids: null };
     await execute(stream);
     expect(getCourseInfo).toHaveBeenCalledTimes(2);
     expect(fixture.search.mock.calls[0][1]).toEqual([60]);
   });
-  it("does not treat a terminal page as a complete catalog", async () => {
-    plannerOffset = 1; duplicateTitles = true; planTools = true;
+  it("owns pagination from the first page through the terminal page", async () => {
+    duplicateTitles = true; pageSize = 1;
     plan = { requested_video: "CNN LeNet", query: "CNN", video_ids: null };
     await expect(execute(stream)).rejects.toMatchObject({ name: "VideoSelectionError" });
     expect(getCourseInfo).toHaveBeenCalledTimes(2); expect(fixture.search).not.toHaveBeenCalled();
   });
   it("asks for clarification when the shared metadata budget cannot complete the catalog", async () => {
-    catalogSize = 120; planTools = true; plan = { requested_video: "TypeScript", query: "TypeScript", video_ids: null };
+    catalogSize = 120; plan = { requested_video: "TypeScript", query: "TypeScript", video_ids: null };
     await expect(execute(stream)).rejects.toMatchObject({ name: "VideoSelectionError" });
     expect(getCourseInfo).toHaveBeenCalledTimes(5); expect(fixture.search).not.toHaveBeenCalled();
     expect(order).not.toContain("answer");
@@ -262,7 +262,7 @@ describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => 
     expect(JSON.stringify(requests.at(-1)?.messages)).toContain("WINDOW_EVIDENCE");
   });
   it("rejects an additional search outside the selected video", async () => {
-    planTools = false; plan = { requested_video: "ID 61", query: "CNN", video_ids: [61] };
+    plan = { requested_video: "ID 61", query: "CNN", video_ids: [61] };
     answerTurns = [tool("search_scenes", { query: "TypeScript", video_ids: [60] })];
     await expect(execute(stream, { messages: [{ role: "user", content: "ID 61の内容" }] })).rejects.toThrow(); expect(fixture.search).toHaveBeenCalledTimes(1);
   });
@@ -298,7 +298,7 @@ it.each([false, true])("preserves citation identities while narrowing a checkpoi
   const saver = new MemorySaver();
   fixture.search.mockResolvedValueOnce([{ ...hit, videoId: 60, videoTitle: "TypeScript" }]);
   const first = await runRag(env, { ...params, memory: { saver, threadId: "selected", checkpointId: null } });
-  planTools = true; plan = { requested_video: "CNN LeNetの動画", query: "LeNet", video_ids: [61] };
+  plan = { requested_video: "CNN LeNet", query: "LeNet", video_ids: [61] };
   answerTurns = [response({ segments: [{ text: "LeNet", sourceIds: [2] }] })];
   const { result } = await execute(stream, { messages: [{ role: "user", content: "CNN LeNetの動画について" }],
     memory: { saver, threadId: "selected", checkpointId: first.checkpointId! } });
@@ -389,119 +389,198 @@ describe.each([false, true])('current evidence citation enforcement (stream=%s)'
   });
 });
 
-describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ stream, separate }))))('planner tool recovery (stream=$stream, separate=$separate)', ({ stream, separate }) => {
+describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ stream, separate }))))('declarative search planning (stream=$stream, separate=$separate)', ({ stream, separate }) => {
   const runtimeEnv = { ...env, LLM_SEPARATE_TOOL_SCHEMA: String(separate) } as Bindings;
-  const plannerRequests = () => requests.filter(request => (JSON.stringify(request.response_format) ?? '').includes('"requested_video"') || (!request.response_format && request.tools?.length === 1 && request.tools[0].function.name === 'get_course_info'));
-  const batch = (names: string[]) => {
-    const calls = names.map((name, index) => tool(name, name === 'get_course_info'
-      ? { video_limit: 20, video_offset: 0 } : { query: 'GPT' }, `parallel-${index}`));
-    calls[0].choices[0].message.tool_calls = calls.flatMap(call => call.choices[0].message.tool_calls);
-    return calls[0];
-  };
-
-  it.each([
-    { names: ['search_scenes', 'search_scenes'] },
-    { names: ['search_scenes', 'invented_tool'] },
-    { names: ['invented_tool', 'search_scenes'] },
-  ])('recovers parallel unavailable requests $names with one final planning call', async ({ names }) => {
-    plannerTurns = [batch(names), response(plan)];
-    const { result, chunks } = await execute(stream, {}, runtimeEnv);
-    expect(plannerRequests()).toHaveLength(2);
-    expect(plannerRequests()[1].tools ?? []).toEqual([]);
-    expect(fixture.search).toHaveBeenCalledTimes(1);
+  const plannerRequests = () => requests.filter(request => ['videoq_search_plan', 'videoq_video_selection'].includes(request.response_format?.json_schema?.name));
+  it('uses one tool-free structured request for a topic and persists no planner transcript', async () => {
+    const saver = new MemorySaver();
+    const { result } = await execute(stream, { memory: { saver, threadId: 'declarative', checkpointId: null } }, runtimeEnv);
+    expect(plannerRequests()).toHaveLength(1);
+    expect(plannerRequests()[0].tools ?? []).toEqual([]);
+    expect(plannerRequests()[0].response_format.type).toBe('json_schema');
     expect(getCourseInfo).not.toHaveBeenCalled();
+    expect(fixture.search).toHaveBeenCalledTimes(1);
     expect(result.answer.segments[0].sourceIds).toEqual([1]);
-    if (stream) {
-      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
-      expect(events.filter(event => event.status === 'error').map(event => event.tool))
-        .toEqual(names.filter(name => name === 'search_scenes'));
-      expect(events.filter(event => event.tool === 'search_scenes' && event.status === 'complete')).toHaveLength(1);
-    }
+    const saved = await saver.get({ configurable: { thread_id: 'declarative' } });
+    const transcript = JSON.stringify(saved?.channel_values.messages);
+    expect(transcript).toContain('initial_search_');
+    expect(transcript).not.toContain('authorizedVideoIds');
+    expect(transcript).not.toContain('unavailable during search planning');
   });
-
+  it.each(['search_scenes', 'get_course_info', 'invented_tool'])('rejects a provider-generated %s call without dispatch or retry', async name => {
+    const diagnostic = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    plannerTurns = [tool(name, { private_argument: 'do not log' }, 'unexpected')];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(diagnostic).toHaveBeenCalledWith('Search plan rejected', { phase: 'search_planning', reason: 'unexpected_tool_call' });
+    expect(JSON.stringify(diagnostic.mock.calls)).not.toContain('private_argument');
+    diagnostic.mockRestore();
+    expect(plannerRequests()).toHaveLength(1);
+    expect(plannerRequests()[0].tools ?? []).toEqual([]);
+    expect(getCourseInfo).not.toHaveBeenCalled();
+    expect(fixture.search).not.toHaveBeenCalled();
+    expect(order).not.toContain('answer');
+  });
   it.each([
-    { names: ['search_scenes', 'get_course_info'] },
-    { names: ['get_course_info', 'search_scenes'] },
-  ])('handles mixed parallel requests $names without depending on order', async ({ names }) => {
-    plan = { requested_video: 'CNN LeNet', query: 'GPT', video_ids: [61] };
-    plannerTurns = [batch(names), response(plan)];
-    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    { query: '', requested_video: null, video_ids: null },
+    { query: 'GPT', requested_video: null, video_ids: '61' },
+    { query: 'GPT', requested_video: null, video_ids: null, tool: 'search_scenes' },
+  ])('rejects malformed plans without executing any tool: %j', async invalid => {
+    plannerTurns = [response(invalid)];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(plannerRequests()).toHaveLength(1);
+    expect(fixture.search).not.toHaveBeenCalled();
+    expect(getCourseInfo).not.toHaveBeenCalled();
+  });
+  it('resolves semantic titles with application-owned metadata and at most two tool-free model calls', async () => {
+    plan = { requested_video: 'CNN LeNetの動画', query: 'LeNet', video_ids: null };
+    plannerTurns = [response(plan), response({ targets: [{ video_id: 61, title: 'CNN LeNet' }] })];
+    const { result } = await execute(stream, { messages: [{ role: 'user', content: 'CNN LeNetの動画を説明して' }] }, runtimeEnv);
     expect(plannerRequests()).toHaveLength(2);
-    expect(plannerRequests()[1].tools ?? []).toEqual([]);
+    for (const request of plannerRequests()) expect(request.tools ?? []).toEqual([]);
+    expect(JSON.stringify(plannerRequests()[1].messages)).toContain('catalog');
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
+    expect(fixture.search.mock.calls[0].slice(0, 2)).toEqual(['LeNet', [61]]);
+    expect(result.answer.sources[0].video_id).toBe(61);
+  });
+  it('fetches explicitly requested course metadata once without exposing tools', async () => {
+    plannerTurns = [response({ ...plan, needs_course_info: true })];
+    await execute(stream, { messages: [{ role: 'user', content: '講座名と動画数は？' }] }, runtimeEnv);
+    expect(plannerRequests()).toHaveLength(1);
+    expect(plannerRequests()[0].tools ?? []).toEqual([]);
     expect(getCourseInfo).toHaveBeenCalledTimes(1);
     expect(fixture.search).toHaveBeenCalledTimes(1);
-    expect(fixture.search.mock.calls[0][1]).toEqual([61]);
-    expect(result.answer.sources[0].video_id).toBe(61);
-    if (stream) {
-      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
-      expect(events.filter(event => event.tool === 'get_course_info').map(event => event.status)).toEqual(['running', 'complete']);
-      expect(events.filter(event => event.tool === 'search_scenes').map(event => event.status)).toEqual(['error', 'running', 'complete']);
-    }
+    expect(JSON.stringify(requests.at(-1)?.messages)).toContain('Mixed course');
   });
-
-  it('rejects an unavailable search once and finalizes without tools before the mandatory search', async () => {
-    plannerTurns = [tool('search_scenes', { query: 'GPT' }, 'unavailable'), response(plan)];
-    const { result, chunks } = await execute(stream, {}, runtimeEnv);
-    const planning = plannerRequests();
-    expect(planning).toHaveLength(2);
-    expect(planning[0].tools.map((entry: any) => entry.function.name)).toEqual(['get_course_info']);
-    expect(planning[1].tools ?? []).toEqual([]);
-    expect(fixture.search).toHaveBeenCalledTimes(1);
-    expect(result.answer.segments[0].sourceIds).toEqual([1]);
-    if (stream) {
-      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
-      expect(events).toContainEqual(expect.objectContaining({ tool: 'search_scenes', status: 'error' }));
-      expect(events).not.toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
-    }
-  });
-
-  it('preserves metadata argument errors and recovers with the correct progress name', async () => {
-    plannerTurns = [tool('get_course_info', { video_limit: -1 }, 'invalid-catalog'), response(plan)];
-    const { result, chunks } = await execute(stream, {}, runtimeEnv);
-    expect(result.answer.segments[0].sourceIds).toEqual([1]);
-    if (stream) {
-      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
-      expect(events).toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
-      expect(events).toContainEqual(expect.objectContaining({ tool: 'search_scenes', status: 'complete' }));
-    }
-  });
-
-  it('reports a metadata backend failure under its actual tool name', async () => {
+  it('propagates a real catalog failure without searching or answering', async () => {
+    plan = { requested_video: 'CNN LeNet', query: 'LeNet', video_ids: null };
     vi.mocked(getCourseInfo).mockRejectedValueOnce(new Error('Catalog unavailable'));
-    plannerTurns = [tool('get_course_info', { video_limit: 20, video_offset: 0 }, 'failed-catalog'), response(plan)];
     const chunks: any[] = [];
-    if (stream) {
-      await expect((async () => {
-        for await (const chunk of streamRag(runtimeEnv, params)) chunks.push(chunk);
-      })()).rejects.toMatchObject({ name: 'LlmProviderError' });
-      expect(chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress))
-        .toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
-    } else await expect(runRag(runtimeEnv, params)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    await expect((async () => {
+      if (!stream) return runRag(runtimeEnv, params);
+      for await (const chunk of streamRag(runtimeEnv, params)) chunks.push(chunk);
+    })()).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
     expect(fixture.search).not.toHaveBeenCalled();
+    expect(order).not.toContain('answer');
+    if (stream) expect(chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress.status)).toEqual(['running', 'error']);
   });
-
-  it.each(['unauthorized', 'ambiguous'])('keeps %s video plans rejected after tool recovery', async kind => {
-    duplicateTitles = kind === 'ambiguous';
-    plan = { requested_video: 'CNN LeNet', query: 'GPT', video_ids: [kind === 'unauthorized' ? 999 : 61] };
-    plannerTurns = [tool('search_scenes', { query: 'GPT' }, 'unavailable'), response(plan)];
+  it('fails closed for malformed catalog totals', async () => {
+    plan = { requested_video: 'CNN LeNet', query: 'LeNet', video_ids: null };
+    const original = vi.mocked(getCourseInfo).getMockImplementation()!;
+    vi.mocked(getCourseInfo).mockImplementation(async (...args) => ({ ...(await original(...args))!, video_count: -1 }));
     await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'VideoSelectionError' });
     expect(fixture.search).not.toHaveBeenCalled();
-    expect(plannerRequests().at(-1)?.tools ?? []).toEqual([]);
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
   });
-
-  it('does not rename an unknown tool to a registered tool', async () => {
-    plannerTurns = [tool('invented_tool', {}, 'unknown'), response(plan)];
-    const { chunks } = await execute(stream, {}, runtimeEnv);
-    expect(fixture.search).toHaveBeenCalledTimes(1);
-    expect(chunks.filter(chunk => chunk.toolProgress?.status === 'error')).toEqual([]);
-    expect(plannerRequests().at(-1)?.tools ?? []).toEqual([]);
+  it('preserves explicitly quoted titles even when the planner drops their scope', async () => {
+    await execute(stream, { messages: [{ role: 'user', content: '「TypeScript」と「CNN LeNet」の2本の動画を比較して' }] }, runtimeEnv);
+    expect(fixture.search.mock.calls[0][1]).toEqual([60, 61]);
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
+    expect(plannerRequests()).toHaveLength(1);
   });
-
-  it.each(['search_scenes', 'get_course_info'])('fails boundedly if the provider calls %s after finalization', async name => {
-    plannerTurns = [batch(['search_scenes', 'search_scenes']), tool(name, {}, 'second')];
-    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
+  it('does not turn a historical quoted title into a new selection', async () => {
+    await execute(stream, { messages: [{ role: 'user', content: '以前「TypeScript」の動画を見ましたが、GPTとは？' }] }, runtimeEnv);
+    expect(fixture.search.mock.calls[0][1]).toBeUndefined();
+    expect(getCourseInfo).not.toHaveBeenCalled();
+  });
+  it('selects the corrected quoted title instead of the excluded one', async () => {
+    await execute(stream, { messages: [{ role: 'user', content: '「TypeScript」の動画ではなく「CNN LeNet」の動画を説明して' }] }, runtimeEnv);
+    expect(fixture.search.mock.calls[0][1]).toEqual([61]);
+  });
+  it('does not broaden an unavailable quoted title into a course-wide search', async () => {
+    await expect(execute(stream, { messages: [{ role: 'user', content: '「TypeScript」と「Unknown」の2本の動画を比較して' }] }, runtimeEnv))
+      .rejects.toMatchObject({ name: 'VideoSelectionError' });
+    expect(fixture.search).not.toHaveBeenCalled();
+  });
+  it('resolves multiple named videos without requiring them to share one title', async () => {
+    plan = { requested_video: 'TypeScriptとCNN LeNetの動画', query: '比較', video_ids: null };
+    plannerTurns = [response(plan), response({ targets: [{ video_id: 60, title: 'TypeScript' }, { video_id: 61, title: 'CNN LeNet' }] })];
+    await execute(stream, { messages: [{ role: 'user', content: 'TypeScriptとCNN LeNetの動画を比較して' }] }, runtimeEnv);
+    expect(fixture.search.mock.calls[0].slice(0, 2)).toEqual(['比較', [60, 61]]);
+  });
+  it.each([
+    { targets: [{ video_id: 61, title: 'TypeScript' }] },
+    { targets: [{ video_id: 61, title: 'CNN LeNet' }, { video_id: 61, title: 'CNN LeNet' }] },
+    { targets: [{ video_id: 999, title: 'Private' }] },
+  ])('rejects inconsistent or unauthorized catalog selections: %j', async selection => {
+    plan = { requested_video: 'LeNetの動画', query: 'LeNet', video_ids: null };
+    plannerTurns = [response(plan), response(selection)];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toThrow();
     expect(fixture.search).not.toHaveBeenCalled();
     expect(plannerRequests()).toHaveLength(2);
-    expect(getCourseInfo).not.toHaveBeenCalled();
+    const targets = plannerRequests()[1].response_format.json_schema.schema.properties.targets;
+    expect(targets.anyOf.find((schema: any) => schema.type === 'array').items.properties.video_id.enum).toEqual([60, 61]);
+  });
+  it('cannot erase the requested target during catalog resolution', async () => {
+    plannerTurns = [response({ requested_video: 'LeNetの動画', query: 'LeNet', video_ids: null }), response({ targets: null })];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'VideoSelectionError' });
+    expect(plannerRequests()).toHaveLength(2);
+    expect(fixture.search).not.toHaveBeenCalled();
+  });
+  it('does not dispatch tool calls requested during catalog resolution', async () => {
+    plannerTurns = [response({ requested_video: 'LeNetの動画', query: 'LeNet', video_ids: null }), tool('search_scenes', {}, 'resolution')];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(plannerRequests()).toHaveLength(2);
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
+    expect(fixture.search).not.toHaveBeenCalled();
+  });
+});
+
+// Optional local Qwen replay. Start the pinned CPU model on loopback port 18761;
+// no production data or credentials are sent. Only planning uses the real model.
+describe.skipIf(process.env.SEARCH_PLANNING_LOCAL_REPLAY !== '1')('local model topic/selection replay', () => {
+  it.each([
+    { question: '動画では、インターネットで「敵対的環境コース」を検索すると何の住所が出てくると述べていますか？', ids: undefined },
+    { question: "What do the videos say about searching for 'adversarial environments'?", ids: undefined },
+    { question: 'GPTとは', ids: undefined },
+    { question: '「CNN LeNet」の動画を説明して', ids: [61] },
+    { question: '「TypeScript」と「CNN LeNet」の2本の動画を比較して', ids: [60, 61] },
+    { question: '「存在しない講義」の動画を説明して', ids: null },
+  ])('preserves the application scope for $question', async ({ question, ids }) => {
+    vi.stubGlobal('fetch', async (_url: unknown, init: RequestInit) => {
+      const body = JSON.parse(requestBodyText(init.body));
+      requests.push(body);
+      if (['videoq_search_plan', 'videoq_video_selection'].includes(body.response_format?.json_schema?.name)) {
+        expect(body.tools ?? []).toEqual([]);
+        return providerFetch('http://127.0.0.1:18761/v1/chat/completions', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body), signal: init.signal,
+        });
+      }
+      return chatCompletionResponse(answer(), body.stream);
+    });
+    const runtimeEnv = { LLM_API_KEY: 'local-replay', LLM_BASE_URL: 'http://127.0.0.1:18761/v1',
+      LLM_MODEL: 'chat-local', LLM_MAX_TOKENS: '4096', LLM_SEPARATE_TOOL_SCHEMA: 'true' } as Bindings;
+    const result = execute(false, { messages: [{ role: 'user', content: question }] }, runtimeEnv);
+    if (ids === null) {
+      await expect(result).rejects.toMatchObject({ name: 'VideoSelectionError' });
+      expect(fixture.search).not.toHaveBeenCalled();
+    } else {
+      await result;
+      expect(fixture.search.mock.calls[0][1]).toEqual(ids);
+      if (ids === undefined) expect(getCourseInfo).not.toHaveBeenCalled();
+    }
+  }, 120_000);
+});
+
+describe('initial retrieval dispatch progress', () => {
+  it.each(['search', 'metadata'] as const)('does not count a %s cancelled before MCP dispatch', async stage => {
+    const controller = new AbortController();
+    const callTool = vi.fn();
+    const writer = vi.fn();
+    if (stage === 'metadata') plannerTurns = [response({ ...plan, needs_course_info: true })];
+    const input: Parameters<typeof retrieveInitialScenes>[0] = {
+      env, timeoutMs: 1000, signal: controller.signal, messages: [new HumanMessage('GPTとは')],
+      allowedVideoIds: [60, 61],
+      tools: [{ name: 'get_course_info' }] as Parameters<typeof retrieveInitialScenes>[0]['tools'],
+      client: { callTool } as unknown as Parameters<typeof retrieveInitialScenes>[0]['client'],
+      evidenceOptions: { addSource: () => 1, collectContext: () => {} }, writer,
+      // Cancellation after planning/ID allocation is still before dispatch.
+      nextCallId: () => { controller.abort(); return 1; }, selectVideos: () => {},
+    };
+    await expect(stage === 'search' ? retrieveInitialScenes(input) : planInitialSceneSearch(input))
+      .rejects.toMatchObject({ name: 'AbortError' });
+    expect(callTool).not.toHaveBeenCalled();
+    expect(writer.mock.calls.flatMap(([event]) => event.toolProgress ? [event.toolProgress] : [])).toEqual([]);
   });
 });

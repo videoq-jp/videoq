@@ -142,13 +142,14 @@ or verify this transport limitation before claiming complete disconnect coverage
 
 ## Still required
 
-- Continue the AMD64 image/CI startup diagnosis; the previously failing web
-  container has not yet been reproduced or cleared. The additional local
-  dashboard/account/share checks are recorded below.
+- The AMD64 startup/packaging blocker is resolved at the source revision
+  documented in the native CI section below. Synchronize the branch with
+  current main dependencies and revalidate the resulting source.
 - Revisit the known local HTTP/1 cancellation TODO and verify Cloudflare edge
   behavior when the release can be exercised there.
-- Run CI for the concrete PR and retain the existing JS budget guard. All
-  baseline guards pass, but all strict migration targets still fail: this stage
+- The concrete foundation revision now passed normal CI. Retain the existing
+  JS budget guard: this foundation still leaves the transitional Client leaf
+  and does not meet the final per-route migration targets. This stage
   does not establish the requested browser JavaScript reduction.
 
 The complete prebuilt/upload-only deployment dry run passed with the web
@@ -283,5 +284,34 @@ this is not a network transfer or browser performance measurement.
 No scanner exceptions or vulnerability policies were changed. The fresh strict Grype
 scan passed with zero remaining HIGH/CRITICAL findings under the unchanged
 web policy. Raw inventory and report hashes are recorded in
-[packaging evidence](rsc-runtime-2026-11-29/web-runtime-packaging.json). New native CI and the broader lifecycle acceptance remain
-required; local AMD64 execution used emulation on an ARM host.
+[packaging evidence](rsc-runtime-2026-11-29/web-runtime-packaging.json). The local image check used emulation on an ARM host; the exact foundation
+revision subsequently passed native CI as recorded below.
+
+## Native CI completed for the packaging fix
+
+[CI run 46293664926](https://github.com/videoq-jp/videoq/actions/runs/46293664926)
+completed successfully at immutable source
+`ae1656e68eaf9d247e261baca08eb0743338f0b8`. Its
+[lifecycle job](https://github.com/videoq-jp/videoq/actions/runs/46293664926/job/141443561769)
+passed production image builds, web startup/security headers/storage CSP,
+K3s backup/failed-update/uninstall, single-server restart/backup restore,
+video/citation playback/registry update/migration failure recovery, all four
+image scans and Kubernetes install/processing/restore/upgrade/rollback.
+Frontend build/tests/coverage/Storybook, API and the final CI Success gate also
+passed. Conditional GPU publication, Moodle and real CPU-model source-build
+checks were skipped; this does not certify those optional paths.
+
+The build artifact explicitly records `linux/amd64`. The native web image is
+`sha256:a5f983393c2e1311cc3ada735438a0bcbd291663b647157d9882b49c41728a9e`,
+and the scan inventory identifies the same image. It contains 554 packages
+and no drizzle-kit, @esbuild-kit/core-utils or Go stdlib package. Under the
+unchanged strict web policy, the report contains zero HIGH/CRITICAL findings
+and seven MEDIUM findings. Raw build/inventory report hashes and job results
+are recorded in [the native receipt](rsc-runtime-2026-11-29/native-ci-46293664926.json).
+
+This resolves the earlier AMD64 runtime and optional-tool packaging blocker
+for the tested source. It is not a production deployment or acceptance of
+the downstream public/dashboard/library UI changes. The PR is currently
+conflicting with newer main dependency manifests; the successful run does
+not validate that future merge. The HTTP/1 cancellation TODO and wider
+migration work remain open.

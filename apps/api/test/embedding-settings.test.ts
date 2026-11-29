@@ -25,12 +25,17 @@ describe.each([undefined, "production"])("Wrangler embedding settings (%s)", (en
       const bindings = unstable_getVarsForDev(
         join(directory, "wrangler.jsonc"), undefined, config.vars, environment, true,
       );
+      const stringBinding = (value: unknown): string => {
+        if (value == null) return "";
+        if (typeof value !== "string") throw new TypeError("Expected a string embedding binding");
+        return value;
+      };
       const settings = {
-        EMBEDDING_PROVIDER: String(bindings.EMBEDDING_PROVIDER?.value ?? ""),
-        EMBEDDING_PROFILE: String(bindings.EMBEDDING_PROFILE?.value ?? ""),
-        EMBEDDING_MODEL: String(bindings.EMBEDDING_MODEL?.value ?? ""),
-        OPENAI_BASE_URL: String(bindings.OPENAI_BASE_URL?.value ?? ""),
-        EMBEDDING_BASE_URL: String(bindings.EMBEDDING_BASE_URL?.value ?? ""),
+        EMBEDDING_PROVIDER: stringBinding(bindings.EMBEDDING_PROVIDER?.value),
+        EMBEDDING_PROFILE: stringBinding(bindings.EMBEDDING_PROFILE?.value),
+        EMBEDDING_MODEL: stringBinding(bindings.EMBEDDING_MODEL?.value),
+        OPENAI_BASE_URL: stringBinding(bindings.OPENAI_BASE_URL?.value),
+        EMBEDDING_BASE_URL: stringBinding(bindings.EMBEDDING_BASE_URL?.value),
       };
       expect(resolveEmbeddingConfig(settings)).toEqual({
         ...testCase.expected,

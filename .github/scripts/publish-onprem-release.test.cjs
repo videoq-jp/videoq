@@ -27,7 +27,22 @@ test('anonymous publication is downstream of both signed and real-model rehearsa
  const workflow=readFileSync(join(__dirname,'../workflows/onprem-release.yml'),'utf8');
  const job=workflow.split('  public-distribution:\n')[1];
  assert.match(job,/needs: \[source, release, staging, cpu-acceptance\]/);
- assert.match(job,/contents: write/);assert.doesNotMatch(job,/id-token: write|packages: write|secrets\.|pip install|docker (build|run)/);
+ assert.match(job,/permissions:\n      contents: read/);
+ assert.doesNotMatch(job,/id-token: write|packages: write|pip install|docker (build|run)/);
+ const tokens=[...job.matchAll(/^      - uses: (actions\/create-github-app-token@[a-f0-9]{40})[^\n]*\n        id: publication-token\n        with:\n((?:          [^\n]+\n)+)/gm)];
+ assert.equal(tokens.length,1);
+ const inputs=Object.fromEntries(tokens[0][2].trim().split('\n').map(line=>{const colon=line.indexOf(': ');assert(colon>0);return [line.slice(0,colon).trim(),line.slice(colon+2)];}));
+ assert.deepEqual(inputs,{
+   'app-id':'${{ vars.PATCH_BOT_APP_ID }}',
+   'private-key':'${{ secrets.PATCH_BOT_PRIVATE_KEY }}',
+   owner:'${{ github.repository_owner }}',repositories:'${{ github.event.repository.name }}',
+   'permission-contents':'write','permission-workflows':'write'
+ });
+ assert.match(job,/github-token: \$\{\{ steps\.publication-token\.outputs\.token \}\}/);
+ assert.match(job,/ref: \$\{\{ github.workflow_sha \}\}/);
+ assert.match(job,/persist-credentials: false/);
+ assert.doesNotMatch(workflow.split('  public-distribution:\n')[0],/PATCH_BOT_PRIVATE_KEY/);
+ assert.equal([...job.matchAll(/secrets\./g)].length,1);
  assert.match(workflow,/steps\.index-provenance\.outputs\.bundle-path/);
  assert.match(workflow,/steps\.release-provenance\.outputs\.bundle-path/);
  assert.match(workflow,/env -u GH_TOKEN -u GITHUB_TOKEN.*onprem_public.py/);

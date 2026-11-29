@@ -1,5 +1,6 @@
 // Preserve raw findings; apply the runtime assessment only after checking its scope.
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
@@ -151,6 +152,64 @@ function assessMinimalWhisper(report, policy, architecture, profiles, runtime) {
     nativeRuntimeChecked: true, sourceRevision: policy.sourceRevision };
 }
 
+function assessStrictLlamacpp(report, policy, architecture, profiles, runtime, models) {
+  assert.equal(policy.engine, 'llamacpp');
+  assert.equal(policy.mode, 'strict-no-exceptions');
+  assert.ok(policy.platformImages[architecture]);
+  assert.equal(report.SchemaVersion, 2);
+  assert.equal(report.ArtifactType, 'container_image');
+  assert.ok(report.Metadata.RepoDigests.includes(policy.image), 'Unreviewed llama.cpp digest');
+  assert.deepEqual(report.Metadata.OS, policy.os);
+  const config = report.Metadata.ImageConfig;
+  assert.equal(config.architecture, architecture); assert.equal(config.os, 'linux');
+  assert.deepEqual(config.config.Entrypoint, policy.imageEntrypoint);
+  assert.ok(!config.config.Cmd?.length && !config.config.OnBuild?.length);
+  assert.equal(config.config.Labels['org.opencontainers.image.revision'], policy.sourceRevision);
+  assert.equal(profiles.length, 3);
+  profiles.forEach(documents => verifyRuntime(documents, policy));
+  assert.equal(runtime.verifierSha256, createHash('sha256').update(readFileSync(resolve(__dirname, '../../apps/inference/llamacpp/verify_runtime.py'))).digest('hex'), 'Native verifier source differs');
+  assert.equal(runtime.schemaVersion, 1); assert.equal(runtime.engine, policy.engine);
+  assert.equal(runtime.image, policy.image); assert.equal(runtime.architecture, architecture);
+  assert.equal(runtime.nativeArchitecture, architecture, 'CPU proof must run natively');
+  assert.equal(runtime.platformImage, policy.platformImages[architecture]);
+  assert.equal(runtime.sourceRevision, policy.sourceRevision);
+  assert.deepEqual(Object.keys(runtime.servers).sort(), ['chat', 'embedding']);
+  for (const documents of profiles) {
+    for (const deployment of documents.filter(d => d?.kind === 'Deployment')) {
+      for (const container of deployment.spec.template.spec.containers || []) {
+        if (container.image !== policy.image) continue;
+        const server = runtime.servers[container.name];
+        assert.deepEqual(server.args, container.args, 'Native proof must exercise the rendered startup arguments');
+        const model = models[container.name];
+        assert.deepEqual(server.model, { repo: model.modelRepo, revision: model.modelRevision,
+          file: model.modelFile, sha256: model.modelSha256 });
+        assert.deepEqual(server.confinement, { user: '10001:10001', networkMode: 'none', readOnlyRootfs: true, capDrop: ['ALL'] });
+        assert.deepEqual(server.health, { status: 'ok' });
+      }
+    }
+  }
+  const chat = runtime.servers.chat.chat, embedding = runtime.servers.embedding.embedding;
+  assert.ok(chat.answer?.includes('確認完了') && chat.streamedAnswer?.includes('確認完了') && chat.streamDone === true);
+  assert.equal(embedding.count, 2); assert.deepEqual(embedding.dimensions, [1536, 1536]);
+  assert.equal(embedding.finiteNonzero, true); assert.equal(embedding.vectorsDiffer, true);
+  const os = report.Results.filter(r => r.Class === 'os-pkgs' && r.Type === 'ubuntu');
+  assert.ok(os.length, 'Missing native OS inventory');
+  for (const [name, version] of Object.entries(policy.requiredOsPackages)) {
+    const purl = `pkg:deb/ubuntu/${name}@${version}?arch=${architecture}&distro=ubuntu-${policy.os.Name}`;
+    assert.ok(os.some(result => result.Packages?.some(p => p.Name === name && p.Version === version && p.Identifier?.PURL === purl)),
+      `Missing fixed OS package: ${name}`);
+  }
+  const blocking = [];
+  for (const result of report.Results) {
+    assert.ok(!result.ModifiedFindings?.length && !result.ExperimentalModifiedFindings?.length, 'Strict CPU runtime accepts no suppressed findings');
+    for (const finding of result.Vulnerabilities || []) {
+      if (['HIGH', 'CRITICAL', 'UNKNOWN'].includes(finding.Severity)) blocking.push(finding);
+    }
+  }
+  return { image: policy.image, architecture, mode: policy.mode, accepted: [], preAssessed: [], blocking,
+    nativeRuntimeChecked: true, sourceRevision: policy.sourceRevision };
+}
+
 function main() {
   const { parseAllDocuments, parse } = require('yaml');
   const [input, architecture, output, engine = 'llamacpp'] = process.argv.slice(2);
@@ -158,7 +217,7 @@ function main() {
   const root = resolve(__dirname, '../..');
   assert.ok(['llamacpp', 'whispercpp'].includes(engine));
   const policy = JSON.parse(readFileSync(resolve(root, engine === 'whispercpp'
-    ? '.github/whisper-runtime-pins.json' : 'apps/inference/llamacpp/security/apt-runtime-assessment.json')));
+    ? '.github/whisper-runtime-pins.json' : 'apps/inference/llamacpp/security/runtime-pins.json')));
   const values = parse(readFileSync(resolve(root, 'charts/videoq-inference/values.yaml'), 'utf8'));
   const image = engine === 'llamacpp' ? values.llamacpp.image : values.whispercpp.images[architecture];
   assert.equal(`${image.repository}@${image.digest}`, policy.images?.[architecture] || policy.image);
@@ -172,12 +231,12 @@ function main() {
   const report = JSON.parse(readFileSync(input));
   const result = engine === 'whispercpp'
     ? assessMinimalWhisper(report, policy, architecture, profiles, JSON.parse(readFileSync(process.env.MINIMAL_RUNTIME_RECEIPT || resolve(root, 'minimal-runtime.json'))))
-    : assess(report, policy, architecture, profiles);
+    : assessStrictLlamacpp(report, policy, architecture, profiles, JSON.parse(readFileSync(process.env.LLAMACPP_RUNTIME_RECEIPT || resolve(root, 'llamacpp-runtime.json'))), values.servers);
   writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
-  console.log(result.mode === 'strict-no-exceptions' ? `Strict minimal runtime: ${result.blocking.length} blocking findings; no exceptions`
+  console.log(result.mode === 'strict-no-exceptions' ? `Strict CPU runtime: ${result.blocking.length} blocking findings; no exceptions`
     : `${result.accepted.length} runtime-assessed findings; ${result.preAssessed.length} verified header assessments; ${result.blocking.length} blocking findings`);
   assert.equal(result.blocking.length, 0, 'Unassessed HIGH/CRITICAL/UNKNOWN findings');
 }
 
 if (require.main === module) main();
-module.exports = { assess, verifyRuntime, assessMinimalWhisper };
+module.exports = { assess, verifyRuntime, assessMinimalWhisper, assessStrictLlamacpp };
