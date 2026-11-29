@@ -1,0 +1,55 @@
+{
+  "sourceCommit": "8569a996c83b09f6c17def9cfdbbb9145faa3509",
+  "status": "Preparation only: course detail Server route is not connected",
+  "checks": {
+    "serverTests": {
+      "files": 2,
+      "passed": 45,
+      "newCourseDetailCases": 27
+    },
+    "consumerTests": {
+      "files": 4,
+      "passed": 131,
+      "note": "Includes the same 27 new detail cases; counts are not additive"
+    },
+    "typecheck": "passed",
+    "changedSourceLint": "passed",
+    "fullApplicationAndRscBuild": "passed",
+    "existingRouteRegressionBudget": "passed"
+  },
+  "covered": [
+    "Request-local session/account/course deduplication with one batched account/course read",
+    "Concurrent user/locale isolation and fresh data on another request",
+    "Original API video ordering and first-video choice",
+    "401/403/404/410 propagation and sanitized 503 metadata",
+    "Invalid/mismatched resource rejection and localized document canonical/login redirects",
+    "Original viewer header markup extracted unchanged for server/client reuse"
+  ],
+  "browserExecuted": false,
+  "limitations": [
+    "No course-detail Server route or Client controller wiring yet.",
+    "No new course-detail JS/CPU reduction or browser visual parity is claimed.",
+    "Playback, chat, learning details, selections, ordering, editing, sharing, membership and dialogs must all retain original behavior during later boundary extraction.",
+    "No current detail-source CI or native runtime acceptance is claimed."
+  ],
+  "logs": {
+    "serverTests": {
+      "sha256": "a21ccff630d6d7a7e3ea9898b89d4e7d8509af8958235eddfccb8cc5ff77d814"
+    },
+    "consumerTests": {
+      "sha256": "028ac50f9ecf1722f64323ffa367513fb9b55b882590816d4b5a02f4f217a935"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "ea67cc2fbe5228f93c4ab5a1f1dcf635d244ecc2ffa819422775b377f1837016"
+    },
+    "fullBuild": {
+      "sha256": "f771b4e1e31ca5d4f2da2285b7d9601823c0d74cc97512b01c82c28f5da0d950"
+    },
+    "budget": {
+      "sha256": "bb3c74729493b8f76913c214d62e2b3c942a454b9c826b0b2847b2759b1d7191"
+    }
+  }
+}
