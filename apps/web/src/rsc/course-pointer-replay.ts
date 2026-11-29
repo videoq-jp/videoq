@@ -22,9 +22,9 @@ export class CoursePointerSensor implements SensorInstance {
     const gesture = props.options.registry.takePointer(Number(props.active), props.activeNode.activatorNode.current);
     if (!gesture) { new PointerSensor(props); return; }
     const doc = gesture.handle.ownerDocument, view = doc.defaultView;
-    if (gesture.signal.aborted || !gesture.handle.isConnected || !view || doc.hidden) { props.onAbort(props.active); props.onCancel(); return; }
+    if (gesture.signal.aborted || !gesture.handle.isConnected || gesture.handle.closest('[hidden]') || !view || doc.hidden) { props.onAbort(props.active); props.onCancel(); return; }
     this.autoScrollEnabled = !gesture.completed;
-    const validHandle = () => gesture.handle.isConnected && props.options.registry.handle(gesture.id) === gesture.handle;
+    const validHandle = () => gesture.handle.isConnected && !gesture.handle.closest('[hidden]') && props.options.registry.handle(gesture.id) === gesture.handle;
     const advance = props.options.advance ?? advanceFrame;
     const local = new AbortController();
     const signal = AbortSignal.any([gesture.signal, local.signal]);
@@ -79,7 +79,7 @@ export class CoursePointerSensor implements SensorInstance {
 export function resumeCoursePointer(gesture: PendingCoursePointer, registry: CourseDragRegistry,
   dispatch: (target: EventTarget, event: PointerEvent) => void = (target, event) => { target.dispatchEvent(event); }) {
   const view = gesture.handle.ownerDocument.defaultView;
-  if (gesture.signal.aborted || !gesture.handle.isConnected || registry.handle(gesture.id) !== gesture.handle || !view || gesture.handle.ownerDocument.hidden) return false;
+  if (gesture.signal.aborted || !gesture.handle.isConnected || gesture.handle.closest('[hidden]') || registry.handle(gesture.id) !== gesture.handle || !view || gesture.handle.ownerDocument.hidden) return false;
   const start = gesture.activation;
   registry.stagePointer(gesture);
   dispatch(gesture.handle, new view.PointerEvent('pointerdown', { bubbles: true, cancelable: true,

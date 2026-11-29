@@ -40,7 +40,7 @@ import {
   ArrowUp,
   GripVertical,
   Plus,
-} from 'lucide-react';
+} from '@/components/video/CourseIcons';
 
 interface SortableCourseRowProps {
   course: CourseListItem;

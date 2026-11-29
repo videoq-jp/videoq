@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { ChipLabel } from '@/components/ui/chip-label';
 
+import { COURSE_TITLE_BUTTON_CLASS, courseTitleContent } from './course-title-presentation';
+
 /** Shared course row presentation; callers supply navigation and sorting controls. */
 export function VideoCourseRowView({ name, description, videoCountLabel, memberLabel, videoCountContent, memberContent, open, dragHandle, actions }: {
   name: string; description: string; videoCountLabel: string; memberLabel?: string; videoCountContent?: ReactNode; memberContent?: ReactNode;
@@ -10,10 +12,7 @@ export function VideoCourseRowView({ name, description, videoCountLabel, memberL
   return <div className="flex w-full items-start gap-2 px-2 py-3 md:items-center md:gap-3 md:px-4">
     {dragHandle}
     <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-3">
-      {open(<>
-        <span className="block truncate text-std-17B-170 text-solid-gray-800 hover:underline">{name}</span>
-        <span className="mt-1 block truncate text-std-17N-170 text-solid-gray-600">{description}</span>
-      </>, 'min-w-0 flex-1 text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:bg-yellow-300')}
+      {open(courseTitleContent(name, description), COURSE_TITLE_BUTTON_CLASS)}
       <div className="flex flex-wrap items-center gap-2">
         {videoCountContent ?? <VideoCourseCount label={videoCountLabel} />}
         {memberContent ?? (memberLabel ? <VideoCourseMemberBadge label={memberLabel} /> : null)}

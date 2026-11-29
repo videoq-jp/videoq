@@ -21,7 +21,7 @@ export async function resumeCourseKeyboard(gesture: PendingCourseKeyboard, conte
   const signal = AbortSignal.any([gesture.signal, local.signal]);
   const dispatch = environment?.dispatch ?? ((target: EventTarget, event: KeyboardEvent) => { target.dispatchEvent(event); });
   const advance = environment?.frame ?? frame;
-  const valid = () => !signal.aborted && handle.isConnected && doc.activeElement === handle && !doc.hidden;
+  const valid = () => !signal.aborted && handle.isConnected && !handle.closest('[hidden]') && doc.activeElement === handle && !doc.hidden;
   const lost = () => local.abort();
   const focus = (event: FocusEvent) => { if (event.target !== handle) lost(); };
   const visibility = () => { if (doc.hidden) lost(); };

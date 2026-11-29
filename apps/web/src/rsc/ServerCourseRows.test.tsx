@@ -14,6 +14,17 @@ const courses: CourseListItem[] = [
 ];
 const t = ((key: string, options?: { name?: string; count?: number }) => `${key}${options?.name ? ` ${options.name}` : options?.count !== undefined ? ` ${options.count}` : ''}`) as TFunction;
 describe('shared server course row presentation', () => {
+  it('keeps the original title button markup and renders course text as text', () => {
+    const name = '<img src=x onerror=alert(1)> & course';
+    const description = '<script>unexpected()</script>';
+    const rows = serverCourseRows([{ ...courses[1], name, description }], 'ja', t);
+    const router = createMemoryRouter([{ path: '/', element: <ul>{rows.joined.map(row => cloneElement(row.content, { key: row.id }))}</ul> }]);
+    const { container } = render(<RouterProvider router={router} />);
+    const button = screen.getByRole('button', { name: `${name}${description}` });
+    expect(button.outerHTML).toBe('<button type="button" class="min-w-0 flex-1 text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:bg-yellow-300"><span class="block truncate text-std-17B-170 text-solid-gray-800 hover:underline">&lt;img src=x onerror=alert(1)&gt; &amp; course</span><span class="mt-1 block truncate text-std-17N-170 text-solid-gray-600">&lt;script&gt;unexpected()&lt;/script&gt;</span></button>');
+    expect(container.querySelector('img, script')).toBeNull();
+  });
+
   it.each(['ja', 'en'] as const)('retains row content and sorting only for owners: %s', async locale => {
     const rows = serverCourseRows(courses, locale, t);
     expect(rows.owned.map(row => row.id)).toEqual([1, 3]); expect(rows.joined.map(row => row.id)).toEqual([2]);

@@ -57,7 +57,7 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
     {(unavailable || failedPage) && <div className="mb-6">{failure}<RetryControl disabled={busy || revalidation !== 'idle'} onClick={() => { if (unavailable) void revalidate(); else if (failedPage) retries.current.get(failedPage.page)?.(); }}>{retry}</RetryControl></div>}
     <div data-results-frame className="min-h-96">
       {!rows.owned.length && !rows.joined.length ? !unavailable && empty : <>
-        {rows.owned.length > 0 && <CourseOrdering key={identity} rows={rows.owned} locale={locale} list={list} failure={failure} />}
+        {rows.owned.length > 0 && <CourseOrdering key={identity} rows={rows.owned} locale={locale} list={list} failure={failure} retry={retry} />}
         {rows.joined.length > 0 && <section className={rows.owned.length ? 'mt-10' : ''}>{joinedHeading}{cloneElement(preparedElement<ComponentProps<'ul'>>(list), { children: rows.joined.map(row => cloneElement(preparedElement<ComponentProps<'li'>>(row.content), { key: row.id })) })}</section>}
       </>}
       <div ref={sentinel} data-testid="courses-infinite-scroll-sentinel" />

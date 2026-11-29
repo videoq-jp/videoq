@@ -20,7 +20,7 @@ export function courseGestureBuffer() {
     const doc = gesture.handle.ownerDocument, view = doc.defaultView;
     const lostFocus = () => cancel();
     const hidden = () => { if (doc.hidden) cancel(); };
-    const focus = (event: FocusEvent) => { if (gesture.kind === 'keyboard' && event.target !== gesture.handle) cancel(); };
+    const focus = (event: FocusEvent) => { if (event.target !== gesture.handle) cancel(); };
     const pointer = (event: PointerEvent) => {
       if (gesture.kind !== 'pointer' || event.pointerId !== gesture.activation.pointerId || gesture.completed) return;
       if (event.type === 'pointercancel') { cancel(); return; }
@@ -59,12 +59,12 @@ export function courseGestureBuffer() {
   const signal = () => { controller = new AbortController(); return AbortSignal.any([controller.signal, lifetime.signal]); };
   return {
     pointer(id: number, handle: HTMLButtonElement, event: PointerEvent) {
-      if (current || lifetime.signal.aborted || !event.isPrimary || event.button !== 0) return false;
+      if (current || lifetime.signal.aborted || !handle.isConnected || handle.closest('[hidden]') || !event.isPrimary || event.button !== 0) return false;
       current = { kind: 'pointer', id, handle, activation: event, latest: event, activated: false, completed: false, signal: signal() };
       watch(current); return true;
     },
     keyboard(id: number, handle: HTMLButtonElement, event: KeyboardEvent) {
-      if (current || lifetime.signal.aborted || !['Space', 'Enter'].includes(event.code)) return false;
+      if (current || lifetime.signal.aborted || !handle.isConnected || handle.closest('[hidden]') || !['Space', 'Enter'].includes(event.code)) return false;
       event.preventDefault();
       current = { kind: 'keyboard', id, handle, activation: event, keys: [], completed: false, signal: signal() };
       watch(current); return true;
@@ -72,7 +72,7 @@ export function courseGestureBuffer() {
     peek: () => current,
     take() {
       const gesture = current;
-      if (gesture && (!gesture.handle.isConnected || gesture.signal.aborted)) { cancel(); return null; }
+      if (gesture && (!gesture.handle.isConnected || gesture.handle.closest('[hidden]') || gesture.signal.aborted)) { cancel(); return null; }
       remove(); current = null;
       // The handed-off gesture still observes owner/controller disposal.
       return gesture;

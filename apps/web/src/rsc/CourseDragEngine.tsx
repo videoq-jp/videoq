@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { DndContext, KeyboardSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -12,6 +12,7 @@ export function CourseDragEngine({ ids, disabled, contextId, registry, onBinding
   ids: number[]; disabled: boolean; contextId: string; registry: CourseDragRegistry;
   onBinding: (id: number, binding: CourseDragBinding | null) => void; onMove: (id: number, target: number) => Promise<void>; advancePointer?: (signal: AbortSignal) => Promise<void>;
 }) {
+  const activeInput = useRef<'pointer' | 'keyboard' | null>(null);
   const pointerOptions = useMemo(() => ({ activationConstraint: { distance: COURSE_POINTER_ACTIVATION_DISTANCE }, registry, advance: advancePointer }), [registry, advancePointer]);
   const keyboardOptions = useMemo(() => ({ coordinateGetter: sortableKeyboardCoordinates, keyboardCodes: {
     start: ['Space', 'Enter'], end: ['Space', 'Enter'], cancel: ['Escape', courseKeyboardCancelCode(contextId)],
@@ -20,14 +21,13 @@ export function CourseDragEngine({ ids, disabled, contextId, registry, onBinding
     const doc = registry.document();
     return () => {
       const view = doc?.defaultView;
-      if (view) {
-        doc.dispatchEvent(new view.KeyboardEvent('keydown', { code: courseKeyboardCancelCode(contextId), cancelable: true }));
-        doc.dispatchEvent(new view.Event('pointercancel'));
-      }
+      if (view && activeInput.current === 'keyboard') doc.dispatchEvent(new view.KeyboardEvent('keydown', { code: courseKeyboardCancelCode(contextId), cancelable: true }));
+      else if (view && activeInput.current === 'pointer') doc.dispatchEvent(new view.Event('pointercancel'));
     };
   }, [registry, contextId]);
   const sensors = useSensors(useSensor(CoursePointerSensor, pointerOptions), useSensor(KeyboardSensor, keyboardOptions));
-  return <DndContext id={contextId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
+  return <DndContext id={`${contextId}-sensor`} sensors={sensors} collisionDetection={closestCenter} onDragPending={() => { activeInput.current = 'pointer'; }} onDragAbort={() => { activeInput.current = null; }} onDragStart={({ activatorEvent }) => { activeInput.current = activatorEvent.type === 'keydown' ? 'keyboard' : 'pointer'; }} onDragCancel={() => { activeInput.current = null; }} onDragEnd={({ active, over }) => {
+    activeInput.current = null;
     if (over) void onMove(Number(active.id), Number(over.id));
   }}><SortableContext items={ids} strategy={verticalListSortingStrategy}>
     {ids.map(id => <SensorRow key={id} id={id} disabled={disabled || ids.length < 2} registry={registry} onBinding={onBinding} />)}
@@ -49,3 +49,6 @@ function SensorRow({ id, disabled, registry, onBinding }: {
   useLayoutEffect(() => () => { onBinding(id, null); }, [id, onBinding]);
   return null;
 }
+
+export { resumeCourseKeyboard } from './course-keyboard-replay';
+export { resumeCoursePointer } from './course-pointer-replay';

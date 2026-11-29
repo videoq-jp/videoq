@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from '../components/video/CourseIcons';
 import { courseListData } from '../server/course-list.server';
 import { requestScope } from '../server/request-scope.server';
 import { serverTranslations } from '../server/translations.server';
@@ -29,11 +29,11 @@ export async function ServerCourseList() {
         failure={<ErrorMessage message={t('common.messages.connectionFailed')} />}
         retry={<ButtonView type="button" variant="outline" size="sm" className="mt-3">{t('videos.courses.retryLoad')}</ButtonView>}
         loadingLabel={t('videos.courses.loadingMore')}
-        empty={<div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">
+        empty={model.courses.length === 0 && !model.unavailable ? <div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">
           <Heading size="20" hasChip className="mb-2"><HeadingTitle level="h2">{t('videos.courses.empty')}</HeadingTitle></Heading>
           <p className="max-w-2xl text-std-17N-170 text-solid-gray-700">{t('videos.courses.emptyDescription')}</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">{create()}<UtilityLink asChild><ApplicationLink to={localizedPath('/videos', scope.locale)}>{t('videos.goToLibrary')}</ApplicationLink></UtilityLink></div>
-        </div>}
+        </div> : null}
       />
     </div>
   </CourseCreate>;

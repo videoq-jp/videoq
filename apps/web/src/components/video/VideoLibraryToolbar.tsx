@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Search } from 'lucide-react';
+import { VideoLibrarySearchIcon } from './VideoLibrarySearchIcon';
 import { Button } from '@/components/ui/button';
 import { ButtonView } from '@/components/ui/button-view';
 import { Input } from '@/components/ui/input';
@@ -23,7 +23,7 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
           <section className="mb-10 pt-6">
             <div className="flex flex-col lg:flex-row gap-6">
               <div className="relative flex-grow">
-                {searchIcon ?? <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />}
+                {searchIcon ?? <VideoLibrarySearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />}
                 <Input
                   className="pl-12"
                   blockSize="md"

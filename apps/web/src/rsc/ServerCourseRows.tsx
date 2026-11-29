@@ -1,18 +1,20 @@
 import type { CourseListItem } from '@videoq/trpc';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import { ArrowDown, ArrowRight, ArrowUp, GripVertical } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, GripVertical } from '../components/video/CourseIcons';
 import { partitionCourseAccess } from '../application/course-editing';
 import { VideoCourseRowView, VideoCourseCount, VideoCourseMemberBadge } from '../components/video/VideoCourseRowView';
+import { COURSE_TITLE_BUTTON_CLASS, courseTitleContent } from '../components/video/course-title-presentation';
 import { ButtonView } from '../components/ui/button-view';
 import { MenuListItem } from '../components/ui/menu-list';
 import { localizedPath } from '../lib/seo';
-import { CourseDragHandle, CourseMoveButton, CourseOpenButton, type PreparedCourseRow } from './CourseOrdering';
+import { CourseDragHandle, CourseMoveButton, CourseOpenButton, CourseTitleButton, type PreparedCourseRow } from './CourseOrdering';
 
 /** Presentation stays on the server; only IDs and prepared elements cross the boundary. */
 export function serverCourseRows(courses: CourseListItem[], locale: 'ja' | 'en', t: TFunction): { owned: PreparedCourseRow[]; joined: PreparedCourseRow[] } {
   const { ownedCourses, joinedCourses } = partitionCourseAccess(courses);
   // Reuse immutable presentation elements within this render, never between users.
+  const titleTemplate = <button type="button" className={COURSE_TITLE_BUTTON_CLASS}>{courseTitleContent()}</button>;
   const moveButtons = {
     up: <ButtonView type="button" variant="outline" size="xs" className="min-w-0 w-8 px-0"><ArrowUp className="h-4 w-4" /></ButtonView>,
     down: <ButtonView type="button" variant="outline" size="xs" className="min-w-0 w-8 px-0"><ArrowDown className="h-4 w-4" /></ButtonView>,
@@ -33,7 +35,7 @@ export function serverCourseRows(courses: CourseListItem[], locale: 'ja' | 'en',
       <VideoCourseRowView name={course.name} description={course.description || t('common.messages.noDescription')}
         videoCountLabel={t('videos.courses.videoCount', { count: course.video_count })}
         memberLabel={owned ? undefined : t('videos.courses.memberBadge')} videoCountContent={countBadge(course.video_count)} memberContent={owned ? undefined : memberBadge}
-        open={(content, className) => <CourseOpenButton to={to}><button type="button" className={className}>{content}</button></CourseOpenButton>}
+        open={() => <CourseTitleButton to={to} name={course.name} description={course.description || t('common.messages.noDescription')}>{titleTemplate}</CourseTitleButton>}
         dragHandle={owned && dragHandle}
         actions={<>
           {owned && <>
