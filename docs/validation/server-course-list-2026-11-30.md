@@ -69,3 +69,10 @@ Eight new course history cases join the six existing course cases and twenty lib
 Initial PR CI [46309671529](https://github.com/videoq-jp/videoq/actions/runs/46309671529) passed frontend unit, build and type/lint jobs but failed two landing Storybook interactions: obsolete `details`/`summary` queries remained after restoring the original audience button UI. Public source `c44336f3` updates the tests to assert button pressed states, old panel removal, active heading and FAQ behavior; equivalent fix `cbd0a657` is included here. Public unit tests (7), typecheck and changed-story lint pass. The corrected stories have not run locally because browser control remains with the user; remote CI after push must establish their browser result.
 
 Memory-router tests establish only the stated route lifecycle behavior. Real browser history/scroll/BFCache, final appearance comparisons, physical input and performance acceptance remain pending. Evidence: `verification-history.json` and `javascript-history.json`.
+
+
+## Course history CI acceptance
+
+[CI 46310284439](https://github.com/videoq-jp/videoq/actions/runs/46310284439) completed successfully for source `b319fd35428b71a7be82cfa9ed4ca458f4070667`. The actual PR merge checkout was `fa1348dd1c79d7eb8c6df75dc5cc4515f2a09694`; both source and checkout have Git tree `c7f763a4f7c4f0b7128b5b7d7c133618e61a29eb`. Frontend build, unit tests, type/lint, Storybook and all other selected CI jobs succeeded. Chromium Storybook passed 66 files / 866 stories, confirming the corrected landing interactions pass in that suite.
+
+This supersedes the pending remote-CI result above for this source. It does not establish a final same-data original/RSC visual comparison, physical touch/drag, browser history/scroll/BFCache or CPU/wire measurements, and does not certify subsequent course-detail source. Keep the overall acceptance and Draft status incomplete. Evidence: `artifacts/server-course-list-2026-11-30/ci-46310284439.json`.
