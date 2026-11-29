@@ -144,7 +144,7 @@ def apply(directory):
     filesystem_before = snapshot()
     debs = [str(directory / name) for name, _ in pins if name.endswith('.deb')]
     run('dpkg', '--install', *debs)  # No APT, dependency resolver, network or force flags.
-    run(sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--no-compile',
+    run(sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '--no-compile', '--no-cache-dir',
         str(directory / wheel['filename']))
     for value in masks:
         shutil.rmtree(value)
