@@ -78,7 +78,10 @@ test('workerd serves private HTML and Flight through a local API Service Binding
     assert.equal(response.headers.get('cache-control'), 'private, no-store', path);
     const body = await response.text();
     if (locale) assert.match(body, new RegExp(`<html lang="${locale}"`));
-    if (path === '/' || path === '/en/') assert.ok(body.includes(locale === 'en' ? 'Loading…' : '読み込み中…'), 'private home must render the application route');
+    if (path === '/' || path === '/en/') {
+      assert.match(body, /<h1[^>]*>計測ユーザー(?:さん)?<\/h1>/, 'private home must render account content');
+      assert.doesNotMatch(body, /performance@example\.test|\/assets\/LegacyApp-/);
+    }
     if (path.endsWith('.rsc')) assert.match(response.headers.get('content-type'), /^text\/x-component/);
     assert.doesNotMatch(body, /private API error/);
   }));

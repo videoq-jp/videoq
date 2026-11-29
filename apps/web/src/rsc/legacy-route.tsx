@@ -5,23 +5,19 @@ import { isPublicAuthPath } from '../lib/authConfig'
 import { isKnownPath } from '../lib/seo'
 import { resolveFirstByteCopy } from '../lib/pageCopy'
 import { LegacyApp } from './LegacyApp'
-import { TRPCClientError } from '@trpc/client'
-
-async function checkedQuery<T>(query: Promise<T>): Promise<T> {
-  try { return await query }
-  catch (error) {
-    // Preserve the API's authorization/not-found decision without exposing its
-    // error message or stack in the document/Flight payload.
-    const data: unknown = error instanceof TRPCClientError ? error.data : undefined
-    const status = data && typeof data === 'object' && 'httpStatus' in data && typeof data.httpStatus === 'number' ? data.httpStatus : 503
-    throw new Response(null, { status: [401, 403, 404, 410].includes(status) ? status : 503 })
-  }
-}
+import { checkedQuery } from '../server/query.server'
+import { dashboardData } from '../server/dashboard.server'
+import { ServerDashboard } from './ServerDashboard'
 
 export async function loader() {
   const scope = requestScope()
   const path = unlocalizedPath(scope.request.url)
   if (!isKnownPath(path)) throw new Response(null, { status: 404 })
+  if (path === '/') {
+    if (!await scope.session()) throw redirect(scope.locale === 'en' ? '/en/' : '/', { headers: { 'X-Remix-Reload-Document': 'true' } })
+    if (scope.locale === 'ja' && /(?:^|;\s*)videoq\.locale=en(?:;|$)/.test(scope.request.headers.get('Cookie') ?? '')) throw redirect('/en/')
+    await dashboardData()
+  }
   if (!isPublicAuthPath(path)) {
     if (!await scope.session()) {
       const login = scope.locale === 'en' ? '/en/login' : '/login'
@@ -40,7 +36,9 @@ export function meta({ data }: { data?: { title: string; description: string } }
   return data ? [{ title: data.title }, { name: 'description', content: data.description }] : [{ title: 'VideoQ' }]
 }
 
-export function ServerComponent() { return <LegacyApp locale={requestScope().locale} /> }
+export function ServerComponent() {
+  return unlocalizedPath(requestScope().request.url) === '/' ? <ServerDashboard /> : <LegacyApp locale={requestScope().locale} />
+}
 
 export function ServerErrorBoundary({ error }: { error: unknown }) {
   const { locale } = requestScope()

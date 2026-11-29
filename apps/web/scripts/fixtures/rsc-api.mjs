@@ -4,7 +4,8 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     const cookie = request.headers.get('Cookie') ?? '';
-    const member = cookie.includes('better-auth.session_token=');
+    const member = /(?:^|;\s*)better-auth\.session_token=[^;]+/.test(cookie);
+    const identity = cookie.includes('=admin') ? 'admin' : 'member';
     if (cookie.includes('=cancel')) return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(new Response(null, { status: 504 })), 5000);
       request.signal.addEventListener('abort', () => {
@@ -15,18 +16,22 @@ export default {
       console.log('fixture_api_waiting');
     });
     if (cookie.includes('=unavailable')) return new Response(null, { status: 500 });
+    if (url.pathname === '/api/auth/sign-out' && request.method === 'POST') {
+      if (cookie.includes('=logout-failed')) return new Response(null, { status: 503 });
+      return Response.json({ success: true }, { headers: { 'Set-Cookie': 'better-auth.session_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' } });
+    }
     if (url.pathname === '/api/teaching/connections') return Response.json({ connections: [] });
     if (url.pathname === '/api/auth/get-session') return Response.json(member ? {
       ...fixtureSession,
-      user: { ...fixtureSession.user, id: cookie.includes('=admin') ? 'admin' : 'member' },
-      session: { ...fixtureSession.session, expiresAt: cookie.includes('=expired') ? '2000-01-01T00:00:00Z' : '2099-01-01T00:00:00Z' },
+      user: { ...fixtureSession.user, id: identity },
+      session: { ...fixtureSession.session, userId: identity, expiresAt: cookie.includes('=expired') ? '2000-01-01T00:00:00Z' : '2099-01-01T00:00:00Z' },
     } : null);
     if (url.pathname.startsWith('/api/trpc/')) {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
       const inputs = request.method === 'POST' ? await request.json() : JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
         if ((name === 'account.me' || name === 'billing.checkout') && cookie.includes('=denied')) return { error: { message: 'private authorization error', code: -32003, data: { code: 'FORBIDDEN', httpStatus: 403, path: name } } };
-        if (name === 'account.me') return { result: { data: { ...fixtureProfile, plan_code: cookie.includes('=subscriber') ? 'basic' : 'free', is_admin: cookie.includes('=admin') } } };
+        if (name === 'account.me') return { result: { data: { ...fixtureProfile, id: identity, username: identity === 'admin' ? '管理者fixture' : fixtureProfile.username, plan_code: cookie.includes('=subscriber') ? 'basic' : 'free', is_admin: identity === 'admin' } } };
         if (name === 'billing.plans') return { result: { data: fixtureProcedure(name, inputs[index] ?? {}, { origin: url.origin }).map(plan => ({ ...plan,
           lookup_key: plan.lookup_key?.replace('_month', '_monthly').replace('_year', '_yearly') ?? null,
           currency: inputs[index]?.locale === 'en' ? 'usd' : 'jpy',

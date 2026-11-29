@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { once } from 'node:events';
 import { createRendererServer } from './rsc-node-server.mjs';
+import { fixtureProcedure, fixtureProfile } from './performance-fixtures.mjs';
 
 let server;
 let origin;
@@ -28,11 +29,11 @@ before(async () => {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
       const inputs = JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
-        if (name === 'account.me') return { result: { data: { is_admin: cookie === 'session=admin' } } };
+        if (name === 'account.me') return { result: { data: { ...fixtureProfile, is_admin: cookie === 'session=admin' } } };
         if (name === 'courses.shared' && inputs[index]?.slug === 'revoked') return {
           error: { message: 'private share error', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: name } },
         };
-        return { result: { data: {} } };
+        return { result: { data: fixtureProcedure(name, inputs[index] ?? {}) } };
       }));
     } });
   server.listen(0, '127.0.0.1');
@@ -126,7 +127,10 @@ test('a presented session selects the private root without making anonymous root
   const response = await fetch(origin + '/', { headers: { Cookie: 'better-auth.session_token=member' } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
-  assert.match(await response.text(), /読み込み中…/);
+  const html = await response.text();
+  assert.match(html, /<h1[^>]*>計測ユーザーさん<\/h1>/);
+  assert.ok(html.includes('計測用の講義動画'));
+  assert.doesNotMatch(html, /performance@example\.test|must-not-be-serialized|\/assets\/LegacyApp-/);
   for (const path of ['/_.rsc', '/en/_.rsc']) {
     const flight = await fetch(origin + path, { headers: { Cookie: 'better-auth.session_token=member' } });
     assert.equal(flight.status, 200, path);

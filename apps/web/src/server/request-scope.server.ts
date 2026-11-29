@@ -64,7 +64,12 @@ export function createRequestScope(request: Request, runtime: RendererRuntime) {
     if (!(Date.parse(data.expiresAt) > Date.now())) return null
     return { user: { id: user.id }, session: { expiresAt: data.expiresAt } }
   })()
-  return { request, runtime, requestId, locale, rpc, session }
+  const values = new Map<symbol, Promise<unknown>>()
+  const memo = <T>(key: symbol, read: () => Promise<T>): Promise<T> => {
+    if (!values.has(key)) values.set(key, read())
+    return values.get(key) as Promise<T>
+  }
+  return { request, runtime, requestId, locale, rpc, session, memo }
 }
 
 const storage = new AsyncLocalStorage<ReturnType<typeof createRequestScope>>()
