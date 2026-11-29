@@ -22,6 +22,9 @@ export default defineConfig({
         // job, not in the browser's jsdom/V8 process that produces this report.
         'worker/**',
         'scripts/test-worker.mjs',
+        // Synthetic Service Binding/renderer fixtures are exercised by Node and
+        // workerd, and are not shipped application code (like stories above).
+        'scripts/fixtures/**',
         '**/.wrangler/**',
       ],
       thresholds: {

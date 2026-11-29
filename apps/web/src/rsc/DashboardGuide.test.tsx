@@ -1,12 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DashboardGuide } from './DashboardGuide';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 const key = (user: string) => `videoq:getting-started-dismissed:${user}`;
 const view = (userId = 'member') => <DashboardGuide userId={userId} dismissLabel="Hide guide"><h2 id="getting-started-title">Getting started</h2><p>Server-rendered instructions</p></DashboardGuide>;
 afterEach(() => { cleanup(); localStorage.removeItem(key('member')); localStorage.removeItem(key('admin')); vi.restoreAllMocks(); });
 
 describe('dashboard guide preferences', () => {
+  it('renders server instructions without reading browser-only preferences', () => {
+    localStorage.setItem(key('member'), '1');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Browser storage read on server'); });
+    const html = renderToStaticMarkup(view());
+    expect(html).toContain('Server-rendered instructions');
+    expect(html).toContain('id="getting-started-title"');
+    expect(html).toContain('Hide guide');
+  });
+
   it('retains the existing saved preference on remount without affecting another account', () => {
     const first = render(view());
     fireEvent.click(screen.getByRole('button', { name: 'Hide guide' }));

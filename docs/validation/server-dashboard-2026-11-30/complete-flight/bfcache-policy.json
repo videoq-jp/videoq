@@ -1,0 +1,50 @@
+{
+  "result": {
+    "persisted": "not-restored",
+    "navigationType": "back_forward",
+    "h1": "更新後ユーザー"
+  },
+  "reasons": [
+    {
+      "method": "Page.backForwardCacheNotUsed",
+      "params": {
+        "loaderId": "7AC05338A4E541D14E01F7AB548ECFB9",
+        "frameId": "E4ADA3FA4AD1262BA6F6AEF305ECFEC5",
+        "notRestoredExplanations": [
+          {
+            "type": "Circumstantial",
+            "reason": "MainResourceHasCacheControlNoStore"
+          },
+          {
+            "type": "Circumstantial",
+            "reason": "JsNetworkRequestReceivedCacheControlNoStoreResource"
+          },
+          {
+            "type": "Circumstantial",
+            "reason": "BrowsingInstanceNotSwapped"
+          }
+        ],
+        "notRestoredExplanationsTree": {
+          "url": "http://videoq-dashboard.localhost:50624/en/",
+          "explanations": [
+            {
+              "type": "Circumstantial",
+              "reason": "MainResourceHasCacheControlNoStore"
+            },
+            {
+              "type": "Circumstantial",
+              "reason": "JsNetworkRequestReceivedCacheControlNoStoreResource"
+            },
+            {
+              "type": "Circumstantial",
+              "reason": "BrowsingInstanceNotSwapped"
+            }
+          ],
+          "children": []
+        }
+      },
+      "sessionId": "CDBA27E3B7CE936D484F319FE1FF1ED2"
+    }
+  ],
+  "observedAt": "2026-11-29T15:45:24.726Z"
+}

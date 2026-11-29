@@ -158,3 +158,47 @@ Worker HTML, including real keyboard input with scripts disabled. Local Worker
 checks now pass 22/22 and HTTP/security/pricing 26/26. A complete Storybook run
 first passed 65 files and identified the remaining stale LP cases; App 68/68 and
 the repaired LP file 11/11 passed separately. New CI must confirm all 66 files.
+
+## Complete delayed Flight and cache policy
+
+The test-only web Worker now buffers a complete renderer Flight body behind a
+bounded release gate. Its Node test requires an encoded 200 response containing
+real fixture account/video data, and verifies the HTTP response cannot arrive
+before release. A timer keeps the controlled gate live in workerd; a bare
+externally-resolved promise can be rejected as a response that will never finish.
+
+`apps/web/scripts/fixtures/complete-flight.browser.mjs` exports a reusable Ego
+verification function. Run it with the existing goal's Page, local test origin
+and a unique case ID. In one invocation it installs an init script, waits for the
+root's check listener, and deliberately detaches one old request's abort signal.
+This adversarial transport is never used by the application or deployed Worker.
+It reads a clone of the complete old response before returning it to the router.
+
+The browser test and a repeat through the saved helper both passed. The held
+response was **12,500 bytes / HTTP 200**; the browser read exactly that byte count
+after the original router signal was aborted. Before release, old content stayed
+hidden and the latest refresh waited. After processing, the latest profile and
+root snapshot were visible; frame sampling did not observe an old visible
+heading. Evidence: [complete Flight](server-dashboard-2026-11-30/complete-flight/browser.json).
+This supersedes the earlier auth-only completion limitation for this buffered
+same-account scenario. It is not a claim that every identity/streaming race or
+browser engine has been exhausted.
+
+The browser supplied explicit BFCache rejection reasons on native history
+return: `MainResourceHasCacheControlNoStore`,
+`JsNetworkRequestReceivedCacheControlNoStoreResource`, and
+`BrowsingInstanceNotSwapped`. The production no-store policy was preserved.
+[Cache policy evidence](server-dashboard-2026-11-30/complete-flight/bfcache-policy.json)
+explains why persisted restoration remains unobserved in Ego; ordinary history
+return and synthetic persisted events are separately verified.
+
+The new remote Build and complete Storybook checks passed. Codecov's remaining
+patch failure was traced to synthetic `scripts/fixtures/rsc-api.mjs` being
+included in application coverage by unit imports. Its workerd-only branches were
+reported as application misses. Fixtures now follow the existing exclusion for
+non-application stories/worker harnesses, while mandatory runtime tests remain.
+Thresholds were not lowered and application modules were not excluded. A server
+render test also requires guide instructions without reading browser storage.
+The complete frontend suite now passes **141 files / 1,654 tests**, with reported
+application line coverage **95.07%**. The next remote patch check remains the
+acceptance authority. [Scope evidence](server-dashboard-2026-11-30/complete-flight/coverage-scope.json).

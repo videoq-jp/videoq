@@ -1,0 +1,233 @@
+{
+  "head": "e856cc0397f23b66ec1e02df953083f751909f52",
+  "remotePatchCoverage": 91.9,
+  "remotePatchTarget": 94.83,
+  "testFixture": {
+    "name": "apps/web/scripts/fixtures/rsc-api.mjs",
+    "totals": {
+      "files": 0,
+      "lines": 50,
+      "hits": 27,
+      "misses": 23,
+      "partials": 0,
+      "coverage": 54.0,
+      "branches": 27,
+      "methods": 8,
+      "messages": 0,
+      "sessions": 0,
+      "complexity": 0.0,
+      "complexity_total": 0.0,
+      "complexity_ratio": 0,
+      "diff": 0
+    },
+    "line_coverage": [
+      [
+        3,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        13,
+        1
+      ],
+      [
+        14,
+        1
+      ],
+      [
+        15,
+        1
+      ],
+      [
+        16,
+        1
+      ],
+      [
+        17,
+        1
+      ],
+      [
+        18,
+        1
+      ],
+      [
+        19,
+        1
+      ],
+      [
+        20,
+        1
+      ],
+      [
+        22,
+        1
+      ],
+      [
+        23,
+        1
+      ],
+      [
+        24,
+        1
+      ],
+      [
+        26,
+        0
+      ],
+      [
+        27,
+        1
+      ],
+      [
+        28,
+        1
+      ],
+      [
+        29,
+        1
+      ],
+      [
+        30,
+        1
+      ],
+      [
+        31,
+        1
+      ],
+      [
+        33,
+        1
+      ],
+      [
+        35,
+        0
+      ],
+      [
+        36,
+        0
+      ],
+      [
+        37,
+        1
+      ],
+      [
+        38,
+        1
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        41,
+        0
+      ],
+      [
+        44,
+        0
+      ],
+      [
+        45,
+        0
+      ],
+      [
+        46,
+        0
+      ],
+      [
+        47,
+        0
+      ],
+      [
+        48,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        50,
+        0
+      ],
+      [
+        51,
+        0
+      ],
+      [
+        52,
+        0
+      ],
+      [
+        53,
+        0
+      ],
+      [
+        54,
+        1
+      ],
+      [
+        55,
+        1
+      ],
+      [
+        56,
+        1
+      ],
+      [
+        58,
+        0
+      ],
+      [
+        59,
+        0
+      ],
+      [
+        62,
+        0
+      ],
+      [
+        65,
+        1
+      ]
+    ]
+  },
+  "scopeChange": "Exclude scripts/fixtures/** from application coverage; keep mandatory Node/workerd runtime checks. No threshold changes.",
+  "localAfterChange": {
+    "files": 141,
+    "tests": 1654,
+    "lineCoverage": 95.07
+  },
+  "remoteAfterChange": "Pending new CI upload"
+}
