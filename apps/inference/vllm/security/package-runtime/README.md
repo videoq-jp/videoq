@@ -107,3 +107,20 @@ SHA256 is bound by the application receipt. The two generated evidence JSON
 files are written after the comparison and identified as such. Negative controls
 cover unrelated mutations, restoration, prefix boundaries, symlinks, permissions
 and hidden filenames. Native qualification of this strengthened recipe is pending.
+
+## Remaining kernel-package findings (review inputs only)
+
+The first native candidate scan retains 198 High/Critical matches, all on
+`linux-libc-dev 6.8.0-151.151`; ignored and modified findings are both zero.
+`provenance/kernel-cna-review-inputs.json` records all 198 exact CVE IDs,
+primary Linux CNA URLs at a fixed CVE-list commit, raw-record SHA256 values,
+and affected program-file paths. This is not an assessment allowlist and is
+not consumed by the production policy. No listed path is an exported UAPI
+header path mapped into this candidate's 988 regular packaged headers.
+Kernel-internal `include/linux/...` and exported `include/uapi/linux/...`
+are different namespaces even when a basename matches. Kconfig and ARM64
+errata documentation in two records are retained explicitly rather than
+silently discarded as non-C source. Final-image package/file inventory,
+absence of kernel binaries/modules and affected implementation code,
+canonical runtime binding and GPU-impact work remain required. This does
+not assess or patch a host kernel, GPU driver or customer cluster.

@@ -1,0 +1,2723 @@
+{
+  "status": "candidate-review-not-applied",
+  "cveListRevision": "3c6fb8595b4180bc1511f240b4a2621e6581256c",
+  "candidateRun": 46234761608,
+  "candidateConfig": "sha256:274dd6459c29fe5a000aecbe2fe660c9da38626e222197d47b82cbfe49bc1259",
+  "package": "linux-libc-dev",
+  "version": "6.8.0-151.151",
+  "expected": 198,
+  "collected": 198,
+  "errors": [],
+  "headerCount": 988,
+  "rows": [
+    {
+      "id": "CVE-2022-50240",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2022/50xxx/CVE-2022-50240.json",
+      "sha256": "a9efe408f15503529c18ce9ac53d37b390d441e220c8825c3d146411259c6bda",
+      "provider": "Linux",
+      "title": "android: binder: stop saving a pointer to the VMA",
+      "programFiles": [
+        "drivers/android/binder_alloc.c",
+        "drivers/android/binder_alloc.h",
+        "drivers/android/binder_alloc_selftest.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-35948",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/35xxx/CVE-2024-35948.json",
+      "sha256": "1f2a55edd517bc6f82a67e6ef3804884a6dc9eadf6720eec87a04ce5e95474bd",
+      "provider": "Linux",
+      "title": "bcachefs: Check for journal entries overruning end of sb clean section",
+      "programFiles": [
+        "fs/bcachefs/sb-clean.c",
+        "fs/bcachefs/sb-errors_types.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-38581",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/38xxx/CVE-2024-38581.json",
+      "sha256": "7f154cdb80b2257464d4e49d4ecb291cbf6bea207971ecf4845f5b6ebdcc62d1",
+      "provider": "Linux",
+      "title": "drm/amdgpu/mes: fix use-after-free issue",
+      "programFiles": [
+        "drivers/gpu/drm/amd/amdgpu/amdgpu_mes.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-44964",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/44xxx/CVE-2024-44964.json",
+      "sha256": "946469bc2002df11327eea7858a4886b2d6814c1e76c1a6baf3d121d363ddf15",
+      "provider": "Linux",
+      "title": "idpf: fix memory leaks and crashes while performing a soft reset",
+      "programFiles": [
+        "drivers/net/ethernet/intel/idpf/idpf_lib.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-46742",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/46xxx/CVE-2024-46742.json",
+      "sha256": "13893020e471aca2624c9c3391a14affdc3b3ab0ea3ec7c2e6834d8facd4b0a7",
+      "provider": "Linux",
+      "title": "smb/server: fix potential null-ptr-deref of lease_ctx_info in smb2_open()",
+      "programFiles": [
+        "fs/smb/server/oplock.c",
+        "fs/smb/server/smb2pdu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-56591",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/56xxx/CVE-2024-56591.json",
+      "sha256": "943228d709df699298adf0fd19d58794fcee9576273435c1e7798930722b1565",
+      "provider": "Linux",
+      "title": "Bluetooth: hci_conn: Use disable_delayed_work_sync",
+      "programFiles": [
+        "net/bluetooth/hci_conn.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-58098",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/58xxx/CVE-2024-58098.json",
+      "sha256": "20ebf319ae0472179509bab20345fc9cbee9fd637d352105cbbbfa55e54f8786",
+      "provider": "Linux",
+      "title": "bpf: track changes_pkt_data property for global functions",
+      "programFiles": [
+        "include/linux/bpf_verifier.h",
+        "kernel/bpf/verifier.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2024-58100",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2024/58xxx/CVE-2024-58100.json",
+      "sha256": "43db164b12b1953c9ff418e17ff8da5e58689e7eebc3e1f8ac2526cdc00a915a",
+      "provider": "Linux",
+      "title": "bpf: check changes_pkt_data property for extension programs",
+      "programFiles": [
+        "include/linux/bpf.h",
+        "kernel/bpf/verifier.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-22043",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/22xxx/CVE-2025-22043.json",
+      "sha256": "e2afafe4fdedcf9bdb0b9b5a825275dab5bd52079a6025b4f9b310eb29457a69",
+      "provider": "Linux",
+      "title": "ksmbd: add bounds check for durable handle context",
+      "programFiles": [
+        "fs/smb/server/smb2pdu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-37776",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/37xxx/CVE-2025-37776.json",
+      "sha256": "3ae29c6305cd8620cb16b90e7e4cc3a82c5bf7fd4b5a0bc978d5602e110fb8cc",
+      "provider": "Linux",
+      "title": "ksmbd: fix use-after-free in smb_break_all_levII_oplock()",
+      "programFiles": [
+        "fs/smb/server/oplock.c",
+        "fs/smb/server/oplock.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-38717",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/38xxx/CVE-2025-38717.json",
+      "sha256": "2a5eb1dbbdd2d929209d1f83e97975d3386e823725d8ea72ca6e76b392b398c5",
+      "provider": "Linux",
+      "title": "net: kcm: Fix race condition in kcm_unattach()",
+      "programFiles": [
+        "include/net/kcm.h",
+        "net/kcm/kcmsock.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-40025",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/40xxx/CVE-2025-40025.json",
+      "sha256": "e69fce88be9e7364d7f5d35a67bc633ab9fcafe06d8244f00175a32fcab79c99",
+      "provider": "Linux",
+      "title": "f2fs: fix to do sanity check on node footer for non inode dnode",
+      "programFiles": [
+        "fs/f2fs/f2fs.h",
+        "fs/f2fs/gc.c",
+        "fs/f2fs/node.c",
+        "fs/f2fs/node.h",
+        "fs/f2fs/recovery.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-40190",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/40xxx/CVE-2025-40190.json",
+      "sha256": "7788f374f4838ddd052b6d684da23ef5f7457b34e084c3aa33dc754560de986a",
+      "provider": "Linux",
+      "title": "ext4: guard against EA inode refcount underflow in xattr update",
+      "programFiles": [
+        "fs/ext4/xattr.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-40274",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/40xxx/CVE-2025-40274.json",
+      "sha256": "d7a2f187975659d57f8801de474824aa4632ce111dbb77e9f19cfdff51bb0832",
+      "provider": "Linux",
+      "title": "KVM: guest_memfd: Remove bindings on memslot deletion when gmem is dying",
+      "programFiles": [
+        "virt/kvm/guest_memfd.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-40344",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/40xxx/CVE-2025-40344.json",
+      "sha256": "580aa70c2034a1e32522df200fe52f49c3844bde9b0da8ff86e23988c7cce45e",
+      "provider": "Linux",
+      "title": "ASoC: Intel: avs: Disable periods-elapsed work when closing PCM",
+      "programFiles": [
+        "sound/soc/intel/avs/pcm.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-68304",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/68xxx/CVE-2025-68304.json",
+      "sha256": "880df8736ee3126a98b2b7bf603f845b9aed003a247bfb0de8e0ce90159195b3",
+      "provider": "Linux",
+      "title": "Bluetooth: hci_core: lookup hci_conn on RX path on protocol side",
+      "programFiles": [
+        "include/net/bluetooth/hci_core.h",
+        "net/bluetooth/hci_core.c",
+        "net/bluetooth/iso.c",
+        "net/bluetooth/l2cap_core.c",
+        "net/bluetooth/sco.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-71202",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/71xxx/CVE-2025-71202.json",
+      "sha256": "4dcea577e35a7412f222b410188a87ebf3a6399dde8f5dbc0474271377084442",
+      "provider": "Linux",
+      "title": "iommu/sva: invalidate stale IOTLB entries for kernel address space",
+      "programFiles": [
+        "arch/x86/Kconfig",
+        "drivers/iommu/iommu-sva.c",
+        "include/linux/iommu.h",
+        "mm/pgtable-generic.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2025-71315",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2025/71xxx/CVE-2025-71315.json",
+      "sha256": "a8935cf7341c363db4e3cf6e7b49ecf538c9db8a17fb3e30e4c0752f81c62c11",
+      "provider": "Linux",
+      "title": "drm/vkms: Convert to DRM's vblank timer",
+      "programFiles": [
+        "drivers/gpu/drm/vkms/vkms_crtc.c",
+        "drivers/gpu/drm/vkms/vkms_drv.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-100081",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/100xxx/CVE-2026-100081.json",
+      "sha256": "9fd2fc58dcc73cfd6edc8b4fd1f29b8989e7ce1790e176ce90e4f1833c838fab",
+      "provider": "Linux",
+      "title": "xen-netback: defer xenvif_mcast_addr_list_free()",
+      "programFiles": [
+        "drivers/net/xen-netback/interface.c",
+        "drivers/net/xen-netback/xenbus.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-23239",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/23xxx/CVE-2026-23239.json",
+      "sha256": "2f68b57b4ae024a442bcd1c64a5f23670f94e694522bbdc683933d50dbd10654",
+      "provider": "Linux",
+      "title": "espintcp: Fix race condition in espintcp_close()",
+      "programFiles": [
+        "net/xfrm/espintcp.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-23240",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/23xxx/CVE-2026-23240.json",
+      "sha256": "a97945aae0b1edc39ebaedd80c43730d194c715595f913e8d75c6e4a93b233ee",
+      "provider": "Linux",
+      "title": "tls: Fix race condition in tls_sw_cancel_work_tx()",
+      "programFiles": [
+        "net/tls/tls_sw.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-23265",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/23xxx/CVE-2026-23265.json",
+      "sha256": "552fe67dd81ff2415794c845d73d98c9b218c7689f871f6091ee40ba927cfc49",
+      "provider": "Linux",
+      "title": "f2fs: fix to do sanity check on node footer in {read,write}_end_io",
+      "programFiles": [
+        "fs/f2fs/data.c",
+        "fs/f2fs/f2fs.h",
+        "fs/f2fs/node.c",
+        "fs/f2fs/node.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-23393",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/23xxx/CVE-2026-23393.json",
+      "sha256": "06e2ce94e5c5a48645325aa6ca93f21ff88939759649ab2f5eb563b2d77cb0d3",
+      "provider": "Linux",
+      "title": "bridge: cfm: Fix race condition in peer_mep deletion",
+      "programFiles": [
+        "net/bridge/br_cfm.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-31536",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/31xxx/CVE-2026-31536.json",
+      "sha256": "68b637da3bdca9fa511635c186fa8e95ab9d69a155d960acf862344f9655bf96",
+      "provider": "Linux",
+      "title": "smb: server: let send_done handle a completion without IB_SEND_SIGNALED",
+      "programFiles": [
+        "fs/smb/server/transport_rdma.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-31692",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/31xxx/CVE-2026-31692.json",
+      "sha256": "111c0e9078ccb915175ca4aa70f9ea7d6d61b02f0a123394af8e82a055211abb",
+      "provider": "Linux",
+      "title": "rtnetlink: add missing netlink_ns_capable() check for peer netns",
+      "programFiles": [
+        "net/core/rtnetlink.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-43379",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/43xxx/CVE-2026-43379.json",
+      "sha256": "7dd4b6087443df37de602f4ab70fd7ed2cf4bb4b2a76d1d48ab9acb3ef21c109",
+      "provider": "Linux",
+      "title": "ksmbd: fix use-after-free in smb_lazy_parent_lease_break_close()",
+      "programFiles": [
+        "fs/smb/server/oplock.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-52946",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/52xxx/CVE-2026-52946.json",
+      "sha256": "b28063dea640ce125e532ab8131c49e0908543371303d7cf7332777c51cd6e72",
+      "provider": "Linux",
+      "title": "fs/fcntl: fix SOFTIRQ-unsafe lock order in fasync signaling",
+      "programFiles": [
+        "fs/fcntl.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-63819",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/63xxx/CVE-2026-63819.json",
+      "sha256": "cde9005a9f2b0eeca41ebba80a25a3e2a702b69667e46b57a067ced21142aa97",
+      "provider": "Linux",
+      "title": "f2fs: fix to do sanity check on f2fs_get_node_folio_ra()",
+      "programFiles": [
+        "fs/f2fs/f2fs.h",
+        "fs/f2fs/node.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-64052",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/64xxx/CVE-2026-64052.json",
+      "sha256": "7700f7dbfbe70d4cf197044227981bd172c4809c8e360f68f465c8e83eb91e16",
+      "provider": "Linux",
+      "title": "block: bio-integrity: Fix null-ptr-deref in bio_integrity_map_user()",
+      "programFiles": [
+        "block/bio-integrity.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-64078",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/64xxx/CVE-2026-64078.json",
+      "sha256": "ea72a7e0f2e0bd28a60136a628ece54902da277ace06d5907207b6295f49e54a",
+      "provider": "Linux",
+      "title": "netfilter: x_tables: add and use xtables_unregister_table_exit",
+      "programFiles": [
+        "include/linux/netfilter/x_tables.h",
+        "net/ipv4/netfilter/arp_tables.c",
+        "net/ipv4/netfilter/ip_tables.c",
+        "net/ipv4/netfilter/iptable_nat.c",
+        "net/ipv6/netfilter/ip6_tables.c",
+        "net/ipv6/netfilter/ip6table_nat.c",
+        "net/netfilter/x_tables.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-68103",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/68xxx/CVE-2026-68103.json",
+      "sha256": "1da44bac6aa887df2721b04083977d3f50f5046fa1dc68b9ab97ee2be2d0a0e2",
+      "provider": "Linux",
+      "title": "drm/amdgpu: reject mapping a reserved doorbell to a new queue",
+      "programFiles": [
+        "drivers/gpu/drm/amd/amdgpu/amdgpu_userq.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-68152",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/68xxx/CVE-2026-68152.json",
+      "sha256": "65a6fa025b411a2021d99a38bc1bf6e15ad436e91c3901309962ad574df3349f",
+      "provider": "Linux",
+      "title": "amt: fix use-after-free in AMT delayed works",
+      "programFiles": [
+        "drivers/net/amt.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-68245",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/68xxx/CVE-2026-68245.json",
+      "sha256": "72011977d065edddfddca34de09a3d6f4acf5da0d7109e4341e3e31757acab0a",
+      "provider": "Linux",
+      "title": "drm/amdgpu: fix lifetime issue of amdgpu_vm_get_task_info_pasid()",
+      "programFiles": [
+        "drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-68257",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/68xxx/CVE-2026-68257.json",
+      "sha256": "ca27337c3e79378e80307a16a556ee5bce3a4869ebab3cfe45297aac2778d550",
+      "provider": "Linux",
+      "title": "drm/amdkfd: fix 32-bit overflow in CWSR total size calculation",
+      "programFiles": [
+        "drivers/gpu/drm/amd/amdkfd/kfd_queue.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-72198",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/72xxx/CVE-2026-72198.json",
+      "sha256": "aabbe7c565916a6f6019e7cd84540dc3a84cac75e834a86bf45264a1f68c1cc4",
+      "provider": "Linux",
+      "title": "ntfs: reject non-resident records for resident-only attributes",
+      "programFiles": [
+        "fs/ntfs/attrib.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-72472",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/72xxx/CVE-2026-72472.json",
+      "sha256": "64ddeffee6400ff2ee409021748956feff4c39a57b4d2a49ef90f89a0cb086dd",
+      "provider": "Linux",
+      "title": "nfs: use nfsi->rwsem to protect traversal of the file lock list",
+      "programFiles": [
+        "fs/nfs/delegation.c",
+        "fs/nfs/nfs4proc.c",
+        "include/linux/nfs_xdr.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-72493",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/72xxx/CVE-2026-72493.json",
+      "sha256": "de49df8eceb36e43524a46e74e8afda32c60ef1b17ad060c9125e678ca86fdf3",
+      "provider": "Linux",
+      "title": "net: serialize netif_running() check in enqueue_to_backlog()",
+      "programFiles": [
+        "net/core/dev.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-74314",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/74xxx/CVE-2026-74314.json",
+      "sha256": "bc3d48a2a1133a59b6ef8743a72bc9becacb069202ffd52cad3b7d0e0d0881c6",
+      "provider": "Linux",
+      "title": "bpf: Cancel special fields on map value recycle",
+      "programFiles": [
+        "include/linux/bpf.h",
+        "kernel/bpf/arraymap.c",
+        "kernel/bpf/hashtab.c",
+        "kernel/bpf/syscall.c",
+        "tools/testing/selftests/bpf/prog_tests/htab_update.c",
+        "tools/testing/selftests/bpf/prog_tests/linked_list.c",
+        "tools/testing/selftests/bpf/prog_tests/map_kptr.c",
+        "tools/testing/selftests/bpf/prog_tests/refcounted_kptr.c",
+        "tools/testing/selftests/bpf/progs/htab_update.c",
+        "tools/testing/selftests/bpf/progs/linked_list.c",
+        "tools/testing/selftests/bpf/progs/refcounted_kptr.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-74534",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/74xxx/CVE-2026-74534.json",
+      "sha256": "83f49953e4bd127719fa63f67764795b1558ecfcdece399f52625e531d98c3f9",
+      "provider": "Linux",
+      "title": "Bluetooth: ISO: fix refcounting of iso_conn",
+      "programFiles": [
+        "net/bluetooth/iso.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-74578",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/74xxx/CVE-2026-74578.json",
+      "sha256": "0b7f3fb861d70111737832b4fc1eda9bf01871a6e35d35458bce1c152e8d8f66",
+      "provider": "Linux",
+      "title": "crypto: algif_skcipher - force synchronous processing on trees without ctx->state",
+      "programFiles": [
+        "crypto/algif_skcipher.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-80721",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/80xxx/CVE-2026-80721.json",
+      "sha256": "4a3d92f26041a3a6f2b15d1f779ae53506da9385f38c76663b4f2249f2704897",
+      "provider": "Linux",
+      "title": "Bluetooth: ISO: ensure no dangling hcon references in iso_conn",
+      "programFiles": [
+        "net/bluetooth/iso.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-80725",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/80xxx/CVE-2026-80725.json",
+      "sha256": "95cccf43ea14e4db5a8788025d11f8a343e166e2e07c06c15a42245b2e4e1768",
+      "provider": "Linux",
+      "title": "net: gro: properly validate BIG TCP aggregation criteria",
+      "programFiles": [
+        "net/core/gro.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-89637",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/89xxx/CVE-2026-89637.json",
+      "sha256": "01e4d03a5ad52e2ed1b6bfdf72b823021f55a093548822aeeda70909150d3644",
+      "provider": "Linux",
+      "title": "smb: client: fix UAF and buffer leak in cifs_check_trans2() for malformed secondary T2",
+      "programFiles": [
+        "fs/smb/client/smb1transport.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-89675",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/89xxx/CVE-2026-89675.json",
+      "sha256": "703cf00c3e85e5c41d1d9aee02425dc40179e7dbf3f62fc29375549be20158f1",
+      "provider": "Linux",
+      "title": "nfsd: fix UAF in async copy cancel and shutdown",
+      "programFiles": [
+        "fs/nfsd/nfs4proc.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-90237",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/90xxx/CVE-2026-90237.json",
+      "sha256": "5d0be9829336f769a919395c7f0dbdfb619619f7020d59759747ac4290345cea",
+      "provider": "Linux",
+      "title": "netfilter: nft_ct: move custom expectation support to helper",
+      "programFiles": [
+        "include/net/netfilter/nf_conntrack_helper.h",
+        "net/netfilter/nf_conntrack_helper.c",
+        "net/netfilter/nft_ct.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-90317",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/90xxx/CVE-2026-90317.json",
+      "sha256": "ac54a0db122fd277cfcee45d974f24e219ff49eab94494755d50aa406d34349a",
+      "provider": "Linux",
+      "title": "bpf: Invalidate RCU pointers after final spin unlock",
+      "programFiles": [
+        "kernel/bpf/verifier.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-90380",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/90xxx/CVE-2026-90380.json",
+      "sha256": "f9b704e952f67f875e74801747bb26c42fdd1c1e40957271d55192592710deb6",
+      "provider": "Linux",
+      "title": "wifi: mt76: mt792x: fix use-after-free in mt76_rx_poll_complete",
+      "programFiles": [
+        "drivers/net/wireless/mediatek/mt76/mt7925/main.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-92499",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/92xxx/CVE-2026-92499.json",
+      "sha256": "fa83aa6a1fe77aeec2fe82553045ee04e35cb138262da8a7dee0e538751053d8",
+      "provider": "Linux",
+      "title": "ext4: validate readdir offset before accessing dirent",
+      "programFiles": [
+        "fs/ext4/dir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-93154",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/93xxx/CVE-2026-93154.json",
+      "sha256": "3e335b62f941636686c41bf3d9602f860c7a0425e2ade50a770d45d4c25579e0",
+      "provider": "Linux",
+      "title": "RDMA/irdma: Add refcounting to user ring MRs",
+      "programFiles": [
+        "drivers/infiniband/hw/irdma/utils.c",
+        "drivers/infiniband/hw/irdma/verbs.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-97565",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/97xxx/CVE-2026-97565.json",
+      "sha256": "2cc2c20ff9dbd1deb915324ba466e9688b8eeb3580fd1716482a0fabe2de0a77",
+      "provider": "Linux",
+      "title": "smb: client: reject short READ responses in CIFSSMBRead()",
+      "programFiles": [
+        "fs/smb/client/cifssmb.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-97603",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/97xxx/CVE-2026-97603.json",
+      "sha256": "352a97efa3eea6917c992d273f4c19b1062e188547f2c9b877aa322c03e46c45",
+      "provider": "Linux",
+      "title": "idpf: disable DIM work before freeing q_vectors",
+      "programFiles": [
+        "drivers/net/ethernet/intel/idpf/idpf_txrx.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98115",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98115.json",
+      "sha256": "15144697422c5f4a77142075e3d07bb384bec5bc4d845e3a479e9522963afb15",
+      "provider": "Linux",
+      "title": "ksmbd: safely drain sessions during logoff",
+      "programFiles": [
+        "fs/smb/server/connection.c",
+        "fs/smb/server/mgmt/user_session.c",
+        "fs/smb/server/mgmt/user_session.h",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/vfs_cache.c",
+        "fs/smb/server/vfs_cache.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98332",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98332.json",
+      "sha256": "3e099697f13c14257ccd8f02098d40356ed553ddfb07440b3bc7e9f5d078d873",
+      "provider": "Linux",
+      "title": "wifi: mac80211: only operate on TDLS peers in the TDLS code",
+      "programFiles": [
+        "net/mac80211/tdls.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98333",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98333.json",
+      "sha256": "00cc3242cfb8679da7ad8ce40894d1737b1352d558b4b53433507d5a1c1c8678",
+      "provider": "Linux",
+      "title": "wifi: mac80211: reset the LED state when ifup fails",
+      "programFiles": [
+        "net/mac80211/iface.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98341",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98341.json",
+      "sha256": "7e241eb8b5663fd201a0863b157dd34558234251fb85703239a57e35e3410f90",
+      "provider": "Linux",
+      "title": "wifi: cfg80211: don't free driver-owned scan requests",
+      "programFiles": [
+        "net/wireless/core.c",
+        "net/wireless/core.h",
+        "net/wireless/rdev-ops.h",
+        "net/wireless/scan.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98364",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98364.json",
+      "sha256": "2215a2d73fa8a831065ad37311af040ec609727ea5272bcbb2a4c461da05cac7",
+      "provider": "Linux",
+      "title": "xfrm: hold net_device reference under RCU in bundle creation",
+      "programFiles": [
+        "net/xfrm/xfrm_policy.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98420",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98420.json",
+      "sha256": "3e3ab49b4a599ec52b4d75840b2c66a2c70599be78a32235791a26a59bfbaf83",
+      "provider": "Linux",
+      "title": "ksmbd: follow SMB2 session expiration semantics",
+      "programFiles": [
+        "fs/smb/server/connection.c",
+        "fs/smb/server/connection.h",
+        "fs/smb/server/mgmt/user_session.c",
+        "fs/smb/server/mgmt/user_session.h",
+        "fs/smb/server/proc.c",
+        "fs/smb/server/server.c",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/smb2pdu.h",
+        "fs/smb/server/stats.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98439",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98439.json",
+      "sha256": "471360bebd3b9893896663140b36bfc4824c84f590673889573e816a5708cde3",
+      "provider": "Linux",
+      "title": "smb/server: cancel async requests when closing connection",
+      "programFiles": [
+        "fs/smb/server/connection.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98570",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98570.json",
+      "sha256": "0ea72de7b1ed7fdd206c23d826bc86b6a65e1aff01e5393d708469adff367f9a",
+      "provider": "Linux",
+      "title": "net: ipv6: keep room for the mac header in dst_dev_overhead()",
+      "programFiles": [
+        "include/net/dst.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98589",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98589.json",
+      "sha256": "d672212620fb9ba80576bc54cc2ca318eeaf8321fb8cd8c10df689057e2b6232",
+      "provider": "Linux",
+      "title": "bpf: Reject pkt arguments in mutating subprogs",
+      "programFiles": [
+        "kernel/bpf/verifier.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98599",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98599.json",
+      "sha256": "7edf916f12c248f4dd419f9f1d00f92fb441044d2cc79aa684bb6791dd333189",
+      "provider": "Linux",
+      "title": "bpf: Reject non-negative offsets in stack_slot_obj_get_spi()",
+      "programFiles": [
+        "kernel/bpf/verifier.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98652",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98652.json",
+      "sha256": "400634f446209784823452f27ff674ad0accfd73a73eed8b07cd714e2d45527e",
+      "provider": "Linux",
+      "title": "KVM: s390: Add missing srcu in kvm_s390_set_irq_state()",
+      "programFiles": [
+        "arch/s390/kvm/s390/interrupt.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98799",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98799.json",
+      "sha256": "2e1afb6690fbf6fe0286e304e19b8ecc6d7d6b5a873a7e5c13d336ccb205c54c",
+      "provider": "Linux",
+      "title": "bpf: Skip detached progs in trampoline images that are still in use",
+      "programFiles": [
+        "arch/arm64/net/bpf_jit_comp.c",
+        "arch/loongarch/net/bpf_jit.c",
+        "arch/powerpc/net/bpf_jit_comp.c",
+        "arch/riscv/net/bpf_jit_comp64.c",
+        "arch/s390/net/bpf_jit_comp.c",
+        "arch/x86/net/bpf_jit_comp.c",
+        "include/linux/bpf.h",
+        "kernel/bpf/trampoline.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98800",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98800.json",
+      "sha256": "366f656b5b391e354ed889657a1028925bcfc54896df129193c471b49e57fd80",
+      "provider": "Linux",
+      "title": "bpf: Wait for an RCU tasks grace period before freeing trampoline progs",
+      "programFiles": [
+        "include/linux/bpf.h",
+        "kernel/bpf/syscall.c",
+        "kernel/bpf/trampoline.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98803",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98803.json",
+      "sha256": "0a688bacb162096527612279eb8836b45d91456aee59d80621f9fce60c2fee0b",
+      "provider": "Linux",
+      "title": "net: stmmac: fix rx Scatter-Gather support",
+      "programFiles": [
+        "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98813",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98813.json",
+      "sha256": "d0fc259d27315192a7be32c93cdf8433dba9b7381f778a57abd84ee989792999",
+      "provider": "Linux",
+      "title": "bpf: Hold map BTF for the memory allocator destructor record",
+      "programFiles": [
+        "kernel/bpf/hashtab.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98824",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98824.json",
+      "sha256": "42cebe09d42881983f68446d1ec2dfa2e77af825b7e899a854787f15102fb1d1",
+      "provider": "Linux",
+      "title": "wifi: mac80211: validate TX status rate metadata",
+      "programFiles": [
+        "net/mac80211/rc80211_minstrel_ht.c",
+        "net/mac80211/status.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98829",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98829.json",
+      "sha256": "f3cbc9aa6033ddd274caad1d6d9a1c0f17becd718f300acb366e985aefceb9c1",
+      "provider": "Linux",
+      "title": "wifi: mac80211: drop oversized fragments to avoid extra_len overflow",
+      "programFiles": [
+        "net/mac80211/drop.h",
+        "net/mac80211/rx.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98863",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98863.json",
+      "sha256": "9029a555097e913cdff8d4ee48f809d13445afb4e418445a669ddbefea2115a9",
+      "provider": "Linux",
+      "title": "KVM: x86: Re-pend GET_NESTED_STATE_PAGES if getting said pages fails",
+      "programFiles": [
+        "arch/x86/kvm/x86.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98890",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98890.json",
+      "sha256": "acfc7fdd02025a9ee0848e92e2cf609ade8a8484b4b0a26c21e0765ef7ecbd12",
+      "provider": "Linux",
+      "title": "wifi: libertas: reject short monitor TX frames",
+      "programFiles": [
+        "drivers/net/wireless/marvell/libertas/tx.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98996",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98996.json",
+      "sha256": "2f418f2ff61196939ee030fe733d3b1321a64f32ce1f00cfa4b1ed77947ba10a",
+      "provider": "Linux",
+      "title": "fs: don't silently unmount busy mounts",
+      "programFiles": [
+        "fs/pnode.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-98999",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/98xxx/CVE-2026-98999.json",
+      "sha256": "0a6aceaff9e917184eb32b255d2f31779d926ccd9f3e2164c6dde77ab29f81ab",
+      "provider": "Linux",
+      "title": "drm/xe: Fix stale pinned_link entry when fb-pin performs the final unpin",
+      "programFiles": [
+        "drivers/gpu/drm/xe/xe_bo.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99109",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99109.json",
+      "sha256": "d8ba75adcc8a4473b002e7c2877f1bc18b166ccc4b2bdd79e398721cd941efab",
+      "provider": "Linux",
+      "title": "smb: client: reject SetEA requests that do not fit the request buffer",
+      "programFiles": [
+        "fs/smb/client/cifssmb.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99239",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99239.json",
+      "sha256": "85d73aa5aa624b67f13fdf89bc38e2984ee1665b2dd697adeedb004c23824c6b",
+      "provider": "Linux",
+      "title": "Bluetooth: L2CAP: refuse __l2cap_chan_add if chan already has conn",
+      "programFiles": [
+        "net/bluetooth/l2cap_core.c",
+        "net/bluetooth/l2cap_sock.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99260",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99260.json",
+      "sha256": "ae846cd8eacd8e851527bb8ec7d8bebba20c6642c1015b1d73073e43e4de8d63",
+      "provider": "Linux",
+      "title": "ntfs: fix resident conversion in ntfs_new_attr_flags",
+      "programFiles": [
+        "fs/ntfs/ea.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99270",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99270.json",
+      "sha256": "d542501f78be590e33e58a028ee162d1c886c161794404b94769a8a30e6b3d9a",
+      "provider": "Linux",
+      "title": "tcp: Fix potential UAF in reqsk_timer_handler().",
+      "programFiles": [
+        "net/ipv4/inet_connection_sock.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99272",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99272.json",
+      "sha256": "2b8cb29b4760a02ac24cbaf80058f52616133390a4cac5313981a95630806a56",
+      "provider": "Linux",
+      "title": "smb: client: validate the data area in SMB2_read()",
+      "programFiles": [
+        "fs/smb/client/smb2pdu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99274",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99274.json",
+      "sha256": "f834347da1dca8cba3ee8d7bf6e6e675ef8909c70a6876654ba898c414806b8e",
+      "provider": "Linux",
+      "title": "smb: client: fix fiemap wild read on empty truncated response",
+      "programFiles": [
+        "fs/smb/client/smb2ops.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99275",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99275.json",
+      "sha256": "a93d6eee468285cecf9390ae5dcf9c81f1d1c7157b04de7c8f68ddff683a7880",
+      "provider": "Linux",
+      "title": "smb: client: reject short SESSION_SETUP responses",
+      "programFiles": [
+        "fs/smb/client/smb2misc.c",
+        "fs/smb/client/smb2pdu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99282",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99282.json",
+      "sha256": "23a84ae947cc9e2a03a2ec6c6b697a8f00cd47376e4e243a8f48ef07ef6d5331",
+      "provider": "Linux",
+      "title": "net/sched: sch_teql: fix use-after-free on lower qdisc drop",
+      "programFiles": [
+        "net/sched/sch_teql.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99284",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99284.json",
+      "sha256": "7598b48d10084659694e306168ff006fb4e25be3c00bbf87c8473a4625819644",
+      "provider": "Linux",
+      "title": "net: skbuff: propagate shared-frag marker in skb_zerocopy()",
+      "programFiles": [
+        "net/core/skbuff.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99287",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99287.json",
+      "sha256": "4493bbb6f26902f7567ecd438077a9c1f41c22089555efdc4c4ff1a30daa13fe",
+      "provider": "Linux",
+      "title": "xen-netback: Zero out sring pointers on unmap",
+      "programFiles": [
+        "drivers/net/xen-netback/netback.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99288",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99288.json",
+      "sha256": "8e46be4e814c37f91945427fc97e7c70257463a3e3298cdc8eda9e9e29aeb2ef",
+      "provider": "Linux",
+      "title": "inet: reject unhashed sockets during established lookups",
+      "programFiles": [
+        "net/ipv4/inet_connection_sock.c",
+        "net/ipv4/inet_hashtables.c",
+        "net/ipv4/syncookies.c",
+        "net/ipv4/tcp_input.c",
+        "net/ipv6/inet6_hashtables.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99292",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99292.json",
+      "sha256": "c349bed7c9b5d7e673621ebc723701c95d2670079f9dba21cc681101993eb027",
+      "provider": "Linux",
+      "title": "smb: client: fix slab-out-of-bounds write in id_mode_to_cifs_acl()",
+      "programFiles": [
+        "fs/smb/client/cifsacl.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99295",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99295.json",
+      "sha256": "bb13a23cfc20076e1ecbfdb19cd354e86e81f6dde7d2d19c5c576613d0f26f23",
+      "provider": "Linux",
+      "title": "smb: client: stop processing a read response after a receive error",
+      "programFiles": [
+        "fs/smb/client/transport.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99302",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99302.json",
+      "sha256": "b8beab879fed73d45b5cf36ff3e06e592c7169b86131de8adc4e79f0d72de852",
+      "provider": "Linux",
+      "title": "nvmet-rdma: reject short connection requests",
+      "programFiles": [
+        "drivers/nvme/target/rdma.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99304",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99304.json",
+      "sha256": "3e4098e301378454f4138d41b663817ce4a98725f1eee493c22e91bcc69d5c29",
+      "provider": "Linux",
+      "title": "ceph: fix integer overflow in the snap trace bounds check",
+      "programFiles": [
+        "fs/ceph/snap.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99306",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99306.json",
+      "sha256": "189ee817f64cf6656fe5b07eed056e75724677e25ee5e4a3a7234e637837e31b",
+      "provider": "Linux",
+      "title": "ceph: reject mdsmaps that claim more than CEPH_MAX_MDS ranks",
+      "programFiles": [
+        "fs/ceph/mdsmap.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99310",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99310.json",
+      "sha256": "9eb0511eaad9f0d0ce1882ced0eda447421651ce90729895c09554f3bb3294ef",
+      "provider": "Linux",
+      "title": "nfsd: hold cl_lock in client_has_openowners()",
+      "programFiles": [
+        "fs/nfsd/nfs4state.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99311",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99311.json",
+      "sha256": "c1e3b16fedc322aa58ccf8d5588a0b465f6274398e3b51576fb03760a5054fb0",
+      "provider": "Linux",
+      "title": "udf: fix return value for non-recorded-allocated extents in udf_map_block()",
+      "programFiles": [
+        "fs/udf/inode.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99312",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99312.json",
+      "sha256": "f4ea3eb46f67b79f1db9ed1e246328623579348717d79314f5e0a204509f62f6",
+      "provider": "Linux",
+      "title": "KVM: x86: Unconditionally reset MMU context when emulating INIT",
+      "programFiles": [
+        "arch/x86/kvm/x86.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99317",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99317.json",
+      "sha256": "36cdfb07970eddbc95714490f639863caaafe6492f0187d6743b595e9b0f538a",
+      "provider": "Linux",
+      "title": "ALSA: hwdep: Serialize DSP load requests",
+      "programFiles": [
+        "include/sound/hwdep.h",
+        "sound/core/hwdep.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99320",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99320.json",
+      "sha256": "4c5446479e680900a88b8535d1e3e97c9849f3df152c6b34da9a2052d9ffb8d8",
+      "provider": "Linux",
+      "title": "ipv6: raw: fix use-after-free in rawv6_send_hdrinc()",
+      "programFiles": [
+        "net/ipv6/raw.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99343",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99343.json",
+      "sha256": "d8864f698f8189062aad80687fa104a70102adfe00983dc01da897d7aee99c9e",
+      "provider": "Linux",
+      "title": "KVM: x86/mmu: Bug the VM if KVM attempts to walk more levels than the MMU has",
+      "programFiles": [
+        "arch/x86/kvm/mmu/paging_tmpl.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99344",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99344.json",
+      "sha256": "13422a6d70aa7e610e6beccb4c31ff4275e83ba073a06296274a58babe6312a5",
+      "provider": "Linux",
+      "title": "KVM: nSVM: Ignore EFER.LMA if EFER.LME=0 when preparing L2 state",
+      "programFiles": [
+        "arch/x86/kvm/svm/nested.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99345",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99345.json",
+      "sha256": "239ac111a9ca550a4c52e0aa645adab356f11679387b8ec8fb8ad383a09fcea5",
+      "provider": "Linux",
+      "title": "KVM: nSVM: Reject KVM_SET_NESTED_STATE if L1 has EFER.LMA=1 && EFER.LME=0",
+      "programFiles": [
+        "arch/x86/kvm/svm/nested.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99350",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99350.json",
+      "sha256": "075c08742c36e56c5fdb4751c95bff52bc4b2024ccacd22a6e7cf4384aedd137",
+      "provider": "Linux",
+      "title": "rxrpc: Fix update of call->tx_pending without holding lock",
+      "programFiles": [
+        "net/rxrpc/sendmsg.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99352",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99352.json",
+      "sha256": "fff3b5b0310819b7ce0b6c2a25d54e2ef0e6d44b53a8f533f963d228825acdf8",
+      "provider": "Linux",
+      "title": "SUNRPC: trace an accepted transport before publishing it",
+      "programFiles": [
+        "net/sunrpc/svc_xprt.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99355",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99355.json",
+      "sha256": "a974781a9de3e82725d38c74491f2adb1aa3655ceaae7a6ddfaef1843e2010b5",
+      "provider": "Linux",
+      "title": "SUNRPC: fix oversized GSS proxy token copy",
+      "programFiles": [
+        "net/sunrpc/auth_gss/svcauth_gss.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99356",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99356.json",
+      "sha256": "d0545f510065f19e6d39275bb209a9eaed9a29d0276218e5e68a4d25d0fa5f98",
+      "provider": "Linux",
+      "title": "SUNRPC: Do not credit control-record octets to the RPC stream",
+      "programFiles": [
+        "net/sunrpc/svcsock.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99357",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99357.json",
+      "sha256": "ff12337735d2897bfafc989a2da6839c8215271654639839bb4a306955064854",
+      "provider": "Linux",
+      "title": "SUNRPC: Copy the deferred RPC Call from the head buffer",
+      "programFiles": [
+        "net/sunrpc/svc_xprt.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99361",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99361.json",
+      "sha256": "579a41f13b49133b0ad0f0768c846413c7fcbc51c1bb6be8839ca5fff709d62b",
+      "provider": "Linux",
+      "title": "nfsd: propagate SETXATTR value decode errors",
+      "programFiles": [
+        "fs/nfsd/nfs4xdr.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99362",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99362.json",
+      "sha256": "1053d0e557e434f2a8863d6120a2e95328f6873954be738ba8eb543e8e1a60e2",
+      "provider": "Linux",
+      "title": "nfsd: preflight SEQUENCE replies before accepting a slot",
+      "programFiles": [
+        "fs/nfsd/nfs4state.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99366",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99366.json",
+      "sha256": "b4a58cb2f3aaf4a39b17cdc04ad8dbf71fc60ab3b1d46105dc75114056d04b4b",
+      "provider": "Linux",
+      "title": "nfsd: don't modify a session slot when replaying its cached reply",
+      "programFiles": [
+        "fs/nfsd/nfs4state.c",
+        "fs/nfsd/xdr4.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99369",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99369.json",
+      "sha256": "86af379f971d835832671a8830664b67d4546820e1e19a21e62b1f45c1dd4f09",
+      "provider": "Linux",
+      "title": "NFSD: Destroy a recalled delegation the client does not hold",
+      "programFiles": [
+        "fs/nfsd/nfs4state.c",
+        "fs/nfsd/state.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99377",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99377.json",
+      "sha256": "d6c33c1647ec078aea525e049d6baa0d927c90ffa55ade9442fec1792dd9fb12",
+      "provider": "Linux",
+      "title": "NFSv4/pnfs: bound the CB_NOTIFY_DEVICEID array count before allocating",
+      "programFiles": [
+        "fs/nfs/callback_xdr.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99380",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99380.json",
+      "sha256": "bcffdab6c41616fc862295bd6e3892c682ae28e2f420f72c99dad8388bc3a508",
+      "provider": "Linux",
+      "title": "smb: client: validate NT transaction response layout and offsets",
+      "programFiles": [
+        "fs/smb/client/cifssmb.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99383",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99383.json",
+      "sha256": "f9cd647d767b86e26d8b473624b9c6edffe77d2d413725a76ec18391f8124da0",
+      "provider": "Linux",
+      "title": "smb: client: reclaim credits for decrypted reads with no matching mid",
+      "programFiles": [
+        "fs/smb/client/cifsproto.h",
+        "fs/smb/client/connect.c",
+        "fs/smb/client/smb2ops.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99384",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99384.json",
+      "sha256": "f3a780d5a61b805fb86181308475d4306e250d258c99e15d6f572b943abc5fc9",
+      "provider": "Linux",
+      "title": "smb: client: fix OOB read of the resume name sent in TRANS2_FIND_NEXT2",
+      "programFiles": [
+        "fs/smb/client/readdir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99386",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99386.json",
+      "sha256": "46f84c16cdad85580708dd69c25fb9ac9690d46cd6daf2f9a5f64475f07f27e5",
+      "provider": "Linux",
+      "title": "smb: client: don't resurrect an exiting tcon from cached dir workers",
+      "programFiles": [
+        "fs/smb/client/cached_dir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99388",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99388.json",
+      "sha256": "7fa5e39e9a45dd1b604b531153d4dc5bf75a1957fa054e739fb1d83269df4d1b",
+      "provider": "Linux",
+      "title": "smb: smbdirect: fix buffer length underflow in RDMA transfers",
+      "programFiles": [
+        "fs/smb/smbdirect/rw.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99389",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99389.json",
+      "sha256": "f27fdf6e599f0e23934e36ac1031b2278c057c5e3dc32770c4044351fed01c89",
+      "provider": "Linux",
+      "title": "smb: server: size directory name conversion buffer correctly",
+      "programFiles": [
+        "fs/smb/server/misc.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99395",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99395.json",
+      "sha256": "4aa0ad08cca0a6f9ce04fb29554337f0e23ebf38def6358d07836cd3a7bc9b44",
+      "provider": "Linux",
+      "title": "xfs: bound inode fork length against the fork size during log recovery",
+      "programFiles": [
+        "fs/xfs/xfs_inode_item_recover.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99396",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99396.json",
+      "sha256": "efc05b5b0ba4caf46ffe3b05f96ff2d0c77ad367f2fabdec58a037cdf8d9bf83",
+      "provider": "Linux",
+      "title": "xfs: bound da-node entry count against the correct geometry",
+      "programFiles": [
+        "fs/xfs/libxfs/xfs_da_btree.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99400",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99400.json",
+      "sha256": "1b9133b9c2752172eef91137b35b097bba12b4628c78a87a549d94baa686548d",
+      "provider": "Linux",
+      "title": "xfs: reject out-of-range attribute value lengths in xfs_attr_copy_value",
+      "programFiles": [
+        "fs/xfs/libxfs/xfs_attr_leaf.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99422",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99422.json",
+      "sha256": "3dde8307975e0f4d2f67611a9469dd23483a2ba2a2a70e037fcbdc2e8828b62d",
+      "provider": "Linux",
+      "title": "ovl: use the pinned upper dir in ovl_fix_origin()",
+      "programFiles": [
+        "fs/overlayfs/namei.c",
+        "fs/overlayfs/overlayfs.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99423",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99423.json",
+      "sha256": "10f4e591656e858eeaacc9e963715147b7c4f375a0364284b507d08c852b3407",
+      "provider": "Linux",
+      "title": "ovl: take a snapshot of the name for copy up",
+      "programFiles": [
+        "fs/overlayfs/copy_up.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99424",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99424.json",
+      "sha256": "437cef5a59e536368dfcc68ef8c2d5750857a45b948226c6c250d55ca6ca6c7d",
+      "provider": "Linux",
+      "title": "ovl: set OVL_WHITEOUTS before publishing the upper dir",
+      "programFiles": [
+        "fs/overlayfs/copy_up.c",
+        "fs/overlayfs/readdir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99425",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99425.json",
+      "sha256": "56a4f27373f5c0d9cc206942bee2821709217e739da1fa0a332d859d6d087665",
+      "provider": "Linux",
+      "title": "ovl: hold a reference on the parent in readdir",
+      "programFiles": [
+        "fs/overlayfs/readdir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99429",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99429.json",
+      "sha256": "d099618d791044cf5c5b7b59ef626d0b022bb791e5138cd6f9f10fae36d77baf",
+      "provider": "Linux",
+      "title": "ocfs2: pin refcount trees before dropping the lookup lock",
+      "programFiles": [
+        "fs/ocfs2/refcounttree.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99432",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99432.json",
+      "sha256": "d5b2d699f9846b4f8d0aa9ddd9096efa957b070f16116aad0ebcf350c54129ab",
+      "provider": "Linux",
+      "title": "ocfs2/dlm: hold the lookup reference across convert AST enqueue",
+      "programFiles": [
+        "fs/ocfs2/dlm/dlmconvert.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99435",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99435.json",
+      "sha256": "b2e4b8f28eb5519fca3d40cf720c5268d7c4824e040dfa57c3e3853ba214c5e3",
+      "provider": "Linux",
+      "title": "media: rc: Fix use after free in bpf progs",
+      "programFiles": [
+        "drivers/media/rc/bpf-lirc.c",
+        "drivers/media/rc/rc-ir-raw.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99441",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99441.json",
+      "sha256": "f68dd77faf2d81cf3b6877f412877b75411ef065366f8258cd37dc7f8fc8c579",
+      "provider": "Linux",
+      "title": "nvmet-auth: serialize access to DH-HMAC-CHAP state to fix UAF",
+      "programFiles": [
+        "drivers/nvme/target/auth.c",
+        "drivers/nvme/target/fabrics-cmd-auth.c",
+        "drivers/nvme/target/nvmet.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99448",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99448.json",
+      "sha256": "2c05dae86dd45a029c7ec55cb5ab994fd2ee18c6487377f311699ab609e051a6",
+      "provider": "Linux",
+      "title": "ufs: use u64 for directory size in ufs_last_byte",
+      "programFiles": [
+        "fs/ufs/dir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99451",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99451.json",
+      "sha256": "e9d83d7ae95d74c0f030dd7e9e75b53e047edaf731545758f3f917d8b888cb8a",
+      "provider": "Linux",
+      "title": "wifi: mt76: mt7996: unlink TWT flow if the MCU rejects the agreement",
+      "programFiles": [
+        "drivers/net/wireless/mediatek/mt76/mt7996/mac.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99454",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99454.json",
+      "sha256": "6a2005d2db3771209838c52e36b987ce561cd780d4dc927c6ea22ba5beb38ebd",
+      "provider": "Linux",
+      "title": "staging: rtl8723bs: fix protected RX frame validation in decrypt path",
+      "programFiles": [
+        "drivers/staging/rtl8723bs/core/rtw_recv.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99460",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99460.json",
+      "sha256": "bde69fd407770d294c965858886b8596a06f42c56f03f6c8bab283b20c6966d0",
+      "provider": "Linux",
+      "title": "mptcp: hold MP_JOIN msk ref when cloning reqsk",
+      "programFiles": [
+        "include/net/mptcp.h",
+        "net/ipv4/inet_connection_sock.c",
+        "net/mptcp/subflow.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99468",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99468.json",
+      "sha256": "8d16b003ce72efb97c429242e2c4a5921f4cb056871a3b02401547fdfa94b837",
+      "provider": "Linux",
+      "title": "media: imx-jpeg: cancel timeout worker when streaming stops",
+      "programFiles": [
+        "drivers/media/platform/nxp/imx-jpeg/mxc-jpeg.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99471",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99471.json",
+      "sha256": "7d0703bf2b8bc482ad89fa1a6ca621c1f0b22282d0c96fdf7b6ce49cdd7e5ace",
+      "provider": "Linux",
+      "title": "KVM: PPC: Book3S HV: Add SRCU protection for virtual-mode HPT hcalls",
+      "programFiles": [
+        "arch/powerpc/kvm/book3s_hv.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99473",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99473.json",
+      "sha256": "ef28c381c4e339c24dfca3b397a12cfd56d9d2fa754cde2f882a2d7461435cae",
+      "provider": "Linux",
+      "title": "KVM: guest_memfd: Gracefully handle xarray errors when binding a memslot",
+      "programFiles": [
+        "virt/kvm/guest_memfd.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99477",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99477.json",
+      "sha256": "0dc4116ce6a91122518a6c048562ff8f36ef7cf536aa4222c18f0c9715b779fa",
+      "provider": "Linux",
+      "title": "fs/proc/task_mmu: pin mm_users in do_pagemap_scan()",
+      "programFiles": [
+        "fs/proc/task_mmu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99484",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99484.json",
+      "sha256": "5990bf9b98defeb3751b48715b6e81616b0191007aed373ec0278c9519d6b8ee",
+      "provider": "Linux",
+      "title": "ALSA: emux: Fix UAF of soundfont zones at note-on",
+      "programFiles": [
+        "sound/synth/emux/emux_synth.c",
+        "sound/synth/emux/soundfont.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99489",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99489.json",
+      "sha256": "3b59e19e620ea8423676533d223a395f546171f5a8a26430b1ffe8b9a706b63c",
+      "provider": "Linux",
+      "title": "HID: wacom: Redesign shared sibling data lifecycle",
+      "programFiles": [
+        "drivers/hid/wacom_sys.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99506",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99506.json",
+      "sha256": "ca7b73ab2ae6e66d8def1f0c0a4a54d39ed4013d034312989ca31c6305307a06",
+      "provider": "Linux",
+      "title": "mm/hugetlb: fix use-after-free of a new anon folio",
+      "programFiles": [
+        "mm/hugetlb.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99507",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99507.json",
+      "sha256": "767635e5436a966bb4325f45dcd3af9c89bdc61b5b4f5103a5e81af03e9777f4",
+      "provider": "Linux",
+      "title": "mm/hugetlb: fix use-after-free in hugetlb_mfill_atomic_pte()",
+      "programFiles": [
+        "mm/hugetlb.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99510",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99510.json",
+      "sha256": "632fdd92f54856e5f580960af7d74939612dbd0100c7efc769ed31d6ee78732f",
+      "provider": "Linux",
+      "title": "media: hackrf: fix use-after-free in hackrf_alloc_urbs() error path",
+      "programFiles": [
+        "drivers/media/usb/hackrf/hackrf.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99522",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99522.json",
+      "sha256": "2287dd7090e005fb1fbb14dc6f41cd34c2ddac64212d145c8deaa05c8cd74995",
+      "provider": "Linux",
+      "title": "RDMA/irdma: avoid use-after-free in icrdma_remove",
+      "programFiles": [
+        "drivers/infiniband/hw/irdma/icrdma_if.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99526",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99526.json",
+      "sha256": "0988361e6e2ca7f9fee9a213ccf6fe68799a1a6a35db0058c392aa0b6b848514",
+      "provider": "Linux",
+      "title": "smb: client: fix use-after-free infoleak via the readdir resume name",
+      "programFiles": [
+        "fs/smb/client/cifssmb.c",
+        "fs/smb/client/readdir.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99528",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99528.json",
+      "sha256": "68c7ba20c9e588f2b4b66dc941edd5f097fef734235c79f76c7cea27e38b08d0",
+      "provider": "Linux",
+      "title": "SUNRPC: fix netns use-after-free in write_gssp()",
+      "programFiles": [
+        "net/sunrpc/auth_gss/svcauth_gss.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99531",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99531.json",
+      "sha256": "8add4ea816c13315a2bc05f201be08130036c8033e8ff0ed3824904640c54b4b",
+      "provider": "Linux",
+      "title": "ksmbd: verify transform SessionId matches the decrypted header",
+      "programFiles": [
+        "fs/smb/server/server.c",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/smb2pdu.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99532",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99532.json",
+      "sha256": "a1ec12d3ef0bde1b498bc239a5d967353ff2881366bc6ebce013d5d05b93ab66",
+      "provider": "Linux",
+      "title": "ksmbd: validate security descriptor offsets before pointer arithmetic",
+      "programFiles": [
+        "fs/smb/server/smbacl.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99535",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99535.json",
+      "sha256": "20ec2568505fda9cff6519a86f0b01675fdd17a9583f17665ebb0f45696ae716",
+      "provider": "Linux",
+      "title": "ksmbd: prevent share root removal through empty paths",
+      "programFiles": [
+        "fs/smb/server/vfs.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99539",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99539.json",
+      "sha256": "6064fd5672ebf21b0198930960318df894f2a68a8323ded9b156b0b9d2a48de8",
+      "provider": "Linux",
+      "title": "ksmbd: fix session reference leak on compounded SESSION_SETUP",
+      "programFiles": [
+        "fs/smb/server/smb2pdu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99540",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99540.json",
+      "sha256": "50899e27cc955791d29179e3c9560a7472e1daa7b59ca617977f202aecfd00b7",
+      "provider": "Linux",
+      "title": "ksmbd: fix parent dentry lifetime in directory enumeration",
+      "programFiles": [
+        "fs/smb/server/smb_common.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99542",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99542.json",
+      "sha256": "223d6ace035f6000efe94094672ae3252c876a951ab950de9c49855170298445",
+      "provider": "Linux",
+      "title": "ksmbd: deny access for an empty DACL instead of granting the request",
+      "programFiles": [
+        "fs/smb/server/smbacl.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99544",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99544.json",
+      "sha256": "9b00cb106c8d9b28d1d48aef36d6160ac07850a238a257b95874028ffbe7c700",
+      "provider": "Linux",
+      "title": "Drivers: hv: vmbus: Bounds check the shared ring buffer indices",
+      "programFiles": [
+        "drivers/hv/ring_buffer.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99546",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99546.json",
+      "sha256": "e81e9aad698b101ef6b680fb637a1c99bbe7a3a4720f8704fd904e6be894bcf5",
+      "provider": "Linux",
+      "title": "net/sched: cls_flower: avoid stale mask references after delete",
+      "programFiles": [
+        "net/sched/cls_flower.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99549",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99549.json",
+      "sha256": "df0d331898d68062389184645aedf0d6c302ce7a431a7d2ef6e7c6e881fee28b",
+      "provider": "Linux",
+      "title": "smb: client: do not pass a NULL buf to is_oplock_break()",
+      "programFiles": [
+        "fs/smb/client/connect.c",
+        "fs/smb/client/smb2ops.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99554",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99554.json",
+      "sha256": "fd1b48cc88faa8a05750e78b750c07da94d58d2eb32b9076f1654f349d2898f8",
+      "provider": "Linux",
+      "title": "net: usb: pegasus: do not advance rx_skb->data on dropped frames",
+      "programFiles": [
+        "drivers/net/usb/pegasus.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99556",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99556.json",
+      "sha256": "eb517edf2a3d8e0d0455d85a09889bfd4e4029597a8f70df53f73791320edb5d",
+      "provider": "Linux",
+      "title": "ksmbd: serialize directory emptiness checks with readdir",
+      "programFiles": [
+        "fs/smb/server/smb2pdu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99565",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99565.json",
+      "sha256": "f5871d3ccf27e93fdc234854db15b73ca06c6687565b5bb9177527c62fda23d6",
+      "provider": "Linux",
+      "title": "ksmbd: wait for negotiation before receiving another PDU",
+      "programFiles": [
+        "fs/smb/server/server.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99573",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99573.json",
+      "sha256": "a67405c0957aef7bb516ec52d54799e3a9cc7033b20beeb175f80c4e4c331de9",
+      "provider": "Linux",
+      "title": "KVM: arm64: vgic: Stop the target vcpu when disabling LPIs",
+      "programFiles": [
+        "arch/arm64/kvm/vgic/vgic-mmio-v3.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99574",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99574.json",
+      "sha256": "509b5ad94001cefb16a78a1e3649d34b361dddc500cb526ac2eec5d0a7a9815f",
+      "provider": "Linux",
+      "title": "f2fs: bound the SIT/NAT bitmaps by the checkpoint pack",
+      "programFiles": [
+        "fs/f2fs/super.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99575",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99575.json",
+      "sha256": "7d92e1abea540ed0a6db0aa016cdf7e1611c292c94d6286ab108dd5ee3393ba4",
+      "provider": "Linux",
+      "title": "f2fs: return -EIO for a lost inode block after cp_error",
+      "programFiles": [
+        "fs/f2fs/node.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99577",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99577.json",
+      "sha256": "ed3b90635de8ab87cb0602fc0d2cb4bd0a44798503db8d8e076440c10ac04384",
+      "provider": "Linux",
+      "title": "wifi: rtw88: usb: bound what the driver feeds the after-DTIM queue",
+      "programFiles": [
+        "drivers/net/wireless/realtek/rtw88/usb.c",
+        "drivers/net/wireless/realtek/rtw88/usb.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99578",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99578.json",
+      "sha256": "eddc8a5023c07d86d1d6e66140d7ff9fb9cd63c6c40eace8ca995d4d86b52eeb",
+      "provider": "Linux",
+      "title": "wifi: rtw88: usb: route bmc frames via the high queue only for DTIM delivery",
+      "programFiles": [
+        "drivers/net/wireless/realtek/rtw88/usb.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99582",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99582.json",
+      "sha256": "7cef73144365ec65ee5ab1e2238985481fd17d04fbdf9625472bcd4c8559d903",
+      "provider": "Linux",
+      "title": "sctp: re-point retained control chunks on association migration",
+      "programFiles": [
+        "include/net/sctp/sm.h",
+        "net/sctp/sm_make_chunk.c",
+        "net/sctp/socket.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99583",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99583.json",
+      "sha256": "1e908aa66942a4ff3fbfa619f75aeb5273d5c6cafc4e32fe290c4068471341d2",
+      "provider": "Linux",
+      "title": "sctp: hold shkey across socket migration",
+      "programFiles": [
+        "net/sctp/socket.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99586",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99586.json",
+      "sha256": "d6300f095bf08b2cbb5a936bd72bd1fe51ac45980c7e1971a87987632e125a96",
+      "provider": "Linux",
+      "title": "iommu/arm-smmu-v3: Handle ARM erratum for CONT under invalidation with SVA",
+      "programFiles": [
+        "Documentation/arch/arm64/silicon-errata.rst",
+        "drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3-sva.c",
+        "drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.c",
+        "drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99590",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99590.json",
+      "sha256": "1dda5b3083c46cdff1eae9ec17dbd9c3f0407d396ea43e415cb62dad7c2729b3",
+      "provider": "Linux",
+      "title": "ceph: clamp the inline data length in ceph_fill_inline_data()",
+      "programFiles": [
+        "fs/ceph/addr.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99591",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99591.json",
+      "sha256": "ef1bcabe2007aafdc29f80823ee9722c9a404e970eeb7543c2eb3cf3abaaa8f8",
+      "provider": "Linux",
+      "title": "iommu/amd: Force device table to maximum size",
+      "programFiles": [
+        "drivers/iommu/amd/init.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99599",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99599.json",
+      "sha256": "e194874e828ee7213412bbf28c64541d85b1d32f2ae37170fd35bd99ac26ecb0",
+      "provider": "Linux",
+      "title": "udf: don't use eloc after the end of the unallocated space table",
+      "programFiles": [
+        "fs/udf/balloc.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99601",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99601.json",
+      "sha256": "ae2158d541325a17b737cd51ffd08928d1311733f8c2c37842ce4990ab523d79",
+      "provider": "Linux",
+      "title": "udf: check the unallocated space table when it is loaded",
+      "programFiles": [
+        "fs/udf/super.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99602",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99602.json",
+      "sha256": "3aec5c837b0ed6e952663540e90c591a13bbde813d7bdd7a9ee20c3e504b228a",
+      "provider": "Linux",
+      "title": "udf: don't let the extent type hide an exhausted free-space table extent",
+      "programFiles": [
+        "fs/udf/balloc.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99657",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99657.json",
+      "sha256": "e418f80dc74f789195612c962899a4f9cf74df280e262a379057a9d8a76482fd",
+      "provider": "Linux",
+      "title": "mm/mmu_notifier: set ->mm only after mmgrab()",
+      "programFiles": [
+        "mm/mmu_notifier.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99659",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99659.json",
+      "sha256": "2058ef884564031d2539c0be33aeac8435b55b9b56e784b604f405fa0e028a98",
+      "provider": "Linux",
+      "title": "mm/mmu_gather: fix flushing ranges with 4 GiB or larger",
+      "programFiles": [
+        "include/asm-generic/tlb.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99661",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99661.json",
+      "sha256": "0c94de79d2b3994b33e507bebca454b09d48b53fe4e56fbe9700266900ee9ab5",
+      "provider": "Linux",
+      "title": "mm/gup: check for overflow when converting nr_pages to bytes in GUP-fast",
+      "programFiles": [
+        "mm/gup.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99672",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99672.json",
+      "sha256": "0fd9ae6f131509c6e8599c89e54026d7f88bfd9d17361c8973c137bcbb1ad6ee",
+      "provider": "Linux",
+      "title": "can: protect the receive lists with a per-device lock",
+      "programFiles": [
+        "include/linux/can/can-ml.h",
+        "include/net/netns/can.h",
+        "net/can/af_can.c",
+        "net/can/bcm.c",
+        "net/can/isotp.c",
+        "net/can/raw.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99675",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99675.json",
+      "sha256": "44fcc0726ac842a40d3d0fa2d3d4f6bc603dabeaa5b2f59c21927e8020023fb0",
+      "provider": "Linux",
+      "title": "nvmet: reject keep-alive timeouts that would overflow",
+      "programFiles": [
+        "drivers/nvme/target/admin-cmd.c",
+        "drivers/nvme/target/core.c",
+        "drivers/nvme/target/nvmet.h"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99676",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99676.json",
+      "sha256": "e4f53ed36e5757e5243c90206a5494678776d6ffca1340f643f634f05296a82c",
+      "provider": "Linux",
+      "title": "net: restore refcount ordering for lockless socket access",
+      "programFiles": [
+        "net/core/filter.c",
+        "net/ipv4/inet_connection_sock.c",
+        "net/ipv4/inet_hashtables.c",
+        "net/ipv4/inet_timewait_sock.c",
+        "net/ipv4/syncookies.c",
+        "net/ipv4/tcp_fastopen.c",
+        "net/ipv6/inet6_hashtables.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99677",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99677.json",
+      "sha256": "b45fd45307b01ad5dfbeaf05925d1e3eacb6e1cc5ffa0cf4d8137cc8d43abb4b",
+      "provider": "Linux",
+      "title": "xfs: clamp the pNFS layout range to the maximum file size",
+      "programFiles": [
+        "fs/xfs/xfs_pnfs.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99678",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99678.json",
+      "sha256": "bd31d76664c65d62f57747afe91b0038b1cc7fcf6a89a456a9b91451d605ac52",
+      "provider": "Linux",
+      "title": "xfs: cap the block count of xfs_iomap_write_direct() at one extent",
+      "programFiles": [
+        "fs/xfs/xfs_iomap.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99679",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99679.json",
+      "sha256": "249499ad0e1416c830ebc5db3de67ad26b1278c285131d180b3091f9aa043efc",
+      "provider": "Linux",
+      "title": "xfs: refuse a pNFS LAYOUTCOMMIT of a range without blocks",
+      "programFiles": [
+        "fs/xfs/xfs_file.c",
+        "fs/xfs/xfs_ioend.c",
+        "fs/xfs/xfs_iomap.c",
+        "fs/xfs/xfs_iomap.h",
+        "fs/xfs/xfs_pnfs.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99688",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99688.json",
+      "sha256": "011cd6770c36612a9ae58c051ee9a66a52e26f646e7ab3ac585271e0a66a4c74",
+      "provider": "Linux",
+      "title": "net/sched: sch_qfq: prevent aggregate self-replacement",
+      "programFiles": [
+        "net/sched/sch_qfq.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99690",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99690.json",
+      "sha256": "9436a8593e6288e27101681a2ca34d5098e157e53dd288b316528cc3029ab311",
+      "provider": "Linux",
+      "title": "ocfs2: cache the mount context for dentry lock callbacks",
+      "programFiles": [
+        "fs/ocfs2/dcache.h",
+        "fs/ocfs2/dlmglue.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99697",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99697.json",
+      "sha256": "7c7987153b313a88bb7ec31688b6a4e69a98d70cee35435304015cbc939de83d",
+      "provider": "Linux",
+      "title": "mm: memcontrol: fix NULL pointer deref and UAF from high_work_func() on dying memcg",
+      "programFiles": [
+        "mm/memcontrol.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99706",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99706.json",
+      "sha256": "8bae278657c907da7a8f2b020a3adaf3ed4f58e66c6d3e5bba711b0039dc23de",
+      "provider": "Linux",
+      "title": "mm: fix address wraparound when scanning large folio PTEs",
+      "programFiles": [
+        "mm/memory.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99707",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99707.json",
+      "sha256": "d03d0e5ca42e431fd2f3f5d8f4102af20681c71050e7e4ea932c02ed22e1ad8f",
+      "provider": "Linux",
+      "title": "mm/khugepaged: flush deferred unmaps before dropping a failed folio",
+      "programFiles": [
+        "mm/khugepaged.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99709",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99709.json",
+      "sha256": "5485fa2b927f40911a21af64d5aabc6dd69cbc5dd472383d009d2ada82ff5f60",
+      "provider": "Linux",
+      "title": "inet: frags: limit the truesize of a reassembly queue",
+      "programFiles": [
+        "include/net/inet_frag.h",
+        "net/ipv4/inet_fragment.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99710",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99710.json",
+      "sha256": "c77f3d0574eca39fa573324742d78d46b9ad4a26384eb258cf8fad8fc0561c9e",
+      "provider": "Linux",
+      "title": "KVM: x86/mmu: Cap number of parent PTEs per SP at 1000 (the arbitrary rmap limit)",
+      "programFiles": [
+        "arch/x86/kvm/mmu/mmu.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99722",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99722.json",
+      "sha256": "cfc1ed511f028b0a6b397c07ed1daba3df5a6aa8629230a01fecfb25f38caf49",
+      "provider": "Linux",
+      "title": "vringh: bound top-level re-entry into indirect tables",
+      "programFiles": [
+        "drivers/vhost/vringh.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99725",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99725.json",
+      "sha256": "82004cf70646d66e81f898a4ba413b3551128a56606c2e8faeb9f87912eeb6fc",
+      "provider": "Linux",
+      "title": "cipso: fix optlen corruption in cipso_v4_delopt()",
+      "programFiles": [
+        "net/ipv4/cipso_ipv4.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99730",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99730.json",
+      "sha256": "f9034e11e3596f6e30cd9ef4418d76d8fb65c074907d8f103cefc3ac7d16e04e",
+      "provider": "Linux",
+      "title": "mm/filemap: finish fault cleanup before dropping the fault lock",
+      "programFiles": [
+        "mm/filemap.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99735",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99735.json",
+      "sha256": "a5ea50d823b7329acf80beef7c6db6456e161043bc92a731cffaf47c6e91d2be",
+      "provider": "Linux",
+      "title": "mm/mglru: don't use stack pointers when walking PUD and PMD tables",
+      "programFiles": [
+        "mm/vmscan.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99744",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99744.json",
+      "sha256": "75d9c2985b3784d2479ee7663024a3cecb8a896f2a0669c75272b52abb9a84da",
+      "provider": "Linux",
+      "title": "net: atl1c: drop oversized RX frames instead of panicking",
+      "programFiles": [
+        "drivers/net/ethernet/atheros/atl1c/atl1c_main.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99753",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99753.json",
+      "sha256": "1ae8d637aa1d0755b6c38ee8cefa05d023dc8b2df59a03b730a8a228f57d9a46",
+      "provider": "Linux",
+      "title": "drm/loongson: Fix double free on BO initialization failure",
+      "programFiles": [
+        "drivers/gpu/drm/loongson/lsdc_ttm.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99754",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99754.json",
+      "sha256": "9934ef3d22712559cc082de121af56f81e2b3a68f18f75a4ce20df29972fcde0",
+      "provider": "Linux",
+      "title": "scsi: target: Verify the iSCSI ISID is null-terminated",
+      "programFiles": [
+        "drivers/target/target_core_fabric_lib.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99755",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99755.json",
+      "sha256": "f786e8db5f67ec21217f109bcf225fd6f4cd51c91076300fddf10f577dc63c27",
+      "provider": "Linux",
+      "title": "ptp: fix use-after-free in extts_fifo_show() reading tsevqs unlocked",
+      "programFiles": [
+        "drivers/ptp/ptp_sysfs.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99758",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99758.json",
+      "sha256": "89bea2f235dfaa25ac781cf4775b1490f888faa75b56f4ab7c640db6207f1313",
+      "provider": "Linux",
+      "title": "sctp: account for chunk padding in sctp_init_cause()",
+      "programFiles": [
+        "net/sctp/sm_make_chunk.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99760",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99760.json",
+      "sha256": "fc3ce670f837263dd3235297e57bb6fed8b84198902baf1e2a257b99f928709b",
+      "provider": "Linux",
+      "title": "batman-adv: tt: ignore ROAM flag of received ADD changes",
+      "programFiles": [
+        "net/batman-adv/translation-table.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99761",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99761.json",
+      "sha256": "9afd25f58d3320bce0433259952cde935841d7a65fd30d5774c9723405df73e1",
+      "provider": "Linux",
+      "title": "batman-adv: stop originator purge worker before freeing TT",
+      "programFiles": [
+        "net/batman-adv/main.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99762",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99762.json",
+      "sha256": "4763f434106a49781f38cdb04f754a8d3f2d372de45e5b7a756373c1078a5002",
+      "provider": "Linux",
+      "title": "batman-adv: mcast: validate tracker padding before forwarding",
+      "programFiles": [
+        "net/batman-adv/multicast_forw.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99773",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99773.json",
+      "sha256": "f79c66576b0017ac5fadb76262b2dbca78b06037e63f37153b7adcfd481bfca3",
+      "provider": "Linux",
+      "title": "drm/drm_crtc: ensure dma_fence_ops remain valid during device unbind",
+      "programFiles": [
+        "drivers/gpu/drm/drm_crtc.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99775",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99775.json",
+      "sha256": "1140d130836968ab01811589db170a1173dada61b16c32480c4bba20b576746a",
+      "provider": "Linux",
+      "title": "xfrm: interface: validate the IP header on xmit",
+      "programFiles": [
+        "net/xfrm/xfrm_interface_core.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99784",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99784.json",
+      "sha256": "154c68dc90c482d7f8861e184539b539dd78681f4022682f9f59da7d99e041e1",
+      "provider": "Linux",
+      "title": "9p/xen: fix refcount leak in p9_xen_response() on wrong tag",
+      "programFiles": [
+        "net/9p/trans_xen.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99792",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99792.json",
+      "sha256": "854a6d88200d1a349bd19b4b5b03533ad829b8e7e967cae1af67420a8f2b2274",
+      "provider": "Linux",
+      "title": "smb/server: prevent file publication after tree disconnect",
+      "programFiles": [
+        "fs/smb/server/mgmt/tree_connect.c",
+        "fs/smb/server/mgmt/tree_connect.h",
+        "fs/smb/server/smb2pdu.c",
+        "fs/smb/server/vfs_cache.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99794",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99794.json",
+      "sha256": "38a3326660a2591e52802c5839312f5d14687f70e8cefd75fc3706c57751a238",
+      "provider": "Linux",
+      "title": "Bluetooth: L2CAP: Reject signalling responses in invalid states",
+      "programFiles": [
+        "net/bluetooth/l2cap_core.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    },
+    {
+      "id": "CVE-2026-99804",
+      "source": "https://raw.githubusercontent.com/CVEProject/cvelistV5/3c6fb8595b4180bc1511f240b4a2621e6581256c/cves/2026/99xxx/CVE-2026-99804.json",
+      "sha256": "1d13b26eadfab4a8a2a2ae189b94d00f63a3c152815ed4b7cf7f4e6a9718ab64",
+      "provider": "Linux",
+      "title": "io_uring/io-wq: save worker type before dropping its reference",
+      "programFiles": [
+        "io_uring/io-wq.c"
+      ],
+      "possibleExportedUapiPaths": [],
+      "packagedHeaderOverlap": [],
+      "status": "primary-source-collected-not-assessed"
+    }
+  ],
+  "noHostKernelOrGpuSafetyClaim": true,
+  "scope": "Primary-source review input only. No runtime VEX, no host-kernel or GPU clearance. Requires exact native final-image inventory and runtime validation before applicability decisions.",
+  "pathInterpretation": {
+    "include/linux/": "Kernel-internal header namespace; do not equate with installed /usr/include/linux/",
+    "include/uapi/": "Potential exported user-space header mapping; requires byte/path inspection",
+    "arch/*/include/uapi/": "Architecture-specific exported header mapping; review target architecture explicitly",
+    "nonCOrHRecords": {
+      "CVE-2025-71202": "Includes arch/x86/Kconfig plus IOMMU/kernel implementation/internal header files. Not an installed UAPI header.",
+      "CVE-2026-99586": "Includes ARM64 errata documentation and arm-smmu-v3 implementation/internal header files. No GPU-driver or running-host conclusion."
+    }
+  }
+}
