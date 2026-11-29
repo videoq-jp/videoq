@@ -392,6 +392,53 @@ describe.each([false, true])('current evidence citation enforcement (stream=%s)'
 describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ stream, separate }))))('planner tool recovery (stream=$stream, separate=$separate)', ({ stream, separate }) => {
   const runtimeEnv = { ...env, LLM_SEPARATE_TOOL_SCHEMA: String(separate) } as Bindings;
   const plannerRequests = () => requests.filter(request => (JSON.stringify(request.response_format) ?? '').includes('"requested_video"') || (!request.response_format && request.tools?.length === 1 && request.tools[0].function.name === 'get_course_info'));
+  const batch = (names: string[]) => {
+    const calls = names.map((name, index) => tool(name, name === 'get_course_info'
+      ? { video_limit: 20, video_offset: 0 } : { query: 'GPT' }, `parallel-${index}`));
+    calls[0].choices[0].message.tool_calls = calls.flatMap(call => call.choices[0].message.tool_calls);
+    return calls[0];
+  };
+
+  it.each([
+    { names: ['search_scenes', 'search_scenes'] },
+    { names: ['search_scenes', 'invented_tool'] },
+    { names: ['invented_tool', 'search_scenes'] },
+  ])('recovers parallel unavailable requests $names with one final planning call', async ({ names }) => {
+    plannerTurns = [batch(names), response(plan)];
+    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    expect(plannerRequests()).toHaveLength(2);
+    expect(plannerRequests()[1].tools ?? []).toEqual([]);
+    expect(fixture.search).toHaveBeenCalledTimes(1);
+    expect(getCourseInfo).not.toHaveBeenCalled();
+    expect(result.answer.segments[0].sourceIds).toEqual([1]);
+    if (stream) {
+      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
+      expect(events.filter(event => event.status === 'error').map(event => event.tool))
+        .toEqual(names.filter(name => name === 'search_scenes'));
+      expect(events.filter(event => event.tool === 'search_scenes' && event.status === 'complete')).toHaveLength(1);
+    }
+  });
+
+  it.each([
+    { names: ['search_scenes', 'get_course_info'] },
+    { names: ['get_course_info', 'search_scenes'] },
+  ])('handles mixed parallel requests $names without depending on order', async ({ names }) => {
+    plan = { requested_video: 'CNN LeNet', query: 'GPT', video_ids: [61] };
+    plannerTurns = [batch(names), response(plan)];
+    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    expect(plannerRequests()).toHaveLength(2);
+    expect(plannerRequests()[1].tools ?? []).toEqual([]);
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
+    expect(fixture.search).toHaveBeenCalledTimes(1);
+    expect(fixture.search.mock.calls[0][1]).toEqual([61]);
+    expect(result.answer.sources[0].video_id).toBe(61);
+    if (stream) {
+      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
+      expect(events.filter(event => event.tool === 'get_course_info').map(event => event.status)).toEqual(['running', 'complete']);
+      expect(events.filter(event => event.tool === 'search_scenes').map(event => event.status)).toEqual(['error', 'running', 'complete']);
+    }
+  });
+
   it('rejects an unavailable search once and finalizes without tools before the mandatory search', async () => {
     plannerTurns = [tool('search_scenes', { query: 'GPT' }, 'unavailable'), response(plan)];
     const { result, chunks } = await execute(stream, {}, runtimeEnv);
@@ -451,7 +498,7 @@ describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ s
   });
 
   it.each(['search_scenes', 'get_course_info'])('fails boundedly if the provider calls %s after finalization', async name => {
-    plannerTurns = [tool('search_scenes', {}, 'first'), tool(name, {}, 'second')];
+    plannerTurns = [batch(['search_scenes', 'search_scenes']), tool(name, {}, 'second')];
     await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
     expect(fixture.search).not.toHaveBeenCalled();
     expect(plannerRequests()).toHaveLength(2);

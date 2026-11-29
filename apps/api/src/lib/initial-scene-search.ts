@@ -107,7 +107,7 @@ export async function planInitialSceneSearch(params: {
     && positions.size === catalogTotal && identifiedVideos.size === catalogTotal
     && [...positions.keys()].every(position => position <= catalogTotal!);
   let modelCalls = 0;
-  let finalizePlan = false;
+  let planningPhase: "tools" | "finalization_pending" | "finalizing" = "tools";
   const agent = createAgent({
     model: createChatModel(params.env, { maxTokens: 1024, timeoutMs: params.timeoutMs, costLedger: params.costLedger }),
     // Confirmed IDs and follow-up scopes need no catalog lookup. Enforce this
@@ -126,11 +126,11 @@ export async function planInitialSceneSearch(params: {
             type: "tool_progress", call_id: callId, tool: progressName.data, status,
           } });
         };
-        if (finalizePlan) throw new LlmProviderError("Search planner requested a tool after finalization.");
+        if (planningPhase === "finalizing") throw new LlmProviderError("Search planner requested a tool after finalization.");
         if (requestedName !== "get_course_info" || !request.tool) {
           // Reject before dispatch. A provider may return names absent from the
           // advertised tools; one bounded recovery must not become a retry loop.
-          finalizePlan = true;
+          planningPhase = "finalization_pending";
           console.warn("Search planner rejected tool", { tool: requestedName, reason: "unavailable_tool" });
           emit("error");
           return new ToolMessage({ name: requestedName, tool_call_id: request.toolCall.id!, status: "error",
@@ -146,10 +146,16 @@ export async function planInitialSceneSearch(params: {
           return result;
         } catch (error) { emit("error"); throw error; }
       },
-      wrapModelCall: (request, handler) => handler({ ...request,
-        tools: ++modelCalls <= MAX_COURSE_INFO_CALLS && !finalizePlan ? request.tools : [],
-        messages: [new SystemMessage(INSTRUCTIONS), ...request.messages],
-      }),
+      wrapModelCall: (request, handler) => {
+        // Tool calls from one AI response can run concurrently. Reject that
+        // batch first, retaining legitimate catalog calls regardless of order;
+        // only the next model call starts the tool-free finalization phase.
+        if (planningPhase === "finalization_pending") planningPhase = "finalizing";
+        return handler({ ...request,
+          tools: ++modelCalls <= MAX_COURSE_INFO_CALLS && planningPhase === "tools" ? request.tools : [],
+          messages: [new SystemMessage(INSTRUCTIONS), ...request.messages],
+        });
+      },
     })],
   });
   const result = await agent.invoke({ messages: [new HumanMessage(JSON.stringify({
