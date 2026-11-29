@@ -9,7 +9,7 @@ class ImportDiagnostics(unittest.TestCase):
     def test_failed_log_collection_still_collects_state_without_masking_failure(self):
         good = subprocess.CompletedProcess([], 0, 'registry:tag sha256:example\n', '')
         with patch('test_image_store_integration.subprocess.run', side_effect=[
-                subprocess.TimeoutExpired('docker logs', 30), good, good]) as run:
+                subprocess.TimeoutExpired('docker logs', 30), good, good, good]) as run:
             try:
                 raise AssertionError('original native import failure')
             except AssertionError:
@@ -18,7 +18,7 @@ class ImportDiagnostics(unittest.TestCase):
                     raise
         self.assertIn('TimeoutExpired', report)
         self.assertIn('registry:tag', report)
-        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_count, 4)
 
     def test_log_scope_and_credential_lines_are_filtered_from_every_command(self):
         text = ('unrelated bootstrap line\nImporting archive.tar\n'
@@ -35,4 +35,4 @@ class ImportDiagnostics(unittest.TestCase):
     def test_missing_docker_is_diagnostic_unavailability_not_a_new_failure(self):
         with patch('test_image_store_integration.subprocess.run', side_effect=FileNotFoundError('fixture')):
             report = native_import_diagnostics('disposable-node')
-        self.assertEqual(report.count('FileNotFoundError'), 3)
+        self.assertEqual(report.count('FileNotFoundError'), 4)
