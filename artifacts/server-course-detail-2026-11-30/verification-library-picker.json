@@ -1,0 +1,52 @@
+{
+  "source": "b99f82a738265b509b7d7c2dbd1fd17f8c496ec4",
+  "scope": "Prepared original header/empty add triggers connected to interaction-only complete library picker, fresh private course query and Router refresh; main detail Server route remains unconnected",
+  "checks": {
+    "focused": {
+      "files": 5,
+      "passed": 42
+    },
+    "coverage": {
+      "files": 183,
+      "passed": 2021,
+      "lines": 95.88,
+      "branches": 86.57
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "No library module/data request before activation; root session check requested on open",
+    "Original complete picker filters existing memberships and submits selected IDs",
+    "Prepared original header trigger opens real picker and refreshes prepared rows after add",
+    "Selection retained independently; picker open blocks removal and drag; pending membership blocks add",
+    "Original add result/skipped notification retained",
+    "Search/selection and owner-local query cache retained during same-owner admission checks and close/reopen",
+    "Wrong/pending account, member role and mismatched course cannot expose writable picker",
+    "Course outage shows generic retry/cancel failure without diagnostics or successful empty state",
+    "Nested tag dialog closes for admission checks and does not reopen over restored picker",
+    "Original native dialog closes before trigger focus restoration in component tests; real browser acceptance remains",
+    "Completion during admission check queues one read refresh on same-owner return",
+    "Owner/course/locale changes including A to B to A ignore old callbacks and dirty refreshes",
+    "Chunk failure supports fresh lazy retry; cancel/unmount drop obsolete UI callbacks",
+    "Requested locale gates private dialog; listeners released on unmount",
+    "Disabled/unmounted/replaced infinite scroll observers cannot start queued next-page reads"
+  ],
+  "notAcceptance": [
+    "Main course detail Server route and final detail Client/Flight closure",
+    "Remaining header management actions and original full chat/history",
+    "Actual protected API write integration, physical browser dialogs/focus/media/QA",
+    "Final browser fidelity/history/BFCache/CPU/transfer and remaining heavy routes",
+    "Submitted original picker mutations are not claimed to be abortable or undone by UI suspension"
+  ]
+}

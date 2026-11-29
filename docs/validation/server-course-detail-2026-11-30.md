@@ -214,3 +214,60 @@ Prior feedback head `77b134ad` passed CI 46323154002 and Storybook 66 files /
 866 cases. Actual checkout `86b33f68106da233e9b3c1d9561fa2059478d13f` and source
 share tree `e147fb9dfa9a167e0e5127022a161ef9b23775ed`, checked locally and through
 the GitHub commit API. This result excludes later video-row changes.
+
+## Original library picker connected on interaction
+
+Source `b99f82a738265b509b7d7c2dbd1fd17f8c496ec4` supplies the original header and empty-state add buttons
+in ServerCourseVideos. They activate an owner/course/locale-scoped lightweight
+controller, request a root session check, and import the complete original
+PickFromLibraryDialog only on activation. Opening the picker blocks underlying
+removal/drag operations; pending membership saves disable its add triggers.
+The initial boundary receives IDs, locale, flags and prepared elements, never
+the full course or library. Its original interactive dependencies load later.
+
+The lazy island uses a fresh owner-local query client and verifies the expected
+account before enabling its protected course read. Course identity and management
+role are checked before exposing the writable picker. Course outages produce the
+prepared recoverable error, rather than an empty picker or diagnostic disclosure.
+The existing full dialog supplies search, tags, ordering, multiple selection,
+pagination, membership exclusion, addition and skipped-count feedback.
+
+An optional enabled gate defaults true for legacy callers. During root admission
+checks it closes the native dialog, disables input/submission and list/tag reads,
+and retains the main search/selection state for the same owner. It closes nested
+tag management without reopening that nested dialog above the restored picker.
+The shared infinite-scroll hook now accepts an enabled gate; useVideos supplies
+it, and suspended/unmounted observer callbacks cannot fetch another page later.
+The normal legacy-open presentation is unchanged by the default gate.
+
+Successful addition refreshes the actual Router and its prepared rows. If the
+write completes during a root check, one read refresh waits for same-owner
+admission. Owner/course/locale changes and unmount ignore obsolete callbacks and
+dirty refreshes, including A → B → A. Closing retains the picker instance and
+its search; trigger focus is restored after the original native dialog's close
+effect. Import errors have explicit retry/cancel controls and a 15-second import
+deadline. Existing submitted mutations are not claimed to be abortable or undone
+when the UI is suspended.
+
+Focused tests pass 5 files / 42 cases, including the actual original dialog,
+its typed test HTTP transport, the prepared header trigger, protected course
+lookup, selected IDs and subsequent prepared-row update. Controller tests cover
+loading/error/identity/admission lifetimes, and observer tests cover late queued
+callbacks. These are component/Router tests, not actual protected production API
+writes or physical browser dialogs/focus/Flight verification.
+
+Full coverage passes 183 files / 2,021 cases (lines 95.88%, branches 86.57%).
+Typecheck, full lint, full build, Node 40 and Worker 13 pass, with existing
+HTTP/1 cancellation TODO 1 and browser hydration disabled. Unchanged regression
+budgets pass: library JA/EN 149,332/149,235 B, course list 149,313/148,815 B and
+dashboard 145,621/144,561 B. The main detail Server route is still unconnected;
+these values measure existing routes rather than the final detail closure.
+Remaining header actions, complete chat/history and final detail/browser/media/
+history/BFCache/performance acceptance remain incomplete. Three heavier routes
+still miss final targets. Evidence: verification-library-picker.json and
+javascript-library-picker.json.
+
+Prior row head `e2b7f96c` passed CI 46324161276 and Storybook 66 files / 866
+cases. Actual checkout `882deafd547feaf792d95473afbb2df2ed831419` and source share
+tree `4de88163ce1fcf2349d0104e355d7c9a2f8be656`, verified locally and through
+the GitHub commit API. This CI result excludes later picker changes.
