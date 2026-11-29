@@ -1,9 +1,23 @@
 # vLLM package runtime candidate inputs
 
 These inputs prepare issue #1806. They are **not adopted** by any chart, runtime
-policy or publisher. They do not establish a passing final-image scan or GPU
-execution. The current production profile remains on its existing image and
+policy or publisher. Native CPU evidence exists, but the raw final-image scan
+still retains findings and GPU execution is unverified. The current production profile remains on its existing image and
 assessment until a replacement is qualified and delivered.
+
+Native CPU-only [run 46242744447](https://github.com/videoq-jp/videoq/actions/runs/46242744447)
+at source `3e3597a96d92eed4f9f2080175378a9f669c994d` completed the offline
+build, whole-filesystem comparison, unsuppressed scan, exact header-package
+binding, current primary-CVE verification, audio imports and package/crypto/DNS
+checks. Its 214-file artifact `15303287402` was independently downloaded and
+verified (ZIP SHA256 `3bae69823ae4734f48ef421ced8400779ebca39338602fadf4588ffb522ac7d4`).
+The resulting config was
+`sha256:e5f9f57db688588fef253a4f5c15d493f4fc4fc23dfc81a45b64b501a794e891`.
+The explicit result remains `cpu-checks-passed-gpu-cli-pending` with
+`cliCheckSatisfied=false`; this is not runtime qualification. Evidence belongs
+to that exact source and does not automatically qualify a rebased source.
+No NVIDIA GPU or cloud GPU account is available. No account or paid resource
+has been created, and the GPU acceptance plan remains unexecuted.
 
 The proposed base keeps vLLM 0.33.0 and its exact immutable AMD64 image/source.
 `inputs.json` records the 15 installed Ubuntu package replacements from the
@@ -42,10 +56,10 @@ as GPU-unaffected from this inventory alone or claim that it patches the host
 kernel. Compare Linux paths inside a case-sensitive filesystem or archive;
 extracting them through a case-insensitive host filesystem loses distinct names.
 
-Before adoption, implement the offline, hash-checked package installation and
-controlled native-file removal, fingerprint actual base/candidate file contents,
-verify dependencies and ABI, and run native AMD64 import/CLI/audio/guard/negative
-and recovery/cryptographic checks with an unsuppressed final-image scan. Review
+The offline, hash-checked package installation, controlled native-file removal,
+whole-filesystem fingerprints and CPU checks below are implemented. Before
+adoption, verify the final source/image, complete strict native AMD64 CLI and
+real-model GPU checks, and retain the unsuppressed final-image scan. Review
 actual GPU impact and test representative hardware when affected. Owned-image
 provenance, signing, anonymous retrieval, normal main/Operations and on-premises
 acceptance are still required. No paid GPU has been started.
@@ -66,7 +80,7 @@ chain. The retained signed-index provenance above supplies that separate chain.
 No package is installed by this command. Failure controls are exercised with
 `python3 -m unittest discover -s . -p test_fetch.py`.
 
-## Offline image recipe (not yet executed on native AMD64)
+## Offline image recipe (native AMD64 CPU evidence above)
 
 The Dockerfile expects a build context with `Dockerfile`, `apply.py`, `fetch.py`, `filesystem.py`,
 `inputs.json`, and the verified `payloads/` directory. Build it with BuildKit on
@@ -106,7 +120,9 @@ and exclusions are saved in `/opt/videoq-package-runtime-files.json`, and its
 SHA256 is bound by the application receipt. The two generated evidence JSON
 files are written after the comparison and identified as such. Negative controls
 cover unrelated mutations, restoration, prefix boundaries, symlinks, permissions
-and hidden filenames. Native qualification of this strengthened recipe is pending.
+and hidden filenames. The native CPU run above measured 683 allowlisted changes
+and zero undeclared changes; 28,594 engine-tree entries were unchanged. GPU and
+final published-image qualification remain pending.
 
 ## Remaining kernel-package findings (review inputs only)
 
