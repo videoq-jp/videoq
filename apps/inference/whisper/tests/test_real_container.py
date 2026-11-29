@@ -47,10 +47,16 @@ def test_cpu_image_transcribes_public_speech_and_silence_offline(record_property
                "-e", "MODEL_SHA256=" + DIGEST, IMAGE, "provision.py", timeout=600)
         docker("network", "create", "--internal", name)
         network_created = True
-        docker("run", "--detach", "--name", name, "--network", name, "--cpus", "2", "--memory", "4g",
+        docker("run", "--detach", "--name", name, "--network", name,
+               "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=256m,uid=10001,gid=10001",
+               "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--cpus", "2", "--memory", "4g",
                "--mount", mount + ",readonly", IMAGE)
         started = True
-        docker("cp", str(fixtures / case["file"]), f"{name}:/tmp/public-speech.mp3")
+        # Docker's archive-copy API rejects a read-only root even for tmpfs.
+        # Write the public fixture through the serving UID into its writable tmpfs.
+        subprocess.run(["docker", "exec", "-i", name, "python", "-c",
+                        "import pathlib,sys; pathlib.Path('/tmp/public-speech.mp3').write_bytes(sys.stdin.buffer.read())"],
+                       input=audio, check=True, capture_output=True, timeout=30)
         # Match the production audio codecs: source MP3 -> video AAC -> worker
         # MP3. The video track uses LGPL FFmpeg's native MPEG-4 encoder.
         docker("exec", name, "ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=blue:s=160x120:d=10.44",
@@ -67,9 +73,10 @@ def test_cpu_image_transcribes_public_speech_and_silence_offline(record_property
         }
         engine_args = ["--model", f"/models/{REVISION}/{MODEL}",
                        "--host", "127.0.0.1", "--port", "8081", "--inference-path", "/v1/audio/transcriptions",
-                       "--language", "auto", "--threads", "2", "--beam-size", "5", "--no-gpu"]
+                       "--language", "auto", "--threads", "2", "--beam-size", "5", "--no-gpu", "--tmp-dir", "/tmp"]
         docker("run", "--detach", "--name", name + "-engine", "--network", "container:" + name,
                "--user", "10001:10001", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+               "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=256m,uid=10001,gid=10001",
                "--cpus", "2", "--memory", "2g", "--mount", mount + ",readonly",
                "--entrypoint", "/app/build/bin/whisper-server", engines[arch], *engine_args)
         engine_started = True

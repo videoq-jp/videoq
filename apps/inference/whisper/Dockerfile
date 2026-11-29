@@ -1,12 +1,13 @@
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:4cf5932a0f95a88af352f77e4efa67480cab0e1f7a48f0eddca3cce003a7c0fb AS ffmpeg-build
 RUN apk add --no-cache build-base nasm curl xz zlib-dev lame-dev
-ARG FFMPEG_VERSION=9.0.2
-ARG FFMPEG_SHA256=8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
+ARG FFMPEG_VERSION=9.1
+ARG FFMPEG_SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o /tmp/ffmpeg.tar.xz \
     && echo "$FFMPEG_SHA256  /tmp/ffmpeg.tar.xz" | sha256sum -c - \
     && tar -xJf /tmp/ffmpeg.tar.xz -C /tmp \
     && cd "/tmp/ffmpeg-${FFMPEG_VERSION}" \
-    && ./configure --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-debug \
+    && printf '%s\n' "--package-metadata='{\"type\":\"generic\",\"name\":\"ffmpeg\",\"version\":\"${FFMPEG_VERSION}\",\"vendor\":\"FFmpeg\",\"license\":\"LGPL-2.1-or-later\",\"sourceRepo\":\"https://git.ffmpeg.org/ffmpeg.git\"}'" > /tmp/ffmpeg-package.rsp \
+    && ./configure --extra-ldflags=-Wl,@/tmp/ffmpeg-package.rsp --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-debug \
        --disable-ffplay --disable-network --disable-demuxer=rtsp --disable-protocols \
        --enable-protocol=file,pipe --enable-libmp3lame --enable-zlib --disable-shared --enable-static --enable-small \
     && make -j2 && make install \
