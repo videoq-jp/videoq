@@ -23,6 +23,9 @@ describe('shared server course row presentation', () => {
     expect(screen.getByText('Owner description')).toBeVisible(); expect(screen.getByText('Member description')).toBeVisible();
     expect(screen.getByText('videos.courses.videoCount 3')).toBeVisible();
     expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'videos.courses.moveUp First owned' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'videos.courses.moveDown Second owned' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'videos.courses.open Second owned' })).toBeVisible();
     const joined = screen.getByRole('list', { name: 'Joined' });
     expect(within(joined).queryByLabelText('videos.courses.dragHandle')).not.toBeInTheDocument();
     expect(within(joined).getByText('videos.courses.memberBadge')).toBeVisible();

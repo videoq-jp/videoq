@@ -50,16 +50,16 @@ export function CourseDragHandle({ children }: { children: ReactElement<Componen
     'aria-disabled': order.pending, onClick: event => event.stopPropagation(),
   });
 }
-export function CourseMoveButton({ direction, children }: { direction: 'up' | 'down'; children: ReactElement<ComponentProps<'button'>> }) {
+export function CourseMoveButton({ direction, label, children }: { direction: 'up' | 'down'; label?: string; children: ReactElement<ComponentProps<'button'>> }) {
   const order = useOrder(), { id } = useRow();
   if (order.ids.length < 2) return null;
   const index = order.ids.indexOf(id), target = index + (direction === 'up' ? -1 : 1);
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { disabled: order.pending || target < 0 || target >= order.ids.length, onClick: event => {
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ...(label ? { 'aria-label': label } : {}), disabled: order.pending || target < 0 || target >= order.ids.length, onClick: event => {
     event.stopPropagation(); const targetId = order.ids[target];
     if (targetId !== undefined) void order.move(id, targetId);
   } });
 }
-export function CourseOpenButton({ to, children }: { to: string; children: ReactElement<ComponentProps<'button'>> }) {
+export function CourseOpenButton({ to, label, children }: { to: string; label?: string; children: ReactElement<ComponentProps<'button'>> }) {
   const navigate = useNavigate();
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { onClick: () => { void navigate(to); } });
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ...(label ? { 'aria-label': label } : {}), onClick: () => { void navigate(to); } });
 }
