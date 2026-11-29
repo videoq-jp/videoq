@@ -433,6 +433,15 @@ describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ s
     expect(fixture.search).not.toHaveBeenCalled();
   });
 
+  it.each(['unauthorized', 'ambiguous'])('keeps %s video plans rejected after tool recovery', async kind => {
+    duplicateTitles = kind === 'ambiguous';
+    plan = { requested_video: 'CNN LeNet', query: 'GPT', video_ids: [kind === 'unauthorized' ? 999 : 61] };
+    plannerTurns = [tool('search_scenes', { query: 'GPT' }, 'unavailable'), response(plan)];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'VideoSelectionError' });
+    expect(fixture.search).not.toHaveBeenCalled();
+    expect(plannerRequests().at(-1)?.tools ?? []).toEqual([]);
+  });
+
   it('does not rename an unknown tool to a registered tool', async () => {
     plannerTurns = [tool('invented_tool', {}, 'unknown'), response(plan)];
     const { chunks } = await execute(stream, {}, runtimeEnv);
