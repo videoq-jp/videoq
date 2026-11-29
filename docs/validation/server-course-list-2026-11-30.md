@@ -39,3 +39,9 @@ This buffer is not yet connected to deferred DND loading or sensor replay. It do
 Source `0e5de51d` passes buffered keyboard events to the real sortable sensor through public DOM events. A context-specific cancellation code cleans up that engine when its ordering route unmounts, without dispatching a page-wide Escape. Focus/visibility/owner-lifetime checks guard replay. Nine focused tests pass, including a completed-before-handoff Space/ArrowDown/Space producing exactly one save, disposed-owner rejection, focus-loss cancellation and sensor removal on navigation. Typecheck, changed-source lint, RSC build and 39 Node checks pass.
 
 This does not enable deferred module loading, implement pointer handoff or prove real-browser behavior. No new budget result is claimed. Evidence: `artifacts/server-course-list-2026-11-30/verification-keyboard-replay.json`.
+
+## Buffered pointer handoff
+
+Source `e3cfb643` adds a public SensorProps-based pointer bridge. Unbuffered input delegates to the original PointerSensor. Completed buffered input passes start/move/end through actual DND collision handling, while held input resumes the standard sensor. Deferred release, newer native coordinates, cancellation, handle removal and owner lifetime are guarded. The buffer retains whether the 8-pixel activation distance was ever crossed, including returning near the start. Released replay disables additional auto-scroll.
+
+Four focused unit files / 31 tests, typecheck, changed-source lint, RSC build and 39 Node checks pass. Pointer tests use synthetic DOM events and geometry; they do not establish physical pointer/touch, scrolling or browser fidelity. Deferred engine loading remains disabled, no fresh bundle result is claimed, and full-suite/Worker/native acceptance for the final integration is still outstanding. Evidence: `artifacts/server-course-list-2026-11-30/verification-pointer-replay.json`.
