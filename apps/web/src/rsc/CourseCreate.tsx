@@ -1,5 +1,6 @@
 'use client';
 import { Component, Suspense, cloneElement, createContext, lazy, useContext, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { preparedElement } from './prepared-element';
 import { useRevalidator } from 'react-router';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 const Dialog = lazy(() => import('./CourseCreateDialog'));
@@ -35,5 +36,5 @@ export function CourseCreate({ locale, loadingLabel, failureLabel, retryLabel, c
 export function CourseCreateButton({ children }: { children: ReactElement<ComponentProps<'button'>> }) {
   const open = useContext(CreateContext);
   if (!open) throw new Error('Missing course create controls');
-  return cloneElement(children, { onClick: event => open(event.currentTarget) });
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { onClick: event => open(event.currentTarget) });
 }

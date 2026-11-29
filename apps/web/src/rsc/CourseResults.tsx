@@ -1,5 +1,6 @@
 'use client';
 import { cloneElement, useCallback, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { preparedElement } from './prepared-element';
 import { useFetcher, useNavigation, useRevalidator } from 'react-router';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
@@ -57,7 +58,7 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
     <div data-results-frame className="min-h-96">
       {!rows.owned.length && !rows.joined.length ? !unavailable && empty : <>
         {rows.owned.length > 0 && <CourseOrdering key={identity} rows={rows.owned} locale={locale} list={list} failure={failure} />}
-        {rows.joined.length > 0 && <section className={rows.owned.length ? 'mt-10' : ''}>{joinedHeading}{cloneElement(list, { children: rows.joined.map(row => cloneElement(row.content, { key: row.id })) })}</section>}
+        {rows.joined.length > 0 && <section className={rows.owned.length ? 'mt-10' : ''}>{joinedHeading}{cloneElement(preparedElement<ComponentProps<'ul'>>(list), { children: rows.joined.map(row => cloneElement(preparedElement<ComponentProps<'li'>>(row.content), { key: row.id })) })}</section>}
       </>}
       <div ref={sentinel} data-testid="courses-infinite-scroll-sentinel" />
       {busy && <div className="flex justify-center mt-4"><span role="status" className="text-std-17N-170 text-solid-gray-600">{loadingLabel}</span></div>}
@@ -84,5 +85,5 @@ function CoursePage({ action, base, subject, page, report, register }: {
 }
 
 function RetryControl({ children, disabled, onClick }: { children: ReactElement<ComponentProps<'button'>>; disabled: boolean; onClick: () => void }) {
-  return cloneElement(children, { disabled, 'aria-busy': disabled, onClick });
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { disabled, 'aria-busy': disabled, onClick });
 }
