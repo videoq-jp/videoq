@@ -27,7 +27,7 @@ when the static files are served without the Cloudflare HTMLRewriter.
   accounting and performance-fixture tests also passed.
 - Existing legal-page and translation-key unit checks: 12 tests passed.
 - [Build accounting](static-public-2026-11-29/build-budget.json): guide index,
-  guide, terms and landing documents each require 2,009 bytes of individually gzipped JavaScript,
+  guide, terms, pricing and landing documents each require 2,018 bytes of individually gzipped JavaScript,
   with no forbidden dependencies. Earlier pre-migration accounting was about
   398–411 kB. These are build measurements, not observed wire bytes or CPU/CWV.
 - The lowered regression ceilings now enforce the actual exit budgets (10 kB
@@ -51,8 +51,8 @@ The small browser enhancement preserves playback analytics and failed-media
 retry. The free-plan section reads the shared domain `PLAN_CATALOG` at build
 time, exactly the source the API uses for free entitlements; Stripe only updates
 paid prices. Publishing changed free entitlements therefore requires rebuilding
-the frontend alongside the API release. Paid pricing remains a live server-read
-requirement and has not been substituted with build-time prices.
+the frontend alongside the API release. Paid pricing now reads the live API on each request; it has not been
+substituted with build-time prices. See the pricing follow-up below.
 
 [Landing browser evidence](static-public-2026-11-29/landing-browser.json) verifies
 English native video playback, a Japanese 390px viewport without horizontal
@@ -70,12 +70,71 @@ visually inspected locally; native media controls and the native navigation
 were visible. The landing regression ceilings now enforce the 20 kB exit
 budget and forbid application runtime dependencies.
 
+## Pricing follow-up
+
+Pricing is HTML-only request-time SSR. The RSC entry validates and fetches the
+live API catalog and this request's session/account, then uses the plugin's
+supported cross-environment import to render in the SSR environment. It adds no
+React bootstrap. The prebuilt localized document supplies CSS, metadata and the
+small shared enhancement; marker replacement swaps its entire root content for
+the live view. Cloudflare explicitly routes pricing to the renderer; Node also
+bypasses static lookup for pricing and redirects the `.html` alias to the live
+URL. On-premises feature policy continues to reject the billing routes.
+
+Interval links and language links preserve month/year in the URL. Anonymous
+visitors receive signup links with their pricing return URL. Free subscribers
+receive checkout forms; paid subscribers manage changes through portal forms.
+The server checks Origin, content type, duplicate fields, an 8 KiB retained-body
+limit, session and paid lookup keys before invoking existing tRPC mutations.
+Oversized request bodies are drained without retaining additional bytes to
+avoid an incoming-stream cancellation race in node-fetch-server. API permission
+denials remain 403 and secret upstream errors are not rendered. Redirects accept
+only HTTPS Stripe checkout/portal hosts. Responses are private/no-store.
+`VIDEOQ_PUBLIC_ORIGIN` explicitly configures a Node deployment's public CSRF
+origin behind TLS termination; it does not trust forwarded headers.
+
+Validation: Node HTTP/security/bootstrap tests **25 passed**; workerd tests
+**7 passed, 1 existing expected-failure TODO** for HTTP/1 disconnect notification;
+existing pricing and translation unit tests **24 passed**; JavaScript/template
+and fixture tests **8 passed**. Typechecks and changed-file lint passed. The
+complete build and final SSR build succeeded. Tests use changed synthetic prices
+to prove prices came from the API, and exercise checkout/portal redirects with
+local fixtures, cross-origin rejection, expired sessions, oversized/invalid
+forms, permission errors, API outages and private caching.
+
+[Worker browser evidence](static-public-2026-11-29/pricing-worker-browser.json)
+shows yearly navigation and live price text while JavaScript execution is
+disabled. Its JS resource status/bytes are zero because scripts were disabled;
+these are not successful-transfer measurements.
+[Node browser evidence](static-public-2026-11-29/pricing-node-browser.json) shows
+free-member checkout forms with yearly lookup keys, subscriber portal forms,
+selected-interval labels, language links retaining the interval, and Japanese
+390px layout without horizontal overflow. Its single script was served
+uncompressed by the bare Node adapter (5,369 encoded bytes); gzip build accounting
+is 2,018 bytes. No browser action completed a real Stripe purchase. Desktop and
+mobile screenshots were inspected locally.
+
+All public-page JavaScript budget rows now pass their exit limits and dependency
+checks. The build report's pricing HTML byte count describes the template, not
+the larger request-rendered document. Full HTML/RSC/CSS transfer and CPU benchmark
+comparisons remain required; passing JS accounting does not prove those results.
+
+## Application navigation boundary
+
+Whole-suite navigation checks exposed an over-broad home-link change: a logged-in
+home is the private dashboard, so its header links must keep application
+navigation and loading/error layouts. The header now explicitly preserves router
+navigation for authenticated or pending sessions; a known anonymous home link
+uses document navigation. Pricing/guide/legal links still unload the app. The
+real-router integration suite now checks both behaviors and passes 33 cases,
+including leaving a failed application page through a native pricing link.
+After that correction, the complete frontend suite passed **133 files / 1,587
+tests**. The complete build passed with the corrected navigation boundary.
+
 ## Remaining
 
-- Pricing server-fetched live catalog, interval selection and purchase/portal
-  flows; preserve authentication and existing API authorization contracts.
 - Mobile visual/keyboard review and full English/Japanese browser matrix.
 - Before/after browser CPU and total transfer measurements under the #1817
-  conditions. Pricing and all application migration budgets still fail.
+  conditions. Application migration budgets still fail.
 - #1818 CI and remaining acceptance evidence; this work is stacked after its
   draft PR and does not make those gates complete.

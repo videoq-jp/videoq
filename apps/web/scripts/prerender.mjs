@@ -63,10 +63,10 @@ for (const path of publicPaths()) {
     if (!/<h1[\s>]/.test(body)) throw new Error(`Prerendered ${url} has no heading`);
     // The CSP blocks inline scripts, so one here would break hydration in production.
     if (/<script(?![^>]*type="application\/ld\+json")/.test(body)) throw new Error(`Prerendered ${url} has an inline script`);
-    const pageTemplate = staticDocument ? publicDocumentTemplate(template, publicDocumentMetadata(path, locale)).replace('</body>', `<script type="module" src="/${publicEntry.fileName}"></script></body>`) : template;
+    const pageTemplate = staticDocument || path === '/pricing' ? publicDocumentTemplate(template, publicDocumentMetadata(path, locale)).replace('</body>', `<script type="module" src="/${publicEntry.fileName}"></script></body>`) : template;
     const styledTemplate = staticDocument && path === '/'
       ? pageTemplate.replace('</head>', `${publicStyles.map(asset => `<link rel="stylesheet" href="/${asset.fileName}">`).join('')}</head>`) : pageTemplate;
-    const html = styledTemplate.replace(ROOT, () => `<div id="root">${body}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
+    const html = styledTemplate.replace(ROOT, () => `<div id="root">${path === "/pricing" ? "<!--videoq:pricing-->" : ""}${body}${path === "/pricing" ? "<!--/videoq:pricing-->" : ""}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
     const file = resolve(dist, `.${pageFile(url)}`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, html);

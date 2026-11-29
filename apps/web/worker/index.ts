@@ -75,7 +75,7 @@ export async function serve(request: Request, env: WebEnv, render?: (request: Re
     url.pathname = pathname === '/en' ? '/en/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
     return Response.redirect(url.href, 301);
   }
-  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || !isPublicPath(path) || (path === '/' && hasSessionCookie(request.headers.get('Cookie'))))) {
+  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || path === '/pricing' || !isPublicPath(path) || (path === '/' && hasSessionCookie(request.headers.get('Cookie'))))) {
     // Keep static resources on the asset path, including a real 404 for missing
     // chunks. Only page/protocol requests enter the request-scoped renderer.
     if (!pathname.startsWith('/assets/') && (!/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest'))) {

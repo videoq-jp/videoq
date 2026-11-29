@@ -75,6 +75,7 @@ export function AppNav({ activePage }: AppNavProps) {
 
   const session = useAuthSession();
   const isAuthenticated = Boolean(session.data?.user);
+  const documentHome = !isAuthenticated && !session.isPending;
   const authQuery = useQuery(trpc.account.me.queryOptions(undefined, {
     enabled: isAuthenticated && !session.isPending,
     retry: false,
@@ -208,6 +209,7 @@ export function AppNav({ activePage }: AppNavProps) {
           <div className="site-header-content">
             <Link
               href="/"
+              reloadDocument={documentHome}
               className="site-header-logo text-std-20B-150"
             >
               <BrandLogo />
@@ -225,6 +227,7 @@ export function AppNav({ activePage }: AppNavProps) {
                       <li key={key} className="shrink-0">
                         <Link
                           href={href}
+                          reloadDocument={href === '/' ? documentHome : undefined}
                           className="site-header-item"
                           aria-current={isCurrent ? 'page' : undefined}
                         >
@@ -344,6 +347,7 @@ export function AppNav({ activePage }: AppNavProps) {
                         >
                           <Link
                             href={href}
+                            reloadDocument={href === '/' ? documentHome : undefined}
                             className={megaMenuLinkClassName}
                             aria-current={activePage === key ? 'page' : undefined}
                             onClick={closeMenu}

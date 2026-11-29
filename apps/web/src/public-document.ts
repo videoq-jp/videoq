@@ -2,7 +2,7 @@ import './styles/landing.css';
 import { LANDING_PLACEMENTS } from './lib/landingEvents';
 import { startLandingVisit, trackLandingEvent } from './lib/landingAnalytics';
 
-if (/^\/(?:en\/?)?$/.test(location.pathname) || /^\/(?:en\/)?guides(?:\/|$)/.test(location.pathname)) startLandingVisit();
+if (/^\/(?:en\/)?pricing$/.test(location.pathname) || /^\/(?:en\/?)?$/.test(location.pathname) || /^\/(?:en\/)?guides(?:\/|$)/.test(location.pathname)) startLandingVisit();
 
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;

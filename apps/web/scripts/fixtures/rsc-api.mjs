@@ -22,9 +22,16 @@ export default {
     } : null);
     if (url.pathname.startsWith('/api/trpc/')) {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
-      const inputs = JSON.parse(url.searchParams.get('input') ?? '{}');
+      const inputs = request.method === 'POST' ? await request.json() : JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
-        if (name === 'account.me') return { result: { data: { ...fixtureProfile, is_admin: cookie.includes('=admin') } } };
+        if ((name === 'account.me' || name === 'billing.checkout') && cookie.includes('=denied')) return { error: { message: 'private authorization error', code: -32003, data: { code: 'FORBIDDEN', httpStatus: 403, path: name } } };
+        if (name === 'account.me') return { result: { data: { ...fixtureProfile, plan_code: cookie.includes('=subscriber') ? 'basic' : 'free', is_admin: cookie.includes('=admin') } } };
+        if (name === 'billing.plans') return { result: { data: fixtureProcedure(name, inputs[index] ?? {}, { origin: url.origin }).map(plan => ({ ...plan,
+          lookup_key: plan.lookup_key?.replace('_month', '_monthly').replace('_year', '_yearly') ?? null,
+          currency: inputs[index]?.locale === 'en' ? 'usd' : 'jpy',
+          unit_amount: plan.code === 'free' ? 0 : (inputs[index]?.locale === 'en' ? (plan.code === 'basic' ? 1234 : 2876) : (plan.code === 'basic' ? 1620 : 4320)) * (plan.interval === 'year' ? 10 : 1),
+        })) } };
+        if (name === 'billing.checkout' || name === 'billing.portal') return { result: { data: { url: name === 'billing.checkout' ? 'https://checkout.stripe.com/c/pay/test-fixture' : 'https://billing.stripe.com/p/session/test-fixture' } } };
         if (name === 'courses.shared' && inputs[index]?.slug === 'revoked') return {
           error: { message: 'private API error', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: name } },
         };

@@ -1,0 +1,13 @@
+import type { inferRouterOutputs } from '@trpc/server';
+import type { AppRouter } from '@videoq/trpc';
+
+export interface PricingDocumentModel {
+  locale: 'ja' | 'en';
+  interval: 'month' | 'year';
+  plans: inferRouterOutputs<AppRouter>['billing']['plans'];
+  authenticated: boolean;
+  currentPlan?: string;
+  unavailable: boolean;
+  canceled: boolean;
+  actionFailed: boolean;
+}

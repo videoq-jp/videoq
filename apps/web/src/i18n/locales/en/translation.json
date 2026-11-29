@@ -909,6 +909,8 @@
     "removeMemberDescription": "They will no longer be able to view this course's videos or chat. You will need to invite them again."
   },
   "pricing": {
+    "catalogUnavailable": "Pricing or account information is unavailable. Please try again shortly.",
+    "actionFailed": "We could not complete your request. Check your plan and try again.",
     "title": "Pricing",
     "subtitle": "Try Free with one lecture, run a course with Basic, or manage multiple courses and training programs with Pro. Annual billing saves two months.",
     "monthly": "Monthly",
