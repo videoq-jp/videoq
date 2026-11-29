@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { once } from 'node:events';
 import { createRendererServer } from './rsc-node-server.mjs';
-import { fixtureProcedure, fixtureProfile } from './performance-fixtures.mjs';
+import { fixtureProcedure, fixtureProfile, fixtureVideo, fixturePage } from './performance-fixtures.mjs';
 
 let server;
 let origin;
@@ -29,6 +29,8 @@ before(async () => {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
       const inputs = JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
+        if (name === 'videos.list' && cookie === 'session=multi') return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureVideo, id: i + 7, title: `Lecture ${i + 1}` })), inputs[index]) } };
+        if (name === 'videos.list' && cookie === 'session=library-unavailable') return { error: { message: 'private upstream list failure', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
         if (name === 'account.me') return { result: { data: { ...fixtureProfile, is_admin: cookie === 'session=admin' } } };
         if (name === 'courses.shared' && inputs[index]?.slug === 'revoked') return {
           error: { message: 'private share error', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: name } },
@@ -190,4 +192,54 @@ test('rejects mutation requests without executing the renderer', async () => {
   const response = await fetch(origin + '/login', { method: 'POST', body: 'fixture' });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get('allow'), 'GET, HEAD');
+});
+
+
+test('server library documents contain results, filters and one persistent application frame', async () => {
+  for (const [path, title] of [['/videos', '動画一覧 | VideoQ'], ['/en/videos', 'Library | VideoQ']]) {
+    const response = await fetch(origin + path, { headers: { Cookie: 'session=member' } });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.ok(html.includes(`<title>${title}</title>`));
+    assert.match(html, /計測用の講義動画/);
+    assert.match(html, /name="q"/);
+    assert.match(html, /id="videos-sort"/);
+    assert.match(html, /role="combobox"/);
+    assert.match(html, /fonts\.googleapis\.com\/css2\?family=Noto\+Sans\+JP/);
+    assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
+    assert.doesNotMatch(html, /\/assets\/LegacyApp-/);
+  }
+  const missing = await fetch(origin + '/en/videos?q=not-present', { headers: { Cookie: 'session=member' } });
+  const html = await missing.text();
+  assert.equal(missing.status, 200);
+  assert.match(html, /No videos match these conditions/);
+  assert.doesNotMatch(html, /href="\/en\/videos\/7"/);
+});
+
+
+test('a library query failure retains navigation and one main landmark without upstream details', async () => {
+  const response = await fetch(origin + '/en/videos', { headers: { Cookie: 'session=library-unavailable' } });
+  const html = await response.text();
+  assert.equal(response.status, 503);
+  assert.match(html, /Temporarily unavailable/);
+  assert.match(html, /aria-label="All menus"/);
+  assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /private upstream list failure/);
+});
+
+test('an infinite-scroll Flight returns the next rows without patching the visible application or list', async () => {
+  const start = apiRequests.length;
+  const base = '10000000-0000-4000-8000-000000000001';
+  const response = await fetch(origin + `/en/videos/_page.rsc?page=2&_append=${base}&_routes=video-library-page-en`, { headers: { Cookie: 'session=multi' } });
+  const body = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/x-component/);
+  const payload = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+  const append = payload.loaderData['video-library-page-en'].append;
+  assert.deepEqual({ ok: append.ok, base: append.base, subject: append.subject, page: append.page, hasNext: append.hasNext }, { ok: true, base, subject: 'session=multi', page: 2, hasNext: true });
+  assert.match(body, /Lecture 25/); assert.match(body, /Lecture 48/);
+  assert.doesNotMatch(body, /Lecture 1"|must-not-be-serialized/);
+  assert.ok(payload.matches.every(match => !['video-library-en', '../../application-route'].includes(match.id)));
+  assert.deepEqual(apiRequests.slice(start).filter(entry => entry.path.startsWith('/api/trpc/')).map(entry => entry.path), ['/api/trpc/videos.list']);
+  assert.match(response.headers.get('cache-control'), /no-store/);
 });

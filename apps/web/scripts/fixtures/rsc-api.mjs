@@ -1,5 +1,5 @@
 // Synthetic API for a fully local workerd Service Binding. Never deployed.
-import { fixtureProcedure, fixtureProfile, fixtureSession } from '../performance-fixtures.mjs';
+import { fixtureProcedure, fixtureProfile, fixtureSession, fixtureVideo, fixturePage } from '../performance-fixtures.mjs';
 const slow = { active: 0, finished: 0, cancelled: 0 };
 export default {
   async fetch(request) {
@@ -47,6 +47,20 @@ export default {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
       const inputs = request.method === 'POST' ? await request.json() : JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
+        if (name === 'videos.list' && cookie.includes('=library-unavailable')) return { error: { message: 'private upstream list failure', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
+        if (cookie.includes('videoq.fixture.library=multi')) {
+          const input = inputs[index] ?? {};
+          const tags = [{ id: 2, name: 'Science', color: 'blue', video_count: 50 }, { id: 3, name: 'Research', color: 'green', video_count: 25 }];
+          if (name === 'tags.list') return { result: { data: fixturePage(tags, input) } };
+          if (name === 'videos.statusCounts') return { result: { data: { total: 50, completed: 50, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 } } };
+          if (name === 'videos.list') {
+            let videos = Array.from({ length: 50 }, (_, index) => ({ ...fixtureVideo, id: index + 7, title: `${fixtureVideo.title} ${String(index + 1).padStart(2, '0')}`, tags: index % 2 ? tags : tags.slice(0, 1) }))
+              .filter(video => !input.q || video.title.includes(input.q)).filter(video => !input.status || input.status.split(',').includes(video.status))
+              .filter(video => !input.tags?.length || input.tags.every(id => video.tags.some(tag => tag.id === id)));
+            if (input.ordering === 'uploaded_at_asc') videos = videos.reverse();
+            return { result: { data: fixturePage(videos, input) } };
+          }
+        }
         if ((name === 'account.me' || name === 'billing.checkout') && cookie.includes('=denied')) return { error: { message: 'private authorization error', code: -32003, data: { code: 'FORBIDDEN', httpStatus: 403, path: name } } };
         if (name === 'account.me') return { result: { data: { ...fixtureProfile, id: identity, username: identity === 'admin' ? '管理者fixture' : updated ? '更新後ユーザー' : fixtureProfile.username, plan_code: cookie.includes('=subscriber') ? 'basic' : 'free', is_admin: identity === 'admin' } } };
         if (name === 'videos.statusCounts' && updated) return { result: { data: { ...fixtureProcedure(name, inputs[index] ?? {}, { origin: url.origin }), total: 2, completed: 2 } } };

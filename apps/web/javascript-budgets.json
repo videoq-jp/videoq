@@ -251,15 +251,64 @@
     {
       "name": "video-library",
       "path": "/videos",
-      "html": "app-shell.html",
-      "source": "/src/pages/VideoLibraryPage.tsx",
-      "regressionLimitGzipBytes": 438000,
+      "regressionLimitGzipBytes": 150000,
       "targetGzipBytes": 150000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
-        "node_modules/mediabunny/"
-      ]
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
+      ],
+      "rscDocument": "video-library"
+    },
+    {
+      "name": "video-library-en",
+      "path": "/en/videos",
+      "regressionLimitGzipBytes": 150000,
+      "targetGzipBytes": 150000,
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
+      ],
+      "targetForbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/"
+      ],
+      "rscDocument": "video-library-en"
     },
     {
       "name": "admin",

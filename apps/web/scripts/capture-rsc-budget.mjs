@@ -2,6 +2,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parse } from 'parse5';
 import api from './fixtures/rsc-api.mjs';
 import { automaticDiscoveryPaths, discoveryJavascript } from './rsc-discovery-budget.mjs';
 
@@ -17,13 +18,35 @@ const version = rootRecord && JSON.parse(rootRecord.slice(2)).clientVersion;
 if (versionResponse.status !== 200 || typeof version !== 'string') throw new Error('Missing framework client version');
 const documents = {};
 const discovery = {};
-for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/']]) {
-  const response = await renderer.fetch(new Request(`https://build.invalid${path}`, { headers: { Cookie: 'better-auth.session_token=member' } }), {
+const flight = {};
+for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['video-library', '/videos'], ['video-library-en', '/en/videos']]) {
+  // Exercise a full first library page and tag controls, not a one-row sample.
+  const cookie = 'better-auth.session_token=member' + (name.startsWith('video-library') ? '; videoq.fixture.library=multi' : '');
+  const response = await renderer.fetch(new Request(`https://build.invalid${path}`, { headers: { Cookie: cookie } }), {
     apiOrigin: 'https://api.budget.invalid', fetchApi: request => api.fetch(request), release, environment: 'test',
   });
   const html = await response.text();
-  if (response.status !== 200 || !html.includes('計測用の講義動画') || html.includes('/assets/LegacyApp-')) throw new Error(`Not a rendered dashboard: ${name}`);
+  if (response.status !== 200 || !html.includes('計測用の講義動画') || html.includes('/assets/LegacyApp-')) throw new Error(`Not a rendered server page: ${name}`);
+  if (name.startsWith('video-library')) {
+    let cards = 0, statusBadges = 0;
+    const visit = (node, insideCard = false) => {
+      const attrs = Object.fromEntries((node.attrs ?? []).map(attribute => [attribute.name, attribute.value]));
+      const card = Object.hasOwn(attrs, 'data-video-card');
+      if (card) cards++;
+      if (insideCard && attrs['data-slot'] === 'chip-label' && attrs['data-variant'] === 'filled-1') statusBadges++;
+      for (const child of node.childNodes ?? []) visit(child, insideCard || card);
+    };
+    visit(parse(html));
+    if (cards !== 24 || statusBadges !== 24) throw new Error(`Incomplete library budget fixture: ${name} (${cards} cards, ${statusBadges} statuses)`);
+  }
   documents[name] = html;
+  const flightPath = path.endsWith('/') ? `${path}_.rsc` : `${path}.rsc`;
+  const flightResponse = await renderer.fetch(new Request(`https://build.invalid${flightPath}`, { headers: { Cookie: cookie } }), {
+    apiOrigin: 'https://api.budget.invalid', fetchApi: request => api.fetch(request), release, environment: 'test',
+  });
+  const payload = await flightResponse.text();
+  if (flightResponse.status !== 200 || !payload.includes('"type":"render"')) throw new Error(`Missing initial Flight: ${name}`);
+  flight[name] = { files: discoveryJavascript(payload, assets.clientReferenceDeps), payloadBytes: Buffer.byteLength(payload) };
   const paths = automaticDiscoveryPaths(html, path);
   if (paths.length) {
     const url = new URL('/.manifest', 'https://build.invalid');
@@ -40,4 +63,4 @@ for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/']]) {
 const directory = resolve(web, 'node_modules/.cache');
 await mkdir(directory, { recursive: true });
 await writeFile(resolve(directory, 'videoq-rsc-budget-documents.json'), JSON.stringify({ schemaVersion: 1, release,
-  source: 'Actual built renderer with a synthetic authenticated API; private build accounting only.', documents, discovery }));
+  source: 'Actual built renderer with a synthetic authenticated API; private build accounting only.', documents, discovery, flight }));

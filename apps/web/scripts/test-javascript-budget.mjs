@@ -27,11 +27,11 @@ test('requires rendered RSC HTML and follows its bootstrap dependencies rather t
     const graph = { schemaVersion: 1, chunks: [{ file: 'assets/entry.js', imports: [], modules: ['src/rsc/client.ts'] }] };
     const budgets = { schemaVersion: 1, routes: [{ name: 'dashboard', rscDocument: 'dashboard', regressionLimitGzipBytes: 1000, targetGzipBytes: 1000 }] };
     await assert.rejects(measureBuild({ directory, graph, budgets }), /Missing rendered document/);
-    const report = await measureBuild({ directory, graph, budgets, documents: { dashboard: '<script type="module">import("/assets/entry.js")</script>' } });
+    const report = await measureBuild({ directory, graph, budgets, flight: { dashboard: { files: [], payloadBytes: 0 } }, documents: { dashboard: '<script type="module">import("/assets/entry.js")</script>' } });
     assert.deepEqual(report.rows[0].files, ['assets/entry.js']);
     assert.equal(report.rows[0].targetPassed, true);
     assert.ok(report.rows[0].inlineJavascriptBytes > 0);
-    await assert.rejects(measureBuild({ directory, graph, budgets, documents: { dashboard: '<a href="/legacy" data-discover="true">Legacy</a><script>import("/assets/entry.js")</script>' } }), /automatic route discovery/);
+    await assert.rejects(measureBuild({ directory, graph, budgets, flight: { dashboard: { files: [], payloadBytes: 0 } }, documents: { dashboard: '<a href="/legacy" data-discover="true">Legacy</a><script>import("/assets/entry.js")</script>' } }), /automatic route discovery/);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
@@ -44,7 +44,7 @@ test('keeps SPA and RSC module graphs separate when the same source appears in b
     const chunk = file => ({ file, imports: [], modules: ['src/page.tsx'] });
     const limits = { regressionLimitGzipBytes: 1000, targetGzipBytes: 1000 };
     const report = await measureBuild({ directory, graph: { schemaVersion: 1, chunks: [chunk('spa.js')] },
-      rscGraph: { schemaVersion: 1, chunks: [chunk('rsc.js')] }, documents: { home: '<script>import("/rsc.js")</script>' },
+      rscGraph: { schemaVersion: 1, chunks: [chunk('rsc.js')] }, flight: { home: { files: [], payloadBytes: 0 } }, documents: { home: '<script>import("/rsc.js")</script>' },
       budgets: { schemaVersion: 1, routes: [{ name: 'legacy', html: 'spa.html', source: '/src/page.tsx', ...limits }, { name: 'server', rscDocument: 'home', ...limits }] } });
     assert.deepEqual(report.rows.map(row => row.files), [['spa.js'], ['rsc.js']]);
   } finally { await rm(directory, { recursive: true, force: true }); }
@@ -108,6 +108,7 @@ test('adds captured discovery dependencies to the same forbidden-module and gzip
     const options = { directory, graph,
       budgets: { schemaVersion: 1, routes: [{ name: 'home', path: '/', rscDocument: 'home', forbiddenModules: ['forbidden.ts'], regressionLimitGzipBytes: 1000, targetGzipBytes: 1000 }] },
       documents: { home: '<script src="/entry.js"></script><a data-discover="true" href="/en/">EN</a>' },
+      flight: { home: { files: ['entry.js'], payloadBytes: 100 } },
       discovery: { home: { paths: ['/en/'], files: ['discovered.js'], payloadBytes: 200 } },
     };
     const report = await measureBuild(options);
@@ -116,5 +117,23 @@ test('adds captured discovery dependencies to the same forbidden-module and gzip
     assert.equal(report.rows[0].discoveryPayloadBytes, 200);
     options.discovery.home.paths = ['/other'];
     await assert.rejects(measureBuild(options), /unaccounted client dependencies/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('counts ancestor route references from the initial Flight even without HTML preloads or discovery links', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'videoq-flight-budget-'));
+  try {
+    await writeFile(join(directory, 'entry.js'), 'console.log("entry");');
+    await writeFile(join(directory, 'ancestor.js'), 'console.log("ancestor");');
+    const options = { directory, graph: { schemaVersion: 1, chunks: [
+      { file: 'entry.js', imports: [], modules: ['entry.ts'] },
+      { file: 'ancestor.js', imports: [], modules: ['forbidden-ancestor.ts'] },
+    ] }, budgets: { schemaVersion: 1, routes: [{ name: 'library', rscDocument: 'library', regressionLimitGzipBytes: 1000, targetGzipBytes: 1000, forbiddenModules: ['forbidden-ancestor.ts'] }] },
+    documents: { library: '<script src="/entry.js"></script>' } };
+    await assert.rejects(measureBuild(options), /missing initial Flight/);
+    const report = await measureBuild({ ...options, flight: { library: { files: ['ancestor.js'], payloadBytes: 200 } } });
+    assert.deepEqual(report.rows[0].files, ['ancestor.js', 'entry.js']);
+    assert.equal(report.rows[0].regressionPassed, false);
+    assert.equal(report.rows[0].initialFlightBytes, 200);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

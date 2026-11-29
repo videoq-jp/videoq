@@ -5,7 +5,7 @@ import { Link, useNavigate, type LinkProps } from 'react-router';
 /** Server-rendered text/children use the app router without importing AppRoot. */
 export function ApplicationLink(props: LinkProps) { return <Link {...props} discover="none" prefetch="none" />; }
 
-function rememberLocale(locale: 'ja' | 'en') {
+export function rememberLocale(locale: 'ja' | 'en') {
   try { localStorage.setItem('videoq.locale', locale); } catch { /* URL still selects the language */ }
   document.cookie = `videoq.locale=${locale}; Path=/; SameSite=Lax; Max-Age=31536000${location.protocol === 'https:' ? '; Secure' : ''}`;
 }
