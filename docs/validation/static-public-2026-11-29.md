@@ -288,3 +288,33 @@ Session-dependent public navigation (including authenticated pricing),
 script-disabled mobile navigation and actual mobile/desktop keyboard behavior
 remain acceptance work; the earlier simplified-header screenshots cannot
 prove this version.
+
+## Original video overlay restored
+
+The static landing now uses the same `LandingDemoVideo` markup and initial
+state as the existing application: poster, custom play overlay and no native
+controls until playback starts or is blocked. The former always-visible
+native controls and ordinary file link were removed. Static rendering adds
+initially hidden localized failure/blocked messages and a retry button with
+the original icon. A file link is available only in `noscript`. The page keeps
+`preload="none"`, inline playback and localized caption tracks.
+
+The small public controller calls native media APIs and updates these prepared
+elements without mounting React. A failure hides the overlay and offers retry;
+retry resets controls and messages before calling `load()`. A rejected play
+promise exposes controls and the original blocked-playback text. A superseded
+rejection cannot overwrite a subsequent retry. Existing play/completion
+analytics remain attached to the actual media events.
+
+Twelve focused tests passed, including existing React player behavior, static
+markup playback/error/retry/blocked transitions and a late-rejection case.
+These tests mock media APIs and do not prove real playback, caption rendering
+or final visual parity in a browser. The earlier native-control screenshots
+and script-disabled media matrix are superseded, not reused as acceptance.
+Session-dependent public navigation and final browser verification remain
+outstanding.
+
+The corrected full frontend/RSC build, type checking and ESLint passed. Public
+entry accounting is 2,957 B with unchanged caps, saved under
+`static-public-2026-11-29/video-fidelity/javascript-budget.json`. This is not a
+new browser CPU or real-media measurement.

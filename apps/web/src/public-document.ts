@@ -29,15 +29,29 @@ document.addEventListener('click', (event) => {
 
 
 for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-public-demo]')) {
-  const player = video.closest('.lp-film');
-  const error = player?.querySelector<HTMLElement>('[data-public-video-error]');
-  video.addEventListener('play', () => { if (error) error.hidden = true; trackLandingEvent('demo_engaged'); });
+  const player = video.closest('.lp-film')!;
+  const error = player.querySelector<HTMLElement>('[data-public-video-error]')!;
+  const blocked = player.querySelector<HTMLElement>('[data-public-video-blocked]')!;
+  const play = player.querySelector<HTMLElement>('[data-public-video-play]')!;
+  let attempt = 0;
+  play.addEventListener('click', () => {
+    blocked.hidden = true;
+    const current = ++attempt;
+    void video.play().catch(() => {
+      if (current !== attempt) return;
+      blocked.hidden = !error.hidden;
+      play.hidden = true;
+      video.controls = true;
+    });
+  });
+  video.addEventListener('play', () => { play.hidden = true; blocked.hidden = true; video.controls = true; trackLandingEvent('demo_engaged'); });
   video.addEventListener('ended', () => trackLandingEvent('demo_complete'));
-  const showError = () => { if (error) error.hidden = false; };
+  const showError = () => { error.hidden = false; blocked.hidden = true; play.hidden = true; };
   video.addEventListener('error', showError);
   if (video.error) showError();
-  player?.querySelector('[data-public-video-retry]')?.addEventListener('click', () => {
-    if (error) error.hidden = true;
+  player.querySelector('[data-public-video-retry]')?.addEventListener('click', () => {
+    attempt++;
+    error.hidden = true; blocked.hidden = true; play.hidden = false; video.controls = false;
     video.load();
   });
 }
