@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/prerender.mjs && npm run build:rsc",
-    "build:rsc": "react-router build --config vite.rsc.config.ts && node scripts/prepare-rsc-assets.mjs",
+    "build:rsc": "react-router build --config vite.rsc.config.ts && node scripts/prepare-rsc-assets.mjs && node scripts/capture-rsc-budget.mjs",
     "start:rsc": "node scripts/rsc-node-server.mjs",
     "test:rsc": "node --test scripts/test-rsc-node-server.mjs scripts/test-pricing-node-server.mjs scripts/test-runtime-security.mjs scripts/test-asset-recovery.mjs",
     "test:rsc:worker": "node --test scripts/test-rsc-worker.mjs",
@@ -92,6 +92,7 @@
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
     "@vitest/ui": "^5.0.5",
+    "acorn": "8.18.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

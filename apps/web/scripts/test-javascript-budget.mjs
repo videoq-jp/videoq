@@ -11,6 +11,43 @@ test('counts module and preload scripts without counting JSON-LD and stylesheet 
   assert.throws(() => htmlJavascript('<script src="https://unaccounted.invalid/a.js"></script>'), /Unaccounted external/);
 });
 
+test('counts literal bootstrap imports while keeping serialized content out of the dependency graph', () => {
+  const html = `<script type="module">const content="import('/content-only.js')";import('/assets/entry.js').catch(()=>{});</script>`;
+  assert.deepEqual(htmlJavascript(html), ['assets/entry.js']);
+  assert.throws(() => htmlJavascript('<script>import(window.entry)</script>'), /Unaccounted dynamic import/);
+  assert.throws(() => htmlJavascript('<script>import("https://unaccounted.invalid/entry.js")</script>'), /Unaccounted external/);
+});
+
+test('requires rendered RSC HTML and follows its bootstrap dependencies rather than a SPA shell', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'videoq-rsc-budget-'));
+  try {
+    await mkdir(join(directory, 'assets'));
+    await writeFile(join(directory, 'assets/entry.js'), 'console.log("entry");');
+    const graph = { schemaVersion: 1, chunks: [{ file: 'assets/entry.js', imports: [], modules: ['src/rsc/client.ts'] }] };
+    const budgets = { schemaVersion: 1, routes: [{ name: 'dashboard', rscDocument: 'dashboard', regressionLimitGzipBytes: 1000, targetGzipBytes: 1000 }] };
+    await assert.rejects(measureBuild({ directory, graph, budgets }), /Missing rendered document/);
+    const report = await measureBuild({ directory, graph, budgets, documents: { dashboard: '<script type="module">import("/assets/entry.js")</script>' } });
+    assert.deepEqual(report.rows[0].files, ['assets/entry.js']);
+    assert.equal(report.rows[0].targetPassed, true);
+    assert.ok(report.rows[0].inlineJavascriptBytes > 0);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('keeps SPA and RSC module graphs separate when the same source appears in both builds', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'videoq-dual-budget-'));
+  try {
+    await writeFile(join(directory, 'spa.html'), '<script src="/spa.js"></script>');
+    await writeFile(join(directory, 'spa.js'), 'console.log("spa");');
+    await writeFile(join(directory, 'rsc.js'), 'console.log("rsc");');
+    const chunk = file => ({ file, imports: [], modules: ['src/page.tsx'] });
+    const limits = { regressionLimitGzipBytes: 1000, targetGzipBytes: 1000 };
+    const report = await measureBuild({ directory, graph: { schemaVersion: 1, chunks: [chunk('spa.js')] },
+      rscGraph: { schemaVersion: 1, chunks: [chunk('rsc.js')] }, documents: { home: '<script>import("/rsc.js")</script>' },
+      budgets: { schemaVersion: 1, routes: [{ name: 'legacy', html: 'spa.html', source: '/src/page.tsx', ...limits }, { name: 'server', rscDocument: 'home', ...limits }] } });
+    assert.deepEqual(report.rows.map(row => row.files), [['spa.js'], ['rsc.js']]);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
 test('budget rejects forbidden dependencies and distinguishes baseline guard from migration target', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'videoq-js-budget-'));
   try {

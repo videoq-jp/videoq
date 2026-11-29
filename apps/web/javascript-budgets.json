@@ -176,15 +176,36 @@
     {
       "name": "dashboard",
       "path": "/ (authenticated)",
-      "html": "app-shell.html",
-      "source": "/src/pages/HomeDashboard.tsx",
       "regressionLimitGzipBytes": 417000,
       "targetGzipBytes": 150000,
       "forbiddenModules": [],
       "targetForbiddenModules": [
         "node_modules/recharts/",
-        "node_modules/mediabunny/"
-      ]
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/"
+      ],
+      "rscDocument": "dashboard"
+    },
+    {
+      "name": "dashboard-en",
+      "path": "/en/ (authenticated)",
+      "regressionLimitGzipBytes": 417000,
+      "targetGzipBytes": 150000,
+      "forbiddenModules": [],
+      "targetForbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/"
+      ],
+      "rscDocument": "dashboard-en"
     },
     {
       "name": "video-detail",
