@@ -25,7 +25,7 @@ describe('chat progress', () => {
     expect(updateChatProgress(progress, { type: 'generation_progress', phase: 'thinking' })).toBe(progress);
   });
 
-  it('keeps a rejected planning search distinct from metadata and the successful mandatory search', () => {
+  it('excludes an unstarted rejection while retaining metadata and the successful mandatory search', () => {
     let progress = createChatProgress();
     progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'get_course_info', status: 'running' });
     progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'get_course_info', status: 'complete' });
@@ -35,10 +35,26 @@ describe('chat progress', () => {
     progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 3, tool: 'search_scenes', status: 'complete' });
     expect(progress.tools).toEqual([
       { id: 1, tool: 'get_course_info', status: 'complete' },
-      { id: 2, tool: 'search_scenes', status: 'error' },
       { id: 3, tool: 'search_scenes', status: 'complete' },
     ]);
     expect(progress.phase).toBe('reviewing');
+  });
+
+  it.each(['error', 'complete'] as const)('ignores an unstarted %s without inventing usage', status => {
+    const progress = createChatProgress();
+    expect(updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'search_scenes', status })).toBe(progress);
+  });
+
+  it('retains a real execution failure and its distinct successful retry', () => {
+    let progress = createChatProgress();
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'search_scenes', status: 'running' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'search_scenes', status: 'error' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 2, tool: 'search_scenes', status: 'running' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 2, tool: 'search_scenes', status: 'complete' });
+    expect(progress.tools).toEqual([
+      { id: 1, tool: 'search_scenes', status: 'error' },
+      { id: 2, tool: 'search_scenes', status: 'complete' },
+    ]);
   });
 
   it('tracks concurrent and repeated tools through legacy search events and ignores duplicate starts', () => {

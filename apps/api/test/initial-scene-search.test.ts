@@ -405,8 +405,12 @@ describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ s
     expect(transcript).not.toContain('unavailable during search planning');
   });
   it.each(['search_scenes', 'get_course_info', 'invented_tool'])('rejects a provider-generated %s call without dispatch or retry', async name => {
-    plannerTurns = [tool(name, {}, 'unexpected')];
+    const diagnostic = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    plannerTurns = [tool(name, { private_argument: 'do not log' }, 'unexpected')];
     await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(diagnostic).toHaveBeenCalledWith('Search plan rejected', { phase: 'search_planning', reason: 'unexpected_tool_call' });
+    expect(JSON.stringify(diagnostic.mock.calls)).not.toContain('private_argument');
+    diagnostic.mockRestore();
     expect(plannerRequests()).toHaveLength(1);
     expect(plannerRequests()[0].tools ?? []).toEqual([]);
     expect(getCourseInfo).not.toHaveBeenCalled();

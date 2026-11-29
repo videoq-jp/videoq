@@ -123,9 +123,15 @@ export async function planInitialSceneSearch(params: {
       } },
     });
     params.signal.throwIfAborted();
+    if (message.tool_calls?.length || message.invalid_tool_calls?.length) {
+      console.warn("Search plan rejected", { phase: "search_planning", reason: "unexpected_tool_call" });
+    }
     assertCompletedAnswer(message);
     try { return sceneSearchPlanSchema.parse(JSON.parse(message.text)); }
-    catch { throw new LlmProviderError("Invalid structured search plan."); }
+    catch {
+      console.warn("Search plan rejected", { phase: "search_planning", reason: "invalid_plan" });
+      throw new LlmProviderError("Invalid structured search plan.");
+    }
   };
   const plan = await requestPlan();
   const metadataMessages: BaseMessage[] = [];
