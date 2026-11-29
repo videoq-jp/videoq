@@ -8,7 +8,7 @@ import { dashboardData } from '../server/dashboard.server';
 import { serverTranslations } from '../server/translations.server';
 import { ApplicationLink, HomeLocalePreference, LanguageLink } from './ApplicationLink';
 import { DashboardGuide } from './DashboardGuide';
-import { LogoutButton, SessionBoundary } from './SessionBoundary';
+import { LogoutButton } from './SessionBoundary';
 import { LocalizedTime } from './LocalizedTime';
 import '../index.css';
 
@@ -21,7 +21,7 @@ const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFi
 export async function ServerDashboard() {
   const { locale } = requestScope();
   const [model, t] = await Promise.all([dashboardData(), serverTranslations(locale)]);
-  const { account, session, statistics, processing, guide, ownedCourse } = model;
+  const { account, statistics, processing, guide, ownedCourse } = model;
   const href = (path: string) => localizedPath(path, locale);
   const login = href('/login');
   const upload = href('/videos') + '?upload=true';
@@ -41,8 +41,7 @@ export async function ServerDashboard() {
     { href: href('/videos'), title: t('home.actions.library.title'), description: t('home.actions.library.descriptionLong', { count: statistics.total }) },
     { href: href('/videos/courses'), title: t('home.actions.courses.title'), description: t('home.actions.courses.descriptionLong', { count: model.courseCount }) },
   ];
-  return <SessionBoundary key={`${session.user.id}:${session.session.expiresAt}`} subject={session.user.id} expiresAt={session.session.expiresAt}
-    login={login} checkingLabel={t('common.messages.loading')} failureLabel={t('common.messages.connectionFailed')} retryLabel={t('settings.retry')}>
+  return <>
     <HomeLocalePreference locale={locale} />
     <div className="flex min-h-screen flex-col bg-background text-solid-gray-800">
       <header className="border-b border-solid-gray-200 bg-white">
@@ -88,5 +87,5 @@ export async function ServerDashboard() {
       </main>
       <footer className={`mx-auto w-full py-8 ${APP_CONTAINER_CLASS}`}><p>VideoQ</p><p>{t('layout.authBranding.tagline')}</p><p>{t('layout.authFooter', { year: new Date().getFullYear() })}</p></footer>
     </div>
-  </SessionBoundary>;
+  </>;
 }

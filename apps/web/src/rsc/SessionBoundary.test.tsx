@@ -2,62 +2,84 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SessionBoundary } from './SessionBoundary';
 
-const session = (id = 'member', expiresAt = '2099-01-01T00:00:00Z') => Response.json({ user: { id }, session: { expiresAt } });
 const replace = vi.fn();
 const reload = vi.fn();
-const fetchSession = vi.fn<typeof fetch>();
-const mount = () => render(<SessionBoundary subject="member" expiresAt="2099-01-01T00:00:00Z" login="/en/login" checkingLabel="Checking" failureLabel="Session unavailable" retryLabel="Retry"><main>Private account content</main></SessionBoundary>);
+const refresh = vi.fn<() => Promise<void>>();
+const props = { subject: 'member' as string | null, expiresAt: '2099-01-01T00:00:00Z', snapshot: 'initial', login: '/en/login',
+  checkingLabel: 'Checking', failureLabel: 'Session unavailable', retryLabel: 'Retry', refresh };
+const view = (overrides: Partial<typeof props> = {}, text = 'Private account content') => <SessionBoundary {...props} {...overrides}><main>{text}</main></SessionBoundary>;
 beforeEach(() => {
-  fetchSession.mockReset(); replace.mockReset(); reload.mockReset();
-  vi.stubGlobal('fetch', fetchSession);
+  refresh.mockReset().mockResolvedValue(); replace.mockReset(); reload.mockReset();
   vi.stubGlobal('location', { pathname: '/en/', search: '?view=usage', hash: '', replace, reload });
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-describe('private server content identity checks', () => {
-  it('does not duplicate the initial server read, then hides until focus verification succeeds', async () => {
-    let finish!: (response: Response) => void;
-    fetchSession.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
-    mount();
+describe('persistent root identity and freshness', () => {
+  it('uses the initial server read and keeps old data hidden until a new snapshot commits', async () => {
+    const root = render(view());
     expect(screen.getByText('Private account content')).toBeVisible();
-    expect(fetchSession).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
     fireEvent.blur(window); fireEvent.focus(window);
     expect(screen.getByText('Private account content')).not.toBeVisible();
-    await act(async () => { finish(session()); });
-    expect(screen.getByText('Private account content')).toBeVisible();
+    await act(async () => { await Promise.resolve(); });
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // Resolving revalidate without a committed server read does not authorize display.
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+    root.rerender(view({ snapshot: 'fresh' }, 'Updated counts and profile'));
+    expect(screen.getByText('Updated counts and profile')).toBeVisible();
   });
 
-  it('holds old content after an outage and allows an explicit retry', async () => {
-    fetchSession.mockResolvedValueOnce(new Response(null, { status: 503 })).mockResolvedValueOnce(session());
-    mount(); fireEvent.blur(window); fireEvent.focus(window);
+  it('holds old content after an outage and retries through the server', async () => {
+    refresh.mockRejectedValueOnce(new Error('Unavailable'));
+    const root = render(view()); fireEvent.blur(window); fireEvent.focus(window);
     await screen.findByText('Session unavailable');
     expect(screen.getByText('Private account content')).not.toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await waitFor(() => { expect(screen.getByText('Private account content')).toBeVisible(); });
+    await waitFor(() => { expect(refresh).toHaveBeenCalledTimes(2); });
+    root.rerender(view({ snapshot: 'retry' }));
+    expect(screen.getByText('Private account content')).toBeVisible();
   });
 
-  it('redirects expired sessions without revealing the previous account', async () => {
-    fetchSession.mockResolvedValue(session('member', '2000-01-01T00:00:00Z'));
-    mount(); fireEvent.blur(window); fireEvent.focus(window);
-    await waitFor(() => { expect(replace).toHaveBeenCalledWith('/en/login?next=%2Fen%2F%3Fview%3Dusage'); });
+  it('does not reset the document owner when private route children change', () => {
+    const root = render(view());
+    root.rerender(view({ subject: 'admin', snapshot: 'other-route' }, 'Admin content'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Admin content')).not.toBeVisible();
+  });
+
+  it('retains ownership across public pages and cached old private content', () => {
+    const root = render(view());
+    root.rerender(view({ subject: null, snapshot: 'login' }, 'Public login'));
+    expect(screen.getByText('Public login')).toBeVisible();
+    root.rerender(view({ subject: 'admin', snapshot: 'private' }, 'Other account'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Other account')).not.toBeVisible();
+  });
+
+  it('redirects an expired server snapshot before revealing content', () => {
+    render(view({ expiresAt: '2000-01-01T00:00:00Z' }));
+    expect(replace).toHaveBeenCalledWith('/en/login?next=%2Fen%2F%3Fview%3Dusage');
     expect(screen.getByText('Private account content')).not.toBeVisible();
   });
 
-  it('flushes router state after an identity change and ignores a late old check', async () => {
-    let finishOld!: (response: Response) => void;
-    fetchSession.mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; })).mockResolvedValueOnce(session('admin'));
-    mount(); fireEvent.blur(window); fireEvent.focus(window);
+  it('hides page snapshots and revalidates after BFCache restoration or cross-tab auth changes', async () => {
+    const root = render(view());
+    fireEvent(window, new PageTransitionEvent('pagehide', { persisted: true }));
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+    fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
+    await waitFor(() => { expect(refresh).toHaveBeenCalledTimes(1); });
+    root.rerender(view({ snapshot: 'restored' }));
+    expect(screen.getByText('Private account content')).toBeVisible();
     fireEvent(window, new StorageEvent('storage', { key: 'better-auth.message' }));
-    await waitFor(() => { expect(reload).toHaveBeenCalledTimes(1); });
-    await act(async () => { finishOld(session()); });
     expect(screen.getByText('Private account content')).not.toBeVisible();
+    await waitFor(() => { expect(refresh).toHaveBeenCalledTimes(2); });
   });
 
   it('does not mask a verified focused page for duplicate focus notifications', () => {
-    mount(); fireEvent.focus(window); fireEvent.focus(window);
-    expect(fetchSession).not.toHaveBeenCalled();
+    render(view()); fireEvent.focus(window); fireEvent.focus(window);
+    expect(refresh).not.toHaveBeenCalled();
     expect(screen.getByText('Private account content')).toBeVisible();
   });
 });

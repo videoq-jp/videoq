@@ -6,6 +6,7 @@ export default {
     const cookie = request.headers.get('Cookie') ?? '';
     const member = /(?:^|;\s*)better-auth\.session_token=[^;]+/.test(cookie);
     const identity = cookie.includes('=admin') ? 'admin' : 'member';
+    const updated = cookie.includes('videoq.fixture.revision=updated');
     if (cookie.includes('=cancel')) return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(new Response(null, { status: 504 })), 5000);
       request.signal.addEventListener('abort', () => {
@@ -31,7 +32,8 @@ export default {
       const inputs = request.method === 'POST' ? await request.json() : JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
         if ((name === 'account.me' || name === 'billing.checkout') && cookie.includes('=denied')) return { error: { message: 'private authorization error', code: -32003, data: { code: 'FORBIDDEN', httpStatus: 403, path: name } } };
-        if (name === 'account.me') return { result: { data: { ...fixtureProfile, id: identity, username: identity === 'admin' ? '管理者fixture' : fixtureProfile.username, plan_code: cookie.includes('=subscriber') ? 'basic' : 'free', is_admin: identity === 'admin' } } };
+        if (name === 'account.me') return { result: { data: { ...fixtureProfile, id: identity, username: identity === 'admin' ? '管理者fixture' : updated ? '更新後ユーザー' : fixtureProfile.username, plan_code: cookie.includes('=subscriber') ? 'basic' : 'free', is_admin: identity === 'admin' } } };
+        if (name === 'videos.statusCounts' && updated) return { result: { data: { ...fixtureProcedure(name, inputs[index] ?? {}, { origin: url.origin }), total: 2, completed: 2 } } };
         if (name === 'billing.plans') return { result: { data: fixtureProcedure(name, inputs[index] ?? {}, { origin: url.origin }).map(plan => ({ ...plan,
           lookup_key: plan.lookup_key?.replace('_month', '_monthly').replace('_year', '_yearly') ?? null,
           currency: inputs[index]?.locale === 'en' ? 'usd' : 'jpy',

@@ -1,92 +1,94 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-const changingEvent = 'videoq:session-changing';
-const checkEvent = 'videoq:session-check';
+import { SESSION_CHANGING_EVENT as changingEvent, SESSION_CHECK_EVENT as checkEvent, notifySession } from '../lib/session-events';
 
-/** Only identity/expiry enter the browser; account reads and presentation stay Server-owned. */
-export function SessionBoundary({ subject, expiresAt, login, checkingLabel, failureLabel, retryLabel, children }: {
-  subject: string; expiresAt: string; login: string; checkingLabel: string; failureLabel: string; retryLabel: string; children: ReactNode;
+/** Persists in the root: route changes cannot reset the document's account owner. */
+export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingLabel, failureLabel, retryLabel, refresh, children }: {
+  subject: string | null; expiresAt: string | null; snapshot: string; login: string;
+  checkingLabel: string; failureLabel: string; retryLabel: string; refresh: () => Promise<void>; children: ReactNode;
 }) {
-  const [status, setStatus] = useState<'ready' | 'checking' | 'failed'>('ready');
-  const [deadline, setDeadline] = useState({ time: Date.parse(expiresAt) });
+  const [owner] = useState(subject);
+  const [state, setState] = useState<{ snapshot: string; status: 'ready' | 'checking' | 'failed' }>({ snapshot, status: 'ready' });
+  // Fresh loader data and the new Outlet commit together. Derive readiness from
+  // that snapshot, never from completion of a previous revalidation promise.
+  if (state.snapshot !== snapshot) setState({ snapshot, status: 'ready' });
+  const status = state.snapshot === snapshot ? state.status : 'ready';
   const content = useRef<HTMLDivElement>(null);
   const epoch = useRef(0);
-  const pending = useRef<AbortController | null>(null);
   const focused = useRef(false);
   const hide = useCallback(() => {
-    // Hide synchronously on tab/page suspension, including the BFCache snapshot.
     if (content.current) content.current.hidden = true;
-    setStatus('checking');
+    setState(current => ({ ...current, status: 'checking' }));
   }, []);
   const check = useCallback(async () => {
+    if (subject === null) return;
     hide();
     const version = ++epoch.current;
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const response = await fetch('/api/auth/get-session', { credentials: 'include', cache: 'no-store',
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) });
-      if (version !== epoch.current || controller.signal.aborted) return;
-      if (!response.ok && response.status !== 401 && response.status !== 403) throw new Error('Session unavailable');
-      const data: unknown = response.ok ? await response.json() : null;
-      if (version !== epoch.current || controller.signal.aborted) return;
-      const value = data && typeof data === 'object' && 'user' in data && 'session' in data ? data : null;
-      const user = value?.user;
-      const session = value?.session;
-      const id = user && typeof user === 'object' && 'id' in user && typeof user.id === 'string' ? user.id : null;
-      const expiry = session && typeof session === 'object' && 'expiresAt' in session && typeof session.expiresAt === 'string' ? Date.parse(session.expiresAt) : NaN;
-      if (!id || !(expiry > Date.now())) {
-        location.replace(`${login}?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`);
-        return;
-      }
-      if (id !== subject) { location.reload(); return; }
-      setDeadline({ time: expiry });
-      if (content.current) content.current.hidden = false;
-      setStatus('ready');
+      // The root and current Server Components re-read the same request-scoped
+      // session. Only a committed new snapshot can reveal the content below.
+      await Promise.race([refresh(), new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { reject(new Error('Refresh timed out')); }, 15000);
+      })]);
     } catch {
-      if (version === epoch.current && !controller.signal.aborted) setStatus('failed');
+      if (version === epoch.current) setState(current => ({ ...current, status: 'failed' }));
+    } finally { clearTimeout(timer); }
+  }, [hide, refresh, subject]);
+
+  const invalidate = useCallback(() => { epoch.current++; }, []);
+  useLayoutEffect(() => {
+    invalidate();
+    if (subject !== null && owner !== subject) {
+      if (content.current) content.current.hidden = true;
+      location.reload(); return;
     }
-  }, [hide, login, subject]);
+    if (subject !== null && !(Date.parse(expiresAt ?? '') > Date.now())) {
+      if (content.current) content.current.hidden = true;
+      location.replace(`${login}?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`); return;
+    }
+    if (subject !== null && document.hidden) { if (content.current) content.current.hidden = true; return; }
+    // Root loader snapshot changes only after a new server read, including
+    // revalidation. Promise completion alone cannot reveal stale children.
+    if (content.current) content.current.hidden = false;
+  }, [subject, expiresAt, snapshot, login, owner, invalidate]);
+
   useEffect(() => {
     focused.current = document.hasFocus();
-    const suspended = () => { focused.current = false; hide(); };
+    const suspended = () => { focused.current = false; if (subject !== null) hide(); };
     const visibility = () => { if (document.hidden) suspended(); else { focused.current = document.hasFocus(); void check(); } };
-    const focus = () => {
-      if (!document.hidden && !focused.current) { focused.current = true; void check(); }
-    };
+    const focus = () => { if (!document.hidden && !focused.current) { focused.current = true; void check(); } };
     const requested = () => { void check(); };
     const restored = (event: PageTransitionEvent) => { if (event.persisted) void check(); };
-    // The pinned Better Auth client publishes session changes through this storage key.
     const storage = (event: StorageEvent) => { if (event.key === 'better-auth.message') void check(); };
     window.addEventListener('focus', focus);
     window.addEventListener('blur', suspended);
     window.addEventListener('pageshow', restored);
     window.addEventListener('pagehide', suspended);
     window.addEventListener('storage', storage);
-    window.addEventListener(changingEvent, hide);
+    window.addEventListener(changingEvent, suspended);
     window.addEventListener(checkEvent, requested);
     document.addEventListener('visibilitychange', visibility);
     return () => {
-      pending.current?.abort();
+      invalidate();
       window.removeEventListener('focus', focus);
       window.removeEventListener('blur', suspended);
       window.removeEventListener('pageshow', restored);
       window.removeEventListener('pagehide', suspended);
       window.removeEventListener('storage', storage);
-      window.removeEventListener(changingEvent, hide);
+      window.removeEventListener(changingEvent, suspended);
       window.removeEventListener(checkEvent, requested);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [check, hide]);
+  }, [check, hide, subject, invalidate]);
   useEffect(() => {
-    // Renewing the expiry alarm must not cancel a newer identity check.
-    const timer = setTimeout(() => { void check(); }, Math.min(2147483647, Math.max(0, deadline.time - Date.now())));
+    if (subject === null) return;
+    const timer = setTimeout(() => { void check(); }, Math.min(2147483647, Math.max(0, Date.parse(expiresAt ?? '') - Date.now())));
     return () => { clearTimeout(timer); };
-  }, [check, deadline]);
+  }, [check, expiresAt, subject]);
   return <>
-    <div ref={content} hidden={status !== 'ready'}>{children}</div>
+    <div ref={content} hidden={status !== 'ready' || (subject !== null && owner !== subject)}>{children}</div>
     {status === 'checking' && <p role="status" className="p-6">{checkingLabel}</p>}
     {status === 'failed' && <div role="alert" className="p-6"><p>{failureLabel}</p><button type="button" onClick={() => { void check(); }}>{retryLabel}</button></div>}
   </>;
@@ -97,7 +99,7 @@ export function LogoutButton({ login, label, failureLabel }: { login: string; la
   const [failed, setFailed] = useState(false);
   const logout = async () => {
     setPending(true); setFailed(false);
-    window.dispatchEvent(new Event(changingEvent));
+    notifySession(changingEvent);
     try {
       const response = await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: '{}', signal: AbortSignal.timeout(5000) });
@@ -106,7 +108,7 @@ export function LogoutButton({ login, label, failureLabel }: { login: string; la
       location.replace(login);
     } catch {
       setPending(false); setFailed(true);
-      window.dispatchEvent(new Event(checkEvent));
+      notifySession(checkEvent);
     }
   };
   return <span><button type="button" disabled={pending} onClick={() => { void logout(); }}>{label}</button>{failed && <span role="alert">{failureLabel}</span>}</span>;

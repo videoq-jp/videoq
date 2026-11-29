@@ -26,19 +26,34 @@ The browser receives subject/expiry for identity checks and the account key
 needed to retain the existing guide preference, rather than the full account
 response. Pricing links continue to cross into a native public document.
 
-The identity component is an initial implementation, not an accepted lifecycle
-boundary. It hides content while checking changed sessions and handles focus,
-visibility, storage events, expiry and page restoration. Full authentication and
-route-cache ownership must be validated and completed before release.
+The identity boundary now lives in the persistent root, surrounding both the
+Server dashboard and transitional Client pages. The root loader revalidates on
+every navigation and returns only identity/expiry, a request snapshot ID and UI
+labels. It shares the request's session read with page loaders. Public auth/share
+pages and unknown URLs do not gain a dependency on the session API.
+
+On focus, visibility restoration, session storage notifications or expiry, the
+boundary hides old content and calls React Router's `useRevalidator`. A committed
+new root snapshot makes same-account data visible; promise completion alone does
+not. This refreshes Server-owned profile/count/video content as well as checking
+authentication. A changed document owner is hidden before paint and forces a
+full reload, including when navigation passes through transitional/public pages.
+Expired private routes use a native document redirect. Root API failures render
+a safe localized error, replacing private content. Transitional logout also
+signals the root before sending its request and rechecks if logout fails.
+
+This is still not full dashboard acceptance: actual BFCache restoration and the
+remaining interaction/performance cases below require further evidence.
 
 ## Current checks (updated 2026-11-30)
 
-- RSC build, application typechecks and standalone lint passed after the route split.
-- Focused server/session tests: **13 passed**. Budget accounting tests: **8 passed**.
+- Full web/RSC build, application typechecks and standalone lint passed.
+- Complete frontend suite: **139 files / 1,642 tests passed**, line coverage
+  **94.51%**. Focused server/session/API tests: **61 passed**.
 - Local workerd: **7 passed / 1 existing HTTP/1 disconnect TODO**.
 - Node HTTP/security/pricing: **26 passed**, including actual account/video content
-  and localized document titles. Earlier full frontend and workerd results are
-  historical; they are not a new full-suite run of this revision.
+  and localized document titles. These HTTP and workerd suites were rerun after
+  the persistent-root changes.
 - Dedicated Japanese/English dashboard route modules isolate legacy Client
   references. The legacy ServerComponent imports its Client leaf dynamically, so
   route metadata does not pull the legacy app's dependencies into discovery.
@@ -50,28 +65,39 @@ route-cache ownership must be validated and completed before release.
   asset manifest, and adds their static imports to the same gzip/module budget.
   Missing discovery evidence or unknown references fail the check. Inline scripts,
   literal bootstrap imports and the separate RSC client graph remain included.
-- Current individual gzip sums: Japanese **124,155 bytes**, English **123,888
+- Current individual gzip sums: Japanese **124,811 bytes**, English **124,404
   bytes**, including language-route discovery dependencies. Both are below the
   150,000-byte dashboard cap, with no forbidden legacy/auth/query/i18n/chart/media
   modules in the closure. Other unmigrated pages still miss their final targets.
 - A real Ego browser against the synthetic local workerd fixture downloaded
-  exactly the nine files in the English budget closure. English → Japanese →
+  exactly the eleven files in the updated English budget closure. English → Japanese →
   English retained account content, titles and language. This verifies dependency
   accounting and navigation, not compressed production transfer or CPU savings.
 - At 390 CSS pixels the page had no horizontal overflow; visual inspection
   prompted a stacked mobile greeting/action layout, then confirmed the fix.
   Evidence: [browser](server-dashboard-2026-11-30/browser.json),
   [build accounting](server-dashboard-2026-11-30/javascript-budget.json).
+- Updated session evidence: [browser](server-dashboard-2026-11-30/session/browser.json)
+  and [current build accounting](server-dashboard-2026-11-30/session/javascript-budget.json).
+  Local browser checks covered a refreshed profile/counts, tab return, legacy
+  library round trip, account change while on that library, API outage, expired
+  private-route redirect, failed logout recovery and successful logout. Frame
+  sampling did not observe the other identity's content before document reload;
+  unit checks also require it to be hidden before layout effects complete.
+- A native history return worked with `navigation.type=back_forward`, but the
+  document's persisted pageshow listener did not run: this was not evidence of
+  actual BFCache restoration. The synthetic persisted-page event is unit-tested.
 
 ## Remaining before dashboard acceptance
 
-- Complete guide preference, navigation into/out of legacy routes and logout
-  checks. Initial bootstrapping, language round trips and responsive presentation
-  have been checked against the synthetic fixture.
-- Finish persistent identity ownership across route changes/cached Flight data;
-  test account switching, expiry, API failure, hidden/restored pages and BFCache.
-- Revalidate Server-owned dashboard data after focus and relevant mutations;
-  identity verification alone must not leave counts/profile/video state stale.
+- Complete guide dismissal persistence and full interaction acceptance. Legacy
+  navigation, logout, account switching, expiry, API failure and tab return have
+  been checked with synthetic local users; production sessions were not used.
+- Prove actual BFCache restoration behavior and further adversarial stale/inflight
+  Flight responses. Do not treat a normal history document load as BFCache proof.
+- Verify relevant mutation-to-server refresh behavior as settings, upload and
+  other dynamic routes move out of the transitional Client app. Returning to the
+  current dashboard already reruns its Server reads; mutations must preserve it.
 - Capture matched before/after browser transfer, CPU and interaction evidence.
   The current budget establishes the built dependency closure and gzip sum; local
   browser resource matching does not establish production performance.
@@ -89,3 +115,11 @@ The combined build step failed because the API image's OpenSSL test attempted to
 bind an occupied address (`70-test_sslrecords.t`, `BIO_bind: Address in use`).
 Artifact 15315084814 retains the component logs. Later web smoke/install gates
 were skipped, so this is not full native acceptance of the runtime PR.
+
+The failed native lifecycle job was rerun after inspecting the retained component
+logs and confirming the port-bind collision. Attempt 2 is running; its later
+smoke/install/security gates remain unproven until that attempt completes.
+
+Framework reference: https://reactrouter.com/api/hooks/useRevalidator documents
+focus-driven revalidation and its promise-returning API. Mutations should use
+framework action revalidation as the remaining Client routes are replaced.
