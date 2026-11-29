@@ -85,3 +85,47 @@ describe.skipIf(!process.env.SEARCH_PLANNING_INCIDENT)('production search-planni
     if (process.env.SEARCH_PLANNING_REPORT) appendFileSync(process.env.SEARCH_PLANNING_REPORT, report + '\n', { mode: 0o600 });
   }, 180_000);
 });
+
+it.skipIf(!process.env.SEARCH_PLANNING_LIVE_CONFIG).each(['quoted titles', 'semantic selection'])('selects multiple videos with the real model: %s', async mode => {
+  const config = JSON.parse(readFileSync(process.env.SEARCH_PLANNING_LIVE_CONFIG!, 'utf8'));
+  const token = readFileSync(config.wranglerAuthFile, 'utf8').match(/oauth_token\s*=\s*"([^"]+)"/)![1];
+  const requests: any[] = [];
+  vi.stubGlobal('fetch', async (_url: unknown, init: RequestInit) => {
+    const body = JSON.parse(requestBodyText(init.body));
+    requests.push(body);
+    // Isolate the catalog-selection protocol in the second case; the first
+    // case and incident replay use the real initial intent model as well.
+    if (mode === 'semantic selection' && body.response_format?.json_schema?.name === 'videoq_search_plan') {
+      return chatCompletionResponse({ choices: [{ finish_reason: 'stop', message: { role: 'assistant',
+        content: JSON.stringify({ needs_course_info: false, requested_video: 'TypeScriptとLeNetの動画', query: 'TypeScript LeNet 比較', video_ids: null }),
+      } }] }, false);
+    }
+    return fetchProvider(`https://api.cloudflare.com/client/v4/accounts/${config.accountId}/ai/v1/chat/completions`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: init.signal,
+    });
+  });
+  fixture.course.mockReset().mockResolvedValue({ name: 'Selection fixture', description: '', video_count: 2,
+    videos: [
+      { id: 60, title: 'TypeScript', description: '', order: 0, status: 'completed' },
+      { id: 61, title: 'CNN LeNet', description: '', order: 1, status: 'completed' },
+    ],
+  });
+  fixture.search.mockReset().mockResolvedValue([
+    { videoId: 60, videoTitle: 'TypeScript', startTime: '00:00:00', endTime: '00:01:00', content: 'TypeScript adds static types to JavaScript.' },
+    { videoId: 61, videoTitle: 'CNN LeNet', startTime: '00:00:00', endTime: '00:01:00', content: 'LeNet is a convolutional neural network for recognizing handwritten digits.' },
+  ]);
+  const runtimeEnv = { LLM_API_KEY: 'fixture', LLM_BASE_URL: 'https://fixture.invalid/v1', LLM_SEPARATE_TOOL_SCHEMA: 'true',
+    LLM_MODEL: '@cf/google/gemma-4-26b-a4b-it', LLM_MAX_TOKENS: '4096', VIDEO_VISUAL_ENABLED: 'false' } as unknown as Bindings;
+  const result = await runRag(runtimeEnv, { ownerUserId: 'incident-owner', courseId: 51, videoIds: [60, 61], locale: 'ja',
+    messages: [{ role: 'user', content: mode === 'quoted titles'
+      ? '「TypeScript」と「CNN LeNet」の2本の動画を比較してください。'
+      : 'TypeScriptとLeNetについての2本の動画を比較してください。' }],
+  });
+  const planning = requests.filter(request => ['videoq_search_plan', 'videoq_video_selection'].includes(request.response_format?.json_schema?.name));
+  expect(planning).toHaveLength(mode === 'quoted titles' ? 1 : 2);
+  for (const request of planning) expect(request.tools ?? []).toEqual([]);
+  expect(fixture.course).toHaveBeenCalledTimes(1);
+  expect([...fixture.search.mock.calls[0][1]].sort()).toEqual([60, 61]);
+  expect(result.answer.segments.length).toBeGreaterThan(0);
+}, 180_000);

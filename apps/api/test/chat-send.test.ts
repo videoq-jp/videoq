@@ -297,6 +297,11 @@ function stubOpenAi(opts: {
       return jsonBody({ data: [{ index: 0, embedding: testEmbedding(0.1, 0.2) }] });
     }
 
+    if ((body.response_format as { json_schema?: { name?: string } } | undefined)?.json_schema?.name === 'videoq_video_selection') {
+      return chatCompletionResponse({ choices: [{ finish_reason: 'stop', message: {
+        role: 'assistant', content: JSON.stringify({ targets: null }),
+      } }] }, false);
+    }
     if (JSON.stringify(body.response_format).includes('"requested_video"')) {
       return chatCompletionResponse({ choices: [{ finish_reason: "stop", message: { role: "assistant",
         content: JSON.stringify({ needs_course_info: opts.toolCall?.function.name === "get_course_info", ...(opts.searchPlan ?? { requested_video: null, query: "scene", video_ids: null }) }),
