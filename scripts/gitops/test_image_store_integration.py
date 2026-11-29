@@ -13,6 +13,28 @@ from unittest.mock import patch
 import image_store as m
 
 
+def native_import_diagnostics(name):
+    """Best-effort evidence; failures must not replace the original assertion."""
+    reports = []
+    commands = [('docker', 'logs', name),
+                ('docker', 'exec', name, 'ctr', 'images', 'list'),
+                ('docker', 'exec', name, 'ls', '-la', '/var/lib/rancher/k3s/agent/images')]
+    for arguments in commands:
+        try:
+            result = subprocess.run(arguments, capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError) as error:
+            reports.append('Diagnostic unavailable: ' + type(error).__name__)
+            continue
+        lines = (result.stdout + result.stderr).splitlines()
+        if arguments[1] == 'logs':
+            lines = [line for line in lines if any(word in line.lower() for word in
+                     ('import', 'image event', 'watcher'))]
+        lines = [line for line in lines if not any(word in line.lower() for word in
+                 ('token', 'password', 'secret', 'kubeconfig'))]
+        reports.append(' '.join(arguments[:2]) + ':\n' + '\n'.join(lines[-100:]))
+    return '\n'.join(reports)
+
+
 @unittest.skipUnless(os.environ.get('VIDEOQ_IMAGE_STORE_INTEGRATION') == '1', 'Requires explicit Docker integration opt-in')
 class ImageStoreIntegration(unittest.TestCase):
     def test_all_four_graphs_survive_source_loss_and_store_restart(self):
@@ -168,19 +190,8 @@ class K3sImageStoreIntegration(unittest.TestCase):
                 # rather than silently fetching through a mirror or upstream.
                 pod('mirror-imported-without-pull', 'Never')
             except BaseException:
-                # Keep importer evidence before removing this disposable node.
-                # Do not emit bootstrap tokens or the node's kubeconfig.
                 if created:
-                    result = subprocess.run(['docker', 'logs', name], capture_output=True, text=True, timeout=30)
-                    lines = (result.stdout + result.stderr).splitlines()
-                    relevant = [line for line in lines if any(word in line.lower() for word in
-                                ('import', 'image event', 'watcher')) and 'token' not in line.lower()]
-                    print('K3s native importer diagnostics:\n' + '\n'.join(relevant[-100:]), flush=True)
-                    for arguments in [('ctr', 'images', 'list'),
-                                      ('ls', '-la', '/var/lib/rancher/k3s/agent/images')]:
-                        result = subprocess.run(['docker', 'exec', name, *arguments],
-                                                capture_output=True, text=True, timeout=30)
-                        print('K3s ' + ' '.join(arguments) + ':\n' + result.stdout + result.stderr, flush=True)
+                    print(native_import_diagnostics(name), flush=True)
                 raise
             finally:
                 if created: command('docker', 'rm', '-f', '-v', name)
