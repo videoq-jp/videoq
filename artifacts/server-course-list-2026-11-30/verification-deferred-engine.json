@@ -1,0 +1,67 @@
+{
+  "sourceCommit": "25d404109fa45fa3cdf865ca235833ae20c0deae",
+  "status": "Deferred engine enabled; original UI acceptance remains incomplete",
+  "checks": {
+    "unit": {
+      "files": 168,
+      "passed": 1820,
+      "coverage": {
+        "statements": 92.93,
+        "branches": 85.48,
+        "functions": 90.92,
+        "lines": 95.44
+      }
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "nodePassed": 39,
+    "workerPassed": 12,
+    "workerExistingTodo": 1,
+    "javascriptPolicyPassed": 16,
+    "regressionBudget": "all passed",
+    "courseLibraryDashboardTargets": "all passed; unchanged 150000 B caps"
+  },
+  "covered": [
+    "Actual DND engine integration with first cold mouse, synthetic touch and keyboard gestures",
+    "Held pointer, StrictMode, timeout, load failure/retry and stale owner cancellation",
+    "Hidden private rows cannot start or save a drag",
+    "Existing DOM handles and focus retained while sensor module mounts",
+    "Exact SVG output comparisons for original course and search icons",
+    "Original title button markup and escaping of course text"
+  ],
+  "browserExecuted": false,
+  "limitations": [
+    "No final original-screen visual parity, physical pointer/touch, scrolling or CPU/wire measurement evidence.",
+    "History/BFCache/locale additional-range acceptance remains incomplete.",
+    "Shared course, video detail and admin still exceed their final targets.",
+    "Existing workerd HTTP/1 pre-header disconnect TODO remains.",
+    "No CI/native acceptance of this new course source claimed."
+  ],
+  "logs": {
+    "coverage": {
+      "sha256": "c2772b02619a36aa2c32bda60b0d8eaea3de3e86c20cefb952e03ff5761faa72"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "c772889270d3d8ab486054bdc16317efac08c74dec11e0d09a844dff14b1fe85"
+    },
+    "build": {
+      "sha256": "4903feeaa42f5d419b3efa74faf371d1a1ad751dd46d739e64a05ced04b7c781"
+    },
+    "node": {
+      "sha256": "fecf92fe728104d4ca05dac47cd339ca3087d28797860a1beeddc6d21246eda5"
+    },
+    "worker": {
+      "sha256": "c4850fc0fa295c7237f26b529a7d0d20ee37dd51191ba516ecaba4d05fdaf33e"
+    },
+    "javascriptPolicy": {
+      "sha256": "57094c8c34e7eb5e155600085cee7cff93e83da05bb7736dbd4c33dc4356054b"
+    },
+    "budget": {
+      "sha256": "cf517a73b503d044cf9d66c72cc585007aa7ca4dcc7d2057664b414d596472c9"
+    }
+  }
+}
