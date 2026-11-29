@@ -25,6 +25,22 @@ describe('chat progress', () => {
     expect(updateChatProgress(progress, { type: 'generation_progress', phase: 'thinking' })).toBe(progress);
   });
 
+  it('keeps a rejected planning search distinct from metadata and the successful mandatory search', () => {
+    let progress = createChatProgress();
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'get_course_info', status: 'running' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'get_course_info', status: 'complete' });
+    // A rejected request emits an error directly: no execution started.
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 2, tool: 'search_scenes', status: 'error' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 3, tool: 'search_scenes', status: 'running' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 3, tool: 'search_scenes', status: 'complete' });
+    expect(progress.tools).toEqual([
+      { id: 1, tool: 'get_course_info', status: 'complete' },
+      { id: 2, tool: 'search_scenes', status: 'error' },
+      { id: 3, tool: 'search_scenes', status: 'complete' },
+    ]);
+    expect(progress.phase).toBe('reviewing');
+  });
+
   it('tracks concurrent and repeated tools through legacy search events and ignores duplicate starts', () => {
     let progress = createChatProgress();
     const start = { type: 'tool_progress', call_id: 1, tool: 'focus_clip', status: 'running' } as const;

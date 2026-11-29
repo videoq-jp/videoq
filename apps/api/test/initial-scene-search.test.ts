@@ -29,12 +29,13 @@ let requests: Record<string, any>[];
 let plan: { requested_video: string | null; query: string; video_ids: number[] | null };
 let answerTurns: Record<string, unknown>[];
 let planTools: boolean;
+let plannerTurns: Record<string, unknown>[];
 function response(content: unknown) { return { choices: [{ finish_reason: "stop", message: { role: "assistant", content: JSON.stringify(content) } }] }; }
 function tool(name: string, args: unknown, id = "additional") { return { choices: [{ finish_reason: "tool_calls", message: { role: "assistant", content: null,
   tool_calls: [{ id, type: "function", function: { name, arguments: JSON.stringify(args) } }] } }] }; }
 const answer = () => response({ segments: [{ text: "Fixture answer", sourceIds: [1] }] });
 beforeEach(() => {
-  order = []; requests = []; planTools = false; duplicateTitles = false;
+  order = []; requests = []; planTools = false; plannerTurns = []; duplicateTitles = false;
   catalogSize = 2; pageSize = 20; plannerOffset = 0; lectureTitles = false;
   vi.mocked(getCourseInfo).mockReset().mockImplementation(async (_env, _id, _owner, options) => ({
     name: "Mixed course", description: "", video_count: catalogSize,
@@ -50,22 +51,23 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
     const body = JSON.parse(requestBodyText(init.body)); requests.push(body);
-    const planning = JSON.stringify(body.response_format).includes('"requested_video"');
+    const planning = (JSON.stringify(body.response_format) ?? '').includes('"requested_video"') || (!body.response_format && body.tools?.length === 1 && body.tools[0].function.name === 'get_course_info');
     let value;
     if (planning) {
       order.push("plan");
-      if (planTools) { planTools = false; value = tool("get_course_info", { video_limit: 20, video_offset: plannerOffset }, "catalog"); }
+      if (plannerTurns.length) value = plannerTurns.shift();
+      else if (planTools) { planTools = false; value = tool("get_course_info", { video_limit: 20, video_offset: plannerOffset }, "catalog"); }
       else value = response(plan);
     } else { order.push("answer"); value = answerTurns.shift() ?? answer(); }
     return chatCompletionResponse(value, body.stream, `request-${requests.length}`);
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-async function execute(stream: boolean, overrides: Partial<Parameters<typeof runRag>[1]> = {}) {
+async function execute(stream: boolean, overrides: Partial<Parameters<typeof runRag>[1]> = {}, runtimeEnv = env) {
   const input = { ...params, ...overrides };
-  if (!stream) return { result: await runRag(env, input), chunks: [] as any[] };
+  if (!stream) return { result: await runRag(runtimeEnv, input), chunks: [] as any[] };
   const chunks = [];
-  for await (const chunk of streamRag(env, input)) chunks.push(chunk);
+  for await (const chunk of streamRag(runtimeEnv, input)) chunks.push(chunk);
   return { result: chunks.find(chunk => "final" in chunk)?.final, chunks };
 }
 describe.each([false, true])("mandatory scene retrieval (stream=%s)", stream => {
@@ -272,7 +274,7 @@ it("restores checkpoint history for follow-ups and persists native evidence/cita
   expect(checkpointId).toBeTruthy(); plan.query = "GPTの具体例";
   await runRag(env, { ...params, messages: [{ role: "user", content: "具体例は？" }],
     memory: { saver, threadId: "mandatory", checkpointId } });
-  const planning = requests.filter(request => JSON.stringify(request.response_format).includes('"requested_video"')).at(-1)!;
+  const planning = requests.filter(request => (JSON.stringify(request.response_format) ?? '').includes('"requested_video"')).at(-1)!;
   expect(JSON.stringify(planning.messages)).toContain("GPTとは");
   expect(JSON.stringify(planning.messages)).toContain("具体例は？"); expect(fixture.search).toHaveBeenCalledTimes(2);
   const saved = await saver.get({ configurable: { thread_id: "mandatory" } });
@@ -365,7 +367,7 @@ describe.each([false, true])('current evidence citation enforcement (stream=%s)'
     const chunks: any[] = [];
     const result = await consume({ ...params, memory: { saver, threadId: 'refetch', checkpointId: first.checkpointId! } }, chunks);
     expect(result?.answer.segments[0].sourceIds).toEqual([1, 2]);
-    const answerRequests = requests.filter(request => !JSON.stringify(request.response_format).includes('"requested_video"'));
+    const answerRequests = requests.filter(request => !(JSON.stringify(request.response_format) ?? '').includes('"requested_video"'));
     expect(citationItems(answerRequests.at(-2)!).items.const).toBe(2);
     expect(citationItems(answerRequests.at(-1)!).items.enum).toEqual([1, 2]);
     expect(result?.answer.sources.map((source: any) => source.id)).toEqual([1, 2]);
@@ -384,5 +386,122 @@ describe.each([false, true])('current evidence citation enforcement (stream=%s)'
     else expect((await pending)?.answer.segments[0].sourceIds).toEqual([]);
     expect(citationItems(requests.at(-1)!).maxItems).toBe(0);
     expect(chunks.filter(chunk => 'source' in chunk || ('part' in chunk && chunk.part.type === 'citation'))).toEqual([]);
+  });
+});
+
+describe.each([false, true].flatMap(stream => [false, true].map(separate => ({ stream, separate }))))('planner tool recovery (stream=$stream, separate=$separate)', ({ stream, separate }) => {
+  const runtimeEnv = { ...env, LLM_SEPARATE_TOOL_SCHEMA: String(separate) } as Bindings;
+  const plannerRequests = () => requests.filter(request => (JSON.stringify(request.response_format) ?? '').includes('"requested_video"') || (!request.response_format && request.tools?.length === 1 && request.tools[0].function.name === 'get_course_info'));
+  const batch = (names: string[]) => {
+    const calls = names.map((name, index) => tool(name, name === 'get_course_info'
+      ? { video_limit: 20, video_offset: 0 } : { query: 'GPT' }, `parallel-${index}`));
+    calls[0].choices[0].message.tool_calls = calls.flatMap(call => call.choices[0].message.tool_calls);
+    return calls[0];
+  };
+
+  it.each([
+    { names: ['search_scenes', 'search_scenes'] },
+    { names: ['search_scenes', 'invented_tool'] },
+    { names: ['invented_tool', 'search_scenes'] },
+  ])('recovers parallel unavailable requests $names with one final planning call', async ({ names }) => {
+    plannerTurns = [batch(names), response(plan)];
+    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    expect(plannerRequests()).toHaveLength(2);
+    expect(plannerRequests()[1].tools ?? []).toEqual([]);
+    expect(fixture.search).toHaveBeenCalledTimes(1);
+    expect(getCourseInfo).not.toHaveBeenCalled();
+    expect(result.answer.segments[0].sourceIds).toEqual([1]);
+    if (stream) {
+      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
+      expect(events.filter(event => event.status === 'error').map(event => event.tool))
+        .toEqual(names.filter(name => name === 'search_scenes'));
+      expect(events.filter(event => event.tool === 'search_scenes' && event.status === 'complete')).toHaveLength(1);
+    }
+  });
+
+  it.each([
+    { names: ['search_scenes', 'get_course_info'] },
+    { names: ['get_course_info', 'search_scenes'] },
+  ])('handles mixed parallel requests $names without depending on order', async ({ names }) => {
+    plan = { requested_video: 'CNN LeNet', query: 'GPT', video_ids: [61] };
+    plannerTurns = [batch(names), response(plan)];
+    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    expect(plannerRequests()).toHaveLength(2);
+    expect(plannerRequests()[1].tools ?? []).toEqual([]);
+    expect(getCourseInfo).toHaveBeenCalledTimes(1);
+    expect(fixture.search).toHaveBeenCalledTimes(1);
+    expect(fixture.search.mock.calls[0][1]).toEqual([61]);
+    expect(result.answer.sources[0].video_id).toBe(61);
+    if (stream) {
+      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
+      expect(events.filter(event => event.tool === 'get_course_info').map(event => event.status)).toEqual(['running', 'complete']);
+      expect(events.filter(event => event.tool === 'search_scenes').map(event => event.status)).toEqual(['error', 'running', 'complete']);
+    }
+  });
+
+  it('rejects an unavailable search once and finalizes without tools before the mandatory search', async () => {
+    plannerTurns = [tool('search_scenes', { query: 'GPT' }, 'unavailable'), response(plan)];
+    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    const planning = plannerRequests();
+    expect(planning).toHaveLength(2);
+    expect(planning[0].tools.map((entry: any) => entry.function.name)).toEqual(['get_course_info']);
+    expect(planning[1].tools ?? []).toEqual([]);
+    expect(fixture.search).toHaveBeenCalledTimes(1);
+    expect(result.answer.segments[0].sourceIds).toEqual([1]);
+    if (stream) {
+      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
+      expect(events).toContainEqual(expect.objectContaining({ tool: 'search_scenes', status: 'error' }));
+      expect(events).not.toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
+    }
+  });
+
+  it('preserves metadata argument errors and recovers with the correct progress name', async () => {
+    plannerTurns = [tool('get_course_info', { video_limit: -1 }, 'invalid-catalog'), response(plan)];
+    const { result, chunks } = await execute(stream, {}, runtimeEnv);
+    expect(result.answer.segments[0].sourceIds).toEqual([1]);
+    if (stream) {
+      const events = chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress);
+      expect(events).toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
+      expect(events).toContainEqual(expect.objectContaining({ tool: 'search_scenes', status: 'complete' }));
+    }
+  });
+
+  it('reports a metadata backend failure under its actual tool name', async () => {
+    vi.mocked(getCourseInfo).mockRejectedValueOnce(new Error('Catalog unavailable'));
+    plannerTurns = [tool('get_course_info', { video_limit: 20, video_offset: 0 }, 'failed-catalog'), response(plan)];
+    const chunks: any[] = [];
+    if (stream) {
+      await expect((async () => {
+        for await (const chunk of streamRag(runtimeEnv, params)) chunks.push(chunk);
+      })()).rejects.toMatchObject({ name: 'LlmProviderError' });
+      expect(chunks.filter(chunk => chunk.toolProgress).map(chunk => chunk.toolProgress))
+        .toContainEqual(expect.objectContaining({ tool: 'get_course_info', status: 'error' }));
+    } else await expect(runRag(runtimeEnv, params)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(fixture.search).not.toHaveBeenCalled();
+  });
+
+  it.each(['unauthorized', 'ambiguous'])('keeps %s video plans rejected after tool recovery', async kind => {
+    duplicateTitles = kind === 'ambiguous';
+    plan = { requested_video: 'CNN LeNet', query: 'GPT', video_ids: [kind === 'unauthorized' ? 999 : 61] };
+    plannerTurns = [tool('search_scenes', { query: 'GPT' }, 'unavailable'), response(plan)];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'VideoSelectionError' });
+    expect(fixture.search).not.toHaveBeenCalled();
+    expect(plannerRequests().at(-1)?.tools ?? []).toEqual([]);
+  });
+
+  it('does not rename an unknown tool to a registered tool', async () => {
+    plannerTurns = [tool('invented_tool', {}, 'unknown'), response(plan)];
+    const { chunks } = await execute(stream, {}, runtimeEnv);
+    expect(fixture.search).toHaveBeenCalledTimes(1);
+    expect(chunks.filter(chunk => chunk.toolProgress?.status === 'error')).toEqual([]);
+    expect(plannerRequests().at(-1)?.tools ?? []).toEqual([]);
+  });
+
+  it.each(['search_scenes', 'get_course_info'])('fails boundedly if the provider calls %s after finalization', async name => {
+    plannerTurns = [batch(['search_scenes', 'search_scenes']), tool(name, {}, 'second')];
+    await expect(execute(stream, {}, runtimeEnv)).rejects.toMatchObject({ name: 'LlmProviderError' });
+    expect(fixture.search).not.toHaveBeenCalled();
+    expect(plannerRequests()).toHaveLength(2);
+    expect(getCourseInfo).not.toHaveBeenCalled();
   });
 });
