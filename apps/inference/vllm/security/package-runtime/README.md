@@ -164,3 +164,22 @@ time. No weights were downloaded, no license was accepted and no token/GPU was
 used. This is a dated access preflight, not complete snapshot integrity, future
 availability or inference acceptance; actual model setup must still verify all
 pinned bytes before paid runtime checks.
+
+## CPU CLI diagnostic and required GPU completion
+
+Native CPU-only run46236503655 failed at CLI help after the file comparison,
+scan and audio/import checks. Its original checker omitted child stderr; the
+checker now retains completed checks and bounded stdout/stderr on failure.
+Independent baseline run46239218118 reproduces the stop on the exact upstream
+image with the same constraints: device inference fails without a visible GPU.
+The pinned image/config, source and full error are retained in
+`provenance/upstream-cli-cpu-baseline.json`.
+
+The CPU candidate job invokes `probe.py --cpu-only`. It still attempts CLI help.
+Only that exact device-inference error, with zero visible CUDA devices, yields
+`status=cpu-checks-passed-gpu-cli-pending`, `cliCheckSatisfied=false`, and an
+explicit unmet `vllmCli` check. Every other CLI error fails. This partial CPU
+result is not runtime/GPU qualification. Default strict invocation never defers
+CLI failures, even if the GPU is missing. The GPU plan requires strict success
+and all real-model checks on actual hardware before adoption. `--cli-only` is a
+separate diagnostic mode and cannot be combined with `--cpu-only`.

@@ -1,0 +1,30 @@
+{
+  "run": 46239218118,
+  "source": "7373e4f258d0c29a4e40d674ab20fd8541c8b48f",
+  "artifact": 15300847977,
+  "artifactZipSha256": "aa27aef21d75b0697556922ec27f42cc155e78c80c7a52c3cc911aa16e83ee6e",
+  "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
+  "configDigest": "sha256:ce429874fcb2f22e87abec76226e454b90390720c14fc3e5238d0ec564008a27",
+  "probeSourceSha256": "2700e9676689fcf4efa6996e02607116d294209a3568036e73f60c7c546f725d",
+  "scope": "Native AMD64 without GPU, canonical audio overlay and four read-only masks, non-root/read-only/network-none. Observed upstream CLI stop is not GPU acceptance or an excuse for other failures.",
+  "diagnostic": {
+    "status": "failed",
+    "checks": {},
+    "gpuExecution": false,
+    "diagnosticOnly": true,
+    "qualification": "CPU compatibility/diagnostic only; not serving or GPU approval",
+    "failedCheck": "vllmCli",
+    "errorType": "CalledProcessError",
+    "error": "Command '('/usr/bin/python3', '-m', 'vllm.entrypoints.cli.main', '--help')' returned non-zero exit status 1.",
+    "command": [
+      "/usr/bin/python3",
+      "-m",
+      "vllm.entrypoints.cli.main",
+      "--help"
+    ],
+    "returnCode": 1,
+    "stdoutTail": "",
+    "stderrTail": "W1129 07:47:03.655000 7 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead\nW1129 07:47:03.656000 7 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead\nW1129 07:47:03.656000 7 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead\nW1129 07:47:08.196000 7 torch/utils/cpp_extension.py:183] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'\nFailed to import from vllm._C: ModuleNotFoundError(\"No module named 'vllm._C'\")\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/cli/main.py\", line 123, in <module>\n    main()\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/cli/main.py\", line 108, in main\n    cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/cli/serve.py\", line 172, in subparser_init\n    serve_parser = make_arg_parser(serve_parser)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/common/cli_args.py\", line 475, in make_arg_parser\n    parser = AsyncEngineArgs.add_cli_args(parser)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/engine/arg_utils.py\", line 3258, in add_cli_args\n    parser = EngineArgs.add_cli_args(parser)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/engine/arg_utils.py\", line 1653, in add_cli_args\n    logging_config_kwargs = get_kwargs(VllmConfig)[\"logging_config\"]\n                            ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/engine/arg_utils.py\", line 453, in get_kwargs\n    return copy.deepcopy(_compute_kwargs(cls))\n                         ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/engine/arg_utils.py\", line 350, in _compute_kwargs\n    default = default.default_factory()  # type: ignore[call-arg]\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/pydantic/_internal/_dataclasses.py\", line 121, in __init__\n    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)\n  File \"/usr/local/lib/python3.12/dist-packages/vllm/config/device.py\", line 55, in __post_init__\n    raise RuntimeError(\nRuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.\n"
+  },
+  "qualification": false
+}

@@ -39,6 +39,27 @@ class CompatibilityDiagnostics(unittest.TestCase):
         self.assertFalse(report['gpuExecution'])
         self.assertEqual(set(report['checks']), {'vllmCli'})
 
+    def test_upstream_cpu_stop_remains_unmet_until_gpu_run(self):
+        failure = subprocess.CalledProcessError(1, ['python3', '-m', 'vllm.entrypoints.cli.main', '--help'],
+            stderr='File "/site/vllm/config/device.py", line 55\nRuntimeError: Failed to infer device type, enable logging\n')
+        with patch.object(module, 'command', side_effect=failure), patch.object(module, 'no_cuda_device', return_value=True):
+            report = module.execute_checks([('crypto', lambda: {'vectors': 'passed'}), ('vllmCli', module.vllm_cli)], cpu_only=True)
+            strict = module.execute_checks([('vllmCli', module.vllm_cli)])
+        self.assertEqual(report['status'], 'cpu-checks-passed-gpu-cli-pending')
+        self.assertFalse(report['cliCheckSatisfied'])
+        self.assertEqual(report['deferredChecks'], ['vllmCli'])
+        self.assertIn('Failed to infer device type', report['stderrTail'])
+        self.assertEqual(strict['status'], 'failed')
+
+    def test_other_cli_failures_and_visible_gpu_are_not_deferred(self):
+        for stderr, no_gpu in [('ABI mismatch', True),
+                ('File "/site/vllm/config/device.py"\nRuntimeError: Failed to infer device type, enable logging', False)]:
+            failure = subprocess.CalledProcessError(1, ['vllm', '--help'], stderr=stderr)
+            with patch.object(module, 'command', side_effect=failure), patch.object(module, 'no_cuda_device', return_value=no_gpu):
+                report = module.execute_checks([('vllmCli', module.vllm_cli)], cpu_only=True)
+            self.assertEqual(report['status'], 'failed')
+            self.assertFalse(report['cliCheckSatisfied'])
+
     def test_empty_successful_command_is_rejected(self):
         with patch.object(module, 'command', return_value=''):
             report = module.probe(cli_only=True)

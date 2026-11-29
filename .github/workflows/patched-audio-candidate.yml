@@ -129,6 +129,7 @@ jobs:
           retention-days: 90
 
   package-candidate:
+    name: Native AMD64 CPU package candidate (GPU checks remain required)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_candidate == true && inputs.upstream_cli_diagnostic != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -197,7 +198,7 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001             --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,size=1g             -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/videoq-audio             --tmpfs /usr/local/lib/python3.12/dist-packages/PyNvVideoCodec:ro,size=1m             --tmpfs /usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs:ro,size=1m             --tmpfs /usr/local/lib/python3.12/dist-packages/mooncake:ro,size=1m             --tmpfs /usr/local/lib/python3.12/dist-packages/torchcodec:ro,size=1m             -v "$RUNNER_TEMP/package-audio:/opt/videoq-audio:ro"             -v "$PWD/.github/scripts/check-vllm-runtime.py:/probe.py:ro"             --entrypoint python3 videoq-vllm-package-candidate:local /probe.py             > "$RUNNER_TEMP/package-evidence/runtime.json"
-      - name: Verify native package commands, cryptography, TLS and DNS compatibility
+      - name: Verify CPU package and crypto compatibility; retain required GPU CLI evidence
         if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
         run: |
           set -euo pipefail
@@ -210,7 +211,7 @@ jobs:
             --tmpfs /usr/local/lib/python3.12/dist-packages/torchcodec:ro,size=1m \
             -v "$RUNNER_TEMP/package-audio:/opt/videoq-audio:ro" \
             -v "$PWD/apps/inference/vllm/security/package-runtime:/package-probe:ro" \
-            --entrypoint python3 videoq-vllm-package-candidate:local /package-probe/probe.py \
+            --entrypoint python3 videoq-vllm-package-candidate:local /package-probe/probe.py --cpu-only \
             > "$RUNNER_TEMP/package-evidence/compatibility.json"
       - name: Retain candidate evidence even on failure
         if: ${{ !cancelled() }}

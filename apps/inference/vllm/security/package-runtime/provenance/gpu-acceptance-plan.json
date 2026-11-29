@@ -254,6 +254,7 @@
     ],
     "requiredBeforeRun": [
       "Prepare a signed/pinned candidate registry image and bind runtime receipts to its exact config/digest",
+      "Run probe.py in default strict mode (without --cpu-only or --cli-only) in the actual GPU container and require status=passed and cliCheckSatisfied=true; then run all real-model checks. A deferred CPU CLI result never satisfies this requirement.",
       "Choose available native AMD64 NVIDIA hardware/driver compatible with the image; record GPU/driver/CUDA identity and costs before any paid start",
       "Stage exact provisioner, client bundle, Node executable, worker source, fixed model snapshots, audio overlay and public fixture",
       "Compare baseline and candidate using identical pinned inputs and model arguments; change only host binding to loopback",

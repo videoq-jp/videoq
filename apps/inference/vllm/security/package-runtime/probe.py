@@ -137,9 +137,25 @@ def vllm_cli():
             'serveSubcommandPresent': True}
 
 
-def execute_checks(steps, diagnostic_only=False):
+def no_cuda_device():
+    import torch
+    return not torch.cuda.is_available() and torch.cuda.device_count() == 0
+
+
+def expected_cpu_cli_stop(error):
+    if not isinstance(error, subprocess.CalledProcessError) or error.returncode != 1:
+        return False
+    stderr = error.stderr or ''
+    if isinstance(stderr, bytes):
+        stderr = stderr.decode(errors='replace')
+    lines = stderr.strip().splitlines()
+    return bool(lines and '/vllm/config/device.py' in stderr
+                and lines[-1].startswith('RuntimeError: Failed to infer device type,'))
+
+
+def execute_checks(steps, diagnostic_only=False, cpu_only=False):
     result = {'status': 'running', 'checks': {}, 'gpuExecution': False,
-              'diagnosticOnly': diagnostic_only,
+              'diagnosticOnly': diagnostic_only, 'cpuOnly': cpu_only, 'cliCheckSatisfied': False,
               'qualification': 'CPU compatibility/diagnostic only; not serving or GPU approval'}
     for name, operation in steps:
         try:
@@ -155,24 +171,40 @@ def execute_checks(steps, diagnostic_only=False):
                     if isinstance(value, bytes):
                         value = value.decode(errors='replace')
                     result[field + 'Tail'] = value[-16000:]
+            if cpu_only and name == 'vllmCli' and expected_cpu_cli_stop(error):
+                # A matching upstream CPU-only stop is not a passed CLI check.
+                # Every other CLI failure, or this failure with a visible GPU,
+                # remains failed. Default/full GPU probes never use this path.
+                try:
+                    absent = no_cuda_device()
+                except Exception as observation_error:
+                    result['cudaObservationError'] = str(observation_error)
+                    absent = False
+                if absent:
+                    result.update(status='cpu-checks-passed-gpu-cli-pending',
+                                  deferredChecks=['vllmCli'], upstreamBaselineRun=46239218118)
             return result
     result['status'] = 'passed'
+    result['cliCheckSatisfied'] = 'vllmCli' in result['checks']
     return result
 
 
-def probe(cli_only=False):
+def probe(cli_only=False, cpu_only=False):
     steps = [('vllmCli', vllm_cli)] if cli_only else [
         ('installedVersions', installed_versions), ('crypto', crypto_vectors),
         ('tls', tls_roundtrip), ('dns', dns_roundtrip),
         ('nativeCommands', native_commands), ('vllmCli', vllm_cli)]
-    return execute_checks(steps, diagnostic_only=cli_only)
+    return execute_checks(steps, diagnostic_only=cli_only, cpu_only=cpu_only)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--cli-only', action='store_true',
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--cpu-only', action='store_true',
+                      help='Run CPU checks; retain the exact upstream no-GPU CLI stop as an unmet GPU requirement')
+    mode.add_argument('--cli-only', action='store_true',
                         help='Diagnostic only: inspect upstream/candidate CLI without package-update assertions')
     args = parser.parse_args()
-    result = probe(cli_only=args.cli_only)
+    result = probe(cli_only=args.cli_only, cpu_only=args.cpu_only)
     print(json.dumps(result))
-    sys.exit(0 if result['status'] == 'passed' else 1)
+    sys.exit(0 if result['status'] in ('passed', 'cpu-checks-passed-gpu-cli-pending') else 1)
