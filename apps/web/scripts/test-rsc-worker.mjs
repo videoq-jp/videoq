@@ -82,6 +82,21 @@ test('workerd returns isolated server rows for infinite scrolling and a recovera
   assert.doesNotMatch(failed, /private upstream list failure/);
 });
 
+test('workerd keeps the original library controls and inline error on a list outage', async () => {
+  for (const path of ['/videos', '/en/videos']) {
+    const response = await harness.fetch(path + '?q=lecture&status=completed', { headers: { Cookie: 'better-auth.session_token=library-unavailable' } });
+    const body = await response.text();
+    assert.equal(response.status, 503);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    assert.match(body, /role="alert"/);
+    assert.match(body, /name="q"[^>]*value="lecture"/);
+    assert.match(body, /data-library-status="completed"/);
+    assert.match(body, /data-library-action="upload"/);
+    assert.equal((body.match(/<main[ >]/g) ?? []).length, 1);
+    assert.doesNotMatch(body, /private upstream list failure/);
+  }
+});
+
 test('workerd serves private HTML and Flight through a local API Service Binding', async () => {
   const cases = [
     ['/', 'member', 200, 'ja'], ['/en/', 'member', 200, 'en'],

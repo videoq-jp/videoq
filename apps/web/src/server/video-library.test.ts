@@ -63,6 +63,37 @@ describe('server video library', () => {
     expect(fetchApi).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps toolbar data on a list outage and returns safe metadata with HTTP 503', async () => {
+    const { scope } = setup('?q=lecture&status=completed', 'library-unavailable');
+    await withRequestScope(scope, async () => {
+      const model = await videoLibraryData();
+      expect(model.listUnavailable).toBe(true);
+      expect(model.videos.data).toEqual([]);
+      expect(model.query.q).toBe('lecture');
+      expect(model.query.status).toBe('completed');
+      expect(model.account.id).toBe('member');
+      const result = await videoLibraryLoader();
+      expect(result).toMatchObject({ data: { title: 'Library | VideoQ' }, init: { status: 503 } });
+      expect(JSON.stringify(result)).not.toContain('private upstream');
+    });
+  });
+
+  it.each([401, 403])('does not turn list admission status %s into a visible results error', async status => {
+    const { scope, fetchApi } = setup();
+    fetchApi.mockImplementation(async request => {
+      const response = await api.fetch(request);
+      const url = new URL(request.url);
+      if (!url.pathname.startsWith('/api/trpc/')) return response;
+      const output = await response.json();
+      const names = url.pathname.slice('/api/trpc/'.length).split(',');
+      names.forEach((name, index) => {
+        if (name === 'videos.list') output[index] = { error: { message: 'private admission failure', code: -32603, data: { httpStatus: status } } };
+      });
+      return Response.json(output);
+    });
+    await expect(withRequestScope(scope, videoLibraryData)).rejects.toMatchObject({ status });
+  });
+
   it('rejects invalid text without sending it to the API', async () => {
     const { scope, fetchApi } = setup('?q=bad%00text');
     await expect(withRequestScope(scope, videoLibraryData)).rejects.toMatchObject({ status: 400 });

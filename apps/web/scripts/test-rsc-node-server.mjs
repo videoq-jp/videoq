@@ -222,7 +222,10 @@ test('a library query failure retains navigation and one main landmark without u
   const response = await fetch(origin + '/en/videos', { headers: { Cookie: 'session=library-unavailable' } });
   const html = await response.text();
   assert.equal(response.status, 503);
-  assert.match(html, /Temporarily unavailable/);
+  assert.match(html, /role="alert"/);
+  assert.match(html, /name="q"/);
+  assert.match(html, /data-library-status="completed"/);
+  assert.match(html, /data-library-action="upload"/);
   assert.match(html, /aria-label="All menus"/);
   assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
   assert.doesNotMatch(html, /private upstream list failure/);
