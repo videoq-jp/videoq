@@ -33,3 +33,9 @@ The engine remains eagerly imported in this preparation step. No new JavaScript 
 Source `6fa5cad7` adds an owner-lifetime input buffer, with eleven focused tests, typecheck and lint passing. It retains pointer start/final-release coordinates and ordered keyboard movement/completion; cancels on Escape/Tab, pointer cancellation, focus/page departure, removed handles or disposal; rejects replacement of an already pending gesture. Handed-off work still observes owner disposal.
 
 This buffer is not yet connected to deferred DND loading or sensor replay. It does not establish first-gesture acceptance or a smaller bundle. Public sensor integration, timeout/loading failure, completed-before-load gestures and real-browser pointer/touch behavior remain outstanding. Evidence: `verification-gesture-buffer.json` in the course artifact directory.
+
+## Buffered keyboard handoff
+
+Source `0e5de51d` passes buffered keyboard events to the real sortable sensor through public DOM events. A context-specific cancellation code cleans up that engine when its ordering route unmounts, without dispatching a page-wide Escape. Focus/visibility/owner-lifetime checks guard replay. Nine focused tests pass, including a completed-before-handoff Space/ArrowDown/Space producing exactly one save, disposed-owner rejection, focus-loss cancellation and sensor removal on navigation. Typecheck, changed-source lint, RSC build and 39 Node checks pass.
+
+This does not enable deferred module loading, implement pointer handoff or prove real-browser behavior. No new budget result is claimed. Evidence: `artifacts/server-course-list-2026-11-30/verification-keyboard-replay.json`.
