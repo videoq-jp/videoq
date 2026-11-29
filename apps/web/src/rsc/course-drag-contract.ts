@@ -11,11 +11,13 @@ export type CourseDragBinding = {
 export function courseDragRegistry() {
   const rows = new Map<number, HTMLLIElement>();
   const handles = new Map<number, HTMLButtonElement>();
+  let owner: Document | null = null;
   return {
+    document: () => owner,
     row: (id: number) => rows.get(id) ?? null,
     handle: (id: number) => handles.get(id) ?? null,
-    attachRow(id: number, node: HTMLLIElement | null) { if (node) rows.set(id, node); else rows.delete(id); },
-    attachHandle(id: number, node: HTMLButtonElement | null) { if (node) handles.set(id, node); else handles.delete(id); },
+    attachRow(id: number, node: HTMLLIElement | null) { if (node) { owner = node.ownerDocument; rows.set(id, node); } else rows.delete(id); },
+    attachHandle(id: number, node: HTMLButtonElement | null) { if (node) { owner = node.ownerDocument; handles.set(id, node); } else handles.delete(id); },
   };
 }
 export type CourseDragRegistry = ReturnType<typeof courseDragRegistry>;
