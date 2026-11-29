@@ -197,7 +197,7 @@ The additional Ego checks found and corrected three concrete problems:
   The tests require a revoked directory Flight request to remain 404 and an
   expired private directory request to carry the correct Flight redirect.
 
-[Raw browser observations](rsc-runtime-2026-11-29/account-share-browser.json)
+[Browser observations](rsc-runtime-2026-11-29/account-share-browser.json)
 include: English dashboard → settings via Flight without a document reload;
 username edit/cancel; visible account email and empty connected-app/key states;
 Japanese home → settings in nginx/Node; anonymous public course → Q&A; revoked
@@ -227,3 +227,7 @@ image build, and retains allowlisted web startup state/exit codes before lifecyc
 cleanup. The diagnostics exclude environment, URLs, arbitrary logs and health
 output; installer tests (17) passed. The actual AMD64 Dockerfile build and CI
 startup acceptance are still pending, not marked successful by the ARM probe.
+
+The published account observation file omits the fixed synthetic email address
+and records `fixtureEmailObserved` for the exact-match checks instead. This
+passes the existing public-content scanner without changing its allowlist.

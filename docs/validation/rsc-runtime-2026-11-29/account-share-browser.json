@@ -8,12 +8,13 @@
       "url": "http://videoq-runtime.localhost:49188/en/settings",
       "initialDocument": "http://videoq-runtime.localhost:49188/en/",
       "lang": "en",
-      "text": "VideoQ\nHome\nLibrary\nCourses\nSettings\nLanguage\nLog out\nAll menus\nSettings\nAccount\nSystem integrations\nAccount\nUsername\n\n計測ユーザー\n\nEdit\nEmail address\n\nperformance@example.test\n\nSystem integrations\nConnected Apps\n\nReview and manage apps you have allowed to access VideoQ.\n\nSet up Moodle\nNo apps are currently connected.\nDeveloper API keys\n\nConnect external apps to VideoQ.\n\nCreate API key\n\nNo API keys have been created yet.\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nSign in\n\n© 2026 VideoQ",
+      "text": "VideoQ\nHome\nLibrary\nCourses\nSettings\nLanguage\nLog out\nAll menus\nSettings\nAccount\nSystem integrations\nAccount\nUsername\n\n計測ユーザー\n\nEdit\nEmail address\n\n[synthetic email omitted]\n\nSystem integrations\nConnected Apps\n\nReview and manage apps you have allowed to access VideoQ.\n\nSet up Moodle\nNo apps are currently connected.\nDeveloper API keys\n\nConnect external apps to VideoQ.\n\nCreate API key\n\nNo API keys have been created yet.\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nSign in\n\n© 2026 VideoQ",
       "flight": [
         "/assets/entry.rsc-CZw1-2d_.js",
         "/en/settings.rsc"
       ],
-      "editAndCancel": true
+      "editAndCancel": true,
+      "fixtureEmailObserved": true
     },
     "nodeHomeJa": {
       "url": "http://videoq-runtime.localhost:50172/",
@@ -24,11 +25,12 @@
     "nodeSettingsJa": {
       "url": "http://videoq-runtime.localhost:50172/settings",
       "lang": "ja",
-      "text": "VideoQ\nホーム\nライブラリ\n講座\n設定\nLanguage\nログアウト\nすべてのメニュー\n設定\nアカウント\nシステム連携\nアカウント\nユーザー名\n\n計測ユーザー\n\n変更\nメールアドレス\n\nperformance@example.test\n\nシステム連携\n連携アプリ\n\nVideoQへのアクセスを許可したアプリを確認・管理できます。\n\nMoodleの設定方法\n現在連携中のアプリはありません。\n開発者向けAPIキー\n\n外部アプリからVideoQに接続します。\n\nAPIキーを作成\n\nAPIキーはまだありません。\n\nVideoQ\n\n動画講座の質問に、講義動画から自動で回答\n\nホーム\nログイン\n\n© 2026 VideoQ",
+      "text": "VideoQ\nホーム\nライブラリ\n講座\n設定\nLanguage\nログアウト\nすべてのメニュー\n設定\nアカウント\nシステム連携\nアカウント\nユーザー名\n\n計測ユーザー\n\n変更\nメールアドレス\n\n[synthetic email omitted]\n\nシステム連携\n連携アプリ\n\nVideoQへのアクセスを許可したアプリを確認・管理できます。\n\nMoodleの設定方法\n現在連携中のアプリはありません。\n開発者向けAPIキー\n\n外部アプリからVideoQに接続します。\n\nAPIキーを作成\n\nAPIキーはまだありません。\n\nVideoQ\n\n動画講座の質問に、講義動画から自動で回答\n\nホーム\nログイン\n\n© 2026 VideoQ",
       "timeOrigin": 1795959844543.9,
       "flight": [
         "/settings.rsc"
-      ]
+      ],
+      "fixtureEmailObserved": true
     },
     "nodeShare": {
       "url": "http://videoq-runtime.localhost:49188/en/share/performance",
@@ -78,7 +80,8 @@
       "settings": {
         "url": "http://videoq-worker-flows.localhost:51071/en/settings",
         "lang": "en",
-        "text": "VideoQ\nHome\nLibrary\nCourses\nPricing\nSettings\nLanguage\nLog out\nAll menus\nSettings\nAccount\nPlan and billing\nYouTube imports\nIntegrations\nAccount\nUsername\n\n計測ユーザー\n\nEdit\nEmail address\n\nperformance@example.test\n\nEdit\nPlan and billing\n\nSee your current plan and manage payment methods or cancellation.\n\nCurrent plan\n\nFree\n\nView plans\nYouTube imports\nNot configured\n\nSubtitle imports incur separate TranscriptAPI charges.\n\nTranscriptAPI key\nShow entered key\n\nEnter your own TranscriptAPI key.\n\nGet your API key from TranscriptAPI\n\nSave\nIntegrations\nConnected Apps\n\nReview and manage apps you have allowed to access VideoQ.\n\nSet up Moodle\nNo apps are currently connected.\nDeveloper API keys\n\nConnect external apps to VideoQ.\n\nCreate API key\n\nNo API keys have been created yet.\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nPricing\nGuides\nTerms of Service\nPrivacy Policy\nRefund and Cancellation Policy\nLegal notice (Japan)\nSign in\nCreate account\n\n© 2026 VideoQ"
+        "text": "VideoQ\nHome\nLibrary\nCourses\nPricing\nSettings\nLanguage\nLog out\nAll menus\nSettings\nAccount\nPlan and billing\nYouTube imports\nIntegrations\nAccount\nUsername\n\n計測ユーザー\n\nEdit\nEmail address\n\n[synthetic email omitted]\n\nEdit\nPlan and billing\n\nSee your current plan and manage payment methods or cancellation.\n\nCurrent plan\n\nFree\n\nView plans\nYouTube imports\nNot configured\n\nSubtitle imports incur separate TranscriptAPI charges.\n\nTranscriptAPI key\nShow entered key\n\nEnter your own TranscriptAPI key.\n\nGet your API key from TranscriptAPI\n\nSave\nIntegrations\nConnected Apps\n\nReview and manage apps you have allowed to access VideoQ.\n\nSet up Moodle\nNo apps are currently connected.\nDeveloper API keys\n\nConnect external apps to VideoQ.\n\nCreate API key\n\nNo API keys have been created yet.\n\nVideoQ\n\nAutomatic answers from your course videos\n\nHome\nPricing\nGuides\nTerms of Service\nPrivacy Policy\nRefund and Cancellation Policy\nLegal notice (Japan)\nSign in\nCreate account\n\n© 2026 VideoQ",
+        "fixtureEmailObserved": true
       },
       "editAndCancel": true
     },
@@ -110,5 +113,6 @@
       },
       "anonymousSettings": "http://videoq-worker-flows.localhost:51071/en/login?next=%2Fen%2Fsettings"
     }
-  }
+  },
+  "sanitization": "The fixed synthetic account email is replaced in published text; fixtureEmailObserved records its exact-match check before replacement."
 }
