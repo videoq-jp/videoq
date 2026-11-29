@@ -43,3 +43,9 @@ export function publicDocumentTemplate(template, metadata) {
   visit(document);
   return serialize(document);
 }
+
+/** Remove only the template fallback, before inserting the page's own noscript UI. */
+export function prerenderDocument(template, body, pricing = false) {
+  return template.replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '')
+    .replace('<div id="root"></div>', () => `<div id="root">${pricing ? '<!--videoq:pricing-->' : ''}${body}${pricing ? '<!--/videoq:pricing-->' : ''}</div>`);
+}

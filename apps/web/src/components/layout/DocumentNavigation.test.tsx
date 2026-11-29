@@ -38,3 +38,14 @@ it('operates the shared static masthead without mounting React', async () => {
     expect(host.querySelectorAll('#document-main-menu')).toHaveLength(1);
   } finally { host.remove(); }
 });
+
+it('provides ordinary localized navigation links when scripts are disabled', () => {
+  const markup = renderToStaticMarkup(<DocumentNavigation path="/pricing" locale="en" search="?interval=year" />);
+  const fallback = markup.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
+  expect(fallback).toBeDefined();
+  expect(fallback).toContain('data-public-navigation-fallback');
+  for (const target of ['/en/', '/en/pricing', '/en/guides', '/en/login', '/en/signup', '/pricing?interval=year']) {
+    expect(fallback).toContain(`href="${target}"`);
+  }
+  expect(fallback).not.toMatch(/hidden|data-public-header-panel|data-public-logout/);
+});
