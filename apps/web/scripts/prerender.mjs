@@ -4,6 +4,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { isStaticPublicDocument, publicDocumentTemplate } from './public-document.mjs';
 
 if (process.env.VITE_DEPLOYMENT_EDITION === 'onprem') process.exit(0);
 
@@ -23,6 +24,30 @@ await build({
 });
 const { buildSitemap, localizedPath, publicPaths, renderPage } = await import(pathToFileURL(resolve(bundle, 'entry-prerender.js')).href);
 
+await build({
+  configFile: false, root: web, publicDir: false, logLevel: 'error',
+  resolve: { alias: [{ find: '@', replacement: resolve(web, 'src') }] },
+  ssr: { noExternal: true },
+  build: { ssr: 'src/entry-public-document.tsx', outDir: resolve(bundle, 'public'), emptyOutDir: true, minify: false },
+});
+const { renderPublicDocument, publicDocumentMetadata } = await import(pathToFileURL(resolve(bundle, 'public/entry-public-document.js')).href);
+
+const publicBuild = await build({
+  configFile: false, root: web, publicDir: false, logLevel: 'error',
+  build: { outDir: dist, emptyOutDir: false, minify: true,
+    rollupOptions: { input: resolve(web, 'src/public-document.ts') } },
+});
+const publicOutput = (Array.isArray(publicBuild) ? publicBuild : [publicBuild]).flatMap(result => result.output);
+const publicEntry = publicOutput.find(item => item.type === 'chunk' && item.isEntry);
+if (!publicEntry) throw new Error('Missing public document enhancement');
+const graphPath = resolve(web, 'node_modules/.cache/videoq-javascript-graph.json');
+const graph = JSON.parse(await readFile(graphPath, 'utf8'));
+graph.chunks.push(...publicOutput.filter(item => item.type === 'chunk').map(chunk => ({
+  file: chunk.fileName, imports: chunk.imports, dynamicImports: chunk.dynamicImports,
+  modules: Object.keys(chunk.modules).map(id => id.replace(web + '/', '')),
+})));
+await writeFile(graphPath, JSON.stringify(graph, null, 2));
+
 const template = await readFile(resolve(dist, 'index.html'), 'utf8');
 if (!template.includes(ROOT)) throw new Error('Client build has no empty root element');
 // Application routes keep the empty document; only they may start from nothing.
@@ -32,11 +57,13 @@ const pageFile = url => url.endsWith('/') ? `${url}index.html` : `${url}.html`;
 for (const path of publicPaths()) {
   for (const locale of ['ja', 'en']) {
     const url = localizedPath(path, locale);
-    const body = await renderPage(url, locale);
+    const staticDocument = isStaticPublicDocument(path);
+    const body = staticDocument ? await renderPublicDocument(path, locale) : await renderPage(url, locale);
     if (!/<h1[\s>]/.test(body)) throw new Error(`Prerendered ${url} has no heading`);
     // The CSP blocks inline scripts, so one here would break hydration in production.
     if (/<script(?![^>]*type="application\/ld\+json")/.test(body)) throw new Error(`Prerendered ${url} has an inline script`);
-    const html = template.replace(ROOT, () => `<div id="root">${body}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
+    const pageTemplate = staticDocument ? publicDocumentTemplate(template, publicDocumentMetadata(path, locale)).replace('</body>', `<script type="module" src="/${publicEntry.fileName}"></script></body>`) : template;
+    const html = pageTemplate.replace(ROOT, () => `<div id="root">${body}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
     const file = resolve(dist, `.${pageFile(url)}`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, html);

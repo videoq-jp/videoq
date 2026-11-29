@@ -29,7 +29,7 @@
     "ui:sync": "node scripts/sync-digital-agency-ui.mjs",
     "ui:check": "node scripts/sync-digital-agency-ui.mjs --dry-run",
     "check:javascript": "node scripts/javascript-budget.mjs",
-    "test:javascript": "node --test scripts/test-javascript-budget.mjs scripts/test-performance-server.mjs",
+    "test:javascript": "node --test scripts/test-javascript-budget.mjs scripts/test-performance-server.mjs scripts/test-public-document.mjs",
     "preview:performance": "node scripts/performance-server.mjs",
     "measure:performance": "node scripts/run-performance-measurement.mjs"
   },
