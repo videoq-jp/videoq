@@ -167,6 +167,21 @@ class K3sImageStoreIntegration(unittest.TestCase):
                 # Never must start by the original digest from imported metadata,
                 # rather than silently fetching through a mirror or upstream.
                 pod('mirror-imported-without-pull', 'Never')
+            except BaseException:
+                # Keep importer evidence before removing this disposable node.
+                # Do not emit bootstrap tokens or the node's kubeconfig.
+                if created:
+                    result = subprocess.run(['docker', 'logs', name], capture_output=True, text=True, timeout=30)
+                    lines = (result.stdout + result.stderr).splitlines()
+                    relevant = [line for line in lines if any(word in line.lower() for word in
+                                ('import', 'image event', 'watcher')) and 'token' not in line.lower()]
+                    print('K3s native importer diagnostics:\n' + '\n'.join(relevant[-100:]), flush=True)
+                    for arguments in [('ctr', 'images', 'list'),
+                                      ('ls', '-la', '/var/lib/rancher/k3s/agent/images')]:
+                        result = subprocess.run(['docker', 'exec', name, *arguments],
+                                                capture_output=True, text=True, timeout=30)
+                        print('K3s ' + ' '.join(arguments) + ':\n' + result.stdout + result.stderr, flush=True)
+                raise
             finally:
                 if created: command('docker', 'rm', '-f', '-v', name)
 
