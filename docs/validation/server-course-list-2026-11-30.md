@@ -13,3 +13,11 @@ The new course budget captures 24 owned rows and 24 immediately available sortab
 Remaining work: reduce initial DND/presentation cost while retaining the first pointer/keyboard gesture; implement and verify loaded-range retention across route history and locale changes; exercise mutation success/failure, focus and scroll using actual browser/RSC patches; measure CPU/transfer and run complete integration checks. Browser control remains handed to the user and was not resumed.
 
 Evidence: `artifacts/server-course-list-2026-11-30/verification-initial.json` and `javascript-initial.json`. These are local synthetic/build/runtime checks, not production deployment or final visual acceptance.
+
+## Shared prepared presentation
+
+Source `18ada1c0` reuses button/icon and badge element identities within each server render, retaining per-course accessible labels and original button/row styles. The shared legacy presentation also supplies the same badge markup. Full application/RSC build, typecheck, changed-source lint, 25 focused tests, 39 Node checks and 12 workerd checks passed (one existing disconnect TODO remains).
+
+The unchanged 24-row/24-handle capture falls from 192,508 to 165,584 B gzip Japanese and 191,077 to 165,026 B English. Initial Flight falls from 176,191 to 82,911 B Japanese; executable inline bodies from 191,323 to 93,143 B. These are synthetic accounting values, not browser CPU or production wire measurements. The 150,000 B target still fails and is not relaxed. DND's initial chunk is approximately 14.4 KB gzip; separating it must preserve the first gesture, keyboard interaction and cancellation.
+
+Evidence: `javascript-shared-presentation.json` and `verification-shared-presentation.json` in `artifacts/server-course-list-2026-11-30/`. Browser acceptance, history/locale retention and complete frontend validation remain outstanding.
