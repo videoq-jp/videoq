@@ -4,6 +4,7 @@ import type { AppRouter } from '@videoq/trpc';
 export interface PricingDocumentModel {
   locale: 'ja' | 'en';
   interval: 'month' | 'year';
+  search?: string;
   plans: inferRouterOutputs<AppRouter>['billing']['plans'];
   authenticated: boolean;
   admin?: boolean;

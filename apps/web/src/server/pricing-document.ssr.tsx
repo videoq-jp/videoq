@@ -65,7 +65,7 @@ export async function renderPricingDocument(model: PricingDocumentModel, templat
   await translations.changeLanguage(model.locale);
   const body = renderToStaticMarkup(<I18nextProvider i18n={translations}><StaticRouter location={`${model.locale === 'en' ? '/en' : ''}/pricing`}>
     <div className="flex min-h-screen flex-col bg-background text-solid-gray-800">
-      <DocumentNavigation path="/pricing" authenticated={model.authenticated} admin={model.admin} locale={model.locale} search={`?interval=${model.interval}`} />
+      <DocumentNavigation path="/pricing" authenticated={model.authenticated} admin={model.admin} locale={model.locale} search={model.search ?? `?interval=${model.interval}`} />
       <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}><PricingContent model={model} /></main>
       <AppFooter />
     </div>
