@@ -1,7 +1,7 @@
 import { parse, serialize } from 'parse5';
 
 export function isStaticPublicDocument(path) {
-  return /^\/(?:guides(?:\/[^/]+)?|terms|privacy|refund|legal)$/.test(path);
+  return path === '/' || /^\/(?:guides(?:\/[^/]+)?|terms|privacy|refund|legal)$/.test(path);
 }
 
 /** Remove the SPA execution graph from a trusted Vite HTML template. */

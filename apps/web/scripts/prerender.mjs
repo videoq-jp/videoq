@@ -40,6 +40,7 @@ const publicBuild = await build({
 const publicOutput = (Array.isArray(publicBuild) ? publicBuild : [publicBuild]).flatMap(result => result.output);
 const publicEntry = publicOutput.find(item => item.type === 'chunk' && item.isEntry);
 if (!publicEntry) throw new Error('Missing public document enhancement');
+const publicStyles = publicOutput.filter(item => item.type === 'asset' && item.fileName.endsWith('.css'));
 const graphPath = resolve(web, 'node_modules/.cache/videoq-javascript-graph.json');
 const graph = JSON.parse(await readFile(graphPath, 'utf8'));
 graph.chunks.push(...publicOutput.filter(item => item.type === 'chunk').map(chunk => ({
@@ -63,7 +64,9 @@ for (const path of publicPaths()) {
     // The CSP blocks inline scripts, so one here would break hydration in production.
     if (/<script(?![^>]*type="application\/ld\+json")/.test(body)) throw new Error(`Prerendered ${url} has an inline script`);
     const pageTemplate = staticDocument ? publicDocumentTemplate(template, publicDocumentMetadata(path, locale)).replace('</body>', `<script type="module" src="/${publicEntry.fileName}"></script></body>`) : template;
-    const html = pageTemplate.replace(ROOT, () => `<div id="root">${body}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
+    const styledTemplate = staticDocument && path === '/'
+      ? pageTemplate.replace('</head>', `${publicStyles.map(asset => `<link rel="stylesheet" href="/${asset.fileName}">`).join('')}</head>`) : pageTemplate;
+    const html = styledTemplate.replace(ROOT, () => `<div id="root">${body}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
     const file = resolve(dist, `.${pageFile(url)}`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, html);

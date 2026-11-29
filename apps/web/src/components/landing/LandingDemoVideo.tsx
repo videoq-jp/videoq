@@ -4,15 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { PROVIDER_DEMO_STEPS, providerDemoMedia } from '@/lib/providerDemo';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
 
-export function LandingDemoVideo() {
+export function LandingDemoVideo({ nativeControls = false }: { nativeControls?: boolean }) {
   const { t, i18n } = useTranslation();
   const media = providerDemoMedia(i18n.resolvedLanguage ?? i18n.language);
-  return <DemoPlayer key={media.video} media={media} t={t} />;
+  return <DemoPlayer key={media.video} media={media} t={t} nativeControls={nativeControls} />;
 }
 
-function DemoPlayer({ media, t }: { media: ReturnType<typeof providerDemoMedia>; t: ReturnType<typeof useTranslation>['t'] }) {
+function DemoPlayer({ media, t, nativeControls }: { nativeControls: boolean; media: ReturnType<typeof providerDemoMedia>; t: ReturnType<typeof useTranslation>['t'] }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(nativeControls);
   const [failed, setFailed] = useState(false);
   const [blocked, setBlocked] = useState(false);
   function play() {
@@ -26,7 +26,7 @@ function DemoPlayer({ media, t }: { media: ReturnType<typeof providerDemoMedia>;
         <span>{t('landing.film.duration')}</span>
       </div>
       <div className="lp-film-player" style={{ aspectRatio: media.aspectRatio }}>
-        <video ref={videoRef} aria-label={t('landing.film.title')} controls={started || blocked} playsInline preload="none"
+        <video data-public-demo={nativeControls || undefined} ref={videoRef} aria-label={t('landing.film.title')} controls={started || blocked} playsInline preload="none"
           src={media.video} poster={media.poster}
           onPlay={() => { setStarted(true); setBlocked(false); trackLandingEvent('demo_engaged'); }}
           onEnded={() => trackLandingEvent('demo_complete')}
@@ -41,6 +41,12 @@ function DemoPlayer({ media, t }: { media: ReturnType<typeof providerDemoMedia>;
       {(failed || blocked) && <p className="lp-film-error" role="status">{t(failed ? 'landing.film.error' : 'landing.film.blocked')}
         {failed && <button type="button" onClick={() => { setFailed(false); setBlocked(false); setStarted(false); videoRef.current?.load(); }}><RotateCcw size={15} aria-hidden="true" />{t('landing.film.retry')}</button>}
       </p>}
+      {nativeControls && <>
+        <p data-public-video-error hidden className="lp-film-error" role="status">{t('landing.film.error')}
+          <button type="button" data-public-video-retry>{t('landing.film.retry')}</button>
+        </p>
+        <a href={media.video} className="lp-text-link">{t('landing.film.play')}</a>
+      </>}
       <div className="lp-film-caption">
         <p>{t('landing.film.course')}</p>
         <ul aria-label={t('landing.film.stepsLabel')}>

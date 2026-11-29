@@ -2,6 +2,20 @@ import { render, screen } from '@testing-library/react'
 import LandingPage from '../LandingPage'
 
 describe('LandingPage', () => {
+  it('renders a usable native video and all audience disclosures for static documents', () => {
+    const { container } = render(<LandingPage staticDocument />)
+    expect(container.querySelector('video')).toHaveAttribute('controls')
+    expect(container.querySelector('video')).toHaveAttribute('preload', 'none')
+    expect(screen.queryByRole('button', { name: 'landing.film.play' })).not.toBeInTheDocument()
+    const audiences = container.querySelectorAll('.lp-use-detail')
+    expect(audiences).toHaveLength(3)
+    for (const audience of audiences) {
+      expect(audience.querySelector('summary')).not.toBeNull()
+      expect(audience.querySelector('h3')).not.toBeNull()
+    }
+    expect(container.querySelector('.lp-free-limits')).not.toBeNull()
+  })
+
   it('renders the product heading, not a login heading', () => {
     render(<LandingPage />)
 

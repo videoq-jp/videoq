@@ -102,7 +102,7 @@ export function Link({ to, href, ...props }: AppLinkProps) {
   const localized = typeof target === 'string' ? addLocalePrefix(target, locale) : target;
   // Crossing into an HTML document must unload the application runtime.
   const pathname = typeof target === 'string' ? target.split(/[?#]/, 1)[0] : target.pathname;
-  const documentTarget = !isOnprem && /^\/(?:guides(?:\/[^/]+)?|terms|privacy|refund|legal)$/.test(pathname ?? '');
+  const documentTarget = !isOnprem && (pathname === '/' || /^\/(?:guides(?:\/[^/]+)?|terms|privacy|refund|legal)$/.test(pathname ?? ''));
   return createElement(RouterLink, { to: localized, ...props, reloadDocument: documentTarget || props.reloadDocument });
 }
 

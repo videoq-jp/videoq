@@ -10,6 +10,7 @@ import { absoluteUrl, hreflangEntries, localizedPath, type SiteLocale } from '@/
 import { resolveFirstByteCopy } from '@/lib/pageCopy';
 import GuideIndexPage from '@/pages/GuideIndexPage';
 import GuidePage from '@/pages/GuidePage';
+import LandingPage from '@/pages/LandingPage';
 import LegalPage from '@/pages/LegalPage';
 
 /** Build-only rendering: no auth/query providers, browser entry or hydration. */
@@ -22,6 +23,8 @@ export async function renderPublicDocument(path: string, locale: SiteLocale): Pr
       <DocumentNavigation path={path} locale={locale} />
       <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}>
         <Routes>
+          <Route path="/" element={<LandingPage staticDocument />} />
+          <Route path="/en" element={<LandingPage staticDocument />} />
           <Route path="/:locale?/guides" element={<GuideIndexPage />} />
           <Route path="/:locale?/guides/:slug" element={<GuidePage />} />
           <Route path="/:locale?/terms" element={<LegalPage page="terms" />} />

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowDown, ArrowRight, BarChart3, BookOpen, Briefcase, Check, ChevronDown, FileText, GraduationCap, UserPlus, MessageCircle, MonitorPlay, Play, School, Search, Sparkles, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocale } from '@/lib/i18n';
@@ -7,7 +7,7 @@ import { StructuredData } from '@/components/seo/StructuredData';
 import { homeStructuredData } from '@/lib/structuredData';
 import { GUIDE_CATALOG, guidePath } from '@/lib/guideCatalog';
 import { LandingDemoVideo } from '@/components/landing/LandingDemoVideo';
-import { LandingFreePlan } from '@/components/landing/LandingFreePlan';
+import { LandingFreePlan, StaticLandingFreePlan } from '@/components/landing/LandingFreePlan';
 import { startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics';
 import '@/styles/landing.css';
 
@@ -37,10 +37,9 @@ const STEPS = [
 const FAQ_KEYS = ['free', 'accounts', 'cost', 'accuracy', 'history'] as const;
 const INSIGHT_BARS = [38, 62, 45, 80, 56] as const;
 
-export default function LandingPage() {
+export default function LandingPage({ staticDocument = false }: { staticDocument?: boolean }) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const [activeUse, setActiveUse] = useState<(typeof USES)[number]['key']>('courses');
   useEffect(() => { startLandingVisit(); }, []);
 
   return (
@@ -55,7 +54,7 @@ export default function LandingPage() {
           </h1>
           <p className="lp-lead">{t('landing.lead')}</p>
           <div className="lp-hero-actions">
-            <Button asChild className="lp-button"><Link href="/signup" onClick={() => trackLandingEvent('signup_click', 'hero')}>
+            <Button asChild className="lp-button"><Link href="/signup" data-landing-placement="hero" onClick={() => trackLandingEvent('signup_click', 'hero')}>
               {t('landing.start')}<ArrowRight size={18} aria-hidden="true" />
             </Link></Button>
             <Button asChild variant="outline" className="lp-button"><Link href="/try" onClick={() => trackLandingEvent('demo_open', 'hero')}>
@@ -65,7 +64,7 @@ export default function LandingPage() {
           <p className="lp-reassurance"><Check size={15} aria-hidden="true" />{t('landing.startNote')}</p>
         </div>
         <div className="lp-demo-wrap">
-          <LandingDemoVideo />
+          <LandingDemoVideo nativeControls={staticDocument} />
         </div>
       </section>
 
@@ -129,24 +128,22 @@ export default function LandingPage() {
           <p className="lp-eyebrow">{t('landing.uses.eyebrow')}</p>
           <h2 id="landing-uses-title">{t('landing.uses.title')}</h2>
           <p>{t('landing.uses.intro')}</p>
-          <div className="lp-use-options" role="group" aria-label={t('landing.uses.select')}>
-            {USES.map(({ key, icon: Icon }) => (
-              <button key={key} type="button" aria-pressed={activeUse === key} aria-controls="landing-use-detail" onClick={() => setActiveUse(key)}>
-                <Icon size={20} aria-hidden="true" /><span>{t(`landing.uses.${key}.label`)}</span><ArrowRight size={17} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
         </div>
-        <div className="lp-use-detail" id="landing-use-detail" aria-live="polite" aria-atomic="true">
-          <span className="lp-use-tag">{t(`landing.uses.${activeUse}.tag`)}</span>
-          <h3>{t(`landing.uses.${activeUse}.title`)}</h3>
-          <p>{t(`landing.uses.${activeUse}.body`)}</p>
-          <div className="lp-use-example">
-            <div className="lp-use-file"><Play size={20} aria-hidden="true" /><span>{t(`landing.uses.${activeUse}.video`)}</span><span>MP4</span></div>
-            <ArrowDown size={18} aria-hidden="true" />
-            <p><MessageCircle size={18} aria-hidden="true" />{t(`landing.uses.${activeUse}.question`)}</p>
-          </div>
-          <span className="lp-use-caption">{t('landing.uses.exampleNote')}</span>
+        <div className="lp-use-documents">
+          {USES.map(({ key: activeUse, icon: Icon }, index) => <details className="lp-use-detail" key={activeUse} open={index === 0}>
+            <summary><Icon size={20} aria-hidden="true" /><span>{t(`landing.uses.${activeUse}.label`)}</span><ChevronDown size={18} aria-hidden="true" /></summary>
+            <div className="lp-use-content">
+            <span className="lp-use-tag">{t(`landing.uses.${activeUse}.tag`)}</span>
+            <h3>{t(`landing.uses.${activeUse}.title`)}</h3>
+            <p>{t(`landing.uses.${activeUse}.body`)}</p>
+            <div className="lp-use-example">
+              <div className="lp-use-file"><Play size={20} aria-hidden="true" /><span>{t(`landing.uses.${activeUse}.video`)}</span><span>MP4</span></div>
+              <ArrowDown size={18} aria-hidden="true" />
+              <p><MessageCircle size={18} aria-hidden="true" />{t(`landing.uses.${activeUse}.question`)}</p>
+            </div>
+            <span className="lp-use-caption">{t('landing.uses.exampleNote')}</span>
+            </div>
+          </details>)}
           <ul className="mt-6 space-y-2">
             {USES.map(use => {
               const guide = GUIDE_CATALOG.find(entry => entry.slug === use.guide)!;
@@ -180,7 +177,7 @@ export default function LandingPage() {
         <p className="lp-step-note">{t('landing.steps.note')}</p>
       </section>
 
-      <LandingFreePlan />
+      {staticDocument ? <StaticLandingFreePlan /> : <LandingFreePlan />}
 
       <section className="lp-section lp-faq" aria-labelledby="landing-faq-title">
         <div>
@@ -199,7 +196,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="lp-final" aria-labelledby="landing-next-title">
+      <section data-landing-placement="footer" className="lp-final" aria-labelledby="landing-next-title">
         <div className="lp-final-decoration" aria-hidden="true">Q</div>
         <div className="lp-final-content">
           <p className="lp-eyebrow">{t('landing.next.eyebrow')}</p>
@@ -211,7 +208,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <div className="lp-mobile-cta">
+      <div className="lp-mobile-cta" data-landing-placement="mobile">
         <Link href="/try" onClick={() => trackLandingEvent('demo_open', 'mobile')}>{t('landing.tryDemo')}<ArrowRight size={16} aria-hidden="true" /></Link>
         <Button asChild className="lp-button"><Link href="/signup" onClick={() => trackLandingEvent('signup_click', 'mobile')}>{t('landing.start')}<ArrowRight size={17} aria-hidden="true" /></Link></Button>
       </div>

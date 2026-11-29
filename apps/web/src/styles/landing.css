@@ -123,8 +123,8 @@
 .lp-use-options button:hover { background: var(--color-white); }
 .lp-use-detail { background: white; padding: 32px; border-radius: var(--radius-16); border: 1px solid var(--lp-line); box-shadow: none; min-height: 362px; }
 .lp-use-tag { display: inline-flex; padding: 4px 12px; background: var(--color-key-50); color: var(--color-key-1000); border-radius: var(--radius-4); font-size: var(--text-dns-14B-130);  line-height: var(--text-dns-14B-130--line-height); font-weight: var(--text-dns-14B-130--font-weight); letter-spacing: var(--text-dns-14B-130--letter-spacing); }
-.lp-use-detail > h3 { font-size: var(--text-std-20B-160); margin-top: 16px;  line-height: var(--text-std-20B-160--line-height); font-weight: var(--text-std-20B-160--font-weight); letter-spacing: var(--text-std-20B-160--letter-spacing); }
-.lp-use-detail > p { font-size: var(--text-std-17N-170); color: var(--lp-muted); margin-top: 12px;  line-height: var(--text-std-17N-170--line-height); font-weight: var(--text-std-17N-170--font-weight); letter-spacing: var(--text-std-17N-170--letter-spacing); }
+.lp-use-content > h3 { font-size: var(--text-std-20B-160); margin-top: 16px;  line-height: var(--text-std-20B-160--line-height); font-weight: var(--text-std-20B-160--font-weight); letter-spacing: var(--text-std-20B-160--letter-spacing); }
+.lp-use-content > p { font-size: var(--text-std-17N-170); color: var(--lp-muted); margin-top: 12px;  line-height: var(--text-std-17N-170--line-height); font-weight: var(--text-std-17N-170--font-weight); letter-spacing: var(--text-std-17N-170--letter-spacing); }
 .lp-use-example { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 24px; }
 .lp-use-file { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; background: var(--color-solid-gray-50); border: 1px solid var(--color-solid-gray-200); border-radius: var(--radius-6); }
 .lp-use-file > svg { color: var(--lp-muted); flex-shrink: 0; }
@@ -198,3 +198,12 @@
   .landing *, .landing *::before, .landing *::after { transition: none !important; scroll-behavior: auto !important; }
 
 }
+
+/* Native disclosure keeps every audience example usable without hydration. */
+.lp-use-documents { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.lp-use-documents .lp-use-detail { min-height: 0; }
+.lp-use-detail > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; }
+.lp-use-detail > summary > span { flex: 1; }
+.lp-use-detail[open] > summary { margin-bottom: 20px; }
+.lp-use-detail[open] > summary > svg:last-child { transform: rotate(180deg); }
+.lp-use-detail > summary:focus-visible { outline: 3px solid var(--lp-blue); outline-offset: 6px; }
