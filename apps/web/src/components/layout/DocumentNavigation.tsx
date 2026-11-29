@@ -38,6 +38,13 @@ export function DocumentNavigation({ path, locale, search = '', authenticated = 
           {features.publicSignup && !authenticated && <li><a href={href('/signup')} className={dropdownLinkClass}>{t('landing.start')}</a></li>}
         </ul>
       </div></nav></div>
+      <noscript><nav data-public-navigation-fallback aria-label={t('navigation.menu')} className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4">
+        {nav.map(([target, key]) => <a key={target} href={href(target)} className={dropdownLinkClass} aria-current={target === path ? 'page' : undefined}>{t(`navigation.${key}`)}</a>)}
+        {features.marketing && <a href={href('/guides')} className={dropdownLinkClass}>{t('navigation.guides')}</a>}
+        {!authenticated && <a href={href('/login')} className={dropdownLinkClass}>{t('auth.login.submit')}</a>}
+        {features.publicSignup && !authenticated && <a href={href('/signup')} className={dropdownLinkClass}>{t('landing.start')}</a>}
+        {languages.map(code => <a key={code} href={languageLink(code)} lang={code} hrefLang={code} className={dropdownLinkClass} aria-current={locale === code ? 'true' : undefined}>{labels[code]}</a>)}
+      </nav></noscript>
       <p role="alert" data-public-logout-error hidden>{t('navigation.logoutFailed')}</p>
     </AppHeaderView>
   </div>;

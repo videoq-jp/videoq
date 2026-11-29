@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { htmlJavascript } from './javascript-budget.mjs';
-import { isStaticPublicDocument, publicDocumentTemplate } from './public-document.mjs';
+import { isStaticPublicDocument, publicDocumentTemplate, prerenderDocument } from './public-document.mjs';
 
 test('display documents exclude pricing, interactive demo and authenticated routes', () => {
   for (const path of ['/', '/guides', '/guides/course-questions', '/terms', '/privacy', '/refund', '/legal']) {
@@ -37,4 +37,14 @@ test('static metadata is localized before any runtime or browser code runs', () 
   assert.ok(output.includes('content="en_US"'));
   assert.ok(output.includes('rel="canonical" href="https://videoq.jp/en/terms"'));
   assert.ok(output.includes('hreflang="en" href="https://videoq.jp/en/terms"'));
+});
+
+test('prerendering retains page navigation and media fallbacks instead of the old template fallback', () => {
+  const template = '<body><div id="root"></div><noscript>old multilingual landing fallback</noscript></body>';
+  const body = '<h1>Guide $&</h1><noscript><nav>localized links</nav></noscript><noscript><a href="/demo.mp4">Play video</a></noscript>';
+  const html = prerenderDocument(template, body);
+  assert.ok(html.includes(body));
+  assert.ok(!html.includes('old multilingual landing fallback'));
+  assert.equal((html.match(/<noscript>/g) ?? []).length, 2);
+  assert.ok(prerenderDocument(template, body, true).includes(`<!--videoq:pricing-->${body}<!--/videoq:pricing-->`));
 });
