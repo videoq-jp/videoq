@@ -21,3 +21,9 @@ Source `18ada1c0` reuses button/icon and badge element identities within each se
 The unchanged 24-row/24-handle capture falls from 192,508 to 165,584 B gzip Japanese and 191,077 to 165,026 B English. Initial Flight falls from 176,191 to 82,911 B Japanese; executable inline bodies from 191,323 to 93,143 B. These are synthetic accounting values, not browser CPU or production wire measurements. The 150,000 B target still fails and is not relaxed. DND's initial chunk is approximately 14.4 KB gzip; separating it must preserve the first gesture, keyboard interaction and cancellation.
 
 Evidence: `javascript-shared-presentation.json` and `verification-shared-presentation.json` in `artifacts/server-course-list-2026-11-30/`. Browser acceptance, history/locale retention and complete frontend validation remain outstanding.
+
+## Sensor attachment without replacing presentation DOM
+
+The DND provider now renders sensor controllers separately from visible course rows. A per-mount DOM registry attaches existing list items and handles to useSortable, while original row markup and focus remain in place. Three focused unit files / eight tests pass, including the actual keyboard sensor save path and unchanged DOM identity/focus across sensor mounting/removal. Typecheck, changed-source lint, RSC build and 39 Node checks pass.
+
+The engine remains eagerly imported in this preparation step. No new JavaScript reduction or browser gesture acceptance is claimed. Deferred loading must still buffer/replay the first gesture and correctly handle release, cancellation, navigation and loading failure. Source-bound evidence: `artifacts/server-course-list-2026-11-30/verification-detached-engine.json`.
