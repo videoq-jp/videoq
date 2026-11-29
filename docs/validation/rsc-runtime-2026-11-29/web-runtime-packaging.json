@@ -1,5 +1,5 @@
 {
-  "status": "local startup and inventory passed; fresh Grype scan pending",
+  "status": "local startup, inventory and strict Grype scan passed",
   "platform": "linux/amd64",
   "execution": "emulation on ARM host",
   "image": "sha256:1c34fc51fdf893152949846fcd59e7c1e6e1c04d91f0d49ae0c1d5f661c08a55",
@@ -14,5 +14,11 @@
   "smokeTest": "node apps/web/scripts/test-nginx.mjs videoq-web:rsc-clean-runtime",
   "smokeResult": "passed: both storage-origin configurations, invalid origins and both supervised child exits",
   "policyChanged": false,
-  "nativeCI": "pending"
+  "nativeCI": "pending",
+  "scan": {
+    "command": "grype-scan.py --source docker:videoq-web:rsc-clean-runtime --platform linux/amd64 --policy apps/web/security/grype.json --gate strict",
+    "policyReportSha256": "4c24c707c1c4bb0329b48de1b36e9980607cffc5933d764458963c60ccd993b8",
+    "highCriticalFindings": 0,
+    "rawGrypeSha256": "3db1eb4ff696365b272b089dd17b89b1297ecd3c970a4741f4d5274c7b8e7e8e"
+  }
 }

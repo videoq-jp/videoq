@@ -280,6 +280,8 @@ neither database tooling package nor an embedded Go stdlib package. The image
 size fell from 346,600,128 B to 126,817,598 B, measured with Docker image inspect;
 this is not a network transfer or browser performance measurement.
 
-No scanner exceptions or vulnerability policies were changed. The fresh Grype
-scan is pending. New native CI and the broader lifecycle acceptance remain
+No scanner exceptions or vulnerability policies were changed. The fresh strict Grype
+scan passed with zero remaining HIGH/CRITICAL findings under the unchanged
+web policy. Raw inventory and report hashes are recorded in
+[packaging evidence](rsc-runtime-2026-11-29/web-runtime-packaging.json). New native CI and the broader lifecycle acceptance remain
 required; local AMD64 execution used emulation on an ARM host.
