@@ -58,17 +58,19 @@ for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-publ
 }
 
 
+const syncLocaleLinks = () => {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+    link.search = location.search; link.hash = location.hash;
+  }
+};
+
 const intervals = document.querySelector<HTMLFieldSetElement>('[data-pricing-interval]');
 if (intervals) {
   const syncLinks = (interval: string) => {
     const url = new URL(location.href);
     url.searchParams.set('interval', interval);
     history.replaceState(history.state, '', url);
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
-      const target = new URL(link.href);
-      target.searchParams.set('interval', interval);
-      link.href = target.href;
-    }
+    syncLocaleLinks();
   };
   intervals.addEventListener('change', event => {
     if (event.target instanceof HTMLInputElement && event.target.name === 'billing-interval') syncLinks(event.target.value);
@@ -125,7 +127,9 @@ if (header) {
   const resize = () => document.documentElement.style.setProperty('--app-header-offset', `${Math.ceil(header.querySelector('header')!.getBoundingClientRect().height)}px`);
   resize(); window.addEventListener('resize', resize);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(header.querySelector('header')!);
-  for (const link of header.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) { link.search = location.search; link.hash = location.hash; }
 }
 
 initializeDocumentLogout(document);
+
+syncLocaleLinks();
+for (const event of ['hashchange', 'popstate', 'pageshow']) window.addEventListener(event, syncLocaleLinks);
