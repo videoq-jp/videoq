@@ -12,7 +12,7 @@ import { conversationConfig, requireConversationCheckpoint, ConversationCommitEr
 import { AnswerContentStream } from "./answer-content-stream";
 import { LlmProviderError } from "./openai";
 import { answerSchemaForSources, validateChatAnswer } from "./chat-citations";
-import { chatSourceSchema, modelAnswerSchema, chatToolNameSchema, chatToolProgressEventSchema, chatGenerationProgressEventSchema, type ChatGenerationProgressEvent, type ChatToolProgressEvent, type ChatSource, type ChatContentPart } from "@videoq/trpc/chat";
+import { chatSourceSchema, modelAnswerSchema, chatToolNameSchema, chatToolProgressEventSchema, chatGenerationProgressEventSchema, type ChatGenerationProgressEvent, type ChatSource, type ChatContentPart } from "@videoq/trpc/chat";
 import { MAX_COURSE_INFO_CALLS, MAX_SCENE_SEARCHES } from '../domain/conversation/evidence';
 import { MAX_TOOL_ROUNDS, AnswerAgentBudget, hasAgentContext } from '../domain/conversation/agent-execution';
 export { MAX_TOOL_ROUNDS } from '../domain/conversation/agent-execution';
@@ -111,7 +111,14 @@ async function prepareAgent(
       collectContext: (text: string) => collector.courseContexts.add(text),
       selectedVideoIds: () => selectedVideoIds,
     };
-    const tools = connection ? await loadRagMcpTools(connection.client, params.signal, evidenceOptions) : [];
+    const tools = connection ? await loadRagMcpTools(connection.client, params.signal, evidenceOptions, (tool, writer) => {
+      const name = chatToolNameSchema.safeParse(tool);
+      if (!name.success) return undefined;
+      const callId = ++toolCalls;
+      return status => writer?.({
+        toolProgress: { type: "tool_progress", call_id: callId, tool: name.data, status },
+      } satisfies RagToolProgress);
+    }) : [];
     const agent = createAgent({
       checkpointer: params.scope.memory?.saver ?? false,
       model: createChatModel(env, { maxTokens: MAX_TOKENS, timeoutMs: params.timeoutMs, costLedger: params.scope.costLedger }),
@@ -155,25 +162,14 @@ async function prepareAgent(
           // wrapToolCall 経由の実行例外は、そのまま呼び出し元へ伝播する。
           // DB / 埋め込み障害で次の LLM 呼び出しを始めず、利用枠を返却する。
           // ツール引数の検証エラーは LangChain が従来どおりモデルへ返す。
-          wrapToolCall: async (request, handler) => {
-            const name = chatToolNameSchema.safeParse(request.toolCall.name);
-            if (!name.success) return handler(request);
-            // Request-local IDs also distinguish repeated and concurrent calls.
-            // Only public tool names/statuses are streamed, never arguments or results.
-            const callId = ++toolCalls;
-            const emit = (status: ChatToolProgressEvent["status"]) => request.runtime.writer?.({
-              toolProgress: { type: "tool_progress", call_id: callId, tool: name.data, status },
-            } satisfies RagToolProgress);
-            emit("running");
-            try {
-              const result = await handler(request);
-              emit("status" in result && result.status === "error" ? "error" : "complete");
-              return result;
-          } catch (error) {
-            emit("error");
-            throw error;
-          }
-        },
+          wrapToolCall: (request, handler) => {
+            if (!request.tool) console.warn("Answer tool request rejected", {
+              phase: "answer_generation", reason: "unavailable_tool",
+            });
+            // Keep LangChain's validation/recovery and exception propagation;
+            // only the MCP adapter below those checks emits execution progress.
+            return handler(request);
+          },
         // 引数不備の繰り返しも含め、最終ターンはツールなしで回答させる。
         wrapModelCall: (request, handler) => {
           const tools = modelBudget.allowToolsForNextModelCall() ? request.tools : [];

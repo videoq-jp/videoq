@@ -3,12 +3,38 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ChatMessageBubble } from '../ChatMessageBubble';
 import type { Message } from '@/hooks/useChatMessages';
 import { ChatProgressView } from '../ChatProgressView';
+import { createChatProgress, updateChatProgress } from '@/lib/chatProgress';
 
 describe('chat activity display', () => {
   it.each(['thinking', 'summarizing', 'reviewing', 'answering'] as const)('shows the %s phase without opening details', phase => {
     render(<ChatProgressView progress={{ phase, searches: [], tools: [] }} waitingForAnswer />);
     expect(screen.getByRole('status')).toHaveTextContent(`chat.progress.${phase}`);
     expect(screen.getByText(`chat.progress.${phase}`, { selector: 'span' })).toBeVisible();
+  });
+
+  it('renders only the actual search after an unstarted rejected request', () => {
+    let progress = createChatProgress();
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'search_scenes', status: 'error' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 2, tool: 'search_scenes', status: 'running' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 2, tool: 'search_scenes', status: 'complete' });
+    progress = updateChatProgress(progress, { type: 'done', chat_log_id: 868, feedback: null });
+    render(<ChatProgressView progress={progress} waitingForAnswer={false} />);
+    fireEvent.click(screen.getByRole('button'));
+    expect(progress.tools).toHaveLength(1);
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.queryByText('chat.progress.toolStatus.error')).not.toBeInTheDocument();
+    expect(screen.getByText('chat.progress.toolStatus.complete')).toBeVisible();
+  });
+
+  it('shows the actual search execution error', () => {
+    let progress = createChatProgress();
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'search_scenes', status: 'running' });
+    progress = updateChatProgress(progress, { type: 'tool_progress', call_id: 1, tool: 'search_scenes', status: 'error' });
+    progress = updateChatProgress(progress, { type: 'error', code: 'LLM_PROVIDER_ERROR', message: 'Search failed' });
+    render(<ChatProgressView progress={progress} waitingForAnswer={false} />);
+    expect(screen.getByRole('status')).toHaveTextContent('chat.progress.interrupted');
+    fireEvent.click(screen.getByRole('button'));
+    expect(screen.getByText('chat.progress.toolStatus.error')).toBeVisible();
   });
 
   it('shows the active visual tool without opening details and retains its status after the answer', () => {

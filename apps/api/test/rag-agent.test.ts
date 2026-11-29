@@ -754,6 +754,19 @@ describe("RAG エージェント（ストリーミング）", () => {
     expect(closed).toBe(1);
   });
 
+  it("does not count a known but unavailable tool request as executed", async () => {
+    const bodies = stubOpenAi([
+      { toolCall: { name: "get_course_info", args: { video_limit: 20, video_offset: 0 } } },
+      { content: "Available evidence only.", sourceIds: [] },
+    ]);
+    const chunks: RagStreamChunk[] = [];
+    for await (const chunk of streamRag(ENV, PARAMS)) chunks.push(chunk);
+    expect(chunks.filter(chunk => "toolProgress" in chunk)).toEqual([]);
+    expect(searchCalls).toEqual([]);
+    expect(bodies).toHaveLength(2);
+    expect(chunks.at(-1)).toHaveProperty("final");
+  });
+
   it("reports a failed tool without exposing its exception or generating a final answer", async () => {
     hitsByQuery = () => { throw new Error("private database error"); };
     stubOpenAi([{ toolCall: { name: "search_scenes", args: { query: "scene" } } }]);
