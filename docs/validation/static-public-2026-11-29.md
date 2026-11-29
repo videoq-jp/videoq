@@ -191,3 +191,22 @@ After this change: full lint/typechecks passed, coverage **136 files / 1,610 tes
 passed** (94.96% lines), **9** JavaScript/template/fixture tests and **25** Node
 HTTP/security tests passed. The complete build passed; workerd remains **7 pass /
 1 existing HTTP/1 disconnect TODO**, not a fully passing disconnect test.
+
+## Integration with the latest runtime fixes
+
+Merged base runtime commit `c3b498ef` into this public-document branch. This brings
+in expired-session rejection, the explicit home index, normalized directory
+Flight paths and correct login return URLs, plus the startup diagnostics from
+`9b5cd11c`. Pricing remains request-rendered HTML; public documents still avoid
+React hydration and the shared enhancement remains **2,200 B gzip**.
+
+The integrated complete build, full lint/typechecks and frontend coverage passed:
+**136 files / 1,620 tests** (94.89% line coverage). Node HTTP/security/pricing
+checks: **26 passed**. JavaScript/template/fixture checks: **9 passed**. Workerd:
+**7 passed / 1 existing HTTP/1 disconnect TODO**. All public exit budgets and all
+baseline regression guards passed; application exit targets remain unmet.
+
+The 48-sample browser performance matrix retains its original source hashes and
+was not relabeled as a fresh CPU measurement of this integration merge. The
+public enhancement and its build-accounted size are unchanged. Base AMD64 image
+startup/CI acceptance remains pending, so #1819 and the parent goal remain open.
