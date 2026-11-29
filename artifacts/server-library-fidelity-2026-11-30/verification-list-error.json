@@ -49,5 +49,30 @@
     "budget": {
       "sha256": "b93d04d9c38c2ececc2d53f93c1b815ca0a98325d15919a8d446c33f119a74b7"
     }
+  },
+  "flightVerification": {
+    "testCommit": "2ad6d090",
+    "runtimeSourceCommit": "c5d79e07",
+    "nodePassed": 37,
+    "workerPassed": 11,
+    "workerTodo": 1,
+    "assertions": [
+      "HTTP 503 and RSC content type",
+      "Normal route matches and safe loader metadata retained",
+      "Search query retained in Flight output",
+      "Private upstream error detail excluded"
+    ],
+    "locales": {
+      "node": [
+        "en"
+      ],
+      "worker": [
+        "ja",
+        "en"
+      ]
+    },
+    "browserExecuted": false,
+    "nodeLogSha256": "1d56766f771d41a388e123a5cd29b3b672413587a8050083239fa5b3e612d5b5",
+    "workerLogSha256": "71d66a30ecfbb5bcfdb5c6d240aadd88348c8123b13570d9316af3d442bf276d"
   }
 }
