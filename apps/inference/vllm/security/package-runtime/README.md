@@ -87,3 +87,10 @@ an ABI/GPU proof. Header, full-image scan and actual-runtime qualification remai
 required before this recipe can replace the serving image. Preflight controls
 also reject directory symlinks, escaping binary symlinks and altered originals,
 and exercise restoration of the original binary after a rejected mutation.
+
+The manual candidate job also runs `probe.py` under the canonical audio overlay,
+non-root/read-only/network-none constraints. It checks exact target versions,
+SHA/HMAC/PBKDF2 known vectors, the system CA store, a certificate- and hostname-
+verified loopback TLS handshake, dnspython wire parsing/rejection, native
+OpenSSL/APT/GPG commands, and vLLM CLI help. These checks exercise CPU package
+compatibility only and are not GPU qualification or FIPS certification.

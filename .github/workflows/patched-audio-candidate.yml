@@ -189,6 +189,21 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001             --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,size=1g             -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/videoq-audio             --tmpfs /usr/local/lib/python3.12/dist-packages/PyNvVideoCodec:ro,size=1m             --tmpfs /usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs:ro,size=1m             --tmpfs /usr/local/lib/python3.12/dist-packages/mooncake:ro,size=1m             --tmpfs /usr/local/lib/python3.12/dist-packages/torchcodec:ro,size=1m             -v "$RUNNER_TEMP/package-audio:/opt/videoq-audio:ro"             -v "$PWD/.github/scripts/check-vllm-runtime.py:/probe.py:ro"             --entrypoint python3 videoq-vllm-package-candidate:local /probe.py             > "$RUNNER_TEMP/package-evidence/runtime.json"
+      - name: Verify native package commands, cryptography, TLS and DNS compatibility
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,size=1g \
+            -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/videoq-audio \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/PyNvVideoCodec:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/mooncake:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.12/dist-packages/torchcodec:ro,size=1m \
+            -v "$RUNNER_TEMP/package-audio:/opt/videoq-audio:ro" \
+            -v "$PWD/apps/inference/vllm/security/package-runtime:/package-probe:ro" \
+            --entrypoint python3 videoq-vllm-package-candidate:local /package-probe/probe.py \
+            > "$RUNNER_TEMP/package-evidence/compatibility.json"
       - name: Retain candidate evidence even on failure
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
