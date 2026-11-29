@@ -129,3 +129,35 @@ Focused checks pass 7 files / 63 cases; full coverage passes 179 files / 1,973 c
 Original confirmation/toast/row controls, full detail Server rendering, actions/chat, actual API writes/browser/Flight, physical pointer/touch/keyboard drag, final visual/history/BFCache and CPU/transfer acceptance remain outstanding. No browser control resumed. Evidence: verification-membership.json and javascript-membership.json.
 
 Earlier learning source `68a6eb3c90841d6ec60aaf7861a3ab00cabb4601` passed [CI 46320676516](https://github.com/videoq-jp/videoq/actions/runs/46320676516) and CodeQL. Storybook passed 66 files / 866 stories. Checkout `a1f4b6f2385bd01e3755f33758570dcaac38aabc` and source have verified tree `da4e337eadd386a0b2c74744d43f446849bc82b9`. This does not certify later membership changes. Receipt: ci-46320676516.json.
+
+## Original feedback loaded on interaction
+
+Source `337cffcb4fe20980b55620a035fe2a3cf97af87b` adds a lightweight owner/course/locale-scoped feedback bridge.
+The existing FeedbackProvider, complete native confirmation dialog, notification
+UI and i18n dependencies load only when confirmation or a toast is requested.
+ServerCourseFeedback prepares translated loading, retry and cancellation controls
+with the existing presentation components. The load has a 15-second deadline;
+chunk failure allows an explicit retry or cancellation.
+
+Confirmation requests wait for the original provider to register. Registration
+occurs after passive-effect replay, so StrictMode cannot prematurely cancel the
+first request. Losing root admission, disabling controls, changing owner/course/
+locale, cancellation or unmount settles queued confirmations false and drops
+queued notifications. An old owner A → B → A request cannot become active again.
+The original provider handles active dialog closure and toast cleanup.
+
+Focused checks use the actual feedback island and original dialog/provider:
+3 files / 39 cases pass. Full coverage passes 180 files / 1,986 cases (lines
+95.78%, branches 86.29%). Typecheck, full lint, full build, Node 40 and Worker 13
+pass, with the existing HTTP/1 cancellation TODO 1 and browser hydration disabled.
+Unchanged JS regression gates pass: library JA/EN 149,273/149,176 B, course list
+149,260/148,766 B and dashboard 145,624/144,564 B. The new feedback boundary is
+not yet connected to the main detail Server route, so these existing-route values
+do not establish the final detail closure or performance. Original video rows,
+membership/DND controls, remaining actions/chat and full browser acceptance still
+need integration. Evidence: verification-feedback.json and javascript-feedback.json.
+
+Prior membership head `994c227a` passed CI 46321720071 and Storybook 66 files /
+866 cases. Actual checkout `2debdc1d2f07614b2eaeaaed1056bc57024919eb` and source
+share tree `2bfd72d7db6add8ad2d05a99ab2d17d8e332c7fd`, verified locally and by
+the GitHub commit API. This CI result excludes the later feedback source.
