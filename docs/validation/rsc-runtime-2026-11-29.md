@@ -231,3 +231,27 @@ startup acceptance are still pending, not marked successful by the ARM probe.
 The published account observation file omits the fixed synthetic email address
 and records `fixtureEmailObserved` for the exact-match checks instead. This
 passes the existing public-content scanner without changing its allowlist.
+
+## AMD64 startup failure resolved locally
+
+The exact pre-fix production Dockerfile reproduced the unhealthy web image on
+AMD64. Node exited immediately with `libatomic.so.1` missing and the unresolved
+`__atomic_compare_exchange` symbol. The supervisor then stopped nginx and exited
+with code 1. The ARM image did not exhibit this binary dependency, so the earlier
+ARM probe could not rule out the CI failure.
+
+The runtime now installs `libatomic` alongside `libstdc++` before copying Node,
+and runs `node --version` during the image build to detect missing runtime
+libraries early. A complete new AMD64 production build passed without skipping
+the pinned OpenSSL package build/checks or other security steps. The actual
+nginx/RSC/CSP/HEAD/304/404/API-failure tests passed for zero and two extra storage
+origins; invalid storage origins were rejected; both normal stop and termination
+after either child failed passed. With the single-server API/storage settings,
+Docker's unmodified image health check became **healthy**, its recorded exit code
+was **0**, and HTTP `/health` returned **200**.
+
+[AMD64 image and health evidence](rsc-runtime-2026-11-29/amd64-startup.json) records
+the immutable images, release, Dockerfile hash, Node version and original startup
+errors. Execution used AMD64 emulation on the local ARM host; it is not a native
+CI lifecycle run or a performance measurement. Updated CI and the broader
+installer lifecycle acceptance remain required.
