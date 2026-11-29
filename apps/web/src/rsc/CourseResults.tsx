@@ -1,0 +1,87 @@
+'use client';
+import { cloneElement, useCallback, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { useFetcher, useNavigation, useRevalidator } from 'react-router';
+import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
+import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
+import { CourseOrdering, type PreparedCourseRow } from './CourseOrdering';
+import type { loader } from './course-page-route';
+type Response = Awaited<ReturnType<typeof loader>>['append'];
+type Rows = { owned: PreparedCourseRow[]; joined: PreparedCourseRow[] };
+type Page = { busy: boolean; failed: boolean; more: boolean; response?: Extract<Response, { ok: true }> };
+type View = { identity: string; base: string; snapshot: string; first: Rows; count: number; pages: Record<number, Page> };
+const through = (pages: View['pages'], last: number) => Object.fromEntries(Object.entries(pages).filter(([page]) => Number(page) <= last));
+
+export function CourseResults({ subject, snapshot, action, locale, first, hasNext, unavailable, list, joinedHeading, empty, failure, retry, loadingLabel }: {
+  subject: string; snapshot: string; action: string; locale: 'ja' | 'en'; first: Rows; hasNext: boolean; unavailable: boolean;
+  list: ReactElement<ComponentProps<'ul'>>; joinedHeading: ReactNode; empty: ReactNode; failure: ReactNode; retry: ReactElement<ComponentProps<'button'>>; loadingLabel: string;
+}) {
+  const identity = JSON.stringify([subject, action]);
+  const initial = (): View => ({ identity, base: snapshot, snapshot, first, count: 0, pages: {} });
+  const [view, setView] = useState<View>(initial);
+  const same = view.identity === identity;
+  const count = same && (hasNext || unavailable) ? view.count : 0;
+  if (!same) setView(initial());
+  else if (view.snapshot !== snapshot || view.count !== count) setView({ ...view, snapshot, first: unavailable ? view.first : first, count, pages: count ? view.pages : {} });
+  const current = same ? view : initial();
+  const navigation = useNavigation(), { revalidate, state: revalidation } = useRevalidator();
+  const pages = Array.from({ length: count }, (_, index) => ({ page: index + 2, state: current.pages[index + 2] }));
+  const end = pages.filter(({ state }) => state && !state.busy && !state.failed && !state.more).reduce((end, item) => Math.min(end, item.page - 1), count);
+  if (end < count) setView(value => ({ ...value, count: end, pages: through(value.pages, end + 1) }));
+  const failedPage = pages.find(({ state }) => state?.failed);
+  const busy = pages.some(({ state }) => !state || state.busy);
+  const more = count ? current.pages[count + 1]?.more ?? false : hasNext;
+  const rows: Rows = { owned: [], joined: [] }, seen = new Set<number>();
+  const sources = [unavailable ? current.first : first, ...pages.slice(0, end).map(({ state }) => state?.response).filter((value): value is Extract<Response, { ok: true }> => !!value)];
+  for (const source of sources) for (const kind of ['owned', 'joined'] as const) for (const row of source[kind]) {
+    if (!seen.has(row.id)) { seen.add(row.id); rows[kind].push(row); }
+  }
+  const report = useCallback((page: number, value: Page) => {
+    setView(current => {
+      if (current.identity !== identity) return current;
+      const previous = current.pages[page];
+      if (previous?.busy === value.busy && previous.failed === value.failed && previous.more === value.more && previous.response === value.response) return current;
+      return { ...current, pages: { ...current.pages, [page]: value } };
+    });
+  }, [identity]);
+  const retries = useRef(new Map<number, () => void>());
+  const register = useCallback((page: number, retry: (() => void) | null) => { if (retry) retries.current.set(page, retry); else retries.current.delete(page); }, []);
+  const retryFailed = useCallback(() => {
+    if (unavailable) void revalidate(); else if (failedPage) retries.current.get(failedPage.page)?.();
+  }, [unavailable, revalidate, failedPage]);
+  const allowed = useRef(false);
+  useLayoutEffect(() => { allowed.current = more && !busy && !failedPage && !unavailable && navigation.state === 'idle' && revalidation === 'idle'; }, [more, busy, failedPage, unavailable, navigation.state, revalidation]);
+  const next = useCallback(() => {
+    if (allowed.current) { allowed.current = false; setView(value => ({ ...value, count: value.count + 1 })); }
+    return Promise.resolve();
+  }, []);
+  const sentinel = useInfiniteScroll({ hasNextPage: more, isFetching: busy || navigation.state !== 'idle' || revalidation !== 'idle', isFetchNextPageError: !!failedPage || unavailable, fetchNextPage: next });
+  return <>
+    {(unavailable || failedPage) && <div className="mb-6">{failure}{cloneElement(retry, { disabled: busy || revalidation !== 'idle', 'aria-busy': busy || revalidation !== 'idle', onClick: retryFailed })}</div>}
+    <div data-results-frame className="min-h-96">
+      {!rows.owned.length && !rows.joined.length ? !unavailable && empty : <>
+        {rows.owned.length > 0 && <CourseOrdering key={identity} rows={rows.owned} locale={locale} list={list} failure={failure} />}
+        {rows.joined.length > 0 && <section className={rows.owned.length ? 'mt-10' : ''}>{joinedHeading}{cloneElement(list, { children: rows.joined.map(row => cloneElement(row.content, { key: row.id })) })}</section>}
+      </>}
+      <div ref={sentinel} data-testid="courses-infinite-scroll-sentinel" />
+      {busy && <div className="flex justify-center mt-4"><span role="status" className="text-std-17N-170 text-solid-gray-600">{loadingLabel}</span></div>}
+    </div>
+    {pages.slice(0, end).map(({ page }) => <CoursePage key={`${identity}:${page}`} action={action} base={current.base} subject={subject} page={page} report={report} register={register} />)}
+  </>;
+}
+function CoursePage({ action, base, subject, page, report, register }: {
+  action: string; base: string; subject: string; page: number; report: (page: number, value: Page) => void; register: (page: number, retry: (() => void) | null) => void;
+}) {
+  const { load, data, state } = useFetcher<typeof loader>();
+  const response = data?.append;
+  const belongs = response?.base === base && response.page === page;
+  const accepted = belongs && response.ok && response.subject === subject;
+  const [saved, setSaved] = useState<Extract<Response, { ok: true }> | undefined>();
+  if (accepted && saved !== response) setSaved(response);
+  const request = useCallback(() => { void load(`${action}?page=${page}&_append=${encodeURIComponent(base)}`); }, [load, action, page, base]);
+  useLayoutEffect(() => { request(); register(page, request); return () => register(page, null); }, [request, register, page]);
+  useLayoutEffect(() => {
+    if (belongs && response.ok && response.subject !== subject) notifySession(SESSION_CHECK_EVENT);
+  }, [belongs, response, subject]);
+  useLayoutEffect(() => { report(page, { busy: state !== 'idle' || !belongs, failed: belongs && !accepted, more: accepted && response.hasNext, response: accepted ? response : saved }); }, [report, page, state, belongs, accepted, response, saved]);
+  return null;
+}

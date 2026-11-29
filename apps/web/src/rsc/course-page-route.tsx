@@ -1,9 +1,14 @@
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
 import { parseResourceId } from '@videoq/trpc/resource-id';
 import { coursePageData } from '../server/course-list.server';
 import { requestScope } from '../server/request-scope.server';
 import { documentPathname } from '../server/runtime';
 import { serverTranslations } from '../server/translations.server';
 import { serverCourseRows } from './ServerCourseRows';
+
+export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) {
+  return currentUrl.pathname.replace(/\/+$/, '') === nextUrl.pathname.replace(/\/+$/, '');
+}
 
 export async function loader() {
   const scope = requestScope();

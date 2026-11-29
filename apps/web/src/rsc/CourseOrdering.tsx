@@ -1,11 +1,11 @@
 'use client';
-import { cloneElement, createContext, useContext, useId, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, createContext, useContext, useId, type ComponentProps, type JSX, type ReactElement, type ReactNode } from 'react';
 import { useNavigate, useRevalidator } from 'react-router';
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useCourseOrder } from './useCourseOrder';
-export type PreparedCourseRow = { id: number; content: ReactElement<ComponentProps<'li'>> };
+export type PreparedCourseRow = { id: number; content: JSX.Element };
 type Order = ReturnType<typeof useCourseOrder>;
 const OrderContext = createContext<Order | null>(null);
 const RowContext = createContext<{ id: number; sortable: ReturnType<typeof useSortable> } | null>(null);
