@@ -120,3 +120,6 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
   .app-radio:checked { border-color: Highlight; }
   .app-radio:disabled { border-color: GrayText; }
 }
+
+.site-header-toggle [data-public-menu-label]:lang(ja) { min-width: 7.125rem; }
+[data-public-header] [hidden] { display: none !important; }
