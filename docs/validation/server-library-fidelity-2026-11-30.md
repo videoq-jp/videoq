@@ -28,10 +28,10 @@ The unchanged budget sums individual gzip level-9 JS files and executable inline
 
 | Route | Gzip accounting | Limit |
 | --- | ---: | ---: |
-| Dashboard JA | 144,607 B | 150,000 B |
-| Dashboard EN | 143,547 B | 150,000 B |
-| Library JA, 24 rows + tags | 149,190 B | 150,000 B |
-| Library EN, 24 rows + tags | 149,100 B | 150,000 B |
+| Dashboard JA | 145,046 B | 150,000 B |
+| Dashboard EN | 143,982 B | 150,000 B |
+| Library JA, 24 rows + tags | 149,892 B | 150,000 B |
+| Library EN, 24 rows + tags | 149,786 B | 150,000 B |
 
 The initial closure contains the router/React runtime and small controllers. It excludes tRPC, Query, i18n dictionaries, charts, conversion/upload SDKs, Radix Select, presentation factories and Tailwind merge. The raw payload must still be considered: the full-page fixture is materially larger than the original one-row sample, and the remaining gzip headroom is small.
 
@@ -42,7 +42,7 @@ The before/after budget reports are saved under `artifacts/server-library-fideli
 ## Verification
 
 - The final full frontend/RSC build and 24-card capture passed in an isolated worktree using the same installed dependencies and current source. Final type checking and ESLint also passed.
-- The full unit suite passed 153 files / 1,702 tests with 94.70% line coverage after the loaded-page revalidation follow-up. The shared resource-ID module also passed the API consumer tests (44 tests) and package type checking.
+- The full unit suite passed 153 files / 1,710 tests with 94.74% line coverage after the application-history cache follow-up. The shared resource-ID module also passed the API consumer tests (44 tests) and package type checking.
 - Relevant follow-up tests verify server-row metadata minimization, SSR without media requests, dialog direct URLs/focus, filter state, menu dismissal/locale navigation and rejecting another owner's appended rows.
 - The actual Node renderer passed 36 HTTP/runtime/security tests, including font links, rendered library controls, one main landmark, localized no-match state, safe errors and the isolated next-page Flight contract.
 - The real local workerd renderer passed 10 tests, including the next-page Flight and recoverable list failure. The pre-existing HTTP/1 pre-header disconnect limitation remains one explicit TODO; explicit Request cancellation is tested separately.
@@ -56,7 +56,7 @@ The actual viewport reported 1829 × 928 despite the attempted viewport override
 
 1. Finish actual browser checks for the final font and prepared-element controllers: desktop/mobile, Japanese/English, menus, Radix keyboard selection, search/status/tag combinations, both dialog triggers, focus restoration, errors, history and infinite scrolling.
 2. Reconcile actual initial browser requests with the full-page budget, including any ancestor metadata loaded during revalidation. The static capture alone does not prove browser resource equality.
-3. Verify loaded-page retention through actual RSC patches. Same-view revalidation now preserves and refreshes appended rows in real React Router tests, but those tests do not exercise the browser Flight decoder. Back/forward after route unmount and loaded-range retention across locale changes remain unproven.
+3. Verify loaded-page retention through actual RSC patches. Same-view revalidation now preserves and refreshes appended rows in real React Router tests, but those tests do not exercise the browser Flight decoder. An owner-scoped document cache now retains rows across application route unmounts in real-router tests. Actual browser scroll restoration, document-crossing history and loaded-range retention across locale changes remain unproven.
 4. Revisit the public document header/accordion changes for design and interaction parity. The authenticated library comparison does not cover them.
 5. Complete same-condition total transfer/CPU/hydration measurements and remaining owner/late-Flight/BFCache cases across all migrated routes.
 6. Finish parent/child acceptance after integrating the dashboard/shared presentation corrections into parent PR #1830. That integration is now present; neither draft represents completion of the broader route migration.
@@ -101,3 +101,41 @@ original source/tool conditions.
 Native CI run 46293664926 is still awaiting its complete result. Final
 browser parity, history/locale loaded-range behavior and the broader route
 migration remain incomplete. No draft was merged and no deployment occurred.
+
+## Application history retains accepted rows
+
+A cache inside the persistent session boundary now remembers prepared row
+elements and loaded-page counts for each owner, locale/action, canonical
+filter and first page. It uses document memory and a five-minute unused-view
+expiry, matching the existing query client's default unused-cache duration.
+Changing the verified root owner discards the entire cache, including when
+switching back later. It stores no request token or full API page object; a
+newly mounted view uses its fresh snapshot for resource requests.
+
+Back navigation can show its previously accepted owned rows while fetching
+each loaded page again. Unaccepted pending pages are not remembered. Empty
+first-page results keep the controller mounted with an invisible list so
+that an obsolete range is cleared; shortened lists discard their removed
+rows and metadata. Newly mounted page fetchers use Router-provided identities
+rather than reusing an old removed page's fetcher key.
+
+Eight additional real-router tests cover route unmount/back restoration and
+refresh, filter isolation, owner changes, expiry, pending late replies, empty
+results, shortening and a later append after truncation. The existing focus,
+wrong-owner, error/retry and complete late-response tests remain in place.
+The full pinned-tool run passed 153 files / 1,710 tests (94.74% lines), type
+checking and ESLint. The isolated frontend/RSC build and 36 Node / 10 workerd
+tests passed, with the one existing workerd HTTP/1 disconnect TODO. Node
+verification also asserts that the empty-result controller keeps a hidden
+list rather than losing the cache invalidation lifecycle.
+
+The unchanged full-page accounting is 149,892 B JA / 149,786 B EN, below
+150,000 B. The small cache is included in that initial closure. These are
+synthetic gzip sums, not new CPU/transfer measurements. Reports and source
+hashes are saved as `javascript-application-history.json` and
+`verification-application-history.json` in the artifact directory.
+
+This proves component behavior in the actual memory Router and server
+contracts, not final browser/RSC patch behavior. Browser scroll restoration,
+returning after document unload, BFCache cases and locale-switch range
+retention remain incomplete. The broader migration is still active.
