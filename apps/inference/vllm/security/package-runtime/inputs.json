@@ -1,0 +1,620 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-inputs-only-not-adopted",
+  "baseImage": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
+  "baseConfigDigest": "sha256:ce429874fcb2f22e87abec76226e454b90390720c14fc3e5238d0ec564008a27",
+  "architecture": "amd64",
+  "upstreamRevision": "4ba787ec9959e566d3b587a796dff07673324da5",
+  "baselineEvidence": {
+    "run": 46226565224,
+    "artifact": 15296975225,
+    "archiveSha256": "0b711a3cd7f84392ce8ed07a58e7f4ffc58ed22cef3e0eb9998f3c15b64cea24"
+  },
+  "ubuntuSnapshot": {
+    "timestamp": "20261129T000000Z",
+    "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/",
+    "keyringSha256": "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31",
+    "signer": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+    "releases": [
+      {
+        "suite": "noble",
+        "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble/InRelease",
+        "sha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+        "signer": "F6ECB3762474EDA9D21B7022871920D1991BC93C"
+      },
+      {
+        "suite": "noble-updates",
+        "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-updates/InRelease",
+        "sha256": "9cbda1d9f46930f08664421bf29ef4b9fa79fed0e6db6fe46c4ab4b067e6b322",
+        "signer": "F6ECB3762474EDA9D21B7022871920D1991BC93C"
+      },
+      {
+        "suite": "noble-security",
+        "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-security/InRelease",
+        "sha256": "a83c54bdbd784a0914b6cc94236c0a0a991cbbf2f3463d204a6d0dd57934cedf",
+        "signer": "F6ECB3762474EDA9D21B7022871920D1991BC93C"
+      }
+    ],
+    "indexes": [
+      {
+        "suite": "noble",
+        "component": "main",
+        "sha256": "8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5",
+        "size": 7165069,
+        "uncompressedPath": "main/binary-amd64/Packages",
+        "compressed": [
+          {
+            "compression": "xz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble/main/binary-amd64/Packages.xz",
+            "sha256": "2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451",
+            "size": 1401160
+          },
+          {
+            "compression": "gz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble/main/binary-amd64/Packages.gz",
+            "sha256": "e0d7e4cbb09d2aa7f9e104a1488817417bc9d85f3e5d9a21156a52ec641ae531",
+            "size": 1808488
+          }
+        ]
+      },
+      {
+        "suite": "noble",
+        "component": "universe",
+        "sha256": "687ffc969e7700137677b9cfe2f614ee2d638052a91a7c9bf31f3f6a3040a99a",
+        "size": 73379142,
+        "uncompressedPath": "universe/binary-amd64/Packages",
+        "compressed": [
+          {
+            "compression": "xz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble/universe/binary-amd64/Packages.xz",
+            "sha256": "ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a",
+            "size": 15037908
+          },
+          {
+            "compression": "gz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble/universe/binary-amd64/Packages.gz",
+            "sha256": "ce57756edcce0a5f7993ceb89057e1510148e04e3b85a066d780e4bc00485c8a",
+            "size": 19315644
+          }
+        ]
+      },
+      {
+        "suite": "noble-updates",
+        "component": "main",
+        "sha256": "54c7cc48b089b76596cb937cea294570b5ca0d3da492f5d6730d37f777a3281e",
+        "size": 8088212,
+        "uncompressedPath": "main/binary-amd64/Packages",
+        "compressed": [
+          {
+            "compression": "xz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+            "sha256": "9e6336a8322f908dbeddcd2de57f19d22756fb11f161458f04204914ba85e6ff",
+            "size": 1492208
+          },
+          {
+            "compression": "gz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-updates/main/binary-amd64/Packages.gz",
+            "sha256": "478fa07f243a3c3d46f8db24cf9f9f7e92f568833aaa203a421aebf51e0fd408",
+            "size": 1843336
+          }
+        ]
+      },
+      {
+        "suite": "noble-updates",
+        "component": "universe",
+        "sha256": "65836e4916830a29b9d333cf8730ba660cf939ac96f346d786eff61e8da1738e",
+        "size": 10691489,
+        "uncompressedPath": "universe/binary-amd64/Packages",
+        "compressed": [
+          {
+            "compression": "xz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz",
+            "sha256": "966c332a88bb03839f071b8cb5095bf88be315b313373322f7dba4afa0859b08",
+            "size": 1716348
+          },
+          {
+            "compression": "gz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-updates/universe/binary-amd64/Packages.gz",
+            "sha256": "1bc1f668d07bc1ff9374a74edaf594ff7d82a03d4f200f01a4d05b15be661248",
+            "size": 2184031
+          }
+        ]
+      },
+      {
+        "suite": "noble-security",
+        "component": "main",
+        "sha256": "b124d0bb84e63155a1c345279e1cdd975b2d0e9e737badec0eead9993e61375d",
+        "size": 6710196,
+        "uncompressedPath": "main/binary-amd64/Packages",
+        "compressed": [
+          {
+            "compression": "xz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-security/main/binary-amd64/Packages.xz",
+            "sha256": "5c947649225178b587da69bd15724dff4d22d17d911f60abf7213534ea494a90",
+            "size": 1230772
+          },
+          {
+            "compression": "gz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-security/main/binary-amd64/Packages.gz",
+            "sha256": "d0eda781df4f6750c02d0157fa68baf3507fe1da876c5f7bd2c1d4f8c149e7f6",
+            "size": 1514211
+          }
+        ]
+      },
+      {
+        "suite": "noble-security",
+        "component": "universe",
+        "sha256": "e758aaf4454881a6435b3afc565c243ec1d5340326d516bb4ce1948b0bb3b122",
+        "size": 7733367,
+        "uncompressedPath": "universe/binary-amd64/Packages",
+        "compressed": [
+          {
+            "compression": "xz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-security/universe/binary-amd64/Packages.xz",
+            "sha256": "f2677fc81238a6365af1d65d14f6efdf55c2394dc1e3bc65c490ee175590ad85",
+            "size": 1233064
+          },
+          {
+            "compression": "gz",
+            "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/dists/noble-security/universe/binary-amd64/Packages.gz",
+            "sha256": "3ca945a14a3df1402c3741378ed026cd79f3a4d7b334d126d5ea10ff854d4819",
+            "size": 1563102
+          }
+        ]
+      }
+    ]
+  },
+  "osPackages": [
+    {
+      "name": "apt",
+      "beforeVersion": "2.8.3",
+      "version": "2.8.4ubuntu0.1",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/a/apt/apt_2.8.4ubuntu0.1_amd64.deb",
+      "sha256": "ad2ea7f107f250ba88b0bfdba31812a341e3247589647aa2b03b9dc4e8abf8ed",
+      "size": 1396574,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "dirmngr",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/dirmngr_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "3c80161cf0918a3b94b78274bf4c63fafe76f15cc8060898527e0757b1df98fd",
+      "size": 323226,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gnupg",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "all",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gnupg_2.4.4-2ubuntu17.6_all.deb",
+      "sha256": "d278c81e407d51dae2b7df30adc08ecd6a0acde5884fc5ba2d1ef107f0e8ab0b",
+      "size": 358890,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gnupg-utils",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gnupg-utils_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "d27240259f74be5ec4c07ec505d087a3d6a4a66eedef479eb067d8f364263a12",
+      "size": 109198,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gnupg2",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "all",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/universe/g/gnupg2/gnupg2_2.4.4-2ubuntu17.6_all.deb",
+      "sha256": "b11dfe8230bc121146f5d917ed38b654291348626174826a93214dd18498e647",
+      "size": 4748,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "universe"
+        },
+        {
+          "suite": "noble-security",
+          "component": "universe"
+        }
+      ]
+    },
+    {
+      "name": "gpg",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gpg_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "34a775d73a2fe9b6e9205668e39954fe0c1e5c046b1a30c307c7d1e6e22cd1a7",
+      "size": 565004,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gpg-agent",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gpg-agent_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "7b6778c1d297a4d4e889005917a0b9996a24d704e2e79d52be65b5d1f6b651ce",
+      "size": 227154,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gpgconf",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gpgconf_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "59d35df3b5d7e6dd8235c39c56f8008d1380275765d1a10343e5b9be185e2b7a",
+      "size": 103894,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gpgsm",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gpgsm_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "c19746c589c9cb7fa15de8a21790fef0a0b061c3e2758823536d3ac0973ca51a",
+      "size": 231628,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "gpgv",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/gpgv_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "c8810069e98cd343c4c5c64b3ef5a0bb1f526419cff3266cd99ed4c87ad99868",
+      "size": 158120,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "keyboxd",
+      "beforeVersion": "2.4.4-2ubuntu17.3",
+      "version": "2.4.4-2ubuntu17.6",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/g/gnupg2/keyboxd_2.4.4-2ubuntu17.6_amd64.deb",
+      "sha256": "1bb5f40735b55a17abfb587607816724771fb38fd123b083b7d24bc606c2ecda",
+      "size": 78268,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "libapt-pkg6.0t64",
+      "beforeVersion": "2.8.3",
+      "version": "2.8.4ubuntu0.1",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/a/apt/libapt-pkg6.0t64_2.8.4ubuntu0.1_amd64.deb",
+      "sha256": "a50f3e68a793f90b05f44a4b5f2f59f3ec7687e39b5d8bbd1da44c84671fa3d6",
+      "size": 985236,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "libssl3t64",
+      "beforeVersion": "3.0.13-0ubuntu3.6",
+      "version": "3.0.13-0ubuntu3.16",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.16_amd64.deb",
+      "sha256": "219f43b1cd836a4da550938db5fda93160d269d39a4edcf1f1ce698a470db797",
+      "size": 1945300,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "linux-libc-dev",
+      "beforeVersion": "6.8.0-147.147",
+      "version": "6.8.0-151.151",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/l/linux/linux-libc-dev_6.8.0-151.151_amd64.deb",
+      "sha256": "badd744a9dc7e43c53975ac08d88e23dd13223f2334637c25fd9b9e9bb5d236d",
+      "size": 1711930,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    },
+    {
+      "name": "openssl",
+      "beforeVersion": "3.0.13-0ubuntu3.6",
+      "version": "3.0.13-0ubuntu3.16",
+      "architecture": "amd64",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/pool/main/o/openssl/openssl_3.0.13-0ubuntu3.16_amd64.deb",
+      "sha256": "675b84971ffd4467707008c25ef7520f90ea7c23ef27b7a76b0dccf1d7c4dc3f",
+      "size": 1003702,
+      "signedIndexes": [
+        {
+          "suite": "noble-updates",
+          "component": "main"
+        },
+        {
+          "suite": "noble-security",
+          "component": "main"
+        }
+      ]
+    }
+  ],
+  "pythonPatch": {
+    "name": "dnspython",
+    "beforeVersion": "2.9.1",
+    "version": "2.9.2",
+    "filename": "dnspython-2.9.2-py3-none-any.whl",
+    "url": "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl",
+    "sha256": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8",
+    "size": 360455
+  },
+  "existingMaskedDirectoriesToRemove": [
+    "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec",
+    "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs",
+    "/usr/local/lib/python3.12/dist-packages/mooncake",
+    "/usr/local/lib/python3.12/dist-packages/torchcodec"
+  ],
+  "requiredOriginalNativeBinaries": [
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so",
+      "sha256": "4891d7219df5fd853b785943c5f3dc8adb85a688435eb498905c212205a1cd08"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.",
+      "sha256": "4891d7219df5fd853b785943c5f3dc8adb85a688435eb498905c212205a1cd08"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.62",
+      "sha256": "4891d7219df5fd853b785943c5f3dc8adb85a688435eb498905c212205a1cd08"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.62.28.101",
+      "sha256": "4891d7219df5fd853b785943c5f3dc8adb85a688435eb498905c212205a1cd08"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so",
+      "sha256": "7ee9161d1d650b1a4d9ab292f6eefaeb2848248d27699091d8cb1a5412591f24"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so.62",
+      "sha256": "7ee9161d1d650b1a4d9ab292f6eefaeb2848248d27699091d8cb1a5412591f24"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so.62.3.101",
+      "sha256": "7ee9161d1d650b1a4d9ab292f6eefaeb2848248d27699091d8cb1a5412591f24"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so",
+      "sha256": "7238a73d2caafe98fda04db6b7fe0d1f4e94a4b40884d82ca9996cf2deb8f128"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.",
+      "sha256": "7238a73d2caafe98fda04db6b7fe0d1f4e94a4b40884d82ca9996cf2deb8f128"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.11",
+      "sha256": "7238a73d2caafe98fda04db6b7fe0d1f4e94a4b40884d82ca9996cf2deb8f128"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.11.14.101",
+      "sha256": "7238a73d2caafe98fda04db6b7fe0d1f4e94a4b40884d82ca9996cf2deb8f128"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so",
+      "sha256": "dfefdd3575d5e3a7666ec6c7dcca96db6e6a0b265481dd711159026486cebc1c"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.",
+      "sha256": "dfefdd3575d5e3a7666ec6c7dcca96db6e6a0b265481dd711159026486cebc1c"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.62",
+      "sha256": "dfefdd3575d5e3a7666ec6c7dcca96db6e6a0b265481dd711159026486cebc1c"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.62.12.101",
+      "sha256": "dfefdd3575d5e3a7666ec6c7dcca96db6e6a0b265481dd711159026486cebc1c"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so",
+      "sha256": "2132701b09dd22c653c828972b514d12a6f2e7aee371bcf1814e13e20a654ddd"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.",
+      "sha256": "2132701b09dd22c653c828972b514d12a6f2e7aee371bcf1814e13e20a654ddd"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.60",
+      "sha256": "2132701b09dd22c653c828972b514d12a6f2e7aee371bcf1814e13e20a654ddd"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.60.26.101",
+      "sha256": "2132701b09dd22c653c828972b514d12a6f2e7aee371bcf1814e13e20a654ddd"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so",
+      "sha256": "aff3349a97fe43c4e2bf0393eb6b7f2d9c51cb643361ae8ccd16054359b34a64"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so.6",
+      "sha256": "aff3349a97fe43c4e2bf0393eb6b7f2d9c51cb643361ae8ccd16054359b34a64"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so.6.3.101",
+      "sha256": "aff3349a97fe43c4e2bf0393eb6b7f2d9c51cb643361ae8ccd16054359b34a64"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/mooncake/libetcd_wrapper.so",
+      "sha256": "0b032a94ba2963939bc412b9afd659354894bb3b434654e97aff0f9ad78f6bfd"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavcodec-c4204469.so.62.28.101",
+      "sha256": "94401ecabe5cd87f7db30af2843c8ff0674e57947d102f307ebed8788740cbb9"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavformat-4762a711.so.62.12.101",
+      "sha256": "150705d76b62a20a16cbb131ba5c9e25c086ccb7914bf0b50c084bc66c15c0e1"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavutil-befbbc48.so.60.26.101",
+      "sha256": "fe9258859653c19d0d4029bbb84622bc5c39707d7936372df757661e6b961b18"
+    },
+    {
+      "path": "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libswresample-2dfded3b.so.6.3.101",
+      "sha256": "45f1bbfcae84449e2293c07398376c478a9ea1c4190c23e1c9a414a055b46657"
+    }
+  ],
+  "requirementsBeforeAdoption": [
+    "Keep vLLM/CUDA/Torch and all unapproved file content unchanged",
+    "Compare updated user-space kernel headers against baseline; do not claim host-kernel remediation",
+    "Build native AMD64 final image and retain raw scan without ignores or new applicability waivers",
+    "Run ABI/import/CLI/audio/guard/negative and recovery/crypto checks",
+    "Assess GPU impact from actual file changes and verify representative GPU behavior when affected",
+    "Publish owned recipe/provenance/signatures/anonymous delivery; normal main/Operations/onprem acceptance after prior issues"
+  ],
+  "headerComparison": {
+    "method": "case-sensitive Debian data.tar member comparison against authenticated baseline package inventory",
+    "changedPaths": [
+      "/usr/include/linux/bpf.h",
+      "/usr/include/linux/dma-heap.h",
+      "/usr/include/linux/ethtool.h",
+      "/usr/include/linux/if_link.h",
+      "/usr/include/linux/iommufd.h",
+      "/usr/include/linux/ip_vs.h",
+      "/usr/include/linux/landlock.h",
+      "/usr/include/linux/nexthop.h",
+      "/usr/include/linux/pci_regs.h",
+      "/usr/include/linux/raid/md_p.h",
+      "/usr/include/linux/time_types.h",
+      "/usr/include/linux/virtio_crypto.h",
+      "/usr/include/rdma/rdma_netlink.h",
+      "/usr/include/sound/asound.h"
+    ],
+    "addedPaths": [],
+    "removedPaths": [],
+    "status": "Native SHA256 baseline and GPU impact require verification; not classified unaffected"
+  },
+  "metadataQuery": {
+    "helperImage": "ghcr.io/ggml-org/llama.cpp@sha256:472fde764c6c0d48d76f6563aeef68fedb7bb3514b2e2b5b71997cae26412ccb",
+    "helperPlatform": "linux/arm64",
+    "aptVersion": "3.2.1ubuntu0.1",
+    "targetPackageArchitecture": "amd64",
+    "operation": "Authenticated metadata query and package download only; no target package installation/execution",
+    "independentGpgvSignaturesVerified": 3,
+    "authenticatedIndexesVerified": 6,
+    "downloadedOsPayloadsVerified": 15,
+    "downloadedPythonWheelVerified": true
+  }
+}
