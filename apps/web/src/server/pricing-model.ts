@@ -6,6 +6,7 @@ export interface PricingDocumentModel {
   interval: 'month' | 'year';
   plans: inferRouterOutputs<AppRouter>['billing']['plans'];
   authenticated: boolean;
+  admin?: boolean;
   currentPlan?: string;
   unavailable: boolean;
   canceled: boolean;

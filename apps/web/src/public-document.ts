@@ -1,3 +1,4 @@
+import { initializeDocumentLogout } from './lib/document-logout';
 import { LANDING_PLACEMENTS } from './lib/landingEvents';
 import { startLandingVisit, trackLandingEvent } from './lib/landingAnalytics';
 
@@ -126,3 +127,5 @@ if (header) {
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(header.querySelector('header')!);
   for (const link of header.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) link.hash = location.hash;
 }
+
+initializeDocumentLogout(document);
