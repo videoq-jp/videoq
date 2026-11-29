@@ -31,7 +31,7 @@ import {
 import { VideoCourseCreateModal } from '@/components/video/VideoCourseCreateModal';
 import { Button } from '@/components/ui/button';
 import { UtilityLink } from '@/components/ui/utility-link';
-import { ChipLabel } from '@/components/ui/chip-label';
+import { VideoCourseRowView } from '@/components/video/VideoCourseRowView';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { MenuList, MenuListItem } from '@/components/ui/menu-list';
 import {
@@ -79,8 +79,13 @@ function SortableCourseRow({
       style={style}
       className={`border-b border-solid-gray-200 ${isDragging ? 'z-50 bg-white' : ''}`}
     >
-      <div className="flex w-full items-start gap-2 px-2 py-3 md:items-center md:gap-3 md:px-4">
-        {canReorder && (
+      <VideoCourseRowView
+        name={course.name}
+        description={course.description || t('common.messages.noDescription')}
+        videoCountLabel={t('videos.courses.videoCount', { count: course.video_count })}
+        memberLabel={course.access_role === 'member' ? t('videos.courses.memberBadge') : undefined}
+        open={(content, className) => <button type="button" onClick={() => onOpen(course.id)} className={className}>{content}</button>}
+        dragHandle={canReorder && (
           <button
             ref={setActivatorNodeRef}
             type="button"
@@ -94,33 +99,8 @@ function SortableCourseRow({
             <GripVertical className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
-
-        <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-3">
-          <button
-            type="button"
-            onClick={() => onOpen(course.id)}
-            className="min-w-0 flex-1 text-left focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:bg-yellow-300"
-          >
-            <span className="block truncate text-std-17B-170 text-solid-gray-800 hover:underline">
-              {course.name}
-            </span>
-            <span className="mt-1 block truncate text-std-17N-170 text-solid-gray-600">
-              {course.description || t('common.messages.noDescription')}
-            </span>
-          </button>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <ChipLabel variant="filled-1" color="blue" className="min-h-0 shrink-0 text-oln-14N-100">
-              {t('videos.courses.videoCount', { count: course.video_count })}
-            </ChipLabel>
-            {course.access_role === 'member' ? (
-              <ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">
-                {t('videos.courses.memberBadge')}
-              </ChipLabel>
-            ) : null}
-
-            <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
-              {canReorder && (
+        actions={<>
+          {canReorder && (
                 <>
                   <Button
                     type="button"
@@ -162,10 +142,8 @@ function SortableCourseRow({
               >
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+        </>}
+      />
     </MenuListItem>
   );
 }
