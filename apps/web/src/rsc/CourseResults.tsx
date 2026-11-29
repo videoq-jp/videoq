@@ -1,14 +1,14 @@
 'use client';
-import { cloneElement, useCallback, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { useCourseHistory, type SavedCourseRows } from './LibraryHistory';
 import { preparedElement } from './prepared-element';
 import { useFetcher, useNavigation, useRevalidator } from 'react-router';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
-import { CourseOrdering, type PreparedCourseRow } from './CourseOrdering';
+import { CourseOrdering } from './CourseOrdering';
 import type { loader } from './course-page-route';
-type Response = Awaited<ReturnType<typeof loader>>['append'];
-type Rows = { owned: PreparedCourseRow[]; joined: PreparedCourseRow[] };
-type Page = { busy: boolean; failed: boolean; more: boolean; response?: Extract<Response, { ok: true }> };
+type Rows = SavedCourseRows;
+type Page = { busy: boolean; failed: boolean; more: boolean; response?: Rows };
 type View = { identity: string; base: string; snapshot: string; first: Rows; count: number; pages: Record<number, Page> };
 const through = (pages: View['pages'], last: number) => Object.fromEntries(Object.entries(pages).filter(([page]) => Number(page) <= last));
 
@@ -17,7 +17,12 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
   list: ReactElement<ComponentProps<'ul'>>; joinedHeading: ReactNode; empty: ReactNode; failure: ReactNode; retry: ReactElement<ComponentProps<'button'>>; loadingLabel: string;
 }) {
   const identity = JSON.stringify([subject, action]);
-  const initial = (): View => ({ identity, base: snapshot, snapshot, first, count: 0, pages: {} });
+  const history = useCourseHistory(subject);
+  const initial = (): View => {
+    const saved = history?.read(identity);
+    const pages = Object.fromEntries(Object.entries(saved?.rows ?? {}).map(([page, response]) => [page, { busy: true, failed: false, more: false, response }]));
+    return { identity, base: snapshot, snapshot, first, count: saved?.count ?? 0, pages };
+  };
   const [view, setView] = useState<View>(initial);
   const same = view.identity === identity;
   const count = same && (hasNext || unavailable) ? view.count : 0;
@@ -32,7 +37,7 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
   const busy = pages.some(({ state }) => !state || state.busy);
   const more = count ? current.pages[count + 1]?.more ?? false : hasNext;
   const rows: Rows = { owned: [], joined: [] }, seen = new Set<number>();
-  const sources = [unavailable ? current.first : first, ...pages.slice(0, end).map(({ state }) => state?.response).filter((value): value is Extract<Response, { ok: true }> => !!value)];
+  const sources = [unavailable ? current.first : first, ...pages.slice(0, end).map(({ state }) => state?.response).filter((value): value is Rows => !!value)];
   for (const source of sources) for (const kind of ['owned', 'joined'] as const) for (const row of source[kind]) {
     if (!seen.has(row.id)) { seen.add(row.id); rows[kind].push(row); }
   }
@@ -44,6 +49,20 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
       return { ...current, pages: { ...current.pages, [page]: value } };
     });
   }, [identity]);
+  useEffect(() => {
+    const save = () => {
+      if (view.identity !== identity) return;
+      let count = 0;
+      const rows: Record<number, Rows> = {};
+      while (count < view.count && view.pages[count + 2]?.response) {
+        count++;
+        const { owned, joined } = view.pages[count + 1].response!;
+        rows[count + 1] = { owned, joined };
+      }
+      history?.save(identity, { count, rows });
+    };
+    save(); return save;
+  }, [history, identity, view]);
   const retries = useRef(new Map<number, () => void>());
   const register = useCallback((page: number, retry: (() => void) | null) => { if (retry) retries.current.set(page, retry); else retries.current.delete(page); }, []);
   const allowed = useRef(false);
@@ -63,17 +82,17 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
       <div ref={sentinel} data-testid="courses-infinite-scroll-sentinel" />
       {busy && <div className="flex justify-center mt-4"><span role="status" className="text-std-17N-170 text-solid-gray-600">{loadingLabel}</span></div>}
     </div>
-    {pages.slice(0, end).map(({ page }) => <CoursePage key={`${identity}:${page}`} action={action} base={current.base} subject={subject} page={page} report={report} register={register} />)}
+    {pages.slice(0, end).map(({ page }) => <CoursePage key={`${identity}:${page}`} action={action} base={current.base} subject={subject} page={page} report={report} register={register} initial={current.pages[page]?.response} />)}
   </>;
 }
-function CoursePage({ action, base, subject, page, report, register }: {
-  action: string; base: string; subject: string; page: number; report: (page: number, value: Page) => void; register: (page: number, retry: (() => void) | null) => void;
+function CoursePage({ action, base, subject, page, report, register, initial }: {
+  action: string; base: string; subject: string; page: number; initial?: Rows; report: (page: number, value: Page) => void; register: (page: number, retry: (() => void) | null) => void;
 }) {
   const { load, data, state } = useFetcher<typeof loader>();
   const response = data?.append;
   const belongs = response?.base === base && response.page === page;
   const accepted = belongs && response.ok && response.subject === subject;
-  const [saved, setSaved] = useState<Extract<Response, { ok: true }> | undefined>();
+  const [saved, setSaved] = useState<Rows | undefined>(initial);
   if (accepted && saved !== response) setSaved(response);
   const request = useCallback(() => { void load(`${action}?page=${page}&_append=${encodeURIComponent(base)}`); }, [load, action, page, base]);
   useLayoutEffect(() => { request(); register(page, request); return () => register(page, null); }, [request, register, page]);
