@@ -124,3 +124,16 @@ silently discarded as non-C source. Final-image package/file inventory,
 absence of kernel binaries/modules and affected implementation code,
 canonical runtime binding and GPU-impact work remain required. This does
 not assess or patch a host kernel, GPU driver or customer cluster.
+
+Primary-source inputs can be checked independently with Python3.11+:
+`python3 verify_kernel_sources.py --inputs provenance/kernel-cna-review-inputs.json
+--records /directory/of/pinned/CVE-records --raw-scan /candidate/security.json.grype.json`
+(join the command onto one line). The record directory contains each exact
+`CVE-....json` downloaded from its pinned `source` URL. Every record's SHA256,
+CVE ID, published state, Linux CNA identity, affected product and program-file
+set must match. The full raw High/Critical/Unknown set must be covered exactly;
+missing/duplicate/unreviewed IDs fail. The verifier distinguishes internal and
+exported headers and rejects unreviewed UAPI architecture mappings. Its output
+explicitly does not provide runtime, host-kernel or GPU clearance. The 198
+retained primary records passed this source-only check; image qualification is
+still pending. Failure/recovery and namespace controls are part of the unit suite.
