@@ -30,7 +30,7 @@ async function checkWebRelease(origin, expectedVersion, fetcher = fetch) {
   const nonce = document.headers.get('Content-Security-Policy')?.match(/'nonce-([^']+)'/)?.[1];
   if (!nonce) throw Error('WEB_NONCE_MISSING');
   const html = await text(document, 256 * 1024);
-  const scripts = [...html.matchAll(/<script\b([^>]*)>/g)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
   if (!scripts.length || scripts.some(([, attributes]) => !attributes.includes(`nonce="${nonce}"`))) throw Error('WEB_SCRIPT_NONCE_MISMATCH');
   const flight = await request('/login.rsc');
   if (flight.status !== 200 || !flight.headers.get('Content-Type')?.startsWith('text/x-component') ||

@@ -90,7 +90,7 @@ test('workerd HTML scripts use its CSP nonce and public documents stay static', 
   assert.ok(start >= 0 && end > start);
   const recover = runInNewContext(html.slice(start, end) + ';__videoqRecover', { window: { addEventListener() {} } });
   assert.equal(typeof recover, 'function', 'the bundled bootstrap must not depend on server-only helper functions');
-  const scripts = [...html.matchAll(/<script\b([^>]*)>/g)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
   assert.ok(scripts.length);
   for (const [, attributes] of scripts) assert.ok(attributes.includes(`nonce="${nonce}"`));
   const publicPage = await harness.fetch('/');

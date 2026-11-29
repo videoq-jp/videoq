@@ -65,7 +65,7 @@ test('renders nonce-protected localized HTML and private Flight payloads', async
     const nonce = csp.match(/'nonce-([^']+)'/)[1];
     const html = await response.text();
     assert.match(html, new RegExp(`<html lang="${lang}"`));
-    const scripts = [...html.matchAll(/<script\b([^>]*)>/g)];
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
     assert.ok(scripts.length > 0);
     for (const [, attributes] of scripts) assert.ok(attributes.includes(`nonce="${nonce}"`));
     const flight = await fetch(origin + path + '.rsc');

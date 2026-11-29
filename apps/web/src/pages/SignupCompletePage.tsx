@@ -26,7 +26,7 @@ export default function SignupCompletePage({ method }: { method: 'google' | 'ema
   useEffect(() => {
     if (callbackFailed || session.isPending || session.error || !userId || !verificationReady) return;
     completeSignupTracking(method);
-    navigate(next, { replace: true });
+    void navigate(next, { replace: true });
   }, [callbackFailed, session.isPending, session.error, userId, verificationReady, method, navigate, next]);
 
   if (callbackFailed || (!session.isPending && (session.error || !userId || !verificationReady))) {

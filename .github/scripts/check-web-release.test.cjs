@@ -46,3 +46,13 @@ test('missing script nonce and oversized health responses fail the gate', async 
     '/__health/web': () => new Response('x'.repeat(4097), { headers: { 'Cache-Control': 'no-store' } }),
   })), /WEB_RELEASE_BODY_LIMIT/);
 });
+
+
+test('uppercase script tags cannot bypass nonce verification', async () => {
+  await assert.rejects(checkWebRelease('https://web.example.test', 'release-v2', fixture({
+    '/login': () => new Response('<script nonce="fixture-nonce">void 0</script><SCRIPT>invalid</SCRIPT>', { headers: {
+      'Content-Type': 'text/html', 'X-VideoQ-Release': 'release-v2', 'Cache-Control': 'private, no-store',
+      'Content-Security-Policy': "script-src 'self' 'nonce-fixture-nonce'",
+    } }),
+  })), /WEB_SCRIPT_NONCE_MISMATCH/);
+});

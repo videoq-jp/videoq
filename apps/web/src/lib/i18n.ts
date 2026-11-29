@@ -64,12 +64,12 @@ export function useI18nNavigate() {
   const { i18n } = useTranslation();
   return useCallback((to: string | number, options?: { replace?: boolean }) => {
     if (typeof to === 'number') {
-      navigate(to);
+      void navigate(to);
       return;
     }
     const locale = i18n.language as Locale;
     const localizedPath = addLocalePrefix(to, locale);
-    navigate(localizedPath, options);
+    void navigate(localizedPath, options);
   }, [navigate, i18n.language]);
 }
 

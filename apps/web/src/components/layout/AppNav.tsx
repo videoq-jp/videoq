@@ -103,7 +103,7 @@ export function AppNav({ activePage }: AppNavProps) {
   const switchLocale = (next: Locale) => {
     setPreferredLocale(next);
     const pathWithoutLocale = removeLocalePrefix(location.pathname);
-    routerNavigate(`${addLocalePrefix(pathWithoutLocale, next)}${location.search}${location.hash}`);
+    void routerNavigate(`${addLocalePrefix(pathWithoutLocale, next)}${location.search}${location.hash}`);
     setIsLangOpen(false);
   };
 

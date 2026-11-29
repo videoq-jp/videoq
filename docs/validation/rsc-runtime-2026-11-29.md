@@ -118,8 +118,10 @@ RSC/manifest versions. The nonce-authorized bootstrap handles missing entry and
 Vite preload errors with a bounded reload/manual fallback. Recovery uses raw
 browser JavaScript so Wrangler's server helper injection cannot break it.
 After changing serialization to raw source, its six behavior tests and actual
-  workerd emitted-factory check passed; a fresh browser check of that latest
-  serialization is still required.
+workerd emitted-factory check passed. Fresh browser checks also passed on both
+workerd and the Node container: password visibility controls worked on both,
+RSC signup navigation worked on workerd, and the on-premises login correctly
+omitted SaaS signup. See [bootstrap evidence](rsc-runtime-2026-11-29/final-bootstrap.json).
 
 ## Cancellation scope
 
@@ -142,7 +144,6 @@ or verify this transport limitation before claiming complete disconnect coverage
 
 - Complete authenticated dashboard/account/share browser flows beyond the admin
   and library cases above.
-- Recheck browser bootstrap after the raw-source fix on both runtimes.
 - Revisit the known local HTTP/1 cancellation TODO and verify Cloudflare edge
   behavior when the release can be exercised there.
 - Run CI for the concrete PR and retain the existing JS budget guard. All
