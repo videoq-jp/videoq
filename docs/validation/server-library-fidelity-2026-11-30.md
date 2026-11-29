@@ -28,10 +28,10 @@ The unchanged budget sums individual gzip level-9 JS files and executable inline
 
 | Route | Gzip accounting | Limit |
 | --- | ---: | ---: |
-| Dashboard JA | 145,046 B | 150,000 B |
+| Dashboard JA | 145,045 B | 150,000 B |
 | Dashboard EN | 143,982 B | 150,000 B |
-| Library JA, 24 rows + tags | 149,892 B | 150,000 B |
-| Library EN, 24 rows + tags | 149,786 B | 150,000 B |
+| Library JA, 24 rows + tags | 149,893 B | 150,000 B |
+| Library EN, 24 rows + tags | 149,789 B | 150,000 B |
 
 The initial closure contains the router/React runtime and small controllers. It excludes tRPC, Query, i18n dictionaries, charts, conversion/upload SDKs, Radix Select, presentation factories and Tailwind merge. The raw payload must still be considered: the full-page fixture is materially larger than the original one-row sample, and the remaining gzip headroom is small.
 
@@ -44,7 +44,7 @@ The before/after budget reports are saved under `artifacts/server-library-fideli
 - The final full frontend/RSC build and 24-card capture passed in an isolated worktree using the same installed dependencies and current source. Final type checking and ESLint also passed.
 - The full unit suite passed 153 files / 1,710 tests with 94.74% line coverage after the application-history cache follow-up. The shared resource-ID module also passed the API consumer tests (44 tests) and package type checking.
 - Relevant follow-up tests verify server-row metadata minimization, SSR without media requests, dialog direct URLs/focus, filter state, menu dismissal/locale navigation and rejecting another owner's appended rows.
-- The actual Node renderer passed 36 HTTP/runtime/security tests, including font links, rendered library controls, one main landmark, localized no-match state, safe errors and the isolated next-page Flight contract.
+- The actual Node renderer passed 37 HTTP/runtime/security tests, including font links, rendered library controls, one main landmark, localized no-match state, safe errors and the isolated next-page Flight contract.
 - The real local workerd renderer passed 10 tests, including the next-page Flight and recoverable list failure. The pre-existing HTTP/1 pre-header disconnect limitation remains one explicit TODO; explicit Request cancellation is tested separately.
 - Neither scan gates nor coverage thresholds were lowered. The registry import-boundary test remains unchanged. Button's existing event/disabled behavior remains in its original wrapper; Server-rendered controls share its style definitions.
 
@@ -139,3 +139,15 @@ This proves component behavior in the actual memory Router and server
 contracts, not final browser/RSC patch behavior. Browser scroll restoration,
 returning after document unload, BFCache cases and locale-switch range
 retention remain incomplete. The broader migration is still active.
+
+## Public locale-query integration
+
+The inherited public header now preserves complete query/fragment state,
+including subsequent native history/hash events and pricing interval changes.
+Pricing SSR also retains all query parameters in script-disabled locale links.
+At integrated source `5241b0c534e2254109c1828111e392ee628ec4b5`,
+the pinned Node/npm isolated build and 37 Node runtime tests passed. The
+unchanged 24-card budget reports 149,893 B JA / 149,789 B EN; public documents
+report 3,211 B. The report is `javascript-locale-query-integrated.json` in the
+artifact directory. This integration did not add browser execution evidence;
+full-suite/history snapshots above retain their own recorded source revisions.
