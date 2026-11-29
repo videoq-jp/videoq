@@ -213,6 +213,7 @@ test('server library documents contain results, filters and one persistent appli
   const html = await missing.text();
   assert.equal(missing.status, 200);
   assert.match(html, /No videos match these conditions/);
+  assert.match(html, /<ul(?=[^>]*hidden)(?=[^>]*border-t)[^>]*>/, 'empty results keep the controller mounted to clear remembered pages');
   assert.doesNotMatch(html, /href="\/en\/videos\/7"/);
 });
 

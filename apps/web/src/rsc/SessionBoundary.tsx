@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
+import { LibraryHistory } from './LibraryHistory';
+
 import { SESSION_CHANGING_EVENT as changingEvent, SESSION_CHECK_EVENT as checkEvent, notifySession } from '../lib/session-events';
 
 /** Persists in the root: route changes cannot reset the document's account owner. */
@@ -88,7 +90,7 @@ export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingL
     return () => { clearTimeout(timer); };
   }, [check, expiresAt, subject]);
   return <>
-    <div ref={content} hidden={status !== 'ready' || (subject !== null && owner !== subject)}>{children}</div>
+    <div ref={content} hidden={status !== 'ready' || (subject !== null && owner !== subject)}><LibraryHistory subject={subject}>{children}</LibraryHistory></div>
     {status === 'checking' && <p role="status" className="p-6">{checkingLabel}</p>}
     {status === 'failed' && <div role="alert" className="p-6"><p>{failureLabel}</p><button type="button" onClick={() => { void check(); }}>{retryLabel}</button></div>}
   </>;

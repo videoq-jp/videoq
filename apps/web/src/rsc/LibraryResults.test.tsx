@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
+import { createMemoryRouter, RouterProvider, useLoaderData, Outlet } from 'react-router';
+import { LibraryHistory } from './LibraryHistory';
 import { LibraryResults } from './LibraryResults';
 import { SESSION_CHECK_EVENT } from '../lib/session-events';
 import { libraryParameters, librarySearch } from '../lib/video-library-parameters';
@@ -57,7 +58,7 @@ describe('server rendered infinite list', () => {
 });
 
 type FrameState = { revision: number; subject: string; hasNext: boolean; lastPage: number };
-function refreshingLibrary() {
+function refreshingLibrary(history = false) {
   vi.stubGlobal('IntersectionObserver', class { constructor(callback: IntersectionObserverCallback) { intersect = callback; } observe() {} disconnect() {} });
   const frame: FrameState = { revision: 1, subject: 'member', hasNext: true, lastPage: 3 };
   const reply = (request: Request, captured: FrameState) => {
@@ -75,10 +76,14 @@ function refreshingLibrary() {
     const data = useLoaderData<ReturnType<typeof frameData>>();
     return <LibraryResults action="/videos/_page" filter={data.filter} subject={data.subject} snapshot={data.snapshot} firstPage={1} hasNext={data.hasNext} loadingLabel="Loading more" failureLabel="Unavailable" retryLabel="Retry"><ul><li>First {data.subject} r{data.revision}</li></ul></LibraryResults>;
   }
-  const router = createMemoryRouter([
+  const routes = [
     { id: 'page', path: '/videos/_page', loader: pageLoader, shouldRevalidate },
-    { id: 'library', path: '/videos', loader: ({ request }) => frameData(request), element: <Frame /> },
-  ], { initialEntries: ['/videos?tags=2'], hydrationData: { loaderData: { library: frameData(new Request('https://web.test/videos?tags=2')) } } });
+    { id: 'library', path: '/videos', loader: ({ request }: { request: Request }) => frameData(request), element: <Frame /> },
+    { path: '/elsewhere', element: <p>Another screen</p> },
+  ];
+  function Owner() { const data = useLoaderData<{ subject: string }>(); return <LibraryHistory subject={data.subject}><Outlet /></LibraryHistory>; }
+  const router = createMemoryRouter(history ? [{ id: 'owner', loader: () => ({ subject: frame.subject }), shouldRevalidate: () => true, element: <Owner />, children: routes }] : routes,
+    { initialEntries: ['/videos?tags=2'], hydrationData: { loaderData: { owner: { subject: frame.subject }, library: frameData(new Request('https://web.test/videos?tags=2')) } } });
   render(<RouterProvider router={router} />);
   return { router, frame, pageLoader, reply, respond: (handler: typeof respond) => { respond = handler; } };
 }
@@ -200,4 +205,142 @@ describe('loaded library pages during root revalidation', () => {
     expect(screen.getByText('First member r2')).toBeVisible();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
   });
+});
+
+describe('library history across route unmounts', () => {
+  it('shows owned cached rows on back navigation and refreshes each loaded page once', async () => {
+    const h = refreshingLibrary(true);
+    await nextPage('Page 2 member r1'); await nextPage('Page 3 member r1');
+    await act(async () => { await h.router.navigate('/elsewhere'); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    h.frame.revision = 2;
+    const pending: (() => void)[] = [];
+    h.respond((request, captured) => new Promise(resolve => { pending.push(() => resolve(h.reply(request, captured))); }));
+    await act(async () => { await h.router.navigate(-1); });
+    expect(screen.getByText('Page 2 member r1')).toBeVisible();
+    expect(screen.getByText('Page 3 member r1')).toBeVisible();
+    await waitFor(() => expect(pending).toHaveLength(2));
+    await act(async () => { pending.forEach(finish => finish()); });
+    expect(await screen.findByText('Page 2 member r2')).toBeVisible();
+    expect(screen.getByText('Page 3 member r2')).toBeVisible();
+    expect(h.pageLoader).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps filters separate and restores a previously visited filter', async () => {
+    const h = refreshingLibrary(true);
+    await nextPage('Page 2 member r1');
+    await act(async () => { await h.router.navigate('/videos?tags=3'); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    let finish!: () => void;
+    h.frame.revision = 2;
+    h.respond((request, captured) => new Promise(resolve => { finish = () => resolve(h.reply(request, captured)); }));
+    await act(async () => { await h.router.navigate('/videos?tags=2'); });
+    expect(screen.getByText('Page 2 member r1')).toBeVisible();
+    await waitFor(() => expect(finish).toBeTypeOf('function'));
+    await act(async () => { finish(); });
+    expect(await screen.findByText('Page 2 member r2')).toBeVisible();
+    expect(h.pageLoader).toHaveBeenCalledTimes(2);
+  });
+
+  it('discards history on an owner change, including switching back to that owner', async () => {
+    const h = refreshingLibrary(true);
+    await nextPage('Page 2 member r1');
+    await act(async () => { await h.router.navigate('/elsewhere'); });
+    h.frame.subject = 'other';
+    await act(async () => { await h.router.navigate(-1); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    await act(async () => { await h.router.navigate('/elsewhere'); });
+    h.frame.subject = 'member';
+    await act(async () => { await h.router.navigate(-1); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    expect(h.pageLoader).toHaveBeenCalledTimes(1);
+  });
+
+  it('expires rows five minutes after leaving the view', async () => {
+    const h = refreshingLibrary(true);
+    await nextPage('Page 2 member r1');
+    await act(async () => { await h.router.navigate('/elsewhere'); });
+    const later = Date.now() + 5 * 60 * 1000 + 1;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    await act(async () => { await h.router.navigate(-1); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    expect(h.pageLoader).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not remember an unaccepted pending page or reveal its late reply', async () => {
+    const h = refreshingLibrary(true);
+    let finish!: () => void;
+    h.respond((request, captured) => new Promise(resolve => { finish = () => resolve(h.reply(request, captured)); }));
+    act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+    await waitFor(() => expect(finish).toBeTypeOf('function'));
+    await act(async () => { await h.router.navigate('/elsewhere'); });
+    await act(async () => { await h.router.navigate(-1); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    await act(async () => { finish(); });
+    expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+    expect(h.pageLoader).toHaveBeenCalledTimes(1);
+  });
+});
+
+it('forgets cached pages when a fresh first page has no continuation', async () => {
+  const h = refreshingLibrary(true);
+  await nextPage('Page 2 member r1');
+  await act(async () => { await h.router.navigate('/elsewhere'); });
+  h.frame.hasNext = false;
+  await act(async () => { await h.router.navigate(-1); });
+  expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+  await act(async () => { await h.router.navigate('/elsewhere'); });
+  h.frame.hasNext = true;
+  await act(async () => { await h.router.navigate(-1); });
+  expect(screen.queryByText('Page 2 member r1')).not.toBeInTheDocument();
+  expect(h.pageLoader).toHaveBeenCalledTimes(1);
+});
+
+it('does not revive rows cleared by a fresh first page while staying on the route', async () => {
+  const h = refreshingLibrary(true);
+  await nextPage('Page 2 member r1');
+  h.frame.hasNext = false;
+  await act(async () => { await h.router.revalidate(); });
+  expect(screen.queryByText(/^Page 2/)).not.toBeInTheDocument();
+  h.frame.hasNext = true; h.frame.revision = 2;
+  let finish!: () => void;
+  h.respond((request, captured) => new Promise(resolve => { finish = () => resolve(h.reply(request, captured)); }));
+  await act(async () => { await h.router.revalidate(); });
+  act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  expect(screen.queryByText(/^Page 2/)).not.toBeInTheDocument();
+  await act(async () => { finish(); });
+  expect(await screen.findByText('Page 2 member r2')).toBeVisible();
+});
+
+it('forgets truncated pages before a later append and ignores their old held reply', async () => {
+  const h = refreshingLibrary(true);
+  await nextPage('Page 2 member r1'); await nextPage('Page 3 member r1');
+  h.frame.revision = 2;
+  h.respond(request => ({ append: { ok: false, base: new URL(request.url).searchParams.get('_append') } }));
+  await act(async () => { await h.router.revalidate(); });
+  const retries = await screen.findAllByRole('button', { name: 'Retry' });
+  expect(retries).toHaveLength(2);
+  let old!: () => void;
+  h.frame.revision = 3;
+  h.respond((request, captured) => Number(new URL(request.url).searchParams.get('page')) === 3
+    ? new Promise(resolve => { old = () => resolve(h.reply(request, captured)); }) : h.reply(request, captured));
+  fireEvent.click(retries[1]);
+  await waitFor(() => expect(old).toBeTypeOf('function'));
+  h.frame.revision = 4; h.frame.lastPage = 2;
+  fireEvent.click(retries[0]);
+  await waitFor(() => expect(screen.queryByText('Page 3 member r1')).not.toBeInTheDocument());
+  await act(async () => { old(); });
+  expect(screen.queryByText('Page 3 member r3')).not.toBeInTheDocument();
+  h.frame.revision = 5; h.frame.lastPage = 3;
+  let finish!: () => void;
+  h.respond((request, captured) => Number(new URL(request.url).searchParams.get('page')) === 3
+    ? new Promise(resolve => { finish = () => resolve(h.reply(request, captured)); }) : h.reply(request, captured));
+  await act(async () => { await h.router.revalidate(); });
+  await screen.findByText('Page 2 member r5');
+  act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  expect(screen.queryByText(/^Page 3/)).not.toBeInTheDocument();
+  await act(async () => { finish(); });
+  expect(await screen.findByText('Page 3 member r5')).toBeVisible();
 });
