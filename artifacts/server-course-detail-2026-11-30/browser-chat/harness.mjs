@@ -8,6 +8,7 @@ import { appendFile } from 'node:fs/promises';
 import baseApi from '../../../apps/web/scripts/fixtures/rsc-api.mjs';
 import builtRenderer from '../../../apps/web/build/rsc/server/index.js';
 import { createFlightGate } from '../../server-shared-course-2026-11-30/browser-late-flight/gate.mjs';
+import { createIdentityFixture } from '../../server-shared-course-2026-11-30/browser-owner/identity-fixture.mjs';
 // Optional local-only capability state for physical browser revocation checks.
 const sharedControlPath = process.env.VIDEOQ_SHARED_CONTROL;
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
@@ -20,6 +21,7 @@ const history = [
 ];
 const api = { async fetch(request) {
   const url = new URL(request.url);
+  if (url.pathname === '/api/auth/get-session') await appendFile(logPath, JSON.stringify({ kind: 'session-read', owner: request.headers.get('cookie')?.includes('better-auth.session_token=admin') ? 'admin' : request.headers.get('cookie')?.includes('better-auth.session_token=member') ? 'member' : 'visitor' }) + '\n');
   const names = url.pathname.slice('/api/trpc/'.length).split(',');
   if (deletableCourse && url.pathname === '/api/trpc/courses.delete' && request.method === 'POST') {
     const input = await request.json();
@@ -66,9 +68,11 @@ const spa = createPerformanceServer({ authenticated: true, dist: process.env.VID
 const apiHandler = createRequestListener(request => api.fetch(request));
 const flightGate = createFlightGate({ controlPath: sharedControlPath, renderer: builtRenderer, logPath,
   runtime: { apiOrigin: 'https://api.fixture.invalid', release: 'fidelity-fixture', environment: 'test', fetchApi: request => api.fetch(request) } });
+const identityFixture = createIdentityFixture(logPath);
 const gateways = [];
 for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
   const gateway = createServer(async (request, response) => {
+    if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/identity') return identityFixture(request, response);
     if (mode === 'rsc' && await flightGate(request, response)) return;
     if (request.url.startsWith('/api/')) return apiHandler(request, response);
     if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/media.webm') {

@@ -137,3 +137,11 @@ Node/Workerは日英のHTML/Flightと失効404、非公開診断／viewer非表�
 実通信の中止経路の確認であり、中止されず配送された旧結果のnonce拒否や実BFCacheの証明ではない。起動は明示したsession-check通知で、通常の別タブ認証通知／物理clickの網羅とも区別。証拠・再現手順・制限は `browser-late-flight/README.md`。本番コードは変更せず、fixture構文検査と実行で検証した。所有者切替、QA書込み、実BFCache、他の遅延競合、実転送/CPU、他Issue範囲は継続する。
 
 アプリ実装93baefddの[CI 46373027242](https://github.com/videoq-jp/videoq/actions/runs/46373027242)は成功。head SHAを照合し、各jobの状態を `ci-93baefdd.json` へ保存した。これは今回の後続fixture／証拠だけのcommitや、未実施のブラウザー受け入れ全体の結果には読み替えない。
+
+## 別タブの所有者切替・チャット／QA下書き
+
+Chromeの実UIで、loopbackの別タブから合成member/admin/visitorのHttpOnly Cookieを切り替え、既存Better Auth形式のlocalStorage通知を発行した。共有ページへテスト側でイベントをdispatchせず、実storageイベントとCookie／Serverアクセス再確認を通した。Egoの入力操作がvisibility変更を繰り返すためChromeを使用。
+
+英語PCでmember→admin→memberの未送信チャット下書き破棄、戻ったmemberから新しい質問1回の送信、adminへ切替時のmemberの質問／回答破棄を確認。QAもadmin→visitor→adminで未送信のタイトル・詳細が復活せず、再び開いたフォームが空で投稿無効になることを確認した。QA書込みは行っていない。ログのstreamは新しい質問1回だけで、共有キーqueryとcourse_idも確認。
+
+証拠・再現手順は `browser-owner/README.md`。実バックエンド、送信待ち／stream中の切替、QA書込み、他言語／端末の全操作、実BFCache等の全面受け入れとは区別。本番コード変更なし、fixture構文検査とブラウザー操作を実行した。前段d5972c04の[CI 46373704883](https://github.com/videoq-jp/videoq/actions/runs/46373704883)はhead SHAを照合して成功を記録（`ci-d5972c04.json`）。今回の後続fixtureや全未完了項目のCIと読み替えない。
