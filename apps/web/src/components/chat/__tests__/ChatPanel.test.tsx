@@ -59,6 +59,26 @@ describe('ChatPanel', () => {
     )
   })
 
+  it('retains the original composer draft and disables the panel during admission', async () => {
+    const { rerender, container } = render(<ChatPanel courseId={7} />)
+    const input = screen.getByLabelText('chat.placeholder')
+    fireEvent.change(input, { target: { value: 'Unsent draft' } })
+    rerender(<ChatPanel courseId={7} admitted={false} />)
+    expect(input).toBeDisabled()
+    expect(input).toHaveValue('Unsent draft')
+    expect(container.querySelector('[data-chat-frame]')).toHaveAttribute('inert')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(apiClient.chatStream).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'chat.history' })).toBeDisabled()
+    rerender(<ChatPanel courseId={7} />)
+    expect(screen.getByLabelText('chat.placeholder')).toBe(input)
+    expect(input).toBeEnabled()
+    expect(input).toHaveValue('Unsent draft')
+    expect(container.querySelector('[data-chat-frame]')).not.toHaveAttribute('inert')
+    await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+    await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1))
+  })
+
   it('should render greeting message', () => {
     render(<ChatPanel />)
 

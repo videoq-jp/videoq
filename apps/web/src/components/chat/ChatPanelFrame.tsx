@@ -8,13 +8,13 @@ import { ChatPanelFrameView } from './ChatPanelFrameView';
 import type { ChatPanelProps } from './ChatPanel';
 type PanelTab = 'chat' | 'history';
 
-export function ChatPanelFrame({ courseId, shareToken, showTitle = true, showHistory = true, className, tab = 'chat', onTabChange, children }: ChatPanelProps & {
+export function ChatPanelFrame({ courseId, shareToken, showTitle = true, showHistory = true, className, admitted = true, tab = 'chat', onTabChange, children }: ChatPanelProps & {
   tab?: PanelTab; onTabChange?: (tab: PanelTab) => void; children: ReactNode;
 }) {
   const { t } = useTranslation();
   const showTabs = canReadCourseHistory(courseId, shareToken) && showHistory;
   return <ChatPanelFrameView title={t('chat.title')} currentConversation={t('chat.currentConversation')} historyLabel={t('chat.history')}
-    showTitle={showTitle} showTabs={showTabs} headingLevel={shareToken ? 'h3' : 'h2'} className={className} tab={tab} onTabChange={onTabChange}>
+    inert={!admitted || undefined} showTitle={showTitle} showTabs={showTabs} headingLevel={shareToken ? 'h3' : 'h2'} className={className} tab={tab} onTabChange={onTabChange}>
     {children}
   </ChatPanelFrameView>;
 }

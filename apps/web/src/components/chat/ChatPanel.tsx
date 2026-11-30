@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ChatPanelFrame, ChatPanelLoading, ChatLoadingContent, ChatSuggestedQuestions } from './ChatPanelFrame';
 
 export interface ChatPanelProps {
+  admitted?: boolean;
   courseId?: number;
   onVideoPlay?: (videoId: number, startTime: string) => void;
   shareToken?: string;
@@ -42,6 +43,7 @@ export function ChatPanel(props: ChatPanelProps) {
 
 function ChatPanelSession({
   courseId,
+  admitted = true,
   onVideoPlay,
   shareToken,
   className,
@@ -55,7 +57,7 @@ function ChatPanelSession({
   const { t } = useTranslation();
   const [tab, setTab] = useState<PanelTab>('chat');
 
-  const conversations = useChatConversations({ courseId, shareToken, storageKey, showList: false });
+  const conversations = useChatConversations({ courseId, shareToken, storageKey, showList: false, admitted });
 
   const {
     history,
@@ -67,9 +69,11 @@ function ChatPanelSession({
     courseId,
     shareToken,
     enabled: tab === 'history',
+    admitted,
   });
 
   const navigateToVideo = (videoId: number, startTime: string) => {
+    if (!admitted) return;
     if (onVideoPlay) {
       onVideoPlay(videoId, startTime);
       return;
@@ -80,7 +84,7 @@ function ChatPanelSession({
   };
 
   return (
-    <ChatPanelFrame courseId={courseId} shareToken={shareToken} showTitle={showTitle} showHistory={showHistory} className={className} tab={tab} onTabChange={setTab}>
+    <ChatPanelFrame admitted={admitted} courseId={courseId} shareToken={shareToken} showTitle={showTitle} showHistory={showHistory} className={className} tab={tab} onTabChange={admitted ? setTab : undefined}>
       {tab === 'history' && (
         <ChatHistoryView
           history={history}
@@ -97,7 +101,7 @@ function ChatPanelSession({
             <MessageAlert type="error" message={t('chat.restoreConversationError')} />
             <Button onClick={() => void conversations.detail.refetch()}>{t('chat.retry')}</Button>
             <Button onClick={conversations.startNew}>{t('chat.continueChat')}</Button>
-          </div> : <ActiveChat key={conversations.selected.id} visible={tab === 'chat'}
+          </div> : <ActiveChat admitted={admitted} key={conversations.selected.id} visible={tab === 'chat'}
             courseId={courseId} shareToken={shareToken} conversationId={conversations.selected.id}
             initialMessages={conversations.messages} existingConversation={conversations.selected.restore} remoteBusy={conversations.remoteBusy}
             onSend={conversations.remember} onAnswer={conversations.refresh}
@@ -110,9 +114,9 @@ function ChatPanelSession({
   );
 }
 
-function ActiveChat({ initialMessages, remoteBusy, visible, onVideoNavigate, suggestedQuestions, sendSuggestedQuestions, onComposerFocus,
+function ActiveChat({ admitted, initialMessages, remoteBusy, visible, onVideoNavigate, suggestedQuestions, sendSuggestedQuestions, onComposerFocus,
   hasEarlier, loadingEarlier, onLoadEarlier, earlierError, ...options }: {
-    courseId?: number; shareToken?: string; conversationId: string; initialMessages: Message[]; existingConversation: boolean;
+    admitted: boolean; courseId?: number; shareToken?: string; conversationId: string; initialMessages: Message[]; existingConversation: boolean;
     remoteBusy: boolean; visible: boolean; onSend: () => void; onAnswer: () => void;
     onVideoNavigate: (videoId: number, startTime: string) => void;
     suggestedQuestions?: string[]; sendSuggestedQuestions?: boolean; onComposerFocus?: () => void;
@@ -121,7 +125,7 @@ function ActiveChat({ initialMessages, remoteBusy, visible, onVideoNavigate, sug
   const { t } = useTranslation();
   const [suggestionsExpanded, setSuggestionsExpanded] = useState(false);
   const suggestionsId = useId();
-  const chat = useChatMessages({ ...options, initialMessages, visible });
+  const chat = useChatMessages({ ...options, initialMessages, visible, admitted });
   const { isLoading, setMessages } = chat;
   const olderScroll = useRef<{ height: number; top: number; count: number } | null>(null);
   const wasBusy = useRef(remoteBusy);
@@ -146,6 +150,7 @@ function ActiveChat({ initialMessages, remoteBusy, visible, onVideoNavigate, sug
     }
   }, [messages.length, messagesContainerRef, handleMessagesScroll]);
   const loadEarlier = () => {
+    if (!admitted) return;
     const container = messagesContainerRef.current;
     if (container) olderScroll.current = { height: container.scrollHeight, top: container.scrollTop, count: messages.length };
     void onLoadEarlier().catch(() => { olderScroll.current = null; });
@@ -154,7 +159,7 @@ function ActiveChat({ initialMessages, remoteBusy, visible, onVideoNavigate, sug
   const hasQuestions = chat.messages.some(message => message.role === 'user');
   if (!visible) return null;
   return <>
-    {hasEarlier && <Button disabled={loadingEarlier || busy} onClick={loadEarlier}>{t('chat.loadEarlierMessages')}</Button>}
+    {hasEarlier && <Button disabled={!admitted || loadingEarlier || busy} onClick={loadEarlier}>{t('chat.loadEarlierMessages')}</Button>}
     {earlierError && <MessageAlert className="mx-4 my-2" type="error" message={t("chat.loadEarlierError")} />}
     {remoteBusy && <InlineLoading className="px-4 py-2" message={t('chat.answerInProgress')} />}
     <ChatMessagesView messages={chat.messages} isLoading={chat.isLoading}
@@ -166,12 +171,12 @@ function ActiveChat({ initialMessages, remoteBusy, visible, onVideoNavigate, sug
         {t(suggestionsExpanded ? 'chat.hideSuggestions' : 'chat.showSuggestions')}
       </Button>}
       <div id={suggestionsId} hidden={hasQuestions && !suggestionsExpanded}>
-      <ChatSuggestedQuestions questions={suggestedQuestions} disabled={busy} onSelect={question => {
+      <ChatSuggestedQuestions questions={suggestedQuestions} disabled={!admitted || busy} onSelect={question => {
         setSuggestionsExpanded(false);
         if (sendSuggestedQuestions) void chat.handleSend(question); else chat.setInput(question);
       }} />
     </div></div>}
-    <ChatComposer onFocus={() => { setSuggestionsExpanded(false); onComposerFocus?.(); }} input={chat.input} isLoading={busy} onInputChange={chat.setInput} onKeyDown={event => { if (!remoteBusy) chat.handleKeyPress(event); }}
+    <ChatComposer disabled={!admitted} onFocus={() => { setSuggestionsExpanded(false); onComposerFocus?.(); }} input={chat.input} isLoading={busy} onInputChange={chat.setInput} onKeyDown={event => { if (!remoteBusy) chat.handleKeyPress(event); }}
       onSend={() => remoteBusy ? Promise.resolve() : chat.handleSend()} />
   </>;
 }
