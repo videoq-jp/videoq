@@ -1,0 +1,14 @@
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-candidate\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-candidate\"}}"}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-candidate\"}}"}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"resize-candidate","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-candidate\"}}"}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"resize-candidate","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-baseline\"}}"}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"resize-baseline","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"resize-baseline","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
