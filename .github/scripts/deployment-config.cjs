@@ -50,8 +50,8 @@ function deploymentConfig(original, component, artifactRoot, profile = 'rsc') {
 // Called before the credentialed release step. Profile/source are supplied by
 // trusted workflow code; an artifact cannot select its own entry or profile.
 function verifyWebRelease(artifactRoot, profile, source) {
+  if (!Object.hasOwn(WEB_PROFILES, profile) || !/^[a-f0-9]{40}$/.test(source ?? '')) throw Error('EXPECTED_WEB_PROFILE_SOURCE_REQUIRED');
   const definition = WEB_PROFILES[profile];
-  if (!definition || !/^[a-f0-9]{40}$/.test(source ?? '')) throw Error('EXPECTED_WEB_PROFILE_SOURCE_REQUIRED');
   rejectSymlinks(artifactRoot);
   const manifestBytes = artifactBytes(join(artifactRoot, 'release-manifest.json'), 2 * 1024 * 1024);
   const manifest = JSON.parse(manifestBytes);
@@ -89,6 +89,7 @@ function verifyWebRelease(artifactRoot, profile, source) {
 
 function rejectSymlinks(directory) {
   if (!existsSync(directory)) throw new Error(`Missing deployment artifact: ${directory}`);
+  if (lstatSync(directory).isSymbolicLink()) throw new Error(`Artifact symlink rejected: ${directory}`);
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (lstatSync(path).isSymbolicLink()) throw new Error(`Artifact symlink rejected: ${path}`);

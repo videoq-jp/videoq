@@ -135,6 +135,7 @@ test('profiles select only source-allowlisted entries; default stays RSC', () =>
   assert.throws(() => deploymentConfig({ name: 'videoq-api' }, 'api', '/artifacts', 'bridge-spa'));
 });
 test('release verifier binds every entry to trusted profile/source and refuses renamed SPA manifests', () => {
+  for (const profile of ['constructor', '__proto__', 'toString']) assert.throws(() => verifyWebRelease('/unused', profile, 'a'.repeat(40)), /EXPECTED_WEB_PROFILE_SOURCE/);
   const root = mkdtempSync(join(tmpdir(), 'web-artifact-'));
   try {
     mkdirSync(join(root, 'web/worker'), { recursive: true }); mkdirSync(join(root, 'web/assets'), { recursive: true });
