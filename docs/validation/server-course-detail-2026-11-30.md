@@ -322,3 +322,52 @@ Prior library head `aa8310e7` passed CI 46325322087 and Storybook 66 files /
 866 cases. Actual checkout `d32228234e7fb05d5a5c4acbb55b8e8f6e375381` and source
 share tree `d56dc9e349f19be4920db30d7cdf1d2edce97d49`, verified locally and with
 the GitHub commit API. This CI result excludes later editor/operation changes.
+
+## Prepared delete and leave actions
+
+Source `a770568e98571a9e13eacacd6bad8615088ef1c0` connects the original owner-delete and member-leave
+controls to the existing confirmation provider, shared course operation lease,
+interaction-only typed transport and localized Router navigation. It retains the
+original confirmation labels/leave description, inline error placement and busy
+controls. ErrorMessage now delegates to the same pure ErrorMessageView; the banner
+heading accepts prepared content without bringing its presentation factory into
+the initial Client controller. Existing string/error behavior remains covered.
+
+The transport uses existing protected courses.delete and courseMemberships.leave
+procedures with only required IDs, credentials, locale and a cancellation/deadline
+signal. It is imported after confirmation. Existing video membership transport
+shares the same HTTP/JSON/admission handling; its prior contract tests still pass.
+HTTP and procedure 401/403 trigger one root check, non-JSON diagnostics are not
+shown, and mutation failure is never automatically retried. Chunk errors use
+translated fallback copy. API message errors retain the original inline behavior.
+
+The lease prevents concurrent edit/library/row operations. Confirmation and
+import continuations recheck admission. Owner/course/locale/role changes abort
+old requests, cancel an owned obsolete confirmation and ignore late callbacks.
+Success during an admission check waits for same-owner return; A → B → A cannot
+revive it. After a saved write, navigation failure offers read-only navigation
+retry and never resends the mutation. Cancelled/failed writes release the lease;
+saved writes retain it until navigation or scope teardown. Aborting a request is
+not claimed to undo a write accepted by the API or a navigation already started.
+
+Focused checks pass 6 files / 57 cases, covering actual confirmation, Router
+navigation, prepared controls, shared-operation integration and typed test HTTP
+transport. Full coverage passes 187 files / 2,064 cases (lines 96.00%, branches
+86.64%). Typecheck, lint, full build, Node 40 and Worker 13 pass, with the existing
+HTTP/1 cancellation TODO 1 and browser hydration disabled. The LogOut SVG has a
+permanent exact comparison to its original Lucide output.
+
+Unchanged regression budgets pass: library JA/EN 149,339/149,240 B, course list
+149,325/148,829 B and dashboard 145,629/144,569 B. These measure existing routes;
+the main detail Server route is still unconnected and its final closure remains
+unverified. Header disclosure/share/participants/dashboard, complete chat/history,
+actual protected writes and final browser/media/history/BFCache/performance remain
+incomplete. Integration must also verify the transition where the successful exit
+coincides with Server detail revalidation returning 404 after API commit; the
+current component/Router tests do not exercise that Server lookup transition.
+Evidence: verification-exit.json and javascript-exit.json.
+
+Prior editor head `f0f6e7a4` passed CI 46326815974 and Storybook 66 files /
+866 cases. Actual checkout `04fe17fafcc5a4c81b7dbe95ff878c655d6f813d` and source
+share tree `3ef46b5e581ce16e83e47cdf241a1161baa9c76c`, verified locally and through
+the GitHub commit API. This result excludes later delete/leave changes.
