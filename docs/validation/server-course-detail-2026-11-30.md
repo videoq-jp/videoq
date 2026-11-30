@@ -478,3 +478,12 @@ Source `af30751a` は元の ViewerHeaderView／BrandLogo と準備済み管理�
 ChatComposer の表示を ChatComposerView に分離し、翻訳済み placeholder/sendLabel を受け取る。既存ChatComposerは翻訳を渡すwrapperとして維持し、入力・キー・送信・focus callback、disabled／loading、Input／Button／Send SVGは同じものを使用する。後続の初期HTMLに元の入力欄を準備するための変更であり、チャットの遅延読み込み自体はまだ未接続。
 
 ChatPanel 38ケース、web型検査、変更ファイルESLintが通過。変更前HEADのChatComposerとempty／draft／loading／disabledの4状態がDOM一致（属性順のみ正規化、参照fixtureと一時testは削除）。この段階では全体coverage/build/実ブラウザーは再実施していない。ヘッダーの全体検証2,111件とは別の検証範囲。
+
+
+### チャット枠の表示分離と全体再検証
+
+Source `3b43755f` は ChatPanelFrameView へ元の枠・見出し・履歴タブ表示を分離。既存wrapperが権限判定と翻訳を行い、元と同じ表示・tab callbackを渡す。変更前head `2a8ae58a` と、ownerのchat/history、履歴なし、共有見出しの4状態でDOM一致（属性順だけ正規化）。タブclickも元と同じhistory callbackへ届く。参照fixtureと一時比較testは削除済み。
+
+ChatPanel 38件、web型検査、変更ファイルLint、全体ビルドが通過。全体190ファイル／2,111件、行96.17%、分岐86.86%。Node 40件／Worker 13件（既存HTTP/1切断TODO 1件、browser hydration false）、JS回帰予算も変更せず通過。先行の入力欄分離2a8ae58aも含めた全体検証。
+
+これは元の初期UIをServerで準備するための抽出であり、この変更だけではチャット初期JSは削減されない。チャット全体の遅延読み込み、認証確認中の送信／履歴／CSV／stream停止と下書き保持、main詳細Server経路、全画面browser・performance・履歴／BFCacheの受入は未完了。証跡: `verification-chat-presentation.json`, `javascript-chat-presentation.json`。
