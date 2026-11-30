@@ -11,6 +11,8 @@ import { createFlightGate } from '../../server-shared-course-2026-11-30/browser-
 import { createIdentityFixture } from '../../server-shared-course-2026-11-30/browser-owner/identity-fixture.mjs';
 import { createStreamFixture } from '../../server-shared-course-2026-11-30/browser-stream-owner/stream-fixture.mjs';
 import { createQaFixture } from '../../server-shared-course-2026-11-30/browser-qa-write/qa-fixture.mjs';
+import { createFlightReplay } from '../../server-shared-course-2026-11-30/browser-late-flight/replay.mjs';
+import { createDeliveryObserver } from '../../server-shared-course-2026-11-30/browser-late-flight/delivery-observer.mjs';
 // Optional local-only capability state for physical browser revocation checks.
 const sharedControlPath = process.env.VIDEOQ_SHARED_CONTROL;
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
@@ -53,6 +55,12 @@ const api = { async fetch(request) {
     const control = JSON.parse(await readFile(sharedControlPath, 'utf8'));
     const inputs = JSON.parse(url.searchParams.get('input') ?? '{}');
     const data = await response.json();
+    if (process.env.VIDEOQ_SHARED_MULTIVIDEO === 'enabled') for (const [index, name] of names.entries()) {
+      if (name === 'courses.shared' && data[index]?.result?.data?.videos?.length === 1) {
+        const original = data[index].result.data.videos[0];
+        data[index].result.data.videos.push({ ...original, id: 8, order: 1, title: 'Synthetic second lecture' });
+      }
+    }
     const result = data.map((item, index) => control.revokedSlugs?.includes(inputs[index]?.slug)
       ? { error: { message: 'private revoked fixture diagnostic', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: 'courses.shared' } } }
       : item);
@@ -77,10 +85,15 @@ const apiHandler = createRequestListener(request => api.fetch(request));
 const flightGate = createFlightGate({ controlPath: sharedControlPath, renderer: builtRenderer, logPath,
   runtime: { apiOrigin: 'https://api.fixture.invalid', release: 'fidelity-fixture', environment: 'test', fetchApi: request => api.fetch(request) } });
 const identityFixture = createIdentityFixture(logPath);
+const deliveryObserver = process.env.VIDEOQ_FLIGHT_OBSERVER === 'enabled' ? createDeliveryObserver(logPath) : null;
+const flightReplay = createFlightReplay({ controlPath: sharedControlPath, renderer: builtRenderer, logPath,
+  runtime: { apiOrigin: 'https://api.fixture.invalid', release: 'fidelity-fixture', environment: 'test', fetchApi: request => api.fetch(request) } });
 const gateways = [];
 for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
   const gateway = createServer(async (request, response) => {
+    if (deliveryObserver?.(request, response)) return;
     if (streamFixture.control(request, response)) return;
+    if (mode === 'rsc' && await flightReplay(request, response)) return;
     if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/identity') return identityFixture(request, response);
     if (mode === 'rsc' && await flightGate(request, response)) return;
     if (request.url.startsWith('/api/') || (qaFixture && request.url.startsWith('/__fixture/held-qa'))) return apiHandler(request, response);

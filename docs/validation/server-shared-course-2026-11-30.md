@@ -171,3 +171,9 @@ member認可の実Flightを完成後に保留し、質問Enter後のdisabled入�
 固定bc667f51で同じ復帰に属するvisibility/pageshow/focusは進行中checkを共有するよう修正。新たなsuspend/認証通知の再検証、失敗時の非表示、新しいServer snapshotによる再表示は維持し、AbortErrorの一律無視は行っていない。関連13テスト、型、変更Lint、RSC build、静的JS回帰予算成功。共有JA149883/EN149508で150000以内（実転送/CPUではない）。
 
 修正後、許可維持と離脱中の共有失効は各々新しい文書で実BFCache復帰が成立。許可は元の動画/概要/入力へ復帰、失効は再確認後の共有エラーでvideo/input DOM0。member下書き入力→離脱中admin切替→戻るは旧下書きなしだが、ブラウザーがno-store/JS networkを理由にBFCacheを使わず再読込したため、BFCache内所有者変更の受入にはしない。詳細/固定SHA/probe/除外ケース/画像は `browser-bfcache/README.md`。前段af8b5201 CI成功を保存。全体未完了。
+
+## 古い実Flight本文の実配送とnonce拒否
+
+4df00195 buildの英語PCで、実rendererの前のvideo8選択応答Aを保存し、新nonceの生きた要求Bへ遅れて返すstale-cache再現を実施。Bはaborted=false/response finish=true。ブラウザーの応答clone全量読取後に8569bytes/SHA256一致、要求nonce=B/配送本文nonce=Aを記録し、実配送をNode enqueueと区別した。
+
+画面は動画/概要を採用せず元のエラー/Retry。新nonceでRetryすると正常なcontrols/概要へ戻った。元要求Aそのものの未中止遅延配送ではなく、古い本文を別の生きた要求へ返した実験。全フレーム監視/DOM数/日英全操作/複合競合を主張しない。証拠と再現は `browser-replayed-flight/README.md`。本番コード変更なし、fixture構文3件成功。4df00195 CI Success成功を確認。実転送CPU等と全体受入は未完了。
