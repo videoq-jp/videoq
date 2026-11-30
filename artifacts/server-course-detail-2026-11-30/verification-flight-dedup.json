@@ -1,0 +1,60 @@
+{
+  "source": "287652d7203f69ab5fc9804024e5b359849799e7",
+  "scope": "Identical course dialog fallback presentation deduplicated by translated immutable ReactNode identity, plus shared loading/spinner nodes; no UI, operation or budget removed",
+  "checks": {
+    "focused": {
+      "files": 4,
+      "passed": 46
+    },
+    "coverage": {
+      "files": 195,
+      "passed": 2149,
+      "lines": 96.06,
+      "branches": 86.68
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 41
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptBudgets": {
+      "exitCode": 0,
+      "existingRegressionCeilings": "passed unchanged",
+      "courseDetailJa": 178840,
+      "courseDetailEn": 177902,
+      "targetGzipBytes": 180000,
+      "detailForbiddenModules": []
+    }
+  },
+  "before": {
+    "source": "f9f51645",
+    "courseDetailJa": 193969,
+    "courseDetailEn": 192060,
+    "flightJa": 149571,
+    "flightEn": 149471
+  },
+  "after": {
+    "flightJa": 107780,
+    "flightEn": 108076
+  },
+  "verified": [
+    "Dialog library/edit/share/participants/dashboard use identical shared loading, failure, retry and cancel presentation, resolving controller from nearest dialog context",
+    "Translated presentation cache keyed by per-request serverTranslations function; no account/course/session data stored in it",
+    "InlineLoadingView decorative spinner is immutable and reused without changing DOM",
+    "All original integration and full suite remain green",
+    "Individual gzip sum budgets and forbidden module gates unchanged; new detail180k target now passes in both locales"
+  ],
+  "notAcceptance": [
+    "Actual wire transfer/CPU/first interaction latency are not proved by static build accounting",
+    "Current-source full-screen JA/EN browser, hydration, physical inputs/history/BFCache and owner/late Flight acceptance remain pending",
+    "Delete success plus detail404 navigation still needs integrated acceptance",
+    "Shared-course/video-detail/admin final targets remain unmet",
+    "Worker pre-header HTTP1 cancellation remains existing TODO"
+  ]
+}

@@ -616,3 +616,12 @@ Source `f9f51645` で /videos/courses/:id と /en/videos/courses/:id を登録�
 新しい詳細のJA/EN予算計測を追加し、詳細カテゴリと同じ180,000 Bをgateにした。現在193,969/192,060 Bで**失敗、budget command exit1**。重いchat/query/chart/i18n/Lucide等の禁止初期依存は0件だが、制御とprepared Flight量の削減が必要。Flight149,571/149,471 Bはdiagnostic encodingで、HTMLに埋め込まれるため追加wire transferとして加算しない。この接続を移行完了／性能受入と扱わない。
 
 全画面日英browser・実hydration・物理入力・履歴／BFCache・owner／late APIとFlight・保存済み会話・削除成功とdetail再取得404が重なる遷移の受入は未完了。共有コース・動画詳細・adminも最終目標未達。証跡: `verification-main-route.json`, `javascript-main-route.json`。
+
+
+### 重複prepared表示の削減で詳細180k gate通過
+
+Source `287652d7` はダイアログの同じloading／failure／cancel／retry表示をimmutable ReactNodeとして共有する。library／edit／share／participants／dashboardの制御・DOMは変えず、nearest CourseDialog Contextで元の操作を選ぶ。serverTranslationsがrequestごとに作る翻訳関数をWeakMap keyとし、cacheには翻訳済み表示だけを置く（subject／course／sessionを持たない）。共通loading nodeと装飾spinnerも再利用し、Flightが同じnodeを参照できるようにする。
+
+日英detailの初期JS計測が193,969/192,060 Bから178,840/177,902 Bへ減り、180,000 B gateを両方通過。budget command exit0、既存上限・禁止依存条件は変更なし。Flight診断値は149,571/149,471 Bから107,780/108,076 B。これはHTML内encodingの値で、追加wire transferへ加算しない。UIや操作の削減、予算の緩和、依存計測の除外は行っていない。
+
+関連4ファイル46件、全体195ファイル／2,149件、行96.06%、分岐86.68%。型・全体Lint・全体build、Node41件／Worker13件通過（既存HTTP/1切断TODO1件、browser hydration false）。実ブラウザーの全画面比較／hydration／物理入力／履歴・BFCache／owner・late Flight／削除成功と404再取得が重なる遷移／実転送・CPU・初回操作latencyは未完了。共有コース・動画詳細・adminの最終JS目標も未達。証跡: `verification-flight-dedup.json`, `javascript-flight-dedup.json`。
