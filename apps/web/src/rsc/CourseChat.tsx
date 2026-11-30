@@ -1,12 +1,13 @@
 'use client';
 import { conversationStorageKey, restoreConversationSelection } from '../application/conversation-selection';
 import { Component, cloneElement, createContext, lazy, Suspense, useContext, useState, useCallback, useLayoutEffect, useRef, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
+import { useCourseChatViewer } from './course-chat-viewer-context';
 import { useSessionAdmission } from './session-admission';
 import { preparedElement } from './prepared-element';
 import { loadCourseChat } from './course-chat-loader';
 import type { CourseChatIslandProps } from './course-chat-contract';
 
-type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput' | 'onComposerMount' | 'initialSend' | 'onInitialSendAccepted' | 'initialTab'> & { initial: ReactNode };
+type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput' | 'onComposerMount' | 'initialSend' | 'onInitialSendAccepted' | 'initialTab' | 'onVideoPlay' | 'onComposerFocus'> & Partial<Pick<CourseChatIslandProps, 'onVideoPlay' | 'onComposerFocus'>> & { initial: ReactNode };
 type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void; inputRef: (node: HTMLInputElement | null) => void; focused: () => void; blurred: (related: EventTarget | null) => void; send: () => void; sending: boolean; tab: (tab: 'chat' | 'history') => void };
 function subscribeSelection(changed: () => void) { window.addEventListener('storage', changed); return () => window.removeEventListener('storage', changed); }
 const Context = createContext<Control | null>(null);
@@ -22,6 +23,7 @@ export function CourseChat(props: Props) {
 }
 function ScopedChat(props: Props) {
   const admitted = useSessionAdmission(props.subject);
+  const viewer = useCourseChatViewer();
   const [draft, change] = useState('');
   const [initialTab, setInitialTab] = useState<'chat' | 'history'>('chat');
   const [initialSend, setInitialSend] = useState<{ id: string; question: string } | undefined>();
@@ -60,7 +62,7 @@ function ScopedChat(props: Props) {
   const Island = state.Island;
   return <Context value={{ draft, admitted, change, activate, retry, inputRef, focused, blurred, send, sending: !!initialSend, tab: tab => { if (admitted && (tab !== 'history' || props.canManage)) { setInitialTab(tab); activate(); } } }}>
     {state.requested ? <ChatFailure key={state.generation} fallback={<>{props.initial}{props.failure}</>}>
-      <Suspense fallback={props.initial}><Island {...props} admitted={admitted} initialInput={draft} initialTab={initialTab} initialSend={initialSend} onInitialSendAccepted={acceptSend} onComposerMount={inputRef} loading={props.initial} /></Suspense>
+      <Suspense fallback={props.initial}><Island {...props} onVideoPlay={props.onVideoPlay ?? viewer?.onVideoPlay ?? (() => {})} onComposerFocus={props.onComposerFocus ?? viewer?.onComposerFocus ?? (() => {})} admitted={admitted} initialInput={draft} initialTab={initialTab} initialSend={initialSend} onInitialSendAccepted={acceptSend} onComposerMount={inputRef} loading={props.initial} /></Suspense>
     </ChatFailure> : props.initial}
   </Context>;
 }
