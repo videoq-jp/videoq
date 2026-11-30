@@ -1,0 +1,47 @@
+{
+  "source": "76b9398aba49752f2d84433078e2b5c515d7c902",
+  "scope": "Shared legacy viewer layout behavior, prepared course viewer Client controller and Server frame/tab factories. Main Server detail route not connected.",
+  "checks": {
+    "focused": {
+      "files": 4,
+      "passed": 55
+    },
+    "coverage": {
+      "files": 175,
+      "passed": 1932,
+      "lines": 95.62,
+      "branches": 86.07
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed; production code unchanged after build, hydration test added afterward and checked by final typecheck/lint/unit suite",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed, unchanged",
+    "mainPlayerComparison": {
+      "reference": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+      "passed": 4,
+      "variants": [
+        "empty course",
+        "native file",
+        "missing file",
+        "YouTube"
+      ],
+      "method": "Temporary GroupPlayerPanel function extracted verbatim from immutable main and its original ViewerPlayerFrame module, rendered beside new Server-prepared frame with real selection/viewer contexts. Compared DOM HTML after normalizing generated id and aria-controls values. Temporary fixtures removed."
+    },
+    "mobileHydration": "ReactDOM hydrateRoot in JSDOM, desktop server snapshot at 600px, no recoverable error, same video DOM and currentTime preserved; not real browser Flight hydration."
+  },
+  "remaining": [
+    "Main route and full original controls/dialog/chat/QA integration",
+    "Actual Flight/browser/native/YouTube playback",
+    "Desktop/mobile and Japanese/English whole-page visual fidelity",
+    "History/BFCache/physical input",
+    "Browser CPU/transfer and final detail budget"
+  ]
+}

@@ -27,7 +27,7 @@ export function deferredCourseDrag(onState: (state: DeferredCourseDragState) => 
     });
   };
   return {
-    start() { active = true; epoch++; pending = null; buffer = courseGestureBuffer(); },
+    start() { active = true; epoch++; pending = null; buffer = courseGestureBuffer(); emit(false, false); },
     stop() { active = false; epoch++; clearTimeout(timer); pending = null; buffer.dispose(); },
     warmup,
     hasInput: () => buffer.peek() !== null,

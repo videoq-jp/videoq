@@ -437,6 +437,19 @@ describe('ApiClient protocol adapters', () => {
     expect(uploadedFile.size).toBe(file.size);
   });
 
+  it('does not create a download after cancellation while the CSV body is arriving', async () => {
+    const controller = new AbortController();
+    let finish!: (blob: Blob) => void;
+    const response = new Response('data');
+    vi.spyOn(response, 'blob').mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    fetchMock.mockResolvedValueOnce(response);
+    const createUrl = vi.fn(); global.URL.createObjectURL = createUrl;
+    const download = client.exportChatHistoryCsv(1, controller.signal);
+    await vi.waitFor(() => expect(finish).toBeDefined()); controller.abort(); finish(new Blob(['data']));
+    await expect(download).rejects.toMatchObject({ name: 'AbortError' }); expect(createUrl).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/chat/courses/1/history.csv`, expect.objectContaining({ signal: controller.signal }));
+  });
+
   it.each([false, true])('cleans up CSV download resources even if the click fails (%s)', async (clickFails) => {
     const mockLink = document.createElement('a');
     vi.spyOn(mockLink, 'click').mockImplementation(() => {

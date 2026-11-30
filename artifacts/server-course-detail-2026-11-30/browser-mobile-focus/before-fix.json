@@ -1,0 +1,34 @@
+{
+  "source": "2aaa9b33",
+  "original": {
+    "height": 844,
+    "input": "モバイル比較の下書き",
+    "video": {
+      "bottom": 0,
+      "height": 0,
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "width": 390
+  },
+  "rsc": {
+    "height": 844,
+    "input": "モバイル比較の下書き",
+    "video": {
+      "bottom": 291.375,
+      "height": 219.375,
+      "left": 0,
+      "right": 390,
+      "top": 72,
+      "width": 390,
+      "x": 0,
+      "y": 72
+    },
+    "width": 390
+  },
+  "observation": "Input focus collapses original mobile player, but prepared RSC input leaves it expanded; draft survives tabs in both."
+}

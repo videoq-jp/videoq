@@ -1,0 +1,136 @@
+{
+  "url": "http://videoq-fidelity.localhost:62818/en/videos/courses/42",
+  "viewport": [
+    1841,
+    940
+  ],
+  "hidden": false,
+  "focus": true,
+  "rscRequests": 111,
+  "events": [
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "focus",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "blur",
+      "target": "INPUT"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    },
+    {
+      "type": "visibilitychange",
+      "target": "#document"
+    }
+  ],
+  "input": {
+    "value": "",
+    "disabled": false
+  }
+}

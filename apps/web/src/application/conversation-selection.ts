@@ -25,3 +25,9 @@ export function forgetConversation(
   return { knownIds: current.knownIds.filter(value => value !== id),
     selected: current.selected.id === id ? { id: newId(), restore: false } : current.selected };
 }
+
+/** Keep persisted selection isolated by identity, course and private/shared route. */
+export function conversationStorageKey(identity: string, courseId?: number, shareToken?: string) {
+  const scope = JSON.stringify([identity, courseId, shareToken]);
+  return `videoq:conversations:${shareToken ? 'v2' : 'v1'}:${scope}`;
+}

@@ -67,7 +67,7 @@ export function useVideos(params?: UseVideosParams): UseVideosReturn {
 
   const totalCount = videosQuery.data?.pages[0]?.meta.total ?? 0;
 
-  const sentinelRef = useInfiniteScroll(videosQuery);
+  const sentinelRef = useInfiniteScroll(videosQuery, params?.enabled !== false);
 
   return {
     videos,

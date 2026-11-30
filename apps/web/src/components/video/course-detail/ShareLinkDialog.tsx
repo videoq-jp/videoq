@@ -11,6 +11,7 @@ import { CourseSharingNotice } from './CourseSharingNotice';
 
 export function ShareLinkDialog({
   isOpen,
+  enabled = true,
   shareSlug,
   shareLink,
   isGeneratingLink,
@@ -22,6 +23,7 @@ export function ShareLinkDialog({
   onCopy,
 }: {
   isOpen: boolean;
+  enabled?: boolean;
   shareSlug: string;
   shareLink: string | null;
   isGeneratingLink: boolean;
@@ -37,7 +39,7 @@ export function ShareLinkDialog({
   const isUpdatingLink = isGeneratingLink || isDeletingLink;
 
   const dialog = useDialog({
-    open: isOpen,
+    open: isOpen && enabled,
     onOpenChange: (open) => {
       // Close before the parent unmounts this dialog, restoring the opener's focus.
       if (!open) dialog.dialogProps.ref.current?.close();
@@ -76,7 +78,7 @@ export function ShareLinkDialog({
                   blockSize="lg"
                   value={inputValue}
                   onChange={(event) => setInputValue(event.target.value)}
-                  disabled={isUpdatingLink}
+                  disabled={!enabled || isUpdatingLink}
                 />
                 <SupportText>{t('videos.courseDetail.shareSlugHelp')}</SupportText>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -87,7 +89,7 @@ export function ShareLinkDialog({
                     onClick={() => {
                       void onGenerate(inputValue);
                     }}
-                    disabled={isUpdatingLink || !inputValue.trim()}
+                    disabled={!enabled || isUpdatingLink || !inputValue.trim()}
                   >
                     {isGeneratingLink ? (
                       <InlineSpinner className="mr-1.5 h-4 w-4" />
@@ -104,7 +106,7 @@ export function ShareLinkDialog({
                       variant="text"
                       size="md"
                       onClick={onDelete}
-                      disabled={isUpdatingLink}
+                      disabled={!enabled || isUpdatingLink}
                       aria-busy={isDeletingLink}
                       className="text-error-1 hover:bg-red-50"
                     >
@@ -132,7 +134,7 @@ export function ShareLinkDialog({
                       variant="outline"
                       size="md"
                       onClick={onCopy}
-                      disabled={isDeletingLink}
+                      disabled={!enabled || isDeletingLink}
                       className="self-start"
                     >
                       <Copy className="mr-1.5 h-4 w-4" />
@@ -154,7 +156,7 @@ export function ShareLinkDialog({
               type="button"
               variant="outline"
               onClick={dialog.closeButtonProps.onClick}
-              disabled={isUpdatingLink}
+              disabled={!enabled || isUpdatingLink}
             >
               {t('common.actions.close')}
             </Button>

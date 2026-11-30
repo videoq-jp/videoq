@@ -1,0 +1,171 @@
+{
+  "runId": 46312478603,
+  "url": "https://github.com/videoq-jp/videoq/actions/runs/46312478603",
+  "sourceCommit": "b0325dbf1538753fa57730516aeea7d413211467",
+  "actualCheckout": "57a72bf44af21a054fe2f5234f1276f054303f9d",
+  "sourceAndCheckoutTree": "942b00d4e0e01a2051789c7dcd464f5ea39d54e2",
+  "treeEqualityVerified": true,
+  "conclusion": "success",
+  "storybook": {
+    "filesPassed": 66,
+    "storiesPassed": 866,
+    "jobId": 141501891765,
+    "logSha256": "625bb3feb9968fcf61c2ffc54dedc5e092bb8c4cbf6fd75ea205d3536275b20a"
+  },
+  "jobs": [
+    {
+      "name": "Detect Changes",
+      "id": 141501812293,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Supply Chain Security",
+      "id": 141501812533,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Deployment Security Tests",
+      "id": 141501812543,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "delivery-regression / Deployed consumers and browser CORS",
+      "id": 141501812588,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "whisper-candidate-dispatch",
+      "id": 141501813248,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "whisper-candidate-publish",
+      "id": 141501814252,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Frontend Build",
+      "id": 141501891546,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Documentation Build",
+      "id": 141501891642,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Tests",
+      "id": 141501891659,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Lint & Type Check",
+      "id": 141501891704,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Storybook",
+      "id": 141501891765,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Container Validation",
+      "id": 141501892011,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Terraform Plan",
+      "id": 141501892025,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Hono (apps/api)",
+      "id": 141501892734,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Moodle installed acceptance",
+      "id": 141501892810,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "lab-gitops",
+      "id": 141501892860,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "On-prem Validation",
+      "id": 141501892968,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "operations-fixture",
+      "id": 141501893104,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Worker Python",
+      "id": 141501893202,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "container-checks",
+      "id": 141501893255,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Local Inference Basic Checks",
+      "id": 141501893551,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Worker hashlib backport (native AMD64)",
+      "id": 141501893592,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "terraform-checks",
+      "id": 141501893947,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Frontend Coverage",
+      "id": 141502743660,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "CI Success",
+      "id": 141502954480,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limits": [
+    "Covers previous selection/playback source, not subsequent resource/overview changes.",
+    "Existing stories do not establish final RSC rendering, physical input, BFCache or performance acceptance."
+  ]
+}

@@ -47,6 +47,8 @@ export default {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
       const inputs = request.method === 'POST' ? await request.json() : JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
+        if (name === 'courses.get' && cookie.includes('=selection-unavailable')) return { error: { message: 'private selection diagnostic', code: -32603, data: { httpStatus: 500 } } };
+        if (name === 'courses.get' && cookie.includes('=selection-denied')) return { error: { message: 'private selection diagnostic', code: -32603, data: { httpStatus: 403 } } };
         if (name === 'courses.list' && cookie.includes('=course-unavailable')) return { error: { message: 'private course diagnostic', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
         if (name === 'courses.list' && cookie.includes('videoq.fixture.courses=empty')) return { result: { data: fixturePage([], inputs[index]) } };
         if (name === 'courses.list' && cookie.includes('videoq.fixture.courses=multi')) return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureCourse, id: i + 1, name: `Course ${i + 1}`, access_role: i < 30 ? 'owner' : 'member' })), inputs[index]) } };

@@ -1,0 +1,24 @@
+{
+  "source": "2aaa9b33",
+  "fixture": "local synthetic course 42, original SPA f6b9bb3e",
+  "checks": {
+    "SessionBoundary": 14,
+    "web_typecheck": "passed",
+    "changed_file_eslint": "passed",
+    "application_and_rsc_build": "passed"
+  },
+  "browser": "Ego task 396 reproduced trusted alternating hidden/visible during fill; fallback Chrome native input succeeded",
+  "observed": [
+    "English desktop initial controls match",
+    "Browser draft input succeeds in both versions",
+    "Q&A switch retains draft in both versions",
+    "Q&A search, filters and sorting match",
+    "Owner management menu has matching five actions"
+  ],
+  "limits": [
+    "Different viewports: RSC 1829x928, original 1829x871; screenshots do not prove pixel parity",
+    "Viewport capability affected only original tab; reset afterward",
+    "Japanese/mobile, send, history, BFCache and full acceptance remain unverified"
+  ],
+  "visibility_fix": "Only unchanged visibility events ignored. Actual hidden/visible transitions still suspend and revalidate; does not fix Ego genuine transitions."
+}

@@ -36,6 +36,40 @@ function makeStreamMock(
   }
 }
 
+it('pauses new sends while retaining the draft, then permits a send after admission', async () => {
+  vi.mocked(apiClient.chatStream).mockClear();
+  vi.mocked(apiClient.chatStream).mockImplementation(makeStreamMock(['Answer']));
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: false } });
+  act(() => result.current.setInput('Draft'));
+  await act(async () => result.current.handleSend()); expect(apiClient.chatStream).not.toHaveBeenCalled(); expect(result.current.input).toBe('Draft');
+  rerender({ admitted: true }); await act(async () => result.current.handleSend()); expect(apiClient.chatStream).toHaveBeenCalledTimes(1);
+});
+it('aborts a paused stream and ignores its late events without removing received messages', async () => {
+  let release!: () => void; let signal: AbortSignal | undefined;
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
+    signal = requestSignal; await new Promise<void>(resolve => { release = resolve; });
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Late answer' };
+    yield { type: 'done', chat_log_id: 42, feedback: null };
+  });
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(signal).toBeDefined()); const before = result.current.messages;
+  rerender({ admitted: false }); expect(signal?.aborted).toBe(true); expect(result.current.isLoading).toBe(false);
+  await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(before);
+});
+
+it('does not apply a feedback response from a disposed conversation scope', async () => {
+  let finish!: (value: { feedback: 'good'; chat_log_id: number }) => void;
+  const save = vi.fn().mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  globalThis.__setTrpcHandler('chat.feedback', save);
+  const initialMessages: Message[] = [{ role: 'assistant', answer: { segments: [], sources: [] }, chatLogId: 42, feedback: null }];
+  const { result, rerender } = renderHook(({ conversationId }) => useChatMessages({ courseId: 7, conversationId, initialMessages }), { initialProps: { conversationId: 'old' } });
+  let pending!: Promise<void>; act(() => { pending = result.current.handleFeedback(42, 'good'); });
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1)); rerender({ conversationId: 'new' });
+  await act(async () => { finish({ feedback: 'good', chat_log_id: 42 }); await pending; });
+  expect(result.current.messages[0].feedback).toBeNull();
+});
+
 describe('useChatMessages streaming', () => {
   beforeEach(() => {
     vi.clearAllMocks()

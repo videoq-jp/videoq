@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SessionBoundary } from './SessionBoundary';
+import { useSessionAdmission } from './session-admission';
 
 const replace = vi.fn();
 const reload = vi.fn();
@@ -17,6 +18,36 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('persistent root identity and freshness', () => {
+
+  it('gates private controllers by verified owner, visibility and committed freshness', async () => {
+    function Control({ subject = 'member' }: { subject?: string }) {
+      const ready = useSessionAdmission(subject);
+      return <button disabled={!ready}>Playback control</button>;
+    }
+    const page = (overrides: Partial<typeof props> = {}, subject = 'member') => <SessionBoundary {...props} {...overrides}><Control subject={subject} /></SessionBoundary>;
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const root = render(page());
+    expect(screen.getByRole('button', { name: 'Playback control' })).toBeEnabled();
+    fireEvent.blur(window);
+    expect(screen.getByText('Playback control')).toBeDisabled();
+    fireEvent.focus(window);
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.getByText('Playback control')).toBeDisabled();
+    root.rerender(page({ snapshot: 'fresh' }));
+    expect(screen.getByText('Playback control')).toBeEnabled();
+    hidden.mockReturnValue(true); fireEvent(document, new Event('visibilitychange'));
+    root.rerender(page({ snapshot: 'hidden-refresh' }));
+    expect(screen.getByText('Playback control')).toBeDisabled();
+    hidden.mockReturnValue(false); fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByText('Playback control')).toBeDisabled();
+    root.rerender(page({ snapshot: 'visible-refresh' }));
+    expect(screen.getByText('Playback control')).toBeEnabled();
+    root.rerender(page({ snapshot: 'other-content' }, 'another-owner'));
+    expect(screen.getByText('Playback control')).toBeDisabled();
+    root.rerender(page({ snapshot: 'expired', expiresAt: '2000-01-01T00:00:00Z' }));
+    expect(screen.getByText('Playback control')).toBeDisabled();
+  });
+
   it('uses the initial server read and keeps old data hidden until a new snapshot commits', async () => {
     const root = render(view());
     expect(screen.getByText('Private account content')).toBeVisible();
@@ -75,6 +106,20 @@ describe('persistent root identity and freshness', () => {
     fireEvent(window, new StorageEvent('storage', { key: 'better-auth.message' }));
     expect(screen.getByText('Private account content')).not.toBeVisible();
     await waitFor(() => { expect(refresh).toHaveBeenCalledTimes(2); });
+  });
+
+  it('ignores repeated visibility notifications that do not change visibility', async () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const root = render(view());
+    fireEvent(document, new Event('visibilitychange')); fireEvent(document, new Event('visibilitychange'));
+    expect(refresh).not.toHaveBeenCalled(); expect(screen.getByText('Private account content')).toBeVisible();
+    hidden.mockReturnValue(true); fireEvent(document, new Event('visibilitychange')); fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByText('Private account content')).not.toBeVisible(); expect(refresh).not.toHaveBeenCalled();
+    hidden.mockReturnValue(false); fireEvent(document, new Event('visibilitychange')); fireEvent(document, new Event('visibilitychange'));
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+    root.rerender(view({ snapshot: 'new-visible-read' })); expect(screen.getByText('Private account content')).toBeVisible();
+    fireEvent(document, new Event('visibilitychange')); expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('does not mask a verified focused page for duplicate focus notifications', () => {

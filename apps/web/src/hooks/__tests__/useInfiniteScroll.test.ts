@@ -69,3 +69,19 @@ it('keeps one page request in flight and stops automatic retries after failure',
     vi.unstubAllGlobals();
   }
 });
+
+it('ignores queued callbacks after suspension or unmount and resumes with a new observer', () => {
+  const callbacks: IntersectionObserverCallback[] = [];
+  const observer = { observe: vi.fn(), disconnect: vi.fn(), unobserve: vi.fn() };
+  vi.stubGlobal('IntersectionObserver', vi.fn(function (callback: IntersectionObserverCallback) { callbacks.push(callback); return observer; }));
+  const fetchNextPage = vi.fn().mockResolvedValue(undefined);
+  const { result, rerender, unmount } = renderHook(({ enabled }) => useInfiniteScroll({ hasNextPage: true, isFetching: false, isFetchNextPageError: false, fetchNextPage }, enabled), { initialProps: { enabled: true } });
+  const notify = (callback: IntersectionObserverCallback) => callback([{ isIntersecting: true } as IntersectionObserverEntry], observer as unknown as IntersectionObserver);
+  try {
+    act(() => { result.current(document.createElement('div')); }); const old = callbacks.at(-1)!;
+    rerender({ enabled: false }); act(() => notify(old)); expect(fetchNextPage).not.toHaveBeenCalled();
+    rerender({ enabled: true }); act(() => notify(old)); expect(fetchNextPage).not.toHaveBeenCalled();
+    const resumed = callbacks.at(-1)!; expect(resumed).not.toBe(old); act(() => notify(resumed)); expect(fetchNextPage).toHaveBeenCalledTimes(1);
+    unmount(); act(() => notify(resumed)); expect(fetchNextPage).toHaveBeenCalledTimes(1);
+  } finally { unmount(); vi.unstubAllGlobals(); }
+});

@@ -33,5 +33,7 @@ export default defineConfig(({ command }) => ({
   css: { postcss: { plugins: [] } },
   // A prebuilt renderer must not select development React in wrangler dev.
   define: command === 'build' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {},
-  environments: { rsc: { build: { sourcemap: true } }, ssr: { build: { sourcemap: true } } },
+  // Native dynamic imports still load their static dependency graph on demand.
+  // Avoid embedding every lazy island's speculative preload map in the shared bootstrap.
+  environments: { client: { build: { modulePreload: false } }, rsc: { build: { sourcemap: true } }, ssr: { build: { sourcemap: true } } },
 }))

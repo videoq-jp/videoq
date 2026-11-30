@@ -1,0 +1,56 @@
+{
+  "source": "10f6e46f99d17b72c9c0749592a43614dd7148b0",
+  "scope": "Original complete sharing dialog loaded on activation, scoped mutations/confirmation/clipboard, kind-specific nested dialog selection and prepared share menu item; main detail Server route remains unconnected",
+  "checks": {
+    "focused": {
+      "files": 7,
+      "passed": 88
+    },
+    "immutableMainSharingDom": {
+      "source": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+      "statesPassed": 5,
+      "normalization": "Generated IDs and ARIA references only",
+      "temporaryReference": "removed after passing"
+    },
+    "coverage": {
+      "files": 188,
+      "passed": 2081,
+      "lines": 96.07,
+      "branches": 86.75
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "No sharing API read or slug in rendered initial controls before activation",
+    "Prepared share item under nested editor provider opens sharing rather than editing",
+    "Expected account, management role, requested course identity and locale gate the private form",
+    "Existing create/deleteShare methods, cache URL updates, root read refresh and nested disable confirmation",
+    "Actual locale helper used in new copy tests: EN prefixed and JA default-locale URLs",
+    "Existing secure clipboard/fallback/copy timer behavior retained by legacy hook tests",
+    "Same-owner copy completion after dialog close retains copied feedback",
+    "Admission pause disables sharing and cancels confirmation while retaining input; stale confirmation cannot write",
+    "Pending form survives failed background lookup with cached permitted data",
+    "Initial lookup outage sanitized; failed write keeps original toast/draft and no automatic retry",
+    "Refresh failure reports separately from a successful write and does not resend it",
+    "Old scope/unmount callbacks do not refresh or display stale copied/toast state",
+    "Shared course lease blocks edit/delete/library/row operations while sharing is open",
+    "Default enabled behavior preserves original sharing DOM; Share2 SVG matches original Lucide markup"
+  ],
+  "notAcceptance": [
+    "Real header disclosure/focus after hidden menu item and main detail Server route integration",
+    "Participants/dashboard and complete chat/history",
+    "Final detail Client/Flight closure and initial payload minimization proof",
+    "Production protected writes and real browser clipboard permissions/media/QA/history/BFCache/CPU/transfer"
+  ]
+}

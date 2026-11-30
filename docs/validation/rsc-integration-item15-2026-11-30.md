@@ -37,3 +37,7 @@ Full150 files/1672 tests, web typecheck, SPA/RSC build, Node runtime37 and JS re
 ## Stage 5: #1835
 
 Merged fixed ab6fc3d262a844f9c6a0a8d7057fa84a7cb799a3 without conflicts or lock changes. Full165 files/1782 tests, web typecheck, SPA/RSC build, Node runtime39 and JS regression budget check succeeded. Course list static gzip JA149017/EN148519 B; video library149026/148928 B, each below150000. These remain build aggregation, not actual performance or UI acceptance. Logs /tmp/videoq-integration-stage5-{full,typecheck,build,runtime,budget}.txt.
+
+## Stage 6: #1836
+
+Merged fixed4db9ff4e885dada8d32c383af2f6fd53db061aee without conflicts. API and tests auto-merged, preserving main magic-link behavior with RSC CSV cancellation. No lock/article/Try source delta. Full193 files/2109 tests, web typecheck, SPA/RSC build, Node runtime42 and JS regression budget succeeded. Course detail static gzip JA178827/EN177893 B below180000. Logs /tmp/videoq-integration-stage6-{full,typecheck,build,runtime,budget}.txt. CSV API tests do not prove file-save completion; prior browser limitation remains.

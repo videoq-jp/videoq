@@ -267,3 +267,33 @@ test('workerd renders original course states and isolated prepared pagination', 
     assert.doesNotMatch(body, /"transcript":|"share_slug":/);
   }
 });
+
+test('workerd isolates selected course media and preserves admission and failure statuses', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/videos/courses/42', 'course-selection-ja'], ['/en/videos/courses/42', 'course-selection-en']]) {
+    const url = `${base}/_selection.rsc?_view=${view}&_request=${token}&_video=7&_routes=${routeId}`;
+    const response = await harness.fetch(url, { headers: { Cookie: 'better-auth.session_token=member' } });
+    const body = await response.text();
+    assert.equal(response.status, 200); assert.match(response.headers.get('cache-control'), /private.*no-store/);
+    const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+    const selected = root.loaderData[routeId].selection;
+    assert.equal(selected.ok, true); assert.equal(selected.subject, 'member');
+    assert.equal(selected.courseId, 42); assert.equal(selected.videoId, 7); assert.equal(selected.request, token);
+    assert.deepEqual(selected.playback, { id: 7, source_type: 'uploaded' });
+    assert.ok(root.matches.every(match => !['course-list-ja', 'course-list-en', '../../application-route'].includes(match.id)));
+    assert.doesNotMatch(body, /share_slug|"transcript":|"videos":|"account":/);
+    const missing = await harness.fetch(url.replace('_video=7', '_video=99'), { headers: { Cookie: 'better-auth.session_token=member' } });
+    assert.equal(missing.status, 404); assert.match(await missing.text(), /"ok":false/);
+    const failed = await harness.fetch(url, { headers: { Cookie: 'better-auth.session_token=selection-unavailable' } });
+    const failedBody = await failed.text(); assert.equal(failed.status, 503); assert.match(failedBody, /"ok":false/); assert.doesNotMatch(failedBody, /private selection diagnostic/);
+    const denied = await harness.fetch(url, { headers: { Cookie: 'better-auth.session_token=selection-denied' } });
+    const deniedBody = await denied.text(); assert.equal(denied.status, 403); assert.doesNotMatch(deniedBody, /計測用の講義動画|private selection diagnostic/);
+    const expired = await harness.fetch(url, { redirect: 'manual', headers: { Cookie: 'better-auth.session_token=expired' } });
+    const destination = `${base.startsWith('/en/') ? '/en' : ''}/login?next=${encodeURIComponent(base)}`;
+    assert.equal(expired.status, 202, 'Flight redirects are encoded in the component payload');
+    const redirectBody = await expired.text(); assert.match(redirectBody, /"type":"redirect"/); assert.ok(redirectBody.includes(JSON.stringify(destination)));
+    const documentRedirect = await harness.fetch(url.replace('/_selection.rsc', '/_selection'), { redirect: 'manual', headers: { Cookie: 'better-auth.session_token=expired' } });
+    assert.equal(documentRedirect.status, 302); assert.equal(documentRedirect.headers.get('Location'), destination);
+
+  }
+});

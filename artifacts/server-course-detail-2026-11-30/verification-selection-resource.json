@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "e9b9e12b063f3f6b74756dd5a84beffeedc288a9",
+  "status": "Dedicated selected-video Flight resources registered on Node/Worker; main viewer controller remains unconnected",
+  "checks": {
+    "focusedUnit": {
+      "files": 3,
+      "passed": 54
+    },
+    "fullUnit": {
+      "files": 172,
+      "passed": 1895
+    },
+    "coverage": {
+      "statements": 93.0,
+      "branches": 85.81,
+      "functions": 90.97,
+      "lines": 95.49
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "nodePassed": 40,
+    "workerPassed": 13,
+    "workerExistingTodo": 1,
+    "regressionBudgets": "all passed",
+    "existingDashboardLibraryCourseTargets": "all below unchanged 150000 B"
+  },
+  "resourceContract": {
+    "paths": [
+      "/videos/courses/:id/_selection",
+      "/en/videos/courses/:id/_selection"
+    ],
+    "controls": [
+      "_view",
+      "_request",
+      "_video"
+    ],
+    "admission": "Verified request session plus existing protected courses.get; selected ID must be in its returned videos",
+    "reads": "One session and one course read; no unrelated account profile or videos.get request",
+    "payload": "Echoed view/request/course/video identity, verified subject, minimal playback ID/source type and native prepared media/heading/overview",
+    "errors": "404 missing view, 503 outage, preserved 401/403/410; raw diagnostics omitted",
+    "cache": "private, no-store"
+  },
+  "covered": [
+    "Japanese and English real Flight selection responses exclude visible application/list matches",
+    "Existing native video/iframe/placeholder and overview markup reused",
+    "Owned course/share token/full record/video arrays/transcript/provider metadata omitted from selected payload",
+    "Node/Worker verify file view, missing membership, API outage, denial and expired-session document destination",
+    "Document login redirect remains 302; Flight redirect is 202 with encoded destination",
+    "Session/course reads memoized within request; no account read needed for fullscreen viewer"
+  ],
+  "browserExecutedLocally": false,
+  "limitations": [
+    "Main detail Server route and selected-view Client controller are not connected yet.",
+    "Echoed identities prepare for Client stale-response checks; they do not alone prove Client lifecycle acceptance.",
+    "No detail JS reduction, physical playback/touch/scroll, final rendering or CPU/wire performance acceptance claimed.",
+    "Current-source CI pending; previous b0325dbf CI covers selection/playback, not this resource."
+  ],
+  "logs": {
+    "focused": {
+      "sha256": "b61222d1d67f91f7b80a37cf233e112e121ee07557dcefc7e0390fcab3c653a1"
+    },
+    "consumers": {
+      "sha256": "9b4a286f49cf8227840fd97c4aabb1a9ba985db7198539fd6744e58ad6099b2f"
+    },
+    "coverage": {
+      "sha256": "6c5712230ed87f634c08a28c14b068463612353c4e3902c13b808c494626c6c5"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "c772889270d3d8ab486054bdc16317efac08c74dec11e0d09a844dff14b1fe85"
+    },
+    "build": {
+      "sha256": "2d0ea6adfaeb9c91c483616b7856b99e6226c5dc0cb7f8ae08ea4227bc60dc1a"
+    },
+    "node": {
+      "sha256": "cfbac575e3d427792f7650a94261518fab027ccb910e0c28b77e24fe8ab9f361"
+    },
+    "worker": {
+      "sha256": "c2960942d99086d160c766a11041ee7c0f3acb5c381c36e0324029a2242f552f"
+    },
+    "budget": {
+      "sha256": "62aee894499f691ad910b6b7707af8d65a3448e03d78ad8af8079274fe7783a5"
+    }
+  }
+}
