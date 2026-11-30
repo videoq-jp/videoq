@@ -145,3 +145,11 @@ Chromeの実UIで、loopbackの別タブから合成member/admin/visitorのHttpO
 英語PCでmember→admin→memberの未送信チャット下書き破棄、戻ったmemberから新しい質問1回の送信、adminへ切替時のmemberの質問／回答破棄を確認。QAもadmin→visitor→adminで未送信のタイトル・詳細が復活せず、再び開いたフォームが空で投稿無効になることを確認した。QA書込みは行っていない。ログのstreamは新しい質問1回だけで、共有キーqueryとcourse_idも確認。
 
 証拠・再現手順は `browser-owner/README.md`。実バックエンド、送信待ち／stream中の切替、QA書込み、他言語／端末の全操作、実BFCache等の全面受け入れとは区別。本番コード変更なし、fixture構文検査とブラウザー操作を実行した。前段d5972c04の[CI 46373704883](https://github.com/videoq-jp/videoq/actions/runs/46373704883)はhead SHAを照合して成功を記録（`ci-d5972c04.json`）。今回の後続fixtureや全未完了項目のCIと読み替えない。
+
+## 回答生成中の所有者切替（英語PC・Chrome）
+
+前段と同じアプリ93baefdd buildで、合成SSEの最初のtext_deltaを表示してから別タブのCookie/storage通知でmember→adminへ変更した。旧Request signalのabort、旧質問と途中回答の破棄を観測。API側で遅いtail/doneを生成しても旧内容は復活せず、新しいadmin質問は別conversation_idで1回だけ送信され、元の合成回答を表示した。stream要求は各質問1回、合計2回で再送なし。
+
+ReadableStream.cancel callbackは観測していない。生ログのtailDeliveredはAPIローカルのenqueueだけを示すため、fixtureソースの記録名をtailEnqueuedへ訂正し、生ログは改変していない。中止されたHTTP要求へ生成したtailのブラウザー到達や、未中止で届いた旧chunkの拒否の証明にはしない。別タブのfocus移動も伴うため、abort原因をblur/storageそれぞれへ分離してもいない。
+
+証拠・再現手順・制限は `browser-stream-owner/README.md` と `verification.json`。本番コード変更なし、fixture構文検査と英語PC実操作を実施。送信待ちhandoff、QA書込み、実BFCache、その他の遅いFlight競合、日英全操作、実転送/CPU、CSV保存、残る#1816/#1820範囲は継続する。前段3779e242の[CI 46374547798](https://github.com/videoq-jp/videoq/actions/runs/46374547798)はhead SHAを照合し成功を `ci-3779e242.json` に保存。後続fixtureや全体受入の証明とはしない。

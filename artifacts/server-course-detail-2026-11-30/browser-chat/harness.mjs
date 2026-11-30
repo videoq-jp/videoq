@@ -9,6 +9,7 @@ import baseApi from '../../../apps/web/scripts/fixtures/rsc-api.mjs';
 import builtRenderer from '../../../apps/web/build/rsc/server/index.js';
 import { createFlightGate } from '../../server-shared-course-2026-11-30/browser-late-flight/gate.mjs';
 import { createIdentityFixture } from '../../server-shared-course-2026-11-30/browser-owner/identity-fixture.mjs';
+import { createStreamFixture } from '../../server-shared-course-2026-11-30/browser-stream-owner/stream-fixture.mjs';
 // Optional local-only capability state for physical browser revocation checks.
 const sharedControlPath = process.env.VIDEOQ_SHARED_CONTROL;
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
@@ -19,6 +20,7 @@ const history = [
   { id: 102, course: 42, asked_by: { user_id: 'fixture-learner', username: 'Fixture Learner', email: 'learner@example.test' }, question: 'Saved learner question', answer: fixtureAnswer, is_shared_origin: false, feedback: 'good', created_at: '2026-09-02T00:00:00.000Z' },
   { id: 101, course: 42, asked_by: null, question: 'Saved shared-link question', answer: fixtureAnswer, is_shared_origin: true, feedback: 'bad', created_at: '2026-09-01T00:00:00.000Z' },
 ];
+const streamFixture = createStreamFixture({ controlPath: sharedControlPath, logPath });
 const api = { async fetch(request) {
   const url = new URL(request.url);
   if (url.pathname === '/api/auth/get-session') await appendFile(logPath, JSON.stringify({ kind: 'session-read', owner: request.headers.get('cookie')?.includes('better-auth.session_token=admin') ? 'admin' : request.headers.get('cookie')?.includes('better-auth.session_token=member') ? 'member' : 'visitor' }) + '\n');
@@ -37,6 +39,8 @@ const api = { async fetch(request) {
   if (url.pathname === '/api/chat/messages/stream' && request.method === 'POST') {
     const input = await request.json();
     await appendFile(logPath, JSON.stringify({ kind: 'stream', path: url.pathname + url.search, input }) + '\n');
+    const heldStream = await streamFixture.response(request, input);
+    if (heldStream) return heldStream;
     return new Response(fixtureStreamEvents.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
   }
   if(url.pathname.startsWith('/api/trpc/')) await appendFile(logPath,JSON.stringify({kind:'trpc',path:url.pathname,input:url.searchParams.get('input')})+'\n');
@@ -72,6 +76,7 @@ const identityFixture = createIdentityFixture(logPath);
 const gateways = [];
 for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
   const gateway = createServer(async (request, response) => {
+    if (streamFixture.control(request, response)) return;
     if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/identity') return identityFixture(request, response);
     if (mode === 'rsc' && await flightGate(request, response)) return;
     if (request.url.startsWith('/api/')) return apiHandler(request, response);
