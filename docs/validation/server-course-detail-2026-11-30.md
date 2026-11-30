@@ -578,3 +578,14 @@ ChatComposerViewの元Inputへoptional refを渡し、ChatPanel／CourseChatIsla
 CourseChatInputのEnterとCourseChatSendのclickで、questionとUUIDを持つ送信要求を保持する。空白／停止中／二重要求を無視し、IME composing EnterとShift+Enterでは送信しない。要求待機中は入力と送信buttonを無効化。CourseChatIslandから元ChatPanelへ要求を渡し、会話が利用可能かつadmitted／remoteBusy=falseの時だけ一度採用する。採用callbackで親の要求を消し、成功済み要求をretry generationへ持ち越さない。StrictModeのeffect再実行で送信がabort後に失われないようmicrotaskで採用し、cleanup済みeffectは実行しない。
 
 関連3ファイル／51件、web型検査、変更ファイルLint通過。controllerのロード待ちEnter／composing／重複clickと、実ChatPanelのStrictMode＋同ID再レンダーでHTTP stream1回・採用1回を検証。controllerの本体はこのtestではstub、実ChatPanelのtestは別のため、完全なdeferred handoffの統合受入は未完了。元の初期Server表示、履歴tab初期操作、main詳細Server経路、実ブラウザー／最終JS／Flight／性能／BFCacheは依然未完了。今回full coverage/build未実施。
+
+
+### 元の初期chat UIと完全chatの統合
+
+Source `7dfbc6d4` は元のassistant bubble・MessageBody書式・composer構造を共用し、ServerCourseChatが初期frame／挨拶／input／send／owner履歴tabを準備する。初期履歴操作は元ChatPanelのinitialTabへ、Enter送信は既存streamへ接続。island stubを用いないtestで、初期DOMと元ChatPanelの一致（test翻訳label、属性順のみ正規化）、履歴click後の既存protected history取得、prepared Enter後の元stream1回とquestion／course ID／入力clearを確認。
+
+全体194ファイル／2,144件、行96.24%、分岐86.75%。型・全体Lint・全体build、Node40件／Worker13件が通過（既存HTTP/1切断TODO1件、browser hydration false）。JS回帰予算は変更せず通過。動画一覧JA/EN149,354/149,257 B、コース一覧149,544/149,049 B。
+
+全体testで前段のfeedback scope対応が既存のunmount後cache更新契約を壊していたため修正した。古いUIには反映しないが、成功保存は元コースcacheへpatchし、aggregateをprivate refetchなしで失効させる。元の契約testも通過。既存の別コースcacheには触れない。
+
+main詳細Server経路は未接続。保存済み会話がある場合の初回自動復元、immutable-main日英の全画面browser比較、focus／selection／IME／物理入力、履歴／BFCache、詳細の最終JS／Flight／転送／CPUは未完了。このstandalone factoryだけでは詳細全体のJS削減を証明しない。証跡: `verification-prepared-chat.json`, `javascript-prepared-chat.json`。
