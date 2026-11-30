@@ -36,6 +36,13 @@ export function useChatConversations({ courseId, shareToken, storageKey, showLis
   const { t } = useTranslation();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
+  const cancelReads = useCallback(() => {
+    const predicate = (query: { queryKey: readonly unknown[] }) => query.queryKey.includes(storageKey);
+    void queryClient.cancelQueries({ ...trpc.chat.conversations.pathFilter(), predicate });
+    void queryClient.cancelQueries({ ...trpc.chat.conversation.pathFilter(), predicate });
+  }, [queryClient, storageKey]);
+  useLayoutEffect(() => { if (!admitted) cancelReads(); }, [admitted, cancelReads]);
+  useLayoutEffect(() => () => { cancelReads(); }, [cancelReads]);
   const [initial] = useState(() => readSelection(storageKey));
   const [selected, setSelected] = useState(initial.selected);
   const [knownIds, setKnownIds] = useState(initial.knownIds);

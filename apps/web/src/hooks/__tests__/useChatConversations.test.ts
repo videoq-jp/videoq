@@ -39,3 +39,28 @@ it('blocks manual retry and pagination while paused and permits retry after admi
   const retry = result.current.detail.refetch; rerender({ admitted: false });
   await act(async () => { await retry(); }); expect(detail).toHaveBeenCalledTimes(2);
 });
+it('cancels pending scoped reads on pause and restarts restoration on resume', async () => {
+  let finish!: (value: { turns: never[]; hasMore: boolean; isGenerating: boolean }) => void;
+  const detail = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValue({ turns: [], hasMore: false, isGenerating: false });
+  globalThis.__setTrpcHandler('chat.conversation', detail);
+  const { result, rerender } = renderHook(({ admitted }) => useChatConversations({ courseId: 7, storageKey: key, showList: false, admitted }), { initialProps: { admitted: true } });
+  await waitFor(() => expect(detail).toHaveBeenCalledTimes(1)); expect(result.current.detail.isFetching).toBe(true);
+  rerender({ admitted: false }); await waitFor(() => expect(result.current.detail.isFetching).toBe(false));
+  await act(async () => { finish({ turns: [], hasMore: false, isGenerating: true }); });
+  expect(result.current.detail.data).toBeUndefined(); expect(result.current.selected.id).toBe(id);
+  rerender({ admitted: true }); await waitFor(() => expect(detail).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(result.current.detail.isSuccess).toBe(true)); expect(result.current.remoteBusy).toBe(false);
+});
+it('retains cached transcript when a background retry is cancelled', async () => {
+  let finish!: (value: { turns: never[]; hasMore: boolean; isGenerating: boolean }) => void;
+  const snapshot = { turns: [], hasMore: false, isGenerating: false };
+  const detail = vi.fn().mockResolvedValueOnce(snapshot).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  globalThis.__setTrpcHandler('chat.conversation', detail);
+  const { result, rerender } = renderHook(({ admitted }) => useChatConversations({ courseId: 7, storageKey: key, showList: false, admitted }), { initialProps: { admitted: true } });
+  await waitFor(() => expect(result.current.detail.isSuccess).toBe(true)); const cached = result.current.detail.data;
+  let retry!: ReturnType<typeof result.current.detail.refetch>;
+  act(() => { retry = result.current.detail.refetch(); }); await waitFor(() => expect(detail).toHaveBeenCalledTimes(2));
+  rerender({ admitted: false }); await act(async () => { await retry; finish({ ...snapshot, isGenerating: true }); });
+  expect(result.current.detail.data).toBe(cached); expect(result.current.remoteBusy).toBe(false); expect(result.current.selected.id).toBe(id);
+});
