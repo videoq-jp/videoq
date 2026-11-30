@@ -431,3 +431,12 @@ sharing changes.
 既存 CourseParticipantsDialog に既定 true の enabled を追加。false の間は取得・配送ポーリング・新規書込を止め、native dialog を閉じ、招待文面は保持する。確認待ちのメンバー削除は再開前に送信しない。courseId ごとにフォームの lifetime を分け、3→4→3 の旧確認と unmount 後の成功 callback を無効にする。既存レイアウトと通常時の操作は維持。
 
 検証: CourseParticipantsDialog 28 cases pass（停止・再開の draft 保持、停止後の確認、3→4→3 の旧確認を追加）。web typecheck と変更ファイル ESLint pass。今回 full coverage/build/実ブラウザー比較は未実施。参加者用 lazy island・Server menu 接続は未完了であり、この準備だけでは初期 JS は減らない。コース詳細 main Server route も引き続き未接続。
+
+
+### 参加者管理: 遅延読み込みと準備済みメニュー
+
+Source `bc0b7cf1` は元の CourseParticipantsDialog を操作時だけ読み込む。準備済みの Users メニュー項目を共有／編集と同じ kind 別 Context に接続し、コース操作ロックを共用。既存のメール入力・宛先プレビュー・招待結果・再送・取消・削除確認・配送追跡をそのまま使用する。期待ユーザー、権限、コースID、言語の準備後に private form を表示。成功後は Router を再取得し、再取得失敗だけを通知して書込を再送しない。閉じると元のトリガーへフォーカスを戻す。
+
+全体189ファイル／2,094件、行96.08%、分岐86.76%。型・Lint・全体ビルド・Node 40件／Worker 13件が通過（既存HTTP/1切断TODO 1件、browser hydration false）。JS回帰予算は変更せず通過。今回の参加者用メニュー統合テストは実Router・元のフォーム・テストHTTPを使うが、実ブラウザーや実APIへの書込を証明しない。詳細メインServer画面、ダッシュボード、全管理メニュー、チャット／履歴は未完了。詳細画面の最終JS、Flight、転送／CPU、全画面忠実性、履歴／BFCacheも未検証。
+
+証跡: `verification-participants.json`, `javascript-participants.json`。
