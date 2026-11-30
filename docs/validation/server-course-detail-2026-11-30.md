@@ -371,3 +371,56 @@ Prior editor head `f0f6e7a4` passed CI 46326815974 and Storybook 66 files /
 866 cases. Actual checkout `04fe17fafcc5a4c81b7dbe95ff878c655d6f813d` and source
 share tree `3ef46b5e581ce16e83e47cdf241a1161baa9c76c`, verified locally and through
 the GitHub commit API. This result excludes later delete/leave changes.
+
+## Original sharing flow loaded on interaction
+
+Source `10f6e46f99d17b72c9c0749592a43614dd7148b0` adds the prepared share menu item and an interaction-only
+sharing island. Initial controls receive no course record, sharing slug or URL.
+The island checks the expected account, course identity, management role and
+locale before exposing the existing ShareLinkDialog/useShareLink implementation.
+It retains generation, disable confirmation, current-link display, secure/fallback
+clipboard support, copied-state timing and original notifications. Successful
+updates refresh prepared Server data; read-refresh failure is reported separately
+without resending a successful write.
+
+The dialog controller now selects nested providers by action kind within the
+same owner/course/locale/role scope. A share item nested under the editor opens
+sharing, not editing, and the shared lease blocks edit/delete/library/row writes.
+Sharing dependencies and private queries start on activation. The header's full
+disclosure/focus wiring is still incomplete.
+
+Optional enabled gates default true in the existing dialog/feedback provider.
+Admission checks close and disable private controls and cancel a pending disable
+confirmation without losing the main draft. The hook rechecks the active lifetime
+after confirmation; old owner/course/language/unmount callbacks cannot refresh
+the current view or display stale feedback. A same-owner copy finishing after
+the dialog closes still retains its original copied feedback. Pending sharing
+forms remain mounted on a background course refresh error when permitted cached
+data exists; initial errors remain recoverable, sanitized failures.
+
+Focused checks pass 7 files / 88 cases, including the original clipboard/fallback
+hook tests and an actual-Router prepared-menu integration. New locale-copy tests
+use the actual locale helper rather than the global identity-prefix mock. A
+temporary comparison against immutable main `f6b9bb3e` matches sharing DOM for
+disabled/enabled links, generation, deletion and copied feedback (5 states),
+normalizing generated IDs/ARIA only. References/tests were removed afterward.
+Share2 has a permanent exact SVG comparison against Lucide. These are component
+and Router tests, not OS clipboard permissions or full browser/menu acceptance.
+
+Full coverage passes 188 files / 2,081 cases (lines 96.07%, branches 86.75%).
+Typecheck, lint, full build, Node 40 and Worker 13 pass, with existing HTTP/1
+cancellation TODO 1 and browser hydration disabled. Unchanged regression budgets
+pass: library JA/EN 149,313/149,218 B, course list 149,296/148,800 B and dashboard
+145,614/144,552 B. Main detail Server rendering, participants/dashboard, full
+chat/history and final detail/browser/physical-input/history/BFCache/performance
+acceptance remain incomplete. These existing-route numbers do not prove the final
+detail closure or Flight payload. Evidence: verification-sharing.json and
+javascript-sharing.json.
+
+Prior delete/leave head `88da1b9d` has successful Storybook (66 files / 866 cases)
+in CI 46328011630. Its workflow was unfinished at capture; an earlier poll showed
+coverage upload to Codecov active. This is not a full-CI success claim. The
+completed job log was downloaded through the jobs/logs API. Actual checkout
+`5baea4fe42f948621319a0da15d499213af53225` and source share tree `e791338f1fa68f292beaa190d8a3c870025f11d5`,
+verified locally and through the GitHub commit API. This evidence excludes later
+sharing changes.
