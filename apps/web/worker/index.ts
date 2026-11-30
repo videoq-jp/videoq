@@ -89,7 +89,7 @@ export async function serve(request: Request, env: WebEnv, render?: (request: Re
   if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || path === '/pricing' || !isPublicPath(path) || ((path === '/' || isPersonalizablePublicDocument(pathname)) && hasSessionCookie(request.headers.get('Cookie'))))) {
     // Keep static resources on the asset path, including a real 404 for missing
     // chunks. Only page/protocol requests enter the request-scoped renderer.
-    if (!pathname.startsWith('/assets/') && (!/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || (isPersonalizablePublicDocument(pathname) && hasSessionCookie(request.headers.get('Cookie'))))) {
+    if (!pathname.startsWith('/assets/') && (opaqueTokenPage || !/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || (isPersonalizablePublicDocument(pathname) && hasSessionCookie(request.headers.get('Cookie'))))) {
       return render(request);
     }
   }

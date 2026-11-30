@@ -15,6 +15,37 @@ before(async () => {
 });
 after(async () => { await harness?.close(); });
 
+test('production routing admits dotted opaque tokens through private renderer GET and HEAD', async () => {
+  const production = createTestHarness({ root: resolve(import.meta.dirname, '..'), workers: [
+    { configPath: 'wrangler.jsonc', env: 'production', bindingOverrides: { API: 'videoq-rsc-test-api' } },
+    { configPath: 'scripts/fixtures/rsc-api.wrangler.jsonc' },
+  ] });
+  try {
+    await production.listen();
+    for (const prefix of ['', '/en']) for (const resource of ['share', 'course-invitations']) {
+      for (const member of [false, true]) for (const method of ['GET', 'HEAD']) {
+        const path = `${prefix}/${resource}/token.with.dot`;
+        const response = await production.fetch(path, { method, redirect: 'manual', headers: member ? { Cookie: 'better-auth.session_token=member' } : {} });
+        const label = `${method} ${path} member=${member}`;
+        // Both are public token-entry routes; invitation authentication remains
+        // owned by the existing flow, not a new server-side login requirement.
+        assert.equal(response.status, 200, label);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store', label);
+        const body = await response.text();
+        if (method === 'HEAD') assert.equal(body, '', label);
+        {
+          assert.match(response.headers.get('content-security-policy'), /'nonce-[^']+'/, label);
+          if (method === 'GET') {
+            assert.match(body, /nonce="[^"]+"/, label);
+            if (resource === 'share') assert.match(body, /data-course-viewer/, label);
+          }
+        }
+        assert.doesNotMatch(body, /private API error/, label);
+      }
+    }
+  } finally { await production.close(); }
+});
+
 async function untilLog(marker) {
   const deadline = Date.now() + 3000;
   while (Date.now() < deadline) {
