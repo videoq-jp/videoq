@@ -112,6 +112,25 @@ it('checks persisted restoration and authentication notifications without fetchi
   await act(async () => { await Promise.resolve(); }); expect(refresh).toHaveBeenCalledTimes(2);
 });
 
+it('shares the pending refresh across BFCache return events but rechecks a new suspension or auth change', async () => {
+  const pending = deferred(); refresh.mockReturnValue(pending.promise);
+  const hidden = vi.spyOn(document, 'hidden', 'get');
+  render(view());
+  fireEvent(window, new PageTransitionEvent('pagehide', { persisted: true }));
+  hidden.mockReturnValue(true); fireEvent(document, new Event('visibilitychange'));
+  hidden.mockReturnValue(false); fireEvent(document, new Event('visibilitychange'));
+  fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
+  fireEvent.focus(window);
+  expect(refresh).toHaveBeenCalledTimes(1);
+  expect(screen.getByLabelText('Question draft')).not.toBeVisible();
+  fireEvent(window, new StorageEvent('storage', { key: 'better-auth.message' }));
+  expect(refresh).toHaveBeenCalledTimes(2);
+  fireEvent.blur(window); fireEvent.focus(window);
+  expect(refresh).toHaveBeenCalledTimes(3);
+  await act(async () => { pending.resolve(); });
+  expect(screen.getByLabelText('Question draft')).not.toBeVisible();
+});
+
 it('does not let an older failed check replace a newer pending check', async () => {
   const first = deferred(), second = deferred(); refresh.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
   render(view()); fireEvent(window, new Event(SESSION_CHECK_EVENT)); fireEvent(window, new Event(SESSION_CHECK_EVENT));

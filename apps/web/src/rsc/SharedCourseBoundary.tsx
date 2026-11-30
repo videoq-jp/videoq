@@ -63,15 +63,23 @@ function SharedCourseState(props: Props) {
   }, [props.snapshot]);
   useEffect(() => {
     focused.current = document.hasFocus();
-    const suspend = () => { focused.current = false; hide(); };
-    const focus = () => { if (!document.hidden && !focused.current) { focused.current = true; void check(); } };
+    let resuming: Promise<void> | undefined;
+    // One BFCache return can emit visibilitychange, pageshow and focus. Starting
+    // another Router revalidation aborts the Flight already rendering that return.
+    const resume = () => {
+      if (resuming) return;
+      const pending = check(); resuming = pending;
+      void pending.finally(() => { if (resuming === pending) resuming = undefined; });
+    };
+    const suspend = () => { resuming = undefined; focused.current = false; hide(); };
+    const focus = () => { if (!document.hidden && !focused.current) { focused.current = true; resume(); } };
     let hidden = document.hidden;
     const visibility = () => {
       if (hidden === document.hidden) return;
       hidden = document.hidden;
-      if (hidden) suspend(); else { focused.current = document.hasFocus(); void check(); }
+      if (hidden) suspend(); else { focused.current = document.hasFocus(); resume(); }
     };
-    const restored = (event: PageTransitionEvent) => { if (event.persisted) void check(); };
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) resume(); };
     const storage = (event: StorageEvent) => { if (event.key === 'better-auth.message') void check(); };
     const requested = () => { void check(); };
     window.addEventListener('blur', suspend); window.addEventListener('focus', focus);
