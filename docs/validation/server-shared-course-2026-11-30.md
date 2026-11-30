@@ -153,3 +153,7 @@ Chromeの実UIで、loopbackの別タブから合成member/admin/visitorのHttpO
 ReadableStream.cancel callbackは観測していない。生ログのtailDeliveredはAPIローカルのenqueueだけを示すため、fixtureソースの記録名をtailEnqueuedへ訂正し、生ログは改変していない。中止されたHTTP要求へ生成したtailのブラウザー到達や、未中止で届いた旧chunkの拒否の証明にはしない。別タブのfocus移動も伴うため、abort原因をblur/storageそれぞれへ分離してもいない。
 
 証拠・再現手順・制限は `browser-stream-owner/README.md` と `verification.json`。本番コード変更なし、fixture構文検査と英語PC実操作を実施。送信待ちhandoff、QA書込み、実BFCache、その他の遅いFlight競合、日英全操作、実転送/CPU、CSV保存、残る#1816/#1820範囲は継続する。前段3779e242の[CI 46374547798](https://github.com/videoq-jp/videoq/actions/runs/46374547798)はhead SHAを照合し成功を `ci-3779e242.json` に保存。後続fixtureや全体受入の証明とはしない。
+
+## 送信待ちhandoffの所有者切替（英語PC・Chrome）
+
+member認可の実Flightを完成後に保留し、質問Enter後のdisabled入力を確認して別タブでadminへ変更。旧要求は中止され、旧質問は消えた。期限前の旧Flight解放後も旧質問streamは0件、新admin質問のみ1回送信され元の合成回答が表示された。証拠と再現は `browser-pending-owner/README.md`。中止済み要求の経路であり未中止の遅い配送を検証したものではない。本番コード変更なし。前段2a02a896のCI Success/Frontend各検査/CodeQL成功を確認。QA書込み、実BFCache、他の競合、日英全操作、実転送/CPU、CSV保存、親Issue範囲は引き続き未完了。

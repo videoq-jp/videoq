@@ -1,0 +1,5 @@
+Browser tab: 1741252738, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:51590/en/share/pending-owner-browser".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 9
+~				36 text field (disabled) Description: Type a message..., Value: Pending member question must not send
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:51590/en/share/pending-owner-browser
