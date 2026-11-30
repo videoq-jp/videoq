@@ -338,3 +338,16 @@ test('workerd isolates shared interaction identity without sending profile or co
     assert.equal(revoked.status, 404); assert.match(await revoked.text(), /"ok":false/);
   }
 });
+
+test('workerd renders localized public main Server viewers and sanitizes revoked links', async () => {
+  for (const base of ['/share/performance', '/en/share/performance']) for (const suffix of ['', '.rsc']) {
+    const response = await harness.fetch(base + suffix), body = await response.text();
+    assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.match(body, /data-course-viewer/); assert.match(body, /計測用の講義動画/); assert.match(body, /share_slug=performance/);
+    assert.doesNotMatch(body, /LegacyApp|performance@example.test|"transcript":|"source_url":|"access_role":/);
+  }
+  for (const base of ['/share/revoked', '/en/share/revoked']) for (const suffix of ['', '.rsc']) {
+    const response = await harness.fetch(base + suffix), body = await response.text();
+    assert.equal(response.status, 404); assert.doesNotMatch(body, /private share error|計測用の講義動画|data-course-viewer|LegacyApp/);
+  }
+});

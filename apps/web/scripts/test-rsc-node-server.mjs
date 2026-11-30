@@ -438,3 +438,20 @@ test('shared interaction Flight returns only cookie identity and capability IDs 
     assert.equal(unavailable.status, 503); assert.doesNotMatch(await unavailable.text(), /private upstream failure|"subject":/);
   }
 });
+
+test('shared main HTML and Flight render the public Server viewer with one capability read', async () => {
+  for (const base of ['/share/performance', '/en/share/performance']) for (const suffix of ['', '.rsc']) {
+    const response = await fetch(origin + base + suffix), body = await response.text();
+    assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.match(body, /data-course-viewer/); assert.match(body, /計測用の講義動画/); assert.match(body, /share_slug=performance/);
+    assert.doesNotMatch(body, /LegacyApp|must-not-be-serialized@example.test|"transcript":|"source_url":|"access_role":|Manage course|コースを管理/);
+    if (!suffix) { assert.match(body, /role="tablist"/); assert.match(body, /data-chat-frame/); assert.match(body, /<video/); }
+    const reads = apiRequests.filter(read => read.requestId === response.headers.get('X-Request-Id'));
+    assert.deepEqual(reads.map(read => read.path), ['/api/trpc/courses.shared']);
+  }
+  for (const base of ['/share/revoked', '/en/share/revoked']) for (const suffix of ['', '.rsc']) {
+    const response = await fetch(origin + base + suffix), body = await response.text();
+    assert.equal(response.status, 404); assert.doesNotMatch(body, /private share error|計測用の講義動画|data-course-viewer|LegacyApp/);
+    assert.match(body, new RegExp(base.startsWith('/en/') ? 'Back to home' : 'ホームに戻る'));
+  }
+});

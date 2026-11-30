@@ -8,6 +8,7 @@ import { SharedCourseAdmission } from './shared-course-admission';
 import { shouldRevalidate } from './shared-course-access-route';
 import { ChatPanel } from '../components/chat/ChatPanel';
 import { apiClient } from '../lib/api';
+import { conversationStorageKey } from '../application/conversation-selection';
 const { session } = vi.hoisted(() => ({ session: { isPending: false, data: null as { user: { id: string } } | null, error: null, refetch: vi.fn() } }));
 vi.unmock('react-router');
 vi.mock('../lib/authSession', () => ({ useAuthSession: () => session }));
@@ -93,4 +94,23 @@ it('drops a queued A question when the Server discovers that the cookie belongs 
   session.data = { user: { id: 'B' } }; await act(async () => { await app.router.revalidate(); });
   await waitFor(() => expect(screen.getByLabelText('chat.placeholder')).toHaveValue(''));
   expect(stream).not.toHaveBeenCalled();
+});
+
+it.each([null, 'A'])('restores only the verified owner saved shared conversation without composer interaction: %s', async owner => {
+  session.data = owner ? { user: { id: owner } } : null;
+  const id = '12345678-1234-4234-8234-123456789012';
+  localStorage.setItem(conversationStorageKey(owner ?? 'visitor', 42, 'sample'), JSON.stringify({ selected: { id, restore: true }, knownIds: [id] }));
+  const detail = vi.fn().mockResolvedValue({ turns: [], hasMore: false, isGenerating: false }); globalThis.__setTrpcHandler('chat.conversation', detail);
+  const app = setup(); await waitFor(() => expect(detail).toHaveBeenCalled());
+  // StrictMode can restart the abortable read; every attempt must use this owner/route's saved UUID.
+  expect(detail.mock.calls.length).toBeLessThanOrEqual(2);
+  for (const call of detail.mock.calls) expect(call[0]).toMatchObject({ courseId: 42, conversationId: id, shareSlug: 'sample' });
+  expect(app.resource).toHaveBeenCalledTimes(1);
+});
+it('uses another owner saved metadata only as a loading hint and never requests their conversation', async () => {
+  const id = '12345678-1234-4234-8234-123456789012';
+  localStorage.setItem(conversationStorageKey('another', 42, 'sample'), JSON.stringify({ selected: { id, restore: true }, knownIds: [id] }));
+  const detail = vi.fn(); globalThis.__setTrpcHandler('chat.conversation', detail); const app = setup();
+  await waitFor(() => expect(app.resource).toHaveBeenCalledTimes(1)); await waitFor(() => expect(screen.getByLabelText('chat.placeholder')).toBeEnabled());
+  expect(detail).not.toHaveBeenCalled();
 });

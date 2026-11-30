@@ -10,6 +10,8 @@ export default [
   route('en/share/:slug/_selection', 'shared-course-selection-en-route.tsx', { id: 'shared-course-selection-en', caseSensitive: true }),
   route('share/:slug/_access', 'shared-course-access-route.tsx', { id: 'shared-course-access-ja', caseSensitive: true }),
   route('en/share/:slug/_access', 'shared-course-access-en-route.tsx', { id: 'shared-course-access-en', caseSensitive: true }),
+  route('share/:slug', 'shared-course-ja-route.tsx', { id: 'shared-course-ja', caseSensitive: true }),
+  route('en/share/:slug', 'shared-course-en-route.tsx', { id: 'shared-course-en', caseSensitive: true }),
   layout('application-route.tsx', [
     index('dashboard-route.tsx', { id: 'home' }),
     route('en', 'dashboard-en-route.tsx', { id: 'en-home', caseSensitive: true }),

@@ -8,7 +8,8 @@ import { ChatComposerFieldsView } from '../components/chat/ChatComposerView';
 import { Input } from '../components/ui/input';
 import { ButtonView } from '../components/ui/button-view';
 import { MessageAlert } from '../components/common/MessageAlert';
-import { SharedCourseChat, SharedCourseChatInput, SharedCourseChatSend } from './SharedCourseChat';
+import { sharedCourseFallbacks } from './server-shared-course-fallbacks';
+import { SharedCourseChat, SharedCourseChatInput, SharedCourseChatSend } from './SharedCourseControls';
 
 /** The original public greeting and composer are prepared without auth/chat factories. */
 export function ServerSharedCourseChat({ t, ...props }: Omit<ComponentProps<typeof SharedCourseChat>, 'initial' | 'failure' | 'retry'> & { t: TFunction }) {
@@ -20,5 +21,5 @@ export function ServerSharedCourseChat({ t, ...props }: Omit<ComponentProps<type
       send={<SharedCourseChatSend template={<ButtonView type="button" variant="solid" size="xs" className="absolute right-2 top-1/2 h-11 min-w-0 w-11 -translate-y-1/2 px-0" aria-label={t('common.actions.send')}><Send className="h-4 w-4" /></ButtonView>} />} /></div>
   </ChatPanelFrameView>;
   return <SharedCourseChat {...props} initial={initial} failure={<MessageAlert type="error" message={t('common.messages.pageLoadFailed')} />}
-    retry={<ButtonView type="button" variant="outline" size="sm">{t('chat.retry')}</ButtonView>} />;
+    retry={sharedCourseFallbacks(t).retry} />;
 }

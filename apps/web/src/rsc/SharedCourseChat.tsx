@@ -1,9 +1,27 @@
 'use client';
-import { Component, cloneElement, createContext, lazy, Suspense, useCallback, useContext, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Component, cloneElement, createContext, lazy, Suspense, useCallback, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import { useSharedCourseAdmission, type SharedCourseScope } from './shared-course-admission';
 import { useCourseChatViewer } from './course-chat-viewer-context';
 import { preparedElement } from './prepared-element';
 import { loadSharedCourseInteraction } from './shared-course-interaction-loader';
+import { restoreConversationSelection } from '../application/conversation-selection';
+
+function subscribeStorage(changed: () => void) { window.addEventListener('storage', changed); return () => window.removeEventListener('storage', changed); }
+/** Storage is only a loading hint. The verified island chooses the current owner's key. */
+function hasSavedConversation(courseId: number, slug: string) {
+  try {
+    const prefix = 'videoq:conversations:v2:';
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index); if (!key?.startsWith(prefix)) continue;
+      try {
+        const scope: unknown = JSON.parse(key.slice(prefix.length));
+        if (Array.isArray(scope) && scope.length === 3 && typeof scope[0] === 'string' && scope[1] === courseId && scope[2] === slug
+          && restoreConversationSelection(JSON.parse(localStorage.getItem(key) ?? 'null'), () => '').selected.restore) return true;
+      } catch { /* Ignore corrupt persisted metadata. */ }
+    }
+  } catch { /* Storage unavailable: explicit interaction still works. */ }
+  return false;
+}
 
 type Props = SharedCourseScope & { snapshot: string; action: string; initial: ReactNode; failure: ReactNode; retry: ReactNode };
 type Controls = { draft: string; enabled: boolean; sending: boolean; activate: () => void; send: () => void; change: (value: string) => void; inputRef: (node: HTMLInputElement | null) => void; focus: () => void; blur: (target: EventTarget | null) => void };
@@ -48,6 +66,8 @@ function ScopedChat(props: Props) {
     }
   }, []);
   const [load, setLoad] = useState(() => ({ requested: false, generation: 0, Island: lazy(loadSharedCourseInteraction) }));
+  const restore = useSyncExternalStore(subscribeStorage, () => hasSavedConversation(props.courseId, props.slug), () => false);
+  if (enabled && restore && !load.requested) setLoad(current => ({ ...current, requested: true }));
   const activate = () => { if (enabled) setLoad(current => current.requested ? current : { ...current, requested: true }); };
   const retry = () => { if (enabled) setLoad(current => ({ requested: true, generation: current.generation + 1, Island: lazy(loadSharedCourseInteraction) })); };
   const submit = () => { if (!enabled || !draft.trim() || pendingSend.current) return; pendingSend.current = true; setSend({ id: crypto.randomUUID(), question: draft }); activate(); };
