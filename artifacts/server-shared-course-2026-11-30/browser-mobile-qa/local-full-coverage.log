@@ -1,0 +1,250 @@
+npm notice run @videoq/web@0.0.0 test:coverage
+npm notice run vitest run --project unit --coverage --maxWorkers=4
+[vite:react-swc] We recommend switching to `@vitejs/plugin-react` for improved performance as no swc plugins are used. More information at https://vite.dev/rolldown
+(node:15356) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ RUN  v5.0.5 /private/tmp/videoq-rsc-course-detail/apps/web
+      Coverage enabled with v8
+
+
+ Test Files  208 passed (208)
+      Tests  2285 passed (2285)
+   Start at  17:40:46
+   Duration  52.74s (tests 50%, environment 24%, setup 20%, import 4%, worker 2%, transform 1%)
+
+    Isolate  208 workers spawned · ~276ms startup each (spawn + environment, per file)
+             at least ~14.08s faster with isolate: false — reuses workers across files instead of one per file
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   93.35 |    86.97 |   91.24 |    96.1 |                   
+ scripts           |    93.1 |     86.3 |     100 |   92.15 |                   
+  html-text.mjs    |     100 |    93.75 |     100 |     100 | 6                 
+  ...-fixtures.mjs |   90.69 |    84.21 |     100 |   90.24 | 54-56,77          
+ src               |   81.69 |    64.17 |   65.38 |   92.36 |                   
+  App.tsx          |   76.92 |     79.1 |      50 |   95.91 | 72-77             
+  ...c-document.ts |   84.44 |    49.25 |      90 |   90.52 | 8,18-25,28        
+ src/application   |   98.44 |    96.65 |     100 |   99.75 |                   
+  chat-progress.ts |   97.95 |    96.77 |     100 |     100 | 54,83             
+  chat-stream.ts   |   97.08 |    91.07 |     100 |   98.93 | 98                
+  ...se-editing.ts |   93.33 |    91.66 |     100 |     100 | 18-23             
+  ...ttribution.ts |     100 |    98.18 |     100 |     100 | 45                
+  ...ing-events.ts |     100 |    93.33 |     100 |     100 | 31                
+  ...ge-content.ts |   94.73 |    83.33 |     100 |     100 | 12                
+  video-editing.ts |   96.87 |    92.59 |     100 |     100 | 27-28             
+ ...omponents/auth |   97.28 |    90.42 |   98.97 |   98.09 |                   
+  ...gsSection.tsx |   93.61 |    85.96 |     100 |   95.23 | 104-105           
+  AuthProvider.tsx |     100 |    95.23 |     100 |     100 | 35                
+  ...edAppCard.tsx |   83.33 |    89.47 |      75 |      90 | 68                
+  ...psSection.tsx |     100 |       90 |     100 |     100 | 78,93,122-123     
+  ErrorMessage.tsx |     100 |    83.33 |     100 |     100 | 11                
+  FormField.tsx    |     100 |    96.55 |     100 |     100 | 57                
+  ...nInButton.tsx |   83.33 |     62.5 |     100 |   83.33 | 50-51             
+  ...ysSection.tsx |   99.12 |     94.5 |     100 |     100 | ...43,157-167,175 
+  ...visioning.tsx |     100 |       80 |     100 |     100 | 46,57             
+ ...omponents/chat |   95.04 |    93.64 |   89.74 |   97.02 |                   
+  ...storyView.tsx |     100 |    81.48 |     100 |     100 | 61-63             
+  ...ageBubble.tsx |     100 |    94.44 |     100 |     100 | 47                
+  ChatPanel.tsx    |    93.9 |    90.58 |      90 |   98.46 | 114               
+  ...anelFrame.tsx |     100 |      100 |   66.66 |     100 |                   
+  MessageBody.tsx  |   96.61 |    96.55 |      95 |   97.82 | 97                
+  ...Indicator.tsx |      25 |      100 |       0 |      25 | 21-30             
+ ...ponents/common |   93.26 |    82.35 |   93.75 |    96.7 |                   
+  ...ilLoading.tsx |     100 |       60 |     100 |     100 | 21-24             
+  ...kProvider.tsx |   93.42 |    84.61 |    90.9 |   98.41 | 60                
+  ...BadgeView.tsx |     100 |       80 |     100 |     100 | 12                
+  feedback.ts      |   77.77 |       50 |     100 |   77.77 | 27,35             
+ ...ents/dashboard |   89.65 |       95 |   84.61 |   92.59 |                   
+  ...onutChart.tsx |      80 |       50 |      80 |   88.88 | 50                
+  ...riesChart.tsx |      80 |      100 |   66.66 |      75 | 30                
+ ...omponents/home |    98.5 |    95.91 |   96.87 |   98.38 |                   
+  ...dSections.tsx |     100 |    94.73 |     100 |     100 | 36                
+  ...rtedGuide.tsx |     100 |    92.85 |     100 |     100 | 71                
+  ...ardLayout.tsx |   96.77 |    96.36 |   92.85 |   96.55 | 110               
+ ...onents/landing |   93.33 |    96.55 |   85.71 |   95.65 |                   
+  ...DemoVideo.tsx |   90.47 |    95.83 |   77.77 |   93.33 | 32                
+ ...ponents/layout |   97.48 |    90.55 |   98.27 |   98.61 |                   
+  AppNav.tsx       |   96.42 |    87.71 |   96.77 |   98.01 | 115-116           
+  AppPageShell.tsx |     100 |       80 |     100 |     100 | 21-27             
+  ...ageFooter.tsx |     100 |    66.66 |     100 |     100 | 15-16             
+  ...avigation.tsx |     100 |    97.14 |     100 |     100 | 14                
+ ...nents/settings |     100 |    92.85 |     100 |     100 |                   
+  ...onSection.tsx |     100 |    92.85 |     100 |     100 | 51,69,94-95       
+ src/components/ui |   96.41 |    85.57 |    93.1 |   96.91 |                   
+  button-view.tsx  |     100 |    66.66 |     100 |     100 | 11                
+  chip-label.tsx   |     100 |       75 |     100 |     100 | 111               
+  dialog.tsx       |   95.77 |    86.36 |     100 |   96.92 | 14-15             
+  ...nu-button.tsx |      80 |      100 |   33.33 |      80 | 32,59             
+  heading.tsx      |   93.75 |    72.72 |      75 |   93.75 | 51                
+  input.tsx        |     100 |    85.71 |     100 |     100 | 41                
+  ...-selector.tsx |   94.44 |       75 |   83.33 |   94.44 | 133               
+  menu-list.tsx    |     100 |       50 |     100 |     100 | 24-96             
+  ...on-banner.tsx |    87.5 |     62.5 |   85.71 |    87.5 | 27,117,125        
+  ...indicator.tsx |   96.66 |    91.89 |     100 |     100 | 63,221-238        
+  ...avigation.tsx |     100 |    97.67 |     100 |     100 | 31                
+  textarea.tsx     |     100 |    83.33 |     100 |     100 | 34                
+  utility-link.tsx |    87.5 |    27.27 |      50 |    87.5 | 16                
+ ...mponents/video |   82.59 |    79.06 |   82.69 |   84.24 |                   
+  CourseIcons.tsx  |   96.15 |    66.66 |   95.45 |   96.15 | 27                
+  TagBadge.tsx     |      50 |       75 |      50 |      50 | 20-21             
+  TagBadgeView.tsx |     100 |    66.66 |     100 |     100 | 9                 
+  ...ateDialog.tsx |   26.31 |    11.53 |   11.11 |   26.47 | ...5,60-74,80-159 
+  ...lterPanel.tsx |     100 |    95.23 |     100 |     100 | 77                
+  ...mentModal.tsx |     100 |    96.15 |     100 |     100 | 38                
+  TagSelector.tsx  |      80 |    68.42 |   66.66 |      80 | 55                
+  VideoCard.tsx    |   84.61 |    75.67 |   83.33 |   88.88 | 118,139-141       
+  ...oCardView.tsx |   72.72 |    41.66 |     100 |   72.72 | 14-21             
+  ...eateModal.tsx |   75.67 |       50 |    62.5 |   79.41 | ...7-58,66-67,122 
+  ...earchIcon.tsx |     100 |       50 |     100 |     100 | 6                 
+  ...brarySort.tsx |      80 |       60 |     100 |     100 | 11                
+  ...ryToolbar.tsx |    87.5 |       95 |   83.33 |    87.5 | 80                
+  ...ormFields.tsx |      90 |       90 |   85.71 |      90 | 111               
+  ...loadModal.tsx |   76.92 |    78.94 |      60 |   78.78 | ...,82,88,220-268 
+  ...ontroller.tsx |     100 |       95 |     100 |     100 | 58                
+  ViewerPanels.tsx |    92.3 |    83.33 |     100 |     100 | 22                
+  ...erLoading.tsx |     100 |       50 |      50 |     100 | 6                 
+ .../course-detail |   90.33 |    90.93 |   85.71 |   93.33 |                   
+  ...ntsDialog.tsx |   94.65 |    90.54 |   97.36 |   98.14 | 122,170           
+  ...ditDialog.tsx |      75 |     90.9 |      80 |   85.71 | 40                
+  ...aryDialog.tsx |   80.28 |    87.75 |   62.96 |   83.92 | ...92,231,265,281 
+  ...inkDialog.tsx |     100 |    97.05 |     100 |     100 | 45                
+  ...VideoItem.tsx |      70 |     92.3 |   57.14 |      70 | 59,72-73          
+  ...etailView.tsx |     100 |    91.35 |     100 |     100 | ...18,304,375,452 
+ ...s/video/detail |   72.72 |    81.25 |   61.53 |   74.35 |                   
+  ...riptPanel.tsx |     100 |    88.88 |     100 |     100 | 64,172-184        
+  ...ditDialog.tsx |   45.45 |    71.42 |    37.5 |   55.55 | 49,82-94          
+  ...etailView.tsx |      60 |    78.26 |      50 |      60 | 87-106,287-350    
+ ...nents/video/qa |   97.16 |    92.51 |   98.57 |   99.18 |                   
+  ...seQaPanel.tsx |   97.16 |    92.51 |   98.57 |   99.18 | 242               
+ src/hooks         |   95.13 |    88.54 |   99.56 |   96.33 |                   
+  useAuthForm.ts   |     100 |       75 |     100 |     100 | 33,53             
+  ...versations.ts |   83.33 |    78.48 |   97.14 |   84.21 | 89-90,113-122     
+  ...atMessages.ts |   94.94 |    85.59 |     100 |   98.01 | 94,127,321        
+  useShareLink.ts  |   97.24 |    89.13 |     100 |   98.75 | 130               
+  useTags.ts       |   97.56 |    86.66 |     100 |   97.22 | 67                
+  ...DetailData.ts |    91.8 |    75.86 |     100 |   91.07 | 69,91,101,126,137 
+  ...deoEditing.ts |     100 |    88.23 |     100 |     100 | 28,49             
+  ...eoPlayback.ts |   97.33 |    94.59 |     100 |     100 | 63,69,82,91       
+  ...ideoUpload.ts |   93.38 |    77.77 |     100 |   94.65 | ...05,107-108,120 
+ src/i18n          |      80 |       75 |       0 |      80 |                   
+  config.ts        |      80 |       75 |       0 |      80 | 21                
+ src/lib           |   90.95 |    77.38 |   91.07 |   94.58 |                   
+  api-error.ts     |     100 |    85.71 |     100 |     100 | 25                
+  api.ts           |   82.14 |    55.45 |   79.54 |   85.92 | ...18,500,523-524 
+  auth-client.ts   |     100 |       60 |     100 |     100 | 10                
+  authRedirect.ts  |      80 |     87.5 |     100 |   85.71 | 15                
+  ...validation.ts |     100 |    96.55 |     100 |     100 | 44                
+  ...ent-logout.ts |   96.15 |    66.66 |      75 |   94.44 | 2                 
+  i18n.ts          |   93.33 |     82.5 |   88.88 |   97.29 | 145,151,154       
+  jsonFetch.ts     |   96.42 |     91.3 |     100 |     100 | 26-32             
+  ...gAnalytics.ts |   95.91 |       92 |     100 |     100 | 12,25,58          
+  moodleConnect.ts |   95.45 |    86.95 |   66.66 |   94.11 | 18                
+  ...partUpload.ts |   86.66 |    72.72 |    87.5 |     100 | 14,39,48-53       
+  oauthResume.ts   |   93.75 |    94.44 |     100 |    92.3 | 24                
+  seo.ts           |   96.55 |     92.5 |     100 |     100 | 28,113,115        
+  ...ion-events.ts |     100 |       50 |     100 |     100 | 6                 
+  trpc.ts          |   97.67 |    96.29 |   94.11 |   97.05 | 93                
+  ...ompression.ts |   79.62 |    58.62 |      80 |   92.85 | 24-25,52          
+ ...digital-agency |   95.45 |       50 |   88.88 |     100 |                   
+  cn.ts            |   95.45 |       50 |   88.88 |     100 | 46-48             
+ src/lib/utils     |     100 |    95.45 |     100 |     100 |                   
+  video.ts         |     100 |    94.44 |     100 |     100 | 57                
+ src/lib/video     |   95.83 |    94.44 |     100 |   94.44 |                   
+  playback.ts      |   83.33 |      100 |     100 |   83.33 | 12                
+  timestamp.ts     |     100 |       90 |     100 |     100 | 15                
+ src/rsc           |    93.2 |    87.18 |   89.66 |   97.37 |                   
+  ...ionHeader.tsx |   95.18 |    79.48 |   96.55 |     100 | ...31-40,60-64,73 
+  ...ationLink.tsx |   35.71 |    16.66 |   33.33 |   33.33 | 14-28             
+  CourseChat.tsx   |   96.03 |    81.08 |   91.42 |   96.55 | 55-56             
+  ...hatIsland.tsx |   84.61 |    79.16 |   76.92 |    90.9 | 26-27             
+  ...hatViewer.tsx |   57.14 |        0 |      50 |     100 | 9                 
+  CourseCreate.tsx |    87.5 |    66.66 |   88.88 |      95 | 9                 
+  ...ardIsland.tsx |   97.22 |    92.45 |    90.9 |     100 | 22,25,30-37       
+  CourseDialog.tsx |   96.42 |    88.31 |     100 |     100 | 19-20,55,64-70,87 
+  ...ragEngine.tsx |   97.43 |    88.88 |     100 |     100 | 25,31             
+  ...torIsland.tsx |   95.94 |    89.18 |   95.23 |     100 | ...38-41,43,49-57 
+  CourseExit.tsx   |   95.53 |    88.54 |     100 |     100 | 18,35-36,50,66-76 
+  ...eFeedback.tsx |   98.66 |    95.23 |     100 |     100 | 11,49             
+  ...ackIsland.tsx |   96.15 |      100 |    90.9 |     100 |                   
+  ...eLearning.tsx |   97.56 |    84.21 |     100 |     100 | 14,31,48          
+  ...aryPicker.tsx |     100 |       50 |     100 |     100 | 5                 
+  ...kerIsland.tsx |   97.14 |    91.66 |    90.9 |     100 | 21,24,29-37       
+  ...perations.tsx |   89.47 |    66.66 |    62.5 |     100 | 19                
+  ...eOrdering.tsx |   91.08 |    88.05 |   93.93 |   98.27 | 67                
+  ...ntsIsland.tsx |   94.44 |    85.45 |    90.9 |     100 | 23,26,31-38       
+  ...eQaIsland.tsx |   95.83 |    93.75 |   88.88 |     100 | 28                
+  ...seResults.tsx |   92.66 |    88.07 |   90.32 |     100 | ...1,76-78,80,100 
+  ...areIsland.tsx |   97.43 |    93.44 |    92.3 |     100 | 25,28,33-40       
+  CourseVideos.tsx |   88.18 |    79.34 |    92.5 |   94.66 | 108,111-113       
+  CourseViewer.tsx |   97.14 |    92.85 |     100 |     100 | 14                
+  ...oardGuide.tsx |   96.55 |    83.33 |     100 |     100 | 28                
+  ...ryActions.tsx |   95.83 |    90.47 |   92.85 |     100 | 30,56             
+  ...yControls.tsx |   77.77 |    58.33 |   63.63 |    90.9 | 8-10              
+  ...ryResults.tsx |   96.66 |    92.77 |     100 |     100 | 39-41,47,58-60,84 
+  ...Thumbnail.tsx |   96.55 |    71.42 |   88.88 |     100 | 9-17              
+  ...lizedTime.tsx |   77.77 |       50 |      40 |    87.5 | 11                
+  ...Selection.tsx |   94.73 |     91.5 |   91.42 |   98.18 | 114-115           
+  PreparedTabs.tsx |    87.5 |       50 |     100 |     100 | 11-16             
+  ...rAppShell.tsx |     100 |    80.95 |     100 |     100 | 25-26             
+  ...etailView.tsx |   83.33 |       50 |      50 |   83.33 | 25                
+  ...ourseRows.tsx |     100 |    92.85 |     100 |     100 | 29                
+  ...VideoCard.tsx |    87.5 |     61.9 |   66.66 |   85.71 | 28                
+  ...VideoPage.tsx |   91.66 |    83.33 |     100 |     100 | 12-13             
+  ...VideoRows.tsx |     100 |       80 |     100 |     100 | 18,22             
+  ...nBoundary.tsx |   98.55 |    84.28 |   93.33 |     100 | ...5-75,90-91,114 
+  ...rseAccess.tsx |   97.08 |     93.8 |   95.83 |     100 | 30,36,53-66,80,90 
+  ...eBoundary.tsx |   98.38 |       90 |   96.66 |     100 | 23,39,50-62       
+  ...ourseChat.tsx |   90.09 |    78.16 |   79.41 |   92.98 | 34,79,90,99       
+  ...hatIsland.tsx |   85.71 |       75 |     100 |     100 | 14                
+  ...teraction.tsx |     100 |    97.14 |    92.3 |     100 | 32                
+  ...eLearning.tsx |      75 |    66.66 |   73.33 |      85 | 17,41-45          
+  ...eQaIsland.tsx |      80 |       75 |     100 |     100 | 10                
+  ...rseVideos.tsx |    8.33 |        0 |       0 |   16.66 | 8-17              
+  ...ionIsland.tsx |   92.85 |    94.73 |      90 |     100 | 33                
+  ...hat-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...ard-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...g-contract.ts |     100 |     92.3 |     100 |     100 | 26                
+  ...tor-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...xit-loader.ts |       0 |      100 |       0 |       0 | 3-6               
+  ...ack-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...ure-buffer.ts |   94.31 |    90.38 |   93.75 |     100 | 22-23,35,67       
+  ...ard-replay.ts |   91.42 |    81.81 |   91.66 |     100 | 12-19,27,42-45    
+  ...ker-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...ion-client.ts |     100 |    94.73 |     100 |     100 | 25                
+  ...r-mutation.ts |     100 |    89.47 |     100 |     100 | 26-27             
+  ...age-route.tsx |   94.11 |      100 |   66.66 |   92.85 | 30                
+  ...nts-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...ter-replay.ts |   90.59 |     87.3 |      88 |   98.36 | 75                
+  ...-qa-loader.ts |       0 |      100 |       0 |       0 | 3-6               
+  ...ion-route.tsx |   90.47 |       95 |   66.66 |   94.11 | 35                
+  ...are-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...ion-loader.ts |       0 |      100 |       0 |       0 | 3-6               
+  ...ourse-drag.ts |   87.87 |    76.92 |   92.85 |   96.87 | 50                
+  ...ed-element.ts |      75 |       75 |     100 |     100 | 7                 
+  ...ess-route.tsx |   88.88 |    95.65 |      75 |    92.3 | 29                
+  ...ion-loader.ts |      75 |      100 |      75 |     100 |                   
+  ...ion-route.tsx |   94.11 |      100 |   66.66 |    92.3 | 30                
+  ...ourseOrder.ts |   98.11 |    88.23 |     100 |     100 | 30,35-39          
+  ...Membership.ts |   97.56 |     91.2 |     100 |     100 | ...67-70,85,94-96 
+  ...age-route.tsx |   85.71 |       90 |      75 |   88.88 | 25                
+ src/server        |   97.84 |    89.96 |     100 |   99.54 |                   
+  ...ail.server.ts |     100 |    97.22 |     100 |     100 | 27                
+  ...ist.server.ts |     100 |    86.48 |     100 |     100 | 19-20,37,56       
+  ...ard.server.ts |     100 |    66.66 |     100 |     100 | 19-39             
+  query.server.ts  |     100 |       90 |     100 |     100 | 7                 
+  ...ope.server.ts |   93.24 |    88.46 |     100 |   98.24 | 63                
+  runtime.ts       |     100 |    91.66 |     100 |     100 | 18                
+  ...on.server.tsx |     100 |       50 |     100 |     100 | 12                
+  ...rse.server.ts |   96.15 |    88.88 |     100 |     100 | 21-23             
+  ...ary.server.ts |     100 |    84.61 |     100 |     100 | 17,32,38          
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 93.35% ( 7892/8454 )
+Branches     : 86.97% ( 5982/6878 )
+Functions    : 91.24% ( 2242/2457 )
+Lines        : 96.1% ( 6118/6366 )
+================================================================================
