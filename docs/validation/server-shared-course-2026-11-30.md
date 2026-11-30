@@ -129,3 +129,11 @@ Node/Workerは日英のHTML/Flightと失効404、非公開診断／viewer非表�
 実ブラウザーで日英の共有ページを表示後、合成APIの同slugを404へ切り替え、明示したsession-check通知から実Flight再確認を実行。両方で元の共有エラーに切り替わり、video/inputがDOMから消え、非公開診断は文書へ出なかった。Egoのclick前のvisibility変更が繰り返し再認可を起こしたことを観測し、通常クリックの証明とは区別する。詳細は `browser-revocation/README.md`。
 
 最新証拠は `javascript-target.json`／`verification-target.json`。実所有者変更、QA書込み、実BFCache／遅いFlight、日英PC/モバイルの全操作、実転送/CPU、他Issue範囲は継続し、共有移行の全面受け入れ／親Issue完了にはしない。
+
+## 共有の古い実Flightと失効の競合（93baefdd build）
+
+ローカルfixtureに、実rendererが完成させたFlight本文を保留するgateを追加。日英の共有画面で、認可された古い200本文をreadyまで保留し、共有APIを404へ変更して次の再確認を先に確定させた。次の確認は古いrequestを中止し、共有エラーへ遷移。古い本文をその後に解放してもvideo/inputはDOM数0のままで、MutationObserverにも復活はなかった。
+
+実通信の中止経路の確認であり、中止されず配送された旧結果のnonce拒否や実BFCacheの証明ではない。起動は明示したsession-check通知で、通常の別タブ認証通知／物理clickの網羅とも区別。証拠・再現手順・制限は `browser-late-flight/README.md`。本番コードは変更せず、fixture構文検査と実行で検証した。所有者切替、QA書込み、実BFCache、他の遅延競合、実転送/CPU、他Issue範囲は継続する。
+
+アプリ実装93baefddの[CI 46373027242](https://github.com/videoq-jp/videoq/actions/runs/46373027242)は成功。head SHAを照合し、各jobの状態を `ci-93baefdd.json` へ保存した。これは今回の後続fixture／証拠だけのcommitや、未実施のブラウザー受け入れ全体の結果には読み替えない。

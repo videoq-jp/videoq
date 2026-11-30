@@ -6,6 +6,8 @@ import { createRequestListener } from '@remix-run/node-fetch-server';
 import { fixtureStreamEvents, fixtureAnswer } from '../../../apps/web/scripts/performance-fixtures.mjs';
 import { appendFile } from 'node:fs/promises';
 import baseApi from '../../../apps/web/scripts/fixtures/rsc-api.mjs';
+import builtRenderer from '../../../apps/web/build/rsc/server/index.js';
+import { createFlightGate } from '../../server-shared-course-2026-11-30/browser-late-flight/gate.mjs';
 // Optional local-only capability state for physical browser revocation checks.
 const sharedControlPath = process.env.VIDEOQ_SHARED_CONTROL;
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
@@ -62,9 +64,12 @@ if (!process.env.VIDEOQ_ORIGINAL_DIST) throw new Error('Set VIDEOQ_ORIGINAL_DIST
 const renderer = await createRendererServer({ apiOrigin: 'https://api.fixture.invalid', release: 'fidelity-fixture', environment: 'test', fetchApi: request => api.fetch(request) });
 const spa = createPerformanceServer({ authenticated: true, dist: process.env.VIDEOQ_ORIGINAL_DIST });
 const apiHandler = createRequestListener(request => api.fetch(request));
+const flightGate = createFlightGate({ controlPath: sharedControlPath, renderer: builtRenderer, logPath,
+  runtime: { apiOrigin: 'https://api.fixture.invalid', release: 'fidelity-fixture', environment: 'test', fetchApi: request => api.fetch(request) } });
 const gateways = [];
 for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
   const gateway = createServer(async (request, response) => {
+    if (mode === 'rsc' && await flightGate(request, response)) return;
     if (request.url.startsWith('/api/')) return apiHandler(request, response);
     if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/media.webm') {
       const bytes = await readFile(new URL('../../../apps/web/.storybook/fixtures/media/preview.webm', import.meta.url));
