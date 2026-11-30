@@ -543,3 +543,10 @@ ChatPanelに既定trueのadmittedを追加し、会話復元・履歴／CSV・�
 CourseChatIsland／15秒timeout付きloader／contractを追加。元のChatPanelをowner-local QueryClient、言語準備、期待ユーザー、protected courses.getのコースID／access_role確認後に表示し、admittedと引用再生／composer focusを渡す。ownerにだけ履歴を表示し、memberは元のチャットのみ。subject／course／locale変更ではisland全体をkeyで破棄し、古いdraft/cacheを引き継がない。同一scopeの認証確認では元のChatPanelを保持して停止する。
 
 新規5件、web型検査、変更ファイルLint通過。元のcomposerのdraft／DOM保持、admission再開、期待identity／pause時の取得抑止、member履歴非表示、course不一致拒否、scope変更時のdraft破棄を検証。今回full coverage/build／実ブラウザーは未実施。loaderはまだ親controller／main詳細Server経路から呼ばれず、初期HTMLの元composerと完全ChatPanelの引継ぎも未接続。この追加だけで初期JS削減を主張しない。開始済みfeedbackのscopeとサーバー生成／復元整合、最終Flight／性能／全画面／履歴・BFCacheは未完了。
+
+
+### 遅いfeedback応答のscope
+
+useChatMessagesのfeedback callbackをcourse／share／conversation lifetimeで検査する。移動／unmount後のapply・cache refresh・pending表示・error logを抑止。同一scopeのpause中は保存済みfeedbackのlocal表示を保持し、cache更新を回答ID別queueに置いてadmission再開後に実行する。scope破棄でqueueを捨て、成功したwriteを再送しない。
+
+関連2ファイル／41件、web型検査、変更ファイルLint通過。新規testでwrite開始後のconversation変更と遅い応答を組み合わせ、古いfeedbackが表示へ反映されないことを確認。pause中のqueue更新／再開と実ブラウザーの受入は後続の統合検証が必要。今回full coverage/build未実施。deferred chatの親controller／初期HTML引継ぎ／main詳細Server経路は未完了。

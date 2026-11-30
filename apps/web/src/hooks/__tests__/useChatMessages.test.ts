@@ -58,6 +58,18 @@ it('aborts a paused stream and ignores its late events without removing received
   await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(before);
 });
 
+it('does not apply a feedback response from a disposed conversation scope', async () => {
+  let finish!: (value: { feedback: 'good'; chat_log_id: number }) => void;
+  const save = vi.fn().mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  globalThis.__setTrpcHandler('chat.feedback', save);
+  const initialMessages: Message[] = [{ role: 'assistant', answer: { segments: [], sources: [] }, chatLogId: 42, feedback: null }];
+  const { result, rerender } = renderHook(({ conversationId }) => useChatMessages({ courseId: 7, conversationId, initialMessages }), { initialProps: { conversationId: 'old' } });
+  let pending!: Promise<void>; act(() => { pending = result.current.handleFeedback(42, 'good'); });
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1)); rerender({ conversationId: 'new' });
+  await act(async () => { finish({ feedback: 'good', chat_log_id: 42 }); await pending; });
+  expect(result.current.messages[0].feedback).toBeNull();
+});
+
 describe('useChatMessages streaming', () => {
   beforeEach(() => {
     vi.clearAllMocks()

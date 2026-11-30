@@ -197,6 +197,26 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
     }
   }, [admitted]);
 
+  const feedbackOwner = useRef({ active: true, courseId, shareToken, conversationId });
+  const deferredFeedbackRefresh = useRef(new Map<number, () => Promise<void>>());
+  useLayoutEffect(() => {
+    const owner = feedbackOwner.current;
+    if (owner.courseId !== courseId || owner.shareToken !== shareToken || owner.conversationId !== conversationId) {
+      owner.active = false;
+      feedbackOwner.current = { active: true, courseId, shareToken, conversationId };
+      deferredFeedbackRefresh.current.clear();
+    } else owner.active = true;
+  }, [courseId, shareToken, conversationId]);
+  useLayoutEffect(() => {
+    const queued = deferredFeedbackRefresh.current;
+    return () => { feedbackOwner.current.active = false; queued.clear(); };
+  }, []);
+  useEffect(() => {
+    if (!admitted) return;
+    const queued = [...deferredFeedbackRefresh.current.values()]; deferredFeedbackRefresh.current.clear();
+    for (const refresh of queued) void refresh();
+  }, [admitted]);
+
   const feedbackMutation = useMutation(trpc.chat.feedback.mutationOptions());
 
   const handleSend = useCallback(async (question?: string) => {
@@ -285,14 +305,21 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
   }, [handleSend]);
 
   const handleFeedback = useCallback(async (chatLogId: number, value: 'good' | 'bad') => {
-    if (!admission.current) return;
+    const owner = feedbackOwner.current;
+    const current = () => owner.active && feedbackOwner.current === owner;
+    if (!admission.current || !current()) return;
     await submitChatFeedback({ chatLogId, selected: value, messages, shareToken, courseId }, {
       pending: feedbackInFlightRef.current,
-      pendingChanged: () => setFeedbackUpdatingIds(new Set(feedbackInFlightRef.current)),
+      pendingChanged: () => { if (current()) setFeedbackUpdatingIds(new Set(feedbackInFlightRef.current)); },
       send: input => feedbackMutation.mutateAsync(input),
-      apply: (id, result) => setMessages(prev => applyChatFeedback(prev, id, result.feedback)),
-      refresh: (id, result) => updateAfterChatFeedback(queryClient, id, result),
-      failed: error => console.error('Failed to update feedback', error),
+      apply: (id, result) => { if (current()) setMessages(prev => applyChatFeedback(prev, id, result.feedback)); },
+      refresh: async (id, result) => {
+        if (!current()) return;
+        const refresh = async () => { if (current()) await updateAfterChatFeedback(queryClient, id, result); };
+        if (admission.current) await refresh();
+        else deferredFeedbackRefresh.current.set(chatLogId, refresh);
+      },
+      failed: error => { if (current() && admission.current) console.error('Failed to update feedback', error); },
     });
   }, [courseId, feedbackMutation, messages, queryClient, shareToken]);
 
