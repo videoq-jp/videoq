@@ -462,3 +462,12 @@ Source `bb15e8b5` は ViewerActionsMenu の開閉処理を共有Controllerへ抽
 immutable main `f6b9bb3e` のViewerActionsMenuと、closed/open/Escape後/outside pointer後の4状態のDOM一致を確認。正規化は生成ID／ARIA参照と属性順のみ。参照fixtureと比較testは確認後削除。メニュー開閉処理の表示比較であり、ヘッダー／画面全体や実ブラウザー操作を証明しない。
 
 JS回帰予算は変更せず通過。動画一覧JA/EN149,347/149,247 B、コース一覧149,542/149,043 B。メイン詳細Server経路、masthead全体とチャット／履歴の統合、詳細の最終JS／Flight／CPU／転送、全画面比較・履歴／BFCacheは未完了。証跡: `verification-management.json`, `javascript-management.json`。
+
+
+### ヘッダーとコース管理scopeの組立
+
+Source `af30751a` は元の ViewerHeaderView／BrandLogo と準備済み管理メニューを ServerCourseHeader に組み合わせる。コース名のh1とtitle、元のロゴ・余白・表示クラスを共用。日英の一覧リンクは既存ApplicationLinkに明示的なlocalizedPathを渡し、実Routerで /videos/courses と /en/videos/courses へ移動する。ServerCourseManagement は確認・退出／削除・共有・参加者・集計・編集を同一コースscopeで配置するServer側の組立部品で、既存テストの手書きのprovider階層を置き換えた。
+
+関連1ファイル／25件、全体190ファイル／2,111件、行96.16%、分岐86.89%。型・Lint・全体ビルド・Node 40件／Worker 13件が通過（既存HTTP/1切断TODO 1件、browser hydration false）。全メニュー／元ダイアログのフォーカス復帰、member退出、動画DOM保持と、日英の実Routerリンク遷移を含む。JS回帰予算は変更せず通過。動画一覧JA/EN149,347/149,250 B、コース一覧149,540/149,046 B。
+
+今回ヘッダーのimmutable-main DOM比較や実ブラウザー全画面比較は未実施。メイン詳細Server経路、チャット／履歴、最終JS／Flight／転送／CPU／履歴・BFCacheの検証は未完了。元の画面は初期タブがassistantのため、後続のチャット移行では入力欄の初期表示を保つ必要がある。証跡: `verification-header.json`, `javascript-header.json`。
