@@ -11,7 +11,7 @@ const { session, selection, received } = vi.hoisted(() => ({ session: { isPendin
   selection: { enabled: true, selectedId: 7, title: 'Lecture', playFromTime: vi.fn() }, received: vi.fn() }));
 vi.unmock('react-router');
 vi.mock('../lib/authSession', () => ({ useAuthSession: () => session }));
-vi.mock('./CourseSelection', () => ({ useCourseSelection: () => selection, CourseOverviewSlot: () => <p>Prepared overview</p> }));
+vi.mock('./PreparedCourseSelection', () => ({ useCourseSelection: () => selection, CourseOverviewSlot: () => <p>Prepared overview</p> }));
 vi.mock('./CourseViewer', () => ({ useCourseViewer: () => ({ revealPlayer: vi.fn(), onComposerFocus: vi.fn() }) }));
 vi.mock('./SharedCourseQaIsland', () => ({ default: function MockQa(props: SharedCourseQaIslandProps) { received(props); const admitted = useSharedInteractionAdmission(props); const [draft, setDraft] = useState('');
   return <input aria-label="QA draft" disabled={!admitted || !props.active} value={draft} onChange={e => setDraft(e.target.value)} />;

@@ -1,5 +1,5 @@
 'use client';
-import { PreparedCourseSelection, type PreparedSelectionProps } from './CourseSelection';
+import { PreparedCourseSelection, type PreparedSelectionProps } from './PreparedCourseSelection';
 import { useSharedCourseAdmission, useSharedCoursePause, type SharedCourseScope } from './shared-course-admission';
 
 type Props = Omit<PreparedSelectionProps, 'identity' | 'admitted' | 'subscribePause'> & SharedCourseScope;

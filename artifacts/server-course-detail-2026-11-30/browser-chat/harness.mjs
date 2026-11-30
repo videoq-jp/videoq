@@ -6,6 +6,8 @@ import { createRequestListener } from '@remix-run/node-fetch-server';
 import { fixtureStreamEvents, fixtureAnswer } from '../../../apps/web/scripts/performance-fixtures.mjs';
 import { appendFile } from 'node:fs/promises';
 import baseApi from '../../../apps/web/scripts/fixtures/rsc-api.mjs';
+// Optional local-only capability state for physical browser revocation checks.
+const sharedControlPath = process.env.VIDEOQ_SHARED_CONTROL;
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
 const populatedHistory = process.env.VIDEOQ_HISTORY === 'populated';
 const deletableCourse = process.env.VIDEOQ_COURSE_DELETE === 'enabled';
@@ -30,11 +32,21 @@ const api = { async fetch(request) {
   }
   if (url.pathname === '/api/chat/messages/stream' && request.method === 'POST') {
     const input = await request.json();
-    await appendFile(logPath, JSON.stringify({ kind: 'stream', input }) + '\n');
+    await appendFile(logPath, JSON.stringify({ kind: 'stream', path: url.pathname + url.search, input }) + '\n');
     return new Response(fixtureStreamEvents.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
   }
   if(url.pathname.startsWith('/api/trpc/')) await appendFile(logPath,JSON.stringify({kind:'trpc',path:url.pathname,input:url.searchParams.get('input')})+'\n');
   const response = await baseApi.fetch(request);
+  if (sharedControlPath && names.includes('courses.shared')) {
+    const control = JSON.parse(await readFile(sharedControlPath, 'utf8'));
+    const inputs = JSON.parse(url.searchParams.get('input') ?? '{}');
+    const data = await response.json();
+    const result = data.map((item, index) => control.revokedSlugs?.includes(inputs[index]?.slug)
+      ? { error: { message: 'private revoked fixture diagnostic', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: 'courses.shared' } } }
+      : item);
+    await appendFile(logPath, JSON.stringify({ kind: 'shared-authorize', slugs: names.map((name, index) => name === 'courses.shared' ? inputs[index]?.slug : null), revokedSlugs: control.revokedSlugs ?? [] }) + '\n');
+    return Response.json(result);
+  }
   if (url.pathname.startsWith('/api/trpc/') && ((populatedHistory && names.includes('chat.history')) || (courseDeleted && names.some(name => name === 'courses.get' || name === 'courses.list')))) {
     const data = await response.json();
     return Response.json(data.map((item, index) => {

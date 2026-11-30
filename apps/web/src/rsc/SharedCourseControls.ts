@@ -1,7 +1,7 @@
 'use client';
 export { SharedCourseBoundary } from './SharedCourseBoundary';
 export { SharedCourseSelection } from './SharedCourseSelection';
-export { CourseHeadingSlot, CourseMediaSlot, CourseOverviewSlot, CourseSelectionStatus } from './CourseSelection';
+export { CourseHeadingSlot, CourseMediaSlot, CourseOverviewSlot, CourseSelectionStatus } from './PreparedCourseSelection';
 export { CourseViewer, CourseViewerDesktopDetails, CourseViewerPanel, CourseViewerPlayer, CourseViewerRoot, CourseViewerTabs, CourseViewerToggle, CourseViewerViewport } from './CourseViewer';
 export { CourseChatViewer } from './CourseChatViewer';
 export { SharedCourseChat, SharedCourseChatInput, SharedCourseChatSend } from './SharedCourseChat';

@@ -1,6 +1,6 @@
 'use client';
 import { Component, cloneElement, createContext, lazy, Suspense, useContext, useId, useState, type ComponentProps, type ReactNode, type LazyExoticComponent } from 'react';
-import { useCourseSelection } from './CourseSelection';
+import { useCourseSelection } from './PreparedCourseSelection';
 import { useCourseViewer } from './CourseViewer';
 import { PreparedTabs } from './PreparedTabs';
 import { preparedElement } from './prepared-element';

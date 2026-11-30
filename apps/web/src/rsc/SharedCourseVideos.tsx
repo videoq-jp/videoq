@@ -1,7 +1,7 @@
 'use client';
 import { cloneElement, type ComponentProps, type ReactNode } from 'react';
 import { Link, useNavigate, type LinkProps } from 'react-router';
-import { useCourseSelection } from './CourseSelection';
+import { useCourseSelection } from './PreparedCourseSelection';
 import { useCourseViewer } from './CourseViewer';
 import { preparedElement } from './prepared-element';
 export function SharedCourseVideoRows({ rows }: { rows: readonly { id: number; active: ReactNode; inactive: ReactNode }[] }) {

@@ -163,7 +163,7 @@
     {
       "name": "shared-course",
       "path": "/share/performance",
-      "regressionLimitGzipBytes": 579000,
+      "regressionLimitGzipBytes": 150000,
       "targetGzipBytes": 150000,
       "forbiddenModules": [
         "node_modules/recharts/",
@@ -178,7 +178,8 @@
         "src/i18n/locales/",
         "node_modules/lucide-react/",
         "src/lib/utils/video.ts",
-        "src/application/conversation-selection.ts"
+        "src/application/conversation-selection.ts",
+        "src/rsc/CourseSelection.tsx"
       ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
@@ -193,14 +194,15 @@
         "src/i18n/locales/",
         "node_modules/lucide-react/",
         "src/lib/utils/video.ts",
-        "src/application/conversation-selection.ts"
+        "src/application/conversation-selection.ts",
+        "src/rsc/CourseSelection.tsx"
       ],
       "rscDocument": "shared-course"
     },
     {
       "name": "shared-course-en",
       "path": "/en/share/performance",
-      "regressionLimitGzipBytes": 579000,
+      "regressionLimitGzipBytes": 150000,
       "targetGzipBytes": 150000,
       "forbiddenModules": [
         "node_modules/recharts/",
@@ -215,7 +217,8 @@
         "src/i18n/locales/",
         "node_modules/lucide-react/",
         "src/lib/utils/video.ts",
-        "src/application/conversation-selection.ts"
+        "src/application/conversation-selection.ts",
+        "src/rsc/CourseSelection.tsx"
       ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
@@ -230,7 +233,8 @@
         "src/i18n/locales/",
         "node_modules/lucide-react/",
         "src/lib/utils/video.ts",
-        "src/application/conversation-selection.ts"
+        "src/application/conversation-selection.ts",
+        "src/rsc/CourseSelection.tsx"
       ],
       "rscDocument": "shared-course-en"
     },

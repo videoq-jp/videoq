@@ -117,3 +117,15 @@ Node/Workerは日英のHTML/Flightと失効404、非公開診断／viewer非表�
 日英共有の初期closureで `src/lib/utils/video.ts` と `src/application/conversation-selection.ts` を禁止する検査を追加した。予算・集計方法は緩めていない。最終アプリ/RSC build、型検査、変更ファイルLint、関連8ファイル79件、Node45件、JS集計9件が成功。全coverage／Workerは今回再実行しておらず、前段mainの結果と区別する。
 
 共有の静的個別gzip合計はJA150,154 B（従来比796 B削減）／EN149,758 B（789 B削減）。ENは150KB目標内、JAは154 B超過で未達。個人講座詳細はJA177,500 B／EN176,672 Bで既存180KB上限内。全既存回帰上限を通過。実転送／CPUの値ではなく、今回の変更後の新しい実ブラウザー受け入れも未実行。証拠は `javascript-initial-dependencies.json` と `verification-initial-dependencies.json`。共有失効・所有者変更・実BFCache・遅いFlight・QA書込み・他Issue範囲は引き続き未完了。
+
+## 共有150KB目標と表示中の失効確認
+
+認証付きCourseSelectionのAdmissionアダプターを、共有の選択／再生core（PreparedCourseSelection）から分離した。既存exportを互換で保持し、状態・認可・再生・応答照合の実装は移動のみ。共有の初期closureではprivateアダプターも禁止。MessageAlertの不変の空本文を再利用し、元のHTMLを保ってFlight重複を減らした。
+
+最終集計は共有JA149,858 B／EN149,492 Bで、両方150,000 B目標内。回帰上限も両方579,000 Bから150,000 Bへ厳格化。個人講座詳細JA177,331 B／EN176,498 Bで180,000 B上限内。全既存回帰予算が成功。静的個別gzip集計で、実転送／CPUではない。
+
+アプリ/RSC build、型・変更ファイルLint、関連8ファイル86件、全208ファイル2,284件（lines96.10%、branches86.95%）、Node45件、Worker16件＋既知TODO1件、集計9件が成功。Workerのhydration probeは無効。最初の関連実行で旧モジュールをmockしていたQAテストが失敗したため移動先へmockを更新し、assertionを変えず関連／全体とも成功した。
+
+実ブラウザーで日英の共有ページを表示後、合成APIの同slugを404へ切り替え、明示したsession-check通知から実Flight再確認を実行。両方で元の共有エラーに切り替わり、video/inputがDOMから消え、非公開診断は文書へ出なかった。Egoのclick前のvisibility変更が繰り返し再認可を起こしたことを観測し、通常クリックの証明とは区別する。詳細は `browser-revocation/README.md`。
+
+最新証拠は `javascript-target.json`／`verification-target.json`。実所有者変更、QA書込み、実BFCache／遅いFlight、日英PC/モバイルの全操作、実転送/CPU、他Issue範囲は継続し、共有移行の全面受け入れ／親Issue完了にはしない。
