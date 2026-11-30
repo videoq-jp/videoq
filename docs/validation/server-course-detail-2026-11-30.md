@@ -487,3 +487,10 @@ Source `3b43755f` は ChatPanelFrameView へ元の枠・見出し・履歴タブ
 ChatPanel 38件、web型検査、変更ファイルLint、全体ビルドが通過。全体190ファイル／2,111件、行96.17%、分岐86.86%。Node 40件／Worker 13件（既存HTTP/1切断TODO 1件、browser hydration false）、JS回帰予算も変更せず通過。先行の入力欄分離2a8ae58aも含めた全体検証。
 
 これは元の初期UIをServerで準備するための抽出であり、この変更だけではチャット初期JSは削減されない。チャット全体の遅延読み込み、認証確認中の送信／履歴／CSV／stream停止と下書き保持、main詳細Server経路、全画面browser・performance・履歴／BFCacheの受入は未完了。証跡: `verification-chat-presentation.json`, `javascript-chat-presentation.json`。
+
+
+### 履歴／CSVのadmission停止準備
+
+useChatHistory に既定trueの admitted を追加。falseの間は新規履歴取得とCSV出力を開始しない。コース／共有経路／admissionが変わると出力要求のscopeを失効させ、キュー済みの古い要求が新しいコースへ向け直されることを防ぐ。unmount後のcallbackも出力しない。既存enabledは履歴タブの取得条件として維持し、旧呼び出しのCSV出力条件は変えない。
+
+関連2ファイル／12件、web型検査、変更ファイルLint通過。停止中の取得／CSV抑止、再開、既存キャッシュ保持、旧既定動作、unmount後、共有経路拒否、キュー後コース変更を検証。今回full coverage/buildは未実施。ChatPanelからのadmitted接続は未完了であり、既に開始済みのCSVダウンロード／HTTP取得を中断するものではない。送信・stream・会話復元・UI停止を合わせた後続の統合と実ブラウザー検証が必要。
