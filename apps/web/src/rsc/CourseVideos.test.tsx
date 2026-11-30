@@ -4,14 +4,14 @@ import { afterEach, beforeEach, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '../lib/api';
-import { ServerCourseActions } from './ServerCourseActions';
-import { ServerCourseDashboard, ServerCourseDashboardMenuItem } from './ServerCourseDashboard';
-import { ServerCourseParticipants, ServerCourseParticipantsMenuItem } from './ServerCourseParticipants';
-import { ServerCourseShare, ServerCourseShareMenuItem } from './ServerCourseShare';
-import { ServerCourseExit, ServerCourseDeleteMenuItem, ServerCourseLeaveButton, ServerCourseExitError } from './ServerCourseExit';
-import { ServerCourseEditor, ServerCourseEditMenuItem } from './ServerCourseEditor';
+import { ServerCourseHeader } from './ServerCourseHeader';
+import { ServerCourseManagement } from './ServerCourseManagement';
+import { ServerCourseDashboardMenuItem } from './ServerCourseDashboard';
+import { ServerCourseParticipantsMenuItem } from './ServerCourseParticipants';
+import { ServerCourseShareMenuItem } from './ServerCourseShare';
+import { ServerCourseDeleteMenuItem, ServerCourseLeaveButton, ServerCourseExitError } from './ServerCourseExit';
+import { ServerCourseEditMenuItem } from './ServerCourseEditor';
 import { ServerCourseVideos } from './ServerCourseVideos';
-import { ServerCourseFeedback } from './ServerCourseFeedback';
 import { CourseSelection, CourseMediaSlot, useCourseSelection } from './CourseSelection';
 import { CourseViewer, useCourseViewer } from './CourseViewer';
 import { SessionAdmission } from './session-admission';
@@ -41,12 +41,10 @@ function setup(ids = [1, 2], canManage = true, actions = false) {
     const videos = state.ids.map((id, order) => ({ id, title: `Video ${id}`, order, status: 'completed', source_type: 'uploaded', tags: [] }) as unknown as VideoInCourse);
     return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseSelection subject={state.subject} courseId={42} action="/selection" snapshot={`revision-${state.revision}`} initial={prepared(state.ids[0] ?? null)}
       videos={videos.map(({ id, title }) => ({ id, title }))} loading={<p>Loading video</p>} failure={<p>Media failed</p>} retry={<button>Retry media</button>}>
-      <CourseViewer><ServerCourseFeedback subject={state.subject} courseId={42} locale={state.locale} t={t}>
-        <ServerCourseExit subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}><ServerCourseShare subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseParticipants subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseDashboard subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{actions ? <ServerCourseActions canManage={state.canManage} t={t} /> : state.canManage && <ul><ServerCourseShareMenuItem t={t} /><ServerCourseParticipantsMenuItem t={t} /><ServerCourseDashboardMenuItem t={t} /><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}{!actions && <ServerCourseLeaveButton t={t} />}<ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor></ServerCourseDashboard></ServerCourseParticipants></ServerCourseShare></ServerCourseExit>
-      </ServerCourseFeedback></CourseViewer>
+      <CourseViewer><ServerCourseManagement subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}>{!actions && <h1>{state.name}</h1>}{actions ? <ServerCourseHeader name={state.name} locale={state.locale} canManage={state.canManage} t={t} /> : state.canManage && <ul><ServerCourseShareMenuItem t={t} /><ServerCourseParticipantsMenuItem t={t} /><ServerCourseDashboardMenuItem t={t} /><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}{!actions && <ServerCourseLeaveButton t={t} />}<ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseManagement></CourseViewer>
     </CourseSelection></SessionAdmission>;
   }
-  const router = createMemoryRouter([{ id: 'main', path: '/', loader: main, element: <Frame /> }, { path: '/selection', loader: resource }, { path: '/en/videos/courses', element: <p>Course list after exit</p> }], { hydrationData: { loaderData: { main: snapshot() } } });
+  const router = createMemoryRouter([{ id: 'main', path: '/', loader: main, element: <Frame /> }, { path: '/selection', loader: resource }, { path: '/en/videos/courses', element: <p>Course list after exit</p> }, { path: '/videos/courses', element: <p>Course list after exit</p> }], { hydrationData: { loaderData: { main: snapshot() } } });
   const root = render(<StrictMode><RouterProvider router={router} /></StrictMode>);
   fireEvent.click(screen.getByText('Open videos'));
   return { ...root, frame, main, resource, router, refresh: async () => { frame.revision++; await act(async () => { await router.revalidate(); }); } };
@@ -272,4 +270,13 @@ it('shows only the original leave action for a member in the complete actions ar
   setup([1, 2], false, true); expect(screen.getByRole('button', { name: 'videos.courseDetail.leave' })).toBeEnabled();
   expect(screen.queryByRole('button', { name: 'videos.courseDetail.manage' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'videos.courseDetail.shareOpen' })).not.toBeInTheDocument();
+});
+
+it.each(['ja', 'en'] as const)('keeps the original masthead and localized course-list Router link: %s', async locale => {
+  const app = setup([1, 2], true, true); app.frame.locale = locale; await app.refresh();
+  const header = screen.getByRole('banner'); expect(within(header).getByRole('heading', { level: 1, name: 'Course' })).toHaveAttribute('title', 'Course');
+  const brand = within(header).getByRole('link', { name: 'VideoQ' }); expect(brand).toHaveClass('site-header-logo', 'text-std-20B-150');
+  expect(brand).toHaveAttribute('href', locale === 'en' ? '/en/videos/courses' : '/videos/courses');
+  expect(within(header).getByRole('button', { name: 'videos.courseDetail.manage' })).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(brand); await screen.findByText('Course list after exit'); expect(app.router.state.location.pathname).toBe(locale === 'en' ? '/en/videos/courses' : '/videos/courses');
 });
