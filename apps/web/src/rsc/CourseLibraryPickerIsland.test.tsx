@@ -95,3 +95,16 @@ it('closes a nested tag manager during admission checks without reopening it ove
   root.rerender(<CourseLibraryPickerIsland {...props} />); await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1));
   expect(screen.getByRole('dialog')).toHaveAccessibleName('videos.courseDetail.pickFromLibrary');
 });
+
+it('retains a pending addition and its selection across a failed background course refresh', async () => {
+  let finish!: () => void; add.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ message: 'Added', added_count: 1, skipped_count: 0 }); }));
+  const root = render(<CourseLibraryPickerIsland {...props} />); const choice = await screen.findByRole('checkbox', { name: 'Video 2 Description 2' });
+  fireEvent.click(choice); fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.add' })); await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
+  read.mockRejectedValueOnce(new Error('background unavailable')); root.rerender(<CourseLibraryPickerIsland {...props} admitted={false} />); root.rerender(<CourseLibraryPickerIsland {...props} />);
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect((clients.mock.calls[0][0] as QueryClient).getQueryCache().getAll().some(query => query.state.status === 'error')).toBe(true));
+  await screen.findByRole('dialog'); expect(choice).toBeChecked();
+  expect(screen.getByRole('button', { name: 'videos.courseDetail.adding' })).toBeDisabled(); expect(screen.getByRole('button', { name: 'common.actions.cancel' })).toBeDisabled();
+  expect(screen.queryByText('Picker unavailable')).not.toBeInTheDocument(); await act(async () => { finish(); });
+  await waitFor(() => expect(props.onSaved).toHaveBeenCalledTimes(1)); expect(add).toHaveBeenCalledTimes(1);
+});

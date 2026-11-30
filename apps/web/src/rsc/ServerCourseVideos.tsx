@@ -11,6 +11,7 @@ import { ChipLabel } from '../components/ui/chip-label';
 import { GripVertical, Trash2, Plus } from '../components/video/CourseIcons';
 import { InlineLoadingView } from '../components/common/InlineLoadingView';
 import { MessageAlert } from '../components/common/MessageAlert';
+import { CourseOperations } from './CourseOperations';
 import { CourseLibraryPicker, CourseLibraryPickerRetry, CourseLibraryPickerCancel } from './CourseLibraryPicker';
 import { getVideoDisplayStatus, getStatusLabel } from '../lib/utils/video';
 import { CourseVideos, CourseVideoRows, CourseVideoTitle, CourseVideoDrag, CourseVideoRemove, CourseVideoAdd } from './CourseVideos';
@@ -38,7 +39,7 @@ export function ServerCourseVideos({ subject, courseId, locale, videos, canManag
   const list = <div className="flex-1 space-y-2 overflow-y-auto p-3" />;
   const empty = <div className="flex-1 space-y-2 overflow-y-auto p-3"><CourseVideoListEmptyView message={t('videos.courseDetail.videoListEmpty')}
     hint={canManage ? t('videos.courseDetail.videoListEmptyHint') : undefined} add={emptyAdd} /></div>;
-  return <CourseLibraryPicker subject={subject} courseId={courseId} locale={locale} canManage={canManage}
+  return <CourseOperations subject={subject} courseId={courseId} locale={locale}><CourseLibraryPicker subject={subject} courseId={courseId} locale={locale} canManage={canManage}
     loading={<div className="space-y-3"><InlineLoadingView label={t('common.messages.loading')} />{cancel}</div>}
     failure={<div className="space-y-3"><MessageAlert type="error" message={t('common.messages.pageLoadFailed')} /><div className="flex gap-3">
       <CourseLibraryPickerRetry template={<ButtonView type="button" variant="outline" size="sm">{t('chat.retry')}</ButtonView>} />{cancel}</div></div>}>
@@ -48,5 +49,5 @@ export function ServerCourseVideos({ subject, courseId, locale, videos, canManag
     <CourseVideoListView count={<ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">{t('videos.courseDetail.videoCount', { count: videos.length })}</ChipLabel>} add={canManage ? add : undefined}>
       <CourseVideoRows />
     </CourseVideoListView>
-  </CourseVideos></CourseLibraryPicker>;
+  </CourseVideos></CourseLibraryPicker></CourseOperations>;
 }

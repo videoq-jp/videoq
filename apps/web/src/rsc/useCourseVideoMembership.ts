@@ -1,11 +1,12 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { loadCourseVideoMutation } from './course-video-mutation-loader';
+import type { CourseOperationLock } from './course-operation-lock';
 
 type Failure = { kind: 'remove' | 'reorder'; saved: boolean; error: unknown };
 type Options = {
   subject: string; courseId: number; locale: 'ja' | 'en'; ids: readonly number[];
-  enabled: boolean; canManage: boolean; blocked?: boolean; reorderEnabled?: boolean;
+  operations?: CourseOperationLock; enabled: boolean; canManage: boolean; blocked?: boolean; reorderEnabled?: boolean;
   confirmRemove: (id: number) => Promise<boolean>; refresh: () => Promise<void>;
   onRemoved: (id: number) => void; onFailure?: (failure: Failure) => void;
 };
@@ -20,13 +21,13 @@ export function useCourseVideoMembership(options: Options) {
   if (state.scope !== scope) setState(current);
   const owner = useRef({ scope, active: true });
   const latest = useRef(options);
-  const operation = useRef<{ scope: string; controller: AbortController } | null>(null);
+  const operation = useRef<{ scope: string; controller: AbortController; release: (() => void) | null } | null>(null);
   useLayoutEffect(() => { latest.current = options; });
   useLayoutEffect(() => {
     owner.current = { scope, active: true };
     return () => {
       owner.current.active = false;
-      if (operation.current?.scope === scope) { operation.current.controller.abort(); operation.current = null; }
+      if (operation.current?.scope === scope) { operation.current.controller.abort(); operation.current.release?.(); operation.current = null; }
     };
   }, [scope]);
   const present = new Set(options.ids);
@@ -41,17 +42,20 @@ export function useCourseVideoMembership(options: Options) {
     if (!alive()) return;
     setState(current => ({ ...current, failure })); latest.current.onFailure?.(failure);
   };
-  const begin = () => {
+  const begin = (kind: 'remove' | 'reorder') => {
     if (!allowed() || operation.current) return null;
-    const request = { scope, controller: new AbortController() }; operation.current = request; return request;
+    const release = latest.current.operations?.acquire(kind);
+    if (latest.current.operations && !release) return null;
+    const request = { scope, controller: new AbortController(), release: release ?? null }; operation.current = request; return request;
   };
   const finish = (request: NonNullable<ReturnType<typeof begin>>) => {
+    request.release?.();
     if (operation.current === request) operation.current = null;
     if (alive() && !request.controller.signal.aborted) setState(current => ({ ...current, pending: false, removingId: null }));
   };
   const remove = async (id: number) => {
     if (!owns(id)) return;
-    const request = begin(); if (!request) return;
+    const request = begin('remove'); if (!request) return;
     let saved = false;
     try {
       if (!await latest.current.confirmRemove(id) || !owns(id) || request.controller.signal.aborted) return;
@@ -68,7 +72,7 @@ export function useCourseVideoMembership(options: Options) {
   };
   const move = async (id: number, target: number) => {
     if (!owns(id) || !owns(target) || !canReorder() || id === target) return;
-    const request = begin(); if (!request) return;
+    const request = begin('reorder'); if (!request) return;
     const from = ids.indexOf(id), to = ids.indexOf(target);
     const next = [...ids]; next.splice(to, 0, ...next.splice(from, 1));
     const baseIds = [...latest.current.ids];

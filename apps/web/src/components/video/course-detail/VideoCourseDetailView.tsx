@@ -1,3 +1,4 @@
+import { GroupEditDialog } from './GroupEditDialog';
 import { CourseVideoListView, CourseVideoListEmptyView } from './CourseVideoListView';
 import { ViewerPlayerLoading } from '@/components/video/ViewerPlayerLoading';
 import { canManageCourse } from '@/application/course-access';
@@ -27,12 +28,10 @@ import {
   BarChart3,
   Pencil,
   Plus,
-  Save,
   Share2,
   Trash2,
   Users,
   LogOut,
-  X,
 } from 'lucide-react';
 import { apiClient, type VideoCourse, type VideoInCourse } from '@/lib/api';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
@@ -48,21 +47,9 @@ import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { Button } from '@/components/ui/button';
 import { MenuList, MenuListItem, MenuListItemButton } from '@/components/ui/menu-list';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { UtilityLink } from '@/components/ui/utility-link';
 import { CourseParticipantsDialog } from './CourseParticipantsDialog';
-import {
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogHeader,
-  DialogHeading,
-  useDialog,
-} from '@/components/ui/dialog';
 import { SortableVideoItem } from './SortableVideoItem';
 import { PickFromLibraryDialog } from './PickFromLibraryDialog';
 import { ShareLinkDialog } from './ShareLinkDialog';
@@ -112,99 +99,6 @@ interface VideoCourseDetailViewProps {
   onGenerateShareLink: (shareSlug: string) => Promise<void> | void;
   onDeleteShareLink: () => void;
   onCopyShareLink: () => void;
-}
-
-function GroupEditDialog({
-  isOpen,
-  editedName,
-  editedDescription,
-  updateError,
-  isUpdating,
-  onOpenChange,
-  onNameChange,
-  onDescriptionChange,
-  onSave,
-}: {
-  isOpen: boolean;
-  editedName: string;
-  editedDescription: string;
-  updateError: string | null;
-  isUpdating: boolean;
-  onOpenChange: (open: boolean) => void;
-  onNameChange: (name: string) => void;
-  onDescriptionChange: (description: string) => void;
-  onSave: () => void;
-}) {
-  const { t } = useTranslation();
-
-  const dialog = useDialog({
-    open: isOpen,
-    onOpenChange,
-    onRequestClose: (event) => {
-      if (isUpdating) event.preventDefault();
-    },
-  });
-
-  return (
-    <Dialog {...dialog.dialogProps} width="min(32rem, 92vw)">
-      {isOpen && <DialogContent>
-        <DialogHeader>
-          <DialogHeading {...dialog.headingProps}>{t('videos.courseDetail.editTitle')}</DialogHeading>
-        </DialogHeader>
-        <DialogBody>
-          <p className="mb-4 text-std-17N-170 text-solid-gray-700">
-            {t('videos.courseDetail.editDescription', 'Update the course name and description.')}
-          </p>
-          <div className="space-y-4">
-            {updateError && <ErrorMessage message={updateError} />}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="course-edit-name">{t('videos.courses.nameLabel')}</Label>
-              <Input
-                id="course-edit-name"
-                type="text"
-                value={editedName}
-                onChange={(event) => onNameChange(event.target.value)}
-                disabled={isUpdating}
-                blockSize="md"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="course-edit-description">{t('videos.courses.descriptionLabel')}</Label>
-              <Textarea
-                id="course-edit-description"
-                value={editedDescription}
-                onChange={(event) => onDescriptionChange(event.target.value)}
-                disabled={isUpdating}
-                rows={3}
-                className="resize-none"
-              />
-            </div>
-          </div>
-        </DialogBody>
-        <DialogActions>
-          <div className="flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isUpdating}
-            >
-              <X className="w-3.5 h-3.5" />
-              {t('common.actions.cancel')}
-            </Button>
-            <Button
-              type="button"
-              onClick={onSave}
-              disabled={isUpdating || !editedName.trim()}
-            >
-              {isUpdating ? <InlineSpinner className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
-              {isUpdating ? t('common.actions.saving') : t('common.actions.save')}
-            </Button>
-          </div>
-        </DialogActions>
-      </DialogContent>}
-    </Dialog>
-  );
 }
 
 function GroupVideoList({

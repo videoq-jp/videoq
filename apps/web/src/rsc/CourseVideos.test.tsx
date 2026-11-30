@@ -4,6 +4,7 @@ import { afterEach, beforeEach, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '../lib/api';
+import { ServerCourseEditor, ServerCourseEditMenuItem } from './ServerCourseEditor';
 import { ServerCourseVideos } from './ServerCourseVideos';
 import { ServerCourseFeedback } from './ServerCourseFeedback';
 import { CourseSelection, CourseMediaSlot, useCourseSelection } from './CourseSelection';
@@ -23,7 +24,7 @@ function Controls() {
   return <><button onClick={() => viewer.setPanelTab('videos')}>Open videos</button><button onClick={() => viewer.setPanelTab('assistant')}>Open assistant</button><span data-testid="selected">{selection.selectedId}</span></>;
 }
 function setup(ids = [1, 2], canManage = true) {
-  const frame = { ids, canManage, subject: 'member', ready: true, locale: 'en' as 'en' | 'ja', revision: 1 };
+  const frame = { ids, canManage, subject: 'member', ready: true, name: 'Course', locale: 'en' as 'en' | 'ja', revision: 1 };
   const snapshot = () => ({ ...frame, ids: [...frame.ids] });
   const main = vi.fn(snapshot), resource = vi.fn(({ request }: { request: Request }) => {
     const url = new URL(request.url), videoId = Number(url.searchParams.get('_video'));
@@ -35,7 +36,7 @@ function setup(ids = [1, 2], canManage = true) {
     return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseSelection subject={state.subject} courseId={42} action="/selection" snapshot={`revision-${state.revision}`} initial={prepared(state.ids[0] ?? null)}
       videos={videos.map(({ id, title }) => ({ id, title }))} loading={<p>Loading video</p>} failure={<p>Media failed</p>} retry={<button>Retry media</button>}>
       <CourseViewer><ServerCourseFeedback subject={state.subject} courseId={42} locale={state.locale} t={t}>
-        <Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} />
+        <ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{state.canManage && <ul><ServerCourseEditMenuItem t={t} /></ul>}<Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor>
       </ServerCourseFeedback></CourseViewer>
     </CourseSelection></SessionAdmission>;
   }
@@ -76,7 +77,7 @@ it('saves confirmed removal once, keeps a newer selection and revalidates rows',
   const app = setup(); let finish!: () => void; save.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
   fireEvent.click(remove(1)); await screen.findByRole('dialog'); fireEvent.click(confirm());
   await waitFor(() => expect(save).toHaveBeenCalledExactlyOnceWith(42, { kind: 'remove', videoId: 1 }, 'en', expect.any(AbortSignal)));
-  expect(remove(1)).toBeDisabled(); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled(); expect(remove(1)).toHaveAttribute('aria-busy', 'true'); expect(remove(2)).toBeDisabled();
+  expect(remove(1)).toBeDisabled(); expect(screen.getByRole('button', { name: 'videos.courseDetail.editTitle' })).toBeDisabled(); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled(); expect(remove(1)).toHaveAttribute('aria-busy', 'true'); expect(remove(2)).toBeDisabled();
   fireEvent.click(remove(2).parentElement!); expect(screen.getByTestId('selected')).toHaveTextContent('1');
   fireEvent.click(screen.getByTitle('Video 2')); await screen.findByTestId('media-2');
   app.frame.ids = [2]; await act(async () => { finish(); });
@@ -156,10 +157,25 @@ it('opens the original library picker from the prepared header and updates Serve
   expect(read).not.toHaveBeenCalled(); expect(list).not.toHaveBeenCalled();
   const trigger = screen.getByLabelText('videos.courseDetail.pickFromLibrary'); trigger.focus(); fireEvent.click(trigger);
   const choice = await screen.findByRole('checkbox', { name: 'Video 3 Description 3' });
-  expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(remove(1)).toBeDisabled();
+  expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(remove(1)).toBeDisabled(); expect(screen.getByRole('button', { name: 'videos.courseDetail.editTitle' })).toBeDisabled();
   fireEvent.click(choice); fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.add' }));
   await waitFor(() => expect(add).toHaveBeenCalledExactlyOnceWith({ courseId: 42, videoIds: [3] }));
   await screen.findByTitle('Video 3'); await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(screen.getByTestId('selected')).toHaveTextContent('1'); expect(app.main).toHaveBeenCalledTimes(1);
   expect(trigger).toHaveFocus(); expect(loadMutation).not.toHaveBeenCalled();
+});
+
+it('serializes original edit, library and row operations and refreshes the prepared title after editing', async () => {
+  globalThis.__setMockAuthSession({ user: { id: 'member', name: 'Member', email: 'member@example.test' } });
+  const app = setup();
+  const metadata = () => ({ id: 42, name: app.frame.name, description: 'Description', display_order: 0, created_at: '2026-09-23T00:00:00Z', video_count: 2, videos: [], access_role: 'owner' });
+  const read = vi.fn(metadata), update = vi.fn((patch: { id: number; name?: string }) => { app.frame.name = patch.name!; return metadata(); });
+  globalThis.__setTrpcHandler('courses.get', read); globalThis.__setTrpcHandler('courses.update', update);
+  const trigger = screen.getByRole('button', { name: 'videos.courseDetail.editTitle' }); expect(read).not.toHaveBeenCalled(); trigger.focus(); fireEvent.click(trigger);
+  const input = await screen.findByLabelText('videos.courses.nameLabel');
+  expect(remove(1)).toBeDisabled(); expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled();
+  fireEvent.change(input, { target: { value: 'Updated course' } }); fireEvent.click(screen.getByRole('button', { name: 'common.actions.save' }));
+  await screen.findByRole('heading', { name: 'Updated course' }); await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(update).toHaveBeenCalledExactlyOnceWith({ id: 42, name: 'Updated course' }); expect(app.main).toHaveBeenCalledTimes(1); expect(trigger).toHaveFocus();
+  expect(remove(1)).not.toBeDisabled(); expect(screen.getByTestId('selected')).toHaveTextContent('1');
 });

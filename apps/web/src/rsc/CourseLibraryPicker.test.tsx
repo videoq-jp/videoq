@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { CourseLibraryPicker, CourseLibraryPickerButton, CourseLibraryPickerCancel, CourseLibraryPickerRetry } from './CourseLibraryPicker';
+import { CourseOperations, useCourseOperations } from './CourseOperations';
 import { SessionAdmission } from './session-admission';
 import { SESSION_CHECK_EVENT } from '../lib/session-events';
 import type { CourseLibraryPickerIslandProps } from './course-library-picker-contract';
@@ -14,17 +15,18 @@ function Island(props: CourseLibraryPickerIslandProps) {
   return <div hidden={!props.open || !props.admitted}><input aria-label="Picker search" value={draft} onChange={event => setDraft(event.target.value)} />
     <button onClick={props.onClose}>Close picker</button><button onClick={() => { void props.onSaved(); }}>Save picked videos</button></div>;
 }
+function OperationStatus() { return <span data-testid="operation">{useCourseOperations().operation ?? 'idle'}</span>; }
 function setup() {
   const initial = { subject: 'member', courseId: 42, locale: 'en' as 'ja' | 'en', canManage: true, ready: true };
   let change!: (patch: Partial<typeof initial>) => void;
   function Frame() {
     const [state, setState] = useState(initial);
     useLayoutEffect(() => { change = patch => setState(current => ({ ...current, ...patch })); }, []);
-    return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseLibraryPicker {...state}
+    return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseOperations subject={state.subject} courseId={state.courseId} locale={state.locale}><OperationStatus /><CourseLibraryPicker {...state}
       loading={<div role="status">Loading picker<CourseLibraryPickerCancel template={<button>Cancel loading</button>} /></div>}
       failure={<div role="alert">Picker failed<CourseLibraryPickerRetry template={<button>Retry picker</button>} /><CourseLibraryPickerCancel template={<button>Cancel loading</button>} /></div>}>
       <CourseLibraryPickerButton template={<button>Add from library</button>} />
-    </CourseLibraryPicker></SessionAdmission>;
+    </CourseLibraryPicker></CourseOperations></SessionAdmission>;
   }
   const loader = vi.fn(() => null), router = createMemoryRouter([{ id: 'main', path: '/', loader, element: <Frame /> }], { hydrationData: { loaderData: { main: null } } });
   const root = render(<StrictMode><RouterProvider router={router} /></StrictMode>);
@@ -87,4 +89,12 @@ it('cancels pending loading and ignores old callbacks after unmount', async () =
   await act(async () => { finish({ default: Island }); }); expect(screen.getByLabelText('Picker search')).not.toBeVisible();
   const old = received.mock.lastCall![0] as CourseLibraryPickerIslandProps; app.unmount();
   await act(async () => { await old.onSaved(); old.onClose(); }); expect(app.loader).not.toHaveBeenCalled();
+});
+
+it('releases the dialog lease on management-role loss and discards that role lifetime callbacks', async () => {
+  const app = setup(); fireEvent.click(screen.getByText('Add from library')); await screen.findByLabelText('Picker search');
+  const old = received.mock.lastCall![0] as CourseLibraryPickerIslandProps; expect(screen.getByTestId('operation')).toHaveTextContent('library');
+  app.change({ canManage: false }); expect(screen.getByTestId('operation')).toHaveTextContent('idle');
+  await act(async () => { await old.onSaved(); old.onClose(); }); expect(app.loader).not.toHaveBeenCalled();
+  app.change({ canManage: true }); fireEvent.click(screen.getByText('Add from library')); expect(await screen.findByLabelText('Picker search')).toBeVisible();
 });

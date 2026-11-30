@@ -4,6 +4,7 @@ import { useRevalidator } from 'react-router';
 import { useCourseSelection } from './CourseSelection';
 import { useCourseViewer } from './CourseViewer';
 import { useCourseFeedback } from './CourseFeedback';
+import { useCourseOperations } from './CourseOperations';
 import { CourseLibraryPickerButton, useCourseLibraryPicker } from './CourseLibraryPicker';
 import { useCourseVideoMembership } from './useCourseVideoMembership';
 import { courseDragRegistry, type CourseDragBinding } from './course-drag-contract';
@@ -30,13 +31,14 @@ function useVideosState(props: Props) {
   const selection = useCourseSelection(), viewer = useCourseViewer(), feedback = useCourseFeedback();
   const { revalidate } = useRevalidator();
   const picker = useCourseLibraryPicker();
+  const { lock, operation } = useCourseOperations();
   const blocked = !!props.blocked || !!picker?.open;
-  const membership = useCourseVideoMembership({ ...props, ids: props.rows.map(row => row.id), enabled: selection.enabled,
+  const membership = useCourseVideoMembership({ ...props, operations: lock, ids: props.rows.map(row => row.id), enabled: selection.enabled,
     blocked, reorderEnabled: !viewer.isMobile, confirmRemove: () => feedback.confirm({ title: props.messages.confirmRemove, variant: 'danger' }),
     refresh: revalidate, onRemoved: selection.clear,
     onFailure: failure => { void feedback.toast({ message: failure.kind === 'remove' ? props.messages.removeError : props.messages.reorderError, variant: 'error' }); },
   });
-  const pending = membership.pending || blocked;
+  const pending = membership.pending || blocked || operation !== null;
   const canDrag = selection.enabled && props.canManage && !pending && !viewer.isMobile && viewer.activeTab === 'videos';
   const dragAllowed = useRef(canDrag);
   useLayoutEffect(() => { dragAllowed.current = canDrag; }, [canDrag]);

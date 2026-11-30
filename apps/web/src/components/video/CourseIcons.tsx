@@ -12,3 +12,5 @@ export function GripVertical(props: ComponentProps<'svg'>) { return <CourseIcon 
 export function Plus(props: ComponentProps<'svg'>) { return <CourseIcon name="plus" {...props}><path d="M5 12h14" /><path d="M12 5v14" /></CourseIcon>; }
 
 export function Trash2(props: ComponentProps<'svg'>) { return <CourseIcon name="trash lucide-trash-2" {...props}><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></CourseIcon>; }
+
+export function Pencil(props: ComponentProps<'svg'>) { return <CourseIcon name="pencil" {...props}><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></CourseIcon>; }
