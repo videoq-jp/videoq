@@ -1,0 +1,23 @@
+{
+  "sourceSha": "bc667f516cf2f61bd5ed72df85ce42cd9ef39f91",
+  "beforeSha": "af8b5201f2065097bd5e923122d376d623cfde9d",
+  "beforeApplicationBuild": "93baefdd",
+  "rscBuild": "passed",
+  "typecheck": "passed",
+  "changedLint": "passed",
+  "relatedTests": 13,
+  "fullUnitFiles": 208,
+  "fullUnitTests": 2285,
+  "coverageLinesPercent": 96.10,
+  "coverageBranchesPercent": 86.97,
+  "nodeTestsPassed": 45,
+  "workerTestsPassed": 16,
+  "workerKnownTodos": 1,
+  "workerHydrationProbe": false,
+  "staticIndividualGzip": { "sharedJa": 149883, "sharedEn": 149508, "limit": 150000 },
+  "actualBfcacheAllowedRestore": "passed",
+  "actualBfcacheRevokedRestore": "passed",
+  "ownerChangeHistoryRestore": "old draft absent; BFCache not used",
+  "actualBfcacheOwnerChange": "not established",
+  "allScopeAccepted": false
+}

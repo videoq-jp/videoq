@@ -163,3 +163,11 @@ member認可の実Flightを完成後に保留し、質問Enter後のdisabled入�
 質問/回答の通常投稿、保存後に応答を保留してmember→admin切替時の旧フォーム/選択破棄、同じadminの再認可Flight待ち中に書込みが成功した後の反映を実UIで確認。書込みはask1/reply4、各固有本文1回で再送なし。公開保存済みのmember回答はadminが開き直せば読めるがmember編集ボタンはない。再認可後の読取りは2回あり、重複読取り削減の証明にはしない。
 
 詳細/再現/限界は `browser-qa-write/README.md` とログ/AX/PNG。qa-pauseという途中ケースは単なる別タブ見出しクリックで再認可を観測しなかったため、一時停止の証明から除外。別ケースqa-readmitで実storage通知/保留access Flight/Loadingを確認した。本番コード変更なし。実DB/認証、全書込操作/失敗、実BFCache、日英全操作、実転送/CPU、CSV、#1816/#1820全体は継続。
+
+## 実BFCache復帰の不具合と修正
+
+固定af8b5201（アプリ93baefdd build）で同じ文書のpagehide/pageshow両persisted=trueを観測したが、許可共有ページの復帰後に共有エラーとなった。React render boundaryが捕捉したAbortErrorのstackはrouter.revalidate→共有pageshow handler。復帰visibilitychangeとpageshowの各checkがRouterの進行中Flightをabortしていた。
+
+固定bc667f51で同じ復帰に属するvisibility/pageshow/focusは進行中checkを共有するよう修正。新たなsuspend/認証通知の再検証、失敗時の非表示、新しいServer snapshotによる再表示は維持し、AbortErrorの一律無視は行っていない。関連13テスト、型、変更Lint、RSC build、静的JS回帰予算成功。共有JA149883/EN149508で150000以内（実転送/CPUではない）。
+
+修正後、許可維持と離脱中の共有失効は各々新しい文書で実BFCache復帰が成立。許可は元の動画/概要/入力へ復帰、失効は再確認後の共有エラーでvideo/input DOM0。member下書き入力→離脱中admin切替→戻るは旧下書きなしだが、ブラウザーがno-store/JS networkを理由にBFCacheを使わず再読込したため、BFCache内所有者変更の受入にはしない。詳細/固定SHA/probe/除外ケース/画像は `browser-bfcache/README.md`。前段af8b5201 CI成功を保存。全体未完了。
