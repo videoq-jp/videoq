@@ -157,3 +157,9 @@ ReadableStream.cancel callbackは観測していない。生ログのtailDeliver
 ## 送信待ちhandoffの所有者切替（英語PC・Chrome）
 
 member認可の実Flightを完成後に保留し、質問Enter後のdisabled入力を確認して別タブでadminへ変更。旧要求は中止され、旧質問は消えた。期限前の旧Flight解放後も旧質問streamは0件、新admin質問のみ1回送信され元の合成回答が表示された。証拠と再現は `browser-pending-owner/README.md`。中止済み要求の経路であり未中止の遅い配送を検証したものではない。本番コード変更なし。前段2a02a896のCI Success/Frontend各検査/CodeQL成功を確認。QA書込み、実BFCache、他の競合、日英全操作、実転送/CPU、CSV保存、親Issue範囲は引き続き未完了。
+
+## 共有Q&Aの合成書込み（英語PC・Chrome）
+
+質問/回答の通常投稿、保存後に応答を保留してmember→admin切替時の旧フォーム/選択破棄、同じadminの再認可Flight待ち中に書込みが成功した後の反映を実UIで確認。書込みはask1/reply4、各固有本文1回で再送なし。公開保存済みのmember回答はadminが開き直せば読めるがmember編集ボタンはない。再認可後の読取りは2回あり、重複読取り削減の証明にはしない。
+
+詳細/再現/限界は `browser-qa-write/README.md` とログ/AX/PNG。qa-pauseという途中ケースは単なる別タブ見出しクリックで再認可を観測しなかったため、一時停止の証明から除外。別ケースqa-readmitで実storage通知/保留access Flight/Loadingを確認した。本番コード変更なし。実DB/認証、全書込操作/失敗、実BFCache、日英全操作、実転送/CPU、CSV、#1816/#1820全体は継続。

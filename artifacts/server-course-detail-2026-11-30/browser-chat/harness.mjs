@@ -10,6 +10,7 @@ import builtRenderer from '../../../apps/web/build/rsc/server/index.js';
 import { createFlightGate } from '../../server-shared-course-2026-11-30/browser-late-flight/gate.mjs';
 import { createIdentityFixture } from '../../server-shared-course-2026-11-30/browser-owner/identity-fixture.mjs';
 import { createStreamFixture } from '../../server-shared-course-2026-11-30/browser-stream-owner/stream-fixture.mjs';
+import { createQaFixture } from '../../server-shared-course-2026-11-30/browser-qa-write/qa-fixture.mjs';
 // Optional local-only capability state for physical browser revocation checks.
 const sharedControlPath = process.env.VIDEOQ_SHARED_CONTROL;
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
@@ -21,8 +22,11 @@ const history = [
   { id: 101, course: 42, asked_by: null, question: 'Saved shared-link question', answer: fixtureAnswer, is_shared_origin: true, feedback: 'bad', created_at: '2026-09-01T00:00:00.000Z' },
 ];
 const streamFixture = createStreamFixture({ controlPath: sharedControlPath, logPath });
+const qaFixture = process.env.VIDEOQ_QA_WRITE === 'enabled' ? createQaFixture({ controlPath: sharedControlPath, logPath }) : null;
 const api = { async fetch(request) {
   const url = new URL(request.url);
+  const qaResponse = await qaFixture?.fetch(request);
+  if (qaResponse) return qaResponse;
   if (url.pathname === '/api/auth/get-session') await appendFile(logPath, JSON.stringify({ kind: 'session-read', owner: request.headers.get('cookie')?.includes('better-auth.session_token=admin') ? 'admin' : request.headers.get('cookie')?.includes('better-auth.session_token=member') ? 'member' : 'visitor' }) + '\n');
   const names = url.pathname.slice('/api/trpc/'.length).split(',');
   if (deletableCourse && url.pathname === '/api/trpc/courses.delete' && request.method === 'POST') {
@@ -79,7 +83,7 @@ for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
     if (streamFixture.control(request, response)) return;
     if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/identity') return identityFixture(request, response);
     if (mode === 'rsc' && await flightGate(request, response)) return;
-    if (request.url.startsWith('/api/')) return apiHandler(request, response);
+    if (request.url.startsWith('/api/') || (qaFixture && request.url.startsWith('/__fixture/held-qa'))) return apiHandler(request, response);
     if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/media.webm') {
       const bytes = await readFile(new URL('../../../apps/web/.storybook/fixtures/media/preview.webm', import.meta.url));
       response.writeHead(200, { 'Content-Type': 'video/webm', 'Content-Length': bytes.length, 'Accept-Ranges': 'bytes' }); response.end(bytes); return;
