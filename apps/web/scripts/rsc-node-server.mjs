@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { resolve, sep, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequestListener } from '@remix-run/node-fetch-server';
-import { storageOrigins, extendStoragePolicy, hasSessionCookie } from './runtime-security.mjs';
+import { storageOrigins, extendStoragePolicy, hasSessionCookie, isPersonalizablePublicDocument } from './runtime-security.mjs';
 
 const web = resolve(import.meta.dirname, '..');
 const contentTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -15,7 +15,7 @@ const contentTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascr
 
 /** The same prebuilt renderer used by workerd; this adapter owns only HTTP/files. */
 export async function createRendererServer({ apiOrigin, release, environment = 'production',
-  cspStorageOrigins = '',
+  cspStorageOrigins = '', publicOrigin,
   fetchApi = fetch, dist = resolve(web, 'dist'), client = resolve(web, 'build/rsc/client'),
   rendererPath = resolve(web, 'build/rsc/server/index.js'), } = {}) {
   if (!apiOrigin || !release) throw new Error('VIDEOQ_API_ORIGIN and VIDEOQ_RELEASE are required');
@@ -48,16 +48,22 @@ export async function createRendererServer({ apiOrigin, release, environment = '
     }
     return null;
   }
-  const runtime = { apiOrigin: origin.origin, release, environment, fetchApi,
+  if (publicOrigin && (!['http:', 'https:'].includes(new URL(publicOrigin).protocol) || new URL(publicOrigin).origin !== publicOrigin)) throw new Error('Invalid public origin');
+  const runtime = { publicOrigin, apiOrigin: origin.origin, release, environment, fetchApi,
     publicDocument: async (request) => await asset(request, [dist]) ?? new Response('Not Found', { status: 404 }), };
   const handle = async (request) => {
     const url = new URL(request.url);
-    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    if (request.method !== 'GET' && request.method !== 'HEAD' && !/^\/(?:en\/)?pricing\/(?:checkout|portal)$/.test(url.pathname)) return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    if (/^\/(?:en\/)?pricing\.html$/.test(url.pathname)) {
+      url.pathname = url.pathname.slice(0, -5);
+      return new Response(null, { status: 308, headers: { Location: url.pathname + url.search, 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname === '/health') return Response.json({ status: 'ok', release }, { headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/api' || url.pathname.startsWith('/api/') || url.pathname === '/.well-known' || url.pathname.startsWith('/.well-known/')) return new Response('Not Found', { status: 404 });
     try {
-      const authenticatedHome = (url.pathname === '/' || url.pathname === '/en/') && hasSessionCookie(request.headers.get('Cookie'));
-      const file = !authenticatedHome && await asset(request);
+      const authenticatedHome = (url.pathname === '/' || url.pathname === '/en/' || isPersonalizablePublicDocument(url.pathname)) && hasSessionCookie(request.headers.get('Cookie'));
+      const pricing = /^\/(?:en\/)?pricing(?:\/(?:checkout|portal))?$/.test(url.pathname);
+      const file = !authenticatedHome && !pricing && await asset(request);
       if (!file && url.pathname.startsWith('/assets/')) return new Response('Not Found', { status: 404 });
       const response = file || await renderer.fetch(request, runtime);
       return response;
@@ -72,6 +78,7 @@ export async function createRendererServer({ apiOrigin, release, environment = '
       requestId: response.headers.get('X-Request-Id'), status: response.status }));
     for (const [key, value] of security) if (!response.headers.has(key)) response.headers.set(key, value);
     response.headers.set('Content-Security-Policy', extendStoragePolicy(response.headers.get('Content-Security-Policy'), allowedStorageOrigins));
+    if (environment !== 'production') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     if (!response.headers.has('Cache-Control')) response.headers.set('Cache-Control', 'private, no-store');
     if (request.method === 'HEAD') {
       await response.body?.cancel();
@@ -82,7 +89,7 @@ export async function createRendererServer({ apiOrigin, release, environment = '
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const server = await createRendererServer({ apiOrigin: process.env.VIDEOQ_API_ORIGIN,
+  const server = await createRendererServer({ publicOrigin: process.env.VIDEOQ_PUBLIC_ORIGIN, apiOrigin: process.env.VIDEOQ_API_ORIGIN,
     cspStorageOrigins: process.env.VIDEOQ_CSP_STORAGE_ORIGINS,
     release: process.env.VIDEOQ_RELEASE ?? JSON.parse(await readFile(resolve(web, 'build/rsc/release.json'), 'utf8')).id,
     environment: process.env.ENVIRONMENT });

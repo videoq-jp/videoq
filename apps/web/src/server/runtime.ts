@@ -1,5 +1,6 @@
 /** Capabilities supplied by Node or Workers; no platform binding is serialized. */
 export interface RendererRuntime {
+  publicOrigin?: string
   apiOrigin: string
   fetchApi: (request: Request) => Promise<Response>
   release: string

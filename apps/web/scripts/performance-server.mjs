@@ -21,7 +21,7 @@ async function body(request) {
   return Buffer.concat(parts);
 }
 
-export function createPerformanceServer({ authenticated = false, dist = resolve(web, 'dist'), eventDelayMs = 150 } = {}) {
+export function createPerformanceServer({ authenticated = false, dist = resolve(web, 'dist'), eventDelayMs = 150, renderHtml } = {}) {
   const requests = [];
   let uploaded = false;
   let conversationId;
@@ -84,6 +84,18 @@ export function createPerformanceServer({ authenticated = false, dist = resolve(
       }
       if (url.pathname === '/__fixture/upload' && request.method === 'PUT') { await body(request); return send(200, { success: true }); }
       if (url.pathname.startsWith('/api/') || (request.method !== 'GET' && request.method !== 'HEAD')) return send(501, { error: `Unimplemented fixture endpoint: ${request.method} ${url.pathname}` });
+      if (renderHtml && /^\/(?:en\/)?pricing$/.test(url.pathname)) {
+        const rendered = await renderHtml(new URL(request.url, `http://127.0.0.1:${server.address().port}`));
+        response.statusCode = rendered.status;
+        for (const [key, value] of rendered.headers) if (!['content-length', 'content-encoding', 'transfer-encoding'].includes(key)) response.setHeader(key, value);
+        let bytes = Buffer.from(await rendered.arrayBuffer());
+        response.setHeader('Vary', 'Accept-Encoding');
+        if (/\bgzip\b/.test(request.headers['accept-encoding'] ?? '')) { bytes = gzipSync(bytes, { level: 9 }); response.setHeader('Content-Encoding', 'gzip'); }
+        response.setHeader('Content-Length', bytes.length);
+        entry.encodedResponseBodyBytes = request.method === 'HEAD' ? 0 : bytes.length;
+        response.end(request.method === 'HEAD' ? undefined : bytes);
+        return;
+      }
       let file;
       if (url.pathname === '/__fixture/media.webm') file = resolve(web, '.storybook/fixtures/media/preview.webm');
       else {

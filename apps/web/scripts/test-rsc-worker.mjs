@@ -102,3 +102,70 @@ test('workerd HTML scripts use its CSP nonce and public documents stay static', 
   assert.ok(!publicPage.headers.get('content-security-policy').includes('nonce-'));
   await publicPage.body.cancel();
 });
+
+test('pricing renders live localized catalog HTML without application bootstrap', async () => {
+  const pages = await Promise.all([
+    fetch(new URL('/en/pricing?interval=month', origin)),
+    fetch(new URL('/pricing?interval=year', origin)),
+    fetch(new URL('/en/pricing', origin), { headers: { Cookie: 'better-auth.session_token=subscriber' } }),
+  ]);
+  const html = await Promise.all(pages.map(response => { assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return response.text(); }));
+  assert.match(html[0], /USD\s*12\.34/);
+  assert.match(html[1], /16,200/);
+  assert.match(html[0], /<html lang="en"/);
+  assert.match(html[1], /<html lang="ja"/);
+  assert.doesNotMatch(html[0], /<form method="post"/);
+  assert.match(html[0], /signup\?next=/);
+  assert.match(html[2], /action="\/en\/pricing\/portal"/);
+  assert.doesNotMatch(html[2], /action="\/en\/pricing\/checkout"/);
+  for (const page of html) {
+    assert.doesNotMatch(page, /entry\.browser|__videoqRecover|must-not-be-serialized|performance@example/);
+    assert.equal([...page.matchAll(/<script\b[^>]*\bsrc=/gi)].length, 1);
+  }
+});
+
+test('pricing forms reject cross-origin requests and preserve API billing operations', async () => {
+  const endpoint = new URL('/en/pricing/checkout', origin);
+  const send = (path, headers, body = 'lookupKey=basic_monthly&interval=month') => fetch(new URL(path, origin), {
+    method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...headers }, body,
+  });
+  assert.equal((await send(endpoint, { Origin: 'https://untrusted.example', Cookie: 'better-auth.session_token=member' })).status, 403);
+  assert.equal((await send(endpoint, {})).status, 403);
+  const anonymous = await send(endpoint, { Origin: new URL(origin).origin });
+  assert.equal(anonymous.status, 303);
+  assert.match(anonymous.headers.get('location'), /^\/en\/login\?next=/);
+  const invalid = await send(endpoint, { Origin: new URL(origin).origin, Cookie: 'better-auth.session_token=member' }, 'lookupKey=free');
+  assert.equal(invalid.status, 400);
+  const checkout = await send(endpoint, { Origin: new URL(origin).origin, Cookie: 'better-auth.session_token=member' });
+  assert.equal(checkout.status, 303);
+  assert.equal(checkout.headers.get('location'), 'https://checkout.stripe.com/c/pay/test-fixture');
+  const portal = await send('/en/pricing/portal', { Origin: new URL(origin).origin, Cookie: 'better-auth.session_token=subscriber' });
+  assert.equal(portal.status, 303);
+  assert.equal(portal.headers.get('location'), 'https://billing.stripe.com/p/session/test-fixture');
+  assert.equal(portal.headers.get('cache-control'), 'private, no-store');
+});
+
+test('pricing fails closed when account or catalog lookup is unavailable', async () => {
+  const response = await fetch(new URL('/en/pricing', origin), { headers: { Cookie: 'better-auth.session_token=unavailable' } });
+  assert.equal(response.status, 503);
+  const html = await response.text();
+  assert.match(html, /Pricing or account information is unavailable/);
+  assert.doesNotMatch(html, /<form method="post"|private upstream failure/);
+});
+
+test('workerd personalizes public mastheads without changing or caching the static body', async () => {
+  for (const path of ['/guides', '/en/terms', '/en/privacy.html']) {
+    const anonymous = await harness.fetch(path);
+    assert.equal(anonymous.status, 200);
+    const original = await anonymous.text();
+    const personalized = await harness.fetch(path, { headers: { Cookie: 'better-auth.session_token=admin' } });
+    assert.equal(personalized.status, 200);
+    assert.equal(personalized.headers.get('cache-control'), 'private, no-store');
+    const html = await personalized.text();
+    assert.match(html, /data-public-logout=/);
+    assert.match(html, /href="\/(en\/)?admin"/);
+    assert.equal(html.match(/<main\b[\s\S]*?<\/main>/)?.[0], original.match(/<main\b[\s\S]*?<\/main>/)?.[0]);
+    const later = await harness.fetch(path);
+    assert.equal(await later.text(), original);
+  }
+});

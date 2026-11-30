@@ -96,7 +96,7 @@ The build graph is written to `apps/web/node_modules/.cache/videoq-javascript-gr
 
 The current Vite `manualChunks` groups Recharts as `vendor-charts`. The actual emitted chunk also contains `react/cjs/react.production.js`, React's entry, and React DOM's common entry. Those shared dependencies are imported by the app and other vendor chunks, making the chart chunk part of the initial static dependency graph. The generated HTML therefore modulepreloads it. This is confirmed both by `chunk.modules` and browser Resource Timing, not inferred merely from the filename.
 
-Baseline build accounting: landing 395,661 gzip bytes, guide article 408,968, shared course route static closure 550,618. Named-route closure is a lower bound on a real client navigation because further lazy components may load. See the versioned JSON evidence directory. The target gate remains red for every route.
+Baseline build accounting: landing 395,661 gzip bytes, guide article 408,968, shared course route static closure 550,618. Named-route closure is a lower bound on a real client navigation because further lazy components may load. See the versioned JSON evidence directory. At that baseline the target gate was red for every route. The later public-document implementation now passes the public route budgets; application targets remain open.
 
 ## Browser measurement protocol
 
@@ -120,7 +120,7 @@ The original landing/guide smoke files used an API-disconnected preview and rema
 
 See `docs/validation/javascript-minimization-2026-11-29/fixture-baseline-summary.json` and the per-scenario `.json.gz` archives. Every archive retains browser version, resource timings, initial root commit markers, long tasks, Event Timing, CDP counters, operation deltas, API request/status logs, asset/fixture source hashes and the source revision/dirty status. `build-measured-baseline.json` accounts for the small opt-in entry instrumentation; the original `build-baseline.json` predates it.
 
-Run the production build, then start the two loopback-only servers in separate terminals:
+For the historical SPA fixture matrix, use the matching pre-public-migration source, then start the two loopback-only servers in separate terminals. The current public documents require the newer procedure below; the old landing/menu and pricing/button selectors do not describe their native UI:
 
 ```bash
 npm run preview:performance --workspace @videoq/web
@@ -139,6 +139,27 @@ The driver uses a managed Page, never selects a browser profile or clears its co
 The initial commit marker is an opt-in `measurement=test` measurement in `main.tsx`/`MeasuredRoot.tsx`. It records React root hydration or mounting; it does not claim all lazy routes/data have settled. Scenarios wait for their relevant content/action result and two animation frames. Same-document operation deltas include script/compile/task/layout counters; a full document reload is marked separately rather than subtracting unrelated counters. Unknown/failed fixture endpoints and browser errors prevent successful suite acceptance.
 
 Measurement limits remain explicit: this is a synthetic API/data workload, not real inference, authorization or storage service performance. The 1.9 kB WebM confirms the compression/upload code path and worker download, not long-video throughput or worker CPU. Configured CPU throttling targets the measured renderer; worker execution needs separate profiling in #1822. Navigation Event Timing is not field INP. V8 compilation counters are not isolated parser time. The Ego default profile was used without altering extensions; foreign UserTiming entries named Wappalyzer were observed, so timings may include extension work. Preserve the same environment for paired comparisons and do not report these as clean-profile or production CWV. All-route delivery and real service/dual-runtime acceptance remain #1816's exit gate.
+
+## Public-document comparison follow-up
+
+The public migration has a separate matched-control driver:
+`prepare-public-performance-control.mjs`, `public-performance-server.mjs`,
+`measure-public-performance.mjs` and `summarize-public-performance.mjs`.
+The preparation script pins #1818's source and verifies the same dependency lock;
+its page-commit instrumentation waits for real lazy hydration/data readiness.
+Native pricing uses the actual Node HTTP renderer with that same synthetic API.
+Document transitions wait for load so following CSS/JS is not lost from accounting.
+No shared browser profile data is cleared.
+
+[The public comparison report](../validation/static-public-2026-11-29/performance.md)
+contains reproducible commands, 48 complete samples / 60 operations, and the
+22-case Japanese/English script-disabled display matrix. Cold initial JS fell
+about 99.5%, while observed total transfer fell about 63–72%. Those reductions do
+not establish equal CPU reductions or production CWV. The report identifies
+remaining interval-navigation/API cost and duplicate LP CSS that must be fixed
+before closing #1819. The dynamic application scenarios must be adapted to their
+actual Server/Client flows as #1820–#1822 proceed, rather than measuring the old
+SPA entry as though it were the migrated application.
 
 ## References
 

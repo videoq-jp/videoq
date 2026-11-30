@@ -1,0 +1,26 @@
+{
+  "javascriptEnabled": {
+    "sameDocument": true,
+    "noAdditionalResourceRequests": true,
+    "urlAndLocaleLinkSynchronized": true
+  },
+  "javascriptDisabled": {
+    "nativeKeyboardSelection": true,
+    "yearlyPriceAccessible": true,
+    "url": "http://videoq-radio.localhost:63048/pricing?interval=month",
+    "selected": "year",
+    "visibleForms": [
+      {
+        "action": "/pricing/checkout",
+        "interval": "year",
+        "lookup": "basic_yearly"
+      },
+      {
+        "action": "/pricing/checkout",
+        "interval": "year",
+        "lookup": "pro_yearly"
+      }
+    ],
+    "overflow": false
+  }
+}

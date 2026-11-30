@@ -100,7 +100,10 @@ export function Link({ to, href, ...props }: AppLinkProps) {
   const locale = i18n.language as Locale;
   const target = href ?? to ?? '/';
   const localized = typeof target === 'string' ? addLocalePrefix(target, locale) : target;
-  return createElement(RouterLink, { to: localized, ...props });
+  // Crossing into an HTML document must unload the application runtime.
+  const pathname = typeof target === 'string' ? target.split(/[?#]/, 1)[0] : target.pathname;
+  const documentTarget = !isOnprem && (pathname === '/' || /^\/(?:guides(?:\/[^/]+)?|pricing|terms|privacy|refund|legal)$/.test(pathname ?? ''));
+  return createElement(RouterLink, { to: localized, ...props, reloadDocument: props.reloadDocument ?? documentTarget });
 }
 
 const OG_LOCALE_MAP: Record<Locale, string> = {

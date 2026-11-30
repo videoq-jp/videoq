@@ -1,0 +1,32 @@
+{
+  "runtime": "local workerd",
+  "javascriptDisabled": true,
+  "nativeGuideLinkNavigation": true,
+  "guideHeadings": [
+    "How to reduce online course support with AI answers",
+    "Where the support workload comes from",
+    "When to use a course FAQ, video AI or an instructor",
+    "How this differs from a general AI chat",
+    "Try the path from a question back to a lecture",
+    "Steps to publish",
+    "Choosing a share link or invitations",
+    "Costs and limits",
+    "Check the value with one lecture first",
+    "What to confirm before you start",
+    "Check an answer and its source moment",
+    "Related guides"
+  ],
+  "legalHeadings": [
+    "Terms of Service",
+    "1. Scope",
+    "2. Accounts",
+    "3. Plans and quotas",
+    "4. Fees and payment",
+    "5. Cancellation",
+    "6. Acceptable use",
+    "7. Data",
+    "8. Liability",
+    "9. Changes",
+    "10. Contact"
+  ]
+}

@@ -11,3 +11,13 @@ Lock regenerated with Node26.13.1/npm12.2.3 without force/legacy-peer. Initial m
 Initial auth tests/typecheck exposed OnpremLoginPage's old router-dom import; changing only that import fixed the failures. Auth5 files/27 tests, full131 files/1573 tests, web typecheck, changed-file eslint, SPA/RSC build and Node runtime21 tests all passed. Build warnings about directives, source maps and future native config loader remain warnings. This is stage1 only; no final stack, browser fidelity, deployed runtime or general performance acceptance.
 
 Raw local logs: /tmp/videoq-integration-stage1-{lock,install,auth,auth-fixed,typecheck,typecheck-fixed,full,build,lint,runtime}.txt. Original failed runs retained. Shared builds/cache/fixtures were not operated.
+
+## Stage 2: #1825
+
+Merged fixed c44336f3162b0d3f2917aac02cf9a57f1cffa1d0 without conflicts. Main article and Try source remain unchanged; locale JSON adds only two pricing failure messages per language, preserving main's Try copy.
+
+Fixed the diagnostic script's predictable shared /tmp write: output is beside the script, exclusive wx/mode0600. Built-document assertions remain unchanged. First execution verified22 documents; second returned EEXIST, actual mode600. Output was moved to /tmp/videoq-integration-stage2-artifact-check.json after verification, without replacing existing evidence.
+
+Downloaded original CI coverage artifact15329846284 from run46310222903 (headc44336f3), matched added executable lines to coverage. All nine missing lines8,18,19,20,21,23,24,25,28 concern saved locale redirect and local anchor handling. New test exercises actual public-document listener with nested demo click, locale storage/cookie, signup analytics and external-link exclusion; only location navigation and analytics transport are observed via mocks. It does not prove real browser navigation. Full coverage confirms all9 lines executed. No threshold/exclusion or production behavior changes.
+
+Related11 tests passed; related-only coverage command exited1 on global thresholds (retained, not acceptance). Full136 files/1585 tests succeeded, Lines94.61%/Branches85.89%, web typecheck/new-test eslint/SPA+RSC build all passed. Logs /tmp/videoq-integration-stage2-{related,full,typecheck,lint,build,safe-output,safe-repeat}.txt; original related coverage JSON retained separately. Local success does not claim remote CodeQL/Codecov resolution or final stack acceptance.
