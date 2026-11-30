@@ -536,3 +536,10 @@ useChatMessages 33件、web型検査、変更ファイルLint通過。停止中�
 ChatPanelに既定trueのadmittedを追加し、会話復元・履歴／CSV・送信streamへ伝播する。停止時は元のframeにinertを付け、履歴tabとcomposer・追加取得・提案質問を無効化し、引用遷移も抑止する。wrapperや別の簡易チャットへ置き換えず、同じActiveChat／input／会話stateを保持する。既定時はinert属性を出さず、旧画面の通常操作を保つ。
 
 関連5ファイル／91件、web型検査、変更ファイルLint、全体build通過。統合testで未送信draftとinput DOMの保持、停止時の入力／history tab無効化・inert・Enter送信抑止、再開送信を検証。今回full coverage／実ブラウザーは未実施。上位RSC admissionからChatPanelへ渡すdeferred island接続は未完了。開始済みfeedback結果のscope処理、停止後のサーバー生成／復元整合、main詳細Server経路と最終JS／Flight／性能／全画面比較は引き続き残る。
+
+
+### 完全なChatPanelを包むdeferred island
+
+CourseChatIsland／15秒timeout付きloader／contractを追加。元のChatPanelをowner-local QueryClient、言語準備、期待ユーザー、protected courses.getのコースID／access_role確認後に表示し、admittedと引用再生／composer focusを渡す。ownerにだけ履歴を表示し、memberは元のチャットのみ。subject／course／locale変更ではisland全体をkeyで破棄し、古いdraft/cacheを引き継がない。同一scopeの認証確認では元のChatPanelを保持して停止する。
+
+新規5件、web型検査、変更ファイルLint通過。元のcomposerのdraft／DOM保持、admission再開、期待identity／pause時の取得抑止、member履歴非表示、course不一致拒否、scope変更時のdraft破棄を検証。今回full coverage/build／実ブラウザーは未実施。loaderはまだ親controller／main詳細Server経路から呼ばれず、初期HTMLの元composerと完全ChatPanelの引継ぎも未接続。この追加だけで初期JS削減を主張しない。開始済みfeedbackのscopeとサーバー生成／復元整合、最終Flight／性能／全画面／履歴・BFCacheは未完了。
