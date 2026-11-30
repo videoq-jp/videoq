@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useCallback, useLayoutEffect } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, Link, Outlet, RouterProvider, useLoaderData, useRevalidator } from 'react-router';
 import type { TFunction } from 'i18next';
@@ -6,10 +6,56 @@ import { SessionBoundary } from './SessionBoundary';
 import { ServerCourseExit, ServerCourseDeleteMenuItem, ServerCourseExitError } from './ServerCourseExit';
 import { ServerCourseFeedback } from './ServerCourseFeedback';
 import { SESSION_CHECK_EVENT } from '../lib/session-events';
+import type { CourseFeedbackIslandProps } from './course-feedback-contract';
+import type { FeedbackContextValue } from '../components/common/feedback';
 
 vi.unmock('react-router');
-const { exit } = vi.hoisted(() => ({ exit: vi.fn() }));
+const { exit, trace } = vi.hoisted(() => ({ exit: vi.fn(), trace: [] as Array<Record<string, unknown>> }));
 vi.mock('./course-exit-loader', () => ({ loadCourseExit: async () => ({ exitCourse: exit }) }));
+vi.mock('./course-operation-lock', async importOriginal => {
+  const actual = await importOriginal<typeof import('./course-operation-lock')>();
+  return { courseOperationLock: () => {
+    const lock = actual.courseOperationLock();
+    return { ...lock,
+      start: () => { trace.push({ step: 'lock-start' }); lock.start(); },
+      stop: () => { trace.push({ step: 'lock-stop' }); lock.stop(); },
+      acquire: (kind: Parameters<typeof lock.acquire>[0]) => {
+        const release = lock.acquire(kind); trace.push({ step: 'lock-acquire', accepted: !!release });
+        return release ? () => { trace.push({ step: 'lock-release' }); release(); } : null;
+      },
+    };
+  } };
+});
+// Test-only cold import/registration trace. Preserve the actual island/provider and all assertions.
+vi.mock('./course-feedback-loader', async importOriginal => {
+  const actual = await importOriginal<typeof import('./course-feedback-loader')>();
+  return { loadCourseFeedback: async () => {
+    trace.push({ step: 'import-start' });
+    const { default: Island } = await actual.loadCourseFeedback();
+    const { default: i18n } = await import('../i18n/config');
+    trace.push({ step: 'import-resolved', language: i18n.language, initialized: i18n.isInitialized });
+    function DiagnosticIsland(props: CourseFeedbackIslandProps) {
+      const registerService = props.register;
+      const register = useCallback((service: FeedbackContextValue | null) => {
+        trace.push({ step: service ? 'register-service' : 'register-null' });
+        if (!service) { registerService(null); return; }
+        registerService({ ...service, requestConfirmation: async options => {
+          trace.push({ step: 'confirmation-request' });
+          const result = await service.requestConfirmation(options);
+          trace.push({ step: 'confirmation-result', result }); return result;
+        } });
+      }, [registerService]);
+      useLayoutEffect(() => {
+        const changed = (language: string) => { trace.push({ step: 'language-changed', language, initialized: i18n.isInitialized }); };
+        i18n.on('languageChanged', changed);
+        trace.push({ step: 'island-layout-setup', language: i18n.language, initialized: i18n.isInitialized });
+        return () => { trace.push({ step: 'island-layout-cleanup' }); i18n.off('languageChanged', changed); };
+      }, []);
+      return <Island {...props} register={register} />;
+    }
+    return { default: DiagnosticIsland };
+  } };
+});
 const t = ((key: string) => key) as TFunction;
 function deferred() {
   let resolve!: () => void;
@@ -47,17 +93,20 @@ function setup() {
   return { state, router };
 }
 async function confirmDeletion() {
-  fireEvent.click(await screen.findByRole('button', { name: 'videos.courseDetail.delete' }));
-  const dialog = await screen.findByRole('dialog');
+  const button = await screen.findByRole('button', { name: 'videos.courseDetail.delete' });
+  trace.push({ step: 'delete-click', disabled: button.hasAttribute('disabled') }); fireEvent.click(button);
+  let dialog: HTMLElement;
+  try { dialog = await screen.findByRole('dialog'); } catch (error) { console.info('Course exit confirmation diagnostic', JSON.stringify(trace)); throw error; }
+  trace.push({ step: 'dialog-found' });
   fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.delete' }));
   await waitFor(() => expect(exit).toHaveBeenCalledTimes(1));
 }
 beforeEach(() => {
-  exit.mockReset(); localStorage.clear();
+  exit.mockReset(); trace.length = 0; localStorage.clear();
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
 });
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { console.info('Course exit confirmation trace', JSON.stringify(trace)); vi.restoreAllMocks(); });
 
 it('reveals a fresh 404 when revalidation observes a committed delete before its response completes', async () => {
   const write = deferred(); exit.mockReturnValue(write.promise);

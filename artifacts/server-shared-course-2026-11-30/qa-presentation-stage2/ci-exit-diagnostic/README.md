@@ -1,0 +1,9 @@
+# CI再発：CourseExitAdmission confirmation未到達
+
+53c7f44c、CI46391913550 attempt1。Frontend Tests 2293成功/1失敗、CourseExitAdmissionの最初のケースがconfirmDeletionのdialog待ちで失敗。削除/404競合assert未到達。以前c3abbbd6の同症状と分離して今回の全失敗ログを保持。CodeQL check141756674522 success/annotation0、他Frontend検査成功でもCI全体は不合格。
+
+無変更の単独2件成功、関連4files45件成功。これをflake認定や原因解消にしない。管理msg_eb3a91b77df5に従い、テスト限定で実際のcourse operation lock、cold feedback loader、実FeedbackIsland/FeedbackProviderのregister/confirmation promise/language/lifetimeを記録する。mock loaderは実moduleをimportし実dialogを返す。元のtimeout/StrictMode/確認・削除・再認可assertは維持し、API停止点を検査から除外しない。
+
+診断付き全209files/2294tests成功（full-diagnostic.txt、lock診断も含む）。正常traceはlock-start/Strict replay/start→click enabled→acquire accepted→import→ja initialized→language en→Strict cleanup/setup→register-null→register-service→confirmation-request→dialog-found→result true。これは成功経路の観測であり失敗原因の確定ではない。診断wrapperと追加microtaskがタイミングへ影響する限界もある。
+
+次は同じ診断をCIへ渡し、失敗時のlock/import/register/request/resultの停止点を確認する。無変更のCI再実行成功だけでは閉じない。application source9e7a231b/独立quality固定53c7f44cを変更せず、診断はtestのみ。共通UIやauthに原因修正が必要と判明すれば先に範囲を管理へ返す。全体受入未完了。
