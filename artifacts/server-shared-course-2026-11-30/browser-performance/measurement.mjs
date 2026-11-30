@@ -1,5 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
-export const directory = '/tmp/videoq-rsc-course-detail/artifacts/server-shared-course-2026-11-30/browser-performance';
+import { fileURLToPath } from 'node:url';
+export const directory = fileURLToPath(new URL('.', import.meta.url));
 export async function setup(page, { neutralizeVsc = false } = {}) {
   await mkdir(directory, { recursive: true });
   await page.cdp('Network.enable');
@@ -46,7 +47,7 @@ export async function capture(page, label, repetition, phase) {
   }));
   data.metrics = (await page.cdp('Performance.getMetrics')).metrics;
   data.label = label; data.repetition = repetition; data.phase = phase;
-  await writeFile(`${directory}/${label}-${repetition}-${phase}.json`, JSON.stringify(data, null, 2) + '\n');
+  await writeFile(`${directory}/${label}-${repetition}-${phase}.json`, JSON.stringify(data, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   return { label, repetition, phase, resources: data.resources.length, errors: data.probe?.errors,
     answerVisible: data.answerVisible, hasMath: data.hasMath, hasCitation: data.hasCitation, observerCloneScript: data.observerCloneScript };
 }

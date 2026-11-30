@@ -1,5 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
-export const directory = '/tmp/videoq-rsc-course-detail/artifacts/server-shared-course-2026-11-30/browser-resize-qa';
+import { fileURLToPath } from 'node:url';
+export const directory = fileURLToPath(new URL('.', import.meta.url));
 export async function install(page, label) {
   await mkdir(directory, { recursive: true });
   await page.evaluate(label => {
@@ -16,6 +17,6 @@ export async function capture(page, label, phase) {
     tabs: [...document.querySelectorAll('[role=tab]')].map(e => ({ text: e.textContent, selected: e.getAttribute('aria-selected') })),
     resources: performance.getEntriesByType('resource').filter(e => e.name.includes('/api/') || e.name.includes('.rsc')).map(e => e.toJSON()),
   }));
-  await writeFile(`${directory}/${label}-${phase}.json`, JSON.stringify(value, null, 2) + '\n');
+  await writeFile(`${directory}/${label}-${phase}.json`, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   console.log({ label, phase, probe: value.probe, timeOrigin: value.timeOrigin, width: value.width, fields: value.fields, tabs: value.tabs });
 }
