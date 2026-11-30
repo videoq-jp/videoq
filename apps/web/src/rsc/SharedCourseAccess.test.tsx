@@ -70,7 +70,8 @@ it('rejects a new cookie owner without polling repeatedly while the client ident
   fireEvent(window, new Event(SESSION_CHECK_EVENT));
   await screen.findByRole('button', { name: 'Retry interaction' });
   expect(input).not.toBeVisible(); expect(input).toBeDisabled();
-  expect(app.mismatch).toHaveBeenCalledTimes(1); expect(app.resource).toHaveBeenCalledTimes(2);
+  // The retry UI commits before the identity notification's passive effect.
+  await waitFor(() => expect(app.mismatch).toHaveBeenCalledTimes(1)); expect(app.resource).toHaveBeenCalledTimes(2);
   app.frame.subject = 'another'; app.respond(app.reply);
   await act(async () => { await app.router.revalidate(); });
   const next = await screen.findByLabelText('Private draft');
