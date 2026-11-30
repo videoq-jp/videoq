@@ -208,3 +208,9 @@ test('retained union cannot push an individually valid artifact beyond 64MiB', a
   await assert.rejects(retainAssets(a.config), /retained artifact exceeds 64MiB/);
   await assert.rejects(readFile(join(a.config.output, 'retention-manifest.json')), /ENOENT/);
 });
+test('pinned manifests reject symlinks and directories rather than following/reading them', async (t) => {
+  const f = await fixture(t); const link = join(f.directory, 'manifest-link.json');
+  await symlink(f.input.manifest, link);
+  await assert.rejects(retainFromConfig(link, f.input.manifestSha256), /ELOOP|symlink/);
+  await assert.rejects(retainFromConfig(f.root, f.input.manifestSha256), /non-regular/);
+});

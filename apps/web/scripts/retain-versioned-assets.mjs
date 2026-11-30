@@ -1,6 +1,7 @@
 // Build-only, explicit trusted inputs. Never downloads or modifies an artifact.
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, mkdir, open, readdir, realpath, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, posix, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -22,6 +23,16 @@ function safePath(name) {
       isAbsolute(name) || name.split('/').some((p) => !p || p === '.' || p === '..')) fail('unsafe entry path');
   return name;
 }
+async function readRegular(file) {
+  if (typeof constants.O_NOFOLLOW !== 'number') fail('no-follow file reads unsupported');
+  // Check and read the same open inode. NOFOLLOW refuses a symlink swap and
+  // NONBLOCK lets us reject FIFOs/devices without hanging while opening them.
+  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    if (!(await handle.stat()).isFile()) fail('non-regular manifest/archive/entry');
+    return await handle.readFile();
+  } finally { await handle.close(); }
+}
 async function regular(root, name) {
   safePath(name);
   let current = root;
@@ -31,12 +42,11 @@ async function regular(root, name) {
     if (info.isSymbolicLink()) fail('symlink entry');
     if (current === join(root, name) ? !info.isFile() : !info.isDirectory()) fail('non-regular entry');
   }
-  return readFile(current);
+  return readRegular(current);
 }
 async function pinned(file, expected) {
   if (!/^[a-f0-9]{64}$/.test(expected ?? '')) fail('expected SHA256 required');
-  if (!(await lstat(file)).isFile() || (await lstat(file)).isSymbolicLink()) fail('non-regular manifest/archive');
-  const bytes = await readFile(file);
+  const bytes = await readRegular(file);
   if (digest(bytes) !== expected) fail('input digest mismatch');
   return bytes;
 }
