@@ -1,3 +1,4 @@
+import { conversationStorageKey } from '../application/conversation-selection';
 import { apiClient } from '../lib/api';
 import type { TFunction } from 'i18next';
 import { ServerCourseChat } from './ServerCourseChat';
@@ -98,4 +99,22 @@ it('sends a prepared Enter question through the full original ChatPanel once', a
   expect(stream.mock.calls[0][0].messages).toEqual([{ role: 'user', content: 'Prepared question' }]);
   expect(stream.mock.calls[0][0].course_id).toBe(42);
   await waitFor(() => expect(screen.getByLabelText('chat.placeholder')).toHaveValue(''));
+});
+
+it('restores a saved private conversation on mount without requiring composer interaction', async () => {
+  const id = '12345678-1234-4234-8234-123456789012';
+  localStorage.setItem(conversationStorageKey('member', 42), JSON.stringify({ selected: { id, restore: true }, knownIds: [id] }));
+  const detail = vi.fn().mockResolvedValue({ turns: [], hasMore: false, isGenerating: false });
+  globalThis.__setTrpcHandler('chat.conversation', detail);
+  const t = ((key: string) => key) as TFunction;
+  render(<ServerCourseChat subject="member" courseId={42} locale="en" canManage t={t} onVideoPlay={vi.fn()} onComposerFocus={vi.fn()} />);
+  await waitFor(() => expect(detail).toHaveBeenCalledTimes(1));
+  expect(detail.mock.calls[0][0]).toMatchObject({ courseId: 42, conversationId: id, limit: 50 });
+});
+it('ignores another user saved conversation until this user interacts', async () => {
+  const id = '12345678-1234-4234-8234-123456789012';
+  localStorage.setItem(conversationStorageKey('other-user', 42), JSON.stringify({ selected: { id, restore: true }, knownIds: [id] }));
+  const t = ((key: string) => key) as TFunction;
+  render(<ServerCourseChat subject="member" courseId={42} locale="en" canManage t={t} onVideoPlay={vi.fn()} onComposerFocus={vi.fn()} />);
+  expect(read).not.toHaveBeenCalled(); expect(screen.getByLabelText('chat.placeholder')).toBeEnabled();
 });

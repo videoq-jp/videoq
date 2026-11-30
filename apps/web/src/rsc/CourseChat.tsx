@@ -1,5 +1,6 @@
 'use client';
-import { Component, cloneElement, createContext, lazy, Suspense, useContext, useState, useCallback, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import { conversationStorageKey, restoreConversationSelection } from '../application/conversation-selection';
+import { Component, cloneElement, createContext, lazy, Suspense, useContext, useState, useCallback, useLayoutEffect, useRef, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
 import { useSessionAdmission } from './session-admission';
 import { preparedElement } from './prepared-element';
 import { loadCourseChat } from './course-chat-loader';
@@ -7,6 +8,7 @@ import type { CourseChatIslandProps } from './course-chat-contract';
 
 type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput' | 'onComposerMount' | 'initialSend' | 'onInitialSendAccepted' | 'initialTab'> & { initial: ReactNode };
 type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void; inputRef: (node: HTMLInputElement | null) => void; focused: () => void; blurred: (related: EventTarget | null) => void; send: () => void; sending: boolean; tab: (tab: 'chat' | 'history') => void };
+function subscribeSelection(changed: () => void) { window.addEventListener('storage', changed); return () => window.removeEventListener('storage', changed); }
 const Context = createContext<Control | null>(null);
 function useChat() { const value = useContext(Context); if (!value) throw new Error('Missing prepared course chat'); return value; }
 class ChatFailure extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -42,6 +44,13 @@ function ScopedChat(props: Props) {
   const focused = () => { handoff.current.focused = true; };
   const blurred = (related: EventTarget | null) => { if (related) handoff.current.focused = false; };
   const [state, setState] = useState(() => ({ requested: false, generation: 0, Island: lazy(loadCourseChat) }));
+  const savedSelection = useSyncExternalStore(subscribeSelection, () => {
+    try { return localStorage.getItem(conversationStorageKey(props.subject, props.courseId)); }
+    catch { return null; }
+  }, () => null);
+  let restore = false;
+  try { restore = restoreConversationSelection(JSON.parse(savedSelection ?? 'null'), () => '').selected.restore; } catch { /* Ignore corrupt persisted metadata. */ }
+  if (admitted && restore && !state.requested) setState(current => ({ ...current, requested: true }));
   const activate = () => { if (admitted) setState(current => current.requested ? current : { ...current, requested: true }); };
   const retry = () => { if (admitted) setState(current => ({ requested: true, generation: current.generation + 1, Island: lazy(loadCourseChat) })); };
   const send = () => {

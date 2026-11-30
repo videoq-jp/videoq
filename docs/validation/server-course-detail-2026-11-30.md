@@ -589,3 +589,10 @@ Source `7dfbc6d4` は元のassistant bubble・MessageBody書式・composer構造
 全体testで前段のfeedback scope対応が既存のunmount後cache更新契約を壊していたため修正した。古いUIには反映しないが、成功保存は元コースcacheへpatchし、aggregateをprivate refetchなしで失効させる。元の契約testも通過。既存の別コースcacheには触れない。
 
 main詳細Server経路は未接続。保存済み会話がある場合の初回自動復元、immutable-main日英の全画面browser比較、focus／selection／IME／物理入力、履歴／BFCache、詳細の最終JS／Flight／転送／CPUは未完了。このstandalone factoryだけでは詳細全体のJS削減を証明しない。証跡: `verification-prepared-chat.json`, `javascript-prepared-chat.json`。
+
+
+### 保存済み会話の初回復元
+
+private/shared既存storage key計算をconversationStorageKeyへ共用化し、旧キー形式を維持。CourseChatはuseSyncExternalStoreで同一subject／courseのlocalStorage metadataを確認し、既存restoreConversationSelectionで有効なrestore指定がある時だけ操作前から完全chatを読み込む。Server snapshotはnullで、ブラウザーstorageにはServerから触れない。取得済みmetadataからstateを一度requestedに進め、会話内で新規会話へ移っても初期表示へ戻らない。壊れたstorage・別ユーザーのkeyでは起動しない。
+
+関連3ファイル／56件、web型検査、変更ファイルLint通過（最終useSyncExternalStore調整後は関連testと対象Lint）。実ServerCourseChat→CourseChatIsland→ChatPanel経由で、操作なしに保存UUIDの既存protected会話取得へ進むことと、別ユーザーkeyが読込を起動しないことを検証。今回full coverage/build／browserは未実施。初回HTMLからの実hydration・保存済み会話のロード中表示比較と、main詳細Server経路・全画面／最終JS／性能・履歴／BFCache受入は未完了。

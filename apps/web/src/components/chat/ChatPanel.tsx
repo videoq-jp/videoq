@@ -1,3 +1,4 @@
+import { conversationStorageKey } from '../../application/conversation-selection';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { timeStringToSeconds } from '@/lib/utils/video';
@@ -43,7 +44,7 @@ export function ChatPanel(props: ChatPanelProps) {
   if (session.isPending) return <ChatPanelLoading {...props} />;
   const identity = session.data?.user.id ?? 'visitor';
   const scope = JSON.stringify([identity, props.courseId, props.shareToken]);
-  return <ChatPanelSession key={scope} {...props} storageKey={`videoq:conversations:${props.shareToken ? 'v2' : 'v1'}:${scope}`} />;
+  return <ChatPanelSession key={scope} {...props} storageKey={conversationStorageKey(identity, props.courseId, props.shareToken)} />;
 }
 
 function ChatPanelSession({
