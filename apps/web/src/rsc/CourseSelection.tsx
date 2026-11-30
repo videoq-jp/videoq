@@ -10,11 +10,16 @@ import { courseSelectionToken } from './course-selection-token';
 import { preparedElement } from './prepared-element';
 import type { PreparedCourseVideo } from './course-selection-contract';
 import type { loader } from './course-selection-route';
+import type { loader as sharedLoader } from './shared-course-selection-route';
 
 type Props = {
   subject: string; courseId: number; snapshot: string; action: string; enabled?: boolean;
   videos: readonly { id: number; title: string }[]; initial: PreparedCourseVideo;
   loading: ReactNode; failure: ReactNode; retry: ReactElement<ComponentProps<'button'>>; children: ReactNode;
+};
+export type PreparedSelectionProps = Omit<Props, 'subject'> & {
+  admitted: boolean; identity: { kind: 'private'; subject: string } | { kind: 'shared'; slug: string };
+  subscribePause?: (pause: () => void) => () => void;
 };
 type Attempt = { id: number; token: string; expired: boolean };
 type State = { enabled: boolean; revision: string; attempt: Attempt | null; accepted: PreparedCourseVideo | null; seen?: unknown; failed: boolean };
@@ -34,25 +39,34 @@ export function useCourseSelection() {
 
 /** A new verified owner/course/locale owns a completely new fetcher and media lifetime. */
 export function CourseSelection(props: Props) {
-  return <CourseSelectionState key={JSON.stringify([props.subject, props.courseId, props.action, props.videos.length === 0])} {...props} />;
+  const admitted = useSessionAdmission(props.subject);
+  return <PreparedCourseSelection key={JSON.stringify([props.subject, props.courseId, props.action, props.videos.length === 0])} {...props} admitted={admitted} identity={{ kind: 'private', subject: props.subject }} />;
 }
-function CourseSelectionState(props: Props) {
-  const { subject, courseId, action, snapshot, videos, initial } = props;
-  const admitted = useSessionAdmission(subject);
-  const enabled = props.enabled !== false && admitted;
+/** Shared media lifetime and fetch protocol; callers supply distinct admission. */
+export function PreparedCourseSelection(props: PreparedSelectionProps) {
+  const { identity, courseId, action, snapshot, videos, initial, subscribePause } = props;
+  const enabled = props.enabled !== false && props.admitted;
   const { revalidate } = useRevalidator();
-  const { selectedVideoId, selectVideo, clearVideo, lifetime } = useCourseVideoSelection(JSON.stringify([subject, courseId, action]), videos.map(video => video.id));
+  const { selectedVideoId, selectVideo, clearVideo, lifetime } = useCourseVideoSelection(JSON.stringify([identity, courseId, action]), videos.map(video => video.id));
   const [base] = useState(snapshot);
   const [state, setState] = useState<State>({ enabled, revision: snapshot, attempt: null, accepted: initial.playback ? initial : null, failed: false });
-  const { load, data, state: fetchState } = useFetcher<typeof loader>();
+  const { load, reset, data, state: fetchState } = useFetcher<typeof loader | typeof sharedLoader>();
   const response = data?.selection;
+  const sharedRefresh = identity.kind === 'shared' && state.revision !== snapshot;
   if (state.enabled !== enabled || state.revision !== snapshot) setState({ ...state, enabled, revision: snapshot,
-    accepted: !enabled ? null : state.revision !== snapshot && !state.attempt && initial.playback?.id === selectedVideoId ? initial : state.accepted,
-    attempt: !enabled && state.attempt ? { ...state.attempt, expired: true } : state.attempt, failed: state.enabled !== enabled ? false : state.failed });
+    accepted: !enabled ? null : sharedRefresh ? initial.playback?.id === selectedVideoId ? initial : null
+      : state.revision !== snapshot && !state.attempt && initial.playback?.id === selectedVideoId ? initial : state.accepted,
+    attempt: sharedRefresh && initial.playback?.id === selectedVideoId ? null : (!enabled || sharedRefresh) && state.attempt ? { ...state.attempt, expired: true } : state.attempt,
+    failed: state.enabled !== enabled || sharedRefresh ? false : state.failed });
   if (selectedVideoId === null && (state.attempt || state.accepted || state.failed)) setState({ enabled, revision: snapshot, attempt: null, accepted: null, failed: false });
+  if (enabled && state.attempt && state.attempt.id !== selectedVideoId && initial.playback?.id === selectedVideoId) {
+    setState(current => ({ ...current, attempt: null, accepted: initial, failed: false }));
+  }
   const attempt = state.attempt;
-  const belongs = enabled && !!attempt && !attempt.expired && response?.view === base && response.request === attempt.token && response.courseId === courseId && response.videoId === selectedVideoId && attempt.id === selectedVideoId;
-  const accepted = belongs && response.ok && response.subject === subject && response.playback?.id === selectedVideoId;
+  const matchesCourse = response && ('courseId' in response ? response.courseId === courseId : identity.kind === 'shared');
+  const belongs = enabled && !!attempt && !attempt.expired && response?.view === base && response.request === attempt.token && matchesCourse && response.videoId === selectedVideoId && attempt.id === selectedVideoId;
+  const correctIdentity = response?.ok && (identity.kind === 'private' ? 'subject' in response && response.subject === identity.subject : 'slug' in response && response.slug === identity.slug);
+  const accepted = belongs && response.ok && correctIdentity && response.playback?.id === selectedVideoId;
   if (accepted && state.seen !== response) setState({ ...state, accepted: response, seen: response, failed: false });
   const view = !enabled ? null : selectedVideoId === null ? initial.playback === null ? initial : null
     : state.accepted?.playback?.id === selectedVideoId ? state.accepted
@@ -71,7 +85,14 @@ function CourseSelectionState(props: Props) {
     for (const id of oldIds.current) if (!available.current.has(id)) { clearVideo(id); playback.cancelPendingVideo(id); }
     oldIds.current = available.current;
   });
-  useLayoutEffect(() => { active.current = true; return () => { active.current = false; clearTimeout(timer.current); }; }, []);
+  useLayoutEffect(() => { active.current = true; return () => { active.current = false; clearTimeout(timer.current); reset(); }; }, [reset]);
+  useLayoutEffect(() => subscribePause?.(() => {
+    if (!allowed.current) return;
+    allowed.current = false; clearTimeout(timer.current);
+    if (desired.current !== null) cancelPendingVideo(desired.current);
+    if (currentAttempt.current) currentAttempt.current.expired = true;
+    reset();
+  }), [subscribePause, reset, cancelPendingVideo]);
   useLayoutEffect(() => { if (accepted || (fetchState === 'idle' && response?.request === attempt?.token)) clearTimeout(timer.current); }, [accepted, response, fetchState, attempt?.token]);
   const missing = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -81,10 +102,10 @@ function CourseSelectionState(props: Props) {
   }, [belongs, response, revalidate]);
   const notified = useRef<unknown>(undefined);
   useLayoutEffect(() => {
-    if (belongs && response.ok && response.subject !== subject && notified.current !== response) {
+    if (belongs && response.ok && !correctIdentity && notified.current !== response) {
       notified.current = response; notifySession(SESSION_CHECK_EVENT);
     }
-  }, [belongs, response, subject]);
+  }, [belongs, response, correctIdentity]);
   const begin = useCallback((id: number) => {
     if (!active.current || !allowed.current || desired.current !== id || !available.current.has(id)) return;
     const next = { id, token: courseSelectionToken(), expired: false };
@@ -101,9 +122,12 @@ function CourseSelectionState(props: Props) {
       }
     });
   }, [load, action, base]);
+  const previousSnapshot = useRef(snapshot);
   useLayoutEffect(() => {
-    const resumed = enabled && !previouslyEnabled.current; previouslyEnabled.current = enabled;
+    const refreshed = identity.kind === 'shared' && previousSnapshot.current !== snapshot; previousSnapshot.current = snapshot;
+    const wasEnabled = previouslyEnabled.current, resumed = enabled && !wasEnabled; previouslyEnabled.current = enabled;
     if (!enabled) {
+      if (wasEnabled) reset();
       clearTimeout(timer.current);
       if (selectedVideoId !== null) cancelPendingVideo(selectedVideoId);
       if (currentAttempt.current) {
@@ -111,8 +135,10 @@ function CourseSelectionState(props: Props) {
       }
     } else if (selectedVideoId === null) {
       clearTimeout(timer.current); currentAttempt.current = null;
-    } else if ((resumed && !!attempt) || (!attempt && initial.playback?.id !== selectedVideoId) || (attempt && attempt.id !== selectedVideoId)) begin(selectedVideoId);
-  }, [enabled, selectedVideoId, attempt, state.accepted, state.failed, initial, begin, cancelPendingVideo]);
+    } else if (!attempt && initial.playback?.id === selectedVideoId) {
+      clearTimeout(timer.current); currentAttempt.current = null;
+    } else if (refreshed || (resumed && !!attempt) || (!attempt && initial.playback?.id !== selectedVideoId) || (attempt && attempt.id !== selectedVideoId)) begin(selectedVideoId);
+  }, [enabled, selectedVideoId, attempt, state.accepted, state.failed, initial, begin, cancelPendingVideo, reset, identity.kind, snapshot]);
   const select = (id: number) => {
     if (!enabled || !active.current || !allowed.current || !available.current.has(id)) return;
     playback.videoRef.current?.pause(); playback.handleVideoSelect(id);

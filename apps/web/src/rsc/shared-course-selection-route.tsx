@@ -1,14 +1,13 @@
-import { data, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { data } from 'react-router';
 import { parseResourceId } from '@videoq/trpc/resource-id';
 import { requestScope } from '../server/request-scope.server';
-import { documentPathname } from '../server/runtime';
 import { sharedCourseVideoData } from '../server/shared-course.server';
 import { sharedCourseVideoPresentation } from '../server/course-video-presentation.server';
 import { serverTranslations } from '../server/translations.server';
 
-export function shouldRevalidate({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) {
-  return documentPathname(currentUrl.href) === documentPathname(nextUrl.href);
-}
+// The visible route rechecks the capability. Its controller explicitly loads a
+// new nonce-bound selection afterward; do not replay an old fetcher in parallel.
+export function shouldRevalidate() { return false; }
 
 export async function loader() {
   const scope = requestScope(), url = new URL(scope.request.url);
