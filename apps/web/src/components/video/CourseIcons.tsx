@@ -20,3 +20,5 @@ export function LogOut(props: ComponentProps<'svg'>) { return <CourseIcon name="
 export function Share2(props: ComponentProps<'svg'>) { return <CourseIcon name="share-2" {...props}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></CourseIcon>; }
 
 export function Users(props: ComponentProps<'svg'>) { return <CourseIcon name="users" {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></CourseIcon>; }
+
+export function BarChart3(props: ComponentProps<'svg'>) { return <CourseIcon name="chart-column lucide-bar-chart-3" {...props}><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></CourseIcon>; }

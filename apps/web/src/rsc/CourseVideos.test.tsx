@@ -4,6 +4,7 @@ import { afterEach, beforeEach, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '../lib/api';
+import { ServerCourseDashboard, ServerCourseDashboardMenuItem } from './ServerCourseDashboard';
 import { ServerCourseParticipants, ServerCourseParticipantsMenuItem } from './ServerCourseParticipants';
 import { ServerCourseShare, ServerCourseShareMenuItem } from './ServerCourseShare';
 import { ServerCourseExit, ServerCourseDeleteMenuItem, ServerCourseLeaveButton, ServerCourseExitError } from './ServerCourseExit';
@@ -40,7 +41,7 @@ function setup(ids = [1, 2], canManage = true) {
     return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseSelection subject={state.subject} courseId={42} action="/selection" snapshot={`revision-${state.revision}`} initial={prepared(state.ids[0] ?? null)}
       videos={videos.map(({ id, title }) => ({ id, title }))} loading={<p>Loading video</p>} failure={<p>Media failed</p>} retry={<button>Retry media</button>}>
       <CourseViewer><ServerCourseFeedback subject={state.subject} courseId={42} locale={state.locale} t={t}>
-        <ServerCourseExit subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}><ServerCourseShare subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseParticipants subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{state.canManage && <ul><ServerCourseShareMenuItem t={t} /><ServerCourseParticipantsMenuItem t={t} /><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}<ServerCourseLeaveButton t={t} /><ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor></ServerCourseParticipants></ServerCourseShare></ServerCourseExit>
+        <ServerCourseExit subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}><ServerCourseShare subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseParticipants subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseDashboard subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{state.canManage && <ul><ServerCourseShareMenuItem t={t} /><ServerCourseParticipantsMenuItem t={t} /><ServerCourseDashboardMenuItem t={t} /><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}<ServerCourseLeaveButton t={t} /><ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor></ServerCourseDashboard></ServerCourseParticipants></ServerCourseShare></ServerCourseExit>
       </ServerCourseFeedback></CourseViewer>
     </CourseSelection></SessionAdmission>;
   }
@@ -227,4 +228,16 @@ it('opens participants from the prepared menu, shares the course lease and refre
   await waitFor(() => expect(app.main).toHaveBeenCalledTimes(1)); expect(screen.getByTestId('selected')).toHaveTextContent('1');
   fireEvent.click(within(screen.getByRole('dialog', { name: 'videos.courseMembers.title' })).getByRole('button', { name: 'common.actions.close' }));
   await waitFor(() => expect(trigger).toHaveFocus()); expect(remove(1)).toBeEnabled();
+});
+
+it('opens the original dashboard from its prepared menu and restores focus without replacing media', async () => {
+  globalThis.__setMockAuthSession({ user: { id: 'member', name: 'Member', email: 'member@example.com' } });
+  globalThis.__setTrpcHandler('courses.get', () => ({ id: 42, name: 'Course', description: '', display_order: 0, created_at: '2026-09-23T00:00:00Z', video_count: 2, videos: [], access_role: 'owner' }));
+  const analytics = vi.fn().mockResolvedValue({ summary: { total_questions: 24, date_range: { first: null, last: null } }, time_series: [], feedback: { good: 12, bad: 2, none: 10 } });
+  globalThis.__setTrpcHandler('chat.analytics', analytics); const app = setup(); const media = screen.getByTestId('media-1');
+  expect(analytics).not.toHaveBeenCalled(); const trigger = screen.getByRole('button', { name: 'dashboard.button' }); trigger.focus(); fireEvent.click(trigger);
+  const dialog = await screen.findByRole('dialog', { name: 'dashboard.title' }); await within(dialog).findByRole('heading', { name: 'dashboard.feedback.title' });
+  expect(analytics).toHaveBeenCalledExactlyOnceWith({ courseId: 42 }); expect(remove(1)).toBeDisabled(); expect(screen.getByRole('button', { name: 'videos.courseMembers.open' })).toBeDisabled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.close' })); await waitFor(() => expect(trigger).toHaveFocus()); expect(remove(1)).toBeEnabled();
+  expect(screen.getByTestId('media-1')).toBe(media); expect(app.main).not.toHaveBeenCalled();
 });

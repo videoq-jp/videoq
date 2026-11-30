@@ -3,6 +3,7 @@ import { Component, cloneElement, createContext, lazy, Suspense, useCallback, us
 import { useRevalidator } from 'react-router';
 import { useSessionAdmission } from './session-admission';
 import { loadCourseLibraryPicker } from './course-library-picker-loader';
+import { loadCourseDashboard } from './course-dashboard-loader';
 import { loadCourseParticipants } from './course-participants-loader';
 import { loadCourseShare } from './course-share-loader';
 import { loadCourseEditor } from './course-editor-loader';
@@ -10,7 +11,7 @@ import { useCourseOperations } from './CourseOperations';
 import { preparedElement } from './prepared-element';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 
-export type CourseDialogKind = 'library' | 'edit' | 'share' | 'participants';
+export type CourseDialogKind = 'library' | 'edit' | 'share' | 'participants' | 'dashboard';
 export type CourseDialogProps = { kind: CourseDialogKind; subject: string; courseId: number; locale: 'ja' | 'en'; canManage: boolean; loading: ReactNode; failure: ReactNode; children: ReactNode };
 type DialogController = { kind: CourseDialogKind; blocked: boolean; open: boolean; admitted: boolean; activate: (trigger: HTMLButtonElement) => void; close: () => void; retry: () => void };
 const Context = createContext<{ scope: string; active: CourseDialogKind; dialogs: Partial<Record<CourseDialogKind, DialogController>> } | null>(null);
@@ -30,7 +31,7 @@ function CourseDialogState(props: CourseDialogProps) {
   const { revalidate } = useRevalidator();
   const { lock, operation } = useCourseOperations();
   const release = useRef<(() => void) | null>(null);
-  const loader = props.kind === 'participants' ? loadCourseParticipants : props.kind === 'share' ? loadCourseShare : props.kind === 'edit' ? loadCourseEditor : loadCourseLibraryPicker;
+  const loader = props.kind === 'dashboard' ? loadCourseDashboard : props.kind === 'participants' ? loadCourseParticipants : props.kind === 'share' ? loadCourseShare : props.kind === 'edit' ? loadCourseEditor : loadCourseLibraryPicker;
   const [state, setState] = useState(() => ({ requested: false, open: false, generation: 0, Island: lazy(loader) }));
   const owner = useRef({ active: true, admitted, dirty: false });
   const trigger = useRef<HTMLButtonElement | null>(null);
