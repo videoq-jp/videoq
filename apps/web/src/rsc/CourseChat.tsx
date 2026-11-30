@@ -43,7 +43,11 @@ function ScopedChat(props: Props) {
       if (state.start !== null && state.end !== null) input.setSelectionRange(state.start, state.end, state.direction ?? undefined);
     }
   }, []);
-  const focused = () => { handoff.current.focused = true; };
+  const focused = () => {
+    if (!admitted) return;
+    handoff.current.focused = true;
+    (props.onComposerFocus ?? viewer?.onComposerFocus)?.();
+  };
   const blurred = (related: EventTarget | null) => { if (related) handoff.current.focused = false; };
   const [state, setState] = useState(() => ({ requested: false, generation: 0, Island: lazy(loadCourseChat) }));
   const savedSelection = useSyncExternalStore(subscribeSelection, () => {

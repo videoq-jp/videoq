@@ -5,6 +5,7 @@ import type { Course } from '@videoq/trpc';
 import { ServerCourseDetailView } from './ServerCourseDetailView';
 import { SessionAdmission } from './session-admission';
 vi.unmock('react-router');
+vi.mock('./course-chat-loader', () => ({ loadCourseChat: () => new Promise(() => {}) }));
 const t = ((key: string) => key) as TFunction;
 const course: Course = { id: 42, name: 'Original course', description: 'Overview', access_role: 'owner', display_order: 0, created_at: '2026-11-01', video_count: 0, videos: [] };
 function setup(canManage = true) {
@@ -32,4 +33,15 @@ it('renders the member leave control and omits management and owner history', ()
   setup(false); expect(screen.getByRole('button', { name: 'videos.courseDetail.leave' })).toBeEnabled();
   expect(screen.queryByRole('button', { name: 'videos.courseDetail.manage' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'chat.history' })).not.toBeInTheDocument();
+});
+it('collapses the mobile player as soon as the prepared composer receives focus', () => {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+  setup();
+  const toggle = screen.getByRole('button', { name: 'videos.shared.hidePlayer' });
+  const player = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.focus(screen.getByLabelText('chat.placeholder'));
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(player).toHaveClass('hidden');
+  expect(screen.getByText('Original placeholder')).toBeInTheDocument();
 });

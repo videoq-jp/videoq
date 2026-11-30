@@ -2,12 +2,29 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest';
 import { CourseChat, CourseChatInput, CourseChatRetry, CourseChatSend } from './CourseChat';
 import { SessionAdmission } from './session-admission';
+import { CourseChatViewerContext } from './course-chat-viewer-context';
 const { load, inputs } = vi.hoisted(() => ({ load: vi.fn(), inputs: vi.fn() }));
 vi.mock('./course-chat-loader', () => ({ loadCourseChat: load }));
 const props = { subject: 'member', courseId: 7, locale: 'en' as const, canManage: true,
   loading: <p>Loading</p>, failure: <CourseChatRetry template={<button>Retry chat</button>} />,
   onVideoPlay: vi.fn(), onComposerFocus: vi.fn(), initial: <CourseChatInput template={<input aria-label="Prepared input" />} /> };
 beforeEach(() => { load.mockReset(); inputs.mockReset(); });
+it.each([false, true])('notifies the viewer immediately on prepared focus, with explicit override: %s', override => {
+  load.mockImplementation(() => new Promise(() => {}));
+  const viewerFocus = vi.fn(), explicitFocus = vi.fn();
+  const root = render(<CourseChatViewerContext value={{ onVideoPlay: vi.fn(), onComposerFocus: viewerFocus }}>
+    <SessionAdmission value={{ subject: 'member', ready: false }}><CourseChat {...props} onComposerFocus={override ? explicitFocus : undefined} /></SessionAdmission>
+  </CourseChatViewerContext>);
+  fireEvent.focus(screen.getByLabelText('Prepared input'));
+  expect(viewerFocus).not.toHaveBeenCalled(); expect(explicitFocus).not.toHaveBeenCalled(); expect(load).not.toHaveBeenCalled();
+  root.rerender(<CourseChatViewerContext value={{ onVideoPlay: vi.fn(), onComposerFocus: viewerFocus }}>
+    <SessionAdmission value={{ subject: 'member', ready: true }}><CourseChat {...props} onComposerFocus={override ? explicitFocus : undefined} /></SessionAdmission>
+  </CourseChatViewerContext>);
+  act(() => { screen.getByLabelText('Prepared input').focus(); });
+  expect(override ? explicitFocus : viewerFocus).toHaveBeenCalled();
+  expect(override ? viewerFocus : explicitFocus).not.toHaveBeenCalled();
+  expect(load).toHaveBeenCalledTimes(1);
+});
 it('does not import chat before focus and transfers the latest draft typed during loading', async () => {
   let finish!: (value: { default: (props: { initialInput?: string }) => React.ReactNode }) => void;
   load.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
