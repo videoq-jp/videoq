@@ -36,6 +36,7 @@ interface UseChatMessagesOptions {
   initialMessages?: Message[];
   existingConversation?: boolean;
   visible?: boolean;
+  admitted?: boolean;
   onSend?: () => void;
   onAnswer?: () => void;
   courseId?: number;
@@ -64,7 +65,7 @@ const CHAT_ERROR_KEYS: Record<string, string> = {
   LIMIT_EXCEEDED: 'chat.errorRateLimited',
 };
 
-export function useChatMessages({ courseId, shareToken, conversationId: providedId, initialMessages, existingConversation, visible = true, onSend, onAnswer }: UseChatMessagesOptions): UseChatMessagesReturn {
+export function useChatMessages({ courseId, shareToken, conversationId: providedId, initialMessages, existingConversation, visible = true, admitted = true, onSend, onAnswer }: UseChatMessagesOptions): UseChatMessagesReturn {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const tRef = useRef(t);
@@ -184,12 +185,24 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
     }
   }, [messages.length, lastMessageText, lastMessageCitationCount, lastMessage?.chatLogId, isLoading, visible]);
 
+  const admission = useRef(admitted);
+  useLayoutEffect(() => {
+    admission.current = admitted;
+    if (!admitted && streamAbortRef.current) {
+      streamAbortRef.current.abort();
+      streamControllerRef.current?.abort();
+      streamAbortRef.current = null;
+      sendInFlightRef.current = false;
+      setIsLoading(false);
+    }
+  }, [admitted]);
+
   const feedbackMutation = useMutation(trpc.chat.feedback.mutationOptions());
 
   const handleSend = useCallback(async (question?: string) => {
     const content = question ?? input;
     const streamController = streamControllerRef.current;
-    if (!content.trim() || sendInFlightRef.current || !streamController) return;
+    if (!admission.current || !content.trim() || sendInFlightRef.current || !streamController) return;
 
     const userMessage: Message = { role: 'user', content };
 
@@ -272,6 +285,7 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
   }, [handleSend]);
 
   const handleFeedback = useCallback(async (chatLogId: number, value: 'good' | 'bad') => {
+    if (!admission.current) return;
     await submitChatFeedback({ chatLogId, selected: value, messages, shareToken, courseId }, {
       pending: feedbackInFlightRef.current,
       pendingChanged: () => setFeedbackUpdatingIds(new Set(feedbackInFlightRef.current)),

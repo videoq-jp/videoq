@@ -36,6 +36,28 @@ function makeStreamMock(
   }
 }
 
+it('pauses new sends while retaining the draft, then permits a send after admission', async () => {
+  vi.mocked(apiClient.chatStream).mockClear();
+  vi.mocked(apiClient.chatStream).mockImplementation(makeStreamMock(['Answer']));
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: false } });
+  act(() => result.current.setInput('Draft'));
+  await act(async () => result.current.handleSend()); expect(apiClient.chatStream).not.toHaveBeenCalled(); expect(result.current.input).toBe('Draft');
+  rerender({ admitted: true }); await act(async () => result.current.handleSend()); expect(apiClient.chatStream).toHaveBeenCalledTimes(1);
+});
+it('aborts a paused stream and ignores its late events without removing received messages', async () => {
+  let release!: () => void; let signal: AbortSignal | undefined;
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
+    signal = requestSignal; await new Promise<void>(resolve => { release = resolve; });
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Late answer' };
+    yield { type: 'done', chat_log_id: 42, feedback: null };
+  });
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(signal).toBeDefined()); const before = result.current.messages;
+  rerender({ admitted: false }); expect(signal?.aborted).toBe(true); expect(result.current.isLoading).toBe(false);
+  await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(before);
+});
+
 describe('useChatMessages streaming', () => {
   beforeEach(() => {
     vi.clearAllMocks()
