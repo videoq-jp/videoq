@@ -4,6 +4,10 @@ import { readFile, stat } from 'node:fs/promises';
 import { unstable_dev } from 'wrangler';
 import { htmlText } from './html-text.mjs';
 import { assertScriptPolicy, auditCsp } from './csp-audit.mjs';
+import { WORKER_FIRST_PATTERNS, APPLICATION_PAGE_PATHS, INTERNAL_PAGE_PATHS, STATIC_PUBLIC_PATHS } from '../src/lib/pageRoutes.ts';
+import { parse as parseJsonc } from 'jsonc-parser';
+import ts from 'typescript';
+import { createHash } from 'node:crypto';
 
 let worker;
 before(async () => {
@@ -18,6 +22,51 @@ before(async () => {
   });
 });
 after(async () => { await worker?.stop(); });
+
+test('Worker page routing stays synchronized with the page catalog and real routes', async () => {
+  const config = parseJsonc(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.deepEqual(config.assets.run_worker_first, WORKER_FIRST_PATTERNS);
+  assert.equal(config.assets.not_found_handling, 'none');
+  assert.ok(WORKER_FIRST_PATTERNS.length <= 100);
+  const matches = path => WORKER_FIRST_PATTERNS.some(pattern => new RegExp(`^${pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(path));
+  for (const path of ['/', '/en/', '/ja/login', '/en/guides/example', '/login', '/signup/verified', '/videos/7', '/en/share/example', '/use-cases/education', '/api/auth/callback/google', '/.well-known/openid-configuration', '/__health/web', '/health', '/ready', '/__manifest', '/login.rsc', '/en/videos.rsc', '/route.manifest', '/demo/student-demo-ja.mp4', '/__events/landing', '/app-shell']) assert.ok(matches(path), path);
+  for (const path of ['/assets/exists.js', '/assets/missing.css', '/favicon.ico', '/robots.txt', '/unknown-page']) assert.equal(matches(path), false, path);
+
+  const declared = new Set(['/', ...STATIC_PUBLIC_PATHS, ...APPLICATION_PAGE_PATHS, ...INTERNAL_PAGE_PATHS, '/guides/:slug']);
+  const actual = new Set(['/']);
+  for (const filename of ['../src/App.tsx', '../src/rsc/routes.ts']) {
+    const source = ts.createSourceFile(filename, await readFile(new URL(filename, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    // LocaleGate is a structural layout, not an independently served page.
+    const add = value => { if (value !== '*' && value !== ':locale') actual.add(`/${value.replace(/^en\/?/, '')}`.replace(/:slug/g, ':token').replace(/\/$/, '') || '/'); };
+    const visit = node => {
+      if (ts.isJsxAttribute(node) && node.name.getText(source) === 'path' && node.initializer && ts.isStringLiteral(node.initializer)) add(node.initializer.text);
+      if (ts.isPropertyAssignment(node) && node.name.getText(source) === 'path' && ts.isStringLiteral(node.initializer)) add(node.initializer.text);
+      if (ts.isCallExpression(node) && node.expression.getText(source) === 'route' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) add(node.arguments[0].text);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  const normalized = new Set([...declared].map(path => path.replace(/:slug/g, ':token')));
+  assert.deepEqual([...actual].sort(), [...normalized].sort());
+});
+
+test('asset misses and unknown file paths are non-HTML 404s without immutable caching', async () => {
+  for (const path of ['/assets/missing-item15.js', '/assets/missing-item15.css', '/assets/missing-item15.png', '/videos/missing.js', '/en/settings/missing.json', '/unknown-file.js']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(path, { method });
+      assert.equal(response.status, 404, path);
+      assert.equal(response.headers.get('cache-control'), 'no-store', path);
+      assert.doesNotMatch(response.headers.get('content-type') ?? '', /html/, path);
+      assert.equal(await response.text(), '', path);
+      securityHeaders(response);
+    }
+  }
+  for (const path of ['/videos/7/unknown-child', '/settings/unknown-child', '/login/unknown-child']) {
+    const response = await worker.fetch(path);
+    assert.equal(response.status, 404, path);
+    assert.match(await response.text(), /name="robots" content="noindex, nofollow"/, path);
+  }
+});
 
 function securityHeaders(response) {
   assertScriptPolicy(response.headers.get('content-security-policy'));
@@ -239,17 +288,22 @@ test('provider demo suffix ranges and invalid seeks follow HTTP range semantics'
   assert.equal(invalid.headers.get('content-range'), `bytes */${size}`);
 });
 
-test('static files and hashed JavaScript retain content types and security headers', async () => {
+test('static files and hashed JavaScript retain bytes, content types and security headers', async () => {
   const response = await worker.fetch('/');
   const html = await response.text();
   const asset = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   assert.ok(asset, 'Vite entry script must exist');
-  for (const [path, type] of [[asset, /javascript/], ['/robots.txt', /text\/plain/], ['/sitemap.xml', /xml/]]) {
-    const result = await worker.fetch(path);
-    assert.equal(result.status, 200);
-    assert.match(result.headers.get('content-type'), type);
-    securityHeaders(result);
-    assert.doesNotMatch(await result.text(), /<!doctype html>/i);
+  for (const [path, type] of [[asset, /javascript/], ['/favicon.ico', /image\//], ['/apple-touch-icon.png', /image\/png/], ['/robots.txt', /text\/plain/], ['/sitemap.xml', /xml/]]) {
+    const expected = await readFile(new URL(`../dist${path}`, import.meta.url));
+    for (const method of ['GET', 'HEAD']) {
+      const result = await worker.fetch(path, { method });
+      assert.equal(result.status, 200, path);
+      assert.match(result.headers.get('content-type'), type, path);
+      securityHeaders(result);
+      const body = Buffer.from(await result.arrayBuffer());
+      if (method === 'HEAD') assert.equal(body.length, 0, path);
+      else assert.equal(createHash('sha256').update(body).digest('hex'), createHash('sha256').update(expected).digest('hex'), path);
+    }
   }
 });
 
