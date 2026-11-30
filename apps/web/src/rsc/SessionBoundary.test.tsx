@@ -108,6 +108,20 @@ describe('persistent root identity and freshness', () => {
     await waitFor(() => { expect(refresh).toHaveBeenCalledTimes(2); });
   });
 
+  it('ignores repeated visibility notifications that do not change visibility', async () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const root = render(view());
+    fireEvent(document, new Event('visibilitychange')); fireEvent(document, new Event('visibilitychange'));
+    expect(refresh).not.toHaveBeenCalled(); expect(screen.getByText('Private account content')).toBeVisible();
+    hidden.mockReturnValue(true); fireEvent(document, new Event('visibilitychange')); fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByText('Private account content')).not.toBeVisible(); expect(refresh).not.toHaveBeenCalled();
+    hidden.mockReturnValue(false); fireEvent(document, new Event('visibilitychange')); fireEvent(document, new Event('visibilitychange'));
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    expect(screen.getByText('Private account content')).not.toBeVisible();
+    root.rerender(view({ snapshot: 'new-visible-read' })); expect(screen.getByText('Private account content')).toBeVisible();
+    fireEvent(document, new Event('visibilitychange')); expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
   it('does not mask a verified focused page for duplicate focus notifications', () => {
     render(view()); fireEvent.focus(window); fireEvent.focus(window);
     expect(refresh).not.toHaveBeenCalled();

@@ -27,7 +27,11 @@ export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingL
     setState(current => ({ ...current, status: 'checking' }));
   }, []);
   const subscribeVisibility = useCallback((changed: () => void) => {
+    let hidden = document.hidden;
     const invalidateVisibility = () => {
+      const nextHidden = document.hidden;
+      if (hidden === nextHidden) return;
+      hidden = nextHidden;
       // Invalidate before notifying the external-store subscriber. A fresh
       // snapshot received while hidden cannot admit controls on visibility alone.
       if (subject !== null) hide();
@@ -74,7 +78,13 @@ export function SessionBoundary({ subject, expiresAt, snapshot, login, checkingL
   useEffect(() => {
     focused.current = document.hasFocus();
     const suspended = () => { focused.current = false; if (subject !== null) hide(); };
-    const visibility = () => { if (document.hidden) suspended(); else { focused.current = document.hasFocus(); void check(); } };
+    let hidden = document.hidden;
+    const visibility = () => {
+      const nextHidden = document.hidden;
+      if (hidden === nextHidden) return;
+      hidden = nextHidden;
+      if (hidden) suspended(); else { focused.current = document.hasFocus(); void check(); }
+    };
     const focus = () => { if (!document.hidden && !focused.current) { focused.current = true; void check(); } };
     const requested = () => { void check(); };
     const restored = (event: PageTransitionEvent) => { if (event.persisted) void check(); };
