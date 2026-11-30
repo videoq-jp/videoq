@@ -45,6 +45,14 @@ jobs:
         run: |
           gh api repos/videoq-jp/videoq/actions/artifacts/15368119718/zip > "$RUNNER_TEMP/legacy-c927.zip"
           printf '%s  %s\n' 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9' "$RUNNER_TEMP/legacy-c927.zip" | sha256sum --check
+      - name: Preserve the verified input without changing its bytes
+        id: input
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: retention-input-c927-${{ env.PRODUCER_SOURCE }}
+          path: ${{ runner.temp }}/legacy-c927.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Build and assemble three profiles without deployment credentials
         run: |
           npm run build --workspace @videoq/web
@@ -84,8 +92,10 @@ jobs:
           RSC_DIGEST: ${{ steps.rsc.outputs.artifact-digest }}
           RECOVERY_ID: ${{ steps.recovery.outputs.artifact-id }}
           RECOVERY_DIGEST: ${{ steps.recovery.outputs.artifact-digest }}
+          INPUT_ID: ${{ steps.input.outputs.artifact-id }}
+          INPUT_DIGEST: ${{ steps.input.outputs.artifact-digest }}
         run: |
-          node -e 'const fs=require("node:fs"); const e=process.env; const value={source:e.PRODUCER_SOURCE,workflow:e.GITHUB_WORKFLOW_SHA,run:e.GITHUB_RUN_ID,attempt:e.GITHUB_RUN_ATTEMPT,archives:[{profile:"bridge-spa",id:e.BRIDGE_ID,sha256:e.BRIDGE_DIGEST},{profile:"rsc",id:e.RSC_ID,sha256:e.RSC_DIGEST},{profile:"recovery-spa",id:e.RECOVERY_ID,sha256:e.RECOVERY_DIGEST}]}; fs.writeFileSync(".retained-producer/ci-archives.json",JSON.stringify(value,null,2)+"\n",{flag:"wx",mode:0o600}); fs.appendFileSync(e.GITHUB_STEP_SUMMARY,JSON.stringify(value)+"\n");'
+          node -e 'const fs=require("node:fs"); const e=process.env; const value={source:e.PRODUCER_SOURCE,workflow:e.GITHUB_WORKFLOW_SHA,run:e.GITHUB_RUN_ID,attempt:e.GITHUB_RUN_ATTEMPT,input:{id:e.INPUT_ID,sha256:e.INPUT_DIGEST,innerArchiveSha256:"eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9"},archives:[{profile:"bridge-spa",id:e.BRIDGE_ID,sha256:e.BRIDGE_DIGEST},{profile:"rsc",id:e.RSC_ID,sha256:e.RSC_DIGEST},{profile:"recovery-spa",id:e.RECOVERY_ID,sha256:e.RECOVERY_DIGEST}]}; fs.writeFileSync(".retained-producer/ci-archives.json",JSON.stringify(value,null,2)+"\n",{flag:"wx",mode:0o600}); fs.appendFileSync(e.GITHUB_STEP_SUMMARY,JSON.stringify(value)+"\n");'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: profile-lineage-${{ env.PRODUCER_SOURCE }}
