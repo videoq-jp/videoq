@@ -78,7 +78,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@trpc/server": "^11.29.5",
+    "@trpc/server": "^11.29.7",
     "zod": "^4.6.5",
     "@videoq/domain": "0.1.0"
   },
