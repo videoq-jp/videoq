@@ -11,7 +11,7 @@ export function sharedCourseData() {
   const scope = requestScope();
   return scope.memo(key, async () => {
     const url = new URL(scope.request.url);
-    const match = /^\/share\/([^/]+)(\/_selection)?$/.exec(unlocalizedPath(url.href));
+    const match = /^\/share\/([^/]+)(\/_(?:selection|access))?$/.exec(unlocalizedPath(url.href));
     let slug: string;
     try { slug = decodeURIComponent(match?.[1] ?? ''); }
     catch { throw new Response(null, { status: 404 }); }

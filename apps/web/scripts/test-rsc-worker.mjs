@@ -318,3 +318,23 @@ test('workerd serves anonymous shared selection without private viewer records',
     assert.equal(missing.status, 404); assert.doesNotMatch(await missing.text(), /計測用の講義動画/);
   }
 });
+
+test('workerd isolates shared interaction identity without sending profile or course records', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/share/performance', 'shared-course-access-ja'], ['/en/share/performance', 'shared-course-access-en']]) {
+    const url = `${base}/_access.rsc?_view=${view}&_request=${token}&_routes=${routeId}`;
+    for (const identity of [null, 'member', 'expired']) {
+      const response = await harness.fetch(url, { headers: identity ? { Cookie: `better-auth.session_token=${identity}` } : {} });
+      const body = await response.text();
+      assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+      const access = root.loaderData[routeId].access;
+      assert.deepEqual(Object.keys(access).sort(), ['courseId', 'expiresAt', 'ok', 'request', 'slug', 'subject', 'view']);
+      assert.equal(access.subject, identity === 'member' ? 'member' : null); assert.equal(access.courseId, 42);
+      assert.equal(access.slug, 'performance'); assert.equal(access.request, token);
+      assert.doesNotMatch(body, /performance@example.test|"videos":|"transcript":|計測用の講義動画|LegacyApp/);
+    }
+    const revoked = await harness.fetch(url.replace('/performance/', '/revoked/'));
+    assert.equal(revoked.status, 404); assert.match(await revoked.text(), /"ok":false/);
+  }
+});

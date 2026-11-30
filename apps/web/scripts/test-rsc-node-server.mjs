@@ -16,7 +16,7 @@ before(async () => {
       assert.equal(new URL(request.url).origin, 'https://api.example.test');
       const url = new URL(request.url);
       const cookie = request.headers.get('Cookie') ?? '';
-      apiRequests.push({ cookie, locale: request.headers.get('Accept-Language'), path: url.pathname });
+      apiRequests.push({ cookie, locale: request.headers.get('Accept-Language'), path: url.pathname, requestId: request.headers.get('X-VideoQ-Request-Id') });
       if (cookie === 'session=cancel') return new Promise((resolve) => {
         request.signal.addEventListener('abort', () => { cancellationObserved(); resolve(Response.json(null)); }, { once: true });
         cancellationStarted();
@@ -405,5 +405,36 @@ test('shared selection Flight reads only the shared API and isolates anonymous p
     assert.equal(revoked.status, 404); assert.doesNotMatch(await revoked.text(), /private share error|計測用の講義動画/);
     const outage = await fetch(origin + url, { headers: { Cookie: 'session=unavailable' } });
     assert.equal(outage.status, 503); assert.doesNotMatch(await outage.text(), /private upstream failure/);
+  }
+});
+
+test('shared interaction Flight returns only cookie identity and capability IDs with private caching', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/share/performance', 'shared-course-access-ja'], ['/en/share/performance', 'shared-course-access-en']]) {
+    const url = `${base}/_access.rsc?_view=${view}&_request=${token}&_routes=${routeId}`;
+    for (const cookie of ['', 'session=member', 'session=expired']) {
+      const from = apiRequests.length;
+      const response = await fetch(origin + url, { headers: cookie ? { Cookie: cookie } : {} });
+      const body = await response.text();
+      assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+      const access = root.loaderData[routeId].access;
+      assert.deepEqual(Object.keys(access).sort(), ['courseId', 'expiresAt', 'ok', 'request', 'slug', 'subject', 'view']);
+      assert.equal(access.ok, true); assert.equal(access.slug, 'performance'); assert.equal(access.courseId, 42);
+      assert.equal(access.view, view); assert.equal(access.request, token);
+      assert.equal(access.subject, cookie === 'session=member' ? cookie : null);
+      assert.equal(access.expiresAt, cookie === 'session=member' ? '2099-01-01T00:00:00Z' : null);
+      assert.doesNotMatch(body, /must-not-be-serialized@example.test|"videos":|"transcript":|"account":|計測用の講義動画|LegacyApp/);
+      assert.ok(root.matches.every(match => match.id !== '../../application-route'));
+      // A previous failed request can finish its batched API call after its response.
+      // Count only this renderer request, rather than unrelated late work.
+      const reads = apiRequests.slice(from).filter(read => read.requestId === response.headers.get('X-Request-Id'));
+      assert.equal(reads.length, 2); assert.equal(reads.filter(read => read.path === '/api/auth/get-session').length, 1);
+      assert.equal(reads.filter(read => read.path === '/api/trpc/courses.shared').length, 1);
+    }
+    const revoked = await fetch(origin + url.replace('/performance/', '/revoked/'));
+    assert.equal(revoked.status, 404); assert.doesNotMatch(await revoked.text(), /private share error|"subject":/);
+    const unavailable = await fetch(origin + url, { headers: { Cookie: 'session=unavailable' } });
+    assert.equal(unavailable.status, 503); assert.doesNotMatch(await unavailable.text(), /private upstream failure|"subject":/);
   }
 });
