@@ -1,0 +1,11 @@
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"ja-mobile-qa-matrix\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"ja-mobile-qa-matrix\"}}"}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"ja-mobile-qa-matrix\"}}"}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"ja-mobile-qa-matrix","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"ja-mobile-qa-matrix\"}}"}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"ja-mobile-qa-matrix","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"ja-mobile-qa-matrix","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
