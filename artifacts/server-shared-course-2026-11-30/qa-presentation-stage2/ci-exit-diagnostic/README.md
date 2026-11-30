@@ -7,3 +7,11 @@
 診断付き全209files/2294tests成功（full-diagnostic.txt、lock診断も含む）。正常traceはlock-start/Strict replay/start→click enabled→acquire accepted→import→ja initialized→language en→Strict cleanup/setup→register-null→register-service→confirmation-request→dialog-found→result true。これは成功経路の観測であり失敗原因の確定ではない。診断wrapperと追加microtaskがタイミングへ影響する限界もある。
 
 次は同じ診断をCIへ渡し、失敗時のlock/import/register/request/resultの停止点を確認する。無変更のCI再実行成功だけでは閉じない。application source9e7a231b/独立quality固定53c7f44cを変更せず、診断はtestのみ。共通UIやauthに原因修正が必要と判明すれば先に範囲を管理へ返す。全体受入未完了。
+
+## 元のcold component treeを保つ対照
+
+39fb5ee1の診断付きCI46393659376は209files/2294tests成功、CodeQL/CI Success成功。正常traceを得たが失敗原因は未確定。診断wrapper自身がmount/StrictModeのタイミングを変える限界を減らすため、再発した最初のcoldケースでは実際のFeedbackIsland moduleをそのまま返す。二番目は従来のregister診断を残して比較する。追加のi18n importはcold対照では行わない。operation lock/loaderの観測は実処理をそのまま呼び、元timeout/assertを維持する。
+
+dialog不在時にはReactのcurrent fiberから、CourseFeedback/Exitのrequested・active/admitted/epoch・service有無・waiter数、Islandのlanguage、Providerの確認要求有無を読み取る。Reactの非公開構造に依存する**診断だけ**で、assertやアプリ挙動は依存しない。フィールドの値を変更しない。成功時にも同じ読み取りを行って機能を確認し、認可済み/serviceあり/waiters0/Provider確認要求ありを取得した。通常の共有画面やproductionコードは変更しない。
+
+単独2件と関連4files45件、typecheck/lint成功（unwrapped-related.txt）。これは停止点診断の改善であり、confirmationの原因修正ではない。次のCIで元treeのcold対照を確認し、失敗の有無を正常診断と分けて報告する。

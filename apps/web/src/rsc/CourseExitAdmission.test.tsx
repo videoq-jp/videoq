@@ -10,7 +10,7 @@ import type { CourseFeedbackIslandProps } from './course-feedback-contract';
 import type { FeedbackContextValue } from '../components/common/feedback';
 
 vi.unmock('react-router');
-const { exit, trace } = vi.hoisted(() => ({ exit: vi.fn(), trace: [] as Array<Record<string, unknown>> }));
+const { exit, trace, diagnostic } = vi.hoisted(() => ({ exit: vi.fn(), trace: [] as Array<Record<string, unknown>>, diagnostic: { wrap: true } }));
 vi.mock('./course-exit-loader', () => ({ loadCourseExit: async () => ({ exitCourse: exit }) }));
 vi.mock('./course-operation-lock', async importOriginal => {
   const actual = await importOriginal<typeof import('./course-operation-lock')>();
@@ -31,7 +31,10 @@ vi.mock('./course-feedback-loader', async importOriginal => {
   const actual = await importOriginal<typeof import('./course-feedback-loader')>();
   return { loadCourseFeedback: async () => {
     trace.push({ step: 'import-start' });
-    const { default: Island } = await actual.loadCourseFeedback();
+    const module = await actual.loadCourseFeedback();
+    // Keep the first cold case's actual component tree. Inspect only if it fails.
+    if (!diagnostic.wrap) { trace.push({ step: 'import-resolved-unwrapped' }); return module; }
+    const { default: Island } = module;
     const { default: i18n } = await import('../i18n/config');
     trace.push({ step: 'import-resolved', language: i18n.language, initialized: i18n.isInitialized });
     function DiagnosticIsland(props: CourseFeedbackIslandProps) {
@@ -56,6 +59,41 @@ vi.mock('./course-feedback-loader', async importOriginal => {
     return { default: DiagnosticIsland };
   } };
 });
+/** Failure-only diagnostic; no assertion relies on React's private hook layout. */
+function confirmationState(button: HTMLElement) {
+  type Fiber = { return?: Fiber; child?: Fiber; sibling?: Fiber; type?: { name?: string }; stateNode?: { current?: Fiber }; memoizedState?: Hook };
+  type Hook = { memoizedState?: unknown; next?: Hook };
+  const key = Object.keys(button).find(name => name.startsWith('__reactFiber'));
+  if (!key) return { unavailable: 'React fiber key missing' };
+  let root = (button as unknown as Record<string, Fiber>)[key];
+  while (root.return) root = root.return;
+  const pending = [root.stateNode?.current ?? root], found: unknown[] = [];
+  const names = new Set(['CourseFeedbackState', 'CourseExitState', 'CourseOperationsState', 'CourseFeedbackIsland', 'Register', 'FeedbackProvider']);
+  const summarize = (state: unknown) => {
+    if (!state || typeof state !== 'object') return state === 'ja' || state === 'en' ? { language: state } : null;
+    const value = 'current' in state ? state.current : state;
+    if (value instanceof Set) return { waiters: value.size };
+    if (!value || typeof value !== 'object') return null;
+    const record = value as Record<string, unknown>;
+    const flags = Object.fromEntries(['active', 'admitted', 'epoch', 'requested', 'generation', 'action', 'pending', 'saved'].filter(name => name in record).map(name => [name, record[name]]));
+    if (!Object.keys(flags).length && !('requestConfirmation' in record) && !('options' in record) && !('controller' in record)) return null;
+    return { flags,
+      service: typeof record.requestConfirmation === 'function', confirmation: 'options' in record && 'resolve' in record,
+      request: 'controller' in record };
+  };
+  for (let count = 0; pending.length && count < 3000; count++) {
+    const fiber = pending.pop()!;
+    if (names.has(fiber.type?.name ?? '')) {
+      const hooks = []; let hook = fiber.memoizedState;
+      for (let index = 0; hook && index < 40; index++, hook = hook.next) {
+        const state = summarize(hook.memoizedState); if (state) hooks.push({ index, state });
+      }
+      found.push({ component: fiber.type?.name, hooks });
+    }
+    if (fiber.sibling) pending.push(fiber.sibling); if (fiber.child) pending.push(fiber.child);
+  }
+  return found;
+}
 const t = ((key: string) => key) as TFunction;
 function deferred() {
   let resolve!: () => void;
@@ -96,19 +134,20 @@ async function confirmDeletion() {
   const button = await screen.findByRole('button', { name: 'videos.courseDetail.delete' });
   trace.push({ step: 'delete-click', disabled: button.hasAttribute('disabled') }); fireEvent.click(button);
   let dialog: HTMLElement;
-  try { dialog = await screen.findByRole('dialog'); } catch (error) { console.info('Course exit confirmation diagnostic', JSON.stringify(trace)); throw error; }
-  trace.push({ step: 'dialog-found' });
+  try { dialog = await screen.findByRole('dialog'); } catch (error) { console.info('Course exit confirmation diagnostic', JSON.stringify({ trace, state: confirmationState(button) })); throw error; }
+  trace.push({ step: 'dialog-found', state: confirmationState(button) });
   fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.delete' }));
   await waitFor(() => expect(exit).toHaveBeenCalledTimes(1));
 }
 beforeEach(() => {
-  exit.mockReset(); trace.length = 0; localStorage.clear();
+  exit.mockReset(); trace.length = 0; diagnostic.wrap = true; localStorage.clear();
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
 });
 afterEach(() => { console.info('Course exit confirmation trace', JSON.stringify(trace)); vi.restoreAllMocks(); });
 
 it('reveals a fresh 404 when revalidation observes a committed delete before its response completes', async () => {
+  diagnostic.wrap = false;
   const write = deferred(); exit.mockReturnValue(write.promise);
   const { state, router } = setup(); await confirmDeletion();
   const signal = exit.mock.calls[0][3] as AbortSignal;
