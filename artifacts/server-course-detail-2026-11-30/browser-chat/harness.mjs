@@ -54,7 +54,7 @@ const gateways = [];
 for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
   const gateway = createServer(async (request, response) => {
     if (request.url.startsWith('/api/')) return apiHandler(request, response);
-    if (request.url === '/__fixture/media.webm') {
+    if (new URL(request.url, 'http://fixture.localhost').pathname === '/__fixture/media.webm') {
       const bytes = await readFile(new URL('../../../apps/web/.storybook/fixtures/media/preview.webm', import.meta.url));
       response.writeHead(200, { 'Content-Type': 'video/webm', 'Content-Length': bytes.length, 'Accept-Ranges': 'bytes' }); response.end(bytes); return;
     }
