@@ -440,3 +440,14 @@ Source `bc0b7cf1` は元の CourseParticipantsDialog を操作時だけ読み込
 全体189ファイル／2,094件、行96.08%、分岐86.76%。型・Lint・全体ビルド・Node 40件／Worker 13件が通過（既存HTTP/1切断TODO 1件、browser hydration false）。JS回帰予算は変更せず通過。今回の参加者用メニュー統合テストは実Router・元のフォーム・テストHTTPを使うが、実ブラウザーや実APIへの書込を証明しない。詳細メインServer画面、ダッシュボード、全管理メニュー、チャット／履歴は未完了。詳細画面の最終JS、Flight、転送／CPU、全画面忠実性、履歴／BFCacheも未検証。
 
 証跡: `verification-participants.json`, `javascript-participants.json`。
+
+
+### コースダッシュボード: 遅延読み込み
+
+Source `881cfefb` は元の DashboardDialog、AnalyticsDashboard、時系列・フィードバックの Recharts 表示を操作時だけ読み込む。元の管理メニューと同じラベル・SVGの準備済み項目を kind 別 Context に接続。期待ユーザー、owner権限、コースID、言語の確認後に既存 chat.analytics を取得する。認証確認中は取得と native dialog を止め、同じユーザーの確認後は5分の既存キャッシュを再利用。enabled の既定値は true で、既存経路の表示・通常操作は変更しない。
+
+関連3ファイル／26件、全体190ファイル／2,103件、行96.15%、分岐86.87%。型・Lint・全体ビルド・Node 40件／Worker 13件が通過（既存HTTP/1切断TODO 1件、browser hydration false）。準備済み項目から元のダッシュボードが開き、操作ロックを共用し、閉じると項目へフォーカスが戻る。メディアDOMは保持され、読み取りのみの操作でコース再取得は起きない。JS回帰予算は変更せず通過。動画一覧JA/EN149,310/149,214 B、コース一覧149,299/148,803 B。
+
+実ブラウザーでのグラフ／tooltip操作、全画面比較、詳細の最終JS／Flight／CPU／転送は未検証。メイン詳細Server画面、管理メニューの disclosure と可視トリガーへのフォーカス復帰、チャット／履歴の統合は引き続き未完了。共有コース・動画詳細・adminの最終目標も未達。先行の参加者head 5edd69e0 のCI 46342823197は観測時 in_progressであり、今回のダッシュボードのCI成功証跡ではない。
+
+証跡: `verification-detail-dashboard.json`, `javascript-detail-dashboard.json`。
