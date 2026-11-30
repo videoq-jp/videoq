@@ -93,7 +93,7 @@ jobs:
             if (data.commit.sha !== context.sha) throw new Error('Main advanced; refusing a stale infrastructure apply.');
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_DEPLOY_ROLE_ARN }}
           role-session-name: videoq-terraform-apply
@@ -146,7 +146,7 @@ jobs:
             if (data.commit.sha !== context.sha) throw new Error('Main advanced; refusing a stale infrastructure apply.');
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_DEPLOY_ROLE_ARN }}
           role-session-name: videoq-terraform-apply
@@ -197,7 +197,7 @@ jobs:
           terraform_version: 1.15.1
           terraform_wrapper: false
       - name: Configure read-only AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_PLAN_ROLE_ARN }}
           role-session-name: videoq-terraform-preflight
