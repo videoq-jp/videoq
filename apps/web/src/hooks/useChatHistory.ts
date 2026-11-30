@@ -15,14 +15,20 @@ interface UseChatHistoryParams {
 export function useChatHistory({ courseId, shareToken, enabled, admitted = true }: UseChatHistoryParams) {
   // History is ordered by chat creation time and ID, newest first.
   const pageInput = { courseId: courseId!, limit: 100, offset: 0 };
+  const exports = useRef(new Set<AbortController>());
   const access = useRef({ active: true, admitted, courseId, shareToken });
   useLayoutEffect(() => {
     if (access.current.courseId !== courseId || access.current.shareToken !== shareToken || access.current.admitted !== admitted) {
+      for (const controller of exports.current) controller.abort();
+      exports.current.clear();
       access.current.active = false;
       access.current = { active: true, admitted, courseId, shareToken };
     } else access.current.active = true;
   }, [admitted, courseId, shareToken]);
-  useLayoutEffect(() => () => { access.current.active = false; }, []);
+  useLayoutEffect(() => {
+    const pending = exports.current;
+    return () => { access.current.active = false; for (const controller of pending) controller.abort(); pending.clear(); };
+  }, []);
   const canLoadHistory = admitted && enabled && canReadCourseHistory(courseId, shareToken);
 
   const historyQuery = useQuery(trpc.chat.history.queryOptions(pageInput, {
@@ -40,7 +46,10 @@ export function useChatHistory({ courseId, shareToken, enabled, admitted = true 
       if (current !== access.current || !current.active || !current.admitted || current.courseId !== courseId || current.shareToken !== shareToken || !canReadCourseHistory(courseId, shareToken)) {
         return;
       }
-      await apiClient.exportChatHistoryCsv(courseId!);
+      const controller = new AbortController(); exports.current.add(controller);
+      try { await apiClient.exportChatHistoryCsv(courseId!, controller.signal); }
+      catch (error) { if (!controller.signal.aborted) throw error; }
+      finally { exports.current.delete(controller); }
     },
     onError: (e) => {
       console.error('Failed to export CSV', e);

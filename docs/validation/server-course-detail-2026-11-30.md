@@ -494,3 +494,10 @@ ChatPanel 38件、web型検査、変更ファイルLint、全体ビルドが通�
 useChatHistory に既定trueの admitted を追加。falseの間は新規履歴取得とCSV出力を開始しない。コース／共有経路／admissionが変わると出力要求のscopeを失効させ、キュー済みの古い要求が新しいコースへ向け直されることを防ぐ。unmount後のcallbackも出力しない。既存enabledは履歴タブの取得条件として維持し、旧呼び出しのCSV出力条件は変えない。
 
 関連2ファイル／12件、web型検査、変更ファイルLint通過。停止中の取得／CSV抑止、再開、既存キャッシュ保持、旧既定動作、unmount後、共有経路拒否、キュー後コース変更を検証。今回full coverage/buildは未実施。ChatPanelからのadmitted接続は未完了であり、既に開始済みのCSVダウンロード／HTTP取得を中断するものではない。送信・stream・会話復元・UI停止を合わせた後続の統合と実ブラウザー検証が必要。
+
+
+### 開始済みCSVの中断
+
+exportChatHistoryCsv に任意AbortSignalを追加し、fetchへ渡す。開始前・response後・blob取得後で中断を検査し、遅れて完了した本文からダウンロードを作らない。useChatHistory はコース／共有経路／admission変更とunmountで開始済みCSV controllerを中断する。意図した中断は失敗ログにしない。従来のsignalなし呼び出しとダウンロード後のobject URL／リンク破棄は維持する。
+
+関連3ファイル／56件、web型検査、変更ファイルESLint通過。pause／course変更／unmount時の実signal中断と、blob待機中に中断したAPIがobject URLを作らないことを検証。今回全体coverage/build／実ブラウザーは未実施。ChatPanelからのadmitted接続と、履歴読込・送信stream・会話復元・UIの統合停止は依然未完了。新規optional引数だけでは既存画面で自動停止しない。

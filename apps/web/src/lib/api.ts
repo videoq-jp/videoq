@@ -348,13 +348,16 @@ export class ApiClient {
     }
   }
 
-  async exportChatHistoryCsv(courseId: number): Promise<void> {
+  async exportChatHistoryCsv(courseId: number, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     const url = this.buildUrl(`/chat/courses/${courseId}/history.csv`);
 
     const response = await this.fetchFn(url, {
       method: 'GET',
       credentials: 'include',
+      ...(signal ? { signal } : {}),
     });
+    signal?.throwIfAborted();
     if (response.status === 401) {
       await this.handleAuthError();
     }
@@ -365,6 +368,7 @@ export class ApiClient {
     }
 
     const blob = await response.blob();
+    signal?.throwIfAborted();
     const disposition = response.headers.get('Content-Disposition') || '';
     const match = disposition.match(/filename="?([^";]+)"?/i);
     const filename = match?.[1] || `chat_history_course_${courseId}.csv`;
