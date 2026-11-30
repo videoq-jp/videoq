@@ -1,6 +1,6 @@
 'use client';
 import { type ReactNode } from 'react';
-import { useCourseSelection } from './CourseSelection';
+import { useCourseSelection } from './PreparedCourseSelection';
 import { useCourseViewer } from './CourseViewer';
 import { CourseChatViewerContext } from './course-chat-viewer-context';
 /** Bind prepared chat to the same selection/player behavior as the original viewer. */

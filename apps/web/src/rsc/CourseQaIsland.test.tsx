@@ -44,7 +44,7 @@ it('keeps its cache and QA instance while disabling query activity and citation 
   const button = screen.getByRole('button', { name: 'Cite question' }); fireEvent.click(button);
   expect(props.onVideoPlay).toHaveBeenCalledExactlyOnceWith(2, '00:01:30'); props.onVideoPlay.mockReset();
   root.rerender(<CourseQaIsland {...props} admitted={false} />);
-  expect(received.mock.lastCall![0]).toMatchObject({ active: false });
+  expect(received.mock.lastCall![0]).toMatchObject({ active: false, admitted: false });
   expect(screen.getByRole('button', { name: 'Cite question' })).toBe(button);
   fireEvent.click(button); expect(props.onVideoPlay).not.toHaveBeenCalled();
   root.rerender(<CourseQaIsland {...props} active={false} />);

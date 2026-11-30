@@ -1,0 +1,40 @@
+Browser tab: 1741252756, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:53316/en/share/bfcache-owner-browser".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:53316/en/share/bfcache-owner-browser
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:53316/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+	6 container
+		23 container
+			24 text 1.00
+			25 container
+				26 button
+				27 button
+				28 pop up button
+			29 slider 動画シークバー
+		10 heading 計測用の講義動画, Value: 2
+			30 text 計測用の講義動画
+		11 tab group Course details
+			12 tab (selected, settable, boolean) Overview, Value: 1
+			13 tab (selectable, settable, boolean) Q&A, Value: 0
+		14 container Overview
+			15 container
+				16 heading Overview, Value: 3
+					31 text Overview
+				32 text 固定データで初期表示と操作を計測します。
+			17 container
+				18 heading About this course, Value: 3
+					33 text About this course
+				34 text 固定データの講座です。
+		19 tab group Course panel
+			20 tab (selectable, settable, boolean) Videos, Value: 0
+			21 tab (selected, settable, boolean) Ask AI, Value: 1
+		22 container Ask AI
+			35 text AI Assistant
+			36 text Hello! Ask me anything about your videos.
+			37 container
+				38 text field (settable) Description: Type a message..., Value: Member draft before BFCache owner change
+				39 button Send
+
+The focused UI element is 38 text field (settable) Description: Type a message..., Value: Member draft before BFCache owner change

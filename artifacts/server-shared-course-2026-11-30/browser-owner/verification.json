@@ -1,0 +1,33 @@
+{
+  "applicationSource": "93baefdd",
+  "fixtureBase": "d5972c04",
+  "browser": "Chrome CUA",
+  "locale": "en",
+  "mode": "desktop",
+  "api": "loopback synthetic fixture",
+  "identityChanges": [
+    "member",
+    "admin",
+    "member",
+    "admin",
+    "visitor",
+    "admin"
+  ],
+  "verified": [
+    "Chat draft discarded on member/admin change and A-B-A roundtrip",
+    "One new member question sent after roundtrip, exactly one stream request",
+    "Member question and answer removed on admin change",
+    "QA title/details discarded on admin-visitor-admin roundtrip",
+    "Real cross-tab storage notification and cookie session reads for all three synthetic owners"
+  ],
+  "streamRequests": 1,
+  "qaMutations": 0,
+  "productionCodeChanged": false,
+  "remaining": [
+    "Pending-send and streaming owner changes",
+    "QA write acceptance",
+    "Real backend authorization and persistence",
+    "Other locale/device combinations",
+    "Real BFCache and other outstanding #1816 work"
+  ]
+}

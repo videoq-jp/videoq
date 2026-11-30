@@ -1,0 +1,55 @@
+{
+  "source": "1abe6f67",
+  "implemented": [
+    "JA/EN share/:slug main routes render complete Server public viewer instead of LegacyApp",
+    "Original masthead/public badge, native media, overview, videos, chat and QA presentation with thin shared controls",
+    "Initial request memoizes one courses.shared authorization read and does not read personal session/profile; main metadata and prepared media share it",
+    "Chat/QA use deferred owner-local adapters plus fresh minimal Server access; no Client full-course query",
+    "Saved same-scope conversation metadata is a loading hint only; verified island restores current owner key, never another owner conversation",
+    "Reuse immutable translated tab states, retry/loading nodes and spinner style node without changing markup",
+    "Static JS capture now measures actual anonymous built shared HTML and Flight including ancestor/discovery references; English has same unmodified limits and strict forbidden modules"
+  ],
+  "checks": {
+    "targetedPreparedInteractionTests": 12,
+    "unitFiles": 208,
+    "unitTests": 2280,
+    "unitCommand": "npm run test:coverage --workspace apps/web -- --maxWorkers=4",
+    "coverageLines": 96.09,
+    "coverageBranches": 86.96,
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "applicationAndRscBuild": "passed",
+    "nodeTests": 45,
+    "workerTests": 16,
+    "workerTodo": 1,
+    "workerHydrationBrowserProbe": false,
+    "javascriptAccountingTests": 9,
+    "allJavascriptRegressionCaps": "passed",
+    "initialGzipBytes": {
+      "sharedJa": 150950,
+      "sharedEn": 150547,
+      "privateCourseDetailJa": 177799,
+      "privateCourseDetailEn": 177024
+    },
+    "sharedFinalTargetBytes": 150000,
+    "sharedFinalTargetPassed": false
+  },
+  "observedTestRunIssue": {
+    "initialConcurrentFullRun": "2 existing async test failures and ESLint 60s hook timeout",
+    "targetedRecheck": "same three files, 50 tests passed without source/assertion/timeout relaxation",
+    "subsequentFullRun": "all 208 files/2280 tests passed with maxWorkers=4 and no concurrent Worker job"
+  },
+  "transportEvidence": [
+    "JA/EN main HTML and Flight, complete viewer labels/native media and share_slug",
+    "Exactly one initial shared capability read isolated by renderer request ID; no auth/profile/private course API",
+    "Revoked JA/EN HTML/Flight 404 sanitized with no viewer/media/private diagnostics",
+    "No full transcript/source_url/access_role records; Client selection receives only allowed IDs/titles/prepared nodes"
+  ],
+  "limits": [
+    "Static individual gzip sums are not observed transfer/CPU/CWV measurements; later saved-conversation/interaction imports are excluded from clean initial document accounting",
+    "Shared final 150KB target remains exceeded by 950B JA /547B EN; no budget has been loosened",
+    "Main physical browser old/new fidelity, mobile/languages, citations, QA writes, owner changes, revocation and actual BFCache/late Flight acceptance still required",
+    "Saved restore verified with synthetic query handler and real memory router, not real backend persistence",
+    "Other #1816 routes and acceptance requirements remain; Draft only, no merge/deploy"
+  ]
+}

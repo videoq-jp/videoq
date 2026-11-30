@@ -1,15 +1,12 @@
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isStoredConversations, isConversationId } from './conversation-metadata';
 export type ConversationSelection = { id: string; restore: boolean };
 export type StoredConversations = { selected: ConversationSelection; knownIds: string[] };
 
 /** Restore identity metadata only; stored message bodies never enter chat state. */
 export function restoreConversationSelection(data: unknown, newId: () => string): StoredConversations {
-  if (data && typeof data === 'object' && 'selected' in data && 'knownIds' in data
-    && Array.isArray(data.knownIds) && data.selected && typeof data.selected === 'object'
-    && 'id' in data.selected && typeof data.selected.id === 'string' && UUID.test(data.selected.id)
-    && 'restore' in data.selected && typeof data.selected.restore === 'boolean') {
+  if (isStoredConversations(data)) {
     return { selected: { id: data.selected.id, restore: data.selected.restore },
-      knownIds: data.knownIds.filter((id): id is string => typeof id === 'string' && UUID.test(id)).slice(0, 100) };
+      knownIds: data.knownIds.filter((id): id is string => isConversationId(id)).slice(0, 100) };
   }
   return { selected: { id: newId(), restore: false }, knownIds: [] };
 }

@@ -1,0 +1,20 @@
+{
+  "probe": {
+    "id": "4c469ce9-25fa-418a-b232-8e272d396699",
+    "timeOrigin": 1796028427862.1,
+    "width": 390,
+    "height": 844,
+    "events": [
+      {
+        "type": "resize",
+        "width": 1841,
+        "height": 940,
+        "hidden": false,
+        "time": 214066.19999998808
+      }
+    ]
+  },
+  "currentTimeOrigin": 1796028427862.1,
+  "width": 1841,
+  "height": 940
+}

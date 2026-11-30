@@ -1,7 +1,7 @@
 'use client';
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useRevalidator } from 'react-router';
-import { useCourseSelection } from './CourseSelection';
+import { useCourseSelection } from './PreparedCourseSelection';
 import { useCourseViewer } from './CourseViewer';
 import { useCourseFeedback } from './CourseFeedback';
 import { useCourseOperations } from './CourseOperations';

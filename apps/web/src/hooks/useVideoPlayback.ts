@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { VideoInCourse } from '@videoq/trpc';
-import { timeStringToSeconds } from '@/lib/utils/video';
+import { timeStringToSeconds } from '@/lib/video/timestamp';
 import { restorePausedPosition, seekAndPlay } from '@/lib/video/playback';
 
 interface UseVideoPlaybackOptions {

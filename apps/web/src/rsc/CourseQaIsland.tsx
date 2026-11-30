@@ -17,7 +17,7 @@ function VerifiedQa(props: CourseQaIslandProps) {
   const owner = session.data?.user.id;
   useEffect(() => { if (!session.isPending && owner !== props.subject) notifySession(SESSION_CHECK_EVENT); }, [session.isPending, owner, props.subject]);
   if (session.isPending || owner !== props.subject) return <InlineLoading />;
-  return <CourseQaPanel courseId={props.courseId} videoId={props.videoId} videoTitle={props.videoTitle} active={props.active && props.admitted}
+  return <CourseQaPanel courseId={props.courseId} videoId={props.videoId} videoTitle={props.videoTitle} active={props.active && props.admitted} admitted={props.admitted}
     onVideoPlay={(id, time) => { if (props.admitted) props.onVideoPlay(id, time); }} />;
 }
 /** QA dependencies are fetched on the first QA activation, with an owner-local cache. */
@@ -26,5 +26,5 @@ export default function CourseQaIsland(props: CourseQaIslandProps) {
   const language = useSyncExternalStore(subscribe, () => i18n.language, () => props.locale);
   useEffect(() => { void i18n.changeLanguage(props.locale); }, [props.locale]);
   if (language !== props.locale) return <p role="status">{props.locale === 'en' ? 'Loading' : '読み込み中'}</p>;
-  return <I18nextProvider i18n={i18n}><AuthProvider initialQueryClient={client}><FeedbackProvider><VerifiedQa {...props} /></FeedbackProvider></AuthProvider></I18nextProvider>;
+  return <I18nextProvider i18n={i18n}><AuthProvider initialQueryClient={client}><FeedbackProvider enabled={props.admitted}><VerifiedQa {...props} /></FeedbackProvider></AuthProvider></I18nextProvider>;
 }

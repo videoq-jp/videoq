@@ -1,0 +1,28 @@
+{
+  "source": "40bf1c45",
+  "implemented": [
+    "Original public ChatPanel and CourseQaPanel adapters use exact shared interaction admission",
+    "Cookie owner must match expected owner; pending or unknown session failure cannot become visitor",
+    "Owner/slug/course/locale local QueryClient, never application-global cache",
+    "Observed identity mismatch unmounts owner subtree even before parent expected owner updates; A-B-A cannot reuse cache or draft",
+    "Same-owner admission pause retains draft and cache but disables interactions",
+    "No full shared or private course read in chat adapter"
+  ],
+  "checks": {
+    "targetedTests": 10,
+    "unitFiles": 205,
+    "unitTests": 2258,
+    "coverageLines": 96.2,
+    "coverageBranches": 87.08,
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "applicationAndRscBuild": "passed",
+    "javascriptRegressionCaps": "passed"
+  },
+  "limits": [
+    "Main shared route remains LegacyApp; new islands and access resource require controller/lazy-loader and Server view connection",
+    "Prepared composer draft and queued initialSend must be bound to verified owner before handoff",
+    "No claim of shared initial JS reduction, browser account-switch/BFCache or real backend persistence",
+    "Original chat stream tested with synthetic API, QA adapter props/admission tested with probe plus existing original QA regression suite"
+  ]
+}

@@ -297,3 +297,57 @@ test('workerd isolates selected course media and preserves admission and failure
 
   }
 });
+
+test('workerd serves anonymous shared selection without private viewer records', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/share/performance', 'shared-course-selection-ja'], ['/en/share/performance', 'shared-course-selection-en']]) {
+    const url = `${base}/_selection.rsc?_view=${view}&_request=${token}&_video=7&_routes=${routeId}`;
+    const response = await harness.fetch(url);
+    const body = await response.text();
+    assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+    const selection = root.loaderData[routeId].selection;
+    assert.equal(selection.ok, true); assert.equal(selection.slug, 'performance');
+    assert.equal(selection.courseId, 42); assert.equal(selection.videoId, 7); assert.equal(selection.request, token);
+    assert.ok(root.matches.every(match => match.id !== '../../application-route'));
+    assert.match(body, /share_slug=performance/);
+    assert.doesNotMatch(body, /"transcript":|"videos":|"account":|LegacyApp/);
+    const revoked = await harness.fetch(url.replace('/performance/', '/revoked/'));
+    assert.equal(revoked.status, 404); assert.match(await revoked.text(), /"ok":false/);
+    const missing = await harness.fetch(url.replace('_video=7', '_video=99'));
+    assert.equal(missing.status, 404); assert.doesNotMatch(await missing.text(), /計測用の講義動画/);
+  }
+});
+
+test('workerd isolates shared interaction identity without sending profile or course records', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/share/performance', 'shared-course-access-ja'], ['/en/share/performance', 'shared-course-access-en']]) {
+    const url = `${base}/_access.rsc?_view=${view}&_request=${token}&_routes=${routeId}`;
+    for (const identity of [null, 'member', 'expired']) {
+      const response = await harness.fetch(url, { headers: identity ? { Cookie: `better-auth.session_token=${identity}` } : {} });
+      const body = await response.text();
+      assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+      const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+      const access = root.loaderData[routeId].access;
+      assert.deepEqual(Object.keys(access).sort(), ['courseId', 'expiresAt', 'ok', 'request', 'slug', 'subject', 'view']);
+      assert.equal(access.subject, identity === 'member' ? 'member' : null); assert.equal(access.courseId, 42);
+      assert.equal(access.slug, 'performance'); assert.equal(access.request, token);
+      assert.doesNotMatch(body, /performance@example.test|"videos":|"transcript":|計測用の講義動画|LegacyApp/);
+    }
+    const revoked = await harness.fetch(url.replace('/performance/', '/revoked/'));
+    assert.equal(revoked.status, 404); assert.match(await revoked.text(), /"ok":false/);
+  }
+});
+
+test('workerd renders localized public main Server viewers and sanitizes revoked links', async () => {
+  for (const base of ['/share/performance', '/en/share/performance']) for (const suffix of ['', '.rsc']) {
+    const response = await harness.fetch(base + suffix), body = await response.text();
+    assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.match(body, /data-course-viewer/); assert.match(body, /計測用の講義動画/); assert.match(body, /share_slug=performance/);
+    assert.doesNotMatch(body, /LegacyApp|performance@example.test|"transcript":|"source_url":|"access_role":/);
+  }
+  for (const base of ['/share/revoked', '/en/share/revoked']) for (const suffix of ['', '.rsc']) {
+    const response = await harness.fetch(base + suffix), body = await response.text();
+    assert.equal(response.status, 404); assert.doesNotMatch(body, /private share error|計測用の講義動画|data-course-viewer|LegacyApp/);
+  }
+});

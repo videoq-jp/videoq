@@ -41,3 +41,28 @@ Merged fixed ab6fc3d262a844f9c6a0a8d7057fa84a7cb799a3 without conflicts or lock 
 ## Stage 6: #1836
 
 Merged fixed4db9ff4e885dada8d32c383af2f6fd53db061aee without conflicts. API and tests auto-merged, preserving main magic-link behavior with RSC CSV cancellation. No lock/article/Try source delta. Full193 files/2109 tests, web typecheck, SPA/RSC build, Node runtime42 and JS regression budget succeeded. Course detail static gzip JA178827/EN177893 B below180000. Logs /tmp/videoq-integration-stage6-{full,typecheck,build,runtime,budget}.txt. CSV API tests do not prove file-save completion; prior browser limitation remains.
+
+## Stage 7: #1850 final local candidate
+
+Merged fixed6b4cf092bd5a19f907afcd0c781a6c7dd5db539f without conflicts or lock changes. Actual QA controller, bridge and owner/write integration test are byte-identical to6b4. Main c927 article/Try source unchanged; JA/EN locale delta only the two pricing error keys. Original7 branches preserved.
+
+Full207 files/2250 tests with coverage passed, Lines95.97%/Branches87.27%. Web typecheck/full eslint/SPA+RSC build/Node runtime45/JS budget passed. Worker harness16 pass/0 fail/1 existing TODO: real HTTP/1 disconnect before headers did not produce fixture_api_cancelled. Exit0 does not close this known gap. Shared static gzip JA149835/EN149371 B (150000 limit); course detail177259/176426 B (180000). These are artifact aggregation only, no new general transfer/CPU measurements. Logs /tmp/videoq-integration-stage7-{full,typecheck,lint,build,runtime,budget,worker}.txt.
+
+## Acceptance responsibility and blockers
+
+| Remaining gate | Evidence status | Next responsibility / blocker |
+| --- | --- | --- |
+| Final candidate remote CI/CodeQL/Codecov | Not run; local checks do not resolve old remote threads | Engineering controls next publication scope; no push authorized |
+| Independent final-boundary acceptance | Prior narrow production-equivalent evidence only | Engineering coordinates quality against final integrated SHA |
+| Main auth/article/Try semantic preservation | Sources and local auth regressions retained; full browser integration not proved | RSC owner supplies candidate; quality checks fixed integrated runtime |
+| BFCache owner switch, original request non-aborted late delivery, late old-owner QA/browser combinations | Existing matrix remains unverified | Engineering selects bounded acceptance work; no extrapolation from JSDOM/abort/replay |
+| JA/EN PC/mobile full UI, QA other mutations, actual touch | Partial synthetic/viewport evidence | Quality scope must identify flows and exclusions |
+| General transfer/CPU acceptance | Not achieved; current extension environment repetitions ended | Suitable authorized clean environment required, no settings bypass |
+| CSV saved file | Not proved; prior rejection maintained | Requires permitted verification, no bypass |
+| Node/Worker real delivery | Local harness partial; Worker disconnect TODO remains | Runtime acceptance still required for both deployment targets |
+| Remaining page migrations/heavy dependencies | Parent1816/1820 incomplete | Sequential implementation after engineering scope decision |
+| Merge/deployment/spending | Not authorized | Owner/lead decision; local candidate is not publication approval |
+
+No final/overall acceptance is claimed. Original operation-matrix under artifacts/server-shared-course-2026-11-30 retains the precise narrow evidence and exclusions.
+
+Final supplemental checks: Storybook build succeeded; JS budget/template tests16 passed. Logs /tmp/videoq-integration-stage7-storybook.txt and /tmp/videoq-integration-stage7-js-tests.txt. Storybook build is not a claim that browser story tests or all real UI flows passed.

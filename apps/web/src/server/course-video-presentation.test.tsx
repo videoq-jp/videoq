@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 import { createRequestScope, withRequestScope } from './request-scope.server';
 import { courseVideoPresentation } from './course-video-presentation.server';
+import { sharedCourseVideoPresentation } from './course-video-presentation.server';
+import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo';
 vi.mock('../lib/apiConfig', () => ({ API_URL: '/api' }));
 const t = ((key: string) => key) as TFunction;
 const video: VideoInCourse = { id: 7, order: 0, title: 'Selected video', description: 'Video description', uploaded_at: '2026-01-01', status: 'completed', source_type: 'uploaded', file: 'uploads/video.mp4', source_url: 'https://private-provider.test/internal' };
@@ -44,5 +46,39 @@ describe('selected course video Server presentation', () => {
     expect(renderToStaticMarkup(view.heading)).not.toContain('<img');
     const html = renderToStaticMarkup(view.overview);
     expect(html).toContain('&lt;script&gt;'); expect(html).not.toContain('<script>');
+  });
+});
+
+describe('shared course video Server presentation', () => {
+  function shared(selected: VideoInCourse | null = video, slug = 'public/slug', description = 'Course description') {
+    const scope = createRequestScope(new Request('https://web.test/en/share/sample'), { apiOrigin: 'https://api.test', publicOrigin: 'https://public.test', fetchApi: vi.fn(), release: 'test', environment: 'test' });
+    return withRequestScope(scope, () => sharedCourseVideoPresentation(selected, description, t, slug));
+  }
+  it.each(['uploads/video.mp4', '/media/video.mp4', 'https://public.test/media/video.mp4?version=1&share_slug=old'])('adds the shared capability only to API-origin media: %s', file => {
+    const url = new URL(shared({ ...video, file }).media.props.src as string);
+    expect(url.origin).toBe('https://public.test');
+    expect(url.searchParams.get('share_slug')).toBe('public/slug');
+    if (file.includes('version')) expect(url.searchParams.get('version')).toBe('1');
+  });
+  it('keeps an external signed media URL byte-for-byte and excludes unused source data', () => {
+    const file = 'https://storage.test/video.mp4?X-Amz-Signature=abc%2Fdef&expires=99';
+    const view = shared({ ...video, file });
+    expect(view.media.props.src).toBe(file);
+    expect(JSON.stringify(view)).not.toContain('private-provider');
+    expect(view.playback).toEqual({ id: 7, source_type: 'uploaded' });
+  });
+  it('retains shared placeholder/missing labels and the existing public iframe contract', () => {
+    expect(renderToStaticMarkup(shared(null).media)).toContain('videos.shared.playerPlaceholder');
+    expect(renderToStaticMarkup(shared({ ...video, file: null }).media)).toContain('videos.shared.videoNoFile');
+    const view = shared({ ...video, source_type: 'youtube', youtube_embed_url: 'https://www.youtube.com/embed/public' });
+    expect(view.media.type).toBe('iframe'); expect(view.media.props.src).toBe('https://www.youtube.com/embed/public');
+  });
+  it('removes registration fingerprints only for the public demo overview', () => {
+    const selected = { ...video, description: '[videoq-campus-basics-v1] Lesson overview' };
+    const description = 'provision sha256:' + 'a'.repeat(64);
+    const demo = renderToStaticMarkup(shared(selected, PUBLIC_DEMO_SHARE_SLUG, description).overview);
+    expect(demo).toContain('Lesson overview'); expect(demo).not.toContain('sha256:'); expect(demo).not.toContain('videoq-campus-basics');
+    const ordinary = renderToStaticMarkup(shared(selected, 'ordinary', description).overview);
+    expect(ordinary).toContain('sha256:'); expect(ordinary).toContain('videoq-campus-basics');
   });
 });

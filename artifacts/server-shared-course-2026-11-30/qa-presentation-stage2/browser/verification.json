@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source": "9e7a231b600d23b7cad3b24119e86d9bfa620c95",
+  "widths": [
+    390,
+    1280,
+    390
+  ],
+  "writeRequests": 1,
+  "writeCommits": 1,
+  "delayedReadRequests": 1,
+  "limitations": [
+    "DOM count/state/request evidence, no direct React controller mount instrumentation",
+    "delayed read is same-owner empty list, not cross-owner late-data replay",
+    "desktop-unsent.jpg is stale 390px capture; desktop assertion uses AX/JSON",
+    "quality independent acceptance pending"
+  ]
+}
