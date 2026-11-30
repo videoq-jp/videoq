@@ -603,3 +603,16 @@ private/shared既存storage key計算をconversationStorageKeyへ共用化し、
 ServerCourseDetailViewに、元のh-dvh root／7:3 desktop grid／player／learning details／mobile details tab／video list／assistant panelをまとめる。準備済みheaderと全管理provider、動画選択・操作、QA、deferred chatを同一コースscopeへ配置。CourseChatViewer bridgeが引用を既存selection.playFromTime＋revealPlayerへ、入力focusを既存mobile折りたたみへつなぐ。Serverから関数propsを渡さずClient Contextで接続する。ServerCourseDetailViewのcourseレコードはServer組立内に留まり、Client controllerへは既存ID／prepared nodeのみを渡す。
 
 新規3件、web型検査、全体Lint通過。実Router下でdesktopのheader／placeholder／overview／元の全管理項目順、mobile detailsへの切替とplayer DOM保持、memberの退出とowner history非表示を確認。empty course fixtureでの組立testであり、全状態のimmutable-main DOM比較や実Flight／browserの受入ではない。main詳細Server経路への登録とデータ取得の接続は次段階で、現時点では未接続。unavailable／error／削除後404遷移と、全画面／最終JS／Flight／性能／履歴・BFCacheの検証は残る。今回build／full coverage未実施。
+
+
+### 日英main詳細Server経路の接続（JS予算未達）
+
+Source `f9f51645` で /videos/courses/:id と /en/videos/courses/:id を登録。request-local courseDetailData／loader／prepared mediaと全体Server viewを接続し、LegacyAppへfallbackしない。rootのSessionBoundaryを継続利用し、application-routeは詳細で共通shellを追加しない。503の取得失敗は元の中央配置ErrorMessageと一覧導線を使用。403／404等の境界はdiagnosticsを出さない。
+
+全体195ファイル／2,149件、行96.05%、分岐86.68%。型・全体Lint・全体build、Node41件／Worker13件が通過（既存HTTP/1切断TODO1件、browser hydration false）。新規built Node testは日英のHTML、private no-store、session／courses.get各1回、account／chatのeager取得なし、identity／transcript／share record非漏出、匿名redirect、403と503を確認する。
+
+経路追加で一覧等の初期JSが150kを超えたため、詳細Client参照の入口を共用し、client buildの投機的modulePreload表を無効化。native dynamic importの静的依存は操作時に通常どおり取得される。初回操作時latencyへの影響はbrowserで要計測。既存の回帰上限・最終上限は一切緩めず通過し、動画一覧JA/EN148,155/148,057 B、コース一覧148,727/148,227 B。Server側tab／player／greeting iconを既存と同じSVG nodesへ置換し、Lucide Client依存を除外。
+
+新しい詳細のJA/EN予算計測を追加し、詳細カテゴリと同じ180,000 Bをgateにした。現在193,969/192,060 Bで**失敗、budget command exit1**。重いchat/query/chart/i18n/Lucide等の禁止初期依存は0件だが、制御とprepared Flight量の削減が必要。Flight149,571/149,471 Bはdiagnostic encodingで、HTMLに埋め込まれるため追加wire transferとして加算しない。この接続を移行完了／性能受入と扱わない。
+
+全画面日英browser・実hydration・物理入力・履歴／BFCache・owner／late APIとFlight・保存済み会話・削除成功とdetail再取得404が重なる遷移の受入は未完了。共有コース・動画詳細・adminも最終目標未達。証跡: `verification-main-route.json`, `javascript-main-route.json`。
