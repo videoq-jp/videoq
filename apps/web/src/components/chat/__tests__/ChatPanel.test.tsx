@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ChatPanel } from '../ChatPanel'
 import { apiClient } from '@/lib/api'
@@ -77,6 +78,17 @@ describe('ChatPanel', () => {
     expect(container.querySelector('[data-chat-frame]')).not.toHaveAttribute('inert')
     await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
     await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1))
+  })
+
+  it('accepts a prepared send exactly once even when the request props rerender', async () => {
+    const accepted = vi.fn()
+    const initialSend = { id: 'prepared-request', question: 'Prepared question' }
+    const root = render(<StrictMode><ChatPanel courseId={7} initialInput="Prepared question" initialSend={initialSend} onInitialSendAccepted={accepted} /></StrictMode>)
+    await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1))
+    root.rerender(<StrictMode><ChatPanel courseId={7} initialSend={{ ...initialSend }} onInitialSendAccepted={accepted} /></StrictMode>)
+    await act(async () => {})
+    expect(apiClient.chatStream).toHaveBeenCalledTimes(1)
+    expect(accepted).toHaveBeenCalledExactlyOnceWith('prepared-request')
   })
 
   it('should render greeting message', () => {

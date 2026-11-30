@@ -17,6 +17,8 @@ import { ChatPanelFrame, ChatPanelLoading, ChatLoadingContent, ChatSuggestedQues
 export interface ChatPanelProps {
   admitted?: boolean;
   initialInput?: string;
+  initialSend?: { id: string; question: string };
+  onInitialSendAccepted?: (id: string) => void;
   onComposerMount?: (input: HTMLInputElement | null) => void;
   courseId?: number;
   onVideoPlay?: (videoId: number, startTime: string) => void;
@@ -47,6 +49,8 @@ function ChatPanelSession({
   courseId,
   admitted = true,
   initialInput,
+  initialSend,
+  onInitialSendAccepted,
   onComposerMount,
   onVideoPlay,
   shareToken,
@@ -106,7 +110,7 @@ function ChatPanelSession({
             <MessageAlert type="error" message={t('chat.restoreConversationError')} />
             <Button onClick={() => void conversations.detail.refetch()}>{t('chat.retry')}</Button>
             <Button onClick={conversations.startNew}>{t('chat.continueChat')}</Button>
-          </div> : <ActiveChat onComposerMount={onComposerMount} initialInput={conversations.selected.id === initialDraftConversation ? initialInput : undefined} admitted={admitted} key={conversations.selected.id} visible={tab === 'chat'}
+          </div> : <ActiveChat initialSend={conversations.selected.id === initialDraftConversation ? initialSend : undefined} onInitialSendAccepted={onInitialSendAccepted} onComposerMount={onComposerMount} initialInput={conversations.selected.id === initialDraftConversation ? initialInput : undefined} admitted={admitted} key={conversations.selected.id} visible={tab === 'chat'}
             courseId={courseId} shareToken={shareToken} conversationId={conversations.selected.id}
             initialMessages={conversations.messages} existingConversation={conversations.selected.restore} remoteBusy={conversations.remoteBusy}
             onSend={conversations.remember} onAnswer={conversations.refresh}
@@ -119,8 +123,9 @@ function ChatPanelSession({
   );
 }
 
-function ActiveChat({ onComposerMount, admitted, initialMessages, remoteBusy, visible, onVideoNavigate, suggestedQuestions, sendSuggestedQuestions, onComposerFocus,
+function ActiveChat({ initialSend, onInitialSendAccepted, onComposerMount, admitted, initialMessages, remoteBusy, visible, onVideoNavigate, suggestedQuestions, sendSuggestedQuestions, onComposerFocus,
   hasEarlier, loadingEarlier, onLoadEarlier, earlierError, ...options }: {
+    initialSend?: { id: string; question: string }; onInitialSendAccepted?: (id: string) => void;
     onComposerMount?: (input: HTMLInputElement | null) => void; initialInput?: string; admitted: boolean; courseId?: number; shareToken?: string; conversationId: string; initialMessages: Message[]; existingConversation: boolean;
     remoteBusy: boolean; visible: boolean; onSend: () => void; onAnswer: () => void;
     onVideoNavigate: (videoId: number, startTime: string) => void;
@@ -131,7 +136,19 @@ function ActiveChat({ onComposerMount, admitted, initialMessages, remoteBusy, vi
   const [suggestionsExpanded, setSuggestionsExpanded] = useState(false);
   const suggestionsId = useId();
   const chat = useChatMessages({ ...options, initialMessages, visible, admitted });
-  const { isLoading, setMessages } = chat;
+  const { isLoading, setMessages, handleSend } = chat;
+  const acceptedInitialSend = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialSend || !admitted || remoteBusy || acceptedInitialSend.current === initialSend.id) return;
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (!active || acceptedInitialSend.current === initialSend.id) return;
+      acceptedInitialSend.current = initialSend.id;
+      onInitialSendAccepted?.(initialSend.id);
+      void handleSend(initialSend.question);
+    });
+    return () => { active = false; };
+  }, [initialSend, admitted, remoteBusy, onInitialSendAccepted, handleSend]);
   const olderScroll = useRef<{ height: number; top: number; count: number } | null>(null);
   const wasBusy = useRef(remoteBusy);
   const lastInitial = useRef(initialMessages);

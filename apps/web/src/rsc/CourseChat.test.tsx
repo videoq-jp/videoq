@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
-import { CourseChat, CourseChatInput, CourseChatRetry } from './CourseChat';
+import { CourseChat, CourseChatInput, CourseChatRetry, CourseChatSend } from './CourseChat';
 import { SessionAdmission } from './session-admission';
 const { load, inputs } = vi.hoisted(() => ({ load: vi.fn(), inputs: vi.fn() }));
 vi.mock('./course-chat-loader', () => ({ loadCourseChat: load }));
@@ -37,4 +37,16 @@ it.each([false, true])('hands over focus and selection unless the user moved els
   const input = await screen.findByLabelText<HTMLInputElement>('Full input');
   if (moved) expect(screen.getByRole('button', { name: 'Outside chat' })).toHaveFocus();
   else { expect(input).toHaveFocus(); expect(input.selectionStart).toBe(2); expect(input.selectionEnd).toBe(7); expect(input.selectionDirection).toBe('backward'); }
+});
+
+it('queues one Enter send while loading and ignores composition or duplicate submission', async () => {
+  let finish!: (value: { default: (props: { initialSend?: { question: string } }) => React.ReactNode }) => void;
+  load.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  render(<CourseChat {...props} initial={<><CourseChatInput template={<input aria-label="Prepared input" />} /><CourseChatSend template={<button>Send prepared</button>} /></>} />);
+  fireEvent.change(screen.getByLabelText('Prepared input'), { target: { value: 'Question' } });
+  fireEvent.keyDown(screen.getByLabelText('Prepared input'), { key: 'Enter', isComposing: true }); expect(screen.getByRole('button', { name: 'Send prepared' })).toBeEnabled();
+  fireEvent.keyDown(screen.getByLabelText('Prepared input'), { key: 'Enter' }); expect(screen.getByRole('button', { name: 'Send prepared' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Send prepared' }));
+  await act(async () => { finish({ default: props => { inputs(props); return <p>Full chat</p>; } }); });
+  expect(await screen.findByText('Full chat')).toBeVisible(); expect(inputs.mock.calls.at(-1)?.[0].initialSend.question).toBe('Question'); expect(load).toHaveBeenCalledTimes(1);
 });
