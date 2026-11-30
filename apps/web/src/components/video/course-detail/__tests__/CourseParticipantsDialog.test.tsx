@@ -57,6 +57,44 @@ describe('CourseParticipantsDialog', () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it('pauses reads and preserves the invitation draft until admission resumes', async () => {
+    const { rerender } = render(<CourseParticipantsDialog courseId={3} isOpen enabled={false} onOpenChange={vi.fn()} />);
+    expect(getParticipants).not.toHaveBeenCalled();
+    rerender(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    await screen.findByText('student@example.com');
+    const input = screen.getByLabelText('videos.courseMembers.emailLabel');
+    fireEvent.change(input, { target: { value: 'draft@example.com' } });
+    rerender(<CourseParticipantsDialog courseId={3} isOpen enabled={false} onOpenChange={vi.fn()} />);
+    expect(input).toBeDisabled();
+    expect(input).toHaveValue('draft@example.com');
+    rerender(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    expect(screen.getByLabelText('videos.courseMembers.emailLabel')).toHaveValue('draft@example.com');
+    expect(screen.getByLabelText('videos.courseMembers.emailLabel')).toBeEnabled();
+  });
+
+  it('rejects a member removal confirmed after admission is paused', async () => {
+    const { rerender } = render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    await screen.findByText('student@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'videos.courseMembers.remove' }));
+    const confirmation = await screen.findByRole('dialog', { name: /confirmations\.removeMember/ });
+    rerender(<CourseParticipantsDialog courseId={3} isOpen enabled={false} onOpenChange={vi.fn()} />);
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'videos.courseMembers.remove' }));
+    await waitFor(() => expect(confirmation).not.toBeInTheDocument());
+    expect(removeMember).not.toHaveBeenCalled();
+  });
+
+  it('rejects confirmation from an earlier course lifetime after returning to the same course', async () => {
+    const { rerender } = render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    await screen.findByText('student@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'videos.courseMembers.remove' }));
+    const confirmation = await screen.findByRole('dialog', { name: /confirmations\.removeMember/ });
+    rerender(<CourseParticipantsDialog courseId={4} isOpen onOpenChange={vi.fn()} />);
+    rerender(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'videos.courseMembers.remove' }));
+    await waitFor(() => expect(confirmation).not.toBeInTheDocument());
+    expect(removeMember).not.toHaveBeenCalled();
+  });
+
   it('renders the invitation textarea as a full-width block below its label', () => {
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
 

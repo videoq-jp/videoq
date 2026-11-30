@@ -424,3 +424,10 @@ completed job log was downloaded through the jobs/logs API. Actual checkout
 `5baea4fe42f948621319a0da15d499213af53225` and source share tree `e791338f1fa68f292beaa190d8a3c870025f11d5`,
 verified locally and through the GitHub commit API. This evidence excludes later
 sharing changes.
+
+
+### 参加者管理: admission 停止の準備
+
+既存 CourseParticipantsDialog に既定 true の enabled を追加。false の間は取得・配送ポーリング・新規書込を止め、native dialog を閉じ、招待文面は保持する。確認待ちのメンバー削除は再開前に送信しない。courseId ごとにフォームの lifetime を分け、3→4→3 の旧確認と unmount 後の成功 callback を無効にする。既存レイアウトと通常時の操作は維持。
+
+検証: CourseParticipantsDialog 28 cases pass（停止・再開の draft 保持、停止後の確認、3→4→3 の旧確認を追加）。web typecheck と変更ファイル ESLint pass。今回 full coverage/build/実ブラウザー比較は未実施。参加者用 lazy island・Server menu 接続は未完了であり、この準備だけでは初期 JS は減らない。コース詳細 main Server route も引き続き未接続。
