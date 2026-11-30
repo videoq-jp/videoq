@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { QaQuestion, QaReply } from '@videoq/trpc';
 import { CourseQaPanel } from '../CourseQaPanel';
 import { CourseLearningDetails } from '../../CourseLearningDetails';
@@ -171,4 +171,117 @@ it('waits for authentication before querying and includes available overview con
   render(<CourseLearningDetails {...props} courseDescription="Course description" />);
   expect(screen.getByText('Course description')).toBeVisible();
   expect(list).not.toHaveBeenCalled();
+});
+
+it('does not fetch while admission is paused and preserves a draft while blocking submission', async () => {
+  const root = render(<CourseQaPanel {...props} admitted={false} />);
+  expect(list).not.toHaveBeenCalled(); expect(get).not.toHaveBeenCalled();
+  root.rerender(<CourseQaPanel {...props} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Draft title'); change('questionBody', 'Retained draft');
+  root.rerender(<CourseQaPanel {...props} admitted={false} />);
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Retained draft');
+  expect(screen.getByRole('button', { name: 'qa.publish' })).toBeDisabled();
+  fireEvent.submit(screen.getByLabelText('qa.questionBody').closest('form')!);
+  expect(mutations.ask).not.toHaveBeenCalled();
+  root.rerender(<CourseQaPanel {...props} />);
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Retained draft');
+});
+
+it.each(['qa.deleteQuestion', 'qa.deleteAnswer'])('does not revive a queued %s confirmation after pause and resume', async action => {
+  const root = render(<CourseQaPanel {...props} />); await open(); await screen.findByText(answer.body);
+  click(action); const dialog = await screen.findByRole('dialog');
+  root.rerender(<CourseQaPanel {...props} admitted={false} />);
+  root.rerender(<CourseQaPanel {...props} />);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.delete' }));
+  await act(async () => { await Promise.resolve(); });
+  expect(mutations.deleteQuestion).not.toHaveBeenCalled(); expect(mutations.deleteReply).not.toHaveBeenCalled();
+});
+
+it('ignores an obsolete posting failure after pause/resume without losing the retained draft', async () => {
+  const scoped = { ...props, courseId: 502 };
+  let finish!: () => void;
+  mutations.ask.mockImplementationOnce(() => new Promise((_, reject) => { finish = () => reject(new Error('Old failure')); }));
+  const root = render(<CourseQaPanel {...scoped} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Retain title'); change('questionBody', 'Retain body'); click('qa.publish');
+  await waitFor(() => expect(mutations.ask).toHaveBeenCalledTimes(1));
+  root.rerender(<CourseQaPanel {...scoped} admitted={false} />);
+  root.rerender(<CourseQaPanel {...scoped} />);
+  await act(async () => { finish(); });
+  expect(screen.getByLabelText('qa.questionTitle')).toHaveValue('Retain title');
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Retain body');
+  expect(get.mock.calls.filter(([input]) => input.courseId === scoped.courseId)).toHaveLength(0);
+  expect(screen.queryByText('qa.operationError')).not.toBeInTheDocument();
+});
+
+it.each([false, true])('reflects one successful posting only after the same scope is re-admitted, finishWhilePaused=%s', async finishWhilePaused => {
+  const scoped = { ...props, courseId: 501 };
+  let finish!: () => void;
+  mutations.ask.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ id: question.id }); }));
+  const root = render(<CourseQaPanel {...scoped} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Submitted title'); change('questionBody', 'Submitted body'); click('qa.publish');
+  await waitFor(() => expect(mutations.ask).toHaveBeenCalledTimes(1));
+  root.rerender(<CourseQaPanel {...scoped} admitted={false} />);
+  if (finishWhilePaused) {
+    await act(async () => { finish(); });
+    expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Submitted body');
+    expect(get.mock.calls.filter(([input]) => input.courseId === scoped.courseId)).toHaveLength(0);
+  }
+  root.rerender(<CourseQaPanel {...scoped} />);
+  if (!finishWhilePaused) await act(async () => { finish(); });
+  expect(await screen.findByRole('heading', { name: question.title })).toBeVisible();
+  expect(mutations.ask).toHaveBeenCalledTimes(1);
+});
+
+it('discards a queued posting success after leaving its course instead of updating the next scope', async () => {
+  const scoped = { ...props, courseId: 505 };
+  let finish!: () => void;
+  mutations.ask.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ id: question.id }); }));
+  const root = render(<CourseQaPanel {...scoped} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Old title'); change('questionBody', 'Old body'); click('qa.publish');
+  await waitFor(() => expect(mutations.ask).toHaveBeenCalledTimes(1));
+  root.rerender(<CourseQaPanel {...scoped} admitted={false} />);
+  await act(async () => { finish(); });
+  root.rerender(<CourseQaPanel {...props} courseId={506} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('');
+  expect(get.mock.calls.filter(([input]) => input.courseId === 506)).toHaveLength(0);
+});
+
+it('cancels a paused list read so a late response cannot replace a fresh resumed result', async () => {
+  const scoped = { ...props, courseId: 503, shareSlug: 'public-course' };
+  let finish!: () => void, reads = 0;
+  list.mockImplementation(input => {
+    if (input.courseId === scoped.courseId && ++reads === 1) return new Promise(resolve => { finish = () => resolve({ items: [{ ...question, title: 'Obsolete question' }], total: 1, canPost: true }); });
+    return Promise.resolve({ items: [question], total: 1, canPost: true });
+  });
+  const root = render(<CourseQaPanel {...scoped} />);
+  await waitFor(() => expect(reads).toBe(1));
+  root.rerender(<CourseQaPanel {...scoped} admitted={false} />);
+  root.rerender(<CourseQaPanel {...scoped} />);
+  expect(await screen.findByRole('button', { name: question.title })).toBeVisible();
+  await act(async () => { finish(); });
+  expect(screen.queryByRole('button', { name: 'Obsolete question' })).not.toBeInTheDocument();
+  expect(reads).toBe(2);
+});
+
+it('blocks paused citation actions', async () => {
+  const root = render(<CourseQaPanel {...props} />); await open(); await screen.findByText(answer.body);
+  play.mockClear(); root.rerender(<CourseQaPanel {...props} admitted={false} />);
+  click('Matrices'); expect(play).not.toHaveBeenCalled();
+  root.rerender(<CourseQaPanel {...props} />); click('Matrices'); expect(play).toHaveBeenCalledWith(7, '00:00:00');
+});
+
+it('blocks a manual retry during a paused list error', async () => {
+  const scoped = { ...props, courseId: 504 };
+  let reads = 0;
+  list.mockImplementation(input => input.courseId === scoped.courseId && ++reads === 1 ? Promise.reject(new Error('Unavailable')) : Promise.resolve({ items: [question], total: 1, canPost: true }));
+  const root = render(<CourseQaPanel {...scoped} />);
+  await screen.findByText('qa.loadError');
+  root.rerender(<CourseQaPanel {...scoped} admitted={false} />);
+  click('chat.retry'); await act(async () => { await Promise.resolve(); });
+  expect(reads).toBe(1);
 });
