@@ -379,3 +379,31 @@ test('missing course documents and Flight preserve localized errors and fresh ro
     }
   }
 });
+
+test('shared selection Flight reads only the shared API and isolates anonymous prepared media', async () => {
+  const view = '10000000-0000-4000-8000-000000000001', token = '20000000-0000-4000-8000-000000000002';
+  for (const [base, routeId] of [['/share/performance', 'shared-course-selection-ja'], ['/en/share/performance', 'shared-course-selection-en']]) {
+    const url = `${base}/_selection.rsc?_view=${view}&_request=${token}&_video=7&_routes=${routeId}`;
+    const from = apiRequests.length;
+    const response = await fetch(origin + url);
+    const body = await response.text();
+    assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+    const selection = root.loaderData[routeId].selection;
+    assert.equal(selection.ok, true); assert.equal(selection.slug, 'performance');
+    assert.equal(selection.courseId, 42); assert.equal(selection.videoId, 7);
+    assert.equal(selection.view, view); assert.equal(selection.request, token);
+    assert.deepEqual(selection.playback, { id: 7, source_type: 'uploaded' });
+    assert.ok(root.matches.every(match => match.id !== '../../application-route'));
+    assert.match(body, /share_slug=performance/);
+    assert.doesNotMatch(body, /"transcript":|"videos":|"account":|LegacyApp/);
+    const reads = apiRequests.slice(from);
+    assert.equal(reads.length, 1); assert.equal(reads[0].path, '/api/trpc/courses.shared');
+    const missing = await fetch(origin + url.replace('_video=7', '_video=99'));
+    assert.equal(missing.status, 404); assert.match(await missing.text(), /"ok":false/);
+    const revoked = await fetch(origin + url.replace('/performance/', '/revoked/'));
+    assert.equal(revoked.status, 404); assert.doesNotMatch(await revoked.text(), /private share error|計測用の講義動画/);
+    const outage = await fetch(origin + url, { headers: { Cookie: 'session=unavailable' } });
+    assert.equal(outage.status, 503); assert.doesNotMatch(await outage.text(), /private upstream failure/);
+  }
+});

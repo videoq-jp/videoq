@@ -6,6 +6,8 @@ export default [
   route('en/videos/courses/_page', 'course-page-en-route.tsx', { id: 'course-page-en', caseSensitive: true }),
   route('videos/courses/:id/_selection', 'course-selection-route.tsx', { id: 'course-selection-ja', caseSensitive: true }),
   route('en/videos/courses/:id/_selection', 'course-selection-en-route.tsx', { id: 'course-selection-en', caseSensitive: true }),
+  route('share/:slug/_selection', 'shared-course-selection-route.tsx', { id: 'shared-course-selection-ja', caseSensitive: true }),
+  route('en/share/:slug/_selection', 'shared-course-selection-en-route.tsx', { id: 'shared-course-selection-en', caseSensitive: true }),
   layout('application-route.tsx', [
     index('dashboard-route.tsx', { id: 'home' }),
     route('en', 'dashboard-en-route.tsx', { id: 'en-home', caseSensitive: true }),
