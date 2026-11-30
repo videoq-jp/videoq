@@ -56,3 +56,36 @@ test('uppercase script tags cannot bypass nonce verification', async () => {
     } }),
   })), /WEB_SCRIPT_NONCE_MISMATCH/);
 });
+
+function spaFixture(profile = 'bridge-spa', change = {}) {
+  return async request => {
+    assert.equal(request.method, 'GET'); assert.equal(request.headers.get('Cookie'), null);
+    assert.equal(request.headers.get('Authorization'), null); assert.equal(request.redirect, 'error');
+    const path = new URL(request.url).pathname;
+    if (change[path]) return change[path]();
+    if (path === '/__health/web') return Response.json({ status: 'ok', release: 'release-v2', profile }, { headers: { 'Cache-Control': 'no-store' } });
+    if (path === '/assets/entry-abcdefgh.js') return new Response('export default 1', { headers: { 'Content-Type': 'application/javascript', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+    const headers = { 'X-VideoQ-Release': 'release-v2', 'X-VideoQ-Profile': profile, 'Cache-Control': 'private, no-store', 'Content-Type': 'text/html', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'", 'X-Content-Type-Options': 'nosniff' };
+    if (path === '/login') return new Response('<html><div id="root"></div><script type="module" src="/assets/entry-abcdefgh.js"></script></html>', { headers });
+    return new Response('<html>Not Found</html>', { status: 404, headers });
+  };
+}
+for (const profile of ['bridge-spa', 'recovery-spa']) test(`${profile} uses an explicit SPA contract with static identity limitation`, async () => {
+  const result = await checkWebRelease('https://web.test', 'release-v2', spaFixture(profile), profile);
+  assert.equal(result.profile, profile); assert.equal(result.flightBytes, 0); assert.match(result.staticIdentity, /not observed/);
+});
+test('SPA cannot satisfy RSC checks and roles or old releases cannot be interchanged', async () => {
+  await assert.rejects(checkWebRelease('https://web.test', 'release-v2', spaFixture()), /WEB_PROFILE_NOT_ACTIVE/);
+  await assert.rejects(checkWebRelease('https://web.test', 'release-v2', fixture(), 'bridge-spa'), /WEB_PROFILE_NOT_ACTIVE/);
+  await assert.rejects(checkWebRelease('https://web.test', 'release-v2', spaFixture(), 'recovery-spa'), /WEB_PROFILE_NOT_ACTIVE/);
+  await assert.rejects(checkWebRelease('https://web.test', 'release-v3', spaFixture(), 'bridge-spa'), /WEB_VERSION_NOT_ACTIVE/);
+  await assert.rejects(checkWebRelease('https://web.test', 'release-v2', spaFixture(), 'other'), /EXPECTED_WEB_PROFILE_REQUIRED/);
+});
+test('SPA HTML fallback, public cache and missing MIME cannot masquerade as JS or Flight rejection', async () => {
+  for (const change of [
+    { '/assets/entry-abcdefgh.js': () => new Response('<html>fallback</html>', { headers: { 'Content-Type': 'text/html' } }) },
+    { '/assets/entry-abcdefgh.js': () => new Response('export default 1', { headers: { 'Content-Type': 'application/javascript' } }) },
+    { '/login.rsc': () => new Response('<html>fallback</html>') },
+    { '/login.rsc': () => new Response('0:{}', { status: 404, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/x-component' } }) },
+  ]) await assert.rejects(checkWebRelease('https://web.test', 'release-v2', spaFixture('bridge-spa', change), 'bridge-spa'), /WEB_SPA_/);
+});

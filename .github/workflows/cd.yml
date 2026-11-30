@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# Trusted source policy, changed only by a separately reviewed profile commit.
+# Recovery must retain the union; reverting the entire RSC stack is unsafe.
+env:
+  WEB_RELEASE_PROFILE: rsc
+
 concurrency:
   group: cd-production
   cancel-in-progress: false
@@ -228,6 +233,7 @@ jobs:
     if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.docs == 'true'
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -246,13 +252,26 @@ jobs:
         run: |
           mkdir -p deploy-artifacts/api/worker
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/api/wrangler.jsonc --env production --minify --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/api/worker"
-      - name: Build web application and Worker
+      - name: Read pinned web retention input
         if: needs.changes.outputs.web == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/videoq-jp/videoq/actions/artifacts/15368119718/zip > "$RUNNER_TEMP/legacy-c927.zip"
+          printf '%s  %s\n' 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9' "$RUNNER_TEMP/legacy-c927.zip" | sha256sum --check
+      - name: Build web profiles without production credentials
+        if: needs.changes.outputs.web == 'true'
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
         run: |
           npm run build --workspace @videoq/web
-          mkdir -p deploy-artifacts/web/worker
-          cp -R apps/web/dist deploy-artifacts/web/assets
-          npm exec --workspace @videoq/web -- wrangler deploy --env production --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/web/worker"
+          node apps/web/scripts/assemble-retained-release.mjs "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.retained-producer" "$RUNNER_TEMP/legacy-c927.zip" "$GITHUB_SHA"
+          case "$WEB_RELEASE_PROFILE" in rsc|bridge-spa|recovery-spa) ;; *) exit 1 ;; esac
+          mkdir -p deploy-artifacts
+          cp -R ".retained-producer/release/$WEB_RELEASE_PROFILE" deploy-artifacts/web-release
+          cp -R .retained-producer/release deploy-artifacts/web-profiles
+          node -e 'require("./.github/scripts/deployment-config.cjs").verifyWebRelease("deploy-artifacts/web-release", process.env.WEB_RELEASE_PROFILE, process.env.GITHUB_SHA)'
       - name: Build and validate documentation
         if: needs.changes.outputs.docs == 'true'
         run: |
@@ -267,7 +286,7 @@ jobs:
           path: deploy-artifacts
           if-no-files-found: error
           include-hidden-files: true
-          retention-days: 1
+          retention-days: 7
 
   web-deploy:
     name: Deploy web (prebuilt Cloudflare artifact)
@@ -303,7 +322,7 @@ jobs:
           name: application-${{ needs.changes.outputs.sha }}
           path: deploy-artifacts
       - name: Generate upload-only config from trusted main
-        run: node .github/scripts/deployment-config.cjs web deploy-artifacts deployment.json
+        run: node .github/scripts/deployment-config.cjs web deploy-artifacts/web-release deployment.json "$WEB_RELEASE_PROFILE" "$GITHUB_SHA"
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.15.1
@@ -323,7 +342,7 @@ jobs:
       - name: Verify deployed web version, private HTML and Flight
         env:
           WEB_VERSION: ${{ steps.web-release.outputs.version_id }}
-        run: node .github/scripts/check-web-release.cjs https://videoq.jp "$WEB_VERSION"
+        run: node .github/scripts/check-web-release.cjs https://videoq.jp "$WEB_VERSION" "$WEB_RELEASE_PROFILE"
 
   docs-deploy:
     name: Deploy docs (prebuilt Cloudflare artifact)
