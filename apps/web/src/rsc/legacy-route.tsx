@@ -5,6 +5,7 @@ import { isPublicAuthPath } from '../lib/authConfig'
 import { isKnownPath } from '../lib/seo'
 import { resolveFirstByteCopy } from '../lib/pageCopy'
 import { checkedQuery } from '../server/query.server'
+import { sharedCourseData } from '../server/shared-course.server'
 export { ServerErrorBoundary } from './RouteError'
 
 export async function loader() {
@@ -20,7 +21,7 @@ export async function loader() {
     if (path === '/admin' && !(await checkedQuery(scope.rpc.account.me.query())).is_admin) throw new Response(null, { status: 403 })
   }
   const share = path.match(/^\/share\/([^/]+)$/)
-  if (share) await checkedQuery(scope.rpc.courses.shared.query({ slug: decodeURIComponent(share[1]) }))
+  if (share) await sharedCourseData()
   const copy = resolveFirstByteCopy(scope.locale, path)
   return { locale: scope.locale, title: copy.title, description: copy.description }
 }
