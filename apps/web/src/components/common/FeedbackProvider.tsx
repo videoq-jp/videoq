@@ -25,7 +25,7 @@ interface ToastItem extends Required<Omit<ToastOptions, 'durationMs'>> {
   id: number;
 }
 
-export function FeedbackProvider({ children }: { children: ReactNode }) {
+export function FeedbackProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const { t } = useTranslation();
   const location = useLocation();
   const navigationKey = `${location.pathname}${location.search}${location.hash}`;
@@ -47,7 +47,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const visibleConfirmRequest =
-    confirmRequest && confirmRequest.navigationKey === navigationKey
+    enabled && confirmRequest && confirmRequest.navigationKey === navigationKey
       ? confirmRequest
       : null;
   const isConfirmOpen = !!visibleConfirmRequest;
@@ -72,7 +72,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     current.resolve(confirmed);
   }, [confirmDialogRef]);
 
+  useLayoutEffect(() => { if (!enabled) resolveConfirm(false); }, [enabled, resolveConfirm]);
+
   const requestConfirmation = useCallback((options: ConfirmOptions) => {
+    if (!enabled) return Promise.resolve(false);
     return new Promise<boolean>((resolve) => {
       activeConfirmRequest.current?.resolve(false);
 
@@ -84,7 +87,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       activeConfirmRequest.current = nextRequest;
       setConfirmRequestState(nextRequest);
     });
-  }, [navigationKey]);
+  }, [navigationKey, enabled]);
 
   useLayoutEffect(() => {
     if (previousNavigationKey.current === navigationKey) {
@@ -100,7 +103,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         setConfirmRequestState((latest) => (latest === current ? null : latest));
       });
     }
-  }, [navigationKey]);
+  }, [navigationKey, enabled]);
 
   const dismissToast = useCallback((id: number) => {
     window.clearTimeout(toastTimers.current.get(id));
@@ -109,6 +112,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toast = useCallback((options: ToastOptions) => {
+    if (!enabled) return;
     const id = nextToastId.current;
     nextToastId.current += 1;
     const item: ToastItem = {
@@ -122,7 +126,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     if (options.durationMs !== 0) {
       toastTimers.current.set(id, window.setTimeout(() => dismissToast(id), options.durationMs ?? 4000));
     }
-  }, [dismissToast]);
+  }, [dismissToast, enabled]);
 
   const contextValue = useMemo<FeedbackContextValue>(() => ({
     requestConfirmation,
@@ -175,7 +179,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         </Dialog>
       )}
 
-      {toasts.length > 0 && (
+      {enabled && toasts.length > 0 && (
         <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 flex w-[min(calc(100%-2rem),24rem)] flex-col gap-2 max-lg:bottom-[calc(5rem+env(safe-area-inset-bottom))]">
           {toasts.map((toastItem) => (
             <div

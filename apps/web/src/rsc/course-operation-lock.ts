@@ -1,4 +1,4 @@
-export type CourseOperationKind = 'library' | 'edit' | 'remove' | 'reorder' | 'delete' | 'leave';
+export type CourseOperationKind = 'library' | 'edit' | 'share' | 'remove' | 'reorder' | 'delete' | 'leave';
 /** One synchronous lease per mounted course; old releases never unlock a newer operation. */
 export function courseOperationLock() {
   let active = false;
