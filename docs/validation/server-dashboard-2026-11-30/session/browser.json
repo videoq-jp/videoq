@@ -1,0 +1,65 @@
+{
+  "environment": "Synthetic local workerd and fixture cookies",
+  "actualTabRestore": {
+    "h1": "更新後ユーザー",
+    "subject": "member",
+    "visible": true,
+    "flightRequests": 3
+  },
+  "observedAt": "2026-11-29T15:14:22.352Z",
+  "historyRestore": {
+    "persisted": "not-restored",
+    "navigationType": "back_forward",
+    "h1": "更新後ユーザー",
+    "visible": true,
+    "limitation": "Back/forward loaded a new document; actual BFCache restoration was not observed."
+  },
+  "legacyAccountSwitch": {
+    "path": "/en/videos",
+    "subject": "admin",
+    "navigationType": "reload",
+    "leakedBeforeReload": "false"
+  },
+  "logout": {
+    "failedLogoutShowsErrorAndFreshContent": true,
+    "successfulLogoutUrl": "http://videoq-dashboard.localhost:62977/en/login",
+    "privateHeadingAbsent": true
+  },
+  "legacyRoundTrip": true,
+  "files": [
+    "assets/ApplicationLink-DGcUb2yY.js",
+    "assets/SessionBoundary-vGYGOCUN.js",
+    "assets/dashboard-en-route-CyvSjDLL.js",
+    "assets/dashboard-route-BuxJQgFQ.js",
+    "assets/entry.rsc-Cmi3YVLe.js",
+    "assets/index-0dyHt7sB.js",
+    "assets/react-Cn0nAPxG.js",
+    "assets/rolldown-runtime-XKyaHtl9.js",
+    "assets/root-ClJSCy1f.js",
+    "assets/router-9mAFy2aU.js",
+    "assets/session-events-HVVAIf7r.js"
+  ],
+  "expectedFiles": [
+    "assets/ApplicationLink-DGcUb2yY.js",
+    "assets/SessionBoundary-vGYGOCUN.js",
+    "assets/dashboard-en-route-CyvSjDLL.js",
+    "assets/dashboard-route-BuxJQgFQ.js",
+    "assets/entry.rsc-Cmi3YVLe.js",
+    "assets/index-0dyHt7sB.js",
+    "assets/react-Cn0nAPxG.js",
+    "assets/rolldown-runtime-XKyaHtl9.js",
+    "assets/root-ClJSCy1f.js",
+    "assets/router-9mAFy2aU.js",
+    "assets/session-events-HVVAIf7r.js"
+  ],
+  "gzipBytes": 124404,
+  "outage": {
+    "heading": "Temporarily unavailable",
+    "privateContentAbsent": true
+  },
+  "expiry": {
+    "url": "http://videoq-dashboard.localhost:62977/en/login?next=%2Fen%2Fvideos",
+    "privateContentAbsent": true
+  },
+  "release": "732c7493-ac38-4be8-88c6-c58057d5ebcd"
+}

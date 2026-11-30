@@ -3,6 +3,7 @@ import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { TRPCClientError } from '@trpc/client';
 import { getApiError } from '../api-error';
 import { startLandingVisit, completeSignupTracking } from '../landingAnalytics';
+import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
 
 vi.unmock('@/lib/api');
 
@@ -211,6 +212,25 @@ describe('ApiClient protocol adapters', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('hides server-owned content before logout and requests a fresh server check if logout fails', async () => {
+    const events: string[] = [];
+    const changing = () => { events.push('changing'); };
+    const checking = () => { events.push('checking'); };
+    window.addEventListener(SESSION_CHANGING_EVENT, changing);
+    window.addEventListener(SESSION_CHECK_EVENT, checking);
+    try {
+      authClientMock.signOut.mockImplementationOnce(async () => {
+        expect(events).toEqual(['changing']);
+        throw new Error('Unavailable');
+      });
+      await expect(client.logout()).rejects.toThrow('Unavailable');
+      expect(events).toEqual(['changing', 'checking']);
+    } finally {
+      window.removeEventListener(SESSION_CHANGING_EVENT, changing);
+      window.removeEventListener(SESSION_CHECK_EVENT, checking);
+    }
   });
 
   it('rejects logout when Better Auth returns an error', async () => {

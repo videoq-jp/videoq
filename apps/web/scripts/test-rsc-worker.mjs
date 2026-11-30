@@ -78,7 +78,10 @@ test('workerd serves private HTML and Flight through a local API Service Binding
     assert.equal(response.headers.get('cache-control'), 'private, no-store', path);
     const body = await response.text();
     if (locale) assert.match(body, new RegExp(`<html lang="${locale}"`));
-    if (path === '/' || path === '/en/') assert.ok(body.includes(locale === 'en' ? 'Loading…' : '読み込み中…'), 'private home must render the application route');
+    if (path === '/' || path === '/en/') {
+      assert.match(body, /<h1[^>]*>計測ユーザー(?:さん)?<\/h1>/, 'private home must render account content');
+      assert.doesNotMatch(body, /performance@example\.test|\/assets\/LegacyApp-/);
+    }
     if (path.endsWith('.rsc')) assert.match(response.headers.get('content-type'), /^text\/x-component/);
     assert.doesNotMatch(body, /private API error/);
   }));
@@ -151,6 +154,33 @@ test('pricing fails closed when account or catalog lookup is unavailable', async
   const html = await response.text();
   assert.match(html, /Pricing or account information is unavailable/);
   assert.doesNotMatch(html, /<form method="post"|private upstream failure/);
+});
+
+
+test('the delayed-flight fixture holds a complete real renderer response until release', { timeout: 5000 }, async () => {
+  const control = '/__fixture/held-flight?case=node-complete';
+  let delivered = false;
+  const pending = fetch(new URL('/en/_.rsc', origin), { headers: { Cookie: 'better-auth.session_token=member', 'X-VideoQ-Fixture-Hold': 'node-complete' } }).then(response => { delivered = true; return response; });
+  try {
+    const deadline = Date.now() + 3000;
+    let record;
+    do {
+      record = await (await harness.fetch(control)).json();
+      if (record?.phase === 'ready') break;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    } while (Date.now() < deadline);
+    assert.equal(record?.phase, 'ready');
+    assert.equal(record.status, 200);
+    assert.ok(record.bytes > 1000);
+    assert.equal(delivered, false, 'The complete response must not arrive before release');
+  } finally { await harness.fetch(control, { method: 'POST' }); }
+  const response = await pending;
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /"type":"render"/);
+  assert.match(body, /計測ユーザー/);
+  assert.match(body, /計測用の講義動画/);
+  assert.equal((await (await harness.fetch(control)).json()).phase, 'released');
 });
 
 test('workerd personalizes public mastheads without changing or caching the static body', async () => {

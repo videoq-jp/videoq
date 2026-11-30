@@ -1,0 +1,8 @@
+import { dashboardLoader } from '../server/dashboard.server';
+import { ServerDashboard } from './ServerDashboard';
+export { ServerErrorBoundary } from './RouteError';
+
+export const loader = dashboardLoader;
+
+export function meta({ loaderData }: { loaderData?: { title: string } }) { return [{ title: loaderData?.title ?? 'VideoQ' }]; }
+export function ServerComponent() { return <ServerDashboard />; }
