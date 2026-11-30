@@ -1,3 +1,7 @@
+import { apiClient } from '../lib/api';
+import type { TFunction } from 'i18next';
+import { ServerCourseChat } from './ServerCourseChat';
+import { ChatPanel } from '../components/chat/ChatPanel';
 import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
@@ -19,6 +23,7 @@ const course: Course = { id: 42, name: 'Course', description: '', display_order:
 const read = vi.fn();
 const props: CourseChatIslandProps = { subject: 'member', courseId: 42, locale: 'en', admitted: true, canManage: true, loading: <p role="status">Loading chat</p>, failure: <p role="alert">Chat unavailable</p>, onVideoPlay: vi.fn(), onComposerFocus: vi.fn() };
 beforeEach(() => {
+  localStorage.clear();
   session.isPending = false; session.data = { user: { id: 'member' } }; language.value = 'en'; listeners.clear(); clients.mockReset();
   read.mockReset().mockResolvedValue(course); globalThis.__setMockLanguage('en'); globalThis.__setTrpcHandler('courses.get', read);
 });
@@ -52,4 +57,45 @@ it('adopts the prepared composer draft once and never overwrites subsequent typi
   expect(input).toHaveValue('Prepared draft'); fireEvent.change(input, { target: { value: 'Continued typing' } });
   root.rerender(<CourseChatIsland {...props} initialInput="Old snapshot" />); expect(input).toHaveValue('Continued typing');
   root.rerender(<CourseChatIsland {...props} admitted={false} initialInput="Old snapshot" />); expect(input).toHaveValue('Continued typing');
+});
+
+it('prepares the original initial chat DOM without reading the course or importing on mount', () => {
+  const t = ((key: string) => key) as TFunction;
+  const original = render(<ChatPanel courseId={42} showTitle={false} showHistory className="min-h-0 flex-1 border-0" />);
+  const normalize = (container: HTMLElement) => {
+    const clone = container.cloneNode(true) as HTMLElement;
+    for (const node of clone.querySelectorAll('*')) {
+      const attrs = [...node.attributes].sort((a, b) => a.name.localeCompare(b.name));
+      for (const attr of attrs) node.removeAttribute(attr.name);
+      for (const attr of attrs) node.setAttribute(attr.name, attr.value);
+    }
+    return clone.innerHTML;
+  };
+  const expected = normalize(original.container); original.unmount(); read.mockClear();
+  const prepared = render(<ServerCourseChat subject="member" courseId={42} locale="en" canManage t={t} onVideoPlay={vi.fn()} onComposerFocus={vi.fn()} />);
+  expect(normalize(prepared.container)).toBe(expected); expect(read).not.toHaveBeenCalled();
+});
+it('hands the prepared history action to the complete original chat history', async () => {
+  const history = vi.fn().mockResolvedValue({ data: [], meta: { total: 0, limit: 100, offset: 0 } });
+  globalThis.__setTrpcHandler('chat.history', history);
+  const t = ((key: string) => key) as TFunction;
+  render(<ServerCourseChat subject="member" courseId={42} locale="en" canManage t={t} onVideoPlay={vi.fn()} onComposerFocus={vi.fn()} />);
+  expect(history).not.toHaveBeenCalled(); fireEvent.click(screen.getByRole('button', { name: 'chat.history' }));
+  await waitFor(() => expect(history).toHaveBeenCalledExactlyOnceWith({ courseId: 42, limit: 100, offset: 0 }));
+  expect(screen.getByRole('button', { name: 'chat.history' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('sends a prepared Enter question through the full original ChatPanel once', async () => {
+  const stream = vi.spyOn(apiClient, 'chatStream').mockImplementation(async function* () {
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Answer' };
+    yield { type: 'done', chat_log_id: 42, feedback: null };
+  });
+  const t = ((key: string) => key) as TFunction;
+  render(<ServerCourseChat subject="member" courseId={42} locale="en" canManage t={t} onVideoPlay={vi.fn()} onComposerFocus={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText('chat.placeholder'), { target: { value: 'Prepared question' } });
+  fireEvent.keyDown(screen.getByLabelText('chat.placeholder'), { key: 'Enter' });
+  await waitFor(() => expect(stream).toHaveBeenCalledTimes(1));
+  expect(stream.mock.calls[0][0].messages).toEqual([{ role: 'user', content: 'Prepared question' }]);
+  expect(stream.mock.calls[0][0].course_id).toBe(42);
+  await waitFor(() => expect(screen.getByLabelText('chat.placeholder')).toHaveValue(''));
 });

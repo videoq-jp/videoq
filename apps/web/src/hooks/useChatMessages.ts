@@ -315,7 +315,7 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
       send: input => feedbackMutation.mutateAsync(input),
       apply: (id, result) => { if (current()) setMessages(prev => applyChatFeedback(prev, id, result.feedback)); },
       refresh: async (id, result) => {
-        if (!current()) return;
+        if (!current()) { await updateAfterChatFeedback(queryClient, id, result, { refetch: false }); return; }
         const refresh = async () => { if (current()) await updateAfterChatFeedback(queryClient, id, result); };
         if (admission.current) await refresh();
         else deferredFeedbackRefresh.current.set(chatLogId, refresh);

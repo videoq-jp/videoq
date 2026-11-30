@@ -5,8 +5,8 @@ import { preparedElement } from './prepared-element';
 import { loadCourseChat } from './course-chat-loader';
 import type { CourseChatIslandProps } from './course-chat-contract';
 
-type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput' | 'onComposerMount' | 'initialSend' | 'onInitialSendAccepted'> & { initial: ReactNode };
-type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void; inputRef: (node: HTMLInputElement | null) => void; focused: () => void; blurred: (related: EventTarget | null) => void; send: () => void; sending: boolean };
+type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput' | 'onComposerMount' | 'initialSend' | 'onInitialSendAccepted' | 'initialTab'> & { initial: ReactNode };
+type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void; inputRef: (node: HTMLInputElement | null) => void; focused: () => void; blurred: (related: EventTarget | null) => void; send: () => void; sending: boolean; tab: (tab: 'chat' | 'history') => void };
 const Context = createContext<Control | null>(null);
 function useChat() { const value = useContext(Context); if (!value) throw new Error('Missing prepared course chat'); return value; }
 class ChatFailure extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -21,6 +21,7 @@ export function CourseChat(props: Props) {
 function ScopedChat(props: Props) {
   const admitted = useSessionAdmission(props.subject);
   const [draft, change] = useState('');
+  const [initialTab, setInitialTab] = useState<'chat' | 'history'>('chat');
   const [initialSend, setInitialSend] = useState<{ id: string; question: string } | undefined>();
   const pendingSend = useRef(false);
   const acceptSend = useCallback((id: string) => { setInitialSend(current => current?.id === id ? undefined : current); pendingSend.current = false; }, []);
@@ -48,9 +49,9 @@ function ScopedChat(props: Props) {
     pendingSend.current = true; setInitialSend({ id: crypto.randomUUID(), question: draft }); activate();
   };
   const Island = state.Island;
-  return <Context value={{ draft, admitted, change, activate, retry, inputRef, focused, blurred, send, sending: !!initialSend }}>
+  return <Context value={{ draft, admitted, change, activate, retry, inputRef, focused, blurred, send, sending: !!initialSend, tab: tab => { if (admitted && (tab !== 'history' || props.canManage)) { setInitialTab(tab); activate(); } } }}>
     {state.requested ? <ChatFailure key={state.generation} fallback={<>{props.initial}{props.failure}</>}>
-      <Suspense fallback={props.initial}><Island {...props} admitted={admitted} initialInput={draft} initialSend={initialSend} onInitialSendAccepted={acceptSend} onComposerMount={inputRef} loading={props.initial} /></Suspense>
+      <Suspense fallback={props.initial}><Island {...props} admitted={admitted} initialInput={draft} initialTab={initialTab} initialSend={initialSend} onInitialSendAccepted={acceptSend} onComposerMount={inputRef} loading={props.initial} /></Suspense>
     </ChatFailure> : props.initial}
   </Context>;
 }
@@ -74,4 +75,9 @@ export function CourseChatRetry({ template }: { template: ReactNode }) {
 export function CourseChatSend({ template }: { template: ReactNode }) {
   const chat = useChat();
   return cloneElement(preparedElement<ComponentProps<'button'>>(template), { disabled: !chat.admitted || chat.sending || !chat.draft.trim(), onClick: chat.send });
+}
+
+export function CourseChatTab({ tab, template }: { tab: 'chat' | 'history'; template: ReactNode }) {
+  const chat = useChat();
+  return cloneElement(preparedElement<ComponentProps<'button'>>(template), { disabled: !chat.admitted, onClick: () => chat.tab(tab) });
 }

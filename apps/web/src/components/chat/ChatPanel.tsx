@@ -17,6 +17,7 @@ import { ChatPanelFrame, ChatPanelLoading, ChatLoadingContent, ChatSuggestedQues
 export interface ChatPanelProps {
   admitted?: boolean;
   initialInput?: string;
+  initialTab?: 'chat' | 'history';
   initialSend?: { id: string; question: string };
   onInitialSendAccepted?: (id: string) => void;
   onComposerMount?: (input: HTMLInputElement | null) => void;
@@ -49,6 +50,7 @@ function ChatPanelSession({
   courseId,
   admitted = true,
   initialInput,
+  initialTab = 'chat',
   initialSend,
   onInitialSendAccepted,
   onComposerMount,
@@ -63,7 +65,7 @@ function ChatPanelSession({
   onComposerFocus,
 }: ChatPanelProps & { storageKey: string }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<PanelTab>('chat');
+  const [tab, setTab] = useState<PanelTab>(showHistory ? initialTab : 'chat');
 
   const conversations = useChatConversations({ courseId, shareToken, storageKey, showList: false, admitted });
   const [initialDraftConversation] = useState(conversations.selected.id);

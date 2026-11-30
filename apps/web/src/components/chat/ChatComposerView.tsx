@@ -1,4 +1,4 @@
-import type { KeyboardEvent, Ref } from 'react';
+import type { KeyboardEvent, Ref, ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { Button } from '@/components/ui/button';
@@ -30,8 +30,7 @@ export function ChatComposerView({
   inputRef,
 }: ChatComposerViewProps) {
   return (
-    <div className="shrink-0 border-t border-solid-gray-420 p-3 sm:p-4">
-      <div className="relative">
+    <ChatComposerFieldsView input={
         <Input
           ref={inputRef}
           onFocus={onFocus}
@@ -43,7 +42,7 @@ export function ChatComposerView({
           className="w-full pr-16"
           aria-label={placeholder}
         />
-        <Button
+      } send={<Button
           type="button"
           variant="solid"
           size="xs"
@@ -53,8 +52,11 @@ export function ChatComposerView({
           aria-label={sendLabel}
         >
           {isLoading ? <InlineSpinner className="h-4 w-4" /> : <Send className="h-4 w-4" />}
-        </Button>
-      </div>
-    </div>
+        </Button>} />
   );
+}
+
+/** Original composer structure, allowing the Server to prepare its input and button. */
+export function ChatComposerFieldsView({ input, send }: { input: ReactNode; send: ReactNode }) {
+  return <div className="shrink-0 border-t border-solid-gray-420 p-3 sm:p-4"><div className="relative">{input}{send}</div></div>;
 }
