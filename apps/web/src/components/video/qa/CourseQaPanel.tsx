@@ -1,4 +1,4 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { qaCapabilities } from '@/application/qa-access';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 
+/** Presentation phase is a UI gate, never a substitute for Server authorization. */
+export type CourseQaPresentation = (view: ReactNode, phase: 'loading' | 'admitted' | 'paused') => ReactNode;
 interface Props {
   courseId: number;
   shareSlug?: string;
@@ -26,12 +28,17 @@ interface Props {
   active: boolean;
   admitted?: boolean;
   onVideoPlay: (id: number, time: string) => void;
+  /** Pure view adapter. State, requests and completion belong to this controller. */
+  present?: CourseQaPresentation;
 }
 export function CourseQaPanel(props: Props) {
   const session = useAuthSession();
   const { t } = useTranslation();
-  if (session.isPending) return <InlineLoading message={t('qa.loading')} />;
-  return <QaSession key={JSON.stringify([props.courseId, props.shareSlug, session.data?.user.id])} {...props} />;
+  if (session.isPending) {
+    const loading = <InlineLoading message={t('qa.loading')} />;
+    return props.present ? props.present(loading, 'loading') : loading;
+  }
+  return <CourseQaController key={JSON.stringify([props.courseId, props.shareSlug, session.data?.user.id])} {...props} />;
 }
 
 function Author({ author, date }: { author: QaQuestion['author']; date: string }) {
@@ -66,7 +73,7 @@ function PostForm({ title, body, onTitleChange, onBodyChange, onSubmit, onCancel
   </form>;
 }
 
-function QaSession({ courseId, shareSlug, videoId, videoTitle, active, admitted = true, onVideoPlay }: Props) {
+function CourseQaController({ courseId, shareSlug, videoId, videoTitle, active, admitted = true, onVideoPlay, present }: Props) {
   const { t } = useTranslation();
   const location = useI18nLocation();
   const id = useId();
@@ -167,7 +174,7 @@ function QaSession({ courseId, shareSlug, videoId, videoTitle, active, admitted 
     })}>{t('qa.deleteQuestion')}</Button>}
   </div>;
 
-  return <div className="space-y-5 py-4 text-solid-gray-800" inert={!admitted ? true : undefined}>
+  const view = <div className="space-y-5 py-4 text-solid-gray-800" inert={!admitted ? true : undefined}>
     {error && <MessageAlert type="error" message={t('qa.operationError')} />}
     {selected ? <>
       <Button type="button" variant="text" size="sm" disabled={busy} onClick={back}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('qa.back')}</Button>
@@ -265,4 +272,5 @@ function QaSession({ courseId, shareSlug, videoId, videoTitle, active, admitted 
       </>}
     </>}
   </div>;
+  return present ? present(view, admitted ? 'admitted' : 'paused') : view;
 }

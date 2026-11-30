@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { QaQuestion, QaReply } from '@videoq/trpc';
 import { CourseQaPanel } from '../CourseQaPanel';
+import type { CourseQaPresentation } from '../CourseQaPanel';
 import { CourseLearningDetails } from '../../CourseLearningDetails';
 
 const question: QaQuestion = {
@@ -22,6 +23,7 @@ const props = { courseId: 5, videoId: 7, videoTitle: 'Matrices', active: true, o
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(`qa.${label}`), { target: { value } });
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const open = async () => fireEvent.click(await screen.findByRole('button', { name: question.title }));
+const presentation = (slot: string): CourseQaPresentation => (view, phase) => <section key={slot} data-testid="qa-presentation" data-phase={phase}>{view}</section>;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -47,6 +49,53 @@ it('keeps Q&A lazy, preserves drafts across learning tabs and shows an empty ove
   expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Keep this text');
   click('common.actions.cancel');
   expect(await screen.findByRole('button', { name: question.title })).toBeVisible();
+});
+
+it('keeps the unsent form in the controller when its presentation subtree is replaced, then cancels normally', async () => {
+  const root = render(<CourseQaPanel {...props} present={presentation('mobile')} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Responsive title'); change('questionBody', 'Responsive body');
+  const previousInput = screen.getByLabelText('qa.questionBody');
+  root.rerender(<CourseQaPanel {...props} present={presentation('desktop')} />);
+  expect(screen.getByLabelText('qa.questionBody')).not.toBe(previousInput);
+  expect(screen.getByLabelText('qa.questionTitle')).toHaveValue('Responsive title');
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Responsive body');
+  root.rerender(<CourseQaPanel {...props} present={presentation('mobile')} />);
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Responsive body');
+  click('common.actions.cancel');
+  expect(await screen.findByRole('button', { name: 'qa.ask' })).toBeVisible();
+  expect(mutations.ask).not.toHaveBeenCalled();
+});
+
+it('keeps one in-flight write and its paused success across presentation replacement', async () => {
+  const scoped = { ...props, courseId: 601 };
+  let finish!: () => void;
+  mutations.ask.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ id: question.id }); }));
+  const root = render(<CourseQaPanel {...scoped} present={presentation('mobile')} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Submitted responsive title'); change('questionBody', 'Submitted responsive body'); click('qa.publish');
+  await waitFor(() => expect(mutations.ask).toHaveBeenCalledTimes(1));
+  root.rerender(<CourseQaPanel {...scoped} admitted={false} present={presentation('desktop')} />);
+  expect(screen.getByTestId('qa-presentation')).toHaveAttribute('data-phase', 'paused');
+  await act(async () => { finish(); });
+  expect(screen.getByLabelText('qa.questionBody')).toHaveValue('Submitted responsive body');
+  expect(get.mock.calls.filter(([input]) => input.courseId === scoped.courseId)).toHaveLength(0);
+  root.rerender(<CourseQaPanel {...scoped} present={presentation('mobile')} />);
+  expect(await screen.findByRole('heading', { name: question.title })).toBeVisible();
+  expect(screen.getByTestId('qa-presentation')).toHaveAttribute('data-phase', 'admitted');
+  expect(mutations.ask).toHaveBeenCalledTimes(1);
+});
+
+it('replaces the presented form with loading and does not read QA during a pending identity check', async () => {
+  const root = render(<CourseQaPanel {...props} present={presentation('mobile')} />);
+  await screen.findByRole('button', { name: 'qa.ask' }); click('qa.ask');
+  change('questionTitle', 'Old identity title'); change('questionBody', 'Old identity body');
+  const reads = list.mock.calls.length;
+  globalThis.__setMockAuthSession(null, true);
+  root.rerender(<CourseQaPanel {...props} present={presentation('desktop')} />);
+  expect(screen.getByTestId('qa-presentation')).toHaveAttribute('data-phase', 'loading');
+  expect(screen.queryByLabelText('qa.questionBody')).not.toBeInTheDocument();
+  expect(list).toHaveBeenCalledTimes(reads); expect(mutations.ask).not.toHaveBeenCalled();
 });
 
 it('publishes a lecture question, opens it and submits an answer with course access', async () => {

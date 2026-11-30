@@ -1,0 +1,33 @@
+{
+  "sourceBase": "6dd2973af6bf1921705a5e81d965abe80ebe84d9",
+  "sourceFilesSha256": {
+    "apps/web/src/components/video/qa/CourseQaPanel.tsx": "e404ce0e1db143534209c2e9c87264c8e7685f43736ee73c0dc9ae8bc15c8554",
+    "apps/web/src/components/video/qa/__tests__/CourseQaPanel.test.tsx": "8d7b1b545d1fe64825031b96b950a4fced1f76e56ecce92472cf882e2dfe0baa"
+  },
+  "stage": 1,
+  "responsiveConnected": false,
+  "checks": {
+    "unit": {
+      "files": 208,
+      "tests": 2288,
+      "passed": true,
+      "lines": 96.1,
+      "branches": 86.98
+    },
+    "typecheck": true,
+    "changedLint": true,
+    "rscBuild": true,
+    "javascriptRegression": true,
+    "sharedStaticGzip": {
+      "ja": 149852,
+      "en": 149480,
+      "limit": 150000
+    }
+  },
+  "limitations": [
+    "JSDOM controller/presentation tests; no real viewport evidence for this stage",
+    "SPA dist not rebuilt locally; shared RSC captured from current build",
+    "RSC persistent controller/bridge and owner/resize acceptance pending"
+  ],
+  "overallAcceptance": false
+}
