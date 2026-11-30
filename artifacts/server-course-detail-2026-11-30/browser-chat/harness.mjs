@@ -3,18 +3,34 @@ import { readFile } from 'node:fs/promises';
 import { createRendererServer } from '../../../apps/web/scripts/rsc-node-server.mjs';
 import { createPerformanceServer } from '../../../apps/web/scripts/performance-server.mjs';
 import { createRequestListener } from '@remix-run/node-fetch-server';
-import { fixtureStreamEvents } from '../../../apps/web/scripts/performance-fixtures.mjs';
+import { fixtureStreamEvents, fixtureAnswer } from '../../../apps/web/scripts/performance-fixtures.mjs';
 import { appendFile } from 'node:fs/promises';
 import baseApi from '../../../apps/web/scripts/fixtures/rsc-api.mjs';
+const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
+const populatedHistory = process.env.VIDEOQ_HISTORY === 'populated';
+const history = [
+  { id: 102, course: 42, asked_by: { user_id: 'fixture-learner', username: 'Fixture Learner', email: 'learner@example.test' }, question: 'Saved learner question', answer: fixtureAnswer, is_shared_origin: false, feedback: 'good', created_at: '2026-09-02T00:00:00.000Z' },
+  { id: 101, course: 42, asked_by: null, question: 'Saved shared-link question', answer: fixtureAnswer, is_shared_origin: true, feedback: 'bad', created_at: '2026-09-01T00:00:00.000Z' },
+];
 const api = { async fetch(request) {
   const url = new URL(request.url);
+  if (populatedHistory && url.pathname === '/api/chat/courses/42/history.csv') {
+    await appendFile(logPath, JSON.stringify({ kind: 'csv', path: url.pathname }) + '\n');
+    return new Response('id,question\r\n102,Saved learner question\r\n101,Saved shared-link question\r\n', { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="fixture-course-42.csv"', 'Cache-Control': 'no-store' } });
+  }
   if (url.pathname === '/api/chat/messages/stream' && request.method === 'POST') {
     const input = await request.json();
-    await appendFile('/tmp/videoq-history-browser-requests.jsonl', JSON.stringify({ kind: 'stream', input }) + '\n');
+    await appendFile(logPath, JSON.stringify({ kind: 'stream', input }) + '\n');
     return new Response(fixtureStreamEvents.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''), { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
   }
-  if(url.pathname.startsWith('/api/trpc/')) await appendFile('/tmp/videoq-history-browser-requests.jsonl',JSON.stringify({kind:'trpc',path:url.pathname,input:url.searchParams.get('input')})+'\n');
-  return baseApi.fetch(request);
+  if(url.pathname.startsWith('/api/trpc/')) await appendFile(logPath,JSON.stringify({kind:'trpc',path:url.pathname,input:url.searchParams.get('input')})+'\n');
+  const response = await baseApi.fetch(request);
+  const names = url.pathname.slice('/api/trpc/'.length).split(',');
+  if (populatedHistory && url.pathname.startsWith('/api/trpc/') && names.includes('chat.history')) {
+    const data = await response.json();
+    return Response.json(data.map((item, index) => names[index] === 'chat.history' ? { result: { data: { data: history, meta: { total: history.length, limit: 100, offset: 0 } } } } : item));
+  }
+  return response;
 }};
 if (!process.env.VIDEOQ_ORIGINAL_DIST) throw new Error('Set VIDEOQ_ORIGINAL_DIST to the original comparison build');
 const renderer = await createRendererServer({ apiOrigin: 'https://api.fixture.invalid', release: 'fidelity-fixture', environment: 'test', fetchApi: request => api.fetch(request) });

@@ -21,3 +21,5 @@ VIDEOQ_ORIGINAL_DIST=/absolute/path/to/original/apps/web/dist node artifacts/ser
 ```
 
 表示される2つの loopback URL の `/en/videos/courses/42` で比較。合成認証Cookie `better-auth.session_token=member` を使う。ログは `/tmp/videoq-history-browser-requests.jsonl` へ追記する。既存ログとの混在に注意。このハーネスはローカル検証専用で、デプロイしない。
+
+履歴ありを再現する場合は `VIDEOQ_HISTORY=populated`、別のログに分ける場合は `VIDEOQ_BROWSER_LOG=/absolute/path/to/requests.jsonl` を指定する。既定の履歴は空のまま。履歴ありの検証範囲と制限は `../browser-populated-history/` を参照。

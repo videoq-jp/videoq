@@ -1,0 +1,67 @@
+{
+  "applicationSource": "0bfcfe5b",
+  "baselineHead": "ecd645ad",
+  "original": "f6b9bb3e comparison build",
+  "harness": "../browser-chat/harness.mjs with VIDEOQ_HISTORY=populated",
+  "browser": "Chrome fallback after verified Ego input visibility issue",
+  "viewports": {
+    "desktop": [
+      1440,
+      1000
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "history": [
+    "Two ordered saved rows render: named learner with synthetic email, shared-link visitor without identity",
+    "Formatted answer, math/table, citations and good/bad feedback render",
+    "CSV control enabled",
+    "No document horizontal overflow at 390x844"
+  ],
+  "comparison": [
+    {
+      "size": [
+        1440,
+        1000
+      ],
+      "differenceBoundingBox": [
+        447,
+        303,
+        529,
+        401
+      ],
+      "interpretation": "Differences confined to video loading/playback display; history UI pixels match."
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "differenceBoundingBox": [
+        0,
+        79,
+        225,
+        209
+      ],
+      "interpretation": "Differences confined to video loading/playback display; history UI pixels match."
+    }
+  ],
+  "csv": {
+    "browserRequests": 1,
+    "fixtureResponse": "HTTP 200 text/csv; filename fixture-course-42.csv; expected two synthetic rows verified by separate HTTP check",
+    "savedFile": "Unverified: download event timed out; access to chrome://downloads rejected by browser URL security policy. No circumvention attempted."
+  },
+  "fixtureValidation": [
+    "Node syntax check passed",
+    "Live mixed courses.get/chat.history batch preserved both result schemas",
+    "Live CSV headers and exact body matched expected synthetic fixture"
+  ],
+  "limits": [
+    "No downloaded file inspected; do not mark CSV end-to-end acceptance complete",
+    "Japanese populated history, actual BFCache and full owner/late-response/delete acceptance remain",
+    "Shared-course/video-detail/admin final JS targets remain incomplete"
+  ],
+  "applicationSourceChanges": "None; only local reproducibility harness and evidence changed"
+}
