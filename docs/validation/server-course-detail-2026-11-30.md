@@ -625,3 +625,12 @@ Source `287652d7` はダイアログの同じloading／failure／cancel／retry�
 日英detailの初期JS計測が193,969/192,060 Bから178,840/177,902 Bへ減り、180,000 B gateを両方通過。budget command exit0、既存上限・禁止依存条件は変更なし。Flight診断値は149,571/149,471 Bから107,780/108,076 B。これはHTML内encodingの値で、追加wire transferへ加算しない。UIや操作の削減、予算の緩和、依存計測の除外は行っていない。
 
 関連4ファイル46件、全体195ファイル／2,149件、行96.06%、分岐86.68%。型・全体Lint・全体build、Node41件／Worker13件通過（既存HTTP/1切断TODO1件、browser hydration false）。実ブラウザーの全画面比較／hydration／物理入力／履歴・BFCache／owner・late Flight／削除成功と404再取得が重なる遷移／実転送・CPU・初回操作latencyは未完了。共有コース・動画詳細・adminの最終JS目標も未達。証跡: `verification-flight-dedup.json`, `javascript-flight-dedup.json`。
+
+
+### 初回main実ブラウザー確認: 操作受入未完了
+
+Head `2d555e2e` をEgo Browser TaskSpace395とlocal synthetic API/mediaで起動し、元main f6b9bb3eの既存比較用SPA distと照合。両方でPCの元のheader／native video／overview／tabs／assistant greeting／composer構成を確認し、Server側で元の5項目管理メニューが開いた。スクリーンショットを実際に閲覧済み。ただしRSC1841×940、original1829×928とviewportが異なり、pixel／geometry一致の証明ではない。DeviceMetricsOverrideの1440×1000は保持されなかった。
+
+入力fillはdisabled状態との競合でtimeout、管理clickも認証確認status overlayに遮られた。観測ではvisibilitychangeとinput blur/focusが反復し、.rsc resource111件が記録された。Ego側の可視状態操作とアプリの再取得のどちらに原因があるかは未確定。Emulation.setFocusEmulationEnabledで一度menu操作できたが、入力中の反復は解消していない。成功扱いせず、次にvisibility／admission／revalidationの関係を切り分ける。アプリのguardを無効化して操作受入を通すことはしていない。
+
+実draft／send／dialog／日英mobile／履歴・BFCache／CPU・実転送の受入は未完了。元SPAは先行の互換build／一時aliasを使い、immutable-lockfile性能baselineではない。TaskSpace395はkeep[]で終了しfixture process55506もexit0。証跡: `browser-first-main/`。
