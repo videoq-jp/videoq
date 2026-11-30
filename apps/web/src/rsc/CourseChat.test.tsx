@@ -30,11 +30,11 @@ it.each([false, true])('hands over focus and selection unless the user moved els
   load.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   render(<><CourseChat {...props} /><button>Outside chat</button></>);
   act(() => { screen.getByLabelText('Prepared input').focus(); });
-  const prepared = screen.getByLabelText('Prepared input') as HTMLInputElement;
+  const prepared = screen.getByLabelText<HTMLInputElement>('Prepared input');
   fireEvent.change(prepared, { target: { value: 'Selected draft' } }); prepared.setSelectionRange(2, 7, 'backward');
   if (moved) act(() => { screen.getByRole('button', { name: 'Outside chat' }).focus(); });
   await act(async () => { finish({ default: ({ initialInput, onComposerMount }) => <input ref={onComposerMount} aria-label="Full input" defaultValue={initialInput} /> }); });
-  const input = await screen.findByLabelText('Full input') as HTMLInputElement;
+  const input = await screen.findByLabelText<HTMLInputElement>('Full input');
   if (moved) expect(screen.getByRole('button', { name: 'Outside chat' })).toHaveFocus();
   else { expect(input).toHaveFocus(); expect(input.selectionStart).toBe(2); expect(input.selectionEnd).toBe(7); expect(input.selectionDirection).toBe('backward'); }
 });
