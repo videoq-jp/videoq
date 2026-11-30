@@ -15,7 +15,7 @@ permissions:
 # Trusted source policy, changed only by a separately reviewed profile commit.
 # Recovery must retain the union; reverting the entire RSC stack is unsafe.
 env:
-  WEB_RELEASE_PROFILE: rsc
+  WEB_RELEASE_PROFILE: recovery-spa
 
 concurrency:
   group: cd-production
