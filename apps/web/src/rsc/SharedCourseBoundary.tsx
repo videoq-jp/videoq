@@ -14,7 +14,7 @@ function SharedCourseState(props: Props) {
   const { revalidate } = useRevalidator();
   const [state, setState] = useState<{ snapshot: string; status: 'ready' | 'checking' | 'failed' }>({ snapshot: props.snapshot, status: 'ready' });
   if (state.snapshot !== props.snapshot) setState({ snapshot: props.snapshot, status: 'ready' });
-  const status = state.snapshot === props.snapshot ? state.status : 'ready';
+  const status = sharedViewStatus(state, props.snapshot);
   const content = useRef<HTMLDivElement>(null), epoch = useRef({ value: 0 }), active = useRef(true), focused = useRef(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const pauses = useRef(new Set<() => void>());
@@ -103,4 +103,9 @@ function SharedCourseState(props: Props) {
 }
 function SharedBoundaryRetry({ template, onRetry }: { template: ReactNode; onRetry: () => Promise<void> }) {
   return cloneElement(preparedElement<ComponentProps<'button'>>(template), { onClick: () => { void onRetry(); } });
+}
+
+/** Promise completion cannot change this status; only a new server snapshot can. */
+export function sharedViewStatus(state: { snapshot: string; status: 'ready' | 'checking' | 'failed' }, snapshot: string) {
+  return state.snapshot === snapshot ? state.status : 'ready';
 }
