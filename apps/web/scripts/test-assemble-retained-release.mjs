@@ -4,7 +4,9 @@ import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, realpath } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { assembleRelease, inventory, verifyInventory, PROFILES, LOCK_SHA256, LEGACY_ARCHIVE_SHA256 } from './assemble-retained-release.mjs';
+import { assembleRelease, inventory, verifyInventory, PROFILES, LOCK_SHA256, LEGACY_ARCHIVE_SHA256, REVIEWED } from './assemble-retained-release.mjs';
+import { retainAssets } from './retain-versioned-assets.mjs';
+import { parse } from 'acorn';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 async function fixture(run) {
   const dir = await mkdtemp(join(await realpath(tmpdir()), 'videoq-release-'));
@@ -97,4 +99,61 @@ test('reported total capacity includes each manifest rather than compressed gzip
   }
   const raw = options.inputs.rsc;
   await assert.rejects(verifyInventory(raw.root, [{ path: 'web/worker/rsc.js', bytes: -1, sha256: '0'.repeat(64) }]), /invalid inventory/);
+}));
+
+test('6972 build rebinding keeps the reviewed helper/prefix and finite call count', () => {
+  const helpers = REVIEWED.contracts.preloadHelpers;
+  const before = helpers.find(c => c.file === 'assets/react-BHba6GXo.js');
+  const after = helpers.find(c => c.file === 'assets/react-Dl-JqxnC.js');
+  assert.notEqual(before.fileSha256, after.fileSha256);
+  assert.equal(before.sha256, after.sha256); assert.deepEqual(before.prefix, after.prefix);
+  assert.equal(before.calls.length, 82); assert.equal(after.calls.length, 82);
+  assert.equal(new Set(after.calls.map(c => c.file + ':' + c.start)).size, 82);
+  assert.equal(REVIEWED.contracts.preloadTables.find(c => c.file === after.file).entries.length, 1);
+  assert.equal(REVIEWED.contracts.nonAssetCallbacks.find(c => c.file === after.file).sha256,
+    REVIEWED.contracts.nonAssetCallbacks.find(c => c.file === before.file).sha256);
+});
+
+// Exercise the existing AST boundary independently of the outer hash gate.
+async function preloadContract(run) {
+  const root = await mkdtemp(join(await realpath(tmpdir()), 'videoq-contract-'));
+  try {
+    const input = join(root, 'input'); await mkdir(join(input, 'public/assets'), { recursive: true });
+    const code = 'const map=(i,m=map,d=(m.f||(m.f=["assets/chunk-abcdefgh.js"])))=>i.map(i=>d[i]);' +
+      'const prefix=function(p){return "/"+p};const preload=function(load,deps,unused){new URL(prefix(deps[0]),import.meta.url);return load()};' +
+      'preload(()=>import("./chunk-abcdefgh.js"),map([0]));export{preload};';
+    const main = 'assets/main-abcdefgh.js', dependency = 'assets/chunk-abcdefgh.js';
+    const declaration = (text, name) => parse(text, { ecmaVersion: 'latest', sourceType: 'module' }).body
+      .filter(n => n.type === 'VariableDeclaration').flatMap(n => n.declarations).find(n => n.id.name === name);
+    const slice = (text, node) => hash(text.slice(node.start, node.end));
+    const call = parse(code, { ecmaVersion: 'latest', sourceType: 'module' }).body.find(n => n.type === 'ExpressionStatement').expression;
+    const helper = { file: main, fileSha256: hash(code), binding: 'preload', sha256: slice(code, declaration(code, 'preload')),
+      prefix: { binding: 'prefix', sha256: slice(code, declaration(code, 'prefix')) }, exports: ['preload'],
+      calls: [{ file: main, fileSha256: hash(code), start: call.start, sha256: slice(code, call) }] };
+    const artifact = { root: input, publicPrefix: 'public', assets: [main, dependency], source: 'a'.repeat(40), provenance: 'local-production-bundle',
+      preloadHelpers: [helper], preloadTables: [{ file: main, fileSha256: hash(code), binding: 'map',
+        sha256: slice(code, declaration(code, 'map')), entries: [dependency] }] };
+    const manifest = join(root, 'manifest.json');
+    async function install(text) {
+      await writeFile(join(input, 'public', main), text); await writeFile(join(input, 'public', dependency), 'export default 1');
+      const files = [main, dependency].map(path => ({ path: 'public/' + path, bytes: Buffer.byteLength(path === main ? text : 'export default 1'), sha256: hash(path === main ? text : 'export default 1') }));
+      const bytes = JSON.stringify({ schema: 1, source: artifact.source, files });
+      await writeFile(manifest, bytes); artifact.manifest = manifest; artifact.manifestSha256 = hash(bytes);
+    }
+    await install(code);
+    await run({ root, code, artifact, helper, declaration, slice, install });
+  } finally { await rm(root, { recursive: true, force: true }); }
+}
+test('reviewed finite preload passes and an unreviewed changed file fails at the hash gate', () => preloadContract(async ({ root, code, artifact, install }) => {
+  const value = await retainAssets({ schema: 1, output: join(root, 'pass'), artifacts: [artifact] });
+  assert.ok(value);
+  await install(code.replace('return "/"+p', 'return "https://example.invalid/"+p'));
+  await assert.rejects(retainAssets({ schema: 1, output: join(root, 'hash-fail'), artifacts: [artifact] }), /reviewed file hash mismatch/);
+}));
+test('even with rebound file and AST hashes an external preload prefix reaches the semantic rejection', () => preloadContract(async ({ root, code, artifact, helper, declaration, slice, install }) => {
+  const changed = code.replace('return "/"+p', 'return "https://example.invalid/"+p');
+  await install(changed);
+  helper.fileSha256 = hash(changed); helper.prefix.sha256 = slice(changed, declaration(changed, 'prefix'));
+  artifact.preloadTables[0].fileSha256 = hash(changed);
+  await assert.rejects(retainAssets({ schema: 1, output: join(root, 'shape-fail'), artifacts: [artifact] }), /external preload origin/);
 }));

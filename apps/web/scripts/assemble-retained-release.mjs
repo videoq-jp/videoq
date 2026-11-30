@@ -221,7 +221,7 @@ export async function produce(root, output, archive, expectedSource) {
 // Source-reviewed finite Vite/React Router contracts and complete legacy ZIP
 // manifest. These are data attestations, never an executable name allowlist.
 // Unknown generated dataflow stops in retainAssets; do not append exceptions.
-const REVIEWED = {
+export const REVIEWED = {
   "legacyManifest": {
     "schema": 1,
     "repository": "videoq-jp/videoq",
@@ -2330,6 +2330,513 @@ const REVIEWED = {
             "sha256": "d60d7e1bbc15c7c29b012611fe1f96c85e144aa6fbbd6b7a667c86ba2ed87d88"
           }
         ]
+      },
+      {
+        "file": "assets/react-Dl-JqxnC.js",
+        "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+        "binding": "C",
+        "sha256": "ec49373776311b7e7696eaf2e72f8e0d2dba55a6418b46c37cd72a1fc09de05f",
+        "prefix": {
+          "binding": "re",
+          "sha256": "d3a522be53ec5dddc880d9b087801a890a2b3e274ef7410bd825982ff84849ca"
+        },
+        "exports": [
+          "n"
+        ],
+        "calls": [
+          {
+            "file": "assets/CourseCreate-BgzOwGAS.js",
+            "fileSha256": "21bbd206332b3fddad2b7aec8a1db75266503935f59a580c07a4a68cdc3ed64c",
+            "start": 517,
+            "sha256": "fcbaafa3442bcf0219ae68bd7548e6c6dbb6c64f2c1f78b5202263b9bfc9eb13"
+          },
+          {
+            "file": "assets/CourseOrdering-tJl90r5n.js",
+            "fileSha256": "06ac2bf0c51b15bd6e76e9f1cb4532e292950d83e6f1c1d8938510a047afdb48",
+            "start": 872,
+            "sha256": "aa0867655a17d5ab2014e99f9be70ef3315a9798b4c6c3c820bfc384f109fc98"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 66701,
+            "sha256": "f09e6c2c73bff469ec5f214bd14fe366d9ae65857aeefc1c21d5b8643b2af926"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 67665,
+            "sha256": "785e264edfa4f93ebbd9fb1d28ef283cef505de3515ab955cf347bc46b5b432b"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 67736,
+            "sha256": "9d8f5a89936f86fef279f79b15f0f803fbfd63db4325db14e17f0e16255a09f4"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 67799,
+            "sha256": "41f1cd1e07839c7e8571894d65b4967aa54aec81f7e80a85efae29b315d9508b"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 67871,
+            "sha256": "a4ac571ad4b78a596e9d7031c529b777a70e685fa4b4bc9f371267df17089790"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 67947,
+            "sha256": "8054a7d85516615d06958f1024f84cd7d45898b815c37e144ef4e08d4e2f0174"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68012,
+            "sha256": "59fcfb3472e6f16a7eaa15bbc47d103277233d07d89683f20e246cf0a1530bc4"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68085,
+            "sha256": "56838f0378a400e25fdac1367ff672a3d0840b9daf7d5eb946fbf079bc3d3eb8"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68156,
+            "sha256": "7c4059b16681a5b7c1e5c88e0476cb830df7e0d19622ead8e22ae7c9b67ed6a5"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68230,
+            "sha256": "328c8b37382cc4c783527736c88cdf32a3a6320e9922fec5e409f6092e607d0f"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68300,
+            "sha256": "583ca63c3086bbcad4c6356f0a8c503f14373f9a3cf7a74ae49b10d3be7d4aab"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68369,
+            "sha256": "03eb39b0818db943aa864ce7915936fea3baa3c1fb03fbbcc9a5be302eaf6878"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68439,
+            "sha256": "9e678e1acd19951fcdc34394831fa7603bc32145dc33aac0b4333426085a6a90"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68532,
+            "sha256": "c4786b451bfbdcbd8aac3c26b1a3359d7455d4fee4c093d84d1f0e7b5410a91b"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68613,
+            "sha256": "589a7249e3531177c34268136f3041734f550f39f0d83684622545ace897cf2f"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68687,
+            "sha256": "8971f2a458dde32431f34cc18ae0784ee507202dbd4173d41bb0d8b64473c1ef"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68753,
+            "sha256": "c82aa9a6495d0a609aeb79d70a2ae48cb31ab091ec9b3032d236ebb4b18ff0ef"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68832,
+            "sha256": "6aedc95391e3da642cf992ee78cf42b875be17049ae3d86ccd98537504a159a8"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68896,
+            "sha256": "44a4477e6edbbb351ee618bdddb5f38dc38e6afe7114850a397c0fabf7e37418"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 68959,
+            "sha256": "ac60d27ce89e3eb233bd1a53ecb44c2388789f0ea56e76809db1c2a5b370b394"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 69022,
+            "sha256": "623c864bfa9b7ef4b0a8ad682618c77e97dcdc4a013e19c54553aa95178d0568"
+          },
+          {
+            "file": "assets/LegacyApp-DGxxvzwK.js",
+            "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+            "start": 69090,
+            "sha256": "a696c58b8a1abf687d5829547b35427a0e5798df2ae6c96cf17cb6d0699eaf9a"
+          },
+          {
+            "file": "assets/LibraryActions-ViIO2Uid.js",
+            "fileSha256": "7a18a9d9f5dcd9a9048065403c54af838bb48955b6f94bcfde9f8c21339d12ed",
+            "start": 357,
+            "sha256": "d80b0b4b1730c3b9d275f8739ad7dfe8de24a72806a9232d8740f83225372f03"
+          },
+          {
+            "file": "assets/LibraryActions-ViIO2Uid.js",
+            "fileSha256": "7a18a9d9f5dcd9a9048065403c54af838bb48955b6f94bcfde9f8c21339d12ed",
+            "start": 6505,
+            "sha256": "ac9358f07766418c47c36d476e5bf78acbfd19ef0af1f7c7926d36c640447447"
+          },
+          {
+            "file": "assets/SharedCourseControls-Cymtqjo_.js",
+            "fileSha256": "08a0f1a5949e8cf32d57e2924e37157f5270b901b57cf6b88c6e5ef0290e4293",
+            "start": 4030,
+            "sha256": "90aa44239356dcb3fa2593731d3ae7bce3e80d70643b5e915d9befc926eb1da2"
+          },
+          {
+            "file": "assets/SharedCourseInteraction-D4cWIu27.js",
+            "fileSha256": "d29748e3690846a05b3f9d9922cb97aaae2f792d647c16a9b80be9b3a7027d00",
+            "start": 4547,
+            "sha256": "7b1eb920f58a998b45ece31d3e1a2b254222bb5b024cf764b545883e7239d9f4"
+          },
+          {
+            "file": "assets/SharedCourseInteraction-D4cWIu27.js",
+            "fileSha256": "d29748e3690846a05b3f9d9922cb97aaae2f792d647c16a9b80be9b3a7027d00",
+            "start": 4640,
+            "sha256": "5ea16740aa4623ff1e1fe4837195ab0ac8f12fefc907cd9fecb207041f29efa9"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 1725,
+            "sha256": "23010f899af93244fea692b785f4c171e8927d01dad7287623d455feb01eca9a"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 1954,
+            "sha256": "bdd76eb7b8025cad7f9cbcae6cac5cef29809c7b5132856a27c12b6656d399a8"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 2174,
+            "sha256": "524024f660c94239dfdcefde80a6e95aaaa662e48f540c0cf18052b24a3ad012"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 2400,
+            "sha256": "3192c417e5c8d37b1e6eb37245f30716c657afb6b033368a1e281fde70893496"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 2614,
+            "sha256": "f77cb3cee1cb365bb8d39c1cfdeb06411672efe203eeebddec8fd0d5114bbe10"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 5583,
+            "sha256": "44988a473aad49a2d3a952dd37cdd08595e1b739fc9bf3d517ec655dd3641570"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 8064,
+            "sha256": "76dee091b9078c8596efba1750c429795ce83101fcec4591632c0ba37aa061fc"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 11510,
+            "sha256": "c2e7940f902e83c253039b3f3d0e81e091cadd292ab8f03fff37d7c59497e86d"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 15055,
+            "sha256": "718eb0bf56a52dd8be89ece24aab51fe6e360d94a57806b8960062342a70fc5a"
+          },
+          {
+            "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+            "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+            "start": 17084,
+            "sha256": "6c9dd5918dc171847007b0cb947d65c4ca57cbedf1a12ed593d13b64b4733c0a"
+          },
+          {
+            "file": "assets/course-drag-instructions-CVb8nGre.js",
+            "fileSha256": "b0cd0ff070c62cc53f1eba4970743cbd9548100a5e470966dd2c6e805bf81256",
+            "start": 2466,
+            "sha256": "cf39463fabd1ee3eff79f85de6e039434773316f72e0aa8d7e17bc1a063b0c4b"
+          },
+          {
+            "file": "assets/index-aRfY-gxu.js",
+            "fileSha256": "7ac4fc216409473c9cf2a106ba8ea84645331c8999bf41c24f97b6373cc26f16",
+            "start": 314,
+            "sha256": "0a53f22dc9754adf668840595c0fbc215ef0e8d530f3dd4aede46870bf322cca"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 245540,
+            "sha256": "a5558679abafd87146708c94cb194d8567d1cc0888dc6ef87b393b98593c51d4"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 245636,
+            "sha256": "7858861136a00451f6b165b1537a7c4e58725f24c2ba2fcd1965ac04ea9a3ad4"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 245750,
+            "sha256": "7858861136a00451f6b165b1537a7c4e58725f24c2ba2fcd1965ac04ea9a3ad4"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 245864,
+            "sha256": "7858861136a00451f6b165b1537a7c4e58725f24c2ba2fcd1965ac04ea9a3ad4"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 245978,
+            "sha256": "a1aece1edcd0510f961ddf898d790f9d8cc32b0667cd8399879a986df58ee15c"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246080,
+            "sha256": "a1aece1edcd0510f961ddf898d790f9d8cc32b0667cd8399879a986df58ee15c"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246182,
+            "sha256": "a1aece1edcd0510f961ddf898d790f9d8cc32b0667cd8399879a986df58ee15c"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246286,
+            "sha256": "4ca3970b72efe630f0568629afa961ef72fc19f35290106d597facceb5ecf113"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246388,
+            "sha256": "19ddd072419ec8ea72edfc60ae5c3328a7d5ed345b93a83e567a64b4ced78f8e"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246497,
+            "sha256": "b7e006f45c03212383fdf8f5e5aa923bb1312214dda182b9d536c3e55a33bad7"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246602,
+            "sha256": "a00c787e48b4747955ff879b6e55e09169ecc5ffad9f5fcc449f48a0880aa208"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246701,
+            "sha256": "a00c787e48b4747955ff879b6e55e09169ecc5ffad9f5fcc449f48a0880aa208"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246798,
+            "sha256": "a00c787e48b4747955ff879b6e55e09169ecc5ffad9f5fcc449f48a0880aa208"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 246897,
+            "sha256": "152698501646709a35b9c8e2375db38396418979fd84a4674471c7c95245dd9b"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247004,
+            "sha256": "0e7ff69fa4d54a3e4aab88f97109f18ad0282111efe1980e4e19a8874b0dd531"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247106,
+            "sha256": "7d788a0e3d539116974add60f18b7e502fd8c1845ba52f78d54f2bafee8c2418"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247216,
+            "sha256": "b41865f3e6408811779995f503c0ddafd0740e8dae5785297b9b8c9b4f32d000"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247325,
+            "sha256": "bdb775f2cbe6b2793530833c55d86194327c78bd6b1455cf5fb278bafeee4edf"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247426,
+            "sha256": "9200c0cb1b56f3d5f776a87200abf43fa2d5aef3fa38c9ddbec0bd4343004b82"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247529,
+            "sha256": "dab398519e30d36b14406acc8729b6512ed31a1562da01a7db112b2b14a8d7c8"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247631,
+            "sha256": "22145463c0f544ab293ea74a72b7c8e578a6f126df5be4d2463f58e72006df62"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247732,
+            "sha256": "e324375572885fa4c8681c8e7773516b9d3935a1ebe9e74c293f557075f82603"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247831,
+            "sha256": "fd9c870dc0d6824d2f9926c2a5dadbda774a69f61943eeebd291b27ab7af4be9"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 247956,
+            "sha256": "895461175a344bb2b34e8a7191a68bae181c3e75345ff2f7c6f9543dce2a6989"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248057,
+            "sha256": "895461175a344bb2b34e8a7191a68bae181c3e75345ff2f7c6f9543dce2a6989"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248158,
+            "sha256": "895461175a344bb2b34e8a7191a68bae181c3e75345ff2f7c6f9543dce2a6989"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248259,
+            "sha256": "895461175a344bb2b34e8a7191a68bae181c3e75345ff2f7c6f9543dce2a6989"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248358,
+            "sha256": "36cd5ef056f9c6add540bf9e4e7d1700e892f74a6c27375ff8ca15cd9833af08"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248459,
+            "sha256": "b9102a6ba6eeeec394eecae95548c4a1ee51e2f14bda60568f2ff213573c01f1"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248557,
+            "sha256": "0bc9207c51e65603f3e2fd00e3e70c5215feb480670c64aefe56e5c53f3c7cfd"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248648,
+            "sha256": "fddab29944278205f918532e77eb5d7bc9b9885adc3aaaabb7272fb0c8879f5f"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248762,
+            "sha256": "9c8b3ac2979c1c386855e7d8ad89cea2f256584f82dcfe71d3476883e022f359"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248873,
+            "sha256": "0230aa0897a94a9a8e91aa61135156b19b30767102da624aa9677026ad940971"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 248980,
+            "sha256": "e294e5b9daecbe8909fd26bb13284004ee71233b3fa35193807c9a6a994ee55f"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249100,
+            "sha256": "e294e5b9daecbe8909fd26bb13284004ee71233b3fa35193807c9a6a994ee55f"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249218,
+            "sha256": "166fa772a3cdc7dcffbe8f5688878969252c59dba56856471ec44702d448c9fc"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249337,
+            "sha256": "97091e41320856c3dd1c68b056b2d368cbab5e0ad9785f038a89becd68e230ed"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249453,
+            "sha256": "c2587159a0232ffc6e859d14de1bba2efd0966fc96481fb0edfb2c76fc273737"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249562,
+            "sha256": "5c2fab80cb5077b77dc5698a8cc42014c33da698c707e5cef960c7673b9b35a6"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249671,
+            "sha256": "e1efd544bb11be488ed3580d908a24f1185807f78bad8335a6fc6f1ef70fec5d"
+          },
+          {
+            "file": "assets/react-Dl-JqxnC.js",
+            "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+            "start": 249785,
+            "sha256": "9c54fe85a4c8d4aa00860f4f97e76dd812d27778115473b3d03c86e9d761451f"
+          }
+        ]
       }
     ],
     "preloadTables": [
@@ -2522,12 +3029,55 @@ const REVIEWED = {
         "entries": [
           "assets/LegacyApp-LRTIeujM.css"
         ]
+      },
+      {
+        "file": "assets/LegacyApp-DGxxvzwK.js",
+        "fileSha256": "bdb08432c350e7ff4d78d40099ba31151c1bd64343ef9f5302fde31d46fe66d1",
+        "binding": "__vite__mapDeps",
+        "sha256": "765863011c298b1bc468d17f966c830c123fb1b105a6359507f6fad34728bd00",
+        "entries": [
+          "assets/ChatPanel-Bv5fr4tV.css"
+        ]
+      },
+      {
+        "file": "assets/SharedCourseInteraction-D4cWIu27.js",
+        "fileSha256": "d29748e3690846a05b3f9d9922cb97aaae2f792d647c16a9b80be9b3a7027d00",
+        "binding": "__vite__mapDeps",
+        "sha256": "765863011c298b1bc468d17f966c830c123fb1b105a6359507f6fad34728bd00",
+        "entries": [
+          "assets/ChatPanel-Bv5fr4tV.css"
+        ]
+      },
+      {
+        "file": "assets/ViewerActionsMenuController-BvPaTYvV.js",
+        "fileSha256": "acb0519fabf623a2d15f60d7fd7107466bbe69d9746d58f0993bba7bd8e10168",
+        "binding": "__vite__mapDeps",
+        "sha256": "765863011c298b1bc468d17f966c830c123fb1b105a6359507f6fad34728bd00",
+        "entries": [
+          "assets/ChatPanel-Bv5fr4tV.css"
+        ]
+      },
+      {
+        "file": "assets/react-Dl-JqxnC.js",
+        "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
+        "binding": "__vite__mapDeps",
+        "sha256": "2102cf13ea527332c97e56a920a47d0396310ed547ebcc84fd04f582e1eea2a0",
+        "entries": [
+          "assets/LegacyApp-lXCaoocU.css"
+        ]
       }
     ],
     "nonAssetCallbacks": [
       {
         "file": "assets/react-BHba6GXo.js",
         "fileSha256": "3da5778f9d8a071cd93aa6135df7bb74616c8a4d7d12e53af7c4b22dec586caf",
+        "binding": "te",
+        "kind": "rsc-source-map-url",
+        "sha256": "cea910878d9e56a1ca148ec0b9b2153568a92954eb4e858fc10d010c46407242"
+      },
+      {
+        "file": "assets/react-Dl-JqxnC.js",
+        "fileSha256": "0de9cdc7181896b2f27d5f3cea402c85789b16c570c66b6256c92a27d2fbe58c",
         "binding": "te",
         "kind": "rsc-source-map-url",
         "sha256": "cea910878d9e56a1ca148ec0b9b2153568a92954eb4e858fc10d010c46407242"
@@ -2549,6 +3099,13 @@ const REVIEWED = {
         }
       ],
       "assets/vendor-router-uQxeon3i.js": [
+        {
+          "expression": "e.module",
+          "mode": "rsc-payload-route-cache",
+          "moduleUrls": []
+        }
+      ],
+      "assets/router-Df_ORh0t.js": [
         {
           "expression": "e.module",
           "mode": "rsc-payload-route-cache",
