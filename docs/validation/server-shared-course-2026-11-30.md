@@ -75,3 +75,13 @@ Client境界は公開Admissionと所有者スコープの両方を確認。停�
 実memory-router関連10件、全206ファイル／2,268件（lines96.22%、branches87.13%）、型・変更ファイルLint・アプリ/RSCビルド・既存JS回帰上限が成功。今回のruntimeは制御したsession/island probeと実Routerで検証し、実ブラウザーのRSC通信・アカウント切替・BFCacheの証明にはしない。HTTP経路を変更していないため、前段のNode44件／Worker15件＋TODO1件を今回の新runtimeの接続試験とは扱わない。
 
 共有本体はLegacyAppのまま。準備済みcomposer/QAの薄い操作controllerで遅延entryを起動し、入力／送信を検証済み所有者に束縛する接続と、元の全Server画面構成を続ける。初期JS削減、実ブラウザー・転送/CPU・他のIssue範囲は未完了。
+
+## 準備済み入力・Q&Aタブからの起動（83a2dcc3）
+
+元の公開ChatPanelの初期DOMと同じ挨拶・入力・送信をServerで組み立てる。薄いClient制御はfocus／入力／送信まで重いentryを読み込まない。読込中の質問を1回だけ保持し、検証した所有者に束縛して新しいServer認可後に元のChatPanelへ渡す。連続Enterでも送信は1回。ServerがキャッシュされたAと異なるCookie所有者Bを検出した場合は送信せず、B検証後には古い入力と待機質問を破棄する。
+
+入力のfocus・選択開始／終了／方向を準備済みinputから本来のinputへ引き継ぐ。Q&Aは最初のタブ選択で遅延entryを起動し、概要へ戻るとactive=falseで保持する。選択動画が変わっても同じQA下書きを保持し、videoId／titleを更新する。
+
+関連9件、全208ファイル／2,277件（lines96.15%、branches87.01%）、型・変更ファイルLint・アプリ/RSCビルド・既存JS回帰上限が成功。入力は実memory-router／StrictModeと元ChatPanel、合成streamで検証。QAは実Router・元のタブ表示と制御したselection/island probe。部品検証を物理ブラウザーの受け入れとは扱わない。
+
+共有本体はまだLegacyAppで、全Server Viewerの組み立てと日英のメイン経路接続が残る。保存済み共有会話を入力操作なしで復元する所有者発見、元の全画面・操作のブラウザー比較、共有失効・BFCache・実転送/CPU、他Issue範囲も継続する。今回の未接続部品を初期JS削減完了の証明にしない。
