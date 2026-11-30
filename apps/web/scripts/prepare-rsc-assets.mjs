@@ -32,3 +32,12 @@ for (const name of ['scripts/rsc-node-server.mjs', 'scripts/runtime-security.mjs
 }
 release.update(await readFile(resolve(web, '../../package-lock.json')));
 await writeFile(resolve(web, 'build/rsc/release.json'), JSON.stringify({ id: release.digest('hex') }) + '\n');
+
+// Opt-in build-only retention. Inputs must be pinned artifacts, never live URLs.
+// This runs before final Worker bundling: release acceptance must repeat the
+// helper against the complete bridge/RSC/recovery distribution manifests.
+if (process.env.VIDEOQ_RETENTION_CONFIG || process.env.VIDEOQ_RETENTION_CONFIG_SHA256) {
+  const { retainFromConfig, installRetainedAssets } = await import('./retain-versioned-assets.mjs');
+  const retained = await retainFromConfig(process.env.VIDEOQ_RETENTION_CONFIG, process.env.VIDEOQ_RETENTION_CONFIG_SHA256);
+  await installRetainedAssets(dist, retained);
+}
