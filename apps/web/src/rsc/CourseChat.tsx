@@ -1,12 +1,12 @@
 'use client';
-import { Component, cloneElement, createContext, lazy, Suspense, useContext, useState, type ComponentProps, type ReactNode } from 'react';
+import { Component, cloneElement, createContext, lazy, Suspense, useContext, useState, useCallback, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { useSessionAdmission } from './session-admission';
 import { preparedElement } from './prepared-element';
 import { loadCourseChat } from './course-chat-loader';
 import type { CourseChatIslandProps } from './course-chat-contract';
 
-type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput'> & { initial: ReactNode };
-type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void };
+type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput' | 'onComposerMount'> & { initial: ReactNode };
+type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void; inputRef: (node: HTMLInputElement | null) => void; focused: () => void; blurred: (related: EventTarget | null) => void };
 const Context = createContext<Control | null>(null);
 function useChat() { const value = useContext(Context); if (!value) throw new Error('Missing prepared course chat'); return value; }
 class ChatFailure extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -21,21 +21,38 @@ export function CourseChat(props: Props) {
 function ScopedChat(props: Props) {
   const admitted = useSessionAdmission(props.subject);
   const [draft, change] = useState('');
+  const handoff = useRef({ admitted, focused: false, input: null as HTMLInputElement | null, start: null as number | null, end: null as number | null, direction: null as 'forward' | 'backward' | 'none' | null });
+  useLayoutEffect(() => { handoff.current.admitted = admitted; if (!admitted) handoff.current.focused = false; }, [admitted]);
+  const inputRef = useCallback((input: HTMLInputElement | null) => {
+    const state = handoff.current;
+    if (!input) {
+      if (state.input) { state.start = state.input.selectionStart; state.end = state.input.selectionEnd; state.direction = state.input.selectionDirection; }
+      state.input = null; return;
+    }
+    state.input = input;
+    if (state.focused && state.admitted && (document.activeElement === document.body || document.activeElement === input || !document.activeElement?.isConnected)) {
+      input.focus();
+      if (state.start !== null && state.end !== null) input.setSelectionRange(state.start, state.end, state.direction ?? undefined);
+    }
+  }, []);
+  const focused = () => { handoff.current.focused = true; };
+  const blurred = (related: EventTarget | null) => { if (related) handoff.current.focused = false; };
   const [state, setState] = useState(() => ({ requested: false, generation: 0, Island: lazy(loadCourseChat) }));
   const activate = () => { if (admitted) setState(current => current.requested ? current : { ...current, requested: true }); };
   const retry = () => { if (admitted) setState(current => ({ requested: true, generation: current.generation + 1, Island: lazy(loadCourseChat) })); };
   const Island = state.Island;
-  return <Context value={{ draft, admitted, change, activate, retry }}>
+  return <Context value={{ draft, admitted, change, activate, retry, inputRef, focused, blurred }}>
     {state.requested ? <ChatFailure key={state.generation} fallback={<>{props.initial}{props.failure}</>}>
-      <Suspense fallback={props.initial}><Island {...props} admitted={admitted} initialInput={draft} loading={props.initial} /></Suspense>
+      <Suspense fallback={props.initial}><Island {...props} admitted={admitted} initialInput={draft} onComposerMount={inputRef} loading={props.initial} /></Suspense>
     </ChatFailure> : props.initial}
   </Context>;
 }
 export function CourseChatInput({ template }: { template: ReactNode }) {
   const chat = useChat();
   return cloneElement(preparedElement<ComponentProps<'input'>>(template), {
-    value: chat.draft, disabled: !chat.admitted,
-    onFocus: () => { chat.activate(); },
+    ref: chat.inputRef, value: chat.draft, disabled: !chat.admitted,
+    onFocus: () => { chat.focused(); chat.activate(); },
+    onBlur: event => { chat.blurred(event.relatedTarget); },
     onChange: event => { if (chat.admitted) { chat.change(event.currentTarget.value); chat.activate(); } },
   });
 }

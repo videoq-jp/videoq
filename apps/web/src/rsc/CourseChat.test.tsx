@@ -25,3 +25,16 @@ it('waits during admission and preserves the prepared draft after a failed load'
   await screen.findByRole('button', { name: 'Retry chat' }); expect(screen.getByLabelText('Prepared input')).toHaveValue('Retained draft');
   fireEvent.click(screen.getByRole('button', { name: 'Retry chat' })); await waitFor(() => expect(screen.getByLabelText('Full input')).toHaveValue('Retained draft'));
 });
+it.each([false, true])('hands over focus and selection unless the user moved elsewhere: %s', async moved => {
+  let finish!: (value: { default: (props: { initialInput?: string; onComposerMount?: (input: HTMLInputElement | null) => void }) => React.ReactNode }) => void;
+  load.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  render(<><CourseChat {...props} /><button>Outside chat</button></>);
+  act(() => { screen.getByLabelText('Prepared input').focus(); });
+  const prepared = screen.getByLabelText('Prepared input') as HTMLInputElement;
+  fireEvent.change(prepared, { target: { value: 'Selected draft' } }); prepared.setSelectionRange(2, 7, 'backward');
+  if (moved) act(() => { screen.getByRole('button', { name: 'Outside chat' }).focus(); });
+  await act(async () => { finish({ default: ({ initialInput, onComposerMount }) => <input ref={onComposerMount} aria-label="Full input" defaultValue={initialInput} /> }); });
+  const input = await screen.findByLabelText('Full input') as HTMLInputElement;
+  if (moved) expect(screen.getByRole('button', { name: 'Outside chat' })).toHaveFocus();
+  else { expect(input).toHaveFocus(); expect(input.selectionStart).toBe(2); expect(input.selectionEnd).toBe(7); expect(input.selectionDirection).toBe('backward'); }
+});

@@ -21,7 +21,7 @@ function Chat(props: CourseChatIslandProps) {
   useEffect(() => { if (denied || admissionError) notifySession(SESSION_CHECK_EVENT); }, [denied, admissionError]);
   if (denied || (course.isError && !course.data)) return props.admitted ? props.failure : null;
   if (!course.data) return props.admitted ? props.loading : null;
-  return <ChatPanel initialInput={props.initialInput} courseId={props.courseId} admitted={admitted} showTitle={false}
+  return <ChatPanel onComposerMount={props.onComposerMount} initialInput={props.initialInput} courseId={props.courseId} admitted={admitted} showTitle={false}
     showHistory={props.canManage && course.data?.access_role === 'owner'} className="min-h-0 flex-1 border-0"
     onComposerFocus={() => { if (admitted) props.onComposerFocus(); }}
     onVideoPlay={(id, time) => { if (admitted) props.onVideoPlay(id, time); }} />;

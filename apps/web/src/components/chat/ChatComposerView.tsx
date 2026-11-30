@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 import { Send } from 'lucide-react';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ export interface ChatComposerViewProps {
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   onSend: () => Promise<void>;
   onFocus?: () => void;
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 export function ChatComposerView({
@@ -26,11 +27,13 @@ export function ChatComposerView({
   onKeyDown,
   onSend,
   onFocus,
+  inputRef,
 }: ChatComposerViewProps) {
   return (
     <div className="shrink-0 border-t border-solid-gray-420 p-3 sm:p-4">
       <div className="relative">
         <Input
+          ref={inputRef}
           onFocus={onFocus}
           value={input}
           onChange={(e) => onInputChange(e.target.value)}
