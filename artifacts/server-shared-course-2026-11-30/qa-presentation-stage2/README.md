@@ -8,4 +8,6 @@ controllerは既存のverified subject/slug/course/localeのkeyとadmission gate
 
 追加検査はresponsive親の置換と往復で下書き保持/DOM1個/追加access0、pending identityで旧DOM0とQA要求増加なし、owner A-B-Aとslug変更で下書き破棄、lease置換/pause/unmountでの失効、旧cleanupが新fallbackを消さないこと。既存CourseQaPanelの未送信/Cancel/送信中の遅い成功/owner・course破棄検査も全体検査に含む。
 
-この記録時点では第二段階の実ブラウザー検証は未実施。送信中/遅いread・write/Cancel、失効/owner/scope、二重mountの実UI証拠を固定してからqualityへ渡す。responsive修正/全体受入の完了を主張しない。Try/QA追加機能/性能再測定/CSVは対象外。merge/deploy/支出なし。
+初回固定時点では第二段階の実ブラウザー検証は未実施だった。その後の限定結果と限界はbrowser/README.mdに追記した。独立quality/全体受入は未完了。Try/QA追加機能/性能再測定/CSVは対象外。merge/deploy/支出なし。
+
+9e7a231bのFrontend検査とCI Successは成功した一方、CodeQL check141750910095は既存measurement.mjs/probe.mjsの固定/tmp出力にhigh2件を報告した（codeql-before.json）。8a1874bdで出力を各artifact module自身のdirectoryへ解決し、writeFile flag wx/mode0600で排他作成へ変更。既存ファイルへの再captureがEEXISTで拒否されることを両scriptで確認した。数値の再測定や既存証拠の上書きはしていない。CodeQL再判定はpush後CIで確認する。

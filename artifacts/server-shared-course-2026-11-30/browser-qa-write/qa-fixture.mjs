@@ -47,17 +47,19 @@ export function createQaFixture({ logPath, controlPath }) {
           replies.set(question.id, rows); question.replyCount = rows.length; result = { id };
         } else throw new Error(`Unsupported synthetic write ${name}`);
         await log({ kind: 'qa-committed', owner, procedure: name, result });
-        const control = controlPath ? JSON.parse(await readFile(controlPath, 'utf8')) : {};
-        const config = control.holdQa;
-        if (config?.procedure === name && !held.has(config.id)) {
-          const entry = { id: config.id, phase: 'committed', owner, procedure: name };
-          held.set(config.id, entry);
-          await new Promise(resolve => {
-            const timer = setTimeout(() => { entry.phase = 'expired'; resolve(); }, 120000);
-            entry.release = () => { clearTimeout(timer); entry.phase = 'released'; resolve(); };
-          });
-          await log({ kind: 'qa-response', id: entry.id, phase: entry.phase, owner, procedure: name });
-        }
+      }
+      // A held read snapshots its result before delivery, without claiming a write commit.
+      const control = controlPath ? JSON.parse(await readFile(controlPath, 'utf8')) : {};
+      const config = control.holdQa;
+      if (config?.procedure === name && !held.has(config.id)) {
+        const entry = { id: config.id, phase: name === 'qa.list' || name === 'qa.get' ? 'ready' : 'committed', owner, procedure: name };
+        held.set(config.id, entry);
+        if (entry.phase === 'ready') await log({ kind: 'qa-read-ready', id: entry.id, owner, procedure: name });
+        await new Promise(resolve => {
+          const timer = setTimeout(() => { entry.phase = 'expired'; resolve(); }, 120000);
+          entry.release = () => { clearTimeout(timer); entry.phase = 'released'; resolve(); };
+        });
+        await log({ kind: 'qa-response', id: entry.id, phase: entry.phase, owner, procedure: name });
       }
       results.push({ result: { data: result } });
     }

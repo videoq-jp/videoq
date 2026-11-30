@@ -10,6 +10,7 @@
 | QAフォーム/Overview往復の下書き保持 | 未 | 限定 | 限定・今回追加 | 限定 | EN PC同上。EN mobile [browser-mobile-qa](browser-mobile-qa/README.md)/JA mobile [browser-ja-mobile-qa](browser-ja-mobile-qa/README.md),8b38f328 build、390x844、Cancelまで/write0。JAは最終キーボードflow、viewport変化を伴う中断試行は合格から除外 |
 | QA質問/回答投稿 | 未 | 限定 | 未 | 未 | [browser-qa-write](browser-qa-write/README.md),af8b5201。ask1/reply4、合成永続化のみ |
 | QA保存応答待ちowner切替/同owner再認可 | 未 | 限定 | 未 | 未 | 同上。単なる見出しclickケースは再認可証明から除外 |
+| QA responsive下書き/Cancel/遅いread・write | 限定・今回追加 | 未 | 限定・今回追加 | 未 | [第二段階](qa-presentation-stage2/browser/README.md),source9e7a231b。JA390→1280→390、write1/read1の応答保留。元SPAの問題は未変更、quality独立未完了 |
 | QA編集/削除/投票/失敗再試行 | 未 | 未 | 未 | 未 | fixture未対応、全操作未完了 |
 | チャット/QA下書きowner A-B-A | 未 | 限定 | 未 | 未 | [browser-owner](browser-owner/README.md),3779e242。合成Cookie/storage |
 | 送信待ちowner切替/stream途中owner切替 | 未 | 限定 | 未 | 未 | [pending](browser-pending-owner/README.md),909d760d / [stream](browser-stream-owner/README.md),2a02a896。旧要求abort経路 |
@@ -24,7 +25,7 @@
 
 1. 所有者/共有権限：実BFCache中owner変更、元要求そのものの未中止遅延配送。古い非公開状態を戻さないことを、既存のabort/別生存要求replayと分けて確認する。
 2. 書込み整合：QA編集/削除/投票/失敗・再試行とowner切替。現在のfixtureはask/replyまでで、この受入を代替しない。
-3. UI/下書き保持：[resize比較](browser-resize-qa/README.md)で同一文書390→1280の通常resizeだけでform/tab/draft消失を元SPA/RSCとも再現。両方の条件配置によるunmountが原因で、RSC固有回帰ではない既存問題。owner/scope境界を保ったstate保持案は未実装。JA PC、全端末の他主要操作・実機タッチ/キーボード・旧SPA比較も残る。固定390pxの限定flow成功だけでは閉じない。
+3. UI/下書き保持：[resize比較](browser-resize-qa/README.md)で元SPA/RSCともform消失を再現後、RSCのみpersistent controllerへ修正（第一段階53acdf8c、第二段階source9e7a231b）。[実UI限定結果](qa-presentation-stage2/browser/README.md)でJA390→1280→390の保持/Cancel、送信中と遅い成功、遅いsame-owner空一覧、owner A-B-Aでdraft破棄、失効DOM0を確認。quality独立、送信中owner切替との組合せ/遅い旧owner非空payload、course/locale実UI切替は未確認。元SPAの挙動変更・全端末の他主要操作・実機操作・全画面の旧SPA比較は残る。
 4. 目的の実測：一般性能の転送/CPU・操作後追加JSは未受入。DOM除去対照を昇格せず、現在の環境での反復測定は終了。
 5. CSV保存完了：既存拒否を迂回しない。要求だけの証拠を保存完了へ昇格しない。
 

@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, data, RouterProvider, useLoaderData } from 'react-router';
 import { ServerSharedCourseLearning, ServerSharedCourseLearningContent } from './ServerSharedCourseLearning';
@@ -8,13 +8,16 @@ import { useSharedInteractionAdmission } from './shared-interaction-admission';
 import { SharedQaPresentation } from './SharedQaPresentation';
 import type { SharedCourseQaIslandProps } from './SharedCourseQaIsland';
 import type { TFunction } from 'i18next';
-const { session, selection, received } = vi.hoisted(() => ({ session: { isPending: false, data: null as { user: { id: string } } | null, error: null, refetch: vi.fn() },
+const { session, selection, received, lifetimes } = vi.hoisted(() => ({ session: { isPending: false, data: null as { user: { id: string } } | null, error: null, refetch: vi.fn() },
+  lifetimes: { next: 0, active: new Set<number>() },
   selection: { enabled: true, selectedId: 7, title: 'Lecture', playFromTime: vi.fn() }, received: vi.fn() }));
 vi.unmock('react-router');
 vi.mock('../lib/authSession', () => ({ useAuthSession: () => session }));
 vi.mock('./PreparedCourseSelection', () => ({ useCourseSelection: () => selection, CourseOverviewSlot: () => <p>Prepared overview</p> }));
 vi.mock('./CourseViewer', () => ({ useCourseViewer: () => ({ revealPlayer: vi.fn(), onComposerFocus: vi.fn() }) }));
 vi.mock('./SharedCourseQaIsland', () => ({ default: function MockQa(props: SharedCourseQaIslandProps) { received(props); const admitted = useSharedInteractionAdmission(props); const [draft, setDraft] = useState('');
+  const [instance] = useState(() => ++lifetimes.next);
+  useEffect(() => { lifetimes.active.add(instance); return () => { lifetimes.active.delete(instance); }; }, [instance]);
   return <SharedQaPresentation enabled={admitted}><input aria-label="QA draft" disabled={!admitted || !props.active} value={draft} onChange={e => setDraft(e.target.value)} /></SharedQaPresentation>;
 } }));
 const t = ((key: string) => key) as TFunction;
@@ -46,6 +49,7 @@ it('retains one controller across presentation removal and replacement without a
   const app = setup(true);
   fireEvent.click(screen.getByRole('tab', { name: 'videos.shared.tabs.qa' }));
   const mobile = await screen.findByLabelText('QA draft');
+  expect(lifetimes.active.size).toBe(1); const controller = [...lifetimes.active];
   fireEvent.change(mobile, { target: { value: 'Responsive draft' } });
   fireEvent.click(screen.getByRole('button', { name: 'Resize' }));
   const desktop = screen.getByLabelText('QA draft');
@@ -55,6 +59,7 @@ it('retains one controller across presentation removal and replacement without a
   expect(screen.getAllByLabelText('QA draft')).toHaveLength(1);
   expect(screen.getByLabelText('QA draft')).toHaveValue('Responsive draft');
   expect(app.resource).toHaveBeenCalledTimes(1);
+  expect([...lifetimes.active]).toEqual(controller);
 });
 it('blocks first QA activation while the selection is not admitted', () => {
   selection.enabled = false; const app = setup(); fireEvent.click(screen.getByRole('tab', { name: 'videos.shared.tabs.qa' }));
