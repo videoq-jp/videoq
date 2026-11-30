@@ -451,3 +451,14 @@ Source `881cfefb` は元の DashboardDialog、AnalyticsDashboard、時系列・�
 実ブラウザーでのグラフ／tooltip操作、全画面比較、詳細の最終JS／Flight／CPU／転送は未検証。メイン詳細Server画面、管理メニューの disclosure と可視トリガーへのフォーカス復帰、チャット／履歴の統合は引き続き未完了。共有コース・動画詳細・adminの最終目標も未達。先行の参加者head 5edd69e0 のCI 46342823197は観測時 in_progressであり、今回のダッシュボードのCI成功証跡ではない。
 
 証跡: `verification-detail-dashboard.json`, `javascript-detail-dashboard.json`。
+
+
+### 管理メニュー: 元の disclosure と可視トリガーへの復帰
+
+Source `bb15e8b5` は ViewerActionsMenu の開閉処理を共有Controllerへ抽出し、従来のButton/Lucide依存は既存wrapperに残す。ServerCourseActions は元の共有・参加者・ダッシュボード・編集・削除の順番、Button／MenuList／SVGを準備し、memberには退出ボタンのみを表示。Contextから可視管理ボタンを各deferred dialogへ渡し、非表示メニュー項目へ戻る問題を防ぐ。削除確認のキャンセル・失敗も、同一scopeがactive/admittedでトリガーが接続中の場合だけ戻す。
+
+実Routerと元の4ダイアログを用いたメニュー開閉／復帰、削除確認キャンセル、member表示を追加。関連3ファイル／43件、全体190ファイル／2,109件、行96.16%、分岐86.89%。型・Lint・全体ビルド・Node 40件／Worker 13件通過（既存HTTP/1切断TODO 1件、browser hydration false）。既存のArrowDown・Escape・外側pointer・Tab操作テストも通過。
+
+immutable main `f6b9bb3e` のViewerActionsMenuと、closed/open/Escape後/outside pointer後の4状態のDOM一致を確認。正規化は生成ID／ARIA参照と属性順のみ。参照fixtureと比較testは確認後削除。メニュー開閉処理の表示比較であり、ヘッダー／画面全体や実ブラウザー操作を証明しない。
+
+JS回帰予算は変更せず通過。動画一覧JA/EN149,347/149,247 B、コース一覧149,542/149,043 B。メイン詳細Server経路、masthead全体とチャット／履歴の統合、詳細の最終JS／Flight／CPU／転送、全画面比較・履歴／BFCacheは未完了。証跡: `verification-management.json`, `javascript-management.json`。
