@@ -91,6 +91,7 @@ const flightReplay = createFlightReplay({ controlPath: sharedControlPath, render
 const gateways = [];
 for (const [mode, source] of [['rsc', renderer], ['spa', spa]]) {
   const gateway = createServer(async (request, response) => {
+    if (process.env.VIDEOQ_FORCE_IDENTITY_ENCODING === 'enabled') request.headers['accept-encoding'] = 'identity';
     if (deliveryObserver?.(request, response)) return;
     if (streamFixture.control(request, response)) return;
     if (mode === 'rsc' && await flightReplay(request, response)) return;
