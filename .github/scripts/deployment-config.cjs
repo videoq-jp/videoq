@@ -104,7 +104,9 @@ if (require.main === module) {
   const original = parse(readFileSync(`apps/${component}/wrangler.jsonc`, 'utf8'), errors);
   if (errors.length) throw new Error('Invalid trusted Wrangler configuration');
   const artifactRoot = resolve(artifactDirectory);
-  if (component === 'web') verifyWebRelease(artifactRoot, profile, source);
+  // Existing CI still exercises the original, unprofiled RSC bundle contract.
+  // Production CD passes an explicit profile/source and must verify its manifest.
+  if (component === 'web' && (process.argv[5] !== undefined || source !== undefined)) verifyWebRelease(artifactRoot, profile, source);
   rejectSymlinks(join(artifactRoot, component));
   const config = deploymentConfig(original, component, artifactRoot, profile);
   if (config.main && !existsSync(config.main)) throw new Error('Missing prebuilt Worker');

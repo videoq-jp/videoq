@@ -22,6 +22,7 @@ jobs:
       PRODUCER_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       WRANGLER_SEND_METRICS: 'false'
       CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
+      VIDEOQ_RETENTION_CUSTODY: '15393492524'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,7 +44,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/videoq-jp/videoq/actions/artifacts/15368119718/zip > "$RUNNER_TEMP/legacy-c927.zip"
+          gh api repos/videoq-jp/videoq/actions/artifacts/15393492524/zip > "$RUNNER_TEMP/retention-custody.zip"
+          printf '%s  %s\n' '691fcb8eb00d7ca993af5cae387b30a553b9f4232d654586b1e6a9687c7c2e6d' "$RUNNER_TEMP/retention-custody.zip" | sha256sum --check
+          python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); z.namelist()==["legacy-c927.zip"] or sys.exit("unexpected custody entries"); open(sys.argv[2],"xb").write(z.read("legacy-c927.zip"))' "$RUNNER_TEMP/retention-custody.zip" "$RUNNER_TEMP/legacy-c927.zip"
           printf '%s  %s\n' 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9' "$RUNNER_TEMP/legacy-c927.zip" | sha256sum --check
       - name: Preserve the verified input without changing its bytes
         id: input

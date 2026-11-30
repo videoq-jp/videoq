@@ -14,6 +14,11 @@ export const PROFILES = Object.freeze({
   'recovery-spa': { entry: 'apps/web/worker/retained-spa.ts', bundle: 'retained-spa.js' },
 });
 export const LEGACY_ARCHIVE_SHA256 = 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9';
+export const LEGACY_CUSTODY = Object.freeze({ repository: 'videoq-jp/videoq',
+  source: 'e96be76d4c74de0d596d127140b2715a8a479b66', workflow: '.github/workflows/rsc-retained-build.yml',
+  workflowSha: '4644d769fbcd4758e93b0f70d327c2ed2cd9a65f', run: '46450083959', artifact: '15393492524',
+  archiveSha256: '691fcb8eb00d7ca993af5cae387b30a553b9f4232d654586b1e6a9687c7c2e6d',
+  innerArchiveSha256: LEGACY_ARCHIVE_SHA256 });
 export const LOCK_SHA256 = 'f18961394eea0158b24984118cf08e5575ef2b03c3e91c36d58d7657fb79c1bf';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -77,6 +82,7 @@ function assertLineage(lineage) {
 // artifact-controlled entry nor claims a rebuild is byte-identical to another CI.
 export async function assembleRelease({ inputs, output, lineage, retention }) {
   assertLineage(lineage);
+  if (lineage.ci && JSON.stringify(retention.custody) !== JSON.stringify(LEGACY_CUSTODY)) fail('expected pinned input custody required');
   if (Object.keys(inputs).sort().join(',') !== Object.keys(PROFILES).sort().join(',')) fail('three explicit profiles required');
   if (retention.archiveSha256 !== LEGACY_ARCHIVE_SHA256 || !/^[a-f0-9]{64}$/.test(retention.manifestSha256 ?? '') || !/^[a-f0-9]{64}$/.test(retention.contractSha256 ?? '')) fail('untrusted retention input');
   await rejectLinkedParents(dirname(resolve(output)));
@@ -143,6 +149,7 @@ export async function produce(root, output, archive, expectedSource) {
     ci: process.env.GITHUB_RUN_ID ? { repository: process.env.GITHUB_REPOSITORY, run: process.env.GITHUB_RUN_ID,
       attempt: process.env.GITHUB_RUN_ATTEMPT, workflow: process.env.GITHUB_WORKFLOW_REF?.match(/\/(\.github\/workflows\/(?:rsc-retained-build|cd)\.yml)@/)?.[1], workflowSha: process.env.GITHUB_WORKFLOW_SHA } : null };
   assertLineage(lineage);
+  if ((lineage.ci || process.env.VIDEOQ_RETENTION_CUSTODY) && process.env.VIDEOQ_RETENTION_CUSTODY !== LEGACY_CUSTODY.artifact) fail('expected pinned input custody required');
   if (sha(await regular(archive)) !== LEGACY_ARCHIVE_SHA256) fail('legacy archive digest mismatch');
   await rejectLinkedParents(dirname(output));
   await mkdir(output, { mode: 0o700 });
@@ -197,7 +204,8 @@ export async function produce(root, output, archive, expectedSource) {
     await writeFile(manifestPath, bytes, { flag: 'wx', mode: 0o600 });
     inputs[profile] = { root: raw, manifest: manifestPath, manifestSha256: sha(bytes) };
   }
-  const retention = { archiveSha256: LEGACY_ARCHIVE_SHA256, manifestSha256: retained.manifestSha256, contractSha256: retained.contractSha256 };
+  const retention = { archiveSha256: LEGACY_ARCHIVE_SHA256, manifestSha256: retained.manifestSha256, contractSha256: retained.contractSha256,
+    custody: process.env.VIDEOQ_RETENTION_CUSTODY ? LEGACY_CUSTODY : null };
   const first = await assembleRelease({ inputs, output: join(output, 'release'), lineage, retention });
   await assembleRelease({ inputs, output: join(output, 'repeated-release'), lineage, retention });
   if (JSON.stringify(await inventory(join(output, 'release'))) !== JSON.stringify(await inventory(join(output, 'repeated-release')))) fail('non-reproducible assembly');
