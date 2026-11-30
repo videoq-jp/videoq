@@ -8,6 +8,7 @@ import { loadCourseParticipants } from './course-participants-loader';
 import { loadCourseShare } from './course-share-loader';
 import { loadCourseEditor } from './course-editor-loader';
 import { useCourseOperations } from './CourseOperations';
+import { useViewerActionsReturnTarget } from '../components/video/viewer-actions-return-target';
 import { preparedElement } from './prepared-element';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 
@@ -81,8 +82,9 @@ function CourseDialogState(props: CourseDialogProps) {
 }
 export function CourseDialogButton({ template, disabled = false, kind }: { template: ReactNode; disabled?: boolean; kind?: CourseDialogKind }) {
   const picker = useDialogController(kind);
+  const returnTarget = useViewerActionsReturnTarget();
   return cloneElement(preparedElement<ComponentProps<'button'>>(template), { disabled: disabled || !picker.admitted || picker.blocked,
-    onClick: event => { if (!disabled) picker.activate(event.currentTarget); },
+    onClick: event => { if (!disabled) picker.activate(returnTarget?.() ?? event.currentTarget); },
   });
 }
 export function CourseDialogRetry({ template }: { template: ReactNode }) {

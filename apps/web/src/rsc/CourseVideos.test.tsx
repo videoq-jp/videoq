@@ -4,6 +4,7 @@ import { afterEach, beforeEach, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '../lib/api';
+import { ServerCourseActions } from './ServerCourseActions';
 import { ServerCourseDashboard, ServerCourseDashboardMenuItem } from './ServerCourseDashboard';
 import { ServerCourseParticipants, ServerCourseParticipantsMenuItem } from './ServerCourseParticipants';
 import { ServerCourseShare, ServerCourseShareMenuItem } from './ServerCourseShare';
@@ -28,7 +29,7 @@ function Controls() {
   const viewer = useCourseViewer(), selection = useCourseSelection();
   return <><button onClick={() => viewer.setPanelTab('videos')}>Open videos</button><button onClick={() => viewer.setPanelTab('assistant')}>Open assistant</button><span data-testid="selected">{selection.selectedId}</span></>;
 }
-function setup(ids = [1, 2], canManage = true) {
+function setup(ids = [1, 2], canManage = true, actions = false) {
   const frame = { ids, canManage, subject: 'member', ready: true, name: 'Course', locale: 'en' as 'en' | 'ja', revision: 1 };
   const snapshot = () => ({ ...frame, ids: [...frame.ids] });
   const main = vi.fn(snapshot), resource = vi.fn(({ request }: { request: Request }) => {
@@ -41,7 +42,7 @@ function setup(ids = [1, 2], canManage = true) {
     return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseSelection subject={state.subject} courseId={42} action="/selection" snapshot={`revision-${state.revision}`} initial={prepared(state.ids[0] ?? null)}
       videos={videos.map(({ id, title }) => ({ id, title }))} loading={<p>Loading video</p>} failure={<p>Media failed</p>} retry={<button>Retry media</button>}>
       <CourseViewer><ServerCourseFeedback subject={state.subject} courseId={42} locale={state.locale} t={t}>
-        <ServerCourseExit subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}><ServerCourseShare subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseParticipants subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseDashboard subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{state.canManage && <ul><ServerCourseShareMenuItem t={t} /><ServerCourseParticipantsMenuItem t={t} /><ServerCourseDashboardMenuItem t={t} /><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}<ServerCourseLeaveButton t={t} /><ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor></ServerCourseDashboard></ServerCourseParticipants></ServerCourseShare></ServerCourseExit>
+        <ServerCourseExit subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}><ServerCourseShare subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseParticipants subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseDashboard subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{actions ? <ServerCourseActions canManage={state.canManage} t={t} /> : state.canManage && <ul><ServerCourseShareMenuItem t={t} /><ServerCourseParticipantsMenuItem t={t} /><ServerCourseDashboardMenuItem t={t} /><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}{!actions && <ServerCourseLeaveButton t={t} />}<ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor></ServerCourseDashboard></ServerCourseParticipants></ServerCourseShare></ServerCourseExit>
       </ServerCourseFeedback></CourseViewer>
     </CourseSelection></SessionAdmission>;
   }
@@ -240,4 +241,35 @@ it('opens the original dashboard from its prepared menu and restores focus witho
   expect(analytics).toHaveBeenCalledExactlyOnceWith({ courseId: 42 }); expect(remove(1)).toBeDisabled(); expect(screen.getByRole('button', { name: 'videos.courseMembers.open' })).toBeDisabled();
   fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.close' })); await waitFor(() => expect(trigger).toHaveFocus()); expect(remove(1)).toBeEnabled();
   expect(screen.getByTestId('media-1')).toBe(media); expect(app.main).not.toHaveBeenCalled();
+});
+
+it.each(['videos.courseDetail.shareOpen', 'videos.courseMembers.open', 'dashboard.button', 'videos.courseDetail.editTitle'])('returns %s to the visible management trigger after its original dialog closes', async label => {
+  globalThis.__setMockAuthSession({ user: { id: 'member', name: 'Member', email: 'member@example.com' } });
+  globalThis.__setTrpcHandler('courses.get', () => ({ id: 42, name: 'Course', description: '', display_order: 0, created_at: '2026-09-23T00:00:00Z', video_count: 2, videos: [], access_role: 'owner', share_slug: 'slug' }));
+  globalThis.__setTrpcHandler('courseMemberships.participants', () => ({ members: [], invitations: [] }));
+  globalThis.__setTrpcHandler('chat.analytics', () => ({ summary: { total_questions: 0, date_range: { first: null, last: null } }, time_series: [], feedback: { good: 0, bad: 0, none: 0 } }));
+  setup([1, 2], true, true); const trigger = screen.getByRole('button', { name: 'videos.courseDetail.manage' }); const media = screen.getByTestId('media-1');
+  expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument(); trigger.focus(); fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+  await waitFor(() => expect(screen.getByRole('button', { name: 'videos.courseDetail.shareOpen' })).toHaveFocus());
+  fireEvent.click(screen.getByRole('button', { name: label })); const dialog = await screen.findByRole('dialog');
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  const closeLabel = label === 'videos.courseDetail.editTitle' ? 'common.actions.cancel' : 'common.actions.close';
+  fireEvent.click(within(dialog).getByRole('button', { name: closeLabel }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument()); expect(trigger).toHaveFocus();
+  expect(screen.getByTestId('media-1')).toBe(media);
+});
+
+it('keeps delete confirmation outside the collapsed menu and returns cancellation to the visible trigger', async () => {
+  setup([1, 2], true, true); const trigger = screen.getByRole('button', { name: 'videos.courseDetail.manage' }); trigger.focus(); fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.delete' }));
+  const dialog = await screen.findByRole('dialog', { name: 'confirmations.deleteCourse' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'false'); expect(deleteCourse).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.cancel' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument()); expect(trigger).toHaveFocus(); expect(deleteCourse).not.toHaveBeenCalled();
+});
+
+it('shows only the original leave action for a member in the complete actions area', () => {
+  setup([1, 2], false, true); expect(screen.getByRole('button', { name: 'videos.courseDetail.leave' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'videos.courseDetail.manage' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'videos.courseDetail.shareOpen' })).not.toBeInTheDocument();
 });

@@ -6,13 +6,14 @@ import { useCourseOperations } from './CourseOperations';
 import { useCourseFeedback } from './CourseFeedback';
 import { useSessionAdmission } from './session-admission';
 import { loadCourseExit } from './course-exit-loader';
+import { useViewerActionsReturnTarget } from '../components/video/viewer-actions-return-target';
 import { preparedElement } from './prepared-element';
 import type { CourseExitAction } from './course-exit-mutation';
 type Props = { subject: string; courseId: number; locale: 'ja' | 'en'; canManage: boolean; listHref: string;
   confirmations: Record<CourseExitAction, ConfirmOptions>; messages: Record<CourseExitAction | 'navigation', string>; children: ReactNode };
 type State = { action: CourseExitAction | null; pending: boolean; saved: boolean; error: string | null; navigation: number };
 const initial = (): State => ({ action: null, pending: false, saved: false, error: null, navigation: 0 });
-type Exit = State & { admitted: boolean; canManage: boolean; blocked: boolean; execute: (action: CourseExitAction) => Promise<void>; retryNavigation: () => void };
+type Exit = State & { admitted: boolean; canManage: boolean; blocked: boolean; execute: (action: CourseExitAction, returnTarget?: HTMLButtonElement | null) => Promise<void>; retryNavigation: () => void };
 const Context = createContext<Exit | null>(null);
 function useExit() { const value = useContext(Context); if (!value) throw new Error('Missing course exit'); return value; }
 export function CourseExit(props: Props) { return <CourseExitState key={JSON.stringify([props.subject, props.courseId, props.locale, props.canManage])} {...props} />; }
@@ -30,7 +31,7 @@ function CourseExitState(props: Props) {
     return () => { current.active = false; if (request.current) cancelFeedback(); request.current?.controller.abort(); request.current?.release(); request.current = null; };
   }, [cancelFeedback]);
   const allowed = (action: CourseExitAction) => owner.current.active && owner.current.admitted && (action === 'delete' ? owner.current.props.canManage : !owner.current.props.canManage);
-  const execute = async (action: CourseExitAction) => {
+  const execute = async (action: CourseExitAction, returnTarget?: HTMLButtonElement | null) => {
     if (!allowed(action) || request.current) return;
     const release = lock?.acquire(action); if (!release) return;
     const task = { controller: new AbortController(), release, saved: false }; request.current = task;
@@ -50,7 +51,10 @@ function CourseExitState(props: Props) {
     } finally {
       if (!task.saved) {
         release(); if (request.current === task) request.current = null;
-        if (owner.current.active && !task.controller.signal.aborted) setState(current => ({ ...current, pending: false }));
+        if (owner.current.active && !task.controller.signal.aborted) {
+          setState(current => ({ ...current, pending: false }));
+          if (owner.current.admitted && returnTarget?.isConnected) returnTarget.focus();
+        }
       }
     }
   };
@@ -74,11 +78,12 @@ function CourseExitState(props: Props) {
 }
 export function CourseExitButton({ action, template, busy }: { action: CourseExitAction; template: ReactNode; busy: ReactNode }) {
   const exit = useExit();
+  const returnTarget = useViewerActionsReturnTarget();
   const permitted = action === 'delete' ? exit.canManage : !exit.canManage;
   if (!permitted) return null;
   const pending = exit.pending && exit.action === action;
   return cloneElement(preparedElement<ComponentProps<'button'>>(pending ? busy : template), {
-    disabled: !exit.admitted || exit.blocked || exit.saved, 'aria-busy': pending, onClick: () => { void exit.execute(action); },
+    disabled: !exit.admitted || exit.blocked || exit.saved, 'aria-busy': pending, onClick: () => { void exit.execute(action, returnTarget?.()); },
   });
 }
 export function CourseExitError({ children }: { children: ReactNode }) { return useExit().error ? children : null; }
