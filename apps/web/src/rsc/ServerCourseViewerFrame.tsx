@@ -1,11 +1,10 @@
+import { CourseHeadingSlot, CourseMediaSlot, CourseViewerToggle, CourseViewerViewport } from './CourseDetailControls';
 import type { TFunction } from 'i18next';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from '../components/video/CourseIcons';
 import { ButtonView } from '../components/ui/button-view';
 import { ViewerPlayerFrameView } from '../components/video/ViewerPlayerFrameView';
 import { CoursePlayerPanelView } from '../components/video/CoursePlayerPanelView';
 import { serverViewerTabs } from './server-viewer-tabs';
-import { CourseHeadingSlot, CourseMediaSlot } from './CourseSelection';
-import { CourseViewerToggle, CourseViewerViewport } from './CourseViewer';
 
 /** All presentation, translations and icon factories stay on the Server. */
 export function ServerCourseViewerFrame({ t }: { t: TFunction }) {

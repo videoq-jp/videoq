@@ -1,10 +1,9 @@
+import { CourseOverviewSlot, CourseLearning, CourseLearningTabs, CourseLearningPanel, CourseLearningQa, CourseLearningRetry } from './CourseDetailControls';
 import type { TFunction } from 'i18next';
 import { ButtonView } from '../components/ui/button-view';
 import { MessageAlert } from '../components/common/MessageAlert';
 import { InlineLoadingView } from '../components/common/InlineLoadingView';
 import { CourseLearningDetailsView } from '../components/video/CourseLearningDetailsView';
-import { CourseOverviewSlot } from './CourseSelection';
-import { CourseLearning, CourseLearningTabs, CourseLearningPanel, CourseLearningQa, CourseLearningRetry } from './CourseLearning';
 import { serverViewerTabs } from './server-viewer-tabs';
 
 export function ServerCourseLearning({ subject, courseId, locale, t }: { subject: string; courseId: number; locale: 'ja' | 'en'; t: TFunction }) {

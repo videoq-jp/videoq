@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen } from '../video/CourseIcons';
 
 /** Original assistant bubble, also used for the Server-prepared initial greeting. */
 export function ChatAssistantBubbleView({ label, children }: { label: string; children: ReactNode }) {

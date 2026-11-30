@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { ButtonView } from '../components/ui/button-view';
 import { MessageAlert } from '../components/common/MessageAlert';
 import { InlineLoadingView } from '../components/common/InlineLoadingView';
-import { CourseFeedback, CourseFeedbackRetry, CourseFeedbackCancel } from './CourseFeedback';
+import { CourseFeedback, CourseFeedbackRetry, CourseFeedbackCancel } from './CourseDetailControls';
 
 /** Prepared fallback controls keep translations and presentation outside the initial client graph. */
 export function ServerCourseFeedback({ subject, courseId, locale, t, children }: {

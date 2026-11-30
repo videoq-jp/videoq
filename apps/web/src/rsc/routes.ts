@@ -13,5 +13,7 @@ export default [
     route('en/videos', 'video-library-en-route.tsx', { id: 'video-library-en' }),
     route('videos/courses', 'course-list-ja-route.tsx', { id: 'course-list-ja' }),
     route('en/videos/courses', 'course-list-en-route.tsx', { id: 'course-list-en', caseSensitive: true }),
+    route('videos/courses/:id', 'course-detail-ja-route.tsx', { id: 'course-detail-ja' }),
+    route('en/videos/courses/:id', 'course-detail-en-route.tsx', { id: 'course-detail-en', caseSensitive: true }),
     route('*', 'legacy-route.tsx'),
 ])] satisfies RouteConfig

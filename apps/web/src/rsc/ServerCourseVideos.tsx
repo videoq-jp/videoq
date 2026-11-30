@@ -1,3 +1,4 @@
+import { CourseOperations, CourseLibraryPicker, CourseLibraryPickerRetry, CourseLibraryPickerCancel, CourseVideos, CourseVideoRows, CourseVideoTitle, CourseVideoDrag, CourseVideoRemove, CourseVideoAdd } from './CourseDetailControls';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '../lib/api';
@@ -11,10 +12,7 @@ import { ChipLabel } from '../components/ui/chip-label';
 import { GripVertical, Trash2, Plus } from '../components/video/CourseIcons';
 import { InlineLoadingView } from '../components/common/InlineLoadingView';
 import { MessageAlert } from '../components/common/MessageAlert';
-import { CourseOperations } from './CourseOperations';
-import { CourseLibraryPicker, CourseLibraryPickerRetry, CourseLibraryPickerCancel } from './CourseLibraryPicker';
 import { getVideoDisplayStatus, getStatusLabel } from '../lib/utils/video';
-import { CourseVideos, CourseVideoRows, CourseVideoTitle, CourseVideoDrag, CourseVideoRemove, CourseVideoAdd } from './CourseVideos';
 
 /** Only IDs and prepared original rows cross the Client boundary. The original add triggers load their dialog only on activation. */
 export function ServerCourseVideos({ subject, courseId, locale, videos, canManage, t }: {

@@ -1,7 +1,6 @@
+import { CourseOperations, CourseDialog, CourseDialogButton, CourseDialogCancel, CourseDialogRetry } from './CourseDetailControls';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import { CourseOperations } from './CourseOperations';
-import { CourseDialog, CourseDialogButton, CourseDialogCancel, CourseDialogRetry } from './CourseDialog';
 import { ButtonView } from '../components/ui/button-view';
 import { InlineLoadingView } from '../components/common/InlineLoadingView';
 import { MenuListItem, MenuListItemButton } from '../components/ui/menu-list';

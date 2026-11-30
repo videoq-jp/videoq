@@ -337,3 +337,24 @@ test('course selection Flight preserves private prepared media and isolated rout
 
   }
 });
+
+test('course detail renders original complete Server view in both locales without legacy bootstrap', async () => {
+  for (const base of ['/videos/courses/42', '/en/videos/courses/42']) {
+    const from = apiRequests.length;
+    const response = await fetch(origin + base, { headers: { Cookie: 'session=member' } });
+    const body = await response.text();
+    assert.equal(response.status, 200); assert.match(response.headers.get('cache-control'), /private.*no-store/);
+    assert.match(body, /data-course-viewer/); assert.match(body, /data-chat-frame/); assert.match(body, /<video[^>]+controls/);
+    assert.match(body, /site-header-logo/); assert.doesNotMatch(body, /must-not-be-serialized@example.test|"transcript":|"share_slug":|LegacyApp/);
+    const reads = apiRequests.slice(from);
+    assert.equal(reads.filter(read => read.path === '/api/auth/get-session').length, 1);
+    assert.equal(reads.filter(read => read.path.includes('courses.get')).length, 1);
+    assert.ok(reads.every(read => !read.path.includes('account.me') && !read.path.includes('chat.')));
+    const failed = await fetch(origin + base, { headers: { Cookie: 'session=selection-unavailable' } });
+    assert.equal(failed.status, 503); assert.doesNotMatch(await failed.text(), /private selection diagnostic/);
+    const denied = await fetch(origin + base, { headers: { Cookie: 'session=selection-denied' } });
+    assert.equal(denied.status, 403); assert.doesNotMatch(await denied.text(), /private selection diagnostic/);
+    const anonymous = await fetch(origin + base, { redirect: 'manual' }); assert.equal(anonymous.status, 302);
+    assert.match(anonymous.headers.get('location'), /login\?next=/);
+  }
+});

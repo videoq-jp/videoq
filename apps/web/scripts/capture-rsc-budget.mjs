@@ -19,7 +19,7 @@ if (versionResponse.status !== 200 || typeof version !== 'string') throw new Err
 const documents = {};
 const discovery = {};
 const flight = {};
-for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['video-library', '/videos'], ['video-library-en', '/en/videos'], ['course-list', '/videos/courses'], ['course-list-en', '/en/videos/courses']]) {
+for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['video-library', '/videos'], ['video-library-en', '/en/videos'], ['course-list', '/videos/courses'], ['course-list-en', '/en/videos/courses'], ['course-detail', '/videos/courses/42'], ['course-detail-en', '/en/videos/courses/42']]) {
   // Exercise a full first library page and tag controls, not a one-row sample.
   const cookie = 'better-auth.session_token=member' + (name.startsWith('video-library') ? '; videoq.fixture.library=multi' : name.startsWith('course-list') ? '; videoq.fixture.courses=multi' : '');
   const response = await renderer.fetch(new Request(`https://build.invalid${path}`, { headers: { Cookie: cookie } }), {

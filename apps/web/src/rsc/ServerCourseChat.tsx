@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import type { TFunction } from 'i18next';
-import { Send } from 'lucide-react';
+import { Send } from '../components/video/CourseIcons';
 import { ChatPanelFrameView } from '../components/chat/ChatPanelFrameView';
 import { ChatAssistantBubbleView } from '../components/chat/ChatAssistantBubbleView';
 import { MessageBodyFrame } from '../components/chat/MessageBodyFrame';
@@ -8,7 +8,7 @@ import { ChatComposerFieldsView } from '../components/chat/ChatComposerView';
 import { Input } from '../components/ui/input';
 import { ButtonView } from '../components/ui/button-view';
 import { MessageAlert } from '../components/common/MessageAlert';
-import { CourseChat, CourseChatInput, CourseChatSend, CourseChatTab, CourseChatRetry } from './CourseChat';
+import { CourseChat, CourseChatInput, CourseChatSend, CourseChatTab, CourseChatRetry } from './CourseDetailControls';
 
 /** Same initial greeting/composer as ChatPanel; no chat/Markdown/query factories enter its Client boundary. */
 export function ServerCourseChat({ t, ...props }: Omit<ComponentProps<typeof CourseChat>, 'initial' | 'failure' | 'loading'> & { t: TFunction }) {

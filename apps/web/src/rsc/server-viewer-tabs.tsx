@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { PanelTabsView } from '../components/video/PanelTabsView';
-import { PANEL_TAB_ICONS } from '../components/video/ViewerTabIcons';
+import { AlignLeft, List, Sparkles, MessageCircle } from '../components/video/CourseIcons';
+const PANEL_TAB_ICONS = { videos: List, assistant: Sparkles, overview: AlignLeft, qa: MessageCircle, details: AlignLeft };
 import type { PanelTab } from '../lib/video/viewer-tabs';
 import type { PreparedViewerTabs } from './CourseViewer';
 

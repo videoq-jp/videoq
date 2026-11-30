@@ -1,9 +1,7 @@
+import { CourseSelection, CourseViewer, CourseViewerRoot, CourseViewerPlayer, CourseViewerDesktopDetails, CourseViewerPanel, CourseViewerTabs, CourseChatViewer } from './CourseDetailControls';
 import type { TFunction } from 'i18next';
 import type { Course } from '@videoq/trpc';
 import type { PreparedCourseVideo } from './course-selection-contract';
-import { CourseSelection } from './CourseSelection';
-import { CourseViewer, CourseViewerRoot, CourseViewerPlayer, CourseViewerDesktopDetails, CourseViewerPanel, CourseViewerTabs } from './CourseViewer';
-import { CourseChatViewer } from './CourseChatViewer';
 import { ServerCourseManagement } from './ServerCourseManagement';
 import { ServerCourseHeader } from './ServerCourseHeader';
 import { ServerCourseExitError } from './ServerCourseExit';

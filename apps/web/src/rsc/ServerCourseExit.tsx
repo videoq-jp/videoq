@@ -1,7 +1,6 @@
+import { CourseOperations, CourseExit, CourseExitButton, CourseExitError, CourseExitErrorText, CourseExitRetry } from './CourseDetailControls';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import { CourseOperations } from './CourseOperations';
-import { CourseExit, CourseExitButton, CourseExitError, CourseExitErrorText, CourseExitRetry } from './CourseExit';
 import { MenuListItem, MenuListItemButton } from '../components/ui/menu-list';
 import { ButtonView } from '../components/ui/button-view';
 import { InlineSpinner } from '../components/common/InlineSpinner';
