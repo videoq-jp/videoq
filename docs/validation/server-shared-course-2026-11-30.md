@@ -65,3 +65,13 @@ Client境界は公開Admissionと所有者スコープの両方を確認。停�
 関連10件、全205ファイル／2,258件（lines96.20%、branches87.08%）、型・変更ファイルLint・アプリ/RSCビルド・既存JS回帰上限が成功。今回の変更はまだ本体経路から未使用のため、既存のHTTP経路の結果を新アダプターの接続完了の証明にしない。
 
 共有本体はLegacyAppのまま。次は遅延ロードと検証済みセッションをServer確認へ接続し、準備済みcomposerの下書き／initialSendも所有者変更時に破棄する。その後に全Server画面へ接続する。物理ブラウザーの所有者切替・BFCache・実性能・残りのIssue範囲は未完了。
+
+## 遅延操作とCookie／Server確認の接続（ec823077）
+
+操作用の遅延entryを追加。Better AuthのCookie所有者を確認してから最小Server確認へ接続し、新しいServer応答が共有キーと所有者を認可した後だけ元のChat/QAを有効にする。ChatとQA自体も別lazy importで、選択しない操作を同時に読み込まない。未知のセッション障害には再試行を用意し、Server所有者不一致のCookie再取得は重複をまとめる。
+
+準備済み入力／送信は明示したsubjectに束縛し、異なる所有者には渡さない。同じスコープで所有者変更を一度観測すると古いhandoffを使わず、A→B→Aでも再利用しない。受理済み送信IDをentry側にも記録し、セッション障害からの再マウントで再送しない。古い所有者の保留accessは中止し、遅い結果で新しい所有者を上書きしない。同じ所有者の公開権限再確認では既存inputを保持。
+
+実memory-router関連10件、全206ファイル／2,268件（lines96.22%、branches87.13%）、型・変更ファイルLint・アプリ/RSCビルド・既存JS回帰上限が成功。今回のruntimeは制御したsession/island probeと実Routerで検証し、実ブラウザーのRSC通信・アカウント切替・BFCacheの証明にはしない。HTTP経路を変更していないため、前段のNode44件／Worker15件＋TODO1件を今回の新runtimeの接続試験とは扱わない。
+
+共有本体はLegacyAppのまま。準備済みcomposer/QAの薄い操作controllerで遅延entryを起動し、入力／送信を検証済み所有者に束縛する接続と、元の全Server画面構成を続ける。初期JS削減、実ブラウザー・転送/CPU・他のIssue範囲は未完了。
