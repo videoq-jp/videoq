@@ -36,6 +36,7 @@ before(async () => {
         if (name === 'courses.list' && cookie === 'session=course-unavailable') return { error: { message: 'private course diagnostic', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
         if (name === 'courses.get' && cookie === 'session=selection-unavailable') return { error: { message: 'private selection diagnostic', code: -32603, data: { httpStatus: 500 } } };
         if (name === 'courses.get' && cookie === 'session=selection-denied') return { error: { message: 'private selection diagnostic', code: -32603, data: { httpStatus: 403 } } };
+        if (name === 'courses.get' && ['session=course-missing', 'session=course-gone'].includes(cookie)) return { error: { message: 'private deleted course diagnostic', code: -32004, data: { code: 'NOT_FOUND', httpStatus: cookie === 'session=course-gone' ? 410 : 404, path: name } } };
         if (name === 'account.me') return { result: { data: { ...fixtureProfile, is_admin: cookie === 'session=admin' } } };
         if (name === 'courses.shared' && inputs[index]?.slug === 'revoked') return {
           error: { message: 'private share error', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: name } },
@@ -356,5 +357,25 @@ test('course detail renders original complete Server view in both locales withou
     assert.equal(denied.status, 403); assert.doesNotMatch(await denied.text(), /private selection diagnostic/);
     const anonymous = await fetch(origin + base, { redirect: 'manual' }); assert.equal(anonymous.status, 302);
     assert.match(anonymous.headers.get('location'), /login\?next=/);
+  }
+});
+
+test('missing course documents and Flight preserve localized errors and fresh root admission', async () => {
+  for (const base of ['/videos/courses/42', '/en/videos/courses/42']) {
+    for (const suffix of ['', '.rsc']) {
+      for (const [cookie, status] of [['session=course-missing', 404], ['session=course-gone', 410]]) {
+        const from = apiRequests.length;
+        const response = await fetch(origin + base + suffix, { headers: { Cookie: cookie } });
+        const body = await response.text();
+        assert.equal(response.status, status);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store');
+        assert.doesNotMatch(body, /private deleted course diagnostic|data-course-viewer|計測用の講義動画|must-not-be-serialized@example.test/);
+        assert.match(body, new RegExp(base.startsWith('/en/') ? 'Course not found' : '講座が見つかりません'));
+        assert.match(body, new RegExp(base.startsWith('/en/') ? '/en/videos/courses' : '/videos/courses'));
+        const reads = apiRequests.slice(from);
+        assert.equal(reads.filter(read => read.path === '/api/auth/get-session').length, 1);
+        assert.equal(reads.filter(read => read.path.includes('courses.get')).length, 1);
+      }
+    }
   }
 });

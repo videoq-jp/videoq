@@ -8,12 +8,22 @@ import { appendFile } from 'node:fs/promises';
 import baseApi from '../../../apps/web/scripts/fixtures/rsc-api.mjs';
 const logPath = process.env.VIDEOQ_BROWSER_LOG ?? '/tmp/videoq-history-browser-requests.jsonl';
 const populatedHistory = process.env.VIDEOQ_HISTORY === 'populated';
+const deletableCourse = process.env.VIDEOQ_COURSE_DELETE === 'enabled';
+let courseDeleted = false;
 const history = [
   { id: 102, course: 42, asked_by: { user_id: 'fixture-learner', username: 'Fixture Learner', email: 'learner@example.test' }, question: 'Saved learner question', answer: fixtureAnswer, is_shared_origin: false, feedback: 'good', created_at: '2026-09-02T00:00:00.000Z' },
   { id: 101, course: 42, asked_by: null, question: 'Saved shared-link question', answer: fixtureAnswer, is_shared_origin: true, feedback: 'bad', created_at: '2026-09-01T00:00:00.000Z' },
 ];
 const api = { async fetch(request) {
   const url = new URL(request.url);
+  const names = url.pathname.slice('/api/trpc/'.length).split(',');
+  if (deletableCourse && url.pathname === '/api/trpc/courses.delete' && request.method === 'POST') {
+    const input = await request.json();
+    if (input['0']?.id !== 42) throw new Error('Only synthetic course 42 can be deleted');
+    courseDeleted = true;
+    await appendFile(logPath, JSON.stringify({ kind: 'delete', input }) + '\n');
+    return Response.json([{ result: { data: { success: true } } }]);
+  }
   if (populatedHistory && url.pathname === '/api/chat/courses/42/history.csv') {
     await appendFile(logPath, JSON.stringify({ kind: 'csv', path: url.pathname }) + '\n');
     return new Response('id,question\r\n102,Saved learner question\r\n101,Saved shared-link question\r\n', { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="fixture-course-42.csv"', 'Cache-Control': 'no-store' } });
@@ -25,10 +35,14 @@ const api = { async fetch(request) {
   }
   if(url.pathname.startsWith('/api/trpc/')) await appendFile(logPath,JSON.stringify({kind:'trpc',path:url.pathname,input:url.searchParams.get('input')})+'\n');
   const response = await baseApi.fetch(request);
-  const names = url.pathname.slice('/api/trpc/'.length).split(',');
-  if (populatedHistory && url.pathname.startsWith('/api/trpc/') && names.includes('chat.history')) {
+  if (url.pathname.startsWith('/api/trpc/') && ((populatedHistory && names.includes('chat.history')) || (courseDeleted && names.some(name => name === 'courses.get' || name === 'courses.list')))) {
     const data = await response.json();
-    return Response.json(data.map((item, index) => names[index] === 'chat.history' ? { result: { data: { data: history, meta: { total: history.length, limit: 100, offset: 0 } } } } : item));
+    return Response.json(data.map((item, index) => {
+      if (courseDeleted && names[index] === 'courses.get') return { error: { message: 'private deleted course fixture diagnostic', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: 'courses.get' } } };
+      if (courseDeleted && names[index] === 'courses.list') return { result: { data: { data: [], meta: { total: 0, limit: 24, offset: 0 } } } };
+      if (populatedHistory && names[index] === 'chat.history') return { result: { data: { data: history, meta: { total: history.length, limit: 100, offset: 0 } } } };
+      return item;
+    }));
   }
   return response;
 }};
