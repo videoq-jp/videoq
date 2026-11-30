@@ -471,3 +471,10 @@ Source `af30751a` は元の ViewerHeaderView／BrandLogo と準備済み管理�
 関連1ファイル／25件、全体190ファイル／2,111件、行96.16%、分岐86.89%。型・Lint・全体ビルド・Node 40件／Worker 13件が通過（既存HTTP/1切断TODO 1件、browser hydration false）。全メニュー／元ダイアログのフォーカス復帰、member退出、動画DOM保持と、日英の実Routerリンク遷移を含む。JS回帰予算は変更せず通過。動画一覧JA/EN149,347/149,250 B、コース一覧149,540/149,046 B。
 
 今回ヘッダーのimmutable-main DOM比較や実ブラウザー全画面比較は未実施。メイン詳細Server経路、チャット／履歴、最終JS／Flight／転送／CPU／履歴・BFCacheの検証は未完了。元の画面は初期タブがassistantのため、後続のチャット移行では入力欄の初期表示を保つ必要がある。証跡: `verification-header.json`, `javascript-header.json`。
+
+
+### チャット入力欄の表示分離
+
+ChatComposer の表示を ChatComposerView に分離し、翻訳済み placeholder/sendLabel を受け取る。既存ChatComposerは翻訳を渡すwrapperとして維持し、入力・キー・送信・focus callback、disabled／loading、Input／Button／Send SVGは同じものを使用する。後続の初期HTMLに元の入力欄を準備するための変更であり、チャットの遅延読み込み自体はまだ未接続。
+
+ChatPanel 38ケース、web型検査、変更ファイルESLintが通過。変更前HEADのChatComposerとempty／draft／loading／disabledの4状態がDOM一致（属性順のみ正規化、参照fixtureと一時testは削除）。この段階では全体coverage/build/実ブラウザーは再実施していない。ヘッダーの全体検証2,111件とは別の検証範囲。
