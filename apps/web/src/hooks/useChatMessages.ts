@@ -34,6 +34,7 @@ export type Message = (
 interface UseChatMessagesOptions {
   conversationId?: string;
   initialMessages?: Message[];
+  initialInput?: string;
   existingConversation?: boolean;
   visible?: boolean;
   admitted?: boolean;
@@ -65,7 +66,7 @@ const CHAT_ERROR_KEYS: Record<string, string> = {
   LIMIT_EXCEEDED: 'chat.errorRateLimited',
 };
 
-export function useChatMessages({ courseId, shareToken, conversationId: providedId, initialMessages, existingConversation, visible = true, admitted = true, onSend, onAnswer }: UseChatMessagesOptions): UseChatMessagesReturn {
+export function useChatMessages({ courseId, shareToken, conversationId: providedId, initialMessages, initialInput = '', existingConversation, visible = true, admitted = true, onSend, onAnswer }: UseChatMessagesOptions): UseChatMessagesReturn {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const tRef = useRef(t);
@@ -75,7 +76,7 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
   const [messages, setMessages] = useState<Message[]>(() => initialMessages?.length ? initialMessages : [
     { role: 'assistant', answer: plainChatAnswer(t('chat.assistantGreeting')) },
   ]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialInput);
   const [isLoading, setIsLoading] = useState(false);
   const feedbackInFlightRef = useRef(new Set<number>());
   const [feedbackUpdatingIds, setFeedbackUpdatingIds] = useState<ReadonlySet<number>>(new Set());

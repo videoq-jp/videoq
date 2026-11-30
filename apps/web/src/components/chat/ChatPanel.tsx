@@ -16,6 +16,7 @@ import { ChatPanelFrame, ChatPanelLoading, ChatLoadingContent, ChatSuggestedQues
 
 export interface ChatPanelProps {
   admitted?: boolean;
+  initialInput?: string;
   courseId?: number;
   onVideoPlay?: (videoId: number, startTime: string) => void;
   shareToken?: string;
@@ -44,6 +45,7 @@ export function ChatPanel(props: ChatPanelProps) {
 function ChatPanelSession({
   courseId,
   admitted = true,
+  initialInput,
   onVideoPlay,
   shareToken,
   className,
@@ -58,6 +60,7 @@ function ChatPanelSession({
   const [tab, setTab] = useState<PanelTab>('chat');
 
   const conversations = useChatConversations({ courseId, shareToken, storageKey, showList: false, admitted });
+  const [initialDraftConversation] = useState(conversations.selected.id);
 
   const {
     history,
@@ -101,7 +104,7 @@ function ChatPanelSession({
             <MessageAlert type="error" message={t('chat.restoreConversationError')} />
             <Button onClick={() => void conversations.detail.refetch()}>{t('chat.retry')}</Button>
             <Button onClick={conversations.startNew}>{t('chat.continueChat')}</Button>
-          </div> : <ActiveChat admitted={admitted} key={conversations.selected.id} visible={tab === 'chat'}
+          </div> : <ActiveChat initialInput={conversations.selected.id === initialDraftConversation ? initialInput : undefined} admitted={admitted} key={conversations.selected.id} visible={tab === 'chat'}
             courseId={courseId} shareToken={shareToken} conversationId={conversations.selected.id}
             initialMessages={conversations.messages} existingConversation={conversations.selected.restore} remoteBusy={conversations.remoteBusy}
             onSend={conversations.remember} onAnswer={conversations.refresh}
@@ -116,7 +119,7 @@ function ChatPanelSession({
 
 function ActiveChat({ admitted, initialMessages, remoteBusy, visible, onVideoNavigate, suggestedQuestions, sendSuggestedQuestions, onComposerFocus,
   hasEarlier, loadingEarlier, onLoadEarlier, earlierError, ...options }: {
-    admitted: boolean; courseId?: number; shareToken?: string; conversationId: string; initialMessages: Message[]; existingConversation: boolean;
+    initialInput?: string; admitted: boolean; courseId?: number; shareToken?: string; conversationId: string; initialMessages: Message[]; existingConversation: boolean;
     remoteBusy: boolean; visible: boolean; onSend: () => void; onAnswer: () => void;
     onVideoNavigate: (videoId: number, startTime: string) => void;
     suggestedQuestions?: string[]; sendSuggestedQuestions?: boolean; onComposerFocus?: () => void;

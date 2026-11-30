@@ -46,3 +46,10 @@ it('clears the old draft and cache when course scope changes', async () => {
   read.mockResolvedValue({ ...course, id: 43 }); root.rerender(<CourseChatIsland {...props} courseId={43} />);
   await waitFor(() => expect(screen.getByLabelText('chat.placeholder')).toHaveValue(''));
 });
+
+it('adopts the prepared composer draft once and never overwrites subsequent typing', async () => {
+  const root = render(<CourseChatIsland {...props} initialInput="Prepared draft" />); const input = await screen.findByLabelText('chat.placeholder');
+  expect(input).toHaveValue('Prepared draft'); fireEvent.change(input, { target: { value: 'Continued typing' } });
+  root.rerender(<CourseChatIsland {...props} initialInput="Old snapshot" />); expect(input).toHaveValue('Continued typing');
+  root.rerender(<CourseChatIsland {...props} admitted={false} initialInput="Old snapshot" />); expect(input).toHaveValue('Continued typing');
+});
