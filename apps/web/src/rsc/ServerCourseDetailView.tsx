@@ -1,3 +1,4 @@
+import { courseLoadingView } from './server-course-dialog-fallbacks';
 import { CourseSelection, CourseViewer, CourseViewerRoot, CourseViewerPlayer, CourseViewerDesktopDetails, CourseViewerPanel, CourseViewerTabs, CourseChatViewer } from './CourseDetailControls';
 import type { TFunction } from 'i18next';
 import type { Course } from '@videoq/trpc';
@@ -9,7 +10,6 @@ import { ServerCourseViewerFrame, serverCourseViewerTabs } from './ServerCourseV
 import { ServerCourseLearning } from './ServerCourseLearning';
 import { ServerCourseVideos } from './ServerCourseVideos';
 import { ServerCourseChat } from './ServerCourseChat';
-import { InlineLoadingView } from '../components/common/InlineLoadingView';
 import { MessageAlert } from '../components/common/MessageAlert';
 import { ButtonView } from '../components/ui/button-view';
 
@@ -22,7 +22,7 @@ export function ServerCourseDetailView({ subject, course, locale, canManage, ini
   const details = <ServerCourseLearning {...scope} />;
   const tabs = serverCourseViewerTabs(t);
   return <CourseSelection subject={subject} courseId={course.id} snapshot={snapshot} action={action} initial={initial}
-    videos={videos.map(({ id, title }) => ({ id, title }))} loading={<InlineLoadingView label={t('common.messages.loading')} />}
+    videos={videos.map(({ id, title }) => ({ id, title }))} loading={courseLoadingView(t)}
     failure={<MessageAlert type="error" message={t('common.messages.connectionFailed')} />} retry={<ButtonView type="button" variant="outline" size="sm">{t('chat.retry')}</ButtonView>}>
     <CourseViewer><ServerCourseManagement {...scope} canManage={canManage} name={course.name}>
       <CourseViewerRoot template={<div data-course-viewer className="flex h-dvh flex-col overflow-hidden bg-white">
