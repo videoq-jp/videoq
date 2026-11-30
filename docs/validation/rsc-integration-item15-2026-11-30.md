@@ -33,3 +33,7 @@ Related5 files/62 tests verify magic-link/signup analytics and logout/session no
 Merged fixed a7380a7ca5b03c3a3aae2810bd658e95ad630bad without conflicts, including its additional browser comparison evidence. packages/trpc adds resource-id export, retaining main11.29.7. No lock delta. Main article/Try source unchanged.
 
 Full150 files/1672 tests, web typecheck, SPA/RSC build, Node runtime37 and JS regression budget check succeeded. Video library static gzip JA149907/EN149809 B below150000; this is artifact aggregation, not transfer/CPU acceptance. Legacy shared/video-detail/admin targets remain unmet at this stage, despite their looser regression ceilings passing. Logs /tmp/videoq-integration-stage4-{full,typecheck,build,runtime,budget}.txt. No broad acceptance inferred.
+
+## Stage 5: #1835
+
+Merged fixed ab6fc3d262a844f9c6a0a8d7057fa84a7cb799a3 without conflicts or lock changes. Full165 files/1782 tests, web typecheck, SPA/RSC build, Node runtime39 and JS regression budget check succeeded. Course list static gzip JA149017/EN148519 B; video library149026/148928 B, each below150000. These remain build aggregation, not actual performance or UI acceptance. Logs /tmp/videoq-integration-stage5-{full,typecheck,build,runtime,budget}.txt.

@@ -1,5 +1,5 @@
 // Synthetic API for a fully local workerd Service Binding. Never deployed.
-import { fixtureProcedure, fixtureProfile, fixtureSession, fixtureVideo, fixturePage } from '../performance-fixtures.mjs';
+import { fixtureProcedure, fixtureProfile, fixtureSession, fixtureVideo, fixturePage, fixtureCourse } from '../performance-fixtures.mjs';
 const slow = { active: 0, finished: 0, cancelled: 0 };
 export default {
   async fetch(request) {
@@ -47,6 +47,9 @@ export default {
       const names = url.pathname.slice('/api/trpc/'.length).split(',');
       const inputs = request.method === 'POST' ? await request.json() : JSON.parse(url.searchParams.get('input') ?? '{}');
       return Response.json(names.map((name, index) => {
+        if (name === 'courses.list' && cookie.includes('=course-unavailable')) return { error: { message: 'private course diagnostic', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
+        if (name === 'courses.list' && cookie.includes('videoq.fixture.courses=empty')) return { result: { data: fixturePage([], inputs[index]) } };
+        if (name === 'courses.list' && cookie.includes('videoq.fixture.courses=multi')) return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureCourse, id: i + 1, name: `Course ${i + 1}`, access_role: i < 30 ? 'owner' : 'member' })), inputs[index]) } };
         if (name === 'videos.list' && cookie.includes('=library-unavailable')) return { error: { message: 'private upstream list failure', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
         if (cookie.includes('videoq.fixture.library=multi')) {
           const input = inputs[index] ?? {};

@@ -19,14 +19,14 @@ if (versionResponse.status !== 200 || typeof version !== 'string') throw new Err
 const documents = {};
 const discovery = {};
 const flight = {};
-for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['video-library', '/videos'], ['video-library-en', '/en/videos']]) {
+for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['video-library', '/videos'], ['video-library-en', '/en/videos'], ['course-list', '/videos/courses'], ['course-list-en', '/en/videos/courses']]) {
   // Exercise a full first library page and tag controls, not a one-row sample.
-  const cookie = 'better-auth.session_token=member' + (name.startsWith('video-library') ? '; videoq.fixture.library=multi' : '');
+  const cookie = 'better-auth.session_token=member' + (name.startsWith('video-library') ? '; videoq.fixture.library=multi' : name.startsWith('course-list') ? '; videoq.fixture.courses=multi' : '');
   const response = await renderer.fetch(new Request(`https://build.invalid${path}`, { headers: { Cookie: cookie } }), {
     apiOrigin: 'https://api.budget.invalid', fetchApi: request => api.fetch(request), release, environment: 'test',
   });
   const html = await response.text();
-  if (response.status !== 200 || !html.includes('計測用の講義動画') || html.includes('/assets/LegacyApp-')) throw new Error(`Not a rendered server page: ${name}`);
+  if (response.status !== 200 || !html.includes(name.startsWith('course-list') ? 'Course 1' : '計測用の講義動画') || html.includes('/assets/LegacyApp-')) throw new Error(`Not a rendered server page: ${name}`);
   if (name.startsWith('video-library')) {
     let cards = 0, statusBadges = 0;
     const visit = (node, insideCard = false) => {
@@ -38,6 +38,17 @@ for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['vide
     };
     visit(parse(html));
     if (cards !== 24 || statusBadges !== 24) throw new Error(`Incomplete library budget fixture: ${name} (${cards} cards, ${statusBadges} statuses)`);
+  }
+  if (name.startsWith('course-list')) {
+    let rows = 0, handles = 0;
+    const visit = node => {
+      const attrs = Object.fromEntries((node.attrs ?? []).map(attribute => [attribute.name, attribute.value]));
+      if (node.tagName === 'li' && attrs['data-slot'] === 'menu-list-item') rows++;
+      if (node.tagName === 'button' && attrs['aria-roledescription'] === 'sortable') handles++;
+      for (const child of node.childNodes ?? []) visit(child);
+    };
+    visit(parse(html));
+    if (rows !== 24 || handles !== 24) throw new Error(`Incomplete course budget fixture: ${name} (${rows} rows, ${handles} handles)`);
   }
   documents[name] = html;
   const flightPath = path.endsWith('/') ? `${path}_.rsc` : `${path}.rsc`;

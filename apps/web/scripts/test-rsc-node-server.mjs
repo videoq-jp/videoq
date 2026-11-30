@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { once } from 'node:events';
 import { createRendererServer } from './rsc-node-server.mjs';
-import { fixtureProcedure, fixtureProfile, fixtureVideo, fixturePage } from './performance-fixtures.mjs';
+import { fixtureProcedure, fixtureProfile, fixtureVideo, fixturePage, fixtureCourse } from './performance-fixtures.mjs';
 
 let server;
 let origin;
@@ -31,6 +31,9 @@ before(async () => {
       return Response.json(names.map((name, index) => {
         if (name === 'videos.list' && cookie === 'session=multi') return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureVideo, id: i + 7, title: `Lecture ${i + 1}` })), inputs[index]) } };
         if (name === 'videos.list' && cookie === 'session=library-unavailable') return { error: { message: 'private upstream list failure', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
+        if (name === 'courses.list' && cookie === 'session=course-multi') return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureCourse, id: i + 1, name: `Course ${i + 1}`, access_role: i < 30 ? 'owner' : 'member' })), inputs[index]) } };
+        if (name === 'courses.list' && cookie === 'session=course-empty') return { result: { data: fixturePage([], inputs[index]) } };
+        if (name === 'courses.list' && cookie === 'session=course-unavailable') return { error: { message: 'private course diagnostic', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
         if (name === 'account.me') return { result: { data: { ...fixtureProfile, is_admin: cookie === 'session=admin' } } };
         if (name === 'courses.shared' && inputs[index]?.slug === 'revoked') return {
           error: { message: 'private share error', code: -32004, data: { code: 'NOT_FOUND', httpStatus: 404, path: name } },
@@ -256,4 +259,42 @@ test('an infinite-scroll Flight returns the next rows without patching the visib
   assert.ok(payload.matches.every(match => !['video-library-en', '../../application-route'].includes(match.id)));
   assert.deepEqual(apiRequests.slice(start).filter(entry => entry.path.startsWith('/api/trpc/')).map(entry => entry.path), ['/api/trpc/videos.list']);
   assert.match(response.headers.get('cache-control'), /no-store/);
+});
+
+test('server course documents preserve original rows, create controls and empty/error states', async () => {
+  for (const base of ['/videos/courses', '/en/videos/courses']) {
+    const response = await fetch(origin + base, { headers: { Cookie: 'session=member' } });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, /計測用の講座/);
+    assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
+    assert.doesNotMatch(html, /\/assets\/LegacyApp-|must-not-be-serialized@example.test/);
+    const empty = await fetch(origin + base, { headers: { Cookie: 'session=course-empty' } });
+    const emptyHtml = await empty.text();
+    assert.equal(empty.status, 200);
+    assert.match(emptyHtml, /data-slot="utility-link"/);
+    assert.match(emptyHtml, /href="(?:\/en)?\/videos"/);
+    const failed = await fetch(origin + base, { headers: { Cookie: 'session=course-unavailable' } });
+    const failedHtml = await failed.text();
+    assert.equal(failed.status, 503);
+    assert.match(failedHtml, /role="alert"/);
+    assert.match(failedHtml, /aria-busy="false"/);
+    assert.doesNotMatch(failedHtml, /private course diagnostic/);
+  }
+});
+
+test('course pagination Flight carries isolated owned and joined prepared rows', async () => {
+  const base = '10000000-0000-4000-8000-000000000001';
+  const response = await fetch(origin + `/en/videos/courses/_page.rsc?page=2&_append=${base}&_routes=course-page-en`, { headers: { Cookie: 'session=course-multi' } });
+  const body = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+  const append = root.loaderData['course-page-en'].append;
+  assert.equal(append.subject, 'session=course-multi'); assert.equal(append.page, 2); assert.equal(append.hasNext, true);
+  assert.deepEqual(append.owned.map(row => row.id), [25, 26, 27, 28, 29, 30]);
+  assert.equal(append.joined.length, 18);
+  assert.ok(root.matches.every(match => !['course-list-en', '../../application-route'].includes(match.id)));
+  assert.match(body, /Course 25/); assert.match(body, /Course 48/);
+  assert.doesNotMatch(body, /private course diagnostic|"courses":|"account":/);
 });

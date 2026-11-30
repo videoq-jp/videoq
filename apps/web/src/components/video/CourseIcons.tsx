@@ -1,0 +1,12 @@
+import type { ComponentProps, ReactNode } from 'react';
+
+// Same SVG nodes/defaults as the existing lucide-react course icons, without a client context.
+function CourseIcon({ name, children, className, ...props }: ComponentProps<'svg'> & { name: string; children: ReactNode }) {
+  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    className={`lucide lucide-${name}${className ? ` ${className}` : ''}`} aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true} {...props}>{children}</svg>;
+}
+export function ArrowUp(props: ComponentProps<'svg'>) { return <CourseIcon name="arrow-up" {...props}><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></CourseIcon>; }
+export function ArrowDown(props: ComponentProps<'svg'>) { return <CourseIcon name="arrow-down" {...props}><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></CourseIcon>; }
+export function ArrowRight(props: ComponentProps<'svg'>) { return <CourseIcon name="arrow-right" {...props}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></CourseIcon>; }
+export function GripVertical(props: ComponentProps<'svg'>) { return <CourseIcon name="grip-vertical" {...props}><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></CourseIcon>; }
+export function Plus(props: ComponentProps<'svg'>) { return <CourseIcon name="plus" {...props}><path d="M5 12h14" /><path d="M12 5v14" /></CourseIcon>; }

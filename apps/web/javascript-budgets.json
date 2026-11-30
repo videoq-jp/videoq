@@ -263,7 +263,8 @@
         "node_modules/katex/",
         "src/AppRoot.tsx",
         "src/rsc/LegacyApp.tsx",
-        "src/i18n/locales/"
+        "src/i18n/locales/",
+        "node_modules/lucide-react/"
       ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
@@ -275,7 +276,8 @@
         "node_modules/katex/",
         "src/AppRoot.tsx",
         "src/rsc/LegacyApp.tsx",
-        "src/i18n/locales/"
+        "src/i18n/locales/",
+        "node_modules/lucide-react/"
       ],
       "rscDocument": "video-library"
     },
@@ -294,7 +296,8 @@
         "node_modules/katex/",
         "src/AppRoot.tsx",
         "src/rsc/LegacyApp.tsx",
-        "src/i18n/locales/"
+        "src/i18n/locales/",
+        "node_modules/lucide-react/"
       ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
@@ -306,7 +309,8 @@
         "node_modules/katex/",
         "src/AppRoot.tsx",
         "src/rsc/LegacyApp.tsx",
-        "src/i18n/locales/"
+        "src/i18n/locales/",
+        "node_modules/lucide-react/"
       ],
       "rscDocument": "video-library-en"
     },
@@ -322,6 +326,88 @@
         "node_modules/recharts/",
         "node_modules/mediabunny/"
       ]
+    },
+    {
+      "name": "course-list",
+      "path": "/videos/courses",
+      "regressionLimitGzipBytes": 150000,
+      "targetGzipBytes": 150000,
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/",
+        "node_modules/@dnd-kit/",
+        "src/rsc/CourseDragEngine.tsx",
+        "src/rsc/course-pointer-replay.ts",
+        "src/rsc/course-keyboard-replay.ts",
+        "node_modules/lucide-react/"
+      ],
+      "targetForbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/",
+        "node_modules/@dnd-kit/",
+        "src/rsc/CourseDragEngine.tsx",
+        "src/rsc/course-pointer-replay.ts",
+        "src/rsc/course-keyboard-replay.ts",
+        "node_modules/lucide-react/"
+      ],
+      "rscDocument": "course-list"
+    },
+    {
+      "name": "course-list-en",
+      "path": "/en/videos/courses",
+      "regressionLimitGzipBytes": 150000,
+      "targetGzipBytes": 150000,
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/",
+        "node_modules/@dnd-kit/",
+        "src/rsc/CourseDragEngine.tsx",
+        "src/rsc/course-pointer-replay.ts",
+        "src/rsc/course-keyboard-replay.ts",
+        "node_modules/lucide-react/"
+      ],
+      "targetForbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/react-i18next/",
+        "node_modules/i18next/",
+        "node_modules/katex/",
+        "src/AppRoot.tsx",
+        "src/rsc/LegacyApp.tsx",
+        "src/i18n/locales/",
+        "node_modules/@dnd-kit/",
+        "src/rsc/CourseDragEngine.tsx",
+        "src/rsc/course-pointer-replay.ts",
+        "src/rsc/course-keyboard-replay.ts",
+        "node_modules/lucide-react/"
+      ],
+      "rscDocument": "course-list-en"
     }
   ]
 }

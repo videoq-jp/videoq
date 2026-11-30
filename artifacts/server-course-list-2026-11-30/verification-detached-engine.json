@@ -1,0 +1,45 @@
+{
+  "sourceCommit": "4dca740611d3b8870ec6297308e95e6362e01795",
+  "status": "Preparation for deferred sensor loading; engine still eagerly imported",
+  "toolchain": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "change": "Keep row/handle DOM in the presentation tree; sensor controllers register existing nodes from a per-mount registry. Preserve existing pointer/keyboard sensors and 8-pixel activation threshold.",
+  "checks": {
+    "focusedUnit": {
+      "files": 3,
+      "passed": 8,
+      "includes": "Actual keyboard sensor sorting and unchanged row/handle/focus across sensor mounting and removal"
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "rscBuild": "passed",
+    "node": {
+      "passed": 39
+    }
+  },
+  "browserExecuted": false,
+  "javascriptBudgetRemeasured": false,
+  "limitations": [
+    "This extraction does not yet defer DND or establish a new JavaScript budget result.",
+    "Initial queued gesture replay, release/cancel, browser pointer/touch behavior and final history/locale acceptance remain outstanding."
+  ],
+  "logs": {
+    "tests": {
+      "sha256": "8dcbe9180a3391825bf856fed2dc68cbfd40b32b18f95f88bb3f752ca413560d"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "7a06657715590b36c54d2504d190ca1c6972ca62a0048ae3854ac8b01d911e24"
+    },
+    "build": {
+      "sha256": "8947de6d7292b5a9c8dfa306c7ac9feb8afbc5097a21a023a246850b808b5aed"
+    },
+    "node": {
+      "sha256": "e4964f670f5195a6a9cbaae8583fa4fc7ea2bdab7793a4fcd4efb6a00e2a7c56"
+    }
+  }
+}

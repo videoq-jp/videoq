@@ -241,3 +241,29 @@ test('workerd personalizes public mastheads without changing or caching the stat
     assert.equal(await later.text(), original);
   }
 });
+
+test('workerd renders original course states and isolated prepared pagination', async () => {
+  for (const base of ['/videos/courses', '/en/videos/courses']) {
+    const response = await harness.fetch(base, { headers: { Cookie: 'better-auth.session_token=member' } });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, /計測用の講座/);
+    assert.doesNotMatch(html, /\/assets\/LegacyApp-/);
+    assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
+    const empty = await harness.fetch(base, { headers: { Cookie: 'better-auth.session_token=member; videoq.fixture.courses=empty' } });
+    assert.equal(empty.status, 200); assert.match(await empty.text(), /data-slot="utility-link"/);
+    const failed = await harness.fetch(base, { headers: { Cookie: 'better-auth.session_token=course-unavailable' } });
+    const error = await failed.text();
+    assert.equal(failed.status, 503); assert.match(error, /role="alert"/); assert.doesNotMatch(error, /private course diagnostic/);
+    const token = '10000000-0000-4000-8000-000000000001';
+    const flight = await harness.fetch(`${base}/_page.rsc?page=2&_append=${token}&_routes=${base.startsWith('/en/') ? 'course-page-en' : 'course-page-ja'}`, { headers: { Cookie: 'better-auth.session_token=member; videoq.fixture.courses=multi' } });
+    const body = await flight.text();
+    assert.equal(flight.status, 200); assert.match(flight.headers.get('cache-control'), /no-store/);
+    const root = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+    const append = root.loaderData[base.startsWith('/en/') ? 'course-page-en' : 'course-page-ja'].append;
+    assert.deepEqual(append.owned.map(row => row.id), [25, 26, 27, 28, 29, 30]); assert.equal(append.joined.length, 18);
+    assert.equal(append.subject, 'member'); assert.equal(append.hasNext, true);
+    assert.ok(root.matches.every(match => !['course-list-en', 'course-list-ja', '../../application-route'].includes(match.id)));
+    assert.doesNotMatch(body, /"transcript":|"share_slug":/);
+  }
+});

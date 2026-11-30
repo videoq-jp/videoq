@@ -1,0 +1,66 @@
+{
+  "sourceCommit": "18ada1c00f13c67d797d36fb4e2d1be07f66ef6e",
+  "status": "Draft; course JavaScript target still fails",
+  "toolchain": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "change": "Request-local reuse of prepared button/icon/count/member elements; per-course accessible labels are applied by the existing control boundary. No global user-data cache.",
+  "checks": {
+    "fullApplicationAndRscBuild": "passed",
+    "typecheck": "passed",
+    "lintChangedSources": "passed",
+    "focusedUnit": {
+      "files": 3,
+      "passed": 25
+    },
+    "node": {
+      "passed": 39
+    },
+    "workerd": {
+      "passed": 12,
+      "todo": 1,
+      "failed": 0
+    }
+  },
+  "javascriptBudget": "javascript-shared-presentation.json",
+  "courseGzipBytes": {
+    "before": {
+      "ja": 192508,
+      "en": 191077
+    },
+    "after": {
+      "ja": 165584,
+      "en": 165026
+    },
+    "limit": 150000,
+    "passed": false
+  },
+  "browserExecuted": false,
+  "logs": {
+    "build": {
+      "sha256": "125d3f0c64e5d69dd70db96e647f4d3ee004f4a7cb8418095e87913f063779ee"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "0ce6bf94ec43564435b6aa56f439212b9050faa395741e4ee3edd588bb52d9d7"
+    },
+    "tests": {
+      "sha256": "f54bf32a0dea435d3a711f4bc42e65a16044428d2f779f61ae7d77de026f50c4"
+    },
+    "node": {
+      "sha256": "586059c8af33c5ac81e3f64a61214b4de1b559e481271eb9d7fef894d2b145b1"
+    },
+    "worker": {
+      "sha256": "0648326a621b70d8614fe95c32ae311f836acd2b4f67d6d1cf5c5db591d9c673"
+    },
+    "capture": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "budget": {
+      "sha256": "6887bc6f91d96827bec46bbe6a5c7916d3712650bc39b6490a46203390347b6d"
+    }
+  }
+}
