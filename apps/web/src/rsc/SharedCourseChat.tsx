@@ -4,7 +4,7 @@ import { useSharedCourseAdmission, type SharedCourseScope } from './shared-cours
 import { useCourseChatViewer } from './course-chat-viewer-context';
 import { preparedElement } from './prepared-element';
 import { loadSharedCourseInteraction } from './shared-course-interaction-loader';
-import { restoreConversationSelection } from '../application/conversation-selection';
+import { isStoredConversations } from '../application/conversation-metadata';
 
 function subscribeStorage(changed: () => void) { window.addEventListener('storage', changed); return () => window.removeEventListener('storage', changed); }
 /** Storage is only a loading hint. The verified island chooses the current owner's key. */
@@ -15,8 +15,10 @@ function hasSavedConversation(courseId: number, slug: string) {
       const key = localStorage.key(index); if (!key?.startsWith(prefix)) continue;
       try {
         const scope: unknown = JSON.parse(key.slice(prefix.length));
-        if (Array.isArray(scope) && scope.length === 3 && typeof scope[0] === 'string' && scope[1] === courseId && scope[2] === slug
-          && restoreConversationSelection(JSON.parse(localStorage.getItem(key) ?? 'null'), () => '').selected.restore) return true;
+        if (Array.isArray(scope) && scope.length === 3 && typeof scope[0] === 'string' && scope[1] === courseId && scope[2] === slug) {
+          const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
+          if (isStoredConversations(stored) && stored.selected.restore) return true;
+        }
       } catch { /* Ignore corrupt persisted metadata. */ }
     }
   } catch { /* Storage unavailable: explicit interaction still works. */ }

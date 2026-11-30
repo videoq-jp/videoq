@@ -109,3 +109,11 @@ Node/Workerは日英のHTML/Flightと失効404、非公開診断／viewer非表�
 元SPAとRSCのEN PC／JAモバイルを同じEgo Page・合成APIで比較。EN PC初期表示は動画内のbuffering表示以外の画像差なし、回答領域の画像差0。フォームのQ&A下書き保持、引用の0.1秒再生、両方のモバイルで入力時折りたたみ・タブ往復の下書き保持・動画再表示を確認した。fixtureのmedia判定をpathnameへ直し、共有キーquery付き動画を配信できるようにした。
 
 証拠・条件・撮影状態差・未確認範囲は `artifacts/server-shared-course-2026-11-30/browser-comparison/README.md`。全画面の完全一致、実永続化、実権限変更、BFCache、全操作の網羅、性能目標達成とは扱わない。前段で残した受け入れ項目とJS超過は継続する。
+
+## 初期依存と不変SVG要素の整理
+
+タブのSVG形状を不変要素として再利用し、元lucideとのSVG属性／クラス／ノード一致テストを対象4種にも拡張した。引用時刻の変換を専用モジュールへ移し、既存video utilityの再exportを保持。保存会話の形状検証も共通の小さいモジュールへ移し、復元ヒントが会話一覧の更新・削除処理を初期ロードしないようにした。検証済み所有者による会話選択と認可の契約は維持。
+
+日英共有の初期closureで `src/lib/utils/video.ts` と `src/application/conversation-selection.ts` を禁止する検査を追加した。予算・集計方法は緩めていない。最終アプリ/RSC build、型検査、変更ファイルLint、関連8ファイル79件、Node45件、JS集計9件が成功。全coverage／Workerは今回再実行しておらず、前段mainの結果と区別する。
+
+共有の静的個別gzip合計はJA150,154 B（従来比796 B削減）／EN149,758 B（789 B削減）。ENは150KB目標内、JAは154 B超過で未達。個人講座詳細はJA177,500 B／EN176,672 Bで既存180KB上限内。全既存回帰上限を通過。実転送／CPUの値ではなく、今回の変更後の新しい実ブラウザー受け入れも未実行。証拠は `javascript-initial-dependencies.json` と `verification-initial-dependencies.json`。共有失効・所有者変更・実BFCache・遅いFlight・QA書込み・他Issue範囲は引き続き未完了。

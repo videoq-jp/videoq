@@ -1,0 +1,35 @@
+{
+  "implementationBase": "06482c5c",
+  "changes": [
+    "Reuse immutable SVG geometry across prepared tab states, preserving exact SVG markup",
+    "Move citation timestamp conversion to a dedicated module; retain video utility compatibility export",
+    "Share stored conversation metadata validation without eagerly loading conversation list updates"
+  ],
+  "verification": {
+    "applicationAndRscBuild": "passed",
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "targetedUnitTests": {
+      "files": 8,
+      "passed": 79
+    },
+    "nodeHttpFlight": {
+      "passed": 45
+    },
+    "javascriptAccountingTests": {
+      "passed": 9
+    },
+    "allRegressionBudgets": "passed",
+    "sharedJaGzipBytes": 150154,
+    "sharedEnGzipBytes": 149758,
+    "sharedTargetGzipBytes": 150000,
+    "sharedJaTargetPassed": false,
+    "sharedEnTargetPassed": true
+  },
+  "limits": [
+    "Static individual gzip sums including inline Flight, not measured wire transfer, CPU or CWV",
+    "No new physical browser acceptance in this change; prior comparison covers the baseline implementation",
+    "Full coverage and Worker suite were not rerun for this module/immutable-node refactor; prior main evidence is separate",
+    "Japanese shared target remains 154 bytes over; revocation, identity changes, real BFCache, late Flight, QA writes, other #1816 scope remain incomplete"
+  ]
+}
