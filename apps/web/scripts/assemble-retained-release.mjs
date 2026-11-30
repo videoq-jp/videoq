@@ -29,6 +29,10 @@ function safe(name) {
   if (typeof name !== 'string' || !name || isAbsolute(name) || /[\\%:]/.test(name) || [...name].some(char => char.charCodeAt(0) < 32) || name.split('/').some(part => !part || part === '.' || part === '..')) fail('unsafe path');
   return name;
 }
+const within = (root, path) => {
+  const name = relative(resolve(root), resolve(path));
+  return name !== '..' && !name.startsWith('../') && !isAbsolute(name);
+};
 async function regular(file) {
   const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try { if (!(await handle.stat()).isFile()) fail('non-regular file'); return await handle.readFile(); }
@@ -89,6 +93,8 @@ export async function assembleRelease({ inputs, output, lineage, retention }) {
   const verified = [];
   for (const [profile, expected] of Object.entries(PROFILES)) {
     const input = inputs[profile];
+    if (within(input.root, output) || within(output, input.root) || within(output, input.manifest)) fail('output overlaps immutable input');
+    await rejectLinkedParents(input.manifest);
     const manifestBytes = await regular(input.manifest);
     if (sha(manifestBytes) !== input.manifestSha256) fail('input manifest digest mismatch');
     const manifest = JSON.parse(manifestBytes);
@@ -136,7 +142,7 @@ export async function produce(root, output, archive, expectedSource) {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   const source = git('rev-parse', 'HEAD'), tree = git('rev-parse', 'HEAD^{tree}');
   if (source !== expectedSource || git('status', '--porcelain', '--untracked-files=no')) fail('expected clean source required');
-  if (relative(root, output).startsWith('..')) fail('dedicated output must be inside checkout');
+  if (!within(root, output) || !['.retained-producer', '.rsc-acceptance-local'].includes(relative(root, output).split('/')[0])) fail('dedicated output must be inside checkout evidence/producer area');
   if (sha(await regular(join(root, 'package-lock.json'))) !== LOCK_SHA256) fail('lock digest changed');
   const configBytes = await regular(join(root, 'apps/web/wrangler.jsonc'));
   const parsed = ts.parseConfigFileTextToJson('wrangler.jsonc', configBytes.toString('utf8'));

@@ -81,7 +81,12 @@ test('symlinked output parent and input manifest are rejected', () => fixture(as
   await symlink(dir, join(dir, 'linked'));
   await assert.rejects(assembleRelease({ ...options, output: join(dir, 'linked/release') }), /symlink/);
   const input = options.inputs.rsc; await symlink(input.manifest, join(dir, 'linked-manifest'));
-  input.manifest = join(dir, 'linked-manifest'); await assert.rejects(assembleRelease(options), /ELOOP/);
+  input.manifest = join(dir, 'linked-manifest'); await assert.rejects(assembleRelease(options), /symlink|ELOOP/);
+}));
+test('output cannot modify a pinned input through overlapping roots', () => fixture(async ({ options }) => {
+  const before = await inventory(options.inputs.rsc.root);
+  await assert.rejects(assembleRelease({ ...options, output: join(options.inputs.rsc.root, 'nested-output') }), /overlaps/);
+  assert.deepEqual(await inventory(options.inputs.rsc.root), before);
 }));
 test('reported total capacity includes each manifest rather than compressed gzip estimates', () => fixture(async ({ options }) => {
   const result = await assembleRelease(options);
