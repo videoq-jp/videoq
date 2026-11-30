@@ -12,7 +12,7 @@ import { refreshQuery } from '@/lib/cacheInvalidation';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
-import { useConfirm } from '@/components/common/feedback';
+import { useConfirm, useToast } from '@/components/common/feedback';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,6 +37,7 @@ type CourseParticipantsDialogProps = {
   courseId: number;
   isOpen: boolean;
   enabled?: boolean;
+  onUpdated?: () => void | Promise<void>;
   onOpenChange: (open: boolean) => void;
 };
 
@@ -49,10 +50,14 @@ function ParticipantsDialog({
   isOpen,
   onOpenChange,
   enabled = true,
+  onUpdated,
 }: CourseParticipantsDialogProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const requestConfirmation = useConfirm();
+  const toast = useToast();
+  const updated = useRef(onUpdated);
+  useLayoutEffect(() => { updated.current = onUpdated; }, [onUpdated]);
   const [emailInput, setEmailInput] = useState('');
   const [inviteResults, setInviteResults] = useState<CourseInviteRecipientResult[]>([]);
   const resultsRef = useRef<HTMLUListElement>(null);
@@ -69,6 +74,12 @@ function ParticipantsDialog({
     owner.active = true;
     return () => { owner.active = false; };
   }, [lifetime]);
+
+  const notifyUpdated = async () => {
+    if (!lifetime.current.active) return;
+    try { await updated.current?.(); }
+    catch { if (lifetime.current.active && lifetime.current.enabled) toast({ message: t('common.messages.connectionFailed'), variant: 'error' }); }
+  };
 
   const participantsQuery = useQuery({
     ...trpc.courseMemberships.participants.queryOptions({ courseId }),
@@ -109,6 +120,7 @@ function ParticipantsDialog({
         setTrackDeliveryUntil(Date.now() + DELIVERY_POLL_WINDOW_MS);
         if (lifetime.current.enabled) await refreshQuery(queryClient, filter);
         else await queryClient.invalidateQueries({ ...filter, refetchType: 'none' });
+        await notifyUpdated();
         return;
       }
       await queryClient.cancelQueries(filter);
@@ -120,6 +132,7 @@ function ParticipantsDialog({
           : { ...current, invitations: current.invitations.map(invitation => invitation.id === result.invitationId
             ? { ...invitation, status: 'revoked' as const } : invitation) };
       });
+      await notifyUpdated();
     },
     onSettled: (_, error, action) => {
       if (!lifetime.current.active) return;
