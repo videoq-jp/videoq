@@ -1,0 +1,45 @@
+'use client';
+import { Component, cloneElement, createContext, lazy, Suspense, useContext, useState, type ComponentProps, type ReactNode } from 'react';
+import { useSessionAdmission } from './session-admission';
+import { preparedElement } from './prepared-element';
+import { loadCourseChat } from './course-chat-loader';
+import type { CourseChatIslandProps } from './course-chat-contract';
+
+type Props = Omit<CourseChatIslandProps, 'admitted' | 'initialInput'> & { initial: ReactNode };
+type Control = { draft: string; admitted: boolean; activate: () => void; change: (value: string) => void; retry: () => void };
+const Context = createContext<Control | null>(null);
+function useChat() { const value = useContext(Context); if (!value) throw new Error('Missing prepared course chat'); return value; }
+class ChatFailure extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+/** Initial presentation is prepared by the Server; full chat imports only after activation. */
+export function CourseChat(props: Props) {
+  return <ScopedChat key={JSON.stringify([props.subject, props.courseId, props.locale, props.canManage])} {...props} />;
+}
+function ScopedChat(props: Props) {
+  const admitted = useSessionAdmission(props.subject);
+  const [draft, change] = useState('');
+  const [state, setState] = useState(() => ({ requested: false, generation: 0, Island: lazy(loadCourseChat) }));
+  const activate = () => { if (admitted) setState(current => current.requested ? current : { ...current, requested: true }); };
+  const retry = () => { if (admitted) setState(current => ({ requested: true, generation: current.generation + 1, Island: lazy(loadCourseChat) })); };
+  const Island = state.Island;
+  return <Context value={{ draft, admitted, change, activate, retry }}>
+    {state.requested ? <ChatFailure key={state.generation} fallback={<>{props.initial}{props.failure}</>}>
+      <Suspense fallback={props.initial}><Island {...props} admitted={admitted} initialInput={draft} loading={props.initial} /></Suspense>
+    </ChatFailure> : props.initial}
+  </Context>;
+}
+export function CourseChatInput({ template }: { template: ReactNode }) {
+  const chat = useChat();
+  return cloneElement(preparedElement<ComponentProps<'input'>>(template), {
+    value: chat.draft, disabled: !chat.admitted,
+    onFocus: () => { chat.activate(); },
+    onChange: event => { if (chat.admitted) { chat.change(event.currentTarget.value); chat.activate(); } },
+  });
+}
+export function CourseChatRetry({ template }: { template: ReactNode }) {
+  const chat = useChat();
+  return cloneElement(preparedElement<ComponentProps<'button'>>(template), { disabled: !chat.admitted, onClick: chat.retry });
+}
