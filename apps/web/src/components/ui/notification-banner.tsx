@@ -126,11 +126,11 @@ const NotificationBannerIcon = ({
   }
 }
 
-type NotificationBannerProps = React.ComponentPropsWithoutRef<"div"> & {
+type NotificationBannerProps = Omit<React.ComponentPropsWithoutRef<"div">, "title"> & {
   children: React.ReactNode
   bannerStyle: NotificationBannerStyle
   type: NotificationBannerType
-  title: string
+  title: React.ReactNode
   headingLevel?: NotificationBannerHeadingLevel
 }
 

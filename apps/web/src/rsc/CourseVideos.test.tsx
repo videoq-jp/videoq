@@ -4,13 +4,15 @@ import { afterEach, beforeEach, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider, useLoaderData } from 'react-router';
 import type { TFunction } from 'i18next';
 import type { VideoInCourse } from '../lib/api';
+import { ServerCourseExit, ServerCourseDeleteMenuItem, ServerCourseLeaveButton, ServerCourseExitError } from './ServerCourseExit';
 import { ServerCourseEditor, ServerCourseEditMenuItem } from './ServerCourseEditor';
 import { ServerCourseVideos } from './ServerCourseVideos';
 import { ServerCourseFeedback } from './ServerCourseFeedback';
 import { CourseSelection, CourseMediaSlot, useCourseSelection } from './CourseSelection';
 import { CourseViewer, useCourseViewer } from './CourseViewer';
 import { SessionAdmission } from './session-admission';
-const { save, loadMutation, loadDrag } = vi.hoisted(() => ({ save: vi.fn(), loadMutation: vi.fn(), loadDrag: vi.fn() }));
+const { save, loadMutation, loadDrag, deleteCourse, loadExit } = vi.hoisted(() => ({ save: vi.fn(), loadMutation: vi.fn(), loadDrag: vi.fn(), deleteCourse: vi.fn(), loadExit: vi.fn() }));
+vi.mock('./course-exit-loader', () => ({ loadCourseExit: loadExit }));
 vi.mock('./course-video-mutation-loader', () => ({ loadCourseVideoMutation: loadMutation }));
 vi.mock('./course-drag-loader', () => ({ loadCourseDragEngine: loadDrag }));
 vi.unmock('react-router');
@@ -36,11 +38,11 @@ function setup(ids = [1, 2], canManage = true) {
     return <SessionAdmission value={{ subject: state.subject, ready: state.ready }}><CourseSelection subject={state.subject} courseId={42} action="/selection" snapshot={`revision-${state.revision}`} initial={prepared(state.ids[0] ?? null)}
       videos={videos.map(({ id, title }) => ({ id, title }))} loading={<p>Loading video</p>} failure={<p>Media failed</p>} retry={<button>Retry media</button>}>
       <CourseViewer><ServerCourseFeedback subject={state.subject} courseId={42} locale={state.locale} t={t}>
-        <ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{state.canManage && <ul><ServerCourseEditMenuItem t={t} /></ul>}<Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor>
+        <ServerCourseExit subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} name={state.name} t={t}><ServerCourseEditor subject={state.subject} courseId={42} locale={state.locale} canManage={state.canManage} t={t}><h1>{state.name}</h1>{state.canManage && <ul><ServerCourseEditMenuItem t={t} /><ServerCourseDeleteMenuItem t={t} /></ul>}<ServerCourseLeaveButton t={t} /><ServerCourseExitError t={t} /><Controls /><CourseMediaSlot /><ServerCourseVideos subject={state.subject} courseId={42} locale={state.locale} videos={videos} canManage={state.canManage} t={t} /></ServerCourseEditor></ServerCourseExit>
       </ServerCourseFeedback></CourseViewer>
     </CourseSelection></SessionAdmission>;
   }
-  const router = createMemoryRouter([{ id: 'main', path: '/', loader: main, element: <Frame /> }, { path: '/selection', loader: resource }], { hydrationData: { loaderData: { main: snapshot() } } });
+  const router = createMemoryRouter([{ id: 'main', path: '/', loader: main, element: <Frame /> }, { path: '/selection', loader: resource }, { path: '/en/videos/courses', element: <p>Course list after exit</p> }], { hydrationData: { loaderData: { main: snapshot() } } });
   const root = render(<StrictMode><RouterProvider router={router} /></StrictMode>);
   fireEvent.click(screen.getByText('Open videos'));
   return { ...root, frame, main, resource, router, refresh: async () => { frame.revision++; await act(async () => { await router.revalidate(); }); } };
@@ -50,6 +52,7 @@ const remove = (id: number) => within(row(id) as HTMLElement).getByRole('button'
 const drag = (id: number) => screen.getByLabelText(`videos.courses.dragHandle: Video ${id}`);
 const confirm = () => screen.getByRole('button', { name: 'common.actions.confirm' });
 beforeEach(() => {
+  deleteCourse.mockReset().mockResolvedValue(undefined); loadExit.mockReset().mockResolvedValue({ exitCourse: deleteCourse });
   save.mockReset().mockResolvedValue(undefined); loadMutation.mockReset().mockResolvedValue({ saveCourseVideos: save }); loadDrag.mockReset().mockImplementation(() => import('./CourseDragEngine'));
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {}); vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -173,9 +176,19 @@ it('serializes original edit, library and row operations and refreshes the prepa
   globalThis.__setTrpcHandler('courses.get', read); globalThis.__setTrpcHandler('courses.update', update);
   const trigger = screen.getByRole('button', { name: 'videos.courseDetail.editTitle' }); expect(read).not.toHaveBeenCalled(); trigger.focus(); fireEvent.click(trigger);
   const input = await screen.findByLabelText('videos.courses.nameLabel');
-  expect(remove(1)).toBeDisabled(); expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled();
+  expect(remove(1)).toBeDisabled(); expect(screen.getByRole('button', { name: 'videos.courseDetail.delete' })).toBeDisabled(); expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled();
   fireEvent.change(input, { target: { value: 'Updated course' } }); fireEvent.click(screen.getByRole('button', { name: 'common.actions.save' }));
   await screen.findByRole('heading', { name: 'Updated course' }); await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(update).toHaveBeenCalledExactlyOnceWith({ id: 42, name: 'Updated course' }); expect(app.main).toHaveBeenCalledTimes(1); expect(trigger).toHaveFocus();
   expect(remove(1)).not.toBeDisabled(); expect(screen.getByTestId('selected')).toHaveTextContent('1');
+});
+
+it('shares the delete lock with edit, library and rows, then exits through the localized Router', async () => {
+  const app = setup(); let finish!: () => void; deleteCourse.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+  expect(loadExit).not.toHaveBeenCalled(); fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.delete' })); await screen.findByRole('dialog');
+  expect(loadExit).not.toHaveBeenCalled(); fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'common.actions.delete' }));
+  await waitFor(() => expect(deleteCourse).toHaveBeenCalledTimes(1)); expect(remove(1)).toBeDisabled(); expect(drag(1)).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.getByRole('button', { name: 'videos.courseDetail.editTitle' })).toBeDisabled(); expect(screen.getByLabelText('videos.courseDetail.pickFromLibrary')).toBeDisabled();
+  expect(screen.getByTestId('selected')).toHaveTextContent('1'); await act(async () => { finish(); }); await screen.findByText('Course list after exit');
+  expect(app.router.state.location.pathname).toBe('/en/videos/courses'); expect(save).not.toHaveBeenCalled(); expect(deleteCourse).toHaveBeenCalledExactlyOnceWith(42, 'delete', 'en', expect.any(AbortSignal));
 });

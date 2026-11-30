@@ -1,7 +1,4 @@
-import {
-  NotificationBanner,
-  NotificationBannerBody,
-} from '@/components/ui/notification-banner';
+import { ErrorMessageView } from './ErrorMessageView';
 
 interface ErrorMessageProps {
   message: string | null;
@@ -11,14 +8,5 @@ interface ErrorMessageProps {
 export function ErrorMessage({ message, title }: ErrorMessageProps) {
   if (!message) return null;
 
-  return (
-    <NotificationBanner
-      bannerStyle="standard"
-      type="error"
-      title={title ?? message}
-      role="alert"
-    >
-      <NotificationBannerBody>{title ? message : null}</NotificationBannerBody>
-    </NotificationBanner>
-  );
+  return <ErrorMessageView heading={title ?? message} body={title ? message : null} />;
 }
