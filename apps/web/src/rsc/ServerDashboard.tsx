@@ -19,7 +19,6 @@ import { ApplicationLink, HomeLocalePreference } from './ApplicationLink';
 import { DashboardGuide, DashboardGuideDismiss } from './DashboardGuide';
 import { ServerButtonLink } from './ServerButtonLink';
 import { LocalizedTime } from './LocalizedTime';
-import { ServerAppShell } from './ServerAppShell';
 import '../index.css';
 
 const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFixed((value ?? 0) >= 10 * 1024 ** 3 ? 0 : 1);
@@ -48,7 +47,7 @@ export async function ServerDashboard() {
   const guideAction = current && <ServerButtonLink variant={current === 'transcribe' ? 'outline' : 'solid'} to={current === 'upload' ? upload : current === 'transcribe' ? href('/videos') : course}>
     {t(current === 'course' && ownedCourse ? 'home.gettingStarted.steps.course.addVideosAction' : `home.gettingStarted.steps.${current}.action`)}
   </ServerButtonLink>;
-  return <ServerAppShell locale={locale} t={t} admin={Boolean(account.is_admin)} path="/">
+  return <>
     <HomeLocalePreference locale={locale} />
     <AppPageHeader badge={t('home.welcome.badge')} title={t('home.welcome.greeting', { username: account.username })} description={t('home.welcome.dailyMotivation')}
       action={<ServerButtonLink to={upload} className="shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-upload mr-2 h-4 w-4" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>{t('home.actions.upload.title')}</ServerButtonLink>}
@@ -70,5 +69,5 @@ export async function ServerDashboard() {
       videos={model.videos.map(video => ({ id: video.id, title: video.title, detail: <>{t(getStatusLabel(video.status))}<span className="mx-2 text-solid-gray-300">|</span><LocalizedTime iso={video.uploaded_at} locale={locale} format="video" /></> }))}
       renderLink={(id, children) => <ApplicationLink to={href(`/videos/${id}`)} className={cn(menuListItemVariants(), 'w-full justify-between gap-4 py-4 no-underline')} data-type="box" data-size="regular">{children}</ApplicationLink>}
     />}
-  </ServerAppShell>;
+  </>;
 }

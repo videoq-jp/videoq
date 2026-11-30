@@ -27,3 +27,9 @@ Related11 tests passed; related-only coverage command exited1 on global threshol
 Merged fixed c498cff26d19858c1253c63e446c376794811c2f. One content conflict in api.test.ts imports: retained main's signup analytics imports and RSC session-event imports, without removing either fixture/assertion set. Main magic-link API behavior remains; RSC logout notifies changing before signout and rechecks on failure. The conflict/plan was reported before resolution and accepted by engineering.
 
 Related5 files/62 tests verify magic-link/signup analytics and logout/session notifications. Full142 files/1621 tests, web typecheck, API/test lint, SPA/RSC build and Node runtime34 tests succeeded. Lock delta is one acorn8.18.0 workspace devDependency metadata line, no package version change. Logs /tmp/videoq-integration-stage3-{related,full,typecheck,build,lint,runtime}.txt. Remote checks and final integration acceptance remain outstanding.
+
+## Stage 4: #1833
+
+Merged fixed a7380a7ca5b03c3a3aae2810bd658e95ad630bad without conflicts, including its additional browser comparison evidence. packages/trpc adds resource-id export, retaining main11.29.7. No lock delta. Main article/Try source unchanged.
+
+Full150 files/1672 tests, web typecheck, SPA/RSC build, Node runtime37 and JS regression budget check succeeded. Video library static gzip JA149907/EN149809 B below150000; this is artifact aggregation, not transfer/CPU acceptance. Legacy shared/video-detail/admin targets remain unmet at this stage, despite their looser regression ceilings passing. Logs /tmp/videoq-integration-stage4-{full,typecheck,build,runtime,budget}.txt. No broad acceptance inferred.

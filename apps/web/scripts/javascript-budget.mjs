@@ -68,7 +68,7 @@ function inlineJavascript(html) {
   return scripts.filter(script => script.length > 0);
 }
 
-export async function measureBuild({ directory, graph, budgets, documents = {}, discovery = {}, rscGraph = graph }) {
+export async function measureBuild({ directory, graph, budgets, documents = {}, discovery = {}, flight = {}, rscGraph = graph }) {
   if (graph.schemaVersion !== 1 || budgets.schemaVersion !== 1) throw new Error('Unsupported budget/graph schema');
   const rows = [];
   for (const route of budgets.routes) {
@@ -76,6 +76,11 @@ export async function measureBuild({ directory, graph, budgets, documents = {}, 
     const html = route.rscDocument ? documents[route.rscDocument] : await readFile(resolve(directory, route.html), 'utf8');
     if (typeof html !== 'string') throw new Error(`Missing rendered document for ${route.name}`);
     const roots = htmlJavascript(html);
+    if (route.rscDocument) {
+      const captured = flight[route.rscDocument];
+      if (!captured || !Array.isArray(captured.files)) throw new Error(`${route.name}: missing initial Flight dependency evidence`);
+      roots.push(...captured.files);
+    }
     const paths = route.rscDocument ? automaticDiscoveryPaths(html, route.path) : [];
     if (paths.length) {
       const captured = discovery[route.rscDocument];
@@ -96,6 +101,7 @@ export async function measureBuild({ directory, graph, budgets, documents = {}, 
     const targetForbidden = (route.targetForbiddenModules ?? []).filter(pattern => modules.some(id => id.includes(pattern)));
     rows.push({
       name: route.name, path: route.path, htmlBytes: Buffer.byteLength(html),
+      initialFlightBytes: flight[route.rscDocument]?.payloadBytes ?? 0,
       discoveryPayloadBytes: discovery[route.rscDocument]?.payloadBytes ?? 0,
       inlineJavascriptBytes: inline.reduce((sum, content) => sum + content.length, 0),
       javascriptBytes: contents.reduce((sum, content) => sum + content.length, 0), gzipBytes,
@@ -106,7 +112,7 @@ export async function measureBuild({ directory, graph, budgets, documents = {}, 
   }
   return {
     schemaVersion: 1,
-    method: 'Actual configured HTML scripts/preloads/literal bootstrap imports + captured automatic route-discovery client references + transitive static chunk imports + named route chunk + executable inline script bodies; individual gzip level 9 sums (inline is also part of HTML, not additive wire transfer); later dynamic imports excluded until selected. Not observed browser transfers or execution.',
+    method: 'Actual configured HTML scripts/preloads/literal bootstrap imports + captured initial Flight client references (including ancestor patches) + captured automatic route-discovery client references + transitive static chunk imports + named route chunk + executable inline script bodies; individual gzip level 9 sums (inline is also part of HTML, not additive wire transfer); later dynamic imports excluded until selected. Flight bytes are diagnostic encodings, already embedded in initial HTML, not additional wire transfer. Not observed browser transfers or execution.',
     rows,
   };
 }
@@ -118,6 +124,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let documents;
   let rscGraph;
   let discovery;
+  let flight;
   if (budgets.routes.some(route => route.rscDocument)) {
     const rsc = JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-rsc-javascript-graph.json'), 'utf8'));
     const captured = JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-rsc-budget-documents.json'), 'utf8'));
@@ -126,10 +133,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     rscGraph = rsc;
     documents = captured.documents;
     discovery = captured.discovery;
+    flight = captured.flight;
   }
   const report = await measureBuild({
     directory: resolve(web, 'dist'),
-    graph, budgets, documents, discovery, rscGraph,
+    graph, budgets, documents, discovery, flight, rscGraph,
   });
   const outputIndex = process.argv.indexOf('--output');
   if (outputIndex !== -1) await writeFile(process.argv[outputIndex + 1], JSON.stringify(report, null, 2) + '\n');

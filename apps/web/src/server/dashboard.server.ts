@@ -3,6 +3,7 @@ import { firstOwnedCourse } from '../application/course-access';
 import { gettingStartedState } from '../application/getting-started';
 import { requestScope } from './request-scope.server';
 import { checkedQuery } from './query.server';
+import { accountData } from './account.server';
 
 const dataKey = Symbol('dashboard');
 
@@ -19,7 +20,7 @@ async function readDashboard() {
   if (scope.locale === 'ja' && (scope.request.headers.get('Cookie') ?? '').split(';').some(part => part.trim() === 'videoq.locale=en')) throw redirect('/en/');
   // These independent reads share one API batch; no browser query waterfall.
   const [account, videos, courses, statistics] = await Promise.all([
-    checkedQuery(scope.rpc.account.me.query()),
+    accountData(),
     checkedQuery(scope.rpc.videos.list.query({ limit: 5, ordering: 'uploaded_at_desc' })),
     checkedQuery(scope.rpc.courses.list.query({ limit: 1 })),
     checkedQuery(scope.rpc.videos.statusCounts.query()),

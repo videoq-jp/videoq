@@ -63,6 +63,48 @@ test('workerd health identifies the release without requiring an API session', a
   assert.equal(typeof body.release, 'string');
 });
 
+test('workerd returns isolated server rows for infinite scrolling and a recoverable list error', async () => {
+  const base = '10000000-0000-4000-8000-000000000001';
+  const path = `/en/videos/_page.rsc?page=2&_append=${base}&_routes=video-library-page-en`;
+  const response = await harness.fetch(path, { headers: { Cookie: 'better-auth.session_token=member; videoq.fixture.library=multi' } });
+  const body = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  const payload = JSON.parse(body.split('\n').find(line => line.startsWith('0:')).slice(2));
+  const append = payload.loaderData['video-library-page-en'].append;
+  assert.deepEqual({ ok: append.ok, subject: append.subject, page: append.page, hasNext: append.hasNext }, { ok: true, subject: 'member', page: 2, hasNext: true });
+  assert.match(body, /計測用の講義動画 25/); assert.match(body, /計測用の講義動画 48/);
+  assert.ok(payload.matches.every(match => !['video-library-en', '../../application-route'].includes(match.id)));
+  const unavailable = await harness.fetch(path, { headers: { Cookie: 'better-auth.session_token=library-unavailable' } });
+  const failed = await unavailable.text();
+  assert.equal(unavailable.status, 200);
+  assert.match(failed, /"ok":false/);
+  assert.doesNotMatch(failed, /private upstream list failure/);
+});
+
+test('workerd keeps the original library controls and inline error on a list outage', async () => {
+  for (const path of ['/videos', '/en/videos']) {
+    const response = await harness.fetch(path + '?q=lecture&status=completed', { headers: { Cookie: 'better-auth.session_token=library-unavailable' } });
+    const body = await response.text();
+    assert.equal(response.status, 503);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    assert.match(body, /role="alert"/);
+    assert.match(body, /name="q"[^>]*value="lecture"/);
+    assert.match(body, /data-library-status="completed"/);
+    assert.match(body, /data-library-action="upload"/);
+    assert.equal((body.match(/<main[ >]/g) ?? []).length, 1);
+    assert.doesNotMatch(body, /private upstream list failure/);
+    const flight = await harness.fetch(path + '.rsc?q=lecture&status=completed', { headers: { Cookie: 'better-auth.session_token=library-unavailable' } });
+    const payload = await flight.text();
+    assert.equal(flight.status, 503);
+    assert.match(flight.headers.get('content-type'), /^text\/x-component/);
+    const root = JSON.parse(payload.split('\n').find(line => line.startsWith('0:')).slice(2));
+    assert.ok(root.loaderData[path.startsWith('/en/') ? 'video-library-en' : 'video-library-ja'].title);
+    assert.match(payload, /lecture/);
+    assert.doesNotMatch(payload, /private upstream list failure/);
+  }
+});
+
 test('workerd serves private HTML and Flight through a local API Service Binding', async () => {
   const cases = [
     ['/', 'member', 200, 'ja'], ['/en/', 'member', 200, 'en'],
