@@ -8,6 +8,7 @@ import { useAuthSession } from '../lib/authSession';
 import { createAppQueryClient } from '../lib/queryClient';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 import { useSharedInteractionAdmission, type SharedInteractionScope } from './shared-interaction-admission';
+import { SharedQaPresentation } from './SharedQaPresentation';
 
 export type SharedIslandProps = SharedInteractionScope & { loading: ReactNode; failure: ReactNode };
 const subscribe = (changed: () => void) => { i18n.on('languageChanged', changed); return () => { i18n.off('languageChanged', changed); }; };
@@ -21,7 +22,7 @@ export function SharedInteractionIsland(props: SharedIslandProps & { children: (
   }, [session.isPending, unavailable, owner, props.subject]);
   // Do not keep an old cache mounted through an observed identity change, even
   // when the parent still holds the previous expected subject (A -> B -> A).
-  if (!verified) return unavailable ? props.failure : props.loading;
+  if (!verified) return <SharedQaPresentation>{unavailable ? props.failure : props.loading}</SharedQaPresentation>;
   return <ScopedInteraction key={JSON.stringify([owner, props.slug, props.courseId, props.locale])} {...props} />;
 }
 function ScopedInteraction(props: SharedIslandProps & { children: (admitted: boolean) => ReactNode }) {
@@ -30,7 +31,7 @@ function ScopedInteraction(props: SharedIslandProps & { children: (admitted: boo
   const language = useSyncExternalStore(subscribe, () => i18n.language, () => props.locale);
   useEffect(() => { void i18n.changeLanguage(props.locale); }, [props.locale]);
   useEffect(() => () => { client.clear(); }, [client]);
-  if (language !== props.locale) return props.loading;
+  if (language !== props.locale) return <SharedQaPresentation>{props.loading}</SharedQaPresentation>;
   // Keep this cache local. AuthProvider's application-global replacement is for
   // the SPA; shared interaction islands must never acquire that global cache.
   return <I18nextProvider i18n={i18n}><QueryClientProvider client={client}>

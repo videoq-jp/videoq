@@ -4,7 +4,7 @@ import type { PreparedCourseVideo } from './course-selection-contract';
 import { SharedCourseBoundary, SharedCourseLink, SharedCourseSelection, SharedCourseVideoRows, CourseSelectionStatus, CourseViewer, CourseViewerRoot, CourseViewerPlayer, CourseViewerDesktopDetails, CourseViewerTabs, CourseViewerPanel, CourseChatViewer } from './SharedCourseControls';
 import { ServerSharedCourseViewerFrame, serverCourseViewerTabs } from './ServerSharedCourseViewerFrame';
 import { ServerSharedCourseChat } from './ServerSharedCourseChat';
-import { ServerSharedCourseLearning } from './ServerSharedCourseLearning';
+import { ServerSharedCourseLearning, ServerSharedCourseLearningContent } from './ServerSharedCourseLearning';
 import { sharedCourseVideoRows } from '../server/shared-course-presentation.server';
 import { ViewerHeaderView } from '../components/video/ViewerHeaderView';
 import { BrandLogo } from '../components/layout/BrandLogo';
@@ -20,11 +20,11 @@ export function ServerSharedCourseView({ slug, course, initial, locale, snapshot
   const videos = course.videos ?? [], scope = { slug, courseId: course.id, locale, snapshot };
   const action = localizedPath(`/share/${encodeURIComponent(slug)}/_access`, locale);
   const { loading, retry } = sharedCourseFallbacks(t), failure = <MessageAlert type="error" message={t('common.messages.connectionFailed')} />;
-  const details = ServerSharedCourseLearning({ ...scope, action, t });
+  const details = <ServerSharedCourseLearningContent />;
   return <SharedCourseBoundary {...scope} checking={loading} failure={failure} retry={retry}>
     <SharedCourseSelection {...scope} initial={initial} videos={videos.map(({ id, title }) => ({ id, title }))}
       action={localizedPath(`/share/${encodeURIComponent(slug)}/_selection`, locale)} loading={loading} failure={failure} retry={retry}>
-      <CourseViewer><CourseViewerRoot template={<div data-course-viewer className="flex h-dvh flex-col overflow-hidden bg-white">
+      <CourseViewer><ServerSharedCourseLearning {...scope} action={action} t={t}><CourseViewerRoot template={<div data-course-viewer className="flex h-dvh flex-col overflow-hidden bg-white">
         <ViewerHeaderView title={course.name} brand={<SharedCourseLink to={localizedPath('/', locale)} className="site-header-logo text-std-20B-150"><BrandLogo /></SharedCourseLink>}>
           <ChipLabel variant="filled-1" color="blue" className="min-h-0 text-oln-14N-100">{t('videos.shared.publicBadge')}</ChipLabel>
         </ViewerHeaderView>
@@ -40,7 +40,7 @@ export function ServerSharedCourseView({ slug, course, initial, locale, snapshot
             </div>
           </aside>
         </main>
-      </div>} /></CourseViewer>
+      </div>} /></ServerSharedCourseLearning></CourseViewer>
     </SharedCourseSelection>
   </SharedCourseBoundary>;
 }

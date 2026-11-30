@@ -7,6 +7,7 @@ import { courseSelectionToken } from './course-selection-token';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 import { preparedElement } from './prepared-element';
 import type { loader } from './shared-course-access-route';
+import { SharedQaPresentation } from './SharedQaPresentation';
 
 type Props = SharedInteractionScope & { snapshot: string; action: string; loading: ReactNode; failure: ReactNode; retry: ReactNode;
   onIdentityMismatch?: () => void; children: ReactNode };
@@ -93,7 +94,7 @@ function ScopedAccess(props: Props) {
   }, [belongs, response, matches, expired, props.subject, onIdentityMismatch]);
   return <SharedInteractionAdmission value={{ slug: props.slug, courseId: props.courseId, locale: props.locale, subject: props.subject, ready: accepted }}>
     <div hidden={!accepted} inert={!accepted ? true : undefined} style={{ display: accepted ? 'contents' : 'none' }}>{state.verified ? props.children : null}</div>
-    {!accepted && (failed ? <>{props.failure}<AccessRetry template={props.retry} retry={begin} /></> : props.loading)}
+    {!accepted && <SharedQaPresentation>{failed ? <>{props.failure}<AccessRetry template={props.retry} retry={begin} /></> : props.loading}</SharedQaPresentation>}
   </SharedInteractionAdmission>;
 }
 function AccessRetry({ template, retry }: { template: ReactNode; retry: () => void }) {
