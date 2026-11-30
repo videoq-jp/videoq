@@ -501,3 +501,10 @@ useChatHistory に既定trueの admitted を追加。falseの間は新規履歴�
 exportChatHistoryCsv に任意AbortSignalを追加し、fetchへ渡す。開始前・response後・blob取得後で中断を検査し、遅れて完了した本文からダウンロードを作らない。useChatHistory はコース／共有経路／admission変更とunmountで開始済みCSV controllerを中断する。意図した中断は失敗ログにしない。従来のsignalなし呼び出しとダウンロード後のobject URL／リンク破棄は維持する。
 
 関連3ファイル／56件、web型検査、変更ファイルESLint通過。pause／course変更／unmount時の実signal中断と、blob待機中に中断したAPIがobject URLを作らないことを検証。今回全体coverage/build／実ブラウザーは未実施。ChatPanelからのadmitted接続と、履歴読込・送信stream・会話復元・UIの統合停止は依然未完了。新規optional引数だけでは既存画面で自動停止しない。
+
+
+### 会話復元のadmission停止準備
+
+useChatConversations に既定trueのadmittedを追加。falseの間は自動一覧／詳細取得と生成中ポーリング、新規会話・選択・記憶・削除開始を止める。コース／共有経路／storageKey／admission変更で古い確認scopeを失効させ、同じユーザーの選択stateは保持する。既存のChatPanelから渡す接続は未完了。手動refetch/fetchNextPageと開始済み通信の中断も後続対応であり、完全な通信停止とは扱わない。
+
+関連4ファイル／55件、全体192ファイル／2,122件、行96.21%、分岐86.86%。web型検査と変更ファイルLint通過。全体検証で前回CSV AbortSignal追加に対するChatPanel／ChatHistoryの古い期待値2箇所も修正した。今回build／実ブラウザーは未実施。チャットの初期表示・全stream／履歴・CSV／会話復元を接続し、main詳細Server画面の最終JS・Flight・CPU・転送と忠実性を確認する作業は残る。

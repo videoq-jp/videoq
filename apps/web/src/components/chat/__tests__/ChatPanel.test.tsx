@@ -613,7 +613,7 @@ describe('ChatPanel', () => {
     }
 
     await waitFor(() => {
-      expect(apiClient.exportChatHistoryCsv).toHaveBeenCalledWith(1)
+      expect(apiClient.exportChatHistoryCsv).toHaveBeenCalledWith(1, expect.any(AbortSignal))
     })
   })
 
