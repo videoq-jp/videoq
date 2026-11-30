@@ -2837,6 +2837,151 @@ export const REVIEWED = {
             "sha256": "9c54fe85a4c8d4aa00860f4f97e76dd812d27778115473b3d03c86e9d761451f"
           }
         ]
+      },
+      {
+        "file": "assets/index-C33o2ocB.js",
+        "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+        "binding": "P",
+        "sha256": "03c1d6508bcaeeedea1c6075ddeb840a74e24d57838b72bf7e96c7418cd2b497",
+        "prefix": {
+          "binding": "pt",
+          "sha256": "524ab5448c5249157505460e22108612e23936242f2a1797f5b9d802dc72b4da"
+        },
+        "exports": [],
+        "calls": [
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 300698,
+            "sha256": "355d90690d4c37a73df43c5685173013c2ec3bf2d42932cadc019a7b0131ad76"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 301708,
+            "sha256": "74390bccd6c54f10bff0c37069dddff003c318f3b093dbbc19955ea644bafa64"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 301863,
+            "sha256": "77ca5f416048f64a379abf5168ffd56bde7c306a1b9f4929ac18443b2f7eaf1a"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302017,
+            "sha256": "c799510455b9e0d250cc7dca786183bb4ad8a84f5cc091c4af1b9a15849b6759"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302146,
+            "sha256": "c772c686fe44ffe0082ed48ca75739758f544fe75597d422c8b2a8211a36b990"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302282,
+            "sha256": "f08897deb07872032ab7d6d51c051ecfa9abd161a989b10cea3e227a2ecd84ef"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302395,
+            "sha256": "8010ae6565c9366ad79f6c7961f4e6b8d0d067efa11f0f32db4ff7f6188309bb"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302533,
+            "sha256": "8ec5f04bdd33aec126b3e517dd5e41439115c745c89bee8c568e28c871ce46f2"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302660,
+            "sha256": "1be92ff2bf2c94c73e28eb2c1553b2cd6e63bb626af2139c2a188134f1e6139b"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302796,
+            "sha256": "4a343e2bfa775401324cb9efb1b421e402199207a5e80afd149a3340bed9e71e"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 302981,
+            "sha256": "f36a729f015ce350a2bf593c3cf312e43726117519efa3fae9bddf01260fc71c"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 303153,
+            "sha256": "ddea79301e3d51bf43b7ad873d9fe8e14dab37a8034b699cc3d3dd56a1b1b1c2"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 303326,
+            "sha256": "493615411f37a34bffd66a5f90731121942f250c021dabe15ff49edd03dab923"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 303543,
+            "sha256": "f6b50a3ef020a6097f290488b86c2221a7b251580b0a1fccbdbe9c6d6b9bb3d1"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 303718,
+            "sha256": "4d1c1248ff271d8d2d56a38f9ff2465a45a06d505e6bfbdc565709a521219ac6"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 303874,
+            "sha256": "fc65ffef7be04d3a587abf7e2df0f20709355d1c8ff66cdec51680b864ec7e53"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 304031,
+            "sha256": "cb545a2c1d5bdcd37f6ad1cb5fdc57a34d8feea06aa1951baacd918689336ed6"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 304207,
+            "sha256": "880102f84289348ff5183b01a2da297009019ff8f36d481522fa771b9d01c3bf"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 304342,
+            "sha256": "0d543e8f8a3945a8d389c02ae0b8b98dd9d1972e5081001b6aad8303efb55869"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 304451,
+            "sha256": "bea1ed91daae58c6ee162be6d9f546cfdf07c5171fcd4264a514abd9bdf151bb"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 304608,
+            "sha256": "5563079702d8d659c28e44f3e0487f5c682f9661c39466938217eb59ed0b3762"
+          },
+          {
+            "file": "assets/index-C33o2ocB.js",
+            "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+            "start": 304717,
+            "sha256": "ad33cc4056198792977fe6dac6d8d86711244fefc501b5b9a6d84c27db6c288c"
+          }
+        ]
       }
     ],
     "preloadTables": [
@@ -3064,6 +3209,89 @@ export const REVIEWED = {
         "sha256": "2102cf13ea527332c97e56a920a47d0396310ed547ebcc84fd04f582e1eea2a0",
         "entries": [
           "assets/LegacyApp-lXCaoocU.css"
+        ]
+      },
+      {
+        "file": "assets/index-C33o2ocB.js",
+        "fileSha256": "de46a7927d655396f62ec677b88452ae52df38207518d3f11e9a8fa2f4207fe2",
+        "binding": "__vite__mapDeps",
+        "sha256": "0ec1acbe5d820b81e1678b8c60d3f8d8941c7b40db5e47a05b8bec704f86d620",
+        "entries": [
+          "assets/HomeDashboard-CCAejxby.js",
+          "assets/vendor-query-BpstyzIF.js",
+          "assets/rolldown-runtime-XKyaHtl9.js",
+          "assets/vendor-charts-DlYYzsVH.js",
+          "assets/trpc-B0cVtMPG.js",
+          "assets/apiConfig-91jwmUBU.js",
+          "assets/config-C2GGTZ58.js",
+          "assets/vendor-i18n-BbLWQ5xQ.js",
+          "assets/notification-banner-7V3X_4B4.js",
+          "assets/cn-DKBHe3o7.js",
+          "assets/schemas-DDv1cIf9.js",
+          "assets/course-access-CDCzy4D9.js",
+          "assets/useVideoStats-C00gHyaq.js",
+          "assets/LoginPage-CC_m-lAd.js",
+          "assets/i18n-CSU6QuRC.js",
+          "assets/vendor-router-uQxeon3i.js",
+          "assets/utility-link-D90OsuZW.js",
+          "assets/vendor-radix-C_VU0mHS.js",
+          "assets/useAuthForm-DxL5jDIq.js",
+          "assets/AuthPageIntro-Dc9r4edW.js",
+          "assets/FormField-CIZFQ6B9.js",
+          "assets/label-BfNBVJSB.js",
+          "assets/dist-BhlkPpaj.js",
+          "assets/input-KP71qgbw.js",
+          "assets/requirement-badge-DxKu-W52.js",
+          "assets/support-text-q4HoHtB5.js",
+          "assets/ErrorMessage-BHBL3XR0.js",
+          "assets/button-BCUQ9h2z.js",
+          "assets/InlineSpinner-SiukVnxa.js",
+          "assets/progress-indicator-CF-Qjvn7.js",
+          "assets/oauthResume-CtRBhsd-.js",
+          "assets/SignupPage-c4FdYdV3.js",
+          "assets/landingAnalytics-CPI9ksrs.js",
+          "assets/SignupCompletePage-C29KoCTX.js",
+          "assets/LoadingSpinner-D2nlwHHq.js",
+          "assets/EmailChangeConfirmPage-C22VUv0b.js",
+          "assets/vendor-ui-AADbc5wM.js",
+          "assets/MessageAlert-DWzV5QAl.js",
+          "assets/ConsentPage-CdHlQi6G.js",
+          "assets/TeachingConnectPage-BcY4rnZX.js",
+          "assets/select-B7fSwzzq.js",
+          "assets/MoodleConnectPage-C5yaOMFi.js",
+          "assets/MoodleManagementPage-OESLd5iz.js",
+          "assets/link-CW0T2Hwa.js",
+          "assets/VideoLibraryPage-u3J3i4jQ.js",
+          "assets/TagBadge-DsJTbocF.js",
+          "assets/useAuth-iddibByD.js",
+          "assets/chip-label-ZPE7hPVC.js",
+          "assets/useInfiniteScroll-C-uzSnnY.js",
+          "assets/video-upload-74AROTgA.js",
+          "assets/textarea--mqZsgCC.js",
+          "assets/TagSelector-Bp82uyDn.js",
+          "assets/TagManagementModal-BOjE1Wpp.js",
+          "assets/VideoDetailPage-xgIiWb9L.js",
+          "assets/embed-D3loWCmU.js",
+          "assets/ViewerActionsMenu-Can99Kvb.js",
+          "assets/VideoCoursesPage-BpOy9a4f.js",
+          "assets/course-editing-DxVhJiFL.js",
+          "assets/vendor-dnd-C54hGhAx.js",
+          "assets/CourseIcons-Dbs5bROh.js",
+          "assets/VideoCourseDetailPage-B1cHeMkM.js",
+          "assets/useVideoPlayback-CvtvZWwV.js",
+          "assets/checkbox-DdfUp5vL.js",
+          "assets/useVideoPlayback-Bv5fr4tV.css",
+          "assets/CourseSharingNotice-D_L_D3ep.js",
+          "assets/SharePage-VEZU1_iz.js",
+          "assets/CourseInvitationPage-Cg0FTV2m.js",
+          "assets/SettingsPage-CrBLycLh.js",
+          "assets/TryPage-DwQoiCpR.js",
+          "assets/PricingPage-DwuaWZbC.js",
+          "assets/useMeasuredPageReady-sHMm7IQS.js",
+          "assets/LegalPage-C9ak6-gs.js",
+          "assets/AdminPage-BCGU0bJ5.js",
+          "assets/GuideIndexPage-C9-xrzCB.js",
+          "assets/GuidePage-BJJXW_Lv.js"
         ]
       }
     ],

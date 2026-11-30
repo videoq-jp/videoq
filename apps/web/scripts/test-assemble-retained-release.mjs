@@ -114,6 +114,17 @@ test('6972 build rebinding keeps the reviewed helper/prefix and finite call coun
     REVIEWED.contracts.nonAssetCallbacks.find(c => c.file === before.file).sha256);
 });
 
+test('SPA entry rebinding preserves the exact helper and all finite calls', () => {
+  const before = REVIEWED.contracts.preloadHelpers.find(c => c.file === 'assets/index-8Esr4PcV.js');
+  const after = REVIEWED.contracts.preloadHelpers.find(c => c.file === 'assets/index-C33o2ocB.js');
+  assert.equal(after.sha256, before.sha256);
+  assert.deepEqual(after.prefix, before.prefix);
+  assert.notEqual(after.fileSha256, before.fileSha256);
+  assert.equal(after.calls.length, 22);
+  assert.equal(new Set(after.calls.map(c => c.file + ':' + c.start)).size, 22);
+  assert.equal(REVIEWED.contracts.preloadTables.find(c => c.file === after.file).entries.length, 75);
+});
+
 // Exercise the existing AST boundary independently of the outer hash gate.
 async function preloadContract(run) {
   const root = await mkdtemp(join(await realpath(tmpdir()), 'videoq-contract-'));
