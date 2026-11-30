@@ -271,3 +271,54 @@ Prior row head `e2b7f96c` passed CI 46324161276 and Storybook 66 files / 866
 cases. Actual checkout `882deafd547feaf792d95473afbb2df2ed831419` and source share
 tree `4de88163ce1fcf2349d0104e355d7c9a2f8be656`, verified locally and through
 the GitHub commit API. This CI result excludes later picker changes.
+
+## Original editing flow and shared operation lease
+
+Source `158a1c025ba5addeecedbe2d096c8219913cd063` extracts the existing GroupEditDialog for both legacy and
+deferred use. ServerCourseEditor prepares the original edit menu item and loading/
+retry/cancel controls; current metadata and API/form dependencies load only after
+activation. The island verifies the expected user, course identity and management
+role. It uses the existing metadata mutation: only changed draft fields are sent,
+unchanged values avoid a write, and original blank-name validation, errors, retry
+and save/cancel behavior are retained. Same-owner admission checks disable the
+form without losing the draft or its private cache.
+
+The library and editor share one deferred dialog lifecycle. Owner/course/locale/
+management-role changes abandon old callbacks. A synchronous course operation
+lease prevents editor, library and row mutations from starting together. Nested
+providers for the same owner/course/locale reuse the store; old releases cannot
+unlock newer operations. Membership hooks release on completion/cancellation or
+unmount, and dialog leases last until close or scope loss. Submitted mutations
+are not claimed to be undone or abortable after API acceptance.
+
+A failed background course refresh with cached permitted data now keeps an active
+edit/add form and its pending-write restrictions, matching the legacy cached-data
+behavior. Initial lookup failure remains a recoverable error. Admission errors
+disable the form and request a root check. Regression tests await the actual
+query-cache error state before checking pending forms; this avoids mistaking the
+time before error delivery for retention. No automatic write retry was added.
+
+Focused checks pass 8 files / 124 cases; final full coverage also exercises the
+strengthened background-error assertions. A temporary original-main comparison
+against `f6b9bb3e` matches edit-dialog markup in 5 states (closed, normal, empty,
+Japanese/pending, and error), with generated IDs/ARIA references normalized.
+Reference modules/tests were removed. The prepared Pencil SVG has a permanent
+exact-markup comparison to Lucide. A component/actual-Router test opens the original
+edit form from its prepared menu item, saves through typed test HTTP, updates the
+prepared title and keeps media selection while serializing the other operations.
+This is not full header disclosure or browser focus/menu acceptance.
+
+Full coverage passes 185 files / 2,038 cases (lines 95.94%, branches 86.60%).
+Typecheck, lint, full build, Node 40 and Worker 13 pass, with existing HTTP/1
+cancellation TODO 1 and browser hydration disabled. Unchanged regression budgets
+pass: library JA/EN 149,298/149,194 B, course list 149,285/148,786 B and dashboard
+145,602/144,538 B. Main detail Server rendering is still unconnected, so these
+existing-route values do not prove its final Client/Flight closure or browser
+cost. Delete/leave/share/participants/dashboard, complete chat/history and final
+visual/media/physical-input/history/BFCache/performance acceptance remain pending.
+Evidence: verification-editor.json and javascript-editor.json.
+
+Prior library head `aa8310e7` passed CI 46325322087 and Storybook 66 files /
+866 cases. Actual checkout `d32228234e7fb05d5a5c4acbb55b8e8f6e375381` and source
+share tree `d56dc9e349f19be4920db30d7cdf1d2edce97d49`, verified locally and with
+the GitHub commit API. This CI result excludes later editor/operation changes.
