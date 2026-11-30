@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
 import { I18nextProvider } from 'react-i18next';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { sb } from 'storybook/test';

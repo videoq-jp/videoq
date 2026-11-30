@@ -1,0 +1,13 @@
+# Item15 local integration
+
+## Stage 1: main + #1824
+
+Fixed main c927c956465c72c22e1addf075e5cb36bdae49c3, merged #1824 head03cebfe469970c4f940728d8ef46f7107cb9719a into the dedicated local integration branch. Original seven branches remain unchanged. No GitHub merge, publication or deployment.
+
+Resolved eight conflicts while retaining main magic-link authentication, OAuth document navigation, removed verification/check-email pages, article/Try content and tRPC11.29.7. Auth screens use react-router imports, including main's new OnpremLoginPage. Deployment aliases retain main's current on-prem page set. Main article/Try/locale files have zero stage1 diff.
+
+Lock regenerated with Node26.13.1/npm12.2.3 without force/legacy-peer. Initial main lock retained stale workspace Router7 metadata and failed ERESOLVE; replacing workspace metadata with the merged manifest and removing only the two obsolete web Router7 entries allowed normal resolution. Existing version changes: web Router7.18.6→8.5.3; Workers types5.20261120.1→5.20261129.1 required by added Wrangler peer^5.20261127.1. 66 package entries added, two removed. Dedicated npm ci --ignore-scripts succeeded.
+
+Initial auth tests/typecheck exposed OnpremLoginPage's old router-dom import; changing only that import fixed the failures. Auth5 files/27 tests, full131 files/1573 tests, web typecheck, changed-file eslint, SPA/RSC build and Node runtime21 tests all passed. Build warnings about directives, source maps and future native config loader remain warnings. This is stage1 only; no final stack, browser fidelity, deployed runtime or general performance acceptance.
+
+Raw local logs: /tmp/videoq-integration-stage1-{lock,install,auth,auth-fixed,typecheck,typecheck-fixed,full,build,lint,runtime}.txt. Original failed runs retained. Shared builds/cache/fixtures were not operated.

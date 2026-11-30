@@ -5,7 +5,7 @@ import { ViewerPlayerFrame } from '@/components/video/ViewerPlayerFrame';
 import { useViewerViewport } from '@/hooks/useViewerViewport';
 import { CourseLearningDetails } from '@/components/video/CourseLearningDetails';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { apiClient, type VideoInCourse } from '@/lib/api';
 import { StatusBadge } from '@/components/common/StatusBadge';

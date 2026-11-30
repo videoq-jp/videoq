@@ -8,7 +8,7 @@ function deploymentConfig(original, component, artifactRoot) {
   if (component !== 'docs') {
     // Wrangler bindings are non-inheritable. A development database must never
     // become the production target merely because env.production omits it.
-    for (const key of ['vars', 'hyperdrive', 'r2_buckets', 'durable_objects', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows']) {
+    for (const key of ['vars', 'hyperdrive', 'r2_buckets', 'durable_objects', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows', 'services', 'version_metadata']) {
       if (!Object.hasOwn(original.env?.production ?? {}, key)) delete production[key];
     }
   }
@@ -17,9 +17,9 @@ function deploymentConfig(original, component, artifactRoot) {
   // allow custom build hooks, containers, or programmatic configuration here.
   const keys = ['name', 'compatibility_date', 'compatibility_flags', 'workers_dev', 'preview_urls',
     'observability', 'vars', 'routes', 'hyperdrive', 'r2_buckets', 'durable_objects',
-    'migrations', 'triggers', 'rules', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows'];
+    'migrations', 'triggers', 'rules', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows', 'services', 'version_metadata', 'upload_source_maps'];
   const config = Object.fromEntries(keys.filter(key => Object.hasOwn(production, key)).map(key => [key, production[key]]));
-  if (component !== 'docs') config.main = join(artifactRoot, component, 'worker', 'index.js');
+  if (component !== 'docs') config.main = join(artifactRoot, component, 'worker', component === 'web' ? 'rsc.js' : 'index.js');
   if (component === 'web') {
     // Wrangler's bundle adds a content hash to this imported Text module.
     // Include it under its emitted name when uploading without rebundling.

@@ -19,7 +19,8 @@ function security(response, path, origins) {
   assert.equal(response.headers.get('cross-origin-embedder-policy'), null, path);
   assert.equal(response.headers.get('cross-origin-resource-policy'), null, path);
   const csp = response.headers.get('content-security-policy');
-  assert.match(csp, /script-src 'self';/);
+  assert.match(csp, /script-src 'self'(?: 'nonce-[^']+')?;/);
+  assert.equal((csp.match(/default-src/g) ?? []).length, 1, 'one CSP policy must govern the representation');
   assert.match(csp, /frame-ancestors 'none';/);
   assert.match(csp, /frame-src https:\/\/www.youtube.com;/);
   assert.doesNotMatch(csp, /\$|undefined|\r|\n/);
@@ -30,13 +31,13 @@ function security(response, path, origins) {
 }
 
 for (const origins of [[], ['http://127.0.0.1:19000', 'https://s3.example.edu:9443']]) {
-  const id = command('run', '-d', '-p', '127.0.0.1::80', '-e', `VIDEOQ_CSP_STORAGE_ORIGINS=${origins.join(' ')}`, image);
+  const id = command('run', '-d', '-p', '127.0.0.1::80', '-e', 'VIDEOQ_API_ORIGIN=http://127.0.0.1:9', '-e', `VIDEOQ_CSP_STORAGE_ORIGINS=${origins.join(' ')}`, image);
   try {
     const address = command('port', id, '80/tcp');
     const base = `http://${address}`;
     let ready = false;
     for (let i = 0; i < 50; i++) {
-      try { ready = (await fetch(base, { signal: AbortSignal.timeout(1000) })).ok; } catch { /* entrypoint starting */ }
+      try { ready = (await fetch(base + '/health', { signal: AbortSignal.timeout(1000) })).ok; } catch { /* renderer and entrypoint starting */ }
       if (ready) break;
       await delay(100);
     }
@@ -46,11 +47,13 @@ for (const origins of [[], ['http://127.0.0.1:19000', 'https://s3.example.edu:94
     const asset = html.match(/src="(\/assets\/[^" ]+\.js)"/)?.[1];
     assert.ok(asset, 'Built HTML references a JavaScript asset');
     for (const [path, method, status] of [['/', 'GET', 200], ['/en/login', 'GET', 200],
-      ['/en/videos/courses/123', 'HEAD', 200], [asset, 'GET', 200],
+      ['/en/videos/courses/123', 'HEAD', 503], ['/health', 'GET', 200], ['/login.rsc', 'GET', 200], [asset, 'GET', 200],
       ['/assets/nonexistent-security-test.js', 'GET', 404], ['/robots.txt', 'GET', 200]]) {
       const response = await fetch(base + path, { method });
       assert.equal(response.status, status, path);
       security(response, path, origins);
+      if (path === '/en/login') assert.match(response.headers.get('content-security-policy'), /'nonce-/);
+      if (path === '/login.rsc') assert.match(response.headers.get('content-type'), /^text\/x-component/);
       if (path === asset) assert.match(response.headers.get('cache-control'), /max-age=31536000.*immutable/);
       if (path === '/') assert.equal(response.headers.get('cache-control'), 'no-cache');
       if (status === 404) assert.doesNotMatch(response.headers.get('cache-control') || '', /immutable/);
@@ -63,7 +66,12 @@ for (const origins of [[], ['http://127.0.0.1:19000', 'https://s3.example.edu:94
     const cached = await fetch(base + asset, { headers: { 'If-None-Match': etag } });
     assert.equal(cached.status, 304);
     security(cached, '304 asset', origins);
-    console.log(`nginx headers, SPA, assets, HEAD, 304 and 404 passed (${origins.length} extra storage origins)`);
+    command('stop', '-t', '5', id);
+    assert.equal(command('inspect', '--format', '{{.State.ExitCode}}', id), '0', 'nginx and renderer stop cleanly together');
+    console.log(`nginx static/RSC, headers, health, API failure, HEAD, 304 and 404 passed (${origins.length} extra storage origins)`);
+  } catch (error) {
+    console.error(command('logs', id));
+    throw error;
   } finally {
     command('rm', '-f', id);
   }
@@ -74,3 +82,22 @@ for (const value of ['https://s3.example.edu/path', 'https://s3.example.edu; add
   assert.match(invalid.stderr, /VIDEOQ_CSP_STORAGE_ORIGINS/);
 }
 console.log('Invalid CSP storage origins rejected before nginx startup.');
+
+for (const process of ['renderer', 'nginx']) {
+  const id = command('run', '-d', '-p', '127.0.0.1::80', '-e', 'VIDEOQ_API_ORIGIN=http://127.0.0.1:9', image);
+  try {
+    const base = `http://${command('port', id, '80/tcp')}`;
+    let ready = false;
+    for (let attempt = 0; attempt < 50; attempt++) {
+      try { ready = (await fetch(base + '/health', { signal: AbortSignal.timeout(1000) })).ok; } catch { /* starting */ }
+      if (ready) break;
+      await delay(100);
+    }
+    assert.ok(ready, 'both supervised processes start');
+    command('exec', id, 'sh', '-c', process === 'renderer' ? 'kill -TERM $(pidof node)' : 'nginx -s quit');
+    const stopped = spawnSync(docker, ['wait', id], { encoding: 'utf8', timeout: 10000 });
+    assert.equal(stopped.status, 0, 'image stops after either child fails');
+    assert.equal(stopped.stdout.trim(), '1', 'a child failure is not reported as a clean stop');
+    console.log(`Supervised ${process} failure stops the image.`);
+  } finally { command('rm', '-f', id); }
+}

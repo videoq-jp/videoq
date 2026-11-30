@@ -25,6 +25,22 @@ The `--directory` option comes before the command. The root development
 `docker-compose.yml` is a separate environment; use the generated installation's
 CLI to manage its services.
 
+The web image serves public files with nginx and streams dynamic HTML/RSC from
+its supervised Node process on loopback port 3000. The external image port stays
+80. `VIDEOQ_API_ORIGIN` must point to the installation's internal API (the
+generated Compose file uses `http://api:8787`; Helm uses the release API Service).
+It is server configuration and is never sent to the browser. Keep browser API
+traffic on the gateway's existing `/api` route. The web container's internal
+`/health` checks the renderer (the gateway's public `/health` still checks the API);
+Helm readiness and liveness probes use that endpoint. A renderer or nginx process
+failure stops the image so the existing restart policy can recover it.
+
+`VIDEOQ_CSP_STORAGE_ORIGINS` extends the static and dynamic media/connect/image
+policies. Dynamic HTML retains its per-request script nonce. The image derives
+its release identifier from the renderer and asset manifest built together;
+`VIDEOQ_RELEASE` may supply an explicit deployment identifier. Retain the prior
+image digest for rollback and restore the prior application image set together.
+
 ## Contributor verification
 
 Run the default installer checks without Docker:

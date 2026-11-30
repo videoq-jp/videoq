@@ -1,7 +1,7 @@
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { features } from "@/lib/deployment";
 import { useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import {
@@ -103,7 +103,7 @@ export function AppNav({ activePage }: AppNavProps) {
   const switchLocale = (next: Locale) => {
     setPreferredLocale(next);
     const pathWithoutLocale = removeLocalePrefix(location.pathname);
-    routerNavigate(`${addLocalePrefix(pathWithoutLocale, next)}${location.search}${location.hash}`);
+    void routerNavigate(`${addLocalePrefix(pathWithoutLocale, next)}${location.search}${location.hash}`);
     setIsLangOpen(false);
   };
 

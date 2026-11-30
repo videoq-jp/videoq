@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { InlineLoading } from '@/components/common/InlineLoading';

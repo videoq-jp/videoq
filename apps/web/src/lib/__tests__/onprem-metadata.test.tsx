@@ -1,8 +1,8 @@
 import { render, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { useLocaleSync } from '@/lib/i18n';
 
-vi.unmock('react-router-dom');
+vi.unmock('react-router');
 vi.unmock('react-i18next');
 vi.unmock('@/lib/i18n');
 vi.mock('@/lib/deployment', () => ({ isOnprem: true }));

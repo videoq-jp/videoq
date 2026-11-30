@@ -10,11 +10,12 @@ npm ci --ignore-scripts --prefix .github/deploy-tools
 npm audit signatures --prefix .github/deploy-tools
 mkdir -p "$stage/$component"
 if [ "$component" != docs ]; then
-  flags=()
+  flags=(--dry-run)
   if [ "$component" = api ]; then flags+=(--minify); fi
-  node node_modules/wrangler/bin/wrangler.js deploy \
+  wrangler_cli=$(node -e 'const {createRequire}=require("node:module");const path=require("node:path");const local=createRequire(path.resolve("apps/"+process.argv[1]+"/package.json"));console.log(path.join(path.dirname(local.resolve("wrangler/package.json")),"bin/wrangler.js"));' "$component")
+  node "$wrangler_cli" deploy \
     --config "apps/$component/wrangler.jsonc" --env production \
-    --dry-run --outdir "$stage/$component/worker" --env-file /dev/null "${flags[@]}"
+    --outdir "$stage/$component/worker" --env-file /dev/null "${flags[@]}"
 fi
 if [ "$component" = web ]; then cp -R apps/web/dist "$stage/web/assets"; fi
 if [ "$component" = docs ]; then cp -R apps/docs/build "$stage/docs/assets"; fi

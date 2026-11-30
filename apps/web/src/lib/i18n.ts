@@ -1,6 +1,6 @@
 import { isOnprem } from "@/lib/deployment";
 import { createElement } from 'react';
-import { useNavigate, useLocation, useParams, Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router-dom';
+import { useNavigate, useLocation, useParams, Link as RouterLink, type LinkProps as RouterLinkProps } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect } from 'react';
 import { locales, defaultLocale, type Locale } from '@/i18n/config';
@@ -64,12 +64,12 @@ export function useI18nNavigate() {
   const { i18n } = useTranslation();
   return useCallback((to: string | number, options?: { replace?: boolean }) => {
     if (typeof to === 'number') {
-      navigate(to);
+      void navigate(to);
       return;
     }
     const locale = i18n.language as Locale;
     const localizedPath = addLocalePrefix(to, locale);
-    navigate(localizedPath, options);
+    void navigate(localizedPath, options);
   }, [navigate, i18n.language]);
 }
 

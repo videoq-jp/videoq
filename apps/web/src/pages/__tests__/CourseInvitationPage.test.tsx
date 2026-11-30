@@ -8,8 +8,8 @@ const getInvitation = vi.fn();
 const acceptInvitation = vi.fn();
 const declineInvitation = vi.fn();
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom');
+vi.mock('react-router', async () => {
+  const actual = await vi.importActual('react-router');
   return { ...actual, useParams: () => ({ token: 'invite-token' }) };
 });
 

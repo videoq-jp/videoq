@@ -11,7 +11,7 @@
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "types": ["vite/client"],
-    "paths": {"@/*": ["../web/src/*"], "react-router-dom": ["../web/node_modules/react-router-dom"]}
+    "paths": {"@/*": ["../web/src/*"], "react-router": ["../web/node_modules/react-router/dist/production/index.d.ts"]}
   },
   "include": ["src", "content"]
 }

@@ -26,8 +26,8 @@ web:
   image: { repository: videoq-web, tag: "0.1.0", digest: "", pullPolicy: IfNotPresent }
   replicas: 1
   resources:
-    requests: { cpu: 50m, memory: 32Mi }
-    limits: { memory: 128Mi }
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 512Mi }
 
 worker:
   image: { repository: videoq-worker, tag: "0.1.0", digest: "", pullPolicy: IfNotPresent }

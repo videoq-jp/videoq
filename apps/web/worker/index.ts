@@ -2,6 +2,7 @@ import { NOT_FOUND_COPY, resolveFirstByteCopy } from '../src/lib/pageCopy';
 import headerRules from '../public/_headers';
 import { collectLandingEvent } from './landing-events';
 import { serveLandingVideo } from './landing-media';
+import { hasSessionCookie } from '../scripts/runtime-security.mjs';
 import {
   absoluteUrl,
   hreflangEntries,
@@ -26,7 +27,7 @@ function isHtml(response: Response): boolean {
   return (response.headers.get('content-type') ?? '').includes('text/html');
 }
 
-async function serve(request: Request, env: WebEnv): Promise<Response> {
+export async function serve(request: Request, env: WebEnv, render?: (request: Request) => Promise<Response>): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
 
@@ -73,6 +74,13 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
   if (pathname === '/en' || (pathname.length > 1 && pathname !== '/en/' && pathname.endsWith('/'))) {
     url.pathname = pathname === '/en' ? '/en/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
     return Response.redirect(url.href, 301);
+  }
+  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || !isPublicPath(path) || (path === '/' && hasSessionCookie(request.headers.get('Cookie'))))) {
+    // Keep static resources on the asset path, including a real 404 for missing
+    // chunks. Only page/protocol requests enter the request-scoped renderer.
+    if (!pathname.startsWith('/assets/') && (!/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest'))) {
+      return render(request);
+    }
   }
   const shell = () => env.ASSETS.fetch(new URL('/app-shell', url));
   // HTMLRewriter cannot transform the bodyless response to HEAD. Render as GET;

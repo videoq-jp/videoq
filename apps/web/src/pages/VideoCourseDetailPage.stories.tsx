@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { expect } from 'storybook/test';
 import i18n from '@/i18n/config';
 import VideoCourseDetailPage from './VideoCourseDetailPage';

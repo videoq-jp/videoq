@@ -1,6 +1,6 @@
 import ReactDOM from 'react-dom/client'
 import { MeasuredRoot } from './components/common/MeasuredRoot'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter } from 'react-router'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { AppRoot } from './AppRoot'
 import './index.css'
