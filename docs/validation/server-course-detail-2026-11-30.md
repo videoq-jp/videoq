@@ -508,3 +508,10 @@ exportChatHistoryCsv に任意AbortSignalを追加し、fetchへ渡す。開始�
 useChatConversations に既定trueのadmittedを追加。falseの間は自動一覧／詳細取得と生成中ポーリング、新規会話・選択・記憶・削除開始を止める。コース／共有経路／storageKey／admission変更で古い確認scopeを失効させ、同じユーザーの選択stateは保持する。既存のChatPanelから渡す接続は未完了。手動refetch/fetchNextPageと開始済み通信の中断も後続対応であり、完全な通信停止とは扱わない。
 
 関連4ファイル／55件、全体192ファイル／2,122件、行96.21%、分岐86.86%。web型検査と変更ファイルLint通過。全体検証で前回CSV AbortSignal追加に対するChatPanel／ChatHistoryの古い期待値2箇所も修正した。今回build／実ブラウザーは未実施。チャットの初期表示・全stream／履歴・CSV／会話復元を接続し、main詳細Server画面の最終JS・Flight・CPU・転送と忠実性を確認する作業は残る。
+
+
+### 会話取得の手動操作停止
+
+useChatConversations が返すlist/detailのrefetch・fetchNextPage・fetchPreviousPageをadmissionとcourse／share／storage scopeで検査する。停止中は現在のquery snapshotを返し、通信やcache errorを追加しない。自動取得のenabledだけを無視する手動refetchからprivate通信が始まる余地を塞ぐ。停止前のretry callbackにも最新の停止状態を適用する。
+
+関連2ファイル／41件、web型検査、変更ファイルLint通過。停止中の全6操作でHTTP handlerが呼ばれず、再開後はrefetchが動くことを検証。今回full coverage/build／実ブラウザーは未実施。開始済み取得の中断とChatPanelの統合接続は未完了で、最終的なチャット停止・遅延読み込みの完了とは扱わない。

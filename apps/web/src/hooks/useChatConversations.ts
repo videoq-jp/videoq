@@ -59,6 +59,18 @@ export function useChatConversations({ courseId, shareToken, storageKey, showLis
     refetchOnWindowFocus: false,
     refetchInterval: query => admitted && query.state.data?.pages[0]?.isGenerating ? 1500 : false,
   });
+  const canRead = () => allowed() && lifecycle.current.storageKey === storageKey
+    && lifecycle.current.courseId === courseId && lifecycle.current.shareToken === shareToken;
+  const guardedList = { ...list,
+    refetch: (...args: Parameters<typeof list.refetch>) => canRead() ? list.refetch(...args) : Promise.resolve(list),
+    fetchNextPage: (...args: Parameters<typeof list.fetchNextPage>) => canRead() ? list.fetchNextPage(...args) : Promise.resolve(list),
+    fetchPreviousPage: (...args: Parameters<typeof list.fetchPreviousPage>) => canRead() ? list.fetchPreviousPage(...args) : Promise.resolve(list),
+  };
+  const guardedDetail = { ...detail,
+    refetch: (...args: Parameters<typeof detail.refetch>) => canRead() ? detail.refetch(...args) : Promise.resolve(detail),
+    fetchNextPage: (...args: Parameters<typeof detail.fetchNextPage>) => canRead() ? detail.fetchNextPage(...args) : Promise.resolve(detail),
+    fetchPreviousPage: (...args: Parameters<typeof detail.fetchPreviousPage>) => canRead() ? detail.fetchPreviousPage(...args) : Promise.resolve(detail),
+  };
   const messages = useMemo<Message[]>(() => detail.data?.pages.slice().reverse().flatMap(page => page.turns.flatMap(turn => [
     { role: 'user' as const, content: turn.question },
     { role: 'assistant' as const, answer: turn.answer, chatLogId: turn.chatLogId ?? undefined,
@@ -103,7 +115,7 @@ export function useChatConversations({ courseId, shareToken, storageKey, showLis
     refresh();
   };
   return { selected, select, startNew, remember, refresh, remove, deleting: deletion.isPending,
-    deleteError: deletion.error, list, detail, messages,
+    deleteError: deletion.error, list: guardedList, detail: guardedDetail, messages,
     restoring: selected.restore && detail.isPending,
     restoreError: selected.restore && !detail.data ? detail.error : null,
     remoteBusy: selected.restore && (detail.data?.pages[0]?.isGenerating ?? false) };
