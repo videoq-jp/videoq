@@ -214,10 +214,10 @@ def cache_arguments(component, cache_directory):
     return arguments + ['--cache-to', f'type=local,dest={target},mode=max']
 
 
-def inspect_exported_cache(cache_directory):
+def inspect_exported_cache(cache_directory, components=COMPONENTS):
     """Inspect every exported blob without extracting or printing file contents."""
     inventory = {}
-    for component in COMPONENTS:
+    for component in components:
         blobs = Path(cache_directory) / component / 'blobs/sha256'
         layers, public_key, size = 0, False, 0
         for blob in blobs.iterdir():
@@ -270,6 +270,129 @@ def public_image_snapshot(tag):
             for row in map(json.loads, history.splitlines())]}
 
 
+def compiler_vertex(text, component, cached=True):
+    # Bind the command start, not a dependency package named curl in apk add.
+    stage, command = ('ffmpeg-build', r'curl\b') if component == 'worker' else (
+        'openssl-security', r'(?:cd /build/openssl\s+&&\s+)?abuild-keygen\b')
+    vertices = set(re.findall(rf'^#(\d+) \[{stage}[^\]]*\] RUN {command}', text, re.M))
+    if len(vertices) != 1:
+        raise ValueError('Expected exactly one actual compiler vertex')
+    vertex = next(iter(vertices))
+    if cached != bool(re.search(rf'^#{vertex} CACHED$', text, re.M)):
+        raise ValueError('Actual compiler cache receipt differs from the expected control')
+    return vertex
+
+
+COMPARISON_PATHS = ['.github/scripts/build-onprem-measured.py',
+    '.github/scripts/test_build_onprem_measured.py', '.github/workflows/onprem-validation.yml',
+    'apps/api/Dockerfile', 'apps/web/Dockerfile', 'apps/worker/Dockerfile.onprem', 'apps/security']
+
+
+def comparison_changed():
+    result = subprocess.run(['git', 'diff', '--quiet', 'HEAD^1', 'HEAD', '--', *COMPARISON_PATHS], check=False)
+    if result.returncode not in (0, 1):
+        raise ValueError('Cannot establish comparison change scope')
+    return result.returncode == 1
+
+
+def compiler_reference(source, epoch):
+    """A real ancestor with identical compiler inputs, not an older full image."""
+    paths = ['apps/api/Dockerfile', 'apps/web/Dockerfile', 'apps/security/openssl']
+    def projection(ref):
+        return subprocess.check_output(['git', 'ls-tree', '-r', ref, '--', *paths], text=True)
+    current = projection(source)
+    if not current or any(line.split()[0] != '100644' for line in current.splitlines()):
+        raise ValueError('Compiler projection must contain only tracked regular files')
+    # The checkout is the build context. Reject modifications and extra inputs.
+    if (subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=all', '--', *paths], text=True) or
+            subprocess.check_output(['git', 'ls-files', '--others', '--ignored', '--exclude-standard', '--', *paths], text=True)):
+        raise ValueError('Compiler inputs differ from the trusted checkout')
+    refs = subprocess.check_output(['git', 'rev-list', '--max-count=8', source], text=True).splitlines()[1:]
+    for ref in refs:
+        if not re.fullmatch('[a-f0-9]{40}', ref):
+            raise ValueError('Invalid ancestor identity')
+        other_epoch = subprocess.check_output(['git', 'show', '-s', '--format=%ct', ref], text=True).strip()
+        if not re.fullmatch(r'[1-9][0-9]{0,11}', other_epoch):
+            raise ValueError('Invalid ancestor epoch')
+        if other_epoch != epoch and projection(ref) == current:
+            return {'source': ref, 'sourceDateEpoch': other_epoch,
+                'projectionSha256': hashlib.sha256(current.encode()).hexdigest(), 'paths': paths}
+    return None
+
+
+def verify_cross_commit(output, cache_directory, source, epoch):
+    """Finite compiler-only reuse/identity and real changed-input rejection."""
+    output.mkdir()
+    reference = compiler_reference(source, epoch)
+    if reference is None:
+        return {'status': 'not-applicable', 'reason': 'No different-epoch ancestor with identical compiler projection in bounded history'}
+    report = {'reference': reference, 'kind': 'compiler projection only; not ancestor runtime image equivalence', 'components': []}
+    (output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+    with tempfile.TemporaryDirectory(prefix='videoq-compiler-proof-') as directory:
+        root = Path(directory)
+        proof_cache = root / 'cache'
+        for component in ('api', 'web'):
+            identities = []
+            for index in range(2):
+                builder, tag = 'videoq-compiler-' + uuid.uuid4().hex, 'videoq-compiler:' + uuid.uuid4().hex
+                log_path = output / f'{component}-{index}.log'
+                cache_source = Path(cache_directory) / component if index == 0 else proof_cache / component
+                target = proof_cache / (component + '-next')
+                started = time.monotonic()
+                try:
+                    with (output / f'{component}-{index}-builder.log').open('w') as log:
+                        subprocess.run(['docker', 'buildx', 'create', '--name', builder, '--driver', 'docker-container', '--driver-opt',
+                            'image=' + CONTROLLED_BUILDKIT_IMAGE, '--bootstrap'], check=True, stdout=log, stderr=subprocess.STDOUT)
+                    with log_path.open('w') as log:
+                        subprocess.run(['docker', 'buildx', 'build', '--builder', builder, '--load', '--progress=plain',
+                            '--platform', 'linux/amd64', '--target', 'openssl-security', '--build-arg',
+                            'SOURCE_DATE_EPOCH=' + reference['sourceDateEpoch'], '--cache-from', 'type=local,src=' + str(cache_source),
+                            '--cache-to', 'type=local,dest=' + str(target) + ',mode=max', '-t', tag,
+                            '-f', COMPONENTS[component][0], '.'], check=True, stdout=log, stderr=subprocess.STDOUT)
+                    snapshot = public_image_snapshot(tag)
+                    identities.append(snapshot['id'])
+                    row = {'component': component, 'index': index, 'publicImage': snapshot,
+                        'seconds': round(time.monotonic() - started, 3)}
+                    report['components'].append(row)
+                    (output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+                    row['compilerVertex'] = compiler_vertex(log_path.read_text(), component)
+                    if (proof_cache / component).exists():
+                        shutil.rmtree(proof_cache / component)
+                    target.rename(proof_cache / component)
+                finally:
+                    subprocess.run(['docker', 'image', 'rm', tag], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    subprocess.run(['docker', 'buildx', 'rm', builder], check=True)
+            if identities[0] != identities[1]:
+                raise ValueError('Cross-commit compiler import changed strict image identity')
+        report['cacheInventory'] = inspect_exported_cache(proof_cache, ('api', 'web'))
+        (output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+        # Alter an actual COPY input in an isolated context; never edit checkout.
+        context = root / 'changed'
+        shutil.copytree('apps/security/openssl', context / 'apps/security/openssl')
+        apkbuild = context / 'apps/security/openssl/APKBUILD'
+        apkbuild.write_text("printf '%s\\n' 'Item70 changed compiler input control' >&2; exit 91\n" + apkbuild.read_text())
+        builder = 'videoq-negative-' + uuid.uuid4().hex
+        try:
+            with (output / 'changed-builder.log').open('w') as log:
+                subprocess.run(['docker', 'buildx', 'create', '--name', builder, '--driver', 'docker-container', '--driver-opt',
+                    'image=' + CONTROLLED_BUILDKIT_IMAGE, '--bootstrap'], check=True, stdout=log, stderr=subprocess.STDOUT)
+            with (output / 'changed.log').open('w') as log:
+                result = subprocess.run(['docker', 'buildx', 'build', '--builder', builder, '--progress=plain', '--platform',
+                    'linux/amd64', '--target', 'openssl-security', '--build-arg', 'SOURCE_DATE_EPOCH=' + reference['sourceDateEpoch'],
+                    '--cache-from', 'type=local,src=' + str(proof_cache / 'api'), '-f', str(Path('apps/api/Dockerfile').resolve()), str(context)],
+                    check=False, stdout=log, stderr=subprocess.STDOUT)
+            text = (output / 'changed.log').read_text()
+            vertex = compiler_vertex(text, 'api', cached=False)
+            if result.returncode == 0 or not re.search(rf'^#{vertex} .*Item70 changed compiler input control', text, re.M) or not re.search(rf'^#{vertex} ERROR:', text, re.M):
+                raise ValueError('Changed compiler input did not reach the deliberate compiler failure')
+            report['changedInput'] = {'compilerVertex': vertex, 'exitCode': result.returncode, 'invalidated': True, 'exported': False}
+        finally:
+            subprocess.run(['docker', 'buildx', 'rm', builder], check=True)
+    report['status'] = 'passed'
+    (output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+    return report
+
+
 def verify_imported_images(output, cache_directory, expected, source_epoch=None):
     """A same-host fresh-builder import, separate from normal validation timings."""
     builder = 'videoq-cache-proof-' + uuid.uuid4().hex
@@ -287,10 +410,7 @@ def verify_imported_images(output, cache_directory, expected, source_epoch=None)
             if row['exitCode'] or row['imageId'] != expected[component]:
                 raise ValueError('Imported build changed the tested image identity or failed')
             text = (output / f'{component}.log').read_text()
-            stage = 'ffmpeg-build' if component == 'worker' else 'openssl-security'
-            vertices = set(re.findall(rf'^#(\d+) \[{stage}[^\]]*\] RUN .*' + ('curl' if component == 'worker' else 'abuild-keygen'), text, re.M))
-            if len(vertices) != 1 or not re.search(rf'^#{next(iter(vertices))} CACHED$', text, re.M):
-                raise ValueError('Fresh-builder import did not reuse the actual compiler vertex')
+            compiler_vertex(text, component)
         return {'kind': 'same-host fresh-builder import; not a cache-service hit or general wall-time benchmark', 'components': rows}
     finally:
         if created:
@@ -347,11 +467,12 @@ def main():
     parser.add_argument('--builder')
     parser.add_argument('--cache-directory', type=Path)
     parser.add_argument('--verify-cache-import', action='store_true')
+    parser.add_argument('--verify-cache-import-on-change', action='store_true')
     parser.add_argument('--required-builder-cpus', type=int)
     parser.add_argument('--required-builder-memory', type=int)
     parser.add_argument('--repetitions', type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
-    if args.verify_cache_import and not args.cache_directory:
+    if (args.verify_cache_import or args.verify_cache_import_on_change) and not args.cache_directory:
         parser.error('Import verification requires the explicit local cache')
     if args.cache_directory and (args.dockerfile_variant != 'candidate' or not args.builder or args.required_builder_cpus is not None or args.required_builder_memory is not None):
         parser.error('External local cache requires an explicit builder and is excluded from controlled paired measurements')
@@ -415,9 +536,14 @@ def main():
         try:
             report['cacheInventory'] = inspect_exported_cache(args.cache_directory)
             (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
-            if args.verify_cache_import:
+            verify = args.verify_cache_import or (args.verify_cache_import_on_change and comparison_changed())
+            report['comparisonPolicy'] = {'requestedAlways': args.verify_cache_import,
+                'requestedOnChange': args.verify_cache_import_on_change, 'executed': verify}
+            if verify:
                 report['importVerification'] = verify_imported_images(args.output / 'import-proof', args.cache_directory,
                     {row['component']: row['imageId'] for row in report['runs'][-1]['components']}, report['sourceDateEpoch'])
+                report['crossCommitVerification'] = verify_cross_commit(args.output / 'cross-commit-proof', args.cache_directory,
+                    report['source'], report['sourceDateEpoch'])
         except Exception:
             report['cacheVerificationFailed'] = True
             raise

@@ -18,6 +18,104 @@ spec.loader.exec_module(measured)
 
 
 class ResourceProtocolTest(unittest.TestCase):
+    def test_ordinary_cache_use_keeps_all_builds_and_audit_without_comparison_builds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(sys,'argv',['measured','--builder','owned','--cache-directory',str(root/'cache'),'--verify-cache-import-on-change','--output',str(root/'out')]), patch.object(measured.subprocess,'check_output',return_value='a'*40), patch.object(measured,'checkout_epoch',return_value='200'), patch.object(measured,'resources',return_value={}), patch.object(measured,'verify_cache',return_value={}), patch.object(measured,'build',side_effect=lambda role,*a: {'component':role,'exitCode':0,'imageId':role}) as build, patch.object(measured,'inspect_exported_cache',return_value={'privateSignerEntries':0}) as audit, patch.object(measured,'comparison_changed',return_value=False), patch.object(measured,'verify_imported_images') as imported, patch.object(measured,'verify_cross_commit') as cross, patch('builtins.print'):
+                measured.main()
+            self.assertEqual([call.args[0] for call in build.call_args_list], list(measured.COMPONENTS))
+            audit.assert_called_once()
+            imported.assert_not_called()
+            cross.assert_not_called()
+            self.assertFalse(json.loads((root/'out/result.json').read_text())['comparisonPolicy']['executed'])
+
+    def test_compiler_receipt_excludes_dependency_curl_and_rejects_duplicate_body(self):
+        # The two real worker vertices from the failed 8253 receipt, reduced to
+        # their command boundaries. Dependency installation is not compilation.
+        text = '#12 [ffmpeg-build 2/3] RUN apk add --no-cache build-base curl\n#12 CACHED\n#20 [ffmpeg-build 3/3] RUN curl -fsSL https://ffmpeg.org/releases/ffmpeg.tar.xz\n#20 CACHED\n'
+        self.assertEqual(measured.compiler_vertex(text, 'worker'), '20')
+        with self.assertRaises(ValueError):
+            measured.compiler_vertex(text + '#21 [ffmpeg-build 3/3] RUN curl -fsSL x\n#21 CACHED\n', 'worker')
+        compiled = '#28 [openssl-security 3/3] RUN cd /build/openssl     && abuild-keygen -a -n\n#28 DONE 12s\n'
+        self.assertEqual(measured.compiler_vertex(compiled, 'api', cached=False), '28')
+        with self.assertRaises(ValueError): measured.compiler_vertex(compiled, 'api')
+        with self.assertRaises(ValueError): measured.compiler_vertex(text.split('#20')[0], 'worker')
+
+    def test_comparison_scope_errors_fail_closed(self):
+        for code, expected in [(0, False), (1, True), (128, None)]:
+            with self.subTest(code=code), patch.object(measured.subprocess, 'run', return_value=type('Result', (), {'returncode':code})()) as run:
+                if expected is None:
+                    with self.assertRaises(ValueError): measured.comparison_changed()
+                else: self.assertEqual(measured.comparison_changed(), expected)
+                self.assertEqual(run.call_args.args[0][:6], ['git','diff','--quiet','HEAD^1','HEAD','--'])
+                self.assertIn('apps/security', run.call_args.args[0])
+
+    def test_compiler_reference_binds_real_ancestor_epoch_and_exact_inputs(self):
+        projection = '100644 blob ' + 'c'*40 + '\tapps/security/openssl/APKBUILD\n'
+        source, parent = 'a'*40, 'b'*40
+        def git(command, **kwargs):
+            if command[1] == 'ls-tree': return projection
+            if command[1] == 'status': return ''
+            if command[1] == 'ls-files': return ''
+            if command[1] == 'rev-list': return source+'\n'+parent+'\n'
+            if command[1] == 'show': return '100\n'
+            raise AssertionError(command)
+        with patch.object(measured.subprocess, 'check_output', side_effect=git):
+            reference = measured.compiler_reference(source, '200')
+            self.assertEqual(reference['source'], parent)
+            self.assertEqual(reference['sourceDateEpoch'], '100')
+            self.assertIsNone(measured.compiler_reference(source, '100'))
+        def dirty(command, **kwargs):
+            return ' M apps/api/Dockerfile\n' if command[1] == 'status' else git(command, **kwargs)
+        with patch.object(measured.subprocess,'check_output',side_effect=dirty), self.assertRaisesRegex(ValueError,'trusted checkout'):
+            measured.compiler_reference(source, '200')
+        def ignored(command, **kwargs):
+            return 'apps/security/openssl/private.ignored\n' if command[1] == 'ls-files' else git(command, **kwargs)
+        with patch.object(measured.subprocess,'check_output',side_effect=ignored), self.assertRaisesRegex(ValueError,'trusted checkout'):
+            measured.compiler_reference(source, '200')
+        def changed(command, **kwargs):
+            if command[1] == 'ls-tree' and command[3] == parent: return projection.replace('c'*40,'d'*40)
+            return git(command, **kwargs)
+        with patch.object(measured.subprocess,'check_output',side_effect=changed):
+            self.assertIsNone(measured.compiler_reference(source, '200'))
+
+    def test_cross_commit_controls_keep_identity_audit_and_actual_changed_input(self):
+        for mutation in ['none', 'identity', 'negative-network', 'negative-success']:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                snapshots = iter(['same-api', 'changed' if mutation=='identity' else 'same-api', 'same-web', 'same-web'])
+                calls = []
+                def run(command, **kwargs):
+                    calls.append(command)
+                    if command[:3] == ['docker','buildx','build']:
+                        context = Path(command[-1])
+                        negative = context.name == 'changed'
+                        if negative:
+                            self.assertIn('exit 91', (context/'apps/security/openssl/APKBUILD').read_text())
+                            self.assertNotIn('--cache-to', command)
+                            receipt = '#28 [openssl-security 3/3] RUN cd /build/openssl     && abuild-keygen -a -n\n'
+                            if mutation != 'negative-network': receipt += '#28 0.3 Item70 changed compiler input control\n#28 ERROR: deliberate failure\n'
+                        else:
+                            self.assertEqual(command[command.index('--target')+1], 'openssl-security')
+                            self.assertIn('SOURCE_DATE_EPOCH=100', command)
+                            target = command[command.index('--cache-to')+1].split('dest=')[1].split(',')[0]
+                            Path(target).mkdir(parents=True)
+                            receipt = '#28 [openssl-security 3/3] RUN cd /build/openssl     && abuild-keygen -a -n\n#28 CACHED\n'
+                        kwargs['stdout'].write(receipt)
+                        return type('Result', (), {'returncode':0 if not negative or mutation=='negative-success' else 1})()
+                    return type('Result', (), {'returncode':0})()
+                with patch.object(measured,'compiler_reference',return_value={'source':'b'*40,'sourceDateEpoch':'100'}), patch.object(measured.subprocess,'run',side_effect=run), patch.object(measured,'public_image_snapshot',side_effect=lambda tag: {'id':next(snapshots)}), patch.object(measured,'inspect_exported_cache',return_value={'privateSignerEntries':0}) as audit:
+                    if mutation == 'none':
+                        result = measured.verify_cross_commit(root/'proof',root/'cache','a'*40,'200')
+                        self.assertEqual(result['status'],'passed')
+                        self.assertTrue(result['changedInput']['invalidated'])
+                        self.assertEqual(audit.call_args.args[1], ('api','web'))
+                    else:
+                        with self.assertRaises(ValueError): measured.verify_cross_commit(root/'proof',root/'cache','a'*40,'200')
+                    created = [c[4] for c in calls if c[:3] == ['docker','buildx','create']]
+                    removed = [c[3] for c in calls if c[:3] == ['docker','buildx','rm']]
+                    self.assertEqual(created, removed)
+
     def test_failed_verification_keeps_primary_inventory_timing_and_noncache_has_no_epoch(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
@@ -117,7 +215,8 @@ class ResourceProtocolTest(unittest.TestCase):
         for component in ['api', 'web']:
             docker=(root/f'apps/{component}/Dockerfile').read_text()
             block=docker.split('# BEGIN shared OpenSSL security',1)[1].split('# END shared OpenSSL security',1)[0]
-            signing_run=block.split('RUN abuild-keygen',1)[1].split('\n\n',1)[0]
+            self.assertNotIn('WORKDIR /build/openssl', block)
+            signing_run=block.split('RUN cd /build/openssl \\\n    && abuild-keygen',1)[1].split('\n\n',1)[0]
             self.assertIn('cp /root/.abuild/*.pub /security-packages/', signing_run)
             self.assertTrue(signing_run.rstrip().endswith('&& rm -rf /root/.abuild'))
             self.assertNotIn('\nRUN ', signing_run)
