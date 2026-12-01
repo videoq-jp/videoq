@@ -1,0 +1,36 @@
+import { act, render, screen } from '@testing-library/react';
+import { createInstance } from 'i18next';
+import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
+import configured from '../config';
+
+vi.unmock('react-i18next');
+
+describe('translation runtime compatibility', () => {
+  it('updates rendered Japanese and English through the real React integration', async () => {
+    const instance = createInstance();
+    await instance.use(initReactI18next).init({ ...configured.options, lng: 'ja' });
+    function Label() {
+      const { t } = useTranslation();
+      return <button>{t('common.actions.cancel')}</button>;
+    }
+    render(<I18nextProvider i18n={instance}><Label /></I18nextProvider>);
+    expect(screen.getByRole('button', { name: 'キャンセル' })).toBeInTheDocument();
+    await act(async () => { await instance.changeLanguage('en'); });
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    await act(async () => { await instance.changeLanguage('ja'); });
+    expect(screen.getByRole('button', { name: 'キャンセル' })).toBeInTheDocument();
+  });
+
+  it('preserves explicit empty translations, Japanese fallback and text interpolation', async () => {
+    const instance = createInstance();
+    await instance.init({ ...configured.options, lng: 'en', resources: {
+      ja: { translation: { missingInEnglish: '日本語', empty: '表示しない', greeting: '{{name}}' } },
+      en: { translation: { empty: '', greeting: '{{name}}' } },
+    } });
+    expect(instance.t('missingInEnglish')).toBe('日本語');
+    expect(instance.t('empty')).toBe('');
+    render(<span>{instance.t('greeting', { name: '<img src=x> A&B/テスト' })}</span>);
+    expect(screen.getByText('<img src=x> A&B/テスト')).toBeInTheDocument();
+    expect(document.querySelector('img')).toBeNull();
+  });
+});
