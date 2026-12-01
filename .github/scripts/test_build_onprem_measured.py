@@ -4,6 +4,11 @@ import json
 from pathlib import Path
 import unittest
 import tempfile
+import subprocess
+import textwrap
+import io
+import hashlib
+import tarfile
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('measured', Path(__file__).with_name('build-onprem-measured.py'))
@@ -12,6 +17,64 @@ spec.loader.exec_module(measured)
 
 
 class ResourceProtocolTest(unittest.TestCase):
+    def test_export_inventory_reads_actual_layers_and_rejects_signer_unknown_and_bad_digest(self):
+        for mutation in ['none','private','unknown','digest']:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                root=Path(directory)
+                for component in measured.COMPONENTS:
+                    blobs=root/component/'blobs/sha256';blobs.mkdir(parents=True)
+                    data=io.BytesIO()
+                    with tarfile.open(fileobj=data,mode='w:gz') as archive:
+                        entries={'security-packages/public.pub':b'public'}
+                        if mutation=='private' and component=='api': entries['root/.abuild/generated.rsa']=b'synthetic-private-signer'
+                        for name,content in entries.items():
+                            member=tarfile.TarInfo(name);member.size=len(content);archive.addfile(member,io.BytesIO(content))
+                    body=data.getvalue()
+                    if mutation=='unknown' and component=='api': body=b'unknown synthetic blob'
+                    digest=hashlib.sha256(body).hexdigest()
+                    if mutation=='digest' and component=='api': digest='a'*64
+                    (blobs/digest).write_bytes(body)
+                    metadata=b'{"schemaVersion":2}';(blobs/hashlib.sha256(metadata).hexdigest()).write_bytes(metadata)
+                if mutation=='none':
+                    result=measured.inspect_exported_cache(root)
+                    self.assertEqual(set(result),set(measured.COMPONENTS))
+                    self.assertTrue(all(row['layers']==1 and row['privateSignerEntries']==0 for row in result.values()))
+                else:
+                    with self.assertRaises(ValueError) as error: measured.inspect_exported_cache(root)
+                    self.assertNotIn('synthetic-private-signer',str(error.exception))
+
+    def test_fresh_import_uses_real_compiler_receipts_and_cleans_its_builder_on_failure(self):
+        expected={component:component+'-image' for component in measured.COMPONENTS}
+        for mutation in ['none','image','compiled','duplicate','failed']:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                def build(component,output,*args,**kwargs):
+                    stage='ffmpeg-build' if component=='worker' else 'openssl-security'
+                    command='curl' if component=='worker' else 'abuild-keygen'
+                    receipt=f'#7 [{stage} 4/4] RUN {command}\n#7 CACHED\n'
+                    if mutation=='compiled' and component=='api': receipt=receipt.replace('CACHED','DONE 300s')
+                    if mutation=='duplicate' and component=='api': receipt+=receipt.replace('#7','#8')
+                    (output/f'{component}.log').write_text(receipt)
+                    return {'component':component,'exitCode':1 if mutation=='failed' else 0,'imageId':'changed' if mutation=='image' else expected[component]}
+                with patch.object(measured,'build',side_effect=build), patch.object(measured.subprocess,'run') as execute:
+                    if mutation=='none':
+                        result=measured.verify_imported_images(Path(directory)/'proof',Path(directory)/'cache',expected)
+                        self.assertEqual(len(result['components']),3)
+                    else:
+                        with self.assertRaises(ValueError): measured.verify_imported_images(Path(directory)/'proof',Path(directory)/'cache',expected)
+                    self.assertIn('image='+measured.CONTROLLED_BUILDKIT_IMAGE,execute.call_args_list[0].args[0])
+                    self.assertEqual(execute.call_args_list[-1].args[0][:3],['docker','buildx','rm'])
+
+    def test_actual_workflow_rejects_primary_prefix_and_cleans_unidentified_partial_restore(self):
+        workflow=(Path(__file__).parents[1]/'workflows/onprem-validation.yml').read_text()
+        step=workflow.split('- name: Require exact cache identity or an empty cold build',1)[1].split('      - uses:',1)[0]
+        script=textwrap.dedent(step.split('        run: |\n',1)[1])
+        for expected,matched,ok,retained in [('daily-hash','daily-hash',True,True),('daily-hash','',True,False),('daily-hash','daily-hash-suffix',False,True),('','',False,True)]:
+            with self.subTest(expected=expected,matched=matched), tempfile.TemporaryDirectory() as directory:
+                cache=Path(directory)/'onprem-build-cache';cache.mkdir(); index=cache/'index.json';index.write_text('partial-or-complete')
+                result=subprocess.run(['/bin/bash','-e','-c',script],env={'EXPECTED_CACHE_KEY':expected,'RESTORED_CACHE_KEY':matched,'RUNNER_TEMP':directory},capture_output=True)
+                self.assertEqual(result.returncode==0,ok)
+                self.assertEqual(index.exists(),retained)
+
     def test_exported_compiler_layer_removes_private_signer_before_commit(self):
         root=Path(__file__).parents[2]
         blocks=[]

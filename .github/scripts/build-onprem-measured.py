@@ -5,6 +5,7 @@ explicitly import a daily trusted-main local cache; no validation is reused.
 All existing image tags are loaded for downstream smoke tests and scanners.
 """
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import threading
 import tempfile
+import tarfile
 import time
 import uuid
 
@@ -202,12 +204,75 @@ def cache_arguments(component, cache_directory):
         raise ValueError('Invalid local build cache path or component')
     source = root / component
     target = root / (component + '-next')
+    if Path(cache_directory).is_symlink() or source.is_symlink() or any(path.is_symlink() for path in source.rglob('*')):
+        raise ValueError('Build cache must not contain symlinks')
     if target.exists():
         raise ValueError('Build cache export must use a fresh directory')
     arguments = []
     if (source / 'index.json').is_file():
         arguments += ['--cache-from', f'type=local,src={source}']
     return arguments + ['--cache-to', f'type=local,dest={target},mode=max']
+
+
+def inspect_exported_cache(cache_directory):
+    """Inspect every exported blob without extracting or printing file contents."""
+    inventory = {}
+    for component in COMPONENTS:
+        blobs = Path(cache_directory) / component / 'blobs/sha256'
+        layers, public_key, size = 0, False, 0
+        for blob in blobs.iterdir():
+            if blob.is_symlink() or not re.fullmatch(r'[a-f0-9]{64}', blob.name):
+                raise ValueError('Unexpected cache blob identity')
+            with blob.open('rb') as stream:
+                if hashlib.file_digest(stream, 'sha256').hexdigest() != blob.name:
+                    raise ValueError('Cache blob digest mismatch')
+            size += blob.stat().st_size
+            try:
+                with tarfile.open(blob, 'r|*') as archive:
+                    layers += 1
+                    for member in archive:
+                        path = member.name.lstrip('./')
+                        if path.startswith('root/.abuild/') and member.isfile():
+                            raise ValueError('Private APK signer directory must not enter exported cache')
+                        public_key |= path.startswith('security-packages/') and path.endswith('.pub')
+            except tarfile.ReadError:
+                try:
+                    with blob.open() as stream:
+                        if not isinstance(json.load(stream), dict):
+                            raise ValueError('Unexpected cache metadata')
+                except (ValueError, UnicodeError):
+                    raise ValueError('Unrecognized cache blob') from None
+        if not layers or (component in ('api', 'web') and not public_key):
+            raise ValueError('Exported cache lacks required image layers or public package key')
+        inventory[component] = {'layers': layers, 'bytes': size, 'publicPackageKey': public_key, 'privateSignerEntries': 0}
+    return inventory
+
+
+def verify_imported_images(output, cache_directory, expected):
+    """A same-host fresh-builder import, separate from normal validation timings."""
+    builder = 'videoq-cache-proof-' + uuid.uuid4().hex
+    output.mkdir()
+    created = False
+    try:
+        with (output / 'builder.log').open('w') as log:
+            created = True
+            subprocess.run(['docker', 'buildx', 'create', '--name', builder, '--driver', 'docker-container',
+                '--driver-opt', 'image=' + CONTROLLED_BUILDKIT_IMAGE, '--bootstrap'], stdout=log,
+                stderr=subprocess.STDOUT, check=True)
+        rows = [build(component, output, builder, cache_directory=cache_directory) for component in COMPONENTS]
+        for row in rows:
+            component = row['component']
+            if row['exitCode'] or row['imageId'] != expected[component]:
+                raise ValueError('Imported build changed the tested image identity or failed')
+            text = (output / f'{component}.log').read_text()
+            stage = 'ffmpeg-build' if component == 'worker' else 'openssl-security'
+            vertices = set(re.findall(rf'^#(\d+) \[{stage}[^\]]*\] RUN .*' + ('curl' if component == 'worker' else 'abuild-keygen'), text, re.M))
+            if len(vertices) != 1 or not re.search(rf'^#{next(iter(vertices))} CACHED$', text, re.M):
+                raise ValueError('Fresh-builder import did not reuse the actual compiler vertex')
+        return {'kind': 'same-host fresh-builder import; not a cache-service hit or general wall-time benchmark', 'components': rows}
+    finally:
+        if created:
+            subprocess.run(['docker', 'buildx', 'rm', builder], check=True)
 
 
 def build(component, output, builder=None, dockerfile_variant="candidate", cache_directory=None):
@@ -245,11 +310,14 @@ def main():
     parser.add_argument('--dockerfile-variant', choices=['baseline', 'candidate'], default='candidate')
     parser.add_argument('--builder')
     parser.add_argument('--cache-directory', type=Path)
+    parser.add_argument('--verify-cache-import', action='store_true')
     parser.add_argument('--required-builder-cpus', type=int)
     parser.add_argument('--required-builder-memory', type=int)
     parser.add_argument('--repetitions', type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
-    if args.cache_directory and (not args.builder or args.required_builder_cpus is not None or args.required_builder_memory is not None):
+    if args.verify_cache_import and not args.cache_directory:
+        parser.error('Import verification requires the explicit local cache')
+    if args.cache_directory and (args.dockerfile_variant != 'candidate' or not args.builder or args.required_builder_cpus is not None or args.required_builder_memory is not None):
         parser.error('External local cache requires an explicit builder and is excluded from controlled paired measurements')
     args.output.mkdir(parents=True, exist_ok=True)
     report = {'source': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
@@ -304,6 +372,14 @@ def main():
     report['resourceSamples'] = samples
     report.update(seconds=round(time.monotonic() - started, 3), after=resources())
     report['failedBuilds'] = sum(row['exitCode'] != 0 for row in report['components'])
+    if args.cache_directory and not report['failedBuilds']:
+        verification_started = time.monotonic()
+        report['cacheInventory'] = inspect_exported_cache(args.cache_directory)
+        if args.verify_cache_import:
+            report['importVerification'] = verify_imported_images(args.output / 'import-proof', args.cache_directory,
+                {row['component']: row['imageId'] for row in report['runs'][-1]['components']})
+        report['cacheVerificationSeconds'] = round(time.monotonic() - verification_started, 3)
+        report['totalBuildAndVerificationSeconds'] = round(time.monotonic() - started, 3)
     (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
     if report['failedBuilds']:
