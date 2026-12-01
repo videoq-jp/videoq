@@ -101,8 +101,36 @@ jobs:
           path: release/*.tgz
           if-no-files-found: error
           retention-days: 1
+  transfer-inputs:
+    # Isolated metadata reader: no package, attestation or publication rights.
+    # A failed-only retry may retain successful build/chart jobs from an earlier
+    # attempt of this SAME run/source. Select immutable IDs, never a name glob.
+    needs: [source, build, chart, upstream-vllm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      builds: ${{ steps.select.outputs.builds }}
+      chart: ${{ steps.select.outputs.chart }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - id: select
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const {resolveTransfers} = require('./.github/scripts/onprem-transfer-artifacts.cjs');
+            const selected = await resolveTransfers({github, context, attempt:Number(process.env.GITHUB_RUN_ATTEMPT)});
+            core.setOutput('builds', JSON.stringify(Object.fromEntries(Object.entries(selected.builds).map(([key,value])=>[key,String(value.id)]))));
+            core.setOutput('chart', String(selected.chart.id));
+            core.notice(JSON.stringify(selected));
   publish:
-    needs: [source, build, upstream-vllm]
+    needs: [source, build, upstream-vllm, transfer-inputs]
     strategy:
       fail-fast: false
       matrix:
@@ -128,7 +156,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: build-${{ matrix.component }}-${{ matrix.arch }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          artifact-ids: ${{ fromJSON(needs.transfer-inputs.outputs.builds)[format('{0}-{1}', matrix.component, matrix.arch)] }}
+          merge-multiple: true
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
         with:
           url: https://github.com/oras-project/oras/releases/download/v1.3.6/oras_1.3.6_linux_amd64.tar.gz
@@ -278,7 +307,7 @@ jobs:
         if: ${{ always() && (steps.image.outcome == 'success' || steps.image.outcome == 'failure' || steps.image.outcome == 'cancelled') }}
         run: oras logout --registry-config "$HOME/.docker/config.json" ghcr.io
   release:
-    needs: [source, indexes, chart]
+    needs: [source, indexes, chart, transfer-inputs]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -298,7 +327,8 @@ jobs:
           merge-multiple: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: chart-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.transfer-inputs.outputs.chart }}
+          merge-multiple: true
           path: release
       - run: python3 .github/scripts/onprem-release.py assemble "$GITHUB_SHA" release
       - id: release-provenance
