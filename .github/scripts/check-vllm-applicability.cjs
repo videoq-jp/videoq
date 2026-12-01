@@ -75,8 +75,10 @@ function verifyAdditionalReviewTime(evidence, policy, now) {
 }
 
 function verifyKernelReview(policy, files, additional = false, now = new Date()) {
-  const reference = additional ? policy.additionalKernelAffectedFileReview : policy.kernelAffectedFileReview;
-  assert.equal(reference.file, additional ? 'kernel-20261127-additional-review.json' : 'kernel-20261126-review.json');
+  assert.ok([false, true, 'latest'].includes(additional), 'Unknown kernel review');
+  const latest = additional === 'latest';
+  const reference = latest ? policy.latestKernelAffectedFileReview : additional ? policy.additionalKernelAffectedFileReview : policy.kernelAffectedFileReview;
+  assert.equal(reference.file, latest ? 'kernel-20261202-review.json' : additional ? 'kernel-20261127-additional-review.json' : 'kernel-20261126-review.json');
   const bytes = readFileSync(join(__dirname, '../../apps/inference/vllm/security', reference.file));
   assert.equal(checksum(bytes), reference.sha256);
   const evidence = JSON.parse(bytes);
@@ -84,7 +86,7 @@ function verifyKernelReview(policy, files, additional = false, now = new Date())
   assert.equal(evidence.image, policy.image);
   assert.equal(evidence.inventorySha256, policy.kernelHeaderInventorySha256);
   assert.equal(evidence.rows.length, reference.count);
-  assert.equal(reference.count, additional ? 34 : 75);
+  assert.equal(reference.count, latest ? 2 : additional ? 34 : 75);
   assert.equal(new Set(evidence.rows.map(row => row.cve)).size, reference.count);
   assert.deepEqual(files, [...evidence.inventoryFiles].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const paths = new Set(files.map(file => file.path));
@@ -217,7 +219,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
   assert.equal(profiles.length, 10, 'Review all five NVIDIA profiles before and after offline provisioning');
   profiles.forEach(documents => verifyWorkload(documents, policy));
   const accepted = [], blocking = [];
-  let maskedFfmpegRows, additionalMaskedFfmpegRows, latestMaskedFfmpegRows;
+  let maskedFfmpegRows, additionalMaskedFfmpegRows, latestMaskedFfmpegRows, latestKernelRows;
   for (const result of report.Results) {
     assert.ok(!result.ModifiedFindings?.length && !result.ExperimentalModifiedFindings?.length, 'Use unsuppressed raw findings');
     for (const finding of result.Vulnerabilities || []) {
@@ -231,7 +233,13 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
         assert.ok(['kernel-headers', 'unused-tools', 'openssl-unused-protocol', 'pip-vendor', 'runtime-overlay', 'masked-native', 'kernel-headers-exact-files'].includes(group.origin));
       }
       if (group?.origin === 'kernel-headers-exact-files') {
-        const row = kernelRows.find(row => row.cve === finding.VulnerabilityID);
+        let row = kernelRows.find(row => row.cve === finding.VulnerabilityID);
+        if (!row && policy.latestKernelAffectedFileReview) {
+          latestKernelRows ||= verifyKernelReview(policy, files, 'latest', now);
+          assert.equal(new Set([...kernelRows, ...latestKernelRows].map(row => row.cve)).size,
+            kernelRows.length + latestKernelRows.length, 'Kernel reviews cannot overlap');
+          row = latestKernelRows.find(row => row.cve === finding.VulnerabilityID);
+        }
         assert.ok(row, 'Exact primary CVE evidence required; aliases cannot extend this review');
         assert.equal(finding.PkgName, row.package);
         assert.equal(finding.InstalledVersion, row.version);

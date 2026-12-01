@@ -382,6 +382,51 @@ function additionalFindingFixture() {
 const runAdditional = f => assess(f.report, f.policy, f.native, f.profiles,
   new Date('2026-11-27T10:00:00Z'), f.runtime);
 
+function bluetoothKernelFixture() {
+  const f = additionalFindingFixture();
+  const review = require('../../apps/inference/vllm/security/kernel-20261202-review.json');
+  f.report.Results = [{Type: 'ubuntu', Vulnerabilities: review.rows.map(row => ({Severity: 'HIGH',
+    VulnerabilityID: row.cve, PkgName: row.package, InstalledVersion: row.version,
+    PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
+  return f;
+}
+const runBluetoothKernel = f => assess(f.report, f.policy, f.native, f.profiles,
+  new Date('2026-12-02T00:30:00Z'), f.runtime);
+
+test('two Bluetooth kernel findings require exact primary files and current native inventory', () => {
+  const f = bluetoothKernelFixture();
+  const result = runBluetoothKernel(f);
+  assert.deepEqual(result.accepted.map(v => v.VulnerabilityID), ['CVE-2026-99806', 'CVE-2026-99807']);
+  assert.equal(result.blocking.length, 0);
+  const review = require('../../apps/inference/vllm/security/kernel-20261202-review.json');
+  assert.equal(review.workflowRunId, 46628608561);
+  assert.equal(review.artifactId, 15478277096);
+  assert.ok(review.rows.every(row => JSON.stringify(row.affectedFiles) === JSON.stringify(['net/bluetooth/l2cap_core.c'])));
+  assert.equal(f.policy.additionalKernelAffectedFileReview.count, 34);
+  assert.equal(f.policy.kernelAffectedFileReview.count, 75);
+});
+
+test('Bluetooth review cannot accept unknown tuples, aliases, expired proof or kernel content', () => {
+  for (const mutate of [v => v.VulnerabilityID = 'CVE-unreviewed', v => v.InstalledVersion = 'unreviewed',
+    v => v.PkgIdentifier.PURL += '&unreviewed=true']) {
+    const f = bluetoothKernelFixture(); mutate(f.report.Results[0].Vulnerabilities[0]);
+    assert.equal(runBluetoothKernel(f).blocking.length, 1);
+  }
+  for (const mutate of [
+    f => delete f.policy.latestKernelAffectedFileReview,
+    f => f.policy.latestKernelAffectedFileReview.sha256 = '0'.repeat(64),
+    f => f.policy.latestKernelAffectedFileReview.count = 3,
+    f => f.policy.latestKernelAffectedFileReview.file = '../runtime-assessment.json',
+    f => f.native.inventory.kernelHeaders.kernelBinariesOrModules = true,
+    f => f.native.inventory.kernelHeaders.files[0].path = '/usr/include/net/bluetooth/l2cap_core.c',
+    f => f.report.Results[0].Vulnerabilities[0].Locations.push('/tmp/unknown'),
+    f => { const v = f.report.Results[0].Vulnerabilities[0]; v.Aliases = [v.VulnerabilityID]; v.VulnerabilityID = 'forged-alias'; },
+    f => f.policy.expiresAt = '2026-12-03T00:00:00Z',
+  ]) { const f = bluetoothKernelFixture(); mutate(f); assert.throws(() => runBluetoothKernel(f)); }
+  const f = bluetoothKernelFixture();
+  assert.throws(() => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-11T00:00:00Z'), f.runtime));
+});
+
 test('34 additional kernel records and two masked FFmpeg findings require their exact separate reviews', () => {
   const f = additionalFindingFixture();
   const result = runAdditional(f);
