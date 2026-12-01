@@ -39,6 +39,8 @@ describe('TryPage', () => {
     expect(screen.getByText('tryDemo.intro')).toBeInTheDocument()
     expect(screen.getByText('tryDemo.questions.derivative')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'tryDemo.signup' })).toHaveAttribute('href', '/signup')
+    expect(screen.getByText('tryDemo.ownLecture')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'tryDemo.pricing', hidden: true })).toHaveAttribute('href', '/pricing')
     expect(screen.queryByTestId('chat-panel')).not.toBeInTheDocument()
   })
 
@@ -54,6 +56,12 @@ describe('TryPage', () => {
     expect(screen.queryByText('courseSharing.quotaAndHistory')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'tryDemo.signup' })).toHaveAttribute('href', '/signup')
     expect(startLandingVisit).toHaveBeenCalled()
+  })
+
+  it('preserves the existing signup event', () => {
+    render(<TryPage />)
+    screen.getByRole('link', { name: 'tryDemo.signup' }).click()
+    expect(trackLandingEvent).toHaveBeenCalledWith('signup_click', 'header')
   })
 
   it('counts citation playback as a demo event', async () => {
