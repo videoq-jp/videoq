@@ -17,6 +17,7 @@ i18n.use(initReactI18next).init({
   },
   lng: initialLocale,
   fallbackLng: defaultLocale,
+  returnEmptyString: true,
   interpolation: { escapeValue: false },
 }).catch((error: unknown) => { console.error('Failed to initialize translations', error); });
 

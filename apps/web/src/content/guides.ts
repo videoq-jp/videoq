@@ -15,168 +15,112 @@ export interface GuideBody {
 // figures, customers, testimonials or promised results.
 export const GUIDE_BODIES: Record<string, Record<SiteLocale, GuideBody>> = {
   'online-course-questions': {
-    ja: {
-      intro: '動画講座を販売・運営していると、受講生から同じような質問が繰り返し届きます。このガイドでは、VideoQで受講生の質問に講義動画から自動で回答できるようにして、受講生が自分で答えにたどり着ける状態をつくる手順と、始める前に確認したい点を説明します。',
-      sections: [
+    "ja": {
+      "intro": "動画講座を運営していて、同じ質問に答えるたびに講義の説明を探していませんか。まずは、質問をFAQで案内するもの、動画の説明に戻れるもの、講師が判断するものに分けてみてください。このガイドでは、VideoQのサンプルで回答と引用先を確かめ、自分の講義1本で導入を判断する手順を紹介します。",
+      "sections": [
         {
-          heading: '質問対応の負担はどこで生まれるか',
-          paragraphs: [
-            '受講生の質問には、講義のどこかですでに説明している内容が含まれていることがあります。答え自体は動画にあっても、数時間の講座から該当の場面を探すのは受講生にとって手間がかかるため、講師への質問になります。',
-            'そこで効果が見込めるのは、講師が答える件数を増やすことではなく、すでに話した説明へ受講生を案内することです。VideoQの回答には根拠になった場面の時間が付くため、受講生はそのまま講義の該当箇所へ戻れます。',
-          ],
+          "heading": "FAQ・動画を根拠にするAI・講師の使い分け",
+          "paragraphs": [
+            "受講期間、ログイン方法、支払いなどの運営ルールは、最新のFAQにまとめます。講義で説明していない条件を、動画を参照するAIだけで案内しようとしないでください。",
+            "用語の意味や例題の考え方など、講義の中に説明がある質問には、元の場面に戻れるAI回答を使う方法があります。VideoQは講座に含まれる動画から質問に関連する情報を探し、その情報をもとに回答します。内容に関する回答では、表示された引用先の時間から説明を確認できます。引用があることだけで正しさが保証されるわけではありません。",
+            "個別の添削、講義で扱っていない相談、根拠が足りない回答は、講師に確認する窓口を別に案内します。案内先は講座運営者が決める運用で、自動転送機能ではありません。"
+          ]
         },
         {
-          heading: '動画講座のFAQとAIをどう使い分けるか',
-          paragraphs: [
-            '受講期間、ログイン方法、支払いなど、講座の運営ルールは固定のFAQにまとめ、最新の案内をひとつにそろえます。動画で説明していない条件を、動画を参照するAIだけで案内しようとしないでください。',
-            '「この用語はどういう意味？」「例題でこの式になるのはなぜ？」など、講義で説明している内容には、動画の場面へ戻れるAI回答を添えます。FAQを一問ずつ書き足す前に、元の説明で解決できる質問かを確認します。',
-            '個別の添削、講義にない内容、回答の根拠が分からない質問は、講師が対応する窓口を別に案内します。VideoQが質問を自動転送する機能ではなく、講座運営者が案内先を決める運用です。AIと人のどちらへ聞けばよいかを、受講生が判断できるようにします。',
-          ],
+          "heading": "サンプルで、回答から講義に戻る流れを試す",
+          "paragraphs": [
+            "登録なしで開けるサンプル講座で、講義内容について質問し、回答と引用された場面を比べてください。引用先を再生して、その説明が質問への答えを支えているかを確認します。回答文や引用範囲は質問によって変わり、AIの回答や文字起こしに誤りが含まれる場合もあります。サンプルにも利用上限があります。",
+            "この体験では、自分の講座の正確性や導入効果までは判断できません。サンプルで流れを確かめたら、自分の講義と実際に届く質問で検証します。"
+          ]
         },
         {
-          heading: '一般的なAIチャットとの違い',
-          paragraphs: [
-            '一般的なAIチャットは、講師の授業内容を前提に答えるわけではありません。受講生が使うと、講義と異なる用語や説明の順序で答えが返ることがあります。',
-            'VideoQのAIは、講座に登録された動画の文字起こしから質問に関係する場面を探し、その内容をもとに回答します。講師の説明に沿った答えと、確認に使える引用元の場面を一緒に示せる点が違いです。',
-          ],
+          "heading": "自分の講義1本で始める手順",
+          "paragraphs": [],
+          "steps": [
+            "利用する権利のある講義動画を1本選び、アップロードします。文字起こしなどの処理が終わり、質問に使える状態になってから確認を進めます。",
+            "講座を作成し、対象の動画を追加します。質問の対象は、その講座に含まれる動画です。",
+            "講義に答えがある質問と、講義では扱っていない質問を用意します。個人情報を除き、ご自身で回答と引用先を照合します。",
+            "講師に確認する必要がある場合の案内先を決めます。",
+            "共有リンクまたは招待を使い、少人数の受講生に案内します。"
+          ]
         },
         {
-          heading: 'サンプル講座で、質問から復習までを確かめる',
-          paragraphs: [
-            '登録なしで試せるサンプル講座には、微分などを扱う短い講義が入っています。たとえば「x²を微分するとどうなりますか？」と質問すると、講義で説明している「2x」という答えと、その説明に使った動画の場面を確認できます。これはサンプルの内容に基づく例で、回答の文章や引用される範囲は質問ごとに変わります。',
-            '答えだけを読むのではなく、引用を開いて講義を再生し、質問への説明が実際に含まれているかを確認してください。この流れを先に体験すると、自分の講座でもどんな質問を試すべきか判断しやすくなります。記事冒頭または下部の「登録なしで質問してみる」から開けます。サンプルにも利用上限があります。',
-          ],
-          steps: [
-            '講義内で説明している内容を質問し、回答と引用先の説明が一致するかを確認します。',
-            '回答の根拠となった場面を再生し、受講生が続きの説明を見直せるかを確かめます。',
-            '自分の講座では、講義で扱っていない質問も試し、根拠が不十分な回答を受講生に案内してしまわないかを確認します。',
-          ],
+          "heading": "共有リンクと招待を選ぶ",
+          "paragraphs": [
+            "共有リンクは、URLを知っている人がログインなしで動画を見て質問できる方式です。リンクは転送できるので、送った相手だけに限定はできません。共有経由の質問では、履歴上の質問者情報は表示されません。ただし、質問文に書かれた情報は履歴に残ります。",
+            "招待では、受講生が宛先と一致する確認済みメールアドレスのアカウントでログインし、参加を承諾します。招待を送るだけでは参加は完了しません。特定の受講生に利用を限定したい場合は、招待を選び、不要な共有リンクを有効にしないよう確認してください。",
+            "どちらの方法でも、質問と回答の保存履歴は講座の所有者が閲覧・CSV出力できます。受講生に、AIの回答であること、引用先で確認すること、所有者が質問を読めることを事前に伝えてください。"
+          ]
         },
         {
-          heading: '公開までの手順',
-          paragraphs: ['まずは1本の講義で動作を確かめてから、残りの動画を追加すると判断しやすくなります。'],
-          steps: [
-            '講義動画をアップロードします。MP4・MOV・WebMなどに対応し、文字起こしが自動で行われます。ご自身が利用する権利のある動画をお使いください。',
-            '講座を作成し、質問の対象にする動画を追加します。AIが参照するのは、その講座に含まれる動画です。',
-            '受講生が聞きそうな質問をご自身で試し、回答と引用された場面を確認します。',
-            '共有リンクを発行するか、メンバーを招待して受講生に案内します。',
-          ],
+          "heading": "費用と利用上限を確認する",
+          "paragraphs": [
+            "受講生の質問に使うAI回答枠は、講座の所有者のアカウントから消費されます。受講生にVideoQの回答利用料を請求する仕組みではありません。所有者の枠は講座別・受講生別ではなくアカウント全体で共有され、上限に達すると新しい質問は受け付けられなくなります。",
+            "参加人数と質問量の見込みに加え、文字起こし時間、保存容量、アップロード量を料金・利用上限のページで確認してください。金額や利用枠は料金ページの現行表示を参照します。"
+          ]
         },
         {
-          heading: '共有リンクと招待の選び方',
-          paragraphs: [
-            '共有リンクは、URLを知っている人がログインなしで動画を視聴し、質問できる方式です。受講生の準備がいらない一方、リンクは転送できるため、最初に送った相手だけに限定はできません。履歴上は共有経由の質問として記録され、誰が聞いたかは表示されません。',
-            '招待は、メールアドレスを指定して送る方式です。受講生は、宛先と一致する確認済みメールアドレスのアカウントでログインして参加します。販売した講座の視聴者を限定したい場合はこちらが向いています。',
-          ],
-        },
-        {
-          heading: '費用と利用上限',
-          paragraphs: [
-            'AIの回答は講座の所有者の利用枠から使われ、受講生に費用はかかりません。利用枠は講座や受講生ごとではなくアカウント全体で共有され、上限に達すると新しい質問は受け付けられなくなります。受講生の人数と質問の量を見込んで、プランの上限を確認してください。',
-          ],
-        },
-        {
-          heading: '1本の講義で、導入する価値を確かめる',
-          paragraphs: [
-            '最初から全講義を登録する前に、同じような質問が届く講義を1本選びます。最近受けた質問を、講義内で説明しているもの、運営ルール、講師の個別判断が必要なものに分けると、AIに任せたい範囲が見えます。質問文に個人情報が含まれる場合は、試す前に取り除いてください。',
-            '試用前後で受講生の人数や授業の範囲が違うと、質問の総数だけでは比較できません。たとえば同じ授業回の同じ人数を対象に、講師が直接答えた件数、対応にかかった時間、引用先に正しい説明があったかを記録します。これは導入判断のための確認方法であり、質問削減率を保証するものではありません。',
-          ],
-          steps: [
-            '講義に答えがある質問をいくつか試し、回答と引用先を照合します。答えがない質問も含め、講師に確認すべきケースを決めます。',
-            '少人数に共有し、講座の所有者が質問履歴から確認する項目と、別途記録する対応時間を決めます。質問履歴だけでは、解決したかや講師の対応時間までは分かりません。',
-            '利用したAI回答数と、参加者を増やしたときの見込みを料金ページの利用枠と照らし合わせます。動画の文字起こし時間や保存容量も別に確認します。',
-            '根拠の確認、講師への質問先、費用の見込みがそろってから、対象の講義や受講生を増やします。',
-          ],
-        },
-        {
-          heading: '始める前に確認したいこと',
-          paragraphs: [
-            'AIの回答や文字起こしには誤りが含まれることがあります。受講生には、AIの回答であることと、引用された場面で内容を確認できることを伝えてください。また、質問と回答の履歴は講座の所有者が閲覧・CSV出力できます。受講生の質問を講師が読むことも、あらかじめ案内しておくと安心です。',
-          ],
-        },
-      ],
+          "heading": "導入する価値をどう確かめるか",
+          "paragraphs": [
+            "同じ講義範囲で、人数と観測期間をそろえて比較します。講師が直接答えた件数と対応時間、受講生が解決できたか、回答と引用先が一致したかを記録してください。質問履歴だけでは、解決の有無や講師の対応時間は分かりません。",
+            "講義に答えがない質問も試し、講師に確認する運用を確かめます。利用量と費用の見込み、回答の根拠、受講生への案内を確認してから、対象の講義や受講生を増やしてください。これは導入を評価する手順であり、問い合わせ削減や学習成果を保証するものではありません。"
+          ]
+        }
+      ]
     },
-    en: {
-      intro: 'If you sell or run a video course, students keep sending similar questions. This guide explains how to answer questions automatically from your lectures with VideoQ so students can reach answers themselves, and what to confirm before you start.',
-      sections: [
+    "en": {
+      "intro": "Do you search through your lectures each time a student asks a familiar question? Start by separating questions for a fixed FAQ, questions answered in the videos, and questions that need your judgment. This guide shows how to check an answer and its citation in the VideoQ sample, then assess the fit with one of your own lectures.",
+      "sections": [
         {
-          heading: 'Where the support workload comes from',
-          paragraphs: [
-            'Some student questions cover something a lecture has already explained. The answer exists, but finding the moment in hours of video is work for the student, so they ask the instructor instead.',
-            'The useful change is not answering more messages. It is pointing students back to the explanation you already gave. Each VideoQ answer carries the time of its source moment, so students can return to that part of the lecture.',
-          ],
+          "heading": "When to use an FAQ, video-grounded AI or an instructor",
+          "paragraphs": [
+            "Keep administration rules, such as access periods, login instructions and payments, in a current FAQ. Do not rely on an AI that refers to videos to explain terms the lectures do not cover.",
+            "For questions about a term or the reasoning in an example, an AI answer can help a student return to the original explanation. VideoQ retrieves information relevant to a question from the videos in a course and uses it to produce an answer. For content questions, use the displayed citation timestamps to check the explanation. A citation alone does not guarantee that an answer is correct.",
+            "Provide a separate instructor contact for individual feedback, questions outside the lectures and answers without sufficient evidence. You arrange that contact route; this is not an automatic forwarding feature."
+          ]
         },
         {
-          heading: 'When to use a course FAQ, video AI or an instructor',
-          paragraphs: [
-            'Keep course administration rules, such as access periods, login instructions and payment information, in a fixed FAQ with one current answer. Do not rely on a video-grounded AI to explain conditions the lectures do not cover.',
-            'For questions such as “What does this term mean?” or “Why does the example use this formula?”, add an AI answer that leads back to the lecture. Before writing another FAQ entry, check whether an explanation in the source video can answer the question.',
-            'Provide a separate instructor contact for individual feedback, material outside the lectures and answers without clear evidence. This is a process you arrange, not an automatic question-forwarding feature in VideoQ. Tell students which questions belong with the AI and which need an instructor.',
-          ],
+          "heading": "Try the path from an answer back to the lecture",
+          "paragraphs": [
+            "Open the sample course without signing up. Ask about its lecture content and compare the answer with the cited moment. Play the source and check whether the explanation supports the answer. Wording and cited ranges can vary. AI answers and transcripts can contain mistakes, and usage limits apply to the sample.",
+            "The sample cannot establish accuracy or value for your own course. After checking the workflow, test your own lecture with the questions you receive."
+          ]
         },
         {
-          heading: 'How this differs from a general AI chat',
-          paragraphs: [
-            'A general AI chat does not assume what you taught. A student using one may get terminology or an order of explanation that differs from your course.',
-            'VideoQ looks through the transcripts of the videos in your course for scenes related to the question, then answers from them. Students get an answer that follows your explanation, along with the cited moment they can use to check it.',
-          ],
+          "heading": "Start with one of your lectures",
+          "paragraphs": [],
+          "steps": [
+            "Choose a lecture you have the right to use and upload it. Wait until transcription and other preparation have finished and it is ready for questions.",
+            "Create a course and add the video. Questions refer to the videos included in that course.",
+            "Prepare questions the lecture answers and questions it does not cover. Remove personal information, then compare the answers with their citations yourself.",
+            "Decide where students should go when they need an instructor to check an answer.",
+            "Share with a small group using a share link or invitations."
+          ]
         },
         {
-          heading: 'Try the path from a question back to a lecture',
-          paragraphs: [
-            'The sample course, available without signing up, includes short lectures on topics such as differentiation. For example, ask “What is the derivative of x²?” and check the lecture’s explanation that the answer is 2x, together with the cited video moment. This example comes from the sample material; the wording and cited range can vary between questions.',
-            'Open the citation and play the lecture to check that it supports the answer. Trying this first helps you choose questions to test with your own course. Use “Ask without signing up” near the start or end of this article to open the sample. Usage limits apply to the sample too.',
-          ],
-          steps: [
-            'Ask something the lecture explains, then compare the answer with the cited explanation.',
-            'Play the source moment and check that a student can continue watching the explanation.',
-            'In your own course, also test questions the lectures do not cover, and check whether an answer lacks enough evidence before sharing it with students.',
-          ],
+          "heading": "Choose a share link or invitations",
+          "paragraphs": [
+            "A share link lets anyone holding the URL watch and ask questions without signing in. It can be forwarded, so access is not limited to your original recipients. Questions asked through the link have no questioner identity in saved history. Information written in a question is still saved.",
+            "With invitations, a student signs in using an account with the matching verified email address and accepts the invitation. Sending an invitation alone does not complete membership. To limit access to specific students, use invitations and check that an unwanted public share link is not enabled.",
+            "With either route, the course owner can read saved questions and answers and export them as CSV. Tell students that answers come from AI, that they should check citations, and that the owner can read their questions."
+          ]
         },
         {
-          heading: 'Steps to publish',
-          paragraphs: ['Test one lecture first. It is easier to decide on adding the rest once you have seen the results.'],
-          steps: [
-            'Upload a lecture. MP4, MOV, WebM and other formats are supported, and transcription runs automatically. Use only videos you have the right to use.',
-            'Create a course and add the videos to cover. The AI refers to the videos in that course.',
-            'Ask the questions you expect from students, and check the answers and cited moments.',
-            'Create a share link or invite members, then tell your students.',
-          ],
+          "heading": "Check costs and allowances",
+          "paragraphs": [
+            "Students' questions use the course owner's AI answer allowance. VideoQ does not charge students an answer-usage fee through this arrangement. The owner's allowance is shared across the account, rather than allocated per course or student. At the limit, new questions are refused.",
+            "Estimate student numbers and question volume, and check transcription time, storage and upload allowances on the pricing and limits page. Refer to that page for current amounts and allowances."
+          ]
         },
         {
-          heading: 'Choosing a share link or invitations',
-          paragraphs: [
-            'With a share link, anyone holding the URL can watch the videos and ask questions without signing in. Students need no setup, but a link can be forwarded, so it is not limited to the people you sent it to. These questions are logged as coming through the link, without identifying who asked.',
-            'Invitations go to specific email addresses. A student joins by signing in to an account whose verified email matches. This suits a paid course where you want to limit who has access.',
-          ],
-        },
-        {
-          heading: 'Costs and limits',
-          paragraphs: [
-            'AI answers use the course owner’s allowance, and students pay nothing. The allowance is shared across your account rather than split by course or student. At the limit, new questions are refused. Estimate your student numbers and question volume, then check the plan limits.',
-          ],
-        },
-        {
-          heading: 'Check the value with one lecture first',
-          paragraphs: [
-            'Before uploading every lecture, choose one that attracts repeated questions. Sort recent questions into lecture content, administration rules and those needing an instructor’s judgment. Remove personal information from questions before using them in a test.',
-            'Different class sizes or lesson topics can make raw question totals misleading. For example, compare the same lesson and group, recording how many questions the instructor answered directly, the time spent and whether citations supported the AI answers. This is a way to assess a pilot, not a promised reduction in support work.',
-          ],
-          steps: [
-            'Test several questions the lecture answers and compare each answer with its citation. Include questions it does not cover and decide when students should ask the instructor.',
-            'Share with a small group. Decide what the owner will check in question history and record support time separately. Question history alone does not show whether a student resolved the issue or how long the instructor spent.',
-            'Compare actual AI answer usage and your expected usage at a larger group size with the allowances on the pricing page. Check transcription time and storage separately too.',
-            'Expand to more lectures or students once you have checked the evidence, the instructor contact route and expected costs.',
-          ],
-        },
-        {
-          heading: 'What to confirm before you start',
-          paragraphs: [
-            'AI answers and transcripts can contain mistakes. Tell students that answers come from AI and can be checked against the cited moment. The course owner can also read and export question and answer history as CSV, so let students know in advance that you can read their questions.',
-          ],
-        },
-      ],
-    },
+          "heading": "Decide whether to expand",
+          "paragraphs": [
+            "Compare the same lecture scope, with comparable student numbers and observation periods. Record the questions the instructor answered directly, time spent, whether students resolved their questions, and whether citations supported the answers. Saved question history alone does not establish resolution or instructor time saved.",
+            "Include questions the lecture does not answer and check the process for contacting an instructor. Confirm the evidence, student guidance and expected usage costs before adding lectures or students. These are evaluation steps, not a guarantee of fewer inquiries or better learning outcomes."
+          ]
+        }
+      ]
+    }
   },
   'class-recordings-for-review': {
     ja: {
