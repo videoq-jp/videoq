@@ -4,7 +4,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const { appendFileSync, readFileSync, lstatSync } = require('node:fs');
 const { join } = require('node:path');
 
-const BASE = 'c927c956465c72c22e1addf075e5cb36bdae49c3';
+const BASE = 'da454bd64abc4e21961570275e7a5ecce5d76f27';
 const CONTROLS = Object.freeze([
   '.github/workflows/cd.yml',
   '.github/scripts/web-only-release.cjs',
@@ -14,9 +14,10 @@ const CONTROLS = Object.freeze([
   '.github/workflows/onprem-release.yml',
 ]);
 const SNAPSHOTS = Object.freeze([
-  // Reviewed M70d77/R0f95, then R + test-only 2c852170. Full non-control trees.
-  '646a161af4c936dfe969143d1b79fefe571063ea3a0b2d6e5ac8e98aea0a0b2d',
-  '39b1fd416c636b446e596496b03346de4682be586a06d4cee8dc0948b23508c4',
+  // Reviewed B/R plus test-only 2c852170, rebound to approved dependency main.
+  // Full non-control trees; all six control files remain exact trusted blobs.
+  '0046c7160e6befb0e498625e98622274fe0406914d65ef4d78de7b2d9030fa57',
+  '5ef6ab746adc0e08304905f562039f050c4e727f138c98a67137c168599f3fbc',
 ]);
 const TARGETS = Object.freeze(['api', 'worker', 'migrate', 'docs', 'web']);
 const shaPattern = /^[a-f0-9]{40}$/;
