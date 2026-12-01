@@ -9,6 +9,7 @@ import textwrap
 import io
 import hashlib
 import tarfile
+import sys
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('measured', Path(__file__).with_name('build-onprem-measured.py'))
@@ -17,6 +18,40 @@ spec.loader.exec_module(measured)
 
 
 class ResourceProtocolTest(unittest.TestCase):
+    def test_failed_verification_keeps_primary_inventory_timing_and_noncache_has_no_epoch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            with patch.object(sys,'argv',['measured','--builder','owned','--cache-directory',str(root/'cache'),'--verify-cache-import','--output',str(root/'out')]), patch.object(measured.subprocess,'check_output',return_value='a'*40), patch.object(measured,'checkout_epoch',return_value='1796112000'), patch.object(measured,'resources',return_value={}), patch.object(measured,'verify_cache',return_value={}), patch.object(measured,'build',side_effect=lambda role,*a: {'component':role,'exitCode':0,'imageId':role}), patch.object(measured,'inspect_exported_cache',return_value={'api':{'privateSignerEntries':0}}), patch.object(measured,'verify_imported_images',side_effect=ValueError('identity mismatch')), self.assertRaisesRegex(ValueError,'identity mismatch'):
+                measured.main()
+            saved=json.loads((root/'out/result.json').read_text())
+            self.assertEqual(len(saved['components']),3)
+            self.assertTrue(saved['cacheVerificationFailed'])
+            self.assertEqual(saved['cacheInventory']['api']['privateSignerEntries'],0)
+            self.assertIn('cacheVerificationSeconds',saved)
+            with patch.object(measured.subprocess,'run',return_value=type('Result',(),{'returncode':7})()) as execute, patch.object(measured,'checkout_epoch') as epoch, patch.object(measured,'public_image_snapshot') as snapshot:
+                measured.build('api',root)
+                self.assertNotIn('--build-arg',execute.call_args.args[0])
+                epoch.assert_not_called();snapshot.assert_not_called()
+
+    def test_checkout_epoch_is_exact_and_snapshot_excludes_secret_fields(self):
+        source='a'*40
+        with patch.dict(measured.os.environ, {'GITHUB_SHA':source}), patch.object(measured.subprocess,'check_output',return_value='1796112000\n') as execute:
+            self.assertEqual(measured.checkout_epoch(source),'1796112000')
+            self.assertEqual(execute.call_args.args[0],['git','show','-s','--format=%ct',source])
+        for sha, epoch, env in [('bad','1',source),(source,'invalid',source),(source,'1','b'*40)]:
+            with self.subTest(sha=sha,epoch=epoch,env=env), patch.dict(measured.os.environ,{'GITHUB_SHA':env}), patch.object(measured.subprocess,'check_output',return_value=epoch), self.assertRaises(ValueError):
+                measured.checkout_epoch(sha)
+        raw={'Id':'sha256:test','Created':'2026-12-01T00:00:00Z','Os':'linux','Architecture':'amd64',
+            'Config':{'Env':['SECRET=synthetic-secret'],'Labels':{'credential':'synthetic-secret'}},
+            'RootFS':{'Type':'layers','Layers':['sha256:layer'],'Unknown':'synthetic-secret'}}
+        history={'ID':'sha256:layer','CreatedAt':'2026-12-01','Size':'1B','CreatedBy':'synthetic-secret','Comment':'synthetic-secret'}
+        with patch.object(measured.subprocess,'check_output',side_effect=[json.dumps([raw]),json.dumps(history)]) as execute:
+            result=measured.public_image_snapshot('fixed-tag')
+            self.assertNotIn('synthetic-secret',json.dumps(result))
+            self.assertEqual(result['rootfs'],{'Type':'layers','Layers':['sha256:layer']})
+            self.assertEqual(result['history'][0]['createdBySha256'],hashlib.sha256(b'synthetic-secret').hexdigest())
+            self.assertTrue(all(call.kwargs['stderr']==subprocess.DEVNULL for call in execute.call_args_list))
+
     def test_export_inventory_reads_actual_layers_and_rejects_signer_unknown_and_bad_digest(self):
         for mutation in ['none','private','unknown','digest']:
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
@@ -48,6 +83,7 @@ class ResourceProtocolTest(unittest.TestCase):
         for mutation in ['none','image','compiled','duplicate','failed']:
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
                 def build(component,output,*args,**kwargs):
+                    self.assertEqual(kwargs['source_epoch'],'1796112000')
                     stage='ffmpeg-build' if component=='worker' else 'openssl-security'
                     command='curl' if component=='worker' else 'abuild-keygen'
                     receipt=f'#7 [{stage} 4/4] RUN {command}\n#7 CACHED\n'
@@ -57,10 +93,10 @@ class ResourceProtocolTest(unittest.TestCase):
                     return {'component':component,'exitCode':1 if mutation=='failed' else 0,'imageId':'changed' if mutation=='image' else expected[component]}
                 with patch.object(measured,'build',side_effect=build), patch.object(measured.subprocess,'run') as execute:
                     if mutation=='none':
-                        result=measured.verify_imported_images(Path(directory)/'proof',Path(directory)/'cache',expected)
+                        result=measured.verify_imported_images(Path(directory)/'proof',Path(directory)/'cache',expected,'1796112000')
                         self.assertEqual(len(result['components']),3)
                     else:
-                        with self.assertRaises(ValueError): measured.verify_imported_images(Path(directory)/'proof',Path(directory)/'cache',expected)
+                        with self.assertRaises(ValueError): measured.verify_imported_images(Path(directory)/'proof',Path(directory)/'cache',expected,'1796112000')
                     self.assertIn('image='+measured.CONTROLLED_BUILDKIT_IMAGE,execute.call_args_list[0].args[0])
                     self.assertEqual(execute.call_args_list[-1].args[0][:3],['docker','buildx','rm'])
 
@@ -122,7 +158,7 @@ class ResourceProtocolTest(unittest.TestCase):
             root=Path(directory); output=root/'logs'; output.mkdir()
             old=root/'cache/api'; old.mkdir(parents=True); (old/'index.json').write_text('old')
             with patch.object(measured.subprocess, 'run', return_value=type('Result', (), {'returncode': 7})()), patch.object(measured.subprocess, 'check_output') as inspect:
-                result=measured.build('api', output, 'builder', cache_directory=root/'cache')
+                result=measured.build('api', output, 'builder', cache_directory=root/'cache',source_epoch='1')
             self.assertEqual(result['exitCode'], 7)
             self.assertIsNone(result['imageId']); inspect.assert_not_called()
             self.assertEqual((old/'index.json').read_text(), 'old')
@@ -132,16 +168,20 @@ class ResourceProtocolTest(unittest.TestCase):
             root=Path(directory); output=root/'logs'; output.mkdir(); cache=root/'cache'
             def build(command, **kwargs):
                 self.assertIn('--load', command)
+                self.assertIn('SOURCE_DATE_EPOCH=1',command)
                 target=cache/'api-next'; target.mkdir(parents=True)
                 (target/'index.json').write_text('new')
                 return type('Result', (), {'returncode': 0})()
-            with patch.object(measured.subprocess, 'run', side_effect=build), patch.object(measured.subprocess, 'check_output', return_value='sha256:test\n'):
-                result=measured.build('api', output, 'builder', cache_directory=cache)
+            with patch.object(measured.subprocess, 'run', side_effect=build), patch.object(measured.subprocess, 'check_output', return_value='sha256:test\n'), patch.object(measured,'public_image_snapshot',return_value={'id':'sha256:test'}):
+                result=measured.build('api', output, 'builder', cache_directory=cache,source_epoch='1')
             self.assertEqual(result['imageId'], 'sha256:test')
             self.assertEqual((cache/'api/index.json').read_text(), 'new')
             self.assertFalse((cache/'api-next').exists())
-            with patch.object(measured.subprocess, 'run', return_value=type('Result', (), {'returncode': 0})()), patch.object(measured.subprocess, 'check_output', return_value='sha256:test\n'), self.assertRaisesRegex(ValueError, 'export its cache index'):
-                measured.build('api', output, 'builder', cache_directory=cache)
+            with patch.object(measured.subprocess, 'run', return_value=type('Result', (), {'returncode': 0})()), patch.object(measured.subprocess, 'check_output', return_value='sha256:test\n'), patch.object(measured,'public_image_snapshot',return_value={'id':'sha256:test'}), self.assertRaisesRegex(ValueError, 'export its cache index'):
+                measured.build('api', output, 'builder', cache_directory=cache,source_epoch='1')
+            saved=json.loads((output/'api.json').read_text())
+            self.assertEqual(saved['imageId'],'sha256:test')
+            self.assertEqual(saved['sourceDateEpoch'],'1')
 
     def fixture(self):
         builder = {'Name': 'owned', 'Driver': 'docker-container', 'Nodes': [{'Name': 'owned0', 'Status': 'running', 'Version': 'v0.35.1', 'Endpoint': 'unix:///var/run/docker.sock'}]}

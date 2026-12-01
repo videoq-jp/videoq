@@ -248,7 +248,29 @@ def inspect_exported_cache(cache_directory):
     return inventory
 
 
-def verify_imported_images(output, cache_directory, expected):
+def checkout_epoch(source):
+    if not re.fullmatch(r'[a-f0-9]{40}', source) or os.environ.get('GITHUB_SHA', source) != source:
+        raise ValueError('Cache epoch requires the exact checked-out source SHA')
+    epoch = subprocess.check_output(['git', 'show', '-s', '--format=%ct', source], text=True).strip()
+    if not re.fullmatch(r'[1-9][0-9]{0,11}', epoch):
+        raise ValueError('Invalid source commit epoch')
+    return epoch
+
+
+def public_image_snapshot(tag):
+    # Raw inspect/history stay in memory. Never persist Env, labels, build args,
+    # command text or daemon diagnostics; even unknown extra fields are excluded.
+    info = json.loads(subprocess.check_output(['docker', 'image', 'inspect', tag], text=True, stderr=subprocess.DEVNULL))[0]
+    history = subprocess.check_output(['docker', 'image', 'history', '--no-trunc', '--format', '{{json .}}', tag], text=True, stderr=subprocess.DEVNULL)
+    return {'id': info['Id'], 'created': info.get('Created'), 'os': info.get('Os'),
+        'architecture': info.get('Architecture'),
+        'rootfs': {key: info.get('RootFS', {}).get(key) for key in ('Type', 'Layers')},
+        'history': [{'id': row.get('ID'), 'createdAt': row.get('CreatedAt'), 'size': row.get('Size'),
+            'createdBySha256': hashlib.sha256(row.get('CreatedBy', '').encode()).hexdigest()}
+            for row in map(json.loads, history.splitlines())]}
+
+
+def verify_imported_images(output, cache_directory, expected, source_epoch=None):
     """A same-host fresh-builder import, separate from normal validation timings."""
     builder = 'videoq-cache-proof-' + uuid.uuid4().hex
     output.mkdir()
@@ -259,7 +281,7 @@ def verify_imported_images(output, cache_directory, expected):
             subprocess.run(['docker', 'buildx', 'create', '--name', builder, '--driver', 'docker-container',
                 '--driver-opt', 'image=' + CONTROLLED_BUILDKIT_IMAGE, '--bootstrap'], stdout=log,
                 stderr=subprocess.STDOUT, check=True)
-        rows = [build(component, output, builder, cache_directory=cache_directory) for component in COMPONENTS]
+        rows = [build(component, output, builder, cache_directory=cache_directory, source_epoch=source_epoch) for component in COMPONENTS]
         for row in rows:
             component = row['component']
             if row['exitCode'] or row['imageId'] != expected[component]:
@@ -275,7 +297,7 @@ def verify_imported_images(output, cache_directory, expected):
             subprocess.run(['docker', 'buildx', 'rm', builder], check=True)
 
 
-def build(component, output, builder=None, dockerfile_variant="candidate", cache_directory=None):
+def build(component, output, builder=None, dockerfile_variant="candidate", cache_directory=None, source_epoch=None):
     dockerfile, context = COMPONENTS[component]
     if dockerfile_variant == "baseline" and component in ("api", "web"):
         dockerfile = f".github/fixtures/onprem-build-baseline/{component}.Dockerfile"
@@ -283,14 +305,29 @@ def build(component, output, builder=None, dockerfile_variant="candidate", cache
     if builder:
         command += ['--builder', builder]
     command += cache_arguments(component, cache_directory)
+    if cache_directory is not None:
+        if source_epoch is None:
+            source_epoch = checkout_epoch(subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
+        if not re.fullmatch(r'[1-9][0-9]{0,11}', source_epoch):
+            raise ValueError('Invalid cache build epoch')
+        command += ['--build-arg', 'SOURCE_DATE_EPOCH=' + source_epoch]
     command += ['-t', f'videoq-{component}:onprem-ci', '-f', dockerfile, context]
     started = time.monotonic()
     with (output / f'{component}.log').open('w') as log:
         result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=False)
     identity = None
+    row = {'component': component, 'seconds': round(time.monotonic() - started, 3),
+        'exitCode': result.returncode, 'imageId': identity, 'sourceDateEpoch': source_epoch if cache_directory else None}
+    try:
+        if result.returncode == 0:
+            identity = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}',
+                        f'videoq-{component}:onprem-ci'], text=True).strip()
+            row['imageId'] = identity
+            if cache_directory is not None:
+                row['publicImage'] = public_image_snapshot(f'videoq-{component}:onprem-ci')
+    finally:
+        (output / f'{component}.json').write_text(json.dumps(row, indent=2) + '\n')
     if result.returncode == 0:
-        identity = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}',
-                    f'videoq-{component}:onprem-ci'], text=True).strip()
         if cache_directory is not None:
             root = Path(cache_directory).resolve()
             source, target = root / component, root / (component + '-next')
@@ -299,8 +336,7 @@ def build(component, output, builder=None, dockerfile_variant="candidate", cache
             if source.exists():
                 shutil.rmtree(source)
             target.rename(source)
-    return {'component': component, 'seconds': round(time.monotonic() - started, 3),
-            'exitCode': result.returncode, 'imageId': identity}
+    return row
 
 
 def main():
@@ -326,6 +362,7 @@ def main():
         'platform': 'linux/amd64', 'startedAt': time.time(), 'components': []}
     if args.cache_directory:
         report['cachePolicy'] = 'explicit local BuildKit import/export; workflow permits daily trusted-main snapshots; all validation still executes'
+        report['sourceDateEpoch'] = checkout_epoch(report['source'])
     controls = [args.required_builder_cpus, args.required_builder_memory]
     if any(value is not None for value in controls):
         if not all(value is not None for value in controls) or not args.builder:
@@ -357,7 +394,7 @@ def main():
             output.mkdir(exist_ok=True)
             run_started = time.monotonic()
             with ThreadPoolExecutor(max_workers=args.parallelism) as pool:
-                components = list(pool.map(lambda component: build(component, output, args.builder, args.dockerfile_variant, args.cache_directory), COMPONENTS))
+                components = list(pool.map(lambda component: build(component, output, args.builder, args.dockerfile_variant, args.cache_directory, report.get('sourceDateEpoch')), COMPONENTS))
             report['runs'].append({'index': index + 1, 'seconds': round(time.monotonic() - run_started, 3), 'components': components})
             report['components'].extend(components)
             if any(row['exitCode'] != 0 for row in components):
@@ -372,14 +409,22 @@ def main():
     report['resourceSamples'] = samples
     report.update(seconds=round(time.monotonic() - started, 3), after=resources())
     report['failedBuilds'] = sum(row['exitCode'] != 0 for row in report['components'])
+    (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
     if args.cache_directory and not report['failedBuilds']:
         verification_started = time.monotonic()
-        report['cacheInventory'] = inspect_exported_cache(args.cache_directory)
-        if args.verify_cache_import:
-            report['importVerification'] = verify_imported_images(args.output / 'import-proof', args.cache_directory,
-                {row['component']: row['imageId'] for row in report['runs'][-1]['components']})
-        report['cacheVerificationSeconds'] = round(time.monotonic() - verification_started, 3)
-        report['totalBuildAndVerificationSeconds'] = round(time.monotonic() - started, 3)
+        try:
+            report['cacheInventory'] = inspect_exported_cache(args.cache_directory)
+            (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+            if args.verify_cache_import:
+                report['importVerification'] = verify_imported_images(args.output / 'import-proof', args.cache_directory,
+                    {row['component']: row['imageId'] for row in report['runs'][-1]['components']}, report['sourceDateEpoch'])
+        except Exception:
+            report['cacheVerificationFailed'] = True
+            raise
+        finally:
+            report['cacheVerificationSeconds'] = round(time.monotonic() - verification_started, 3)
+            report['totalBuildAndVerificationSeconds'] = round(time.monotonic() - started, 3)
+            (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
     (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
     if report['failedBuilds']:
