@@ -123,6 +123,7 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         id: image-builder
         with:
+          version: v0.39.1
           buildkitd-flags: ''
           driver-opts: image=moby/buildkit@sha256:7583a0667093d941826bcd1d2878d6a360dfd08a82c93e6d6a6f6cce78801e12
       - name: Build production on-prem images

@@ -17,6 +17,7 @@ class ResourceProtocolTest(unittest.TestCase):
         text = workflow.read_text()
         self.assertIn('$(date -u +%F)-$INPUTS_HASH', text)
         self.assertNotIn('restore-keys:', text)
+        self.assertIn("version: v0.39.1\n          buildkitd-flags: ''", text)
         self.assertIn("hashFiles('apps/api/Dockerfile', 'apps/web/Dockerfile', 'apps/worker/Dockerfile.onprem', 'apps/security/**', 'package-lock.json', 'apps/worker/uv.lock', '.github/runtime-versions.json'", text)
         save = text.split('- uses: actions/cache/save@', 1)[1].split('\n  whisper-nvidia-image:', 1)[0]
         self.assertIn("if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'videoq-jp/videoq' }}", save)
