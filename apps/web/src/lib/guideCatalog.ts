@@ -12,7 +12,7 @@ export const GUIDE_CATALOG: readonly GuideEntry[] = [
   {
     slug: 'online-course-questions',
     published: '2026-10-31',
-    updated: '2026-11-13',
+    updated: '2026-11-30',
     ja: {
       title: '動画講座の質問対応をAIで軽くする方法',
       description: 'オンライン講座の受講生から届く質問に、講義動画をもとにAIで答える方法を解説。固定FAQ・AI・講師対応の使い分け、共有と招待、費用、1本の講義で導入効果を確かめる手順をまとめました。',
