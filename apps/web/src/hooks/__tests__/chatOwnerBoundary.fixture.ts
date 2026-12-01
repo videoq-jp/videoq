@@ -12,13 +12,14 @@ export async function start() {
     const body = JSON.parse(Buffer.concat(chunks).toString());
     const question = body.messages[0].content as string;
     observe('http-post', { method: req.method, path: req.url, question, conversation: body.conversation_id });
+    res.on('close', () => observe('http-response-closed', { question, finished: res.writableFinished }));
+    const record = records.find(r => r.question === question && !('ready' in r));
+    if (!record) throw new Error('Missing transport record');
     const text = question === '旧質問sentinel' ? '旧回答秘密sentinel' : '正常回答-日本語';
     const bytes = new TextEncoder().encode(`data: ${JSON.stringify({ type: 'text_delta', segmentIndex: 0, text })}\n\ndata: ${JSON.stringify({ type: 'done', chat_log_id: 42, feedback: null })}\n\n`);
     const offset = Buffer.from(bytes).indexOf(Buffer.from(text.slice(0, 1))) + 1;
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'private, no-store' });
     res.flushHeaders();
-    const record = records.find(r => r.question === question && !('ready' in r));
-    if (!record) { res.end(); throw new Error('Missing transport record'); }
     Object.assign(record, { ready: true, release: () => {
       observe('http-body-offered', { question, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), signalAborted: record.signal.aborted, terminalAcknowledgmentOffered: 1 });
       res.write(bytes.slice(0, offset)); res.end(bytes.slice(offset));
