@@ -108,12 +108,30 @@ jobs:
           docker build -t videoq-local-whisper:onprem-ci .
           docker run --rm --entrypoint python videoq-local-whisper:onprem-ci -c 'import server; import provision; import silero_vad; import torch; assert server.MODEL_ALIAS == "whisper-local"'
           LOCAL_WHISPER_CONTAINER_IMAGE=videoq-local-whisper:onprem-ci uv run --locked pytest -q tests/test_real_container.py
+      # Cache is a build accelerator, never a validation receipt. Only trusted
+      # main pushes publish it; PRs/merge groups cannot poison the main cache.
+      # Exact daily keys (no restore prefix) refresh mutable distro packages.
+      - name: Bind image cache to daily security refresh and build inputs
+        id: image-cache-key
+        env:
+          INPUTS_HASH: ${{ hashFiles('apps/api/Dockerfile', 'apps/web/Dockerfile', 'apps/worker/Dockerfile.onprem', 'apps/security/**', 'package-lock.json', 'apps/worker/uv.lock', '.github/runtime-versions.json', '.github/workflows/onprem-validation.yml', '.github/scripts/build-onprem-measured.py') }}
+        run: echo "key=onprem-buildkit-v1-linux-amd64-$(date -u +%F)-$INPUTS_HASH" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: ${{ runner.temp }}/onprem-build-cache
+          key: ${{ steps.image-cache-key.outputs.key }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        id: image-builder
+        with:
+          buildkitd-flags: ''
+          driver-opts: image=moby/buildkit@sha256:7583a0667093d941826bcd1d2878d6a360dfd08a82c93e6d6a6f6cce78801e12
       - name: Build production on-prem images
         id: images
         env:
           BUILD_PARALLELISM: ${{ inputs.build_parallelism }}
           BUILD_REPETITIONS: ${{ inputs.build_repetitions }}
-        run: python3 .github/scripts/build-onprem-measured.py --parallelism "$BUILD_PARALLELISM" --repetitions "$BUILD_REPETITIONS"
+          IMAGE_BUILDER: ${{ steps.image-builder.outputs.name }}
+        run: python3 .github/scripts/build-onprem-measured.py --parallelism "$BUILD_PARALLELISM" --repetitions "$BUILD_REPETITIONS" --builder "$IMAGE_BUILDER" --cache-directory "$RUNNER_TEMP/onprem-build-cache"
       - name: Retain comparable image-build timing and identities
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -287,6 +305,12 @@ jobs:
             ${{ runner.temp }}/cpu-preflight/request-stages.json
           if-no-files-found: error
           retention-days: 30
+
+      - uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'videoq-jp/videoq' }}
+        with:
+          path: ${{ runner.temp }}/onprem-build-cache
+          key: ${{ steps.image-cache-key.outputs.key }}
 
   whisper-nvidia-image:
     name: Upstream NVIDIA inference image

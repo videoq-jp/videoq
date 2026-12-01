@@ -12,6 +12,60 @@ spec.loader.exec_module(measured)
 
 
 class ResourceProtocolTest(unittest.TestCase):
+    def test_workflow_cache_is_daily_exact_and_only_main_can_publish_after_validation(self):
+        workflow = Path(__file__).parents[1]/'workflows/onprem-validation.yml'
+        text = workflow.read_text()
+        self.assertIn('$(date -u +%F)-$INPUTS_HASH', text)
+        self.assertNotIn('restore-keys:', text)
+        self.assertIn("hashFiles('apps/api/Dockerfile', 'apps/web/Dockerfile', 'apps/worker/Dockerfile.onprem', 'apps/security/**', 'package-lock.json', 'apps/worker/uv.lock', '.github/runtime-versions.json'", text)
+        save = text.split('- uses: actions/cache/save@', 1)[1].split('\n  whisper-nvidia-image:', 1)[0]
+        self.assertIn("if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'videoq-jp/videoq' }}", save)
+        self.assertIn('key: ${{ steps.image-cache-key.outputs.key }}', save)
+        self.assertGreater(text.index('- uses: actions/cache/save@'), text.index('Retain real CPU source-build evidence'))
+
+    def test_cache_import_requires_exact_index_and_export_is_component_isolated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            cold = measured.cache_arguments('api', root)
+            self.assertEqual(cold, ['--cache-to', f'type=local,dest={root}/api-next,mode=max'])
+            (root/'api').mkdir()
+            (root/'api/index.json').write_text('{}')
+            self.assertEqual(measured.cache_arguments('api', root), [
+                '--cache-from', f'type=local,src={root}/api', *cold])
+            self.assertNotIn('--cache-from', measured.cache_arguments('web', root))
+            (root/'api-next').mkdir()
+            with self.assertRaisesRegex(ValueError, 'fresh directory'):
+                measured.cache_arguments('api', root)
+            with self.assertRaises(ValueError): measured.cache_arguments('../other', root)
+            with self.assertRaises(ValueError): measured.cache_arguments('api', root/'comma,path')
+        self.assertEqual(measured.cache_arguments('api', None), [])
+
+    def test_failed_build_never_replaces_imported_cache_or_reports_image_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); output=root/'logs'; output.mkdir()
+            old=root/'cache/api'; old.mkdir(parents=True); (old/'index.json').write_text('old')
+            with patch.object(measured.subprocess, 'run', return_value=type('Result', (), {'returncode': 7})()), patch.object(measured.subprocess, 'check_output') as inspect:
+                result=measured.build('api', output, 'builder', cache_directory=root/'cache')
+            self.assertEqual(result['exitCode'], 7)
+            self.assertIsNone(result['imageId']); inspect.assert_not_called()
+            self.assertEqual((old/'index.json').read_text(), 'old')
+
+    def test_success_requires_export_index_and_replaces_cache_for_next_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); output=root/'logs'; output.mkdir(); cache=root/'cache'
+            def build(command, **kwargs):
+                self.assertIn('--load', command)
+                target=cache/'api-next'; target.mkdir(parents=True)
+                (target/'index.json').write_text('new')
+                return type('Result', (), {'returncode': 0})()
+            with patch.object(measured.subprocess, 'run', side_effect=build), patch.object(measured.subprocess, 'check_output', return_value='sha256:test\n'):
+                result=measured.build('api', output, 'builder', cache_directory=cache)
+            self.assertEqual(result['imageId'], 'sha256:test')
+            self.assertEqual((cache/'api/index.json').read_text(), 'new')
+            self.assertFalse((cache/'api-next').exists())
+            with patch.object(measured.subprocess, 'run', return_value=type('Result', (), {'returncode': 0})()), patch.object(measured.subprocess, 'check_output', return_value='sha256:test\n'), self.assertRaisesRegex(ValueError, 'export its cache index'):
+                measured.build('api', output, 'builder', cache_directory=cache)
+
     def fixture(self):
         builder = {'Name': 'owned', 'Driver': 'docker-container', 'Nodes': [{'Name': 'owned0', 'Status': 'running', 'Version': 'v0.35.1', 'Endpoint': 'unix:///var/run/docker.sock'}]}
         context = {'Name': 'default', 'Endpoints': {'docker': {'Host': 'unix:///var/run/docker.sock'}}}

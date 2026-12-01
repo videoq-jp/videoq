@@ -1,6 +1,7 @@
 """Bounded image builds with comparable timing and runner resource evidence.
 
-No imported cache: each job uses only its disposable runner's BuildKit cache.
+Controlled paired measurements use only runner-local cache. Normal validation can
+explicitly import a daily trusted-main local cache; no validation is reused.
 All existing image tags are loaded for downstream smoke tests and scanners.
 """
 import argparse
@@ -192,13 +193,31 @@ def resources():
             'diskFreeBytes': shutil.disk_usage('.').free}
 
 
-def build(component, output, builder=None, dockerfile_variant="candidate"):
+def cache_arguments(component, cache_directory):
+    """Only consume the exact restored component index; never import a registry."""
+    if cache_directory is None:
+        return []
+    root = Path(cache_directory).resolve()
+    if component not in COMPONENTS or ',' in str(root) or '\n' in str(root):
+        raise ValueError('Invalid local build cache path or component')
+    source = root / component
+    target = root / (component + '-next')
+    if target.exists():
+        raise ValueError('Build cache export must use a fresh directory')
+    arguments = []
+    if (source / 'index.json').is_file():
+        arguments += ['--cache-from', f'type=local,src={source}']
+    return arguments + ['--cache-to', f'type=local,dest={target},mode=max']
+
+
+def build(component, output, builder=None, dockerfile_variant="candidate", cache_directory=None):
     dockerfile, context = COMPONENTS[component]
     if dockerfile_variant == "baseline" and component in ("api", "web"):
         dockerfile = f".github/fixtures/onprem-build-baseline/{component}.Dockerfile"
     command = ['docker', 'buildx', 'build', '--load', '--progress=plain', '--platform', 'linux/amd64']
     if builder:
         command += ['--builder', builder]
+    command += cache_arguments(component, cache_directory)
     command += ['-t', f'videoq-{component}:onprem-ci', '-f', dockerfile, context]
     started = time.monotonic()
     with (output / f'{component}.log').open('w') as log:
@@ -207,6 +226,14 @@ def build(component, output, builder=None, dockerfile_variant="candidate"):
     if result.returncode == 0:
         identity = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}',
                     f'videoq-{component}:onprem-ci'], text=True).strip()
+        if cache_directory is not None:
+            root = Path(cache_directory).resolve()
+            source, target = root / component, root / (component + '-next')
+            if not (target / 'index.json').is_file():
+                raise ValueError('Successful cached build did not export its cache index')
+            if source.exists():
+                shutil.rmtree(source)
+            target.rename(source)
     return {'component': component, 'seconds': round(time.monotonic() - started, 3),
             'exitCode': result.returncode, 'imageId': identity}
 
@@ -217,15 +244,20 @@ def main():
     parser.add_argument('--output', type=Path, default=Path('artifacts/onprem-build'))
     parser.add_argument('--dockerfile-variant', choices=['baseline', 'candidate'], default='candidate')
     parser.add_argument('--builder')
+    parser.add_argument('--cache-directory', type=Path)
     parser.add_argument('--required-builder-cpus', type=int)
     parser.add_argument('--required-builder-memory', type=int)
     parser.add_argument('--repetitions', type=int, choices=[1, 2, 3], default=1)
     args = parser.parse_args()
+    if args.cache_directory and (not args.builder or args.required_builder_cpus is not None or args.required_builder_memory is not None):
+        parser.error('External local cache requires an explicit builder and is excluded from controlled paired measurements')
     args.output.mkdir(parents=True, exist_ok=True)
     report = {'source': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
         'parallelism': args.parallelism, 'dockerfileVariant': args.dockerfile_variant, 'before': resources(),
         'cachePolicy': 'runner-local only; no external cache imported or published',
         'platform': 'linux/amd64', 'startedAt': time.time(), 'components': []}
+    if args.cache_directory:
+        report['cachePolicy'] = 'explicit local BuildKit import/export; workflow permits daily trusted-main snapshots; all validation still executes'
     controls = [args.required_builder_cpus, args.required_builder_memory]
     if any(value is not None for value in controls):
         if not all(value is not None for value in controls) or not args.builder:
@@ -257,7 +289,7 @@ def main():
             output.mkdir(exist_ok=True)
             run_started = time.monotonic()
             with ThreadPoolExecutor(max_workers=args.parallelism) as pool:
-                components = list(pool.map(lambda component: build(component, output, args.builder, args.dockerfile_variant), COMPONENTS))
+                components = list(pool.map(lambda component: build(component, output, args.builder, args.dockerfile_variant, args.cache_directory), COMPONENTS))
             report['runs'].append({'index': index + 1, 'seconds': round(time.monotonic() - run_started, 3), 'components': components})
             report['components'].extend(components)
             if any(row['exitCode'] != 0 for row in components):
