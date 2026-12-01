@@ -114,6 +114,28 @@ test('6972 build rebinding keeps the reviewed helper/prefix and finite call coun
     REVIEWED.contracts.nonAssetCallbacks.find(c => c.file === before.file).sha256);
 });
 
+test('approved dependency rebinding preserves the finite preload graph and callback contracts', () => {
+  const helpers = REVIEWED.contracts.preloadHelpers;
+  const spa = helpers.find(c => c.file === 'assets/index-BfVsDD2d.js');
+  const priorSpa = helpers.find(c => c.file === 'assets/index-C33o2ocB.js');
+  assert.equal(spa.binding, 'N');
+  assert.equal(spa.sha256, 'c2e3b738491dd219258c48a3cfd7cf3dd7af573c7338a7f3dfb9f49afb1207f1');
+  assert.deepEqual(spa.prefix, priorSpa.prefix);
+  const react = helpers.find(c => c.file === 'assets/react-Bx5klhp5.js');
+  assert.equal(react.sha256, helpers.find(c => c.file === 'assets/react-Dl-JqxnC.js').sha256);
+  for (const [helper, count] of [[spa, 22], [react, 82]]) {
+    assert.equal(helper.calls.length, count);
+    assert.equal(new Set(helper.calls.map(c => c.file + ':' + c.start)).size, count);
+  }
+  assert.equal(REVIEWED.contracts.preloadTables.find(c => c.file === spa.file).entries.length, 75);
+  assert.equal(REVIEWED.contracts.nonAssetCallbacks.find(c => c.file === react.file).sha256,
+    REVIEWED.contracts.nonAssetCallbacks.find(c => c.file === 'assets/react-Dl-JqxnC.js').sha256);
+  for (const file of ['assets/router-BzGp0Azc.js', 'assets/vendor-router-R1t4Km-i.js']) {
+    assert.deepEqual(REVIEWED.contracts.symbolicImports[file],
+      [{ expression: 'e.module', mode: 'rsc-payload-route-cache', moduleUrls: [] }]);
+  }
+});
+
 test('SPA entry rebinding preserves the exact helper and all finite calls', () => {
   const before = REVIEWED.contracts.preloadHelpers.find(c => c.file === 'assets/index-8Esr4PcV.js');
   const after = REVIEWED.contracts.preloadHelpers.find(c => c.file === 'assets/index-C33o2ocB.js');
