@@ -71,7 +71,7 @@
   "devDependencies": {
     "jsdom": "^31.0.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "undici": "^8.12.4",
+    "undici": "^8.13.1",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.15.0",
     "@eslint/js": "^10.0.1",
