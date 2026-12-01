@@ -19,9 +19,10 @@ const shaPattern = /^[a-f0-9]{40}$/;
 
 function treeRecords(buffer) {
   return buffer.toString('utf8').split('\0').filter(Boolean).map(record => {
-    const match = /^(100644|100755|120000) blob ([a-f0-9]{40})\t([^\0\r\n]+)$/.exec(record);
+    const match = /^(100644|100755|120000|160000) (blob|commit) ([a-f0-9]{40})\t([^\0\r\n]+)$/.exec(record);
     if (!match) throw new Error('Unsupported release tree entry');
-    return { record, mode: match[1], blob: match[2], path: match[3] };
+    if ((match[1] === '160000') !== (match[2] === 'commit')) throw new Error('Invalid tree object type');
+    return { record, mode: match[1], blob: match[3], path: match[4] };
   });
 }
 function fingerprint(records) {

@@ -58,7 +58,11 @@ test('fingerprint consumes real committed path/mode/blob bytes including deletio
     assert.notEqual(changed, renamed);
     git(['rm', 'renamed.txt']); git(['commit', '-qm', 'deleted']);
     assert.notEqual(renamed, fingerprint(treeRecords(git(['ls-tree', '-rz', '--full-tree', 'HEAD']))));
-    assert.throws(() => treeRecords(Buffer.from(`160000 commit ${sha}\tsubmodule\0`)));
+    const gitlink = treeRecords(Buffer.from(`160000 commit ${sha}\tsubmodule\0`));
+    assert.equal(gitlink[0].blob, sha);
+    assert.notEqual(fingerprint(gitlink), fingerprint(treeRecords(Buffer.from(`160000 commit ${blob}\tsubmodule\0`))));
+    assert.throws(() => treeRecords(Buffer.from(`160000 blob ${sha}\tsubmodule\0`)));
+    assert.throws(() => treeRecords(Buffer.from(`100644 commit ${sha}\tfile\0`)));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
