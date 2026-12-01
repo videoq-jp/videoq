@@ -12,6 +12,19 @@ spec.loader.exec_module(measured)
 
 
 class ResourceProtocolTest(unittest.TestCase):
+    def test_exported_compiler_layer_removes_private_signer_before_commit(self):
+        root=Path(__file__).parents[2]
+        blocks=[]
+        for component in ['api', 'web']:
+            docker=(root/f'apps/{component}/Dockerfile').read_text()
+            block=docker.split('# BEGIN shared OpenSSL security',1)[1].split('# END shared OpenSSL security',1)[0]
+            signing_run=block.split('RUN abuild-keygen',1)[1].split('\n\n',1)[0]
+            self.assertIn('cp /root/.abuild/*.pub /security-packages/', signing_run)
+            self.assertTrue(signing_run.rstrip().endswith('&& rm -rf /root/.abuild'))
+            self.assertNotIn('\nRUN ', signing_run)
+            blocks.append(block)
+        self.assertEqual(blocks[0],blocks[1])
+
     def test_workflow_cache_is_daily_exact_and_only_main_can_publish_after_validation(self):
         workflow = Path(__file__).parents[1]/'workflows/onprem-validation.yml'
         text = workflow.read_text()
