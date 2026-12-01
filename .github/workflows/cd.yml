@@ -16,6 +16,7 @@ permissions:
 # Recovery must retain the union; reverting the entire RSC stack is unsafe.
 env:
   WEB_RELEASE_PROFILE: bridge-spa
+  RELEASE_SCOPE: web-only
 
 concurrency:
   group: cd-production
@@ -32,6 +33,8 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.validate.outputs.sha }}
+      scope: ${{ steps.resolve.outputs.scope }}
+      scope_digest: ${{ steps.resolve.outputs.digest }}
       api: ${{ steps.resolve.outputs.api }}
       worker: ${{ steps.resolve.outputs.worker }}
       migrate: ${{ steps.resolve.outputs.migrate }}
@@ -210,20 +213,16 @@ jobs:
               - ".github/scripts/package-managers.py"
       - name: Resolve deploy flags
         id: resolve
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "api=true" >> "$GITHUB_OUTPUT"
-            echo "worker=true" >> "$GITHUB_OUTPUT"
-            echo "migrate=true" >> "$GITHUB_OUTPUT"
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-            echo "web=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "api=${{ steps.filter.outputs.api }}" >> "$GITHUB_OUTPUT"
-            echo "worker=${{ steps.filter.outputs.worker }}" >> "$GITHUB_OUTPUT"
-            echo "migrate=${{ steps.filter.outputs.migrate }}" >> "$GITHUB_OUTPUT"
-            echo "docs=${{ steps.filter.outputs.docs }}" >> "$GITHUB_OUTPUT"
-            echo "web=${{ steps.filter.outputs.web }}" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          SOURCE_SHA: ${{ steps.validate.outputs.sha }}
+          TRUSTED_WORKFLOW_SHA: ${{ github.workflow_sha }}
+          RELEASE_EVENT: ${{ github.event_name }}
+          FILTER_API: ${{ steps.filter.outputs.api }}
+          FILTER_WORKER: ${{ steps.filter.outputs.worker }}
+          FILTER_MIGRATE: ${{ steps.filter.outputs.migrate }}
+          FILTER_DOCS: ${{ steps.filter.outputs.docs }}
+          FILTER_WEB: ${{ steps.filter.outputs.web }}
+        run: node .github/scripts/web-only-release.cjs
 
   application-build:
     name: Build application without production credentials
@@ -248,7 +247,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run audit:signatures
       - name: Build API Worker
-        if: needs.changes.outputs.api == 'true'
+        if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.api == 'true'
         run: |
           mkdir -p deploy-artifacts/api/worker
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/api/wrangler.jsonc --env production --minify --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/api/worker"
@@ -276,7 +275,7 @@ jobs:
           cp -R .retained-producer/release deploy-artifacts/web-profiles
           node -e 'require("./.github/scripts/deployment-config.cjs").verifyWebRelease("deploy-artifacts/web-release", process.env.WEB_RELEASE_PROFILE, process.env.GITHUB_SHA)'
       - name: Build and validate documentation
-        if: needs.changes.outputs.docs == 'true'
+        if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.docs == 'true'
         run: |
           npm run typecheck --workspace @videoq/docs
           npm run build:docs
@@ -355,6 +354,7 @@ jobs:
     needs: [changes, application-build]
     if: |
       always() &&
+      needs.changes.outputs.scope != 'web-only' &&
       needs.changes.result == 'success' &&
       needs.application-build.result == 'success' &&
       needs.changes.outputs.docs == 'true'
@@ -405,6 +405,7 @@ jobs:
     needs: [changes, application-build, db-migrate]
     if: |
       always() &&
+      needs.changes.outputs.scope != 'web-only' &&
       needs.changes.result == 'success' &&
       needs.application-build.result == 'success' &&
       needs.changes.outputs.api == 'true' &&
@@ -460,7 +461,7 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 125
     needs: [changes]
-    if: needs.changes.outputs.migrate == 'true'
+    if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.migrate == 'true'
     permissions:
       contents: read
       actions: read
@@ -498,7 +499,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     needs: [changes]
-    if: needs.changes.outputs.worker == 'true'
+    if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.worker == 'true'
     permissions:
       contents: read
     steps:
@@ -531,6 +532,7 @@ jobs:
     needs: [changes, worker-build, db-migrate, api-deploy, web-deploy]
     if: |
       always() &&
+      needs.changes.outputs.scope != 'web-only' &&
       needs.changes.result == 'success' &&
       needs.worker-build.result == 'success' &&
       needs.changes.outputs.worker == 'true' &&
