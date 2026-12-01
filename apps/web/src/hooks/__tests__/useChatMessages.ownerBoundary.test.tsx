@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { writeFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { useChatMessages } from '../useChatMessages';
 import { chatAnswerText } from '@videoq/trpc/chat';
 import { SharedInteractionIsland } from '../../rsc/SharedInteractionIsland';
 import { SharedInteractionAdmission } from '../../rsc/shared-interaction-admission';
 import { SESSION_CHECK_EVENT } from '../../lib/session-events';
-import { observe, observations, records, reset, start, stop } from './chatOwnerBoundary.fixture';
+import { observe, observations, records, reset, start, stop, origin, transport } from './chatOwnerBoundary.fixture';
 
 vi.mock('@/lib/api', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/api')>();
@@ -41,6 +42,35 @@ beforeAll(start); afterAll(async () => {
   if (output) writeFileSync(output, JSON.stringify({ cases: results, limitations: ['controlled auth session, real SharedInteractionIsland owner gate', 'loopback HTTP synthetic API; no database commit or browser CI UI claim', 'real app abort retained; only test socket is noncooperative', 'schema yield facade preserves event order and values; production consumer unchanged'] }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
 });
 beforeEach(() => { reset(); sends.length = 0; globalThis.__setMockAuthSession({ user: { id: 'A' } }); });
+it('fixture rejects an unmatched HTTP request before admitting an SSE response', async () => {
+  const unexpectedResponse = vi.fn();
+  const failed = new Promise((resolve, reject) => {
+    const req = request(origin + '/api/chat/messages/stream', { method: 'POST' }, response => {
+      unexpectedResponse(); response.resume(); reject(new Error('Unmatched request admitted'));
+    });
+    req.on('error', resolve);
+    req.end(JSON.stringify({ messages: [{ content: 'unmatched' }] }));
+  });
+  await expect(failed).resolves.toMatchObject({ code: 'ECONNRESET' });
+  expect(unexpectedResponse).not.toHaveBeenCalled();
+  expect(records).toHaveLength(0);
+  expect(observations.filter(o => o.event === 'http-body-offered')).toHaveLength(0);
+  results.push({ name: 'fixture-unmatched-request', observations: [...observations], sseAdmitted: false });
+});
+it('fixture reader cancellation closes the held HTTP response without releasing a body', async () => {
+  const controller = new AbortController();
+  const response = await transport(origin + '/api/chat/messages/stream', { method: 'POST', signal: controller.signal,
+    body: JSON.stringify({ messages: [{ content: 'cancel-cleanup' }] }) });
+  await ready(0);
+  const reader = response.body!.getReader();
+  await reader.cancel();
+  await waitFor(() => expect(observations).toContainEqual(expect.objectContaining({ event: 'http-response-closed', question: 'cancel-cleanup', finished: false })));
+  expect(await reader.read()).toEqual({ done: true, value: undefined });
+  expect(observations.filter(o => o.event === 'reader-cancel')).toHaveLength(1);
+  expect(observations.filter(o => o.event === 'http-body-offered' || o.event === 'reader-network-bytes')).toHaveLength(0);
+  expect(controller.signal.aborted).toBe(false);
+  results.push({ name: 'fixture-reader-cancel', observations: [...observations], bodyOffered: 0, appSignalAborted: false });
+});
 it('normal owner applies split network SSE body and acknowledgment once', async () => {
   render(<View />); await waitFor(() => expect(screen.getByLabelText('draft')).toBeEnabled());
   send('正常質問'); await ready(0);
