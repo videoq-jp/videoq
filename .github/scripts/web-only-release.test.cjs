@@ -1,16 +1,41 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } = require('node:fs');
+const { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync, symlinkSync, unlinkSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { runInNewContext } = require('node:vm');
-const { CONTROLS, SNAPSHOTS, treeRecords, fingerprint, controlsEqual, decide } = require('./web-only-release.cjs');
+const { CONTROLS, SNAPSHOTS, treeRecords, fingerprint, controlsEqual, decide, parseSourcePolicy, readSourcePolicy } = require('./web-only-release.cjs');
 const sha = 'a'.repeat(40), blob = 'b'.repeat(40);
 const approved = { scope: 'web-only', event: 'workflow_run', profile: 'bridge-spa', source: sha, workflow: sha, head: sha,
   ancestor: true, controlsMatch: true, digest: SNAPSHOTS[0] };
 const full = { api: 'true', worker: 'true', migrate: 'true', docs: 'true', web: 'true' };
 const entry = (path, mode = '100644', hash = blob) => ({ path, mode, blob: hash, record: `${mode} blob ${hash}\t${path}` });
+
+test('both release paths use finite literal source policy and reject ambiguous syntax', () => {
+  const policy = 'env:\n  RELEASE_SCOPE: web-only\n  WEB_RELEASE_PROFILE: bridge-spa\njobs:\n';
+  assert.deepEqual(parseSourcePolicy(policy), {scope:'web-only',profile:'bridge-spa'});
+  assert.deepEqual(parseSourcePolicy(policy.replace('web-only','normal')), {scope:'normal',profile:'bridge-spa'});
+  for (const text of [policy.replace('web-only','unknown'), policy.replace('bridge-spa','recovery-spa'),
+    policy.replace('web-only', '${{ inputs.scope }}'), policy.replace('  RELEASE_SCOPE:', '  "RELEASE_SCOPE":'),
+    policy.replace('jobs:', '  RELEASE_SCOPE: normal\njobs:'), policy+'env:\n  RELEASE_SCOPE: normal\n',
+    'env: {RELEASE_SCOPE: web-only, WEB_RELEASE_PROFILE: rsc}\n']) assert.throws(() => parseSourcePolicy(text));
+});
+
+test('source policy rejects working edits and symlinks before scope admission', () => {
+  const root = mkdtempSync(join(tmpdir(), 'videoq-policy-proof-'));
+  try {
+    const git = args => execFileSync('git', args, {cwd:root});
+    git(['init','-q']); git(['config','user.email','fixture@example.invalid']); git(['config','user.name','Fixture']);
+    const directory = join(root,'.github/workflows');mkdirSync(directory,{recursive:true});
+    const file = join(directory,'cd.yml'), text = 'env:\n  RELEASE_SCOPE: normal\n  WEB_RELEASE_PROFILE: rsc\n';
+    writeFileSync(file,text);git(['add','.']);git(['commit','-qm','trusted policy']);
+    assert.equal(readSourcePolicy(root).scope,'normal');
+    writeFileSync(file,text.replace('normal','web-only'));assert.throws(() => readSourcePolicy(root),/Dirty/);
+    const target=join(root,'other');writeFileSync(target,text);unlinkSync(file);symlinkSync(target,file);
+    assert.throws(() => readSourcePolicy(root),/regular/);
+  } finally {rmSync(root,{recursive:true,force:true});}
+});
 
 test('reviewed B/R snapshots alone admit web and suppress every other target', () => {
   for (const digest of SNAPSHOTS) for (const profile of ['bridge-spa', 'rsc']) {

@@ -1,21 +1,52 @@
 // Release policy is reviewed in the immutable workflow revision, never an input.
 const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
-const { appendFileSync } = require('node:fs');
+const { appendFileSync, readFileSync, lstatSync } = require('node:fs');
+const { join } = require('node:path');
 
 const BASE = 'c927c956465c72c22e1addf075e5cb36bdae49c3';
 const CONTROLS = Object.freeze([
   '.github/workflows/cd.yml',
   '.github/scripts/web-only-release.cjs',
   '.github/scripts/web-only-release.test.cjs',
+  '.github/scripts/onprem-release-needed.cjs',
+  '.github/scripts/onprem-release-needed.test.cjs',
+  '.github/workflows/onprem-release.yml',
 ]);
 const SNAPSHOTS = Object.freeze([
   // Reviewed M70d77/R0f95, then R + test-only 2c852170. Full non-control trees.
-  'b3783b4a6adcd381c44c7748b927ba42a61756e5317aa3890a6f056ad20a9308',
-  'bb660efc5f4163c9812cc9ce8610ef04cc2e65f95111935ae30019b4df5a5af1',
+  '646a161af4c936dfe969143d1b79fefe571063ea3a0b2d6e5ac8e98aea0a0b2d',
+  '39b1fd416c636b446e596496b03346de4682be586a06d4cee8dc0948b23508c4',
 ]);
 const TARGETS = Object.freeze(['api', 'worker', 'migrate', 'docs', 'web']);
 const shaPattern = /^[a-f0-9]{40}$/;
+
+function parseSourcePolicy(text) {
+  // This is a deliberately finite trusted workflow schema, not a YAML parser.
+  // Expressions, duplicate blocks/keys and future syntax need explicit review.
+  const blocks = [...text.matchAll(/^env:\n((?:[ \t].*\n|\n)*)/gm)];
+  if (blocks.length !== 1) throw new Error('Missing or ambiguous trusted release policy');
+  const values = (name, pattern) => {
+    const lines = blocks[0][1].split('\n').filter(line => line.includes(name));
+    if (lines.length !== 1) throw new Error('Missing or duplicate trusted release policy field');
+    const match = new RegExp(`^  ${name}: (${pattern})$`).exec(lines[0]);
+    if (!match) throw new Error('Unsupported trusted release policy syntax');
+    return match[1];
+  };
+  const scope = values('RELEASE_SCOPE', 'normal|web-only');
+  const profile = values('WEB_RELEASE_PROFILE', 'bridge-spa|rsc|recovery-spa');
+  if (scope === 'web-only' && !['bridge-spa', 'rsc'].includes(profile)) throw new Error('Unreviewed web-only profile');
+  return { scope, profile };
+}
+function readSourcePolicy(cwd = process.cwd()) {
+  const relative = '.github/workflows/cd.yml';
+  const stat = lstatSync(join(cwd, relative));
+  if (!stat.isFile() || (stat.mode & 0o111)) throw new Error('Trusted release policy must be a regular nonexecutable file');
+  const committed = execFileSync('git', ['show', `HEAD:${relative}`], { cwd });
+  const actual = readFileSync(join(cwd, relative));
+  if (!actual.equals(committed)) throw new Error('Dirty trusted release policy');
+  return parseSourcePolicy(actual.toString('utf8'));
+}
 
 function treeRecords(buffer) {
   return buffer.toString('utf8').split('\0').filter(Boolean).map(record => {
@@ -61,10 +92,17 @@ function resolveRelease(options, filtered, cwd = process.cwd()) {
   const clean = git(['status', '--porcelain', '--untracked-files=no']).length === 0;
   return decide({ ...options, head, ancestor: ancestry.status === 0, controlsMatch: controlsMatch && clean, digest: fingerprint(records) }, filtered);
 }
-module.exports = { BASE, CONTROLS, SNAPSHOTS, treeRecords, fingerprint, controlsEqual, decide, resolveRelease };
+function resolveConfiguredRelease(options, filtered, cwd = process.cwd()) {
+  const policy = readSourcePolicy(cwd);
+  if ((options.scope !== undefined && options.scope !== policy.scope) ||
+      (options.profile !== undefined && options.profile !== policy.profile)) throw new Error('Trusted release policy mismatch');
+  return resolveRelease({ ...options, ...policy }, filtered, cwd);
+}
+module.exports = { BASE, CONTROLS, SNAPSHOTS, treeRecords, fingerprint, controlsEqual, decide, resolveRelease,
+  parseSourcePolicy, readSourcePolicy, resolveConfiguredRelease };
 if (require.main === module) {
   try {
-    const result = resolveRelease({ scope: process.env.RELEASE_SCOPE, event: process.env.RELEASE_EVENT,
+    const result = resolveConfiguredRelease({ scope: process.env.RELEASE_SCOPE, event: process.env.RELEASE_EVENT,
       profile: process.env.WEB_RELEASE_PROFILE, source: process.env.SOURCE_SHA, workflow: process.env.TRUSTED_WORKFLOW_SHA },
     Object.fromEntries(TARGETS.map(name => [name, process.env[`FILTER_${name.toUpperCase()}`]])));
     appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(result).map(([key, value]) => `${key}=${value}\n`).join(''));
