@@ -1,0 +1,104 @@
+{
+  "rsc": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1425,
+      "height": 80,
+      "font": "17px / 28.9px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgba(255, 255, 255, 0.88)",
+      "padding": "0px",
+      "border": "0px solid rgb(179, 179, 179)"
+    },
+    "heading": {
+      "x": 117.5,
+      "y": 160,
+      "width": 162.296875,
+      "height": 63,
+      "font": "700 45px / 63px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgba(0, 0, 0, 0)",
+      "padding": "0px",
+      "border": "0px solid rgb(179, 179, 179)"
+    },
+    "search": {
+      "x": 117.5,
+      "y": 468.78125,
+      "width": 237,
+      "height": 48,
+      "font": "16px / 16px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgb(255, 255, 255)",
+      "padding": "12px 16px 12px 48px",
+      "border": "1px solid rgb(26, 26, 26)"
+    },
+    "card": {
+      "x": 117.5,
+      "y": 617.78125,
+      "width": 1190,
+      "height": 129,
+      "font": "16px / 20.8px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgba(0, 0, 0, 0)",
+      "padding": "0px",
+      "border": "0px solid rgb(179, 179, 179)"
+    },
+    "cards": 24
+  },
+  "original": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1425,
+      "height": 80,
+      "font": "17px / 28.9px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgba(255, 255, 255, 0.88)",
+      "padding": "0px",
+      "border": "0px solid rgb(179, 179, 179)"
+    },
+    "heading": {
+      "x": 117.5,
+      "y": 160,
+      "width": 162.296875,
+      "height": 63,
+      "font": "700 45px / 63px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgba(0, 0, 0, 0)",
+      "padding": "0px",
+      "border": "0px solid rgb(179, 179, 179)"
+    },
+    "search": {
+      "x": 117.5,
+      "y": 468.78125,
+      "width": 237,
+      "height": 48,
+      "font": "16px / 16px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgb(255, 255, 255)",
+      "padding": "12px 16px 12px 48px",
+      "border": "1px solid rgb(26, 26, 26)"
+    },
+    "card": {
+      "x": 117.5,
+      "y": 617.78125,
+      "width": 1190,
+      "height": 129,
+      "font": "16px / 20.8px \"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+      "color": "rgb(51, 51, 51)",
+      "background": "rgba(0, 0, 0, 0)",
+      "padding": "0px",
+      "border": "0px solid rgb(179, 179, 179)"
+    },
+    "cards": 24
+  }
+}

@@ -81,11 +81,30 @@ RUN npm run build --workspace @videoq/web
 RUN if [ "$VITE_DEPLOYMENT_EDITION" = onprem ]; then node apps/web/scripts/check-onprem-build.mjs apps/web/dist; fi
 RUN node apps/web/scripts/nginx-headers.mjs /tmp/security-headers.inc.template
 
+FROM build AS runtime-dependencies
+# Install into an empty tree. Pruning the combined API/web build tree leaves
+# unrelated workspace tools in the image. Omit optional peers as well: the
+# browser auth client does not need Better Auth's drizzle-kit database tooling.
+WORKDIR /runtime
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/docs/package.json apps/docs/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/trpc/package.json packages/trpc/package.json
+COPY packages/domain/package.json packages/domain/package.json
+RUN npm ci --omit=dev --omit=optional --workspace @videoq/web --ignore-scripts --no-audit --no-fund \
+    && mkdir -p apps/web/node_modules \
+    && test ! -e node_modules/drizzle-kit \
+    && test ! -e node_modules/@esbuild-kit/core-utils
 
 FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS runtime
 
 # Refresh the pinned base's Brotli, curl, Expat and libxslt security fixes.
 RUN apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' 'libexpat>=2.10.0-r0' 'libxslt>=1.1.43-r4'
+# The copied Node binary needs libatomic on AMD64 as well as libstdc++.
+RUN apk add --no-cache libstdc++ libatomic
+COPY --from=openssl-security-base /usr/local/bin/node /usr/local/bin/node
+RUN node --version
 # Alpine stable still ships OpenSSL 3.5.9-r0. The official r1 backports fix
 # CVE-2026-88823, CVE-2026-95691, CVE-2026-95692 and CVE-2026-107496.
 RUN apk add --no-cache --upgrade \
@@ -103,6 +122,20 @@ COPY --chmod=755 apps/web/scripts/15-videoq-csp.envsh /docker-entrypoint.d/15-vi
 ENV VIDEOQ_CSP_STORAGE_ORIGINS=""
 
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
+COPY --from=runtime-dependencies /runtime/node_modules /opt/videoq/node_modules
+COPY --from=runtime-dependencies /runtime/apps/web/node_modules /opt/videoq/apps/web/node_modules
+COPY --from=build /workspace/apps/web/build/rsc/server /opt/videoq/apps/web/build/rsc/server
+COPY --from=build /workspace/apps/web/build/rsc/release.json /opt/videoq/apps/web/build/rsc/release.json
+COPY --from=build /workspace/apps/web/package.json /opt/videoq/apps/web/package.json
+COPY apps/web/public/_headers /opt/videoq/apps/web/public/_headers
+COPY apps/web/scripts/rsc-node-server.mjs apps/web/scripts/runtime-security.mjs /opt/videoq/apps/web/scripts/
+COPY --chmod=755 apps/web/scripts/start-web.sh /usr/local/bin/videoq-web
+RUN ln -s /usr/share/nginx/html /opt/videoq/apps/web/dist
+ENV NODE_ENV=production
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=3 CMD node -e 'fetch("http://127.0.0.1/health",{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))'
+ENTRYPOINT ["/usr/local/bin/videoq-web"]
+CMD []
 COPY LICENSE /usr/share/licenses/videoq/LICENSE
 
 EXPOSE 80

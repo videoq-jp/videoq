@@ -1,7 +1,7 @@
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { features } from "@/lib/deployment";
 import { useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import {
@@ -18,7 +18,8 @@ import { trackLandingEvent } from '@/lib/landingAnalytics';
 import { useAuthSession } from '@/lib/authSession';
 import { trpc } from '@/lib/trpc';
 import { useToast } from '@/components/common/feedback';
-import { APP_HEADER_CONTAINER_CLASS } from '@/components/layout/layoutTokens';
+import { AppHeaderView } from './AppHeaderView';
+import { SiteMenuIcon, SiteLanguageArrowIcon } from './SiteHeaderIcons';
 import { cn } from '@/lib/digital-agency/cn';
 import {
   HamburgerMenuButton,
@@ -75,6 +76,7 @@ export function AppNav({ activePage }: AppNavProps) {
 
   const session = useAuthSession();
   const isAuthenticated = Boolean(session.data?.user);
+  const documentHome = !isAuthenticated && !session.isPending;
   const authQuery = useQuery(trpc.account.me.queryOptions(undefined, {
     enabled: isAuthenticated && !session.isPending,
     retry: false,
@@ -103,7 +105,7 @@ export function AppNav({ activePage }: AppNavProps) {
   const switchLocale = (next: Locale) => {
     setPreferredLocale(next);
     const pathWithoutLocale = removeLocalePrefix(location.pathname);
-    routerNavigate(`${addLocalePrefix(pathWithoutLocale, next)}${location.search}${location.hash}`);
+    void routerNavigate(`${addLocalePrefix(pathWithoutLocale, next)}${location.search}${location.hash}`);
     setIsLangOpen(false);
   };
 
@@ -197,23 +199,17 @@ export function AppNav({ activePage }: AppNavProps) {
   });
 
   return (
-    <>
-      <header
-        ref={headerRef}
-        className="site-header w-full"
-      >
-        <div
-          className={`mx-auto w-full ${APP_HEADER_CONTAINER_CLASS}`}
-        >
-          <div className="site-header-content">
+    <AppHeaderView headerRef={headerRef}
+      brand={(
             <Link
               href="/"
+              reloadDocument={documentHome}
               className="site-header-logo text-std-20B-150"
             >
               <BrandLogo />
             </Link>
-
-            <div className="site-header-nav">
+      )}
+      navigation={(
               <nav
                 className="site-header-desktop"
                 aria-label={t('navigation.menu')}
@@ -225,6 +221,7 @@ export function AppNav({ activePage }: AppNavProps) {
                       <li key={key} className="shrink-0">
                         <Link
                           href={href}
+                          reloadDocument={href === '/' ? documentHome : undefined}
                           className="site-header-item"
                           aria-current={isCurrent ? 'page' : undefined}
                         >
@@ -235,7 +232,8 @@ export function AppNav({ activePage }: AppNavProps) {
                   })}
                 </ul>
               </nav>
-
+      )}
+      language={(
               <div ref={langRootRef} className="site-header-desktop relative">
                 <LanguageSelector>
                   <LanguageSelectorButton
@@ -274,8 +272,8 @@ export function AppNav({ activePage }: AppNavProps) {
                   )}
                 </LanguageSelector>
               </div>
-
-              {!isAuthenticated ? (
+      )}
+      session={!isAuthenticated ? (
                 <div className="site-header-desktop">
                   <Link href="/login" className="site-header-item">
                     {t('auth.login.submit')}
@@ -293,7 +291,7 @@ export function AppNav({ activePage }: AppNavProps) {
                   </button>
                 </div>
               )}
-
+      menuButton={(
               <HamburgerMenuButton
                 ref={menuButtonRef}
                 className="site-header-item site-header-toggle"
@@ -313,10 +311,8 @@ export function AppNav({ activePage }: AppNavProps) {
                   </>
                 )}
               </HamburgerMenuButton>
-            </div>
-          </div>
-        </div>
-
+      )}
+    >
         {isMenuOpen ? (
           <>
             <button
@@ -344,6 +340,7 @@ export function AppNav({ activePage }: AppNavProps) {
                         >
                           <Link
                             href={href}
+                            reloadDocument={href === '/' ? documentHome : undefined}
                             className={megaMenuLinkClassName}
                             aria-current={activePage === key ? 'page' : undefined}
                             onClick={closeMenu}
@@ -412,29 +409,8 @@ export function AppNav({ activePage }: AppNavProps) {
             </div>
           </>
         ) : null}
-      </header>
-
-    </>
+    </AppHeaderView>
   );
 }
 
-/** The public digital.go.jp masthead uses thinner icons than the registry button. */
-function SiteMenuIcon({ open = false }: { open?: boolean }) {
-  return (
-    <span className="site-header-toggle-icon" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-        <path d={open
-          ? 'm18.029 5.07-5.87 5.87-5.797-5.8-1.06 1.06 5.797 5.8-5.798 5.798 1.06 1.06 5.799-5.797 5.869 5.869 1.06-1.061L13.22 12l5.87-5.869-1.061-1.06Z'
-          : 'M3 6v1h18V6Zm0 5v1h18v-1Zm0 5v1h18v-1Z'} />
-      </svg>
-    </span>
-  );
-}
-
-function SiteLanguageArrowIcon({ className }: { className?: string }) {
-  return (
-    <svg data-slot="language-selector-arrow-icon" className={className} aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M5 8.67L5.67 8L12 14.33L18.33 8L19 8.67L12 15.67L5 8.67Z" />
-    </svg>
-  );
-}
+export { SiteMenuIcon, SiteLanguageArrowIcon } from './SiteHeaderIcons';

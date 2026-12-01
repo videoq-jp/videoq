@@ -1,0 +1,26 @@
+{
+  "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+  "allIdentical": true,
+  "rows": [
+    {
+      "file": "index.html",
+      "measured": "76e4a49238db755154ee3c4e0ca60e692fc8a437b867a7c6b8c91c371cddd71d",
+      "reproduced": "76e4a49238db755154ee3c4e0ca60e692fc8a437b867a7c6b8c91c371cddd71d"
+    },
+    {
+      "file": "guides.html",
+      "measured": "d223852b5c606e160aec38c5543042ad195bd7d7a7f723c93c6ef0f6f370f0ad",
+      "reproduced": "d223852b5c606e160aec38c5543042ad195bd7d7a7f723c93c6ef0f6f370f0ad"
+    },
+    {
+      "file": "terms.html",
+      "measured": "ceec98e6a4b5faad2cef4052a66907668b246bd1f796ba17cc909f3ccb6fcd34",
+      "reproduced": "ceec98e6a4b5faad2cef4052a66907668b246bd1f796ba17cc909f3ccb6fcd34"
+    },
+    {
+      "file": "pricing.html",
+      "measured": "53d5b99dfd3836b458f4463ce853ca8f5280e0ab4d1116f5b32722d4abe5bb4a",
+      "reproduced": "53d5b99dfd3836b458f4463ce853ca8f5280e0ab4d1116f5b32722d4abe5bb4a"
+    }
+  ]
+}

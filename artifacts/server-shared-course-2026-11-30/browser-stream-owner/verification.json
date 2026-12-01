@@ -1,0 +1,32 @@
+{
+  "applicationSource": "93baefdd",
+  "fixtureBase": "3779e242",
+  "browser": "Chrome CUA",
+  "locale": "en",
+  "mode": "desktop",
+  "api": "loopback synthetic SSE and identity fixtures",
+  "verified": [
+    "Member question and OLD OWNER PARTIAL ANSWER visible before completion",
+    "Real cross-tab cookie/storage owner change to admin",
+    "Old SSE Request signal aborted; old question/partial removed",
+    "Late tail enqueued upstream after abort; old content does not reappear",
+    "Admin new question receives the normal fixture answer"
+  ],
+  "streamRequests": 2,
+  "oldQuestionRequests": 1,
+  "newQuestionRequests": 1,
+  "conversationIdsDistinct": true,
+  "requestAborted": true,
+  "readableStreamCancelObserved": false,
+  "lateTailEnqueuedUpstream": true,
+  "lateTailDeliveryToBrowser": "not proven; original HTTP request was aborted",
+  "productionCodeChanged": false,
+  "fixtureLogNote": "Raw run used tailDelivered to record local enqueue only. Source now calls this tailEnqueued; raw evidence is preserved unchanged.",
+  "remaining": [
+    "Pending-send ownership changes",
+    "Other locale/device combinations",
+    "QA write acceptance",
+    "Real BFCache",
+    "Real backend and remaining #1816 scope"
+  ]
+}

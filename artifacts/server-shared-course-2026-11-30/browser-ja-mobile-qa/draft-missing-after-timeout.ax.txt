@@ -1,0 +1,3 @@
+Browser tab: 1741252809, Title: "計測用の講座 | VideoQ", URL: "http://127.0.0.1:61063/share/ja-mobile-qa-matrix".
+There has been no change in the accessibility tree.
+The focused UI element is 38 tab (selected, settable, boolean) Q&A, Value: 1

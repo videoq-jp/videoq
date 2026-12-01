@@ -1,0 +1,30 @@
+{
+  "source": "846c4726bf39a7cc47e803b831958a97efe6f4eb",
+  "scope": "Root session admission context wired into course selection; main course detail Server page remains unconnected",
+  "checks": {
+    "focused": {
+      "files": 3,
+      "passed": 52
+    },
+    "coverage": {
+      "files": 174,
+      "passed": 1927,
+      "lines": 95.58,
+      "branches": 86
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "unchangedJavascriptRegressionBudgets": "passed"
+  },
+  "browserAcceptance": false,
+  "mediaPosition": "Same native selected ID and lifetime restores paused position after canplay, clamped to refreshed duration; no autoplay. Different owner or video discards it. YouTube position preservation not verified."
+}

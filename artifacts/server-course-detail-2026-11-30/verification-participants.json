@@ -1,0 +1,40 @@
+{
+  "source": "bc0b7cf1e4016ad78546d07339e7be6579b6377e",
+  "scope": "Deferred existing participants dialog and prepared menu, with owner/role/course/locale admission and shared course lease; main detail Server route remains unconnected",
+  "checks": {
+    "coverage": {
+      "files": 189,
+      "passed": 2094,
+      "lines": 96.08,
+      "branches": 86.76
+    },
+    "typecheck": "passed",
+    "lint": "passed, final added tests also linted",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Actual prepared participants menu under nested edit/share providers opens original participants dialog only on activation",
+    "Protected invite writes expected course ID and recipients, updates original form and revalidates Router",
+    "Shared lease blocks sharing and video removal; close restores trigger focus and releases lease",
+    "Expected account, course ID, owner role and locale gate private reads",
+    "Admission pause retains draft and disables original form; old confirmation after course 3→4→3 cannot write",
+    "Successful invite is not resent when root refresh fails; existing error toast reports refresh failure",
+    "Unmount drops late invite callback and root refresh"
+  ],
+  "notAcceptance": [
+    "Main detail Server route and full header/dashboard/chat/history integration remain incomplete",
+    "No new original-main static DOM comparison or real browser comparison performed for participants in this stage",
+    "No final detail initial JS/Flight/CPU/transfer or full history/BFCache acceptance",
+    "Shared-course, video-detail and admin remain above final JS targets",
+    "Worker pre-header HTTP/1 cancellation remains the existing TODO"
+  ]
+}

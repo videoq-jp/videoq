@@ -1,0 +1,29 @@
+{
+  "environment": "Synthetic local workerd; test transport detaches the old abort signal and fully reads its response",
+  "held": {
+    "phase": "ready",
+    "bytes": 12500,
+    "status": 200
+  },
+  "before": {
+    "h1": "計測ユーザー",
+    "hidden": true,
+    "state": "loading",
+    "snapshot": "87d1766e-40b4-414c-9058-6e8a83b21694",
+    "aborted": true
+  },
+  "after": {
+    "h1": "更新後ユーザー",
+    "hidden": false,
+    "state": "idle",
+    "snapshot": "6b540a48-1f9e-427b-9e5f-220d33e665fb",
+    "read": {
+      "id": "reproducible-full",
+      "bytes": 12500,
+      "status": 200
+    },
+    "stalePaint": false,
+    "frames": 129
+  },
+  "observedAt": "2026-11-29T15:46:33.509Z"
+}

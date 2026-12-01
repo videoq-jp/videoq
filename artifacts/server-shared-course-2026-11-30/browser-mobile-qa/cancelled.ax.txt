@@ -1,0 +1,46 @@
+Browser tab: 1741252805, Title: "計測用の講座 | VideoQ", URL: "http://127.0.0.1:59337/en/share/mobile-qa-matrix".
+0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:59337/en/share/mobile-qa-matrix
+	1 container
+		2 link Description: VideoQ, Value: 127.0.0.1:59337/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+		6 container
+			7 text 1.00
+			8 container
+				9 button
+				10 button
+				11 pop up button
+				12 slider 動画シークバー
+			13 heading 計測用の講義動画, Value: 2
+				14 text 計測用の講義動画
+			15 button (expanded) Hide video, Secondary Actions: Collapse
+		16 container
+			17 tab group Course panel
+				18 tab (selectable, settable, boolean) Ask AI, Value: 0
+				19 tab (selectable, settable, boolean) Videos, Value: 0
+				20 tab (selected, settable, boolean) Course info, Value: 1
+			21 container Course info
+				22 container
+					23 tab group Course details
+						24 tab (selectable, settable, boolean) Overview, Value: 0
+						25 tab (selected, settable, boolean) Q&A, Value: 1
+					26 container Q&A
+						27 heading Questions in this course (0), Value: 3
+							28 text Questions in this course (0)
+						29 button Ask a question
+						30 container
+							31 text Search course questions
+							32 search text field (settable) Search course questions
+							33 button Search
+						34 container
+							35 checkbox Description: Current lecture, Value: 0
+							36 text Current lecture
+						37 container
+							38 checkbox Description: Unanswered only, Value: 0
+							39 text Unanswered only
+						40 combo box (collapsed) Description: Sort questions, Value: Most recent, Secondary Actions: Expand
+							41 text Most recent
+						42 text No questions yet. Be the first to ask.
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:59337/en/share/mobile-qa-matrix

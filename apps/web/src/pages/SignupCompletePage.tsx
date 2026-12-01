@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -30,7 +30,7 @@ export default function SignupCompletePage({ method }: { method: 'google' | 'ema
     if (new URL(next, window.location.origin).pathname === OAUTH_AUTHORIZE_PATH) {
       window.location.replace(next);
     } else {
-      navigate(next, { replace: true });
+      void navigate(next, { replace: true });
     }
   }, [callbackFailed, session.isPending, session.error, userId, verificationReady, method, navigate, next]);
 

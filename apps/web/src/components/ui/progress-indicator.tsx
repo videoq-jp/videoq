@@ -39,6 +39,8 @@ const progressIndicatorKeyframes = `
 }
 `
 
+const progressIndicatorStyles = <style dangerouslySetInnerHTML={{ __html: progressIndicatorKeyframes }} />
+
 type ProgressIndicatorProps = Omit<
   React.ComponentProps<"div">,
   "role" | "type"
@@ -73,9 +75,7 @@ const ProgressIndicator = React.forwardRef<
 
     return (
       <>
-        <style
-          dangerouslySetInnerHTML={{ __html: progressIndicatorKeyframes }}
-        />
+        {progressIndicatorStyles}
         <div
           ref={ref}
           data-slot="progress-indicator"

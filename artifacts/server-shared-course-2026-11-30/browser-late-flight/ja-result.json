@@ -1,0 +1,93 @@
+{
+  "url": "http://videoq-fidelity.localhost:65012/share/late-browser-ja",
+  "body": "共有講座の読み込みに失敗しました\n\nホームに戻る",
+  "videos": 0,
+  "inputs": 0,
+  "privateDiagnostic": false,
+  "mutations": [
+    {
+      "at": 556.6999999880791,
+      "videos": 0,
+      "inputs": 1,
+      "error": false
+    },
+    {
+      "at": 595.7999999523163,
+      "videos": 0,
+      "inputs": 1,
+      "error": false
+    },
+    {
+      "at": 9653.799999952316,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 10483.899999976158,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 10497,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 10605.599999964237,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 10729.099999964237,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14153.099999964237,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14162,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14163.099999964237,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14163.399999976158,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14163.699999988079,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14164.299999952316,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    },
+    {
+      "at": 14165.099999964237,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    }
+  ]
+}

@@ -51,6 +51,9 @@ export function fixturePage(items, input = {}) {
 export function fixtureProcedure(name, input = {}, { origin = 'http://127.0.0.1:4180', uploaded = false, conversationId } = {}) {
   switch (name) {
     case 'account.me': return fixtureProfile;
+    case 'account.connectedApps': return [];
+    case 'account.integrationApiKeys': return [];
+    case 'account.searchApiKeyStatus': return { has_api_key: false };
     case 'billing.plans': return plans;
     case 'videos.list': return fixturePage([fixtureVideo, ...(uploaded ? [{ ...fixtureVideo, id: 8, title: 'preview' }] : [])]
       .filter(video => !input.q || video.title.includes(input.q)).filter(video => !input.status || input.status.split(',').includes(video.status)), input);

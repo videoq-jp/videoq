@@ -3,6 +3,7 @@ import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { TRPCClientError } from '@trpc/client';
 import { getApiError } from '../api-error';
 import { startLandingVisit, completeSignupTracking } from '../landingAnalytics';
+import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
 
 vi.unmock('@/lib/api');
 
@@ -213,6 +214,25 @@ describe('ApiClient protocol adapters', () => {
     vi.restoreAllMocks();
   });
 
+  it('hides server-owned content before logout and requests a fresh server check if logout fails', async () => {
+    const events: string[] = [];
+    const changing = () => { events.push('changing'); };
+    const checking = () => { events.push('checking'); };
+    window.addEventListener(SESSION_CHANGING_EVENT, changing);
+    window.addEventListener(SESSION_CHECK_EVENT, checking);
+    try {
+      authClientMock.signOut.mockImplementationOnce(async () => {
+        expect(events).toEqual(['changing']);
+        throw new Error('Unavailable');
+      });
+      await expect(client.logout()).rejects.toThrow('Unavailable');
+      expect(events).toEqual(['changing', 'checking']);
+    } finally {
+      window.removeEventListener(SESSION_CHANGING_EVENT, changing);
+      window.removeEventListener(SESSION_CHECK_EVENT, checking);
+    }
+  });
+
   it('rejects logout when Better Auth returns an error', async () => {
     authClientMock.signOut.mockResolvedValueOnce({
       data: null, error: { message: 'Session could not be revoked', code: 'SIGN_OUT_FAILED' },
@@ -415,6 +435,19 @@ describe('ApiClient protocol adapters', () => {
     expect(uploadedFile.name).toBe(name);
     expect(uploadedFile.type).toBe(expectedType);
     expect(uploadedFile.size).toBe(file.size);
+  });
+
+  it('does not create a download after cancellation while the CSV body is arriving', async () => {
+    const controller = new AbortController();
+    let finish!: (blob: Blob) => void;
+    const response = new Response('data');
+    vi.spyOn(response, 'blob').mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    fetchMock.mockResolvedValueOnce(response);
+    const createUrl = vi.fn(); global.URL.createObjectURL = createUrl;
+    const download = client.exportChatHistoryCsv(1, controller.signal);
+    await vi.waitFor(() => expect(finish).toBeDefined()); controller.abort(); finish(new Blob(['data']));
+    await expect(download).rejects.toMatchObject({ name: 'AbortError' }); expect(createUrl).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/chat/courses/1/history.csv`, expect.objectContaining({ signal: controller.signal }));
   });
 
   it.each([false, true])('cleans up CSV download resources even if the click fails (%s)', async (clickFails) => {

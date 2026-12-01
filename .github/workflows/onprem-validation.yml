@@ -122,6 +122,10 @@ jobs:
           path: artifacts/onprem-build/
           if-no-files-found: error
           retention-days: 30
+      - name: Verify web image security headers and storage CSP
+        run: |
+          node --test apps/web/scripts/test-nginx-headers.mjs
+          node apps/web/scripts/test-nginx.mjs videoq-web:onprem-ci
       - name: Install pinned K3s operator tools
         if: inputs.validate_lifecycle
         run: bash scripts/onprem/install-tools.sh
@@ -136,6 +140,7 @@ jobs:
         timeout-minutes: 10
         env:
           VIDEOQ_ONPREM_LIFECYCLE: '1'
+          VIDEOQ_ONPREM_DIAGNOSTICS: ${{ runner.temp }}/installer-diagnostics
         run: python3 -m unittest discover -s scripts/onprem -p test_lifecycle.py -v
       - name: Install Chromium for single-server citation playback
         if: inputs.validate_lifecycle
@@ -158,10 +163,6 @@ jobs:
       - name: Exercise production API image over HTTP
         working-directory: apps/api
         run: node scripts/smoke-node.mjs videoq-api:onprem-ci
-      - name: Verify web image security headers and storage CSP
-        run: |
-          node --test apps/web/scripts/test-nginx-headers.mjs
-          node apps/web/scripts/test-nginx.mjs videoq-web:onprem-ci
       - name: Exercise migration command and worker imports in production images
         run: |
           docker run --rm --network host --env DATABASE_URL videoq-api:onprem-ci sh scripts/db-migrate.sh

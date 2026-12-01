@@ -1,0 +1,47 @@
+{
+  "baseCommit": "e5ce34c3",
+  "changes": [
+    "Separate private CourseSelection admission adapter from shared PreparedCourseSelection core",
+    "Reuse immutable empty notification body without changing original markup",
+    "Tighten both shared regression limits from 579000 to 150000 bytes; forbid private adapter in initial shared closure"
+  ],
+  "verification": {
+    "applicationAndRscBuild": "passed",
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "targetedUnitTests": {
+      "files": 8,
+      "passed": 86
+    },
+    "fullCoverage": {
+      "files": 208,
+      "tests": 2284,
+      "linesPercent": 96.1,
+      "branchesPercent": 86.95
+    },
+    "nodeHttpFlight": {
+      "passed": 45
+    },
+    "workerHttpFlight": {
+      "passed": 16,
+      "knownTodo": 1,
+      "hydrationProbe": false
+    },
+    "javascriptAccounting": {
+      "passed": 9
+    },
+    "allExistingRegressionBudgets": "passed",
+    "sharedJaGzipBytes": 149858,
+    "sharedEnGzipBytes": 149492,
+    "bothSharedTargetsPassed": true,
+    "privateJaGzipBytes": 177331,
+    "privateEnGzipBytes": 176498
+  },
+  "testCorrection": "Initial scoped run used old CourseSelection mock path in SharedCourseLearning tests; moved the mock to PreparedCourseSelection without changing assertions. Scoped recheck and full suite passed.",
+  "browserRevocation": "Both locales remove video/input and sanitize the error after explicit session-check notification and real Flight response; see browser-revocation/README.md",
+  "limits": [
+    "Static individual gzip sums, not wire transfer or CPU/CWV",
+    "Browser test uses synthetic API and explicit application notification, not real BFCache or cross-tab auth notification",
+    "Owner switching, late Flight, QA writes, full original operation parity, transfer/CPU and remaining #1816 routes remain incomplete"
+  ]
+}

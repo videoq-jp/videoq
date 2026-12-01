@@ -1,0 +1,2 @@
+{"kind": "trpc", "path": "/api/trpc/courses.get,chat.history", "input": "{\"0\": {\"id\": 42}, \"1\": {\"courseId\": 42, \"limit\": 100, \"offset\": 0}}"}
+{"kind": "csv", "path": "/api/chat/courses/42/history.csv"}

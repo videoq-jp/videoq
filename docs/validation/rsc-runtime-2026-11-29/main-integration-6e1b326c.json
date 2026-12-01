@@ -1,0 +1,60 @@
+{
+  "status": "local integration checks passed; final browser and new native CI acceptance remain pending",
+  "parents": {
+    "branch": "d458a97b26f8f5ac467f19ccfe229a145992732f",
+    "incomingMain": "6e1b326cedf2d9c7f248081fe9b69d9aee5042c8"
+  },
+  "toolchain": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "resolution": "Preserve incoming dependency updates and RSC exact pins; remove obsolete react-router-dom and stale router lock entries; regenerate lock without force or legacy peer resolution. Fresh independent npm ci succeeded.",
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "unit": {
+      "files": 135,
+      "passed": 1620
+    },
+    "node": {
+      "passed": 21
+    },
+    "worker": {
+      "passed": 4,
+      "todo": 1,
+      "limitation": "Existing pre-header HTTP disconnect cancellation does not produce fixture_api_cancelled; explicit Request abort passes."
+    },
+    "policy": {
+      "passed": 30
+    }
+  },
+  "browserExecuted": false,
+  "productionDeployed": false,
+  "logs": {
+    "ci-install": {
+      "sha256": "2ab0865952c9d913de18221af1cdf9ebc298f0d2aeacc970cb274688d1e48e65"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "c772889270d3d8ab486054bdc16317efac08c74dec11e0d09a844dff14b1fe85"
+    },
+    "build": {
+      "sha256": "2eecddcd81fe1a6f3bda39bb04facda36573e0bd8ba2d181df284860b2ecac6b"
+    },
+    "unit": {
+      "sha256": "b493e08fa8c0db752f1f6a795f220b6dbb8a72f261bfe66847562abd0dffc0fe"
+    },
+    "node": {
+      "sha256": "f8a6e7ed21b178e5795186c4b00c0e1e95d59e85d74b7170a489c3d944506324"
+    },
+    "worker": {
+      "sha256": "94dac5cd5d542be73af26c6f4f9f5861e6790e1ae773d736dc8670e4408dbac7"
+    },
+    "policy": {
+      "sha256": "7e20ab50a06f1b786dee4424763114b851d4e9a78144657cf0e723c158cb83de"
+    }
+  }
+}

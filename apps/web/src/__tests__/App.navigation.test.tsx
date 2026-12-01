@@ -1,12 +1,12 @@
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 import App from '@/App';
 import i18n from '@/i18n/config';
 import { trpc } from '@/lib/trpc';
 
 // Exercise the real router, translated links, and persistent layout together.
-vi.unmock('react-router-dom');
+vi.unmock('react-router');
 vi.unmock('react-i18next');
 vi.unmock('@/lib/i18n');
 vi.unmock('@/components/layout/AppNav');
@@ -112,6 +112,16 @@ it.each(['/', '/en/'])('renders the landing page immediately while the session i
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
 });
 
+// Observe React's click handling before cancelling the browser default action.
+// JSDOM cannot follow a real document navigation.
+function expectsNativeDocument(link: HTMLElement) {
+  let prevented = true;
+  const observe = (event: MouseEvent) => { prevented = event.defaultPrevented; event.preventDefault(); };
+  document.addEventListener('click', observe, { once: true });
+  fireEvent.click(link);
+  expect(prevented).toBe(false);
+}
+
 it('keeps the same layout and intercepts navigation while the dashboard module loads', async () => {
   renderApp();
   await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
@@ -171,7 +181,6 @@ it.each(['ja', 'en'] as const)('preserves the layout across standard pages and h
     ['navigation.home', '/', 'home.welcome.greeting'],
     ['navigation.videoLibrary', '/videos', 'videos.list.title'],
     ['navigation.coursesNav', '/videos/courses', 'videos.courses.title'],
-    ['navigation.pricing', '/pricing', 'pricing.title'],
   ]) {
     const link = within(nav).getByRole('link', { name: i18n.t(label) });
     expect(fireEvent.click(link)).toBe(false);
@@ -182,6 +191,10 @@ it.each(['ja', 'en'] as const)('preserves the layout across standard pages and h
     expect(screen.getByRole('contentinfo')).toBe(footer);
     expect(screen.getAllByRole('main')).toHaveLength(1);
   }
+  const pricing = within(nav).getByRole('link', { name: i18n.t('navigation.pricing') });
+  expect(pricing).toHaveAttribute('href', locale === 'en' ? '/en/pricing' : '/pricing');
+  expectsNativeDocument(pricing);
+  expect(window.location.pathname).toBe(locale === 'en' ? '/en/videos/courses' : '/videos/courses');
 });
 
 it.each([
@@ -202,8 +215,9 @@ it('keeps navigation available after an API failure and allows leaving the page'
   renderApp('/videos');
   await screen.findByText('Network error');
   const nav = primaryNav();
-  expect(fireEvent.click(within(nav).getByRole('link', { name: i18n.t('navigation.pricing') }))).toBe(false);
-  await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
+  const pricing = within(nav).getByRole('link', { name: i18n.t('navigation.pricing') });
+  expect(pricing).toHaveAttribute('href', '/pricing');
+  expectsNativeDocument(pricing);
   expect(primaryNav()).toBe(nav);
 });
 
@@ -351,4 +365,13 @@ it('contains a page render error inside the layout and recovers on navigation', 
   } finally {
     errorLog.mockRestore();
   }
+});
+
+
+it('leaves the app through a native public home link for a known anonymous session', async () => {
+  globalThis.__setMockAuthSession(null);
+  renderApp('/pricing');
+  await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
+  expectsNativeDocument(homeLink());
+  expect(window.location.pathname).toBe('/pricing');
 });

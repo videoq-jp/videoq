@@ -1,7 +1,48 @@
-import { render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { fireEvent, render, screen } from '@testing-library/react'
 import LandingPage from '../LandingPage'
 
 describe('LandingPage', () => {
+  it('renders the original video overlay and audience button layout', () => {
+    const { container } = render(<LandingPage staticDocument />)
+    expect(container.querySelector('video')).not.toHaveAttribute('controls')
+    expect(container.querySelector('video')).toHaveAttribute('preload', 'none')
+    expect(screen.getByRole('button', { name: 'landing.film.play' })).toBeInTheDocument()
+    expect(container.querySelectorAll('.lp-use-detail')).toHaveLength(1)
+    const panels = container.querySelectorAll<HTMLElement>('[data-public-use-panel]')
+    expect(panels).toHaveLength(3)
+    expect([...panels].filter(panel => !panel.hidden)).toHaveLength(1)
+    expect(container.querySelectorAll('.lp-use-options button')).toHaveLength(3)
+    expect(container.querySelector('.lp-use-detail > summary')).toBeNull()
+    expect(container.querySelector('.lp-free-limits')).not.toBeNull()
+  })
+
+  it('switches pre-rendered audience content without mounting React', async () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToStaticMarkup(<LandingPage staticDocument />)
+    document.body.append(host)
+    try {
+      await import('../../public-document')
+      const options = host.querySelectorAll<HTMLButtonElement>('[data-public-use]')
+      for (const option of options) {
+        fireEvent.click(option.querySelector('span')!)
+        expect(option).toHaveAttribute('aria-pressed', 'true')
+        const visible = [...host.querySelectorAll<HTMLElement>('[data-public-use-panel]')].filter(panel => !panel.hidden)
+        expect(visible).toHaveLength(1)
+        expect(visible[0].dataset.publicUsePanel).toBe(option.dataset.publicUse)
+        expect([...options].filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+      }
+    } finally { host.remove() }
+  })
+
+  it('keeps the legacy audience selection behavior', () => {
+    const { container } = render(<LandingPage />)
+    fireEvent.click(screen.getByRole('button', { name: 'landing.uses.training.label' }))
+    expect(screen.getByRole('button', { name: 'landing.uses.training.label' })).toHaveAttribute('aria-pressed', 'true')
+    expect(container.querySelectorAll('.lp-use-panel')).toHaveLength(1)
+    expect(container.querySelector('.lp-use-panel h3')).toHaveTextContent('landing.uses.training.title')
+  })
+
   it('renders the product heading, not a login heading', () => {
     render(<LandingPage />)
 

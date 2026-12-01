@@ -244,6 +244,7 @@ services:
   # Production build of frontend (nginx static). Not Vite HMR.
   web:
     environment:
+      VIDEOQ_API_ORIGIN: http://api:8787
       VIDEOQ_CSP_STORAGE_ORIGINS: http://127.0.0.1:${GARAGE_S3_PORT:-9000} http://localhost:${GARAGE_S3_PORT:-9000}
     build:
       context: .
@@ -286,7 +287,7 @@ services:
       - videoq-network
     restart: unless-stopped
 
-  # Edge: / → nginx static, /api → Hono
+  # Edge: / → nginx static / Node RSC, /api → Hono
   gateway:
     image: caddy:2-alpine
     container_name: videoq-gateway

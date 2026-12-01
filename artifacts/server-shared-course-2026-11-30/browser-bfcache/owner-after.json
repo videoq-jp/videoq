@@ -1,0 +1,25 @@
+{
+  "probe": null,
+  "navigation": [
+    {
+      "type": "back_forward",
+      "notRestoredReasons": {
+        "src": null,
+        "id": null,
+        "url": "http://videoq-fidelity.localhost:53316/en/share/bfcache-owner-browser",
+        "name": null,
+        "reasons": [
+          {
+            "reason": "response-cache-control-no-store"
+          },
+          {
+            "reason": "response-cache-control-no-store-with-js-network-request"
+          }
+        ],
+        "children": []
+      }
+    }
+  ],
+  "value": "",
+  "text": "VideoQ\n計測用の講座\nPublic share link\n計測用の講義動画\nOverview\nQ&A\nOverview\n\n固定データで初期表示と操作を計測します。\n\nAbout this course\n\n固定データの講座です。\n\nVideos\nAsk AI\nAI Assistant\n\nHello! Ask me anything about your videos."
+}

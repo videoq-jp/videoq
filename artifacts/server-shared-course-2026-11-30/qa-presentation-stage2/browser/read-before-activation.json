@@ -1,0 +1,86 @@
+{
+  "probe": {
+    "id": "ae2699e2-f3c7-4f0e-b705-1e218c0ff083",
+    "timeOrigin": 1796031083338.1,
+    "events": []
+  },
+  "timeOrigin": 1796031083338.1,
+  "width": 390,
+  "height": 844,
+  "url": "http://videoq-fidelity.localhost:50149/share/resize-read-stage2",
+  "fields": [
+    {
+      "tag": "INPUT",
+      "value": "",
+      "disabled": false,
+      "visible": true
+    }
+  ],
+  "forms": 0,
+  "headings": [
+    "計測用の講座",
+    "計測用の講義動画",
+    "概要",
+    "この講座について"
+  ],
+  "tabs": [
+    {
+      "text": "AIに質問",
+      "selected": "false"
+    },
+    {
+      "text": "動画一覧",
+      "selected": "false"
+    },
+    {
+      "text": "講座情報",
+      "selected": "true"
+    },
+    {
+      "text": "概要",
+      "selected": "true"
+    },
+    {
+      "text": "Q&A",
+      "selected": "false"
+    }
+  ],
+  "resources": [
+    {
+      "name": "http://videoq-fidelity.localhost:50149/assets/entry.rsc-DeYM1fry.js",
+      "entryType": "resource",
+      "startTime": 143.10000002384186,
+      "duration": 79.10000002384186,
+      "navigationId": 2244,
+      "initiatorType": "other",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/javascript",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 143.10000002384186,
+      "domainLookupStart": 143.10000002384186,
+      "domainLookupEnd": 143.10000002384186,
+      "connectStart": 143.10000002384186,
+      "secureConnectionStart": 0,
+      "connectEnd": 143.10000002384186,
+      "requestStart": 212.80000001192093,
+      "responseStart": 217,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 217,
+      "responseEnd": 222.20000004768372,
+      "transferSize": 535,
+      "encodedBodySize": 235,
+      "decodedBodySize": 235,
+      "responseStatus": 200,
+      "serverTiming": []
+    }
+  ]
+}

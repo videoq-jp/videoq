@@ -1,0 +1,171 @@
+{
+  "runId": 46311549476,
+  "url": "https://github.com/videoq-jp/videoq/actions/runs/46311549476",
+  "sourceCommit": "a49647e1e7d2163cfe2b9b0ec8ff6ca581c8ba79",
+  "actualCheckout": "6de66017af5ec82c0373dc58c403c4a0f548b1bf",
+  "sourceAndCheckoutTree": "72120cfe9a66fe66d7b0fdbfd20efb376f63b39b",
+  "treeEqualityVerified": true,
+  "conclusion": "success",
+  "storybook": {
+    "filesPassed": 66,
+    "storiesPassed": 866,
+    "jobId": 141498901095,
+    "logSha256": "13f99a51047ea8162ccee24e501e61593f2f7bb7cf126b91676295337b1af6ad"
+  },
+  "jobs": [
+    {
+      "name": "Detect Changes",
+      "id": 141498860378,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Supply Chain Security",
+      "id": 141498860713,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Deployment Security Tests",
+      "id": 141498860780,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "delivery-regression / Deployed consumers and browser CORS",
+      "id": 141498860873,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "whisper-candidate-publish",
+      "id": 141498861940,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "whisper-candidate-dispatch",
+      "id": 141498861955,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Documentation Build",
+      "id": 141498901051,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Storybook",
+      "id": 141498901095,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Tests",
+      "id": 141498901100,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Lint & Type Check",
+      "id": 141498901106,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Build",
+      "id": 141498901118,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Container Validation",
+      "id": 141498901517,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Terraform Plan",
+      "id": 141498901610,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Moodle installed acceptance",
+      "id": 141498902277,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "container-checks",
+      "id": 141498902279,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Worker hashlib backport (native AMD64)",
+      "id": 141498902959,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Local Inference Basic Checks",
+      "id": 141498903001,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "operations-fixture",
+      "id": 141498903061,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Hono (apps/api)",
+      "id": 141498903121,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "lab-gitops",
+      "id": 141498903210,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "On-prem Validation",
+      "id": 141498903266,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Worker Python",
+      "id": 141498903370,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "terraform-checks",
+      "id": 141498903432,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Frontend Coverage",
+      "id": 141499662251,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "CI Success",
+      "id": 141499834144,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limits": [
+    "Certifies the preparation source, not later selection/playback changes.",
+    "Existing stories do not replace final RSC/original visual, physical input or performance acceptance."
+  ]
+}

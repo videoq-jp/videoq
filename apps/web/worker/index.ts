@@ -2,11 +2,13 @@ import { NOT_FOUND_COPY, resolveFirstByteCopy } from '../src/lib/pageCopy';
 import headerRules from '../public/_headers';
 import { collectLandingEvent } from './landing-events';
 import { serveLandingVideo } from './landing-media';
+import { hasSessionCookie, isPersonalizablePublicDocument } from '../scripts/runtime-security.mjs';
 import {
   absoluteUrl,
   hreflangEntries,
   isNoindexPath,
   isPublicPath,
+  isKnownPath,
 } from '../src/lib/seo';
 
 function splitLocale(pathname: string): { locale: 'en' | 'ja'; path: string } {
@@ -26,7 +28,7 @@ function isHtml(response: Response): boolean {
   return (response.headers.get('content-type') ?? '').includes('text/html');
 }
 
-async function serve(request: Request, env: WebEnv): Promise<Response> {
+export async function serve(request: Request, env: WebEnv, render?: (request: Request) => Promise<Response>): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
 
@@ -69,16 +71,33 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
   }
 
   const { locale, path } = splitLocale(pathname);
+  // Static hits are served without invoking this Worker. A miss must remain a
+  // non-HTML 404, rather than becoming an application shell with immutable TTL.
+  const opaqueTokenPage = /^\/(?:share|course-invitations)\/[^/]+$/.test(path);
+  const fileRequest = /\.[^/]+$/.test(pathname) && !opaqueTokenPage && !pathname.endsWith('.rsc') && !pathname.endsWith('.manifest') && !isPersonalizablePublicDocument(pathname);
+  if (pathname.startsWith('/assets/') || fileRequest) {
+    const original = await env.ASSETS.fetch(request);
+    if (original.status < 400 && !isHtml(original)) return original;
+    await original.body?.cancel();
+    return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+  }
   // One URL per page, so crawlers never split signals across slash variants.
   if (pathname === '/en' || (pathname.length > 1 && pathname !== '/en/' && pathname.endsWith('/'))) {
     url.pathname = pathname === '/en' ? '/en/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
     return Response.redirect(url.href, 301);
   }
+  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || path === '/pricing' || !isPublicPath(path) || ((path === '/' || isPersonalizablePublicDocument(pathname)) && hasSessionCookie(request.headers.get('Cookie'))))) {
+    // Keep static resources on the asset path, including a real 404 for missing
+    // chunks. Only page/protocol requests enter the request-scoped renderer.
+    if (!pathname.startsWith('/assets/') && (opaqueTokenPage || !/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || (isPersonalizablePublicDocument(pathname) && hasSessionCookie(request.headers.get('Cookie'))))) {
+      return render(request);
+    }
+  }
   const shell = () => env.ASSETS.fetch(new URL('/app-shell', url));
   // HTMLRewriter cannot transform the bodyless response to HEAD. Render as GET;
   // the response wrapper below drops the body again.
   const assetRequest = request.method === 'HEAD' ? new Request(request, { method: 'GET' }) : request;
-  const isApp = !isPublicPath(path) && isNoindexPath(path);
+  const isApp = !isPublicPath(path) && isNoindexPath(path) && isKnownPath(path);
   let response = isApp ? await shell() : await env.ASSETS.fetch(assetRequest);
   // Unknown paths answer 404 and the same React app renders the message. The
   // shell's own URL lands here too, so it cannot be indexed as a page.

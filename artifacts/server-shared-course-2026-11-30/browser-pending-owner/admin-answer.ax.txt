@@ -1,0 +1,65 @@
+Browser tab: 1741252738, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:51590/en/share/pending-owner-browser".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:51590/en/share/pending-owner-browser
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:51590/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+	6 container
+		7 container
+			33 text 1.00
+			35 container
+				36 button
+				37 button
+				38 pop up button
+			39 slider 動画シークバー
+		40 heading 計測用の講義動画, Value: 2
+			41 text 計測用の講義動画
+		17 tab group Course details
+			18 tab (selected, settable, boolean) Overview, Value: 1
+			19 tab (selectable, settable, boolean) Q&A, Value: 0
+		20 container Overview
+			42 container
+				43 heading Overview, Value: 3
+					44 text Overview
+				45 text 固定データで初期表示と操作を計測します。
+			46 container
+				47 heading About this course, Value: 3
+					48 text About this course
+				49 text 固定データの講座です。
+		29 tab group Course panel
+			30 tab (selectable, settable, boolean) Videos, Value: 0
+			31 tab (selected, settable, boolean) Ask AI, Value: 1
+		32 container Ask AI
+			50 text AI Assistant
+			51 text Hello! Ask me anything about your videos.
+			55 text Admin question after pending handoff
+			56 text AI Assistant
+			57 text Searched lecture videos
+			58 button (collapsed) Description: Searched lecture videos。Tool activity, Secondary Actions: Expand
+			59 container
+				60 text 計測用の回答です。 太字 と数式 
+				61 container
+					62 text 𝑥 2
+				63 text  を表示します。
+			64 table
+				65 row
+					66 cell
+						67 text 項目
+					68 cell
+						69 text 値
+				70 row
+					71 cell
+						72 text 固定データ
+					73 cell
+						74 text 1
+			75 container
+				76 text 元の場面を確認できます。
+				77 button 計測用の講義動画 00:00:00,100
+			78 checkbox Description: Good, Value: 0
+			79 checkbox Description: Bad, Value: 0
+			52 container
+				53 text field (settable) Type a message...
+				54 button (disabled) Send
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:51590/en/share/pending-owner-browser

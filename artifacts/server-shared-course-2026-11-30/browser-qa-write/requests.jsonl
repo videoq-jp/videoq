@@ -1,0 +1,46 @@
+{"kind":"fixture-owner-change","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"qa-write-browser\"}}"}
+{"kind":"shared-authorize","slugs":["qa-write-browser"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"qa-write-browser\"}}"}
+{"kind":"shared-authorize","slugs":["qa-write-browser"],"revokedSlugs":[]}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"qa-write-browser","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"qa-request","owner":"member","procedure":"qa.ask","input":{"courseId":42,"shareSlug":"qa-write-browser","title":"Member published question","body":"Synthetic question details","videoId":7}}
+{"kind":"qa-committed","owner":"member","procedure":"qa.ask","result":{"id":"11111111-1111-4111-8111-000000000001"}}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"qa-write-browser","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"qa-request","owner":"member","procedure":"qa.get","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","offset":0,"limit":20}}
+{"kind":"qa-request","owner":"member","procedure":"qa.reply","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","body":"Member published answer"}}
+{"kind":"qa-committed","owner":"member","procedure":"qa.reply","result":{"id":"22222222-2222-4222-8222-000000000001"}}
+{"kind":"qa-request","owner":"member","procedure":"qa.get","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","offset":0,"limit":20}}
+{"kind":"qa-request","owner":"member","procedure":"qa.reply","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","body":"Member committed reply before owner switch"}}
+{"kind":"qa-committed","owner":"member","procedure":"qa.reply","result":{"id":"22222222-2222-4222-8222-000000000002"}}
+{"kind":"fixture-owner-change","owner":"admin"}
+{"kind":"session-read","owner":"admin"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"qa-write-browser\"}}"}
+{"kind":"shared-authorize","slugs":["qa-write-browser"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"admin"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"qa-write-browser\"}}"}
+{"kind":"shared-authorize","slugs":["qa-write-browser"],"revokedSlugs":[]}
+{"kind":"qa-request","owner":"admin","procedure":"qa.list","input":{"courseId":42,"shareSlug":"qa-write-browser","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"qa-response","id":"qa-owner","phase":"released","owner":"member","procedure":"qa.reply"}
+{"kind":"qa-request","owner":"admin","procedure":"qa.get","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","offset":0,"limit":20}}
+{"kind":"qa-request","owner":"admin","procedure":"qa.reply","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","body":"Admin committed reply across same owner pause"}}
+{"kind":"qa-committed","owner":"admin","procedure":"qa.reply","result":{"id":"22222222-2222-4222-8222-000000000003"}}
+{"kind":"qa-response","id":"qa-pause","phase":"released","owner":"admin","procedure":"qa.reply"}
+{"kind":"qa-request","owner":"admin","procedure":"qa.get","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","offset":0,"limit":20}}
+{"kind":"qa-request","owner":"admin","procedure":"qa.reply","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","body":"Admin reply while readmission waits"}}
+{"kind":"qa-committed","owner":"admin","procedure":"qa.reply","result":{"id":"22222222-2222-4222-8222-000000000004"}}
+{"kind":"fixture-owner-change","owner":"admin"}
+{"kind":"session-read","owner":"admin"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"qa-write-browser\"}}"}
+{"kind":"shared-authorize","slugs":["qa-write-browser"],"revokedSlugs":[]}
+{"kind":"held-flight","id":"qa-readmit-access","path":"/en/share/qa-write-browser/_access.rsc","phase":"rendering","bytes":0,"status":null,"aborted":false,"includesViewer":false}
+{"kind":"session-read","owner":"admin"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"qa-write-browser\"}}"}
+{"kind":"shared-authorize","slugs":["qa-write-browser"],"revokedSlugs":[]}
+{"kind":"held-flight","id":"qa-readmit-access","path":"/en/share/qa-write-browser/_access.rsc","phase":"ready","bytes":7396,"status":200,"aborted":false,"includesViewer":false,"access":{"ok":true,"subject":"admin","slug":"qa-write-browser","courseId":42}}
+{"kind":"qa-response","id":"qa-readmit","phase":"released","owner":"admin","procedure":"qa.reply"}
+{"kind":"held-flight","id":"qa-readmit-access","path":"/en/share/qa-write-browser/_access.rsc","phase":"released","bytes":7396,"status":200,"aborted":false,"includesViewer":false,"access":{"ok":true,"subject":"admin","slug":"qa-write-browser","courseId":42}}
+{"kind":"qa-request","owner":"admin","procedure":"qa.get","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","offset":0,"limit":20}}
+{"kind":"qa-request","owner":"admin","procedure":"qa.get","input":{"courseId":42,"shareSlug":"qa-write-browser","questionId":"11111111-1111-4111-8111-000000000001","offset":0,"limit":20}}

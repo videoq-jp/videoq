@@ -9,10 +9,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { Button } from '@/components/ui/button';
-import { Heading, HeadingTitle } from '@/components/ui/heading';
 import {
-  MenuList,
-  MenuListItem,
   MenuListItemButton,
   menuListItemVariants,
 } from '@/components/ui/menu-list';
@@ -21,6 +18,7 @@ import { formatDate, getStatusLabel } from '@/lib/utils/video';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/digital-agency/cn';
 import { Upload } from 'lucide-react';
+import { DashboardActions, DashboardRecentVideos, DashboardStats, DashboardUsage } from './DashboardSections';
 import { GettingStartedGuide } from '@/components/home/GettingStartedGuide';
 
 interface HomeDashboardLayoutProps {
@@ -159,129 +157,18 @@ export function HomeDashboardLayout({ currentUser, username, isLoading, data, st
         />
       )}
 
-      {/* All zeros tell a new user nothing; the guide above covers that case. */}
-      {(isVideoStatsLoading || videoStats.total > 0) && (
-        <section className="mb-16 md:mb-24">
-          <Heading size="32" className="text-std-24B-150 md:text-std-32B-150 mb-4">
-            <HeadingTitle level="h2">{t('home.stats.summaryTitle')}</HeadingTitle>
-          </Heading>
-          <dl className="grid grid-cols-1 border-t border-solid-gray-420 sm:grid-cols-2 lg:grid-cols-4">
-            {statsItems.map(({ label, value, loading }) => (
-              <div
-                key={label}
-                className="flex items-baseline justify-between gap-4 border-b border-solid-gray-200 py-4 sm:pr-6"
-              >
-                <dt className="text-std-17N-170 text-solid-gray-700">{label}</dt>
-                <dd className="inline-flex min-h-8 items-center text-std-20B-150 text-solid-gray-800">{loading ? (
-                  <InlineLoading className="min-w-28" />
-                ) : value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+      {(isVideoStatsLoading || videoStats.total > 0) && <DashboardStats title={t('home.stats.summaryTitle')} items={statsItems.map(item => ({ label: item.label, value: item.loading ? <InlineLoading className="min-w-28" /> : item.value }))} />}
+      <DashboardActions title={t('home.actions.sectionTitle')} items={actionItems} renderAction={(index, children) => <MenuListItemButton type="box" size="regular" onClick={actionItems[index].onClick} className="w-full flex-col items-start gap-1 py-4">{children}</MenuListItemButton>} />
+      <DashboardUsage title={t('home.usage.title')} description={t('home.usage.description')} items={usageItems} unlimitedLabel={t('quota.usage.unlimited')} loading={isLoading ? <InlineLoading /> : undefined}
+        notice={currentUser?.is_over_quota ? <MessageAlert type="error" message={t('quota.errors.overQuota')} /> : undefined}
+        upgrade={features.billing && currentUser && (currentUser.plan_code ?? 'free') === 'free' ? <Button asChild variant="outline"><Link href="/pricing">{t('home.usage.upgrade')}</Link></Button> : undefined}
+      />
+      {(isVideosLoading || recentVideos.length > 0) && <DashboardRecentVideos title={t('home.recentVideos.title')} viewAll={<UtilityLink asChild><Link href="/videos">{t('home.recentVideos.viewAll')}</Link></UtilityLink>}
+        videos={recentVideos.map(video => ({ id: video.id, title: video.title, detail: <>{t(getStatusLabel(video.status))}<span className="mx-2 text-solid-gray-300">|</span>{formatDate(video.uploaded_at, 'full', locale)}</> }))}
+        loading={isVideosLoading ? <LoadingSpinner /> : undefined}
+        renderLink={(id, children) => <Link href={`/videos/${id}`} className={cn(menuListItemVariants(), 'w-full justify-between gap-4 py-4 no-underline')} data-type="box" data-size="regular">{children}</Link>}
+      />}
 
-      <section className="mb-16 md:mb-24">
-        <Heading size="32" className="text-std-24B-150 md:text-std-32B-150 mb-4">
-          <HeadingTitle level="h2">{t('home.actions.sectionTitle')}</HeadingTitle>
-        </Heading>
-        <MenuList className="border-t border-solid-gray-420">
-          {actionItems.map((item) => (
-            <MenuListItem key={item.title} className="border-b border-solid-gray-200">
-              <MenuListItemButton
-                type="box"
-                size="regular"
-                onClick={item.onClick}
-                className="w-full flex-col items-start gap-1 py-4"
-              >
-                <span className="text-std-17B-170 text-solid-gray-800 group-hover/menu-list-item:underline">
-                  {item.title}
-                </span>
-                {item.description && <div className="text-std-17N-170 text-solid-gray-700">{item.description}</div>}
-              </MenuListItemButton>
-            </MenuListItem>
-          ))}
-        </MenuList>
-      </section>
-
-      <section className="mb-16 md:mb-24">
-        <Heading size="32" className="text-std-24B-150 md:text-std-32B-150 mb-4">
-          <HeadingTitle level="h2">{t('home.usage.title')}</HeadingTitle>
-        </Heading>
-        <p className="mb-4 text-std-17N-170 text-solid-gray-700">{t('home.usage.description')}</p>
-        <dl className="border-t border-solid-gray-420">
-          {usageItems.map(({ label, value, limit, unit }) => (
-            <div
-              key={label}
-              className="flex flex-col gap-1 border-b border-solid-gray-200 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-            >
-              <dt className="text-std-17N-170 text-solid-gray-700">{label}</dt>
-              <dd className="inline-flex min-h-8 flex-wrap items-baseline text-std-17B-170 text-solid-gray-800">
-                {isLoading ? <InlineLoading /> : <>
-                {value}
-                {unit ? <span className="ml-1 font-normal text-solid-gray-700">{unit}</span> : null}
-                <span className="mx-2 text-solid-gray-420">/</span>
-                {limit ?? t('quota.usage.unlimited')}
-                {unit && limit !== null ? (
-                  <span className="ml-1 font-normal text-solid-gray-700">{unit}</span>
-                ) : null}
-                </>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {currentUser?.is_over_quota && (
-          <div className="mt-4">
-            <MessageAlert type="error" message={t('quota.errors.overQuota')} />
-          </div>
-        )}
-        {features.billing && currentUser && (currentUser.plan_code ?? 'free') === 'free' && (
-          <div className="mt-4">
-            <Button asChild variant="outline">
-              <Link href="/pricing">{t('home.usage.upgrade')}</Link>
-            </Button>
-          </div>
-        )}
-      </section>
-
-      {(isVideosLoading || recentVideos.length > 0) && (
-        <section className="mb-8">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <Heading size="32" className="text-std-24B-150 md:text-std-32B-150">
-              <HeadingTitle level="h2">{t('home.recentVideos.title')}</HeadingTitle>
-            </Heading>
-            <UtilityLink asChild>
-              <Link href="/videos">{t('home.recentVideos.viewAll')}</Link>
-            </UtilityLink>
-          </div>
-          {isVideosLoading ? <LoadingSpinner /> : <ul className="border-t border-solid-gray-420">
-            {recentVideos.map((video) => (
-              <li key={video.id} className="border-b border-solid-gray-200">
-                <Link
-                  href={`/videos/${video.id}`}
-                  className={cn(
-                    menuListItemVariants(),
-                    'w-full justify-between gap-4 py-4 no-underline',
-                  )}
-                  data-type="box"
-                  data-size="regular"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-std-17B-170 text-solid-gray-800">
-                      {video.title}
-                    </span>
-                    <span className="mt-1 block text-dns-14N-130 text-solid-gray-600">
-                      {t(getStatusLabel(video.status))}
-                      <span className="mx-2 text-solid-gray-300">|</span>
-                      {formatDate(video.uploaded_at, 'full', locale)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>}
-        </section>
-      )}
     </>
   );
 }

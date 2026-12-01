@@ -1,8 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { LandingFreePlan } from '../LandingFreePlan'
+import { PLAN_CATALOG } from '@videoq/domain/billing-catalog'
+import { LandingFreePlan, StaticLandingFreePlan } from '../LandingFreePlan'
 import * as landingAnalytics from '@/lib/landingAnalytics'
 
 describe('LandingFreePlan', () => {
+  it('renders release-versioned free limits without waiting for an API in static documents', () => {
+    globalThis.__setTrpcHandler('billing.plans', () => { throw new Error('No API should be needed') })
+    render(<StaticLandingFreePlan />)
+    const plan = PLAN_CATALOG.free.entitlements
+    expect(screen.getByText(`landing.free.minutes {"minutes":${plan.processingLimitMinutes}}`)).toBeInTheDocument()
+    expect(screen.getByText(`landing.free.answerCount {"count":${plan.aiAnswersLimit}}`)).toBeInTheDocument()
+    expect(screen.queryByText('landing.free.loading')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /landing.start/ })).toHaveAttribute('href', '/signup')
+  })
+
   it('shows the limits returned by the pricing catalog, including changed limits', async () => {
     globalThis.__setTrpcHandler('billing.plans', () => [{
       code: 'free', interval: null, lookup_key: null, unit_amount: 0, currency: 'jpy',

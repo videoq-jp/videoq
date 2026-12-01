@@ -1,0 +1,150 @@
+{
+  "browser": {
+    "release": "synthetic-b",
+    "marker": "b",
+    "recovery": {
+      "version": "4c96b6b9",
+      "time": 1795950744437,
+      "attempts": 1
+    }
+  },
+  "server": {
+    "mode": "mixed",
+    "versions": {
+      "a": "4c96b6b9",
+      "b": "c779bd9d"
+    },
+    "requests": [
+      {
+        "path": "/en/login",
+        "release": "a",
+        "status": 200
+      },
+      {
+        "path": "/assets/legacy-route-CQMAM3JU.css",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/react-Dxkl_UGa.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/rolldown-runtime-XKyaHtl9.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-CIj9OSlS.js",
+        "release": "b",
+        "status": 404
+      },
+      {
+        "path": "/assets/router-DX9A6ICa.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/legacy-route-BA_bIAgm.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/config-Bhv2EmFv.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/i18n-DD69LRPP.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/utility-link-DgU5gZ8Y.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/dist-CaVbtayB.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/en/login",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/query-CGzVcuRu.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/apiConfig-91jwmUBU.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/auth-client-DCWJavDe.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/cn-C12MI75N.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/trpc-CHSjQyue.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/schemas-DDv1cIf9.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/cn-C12MI75N.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/trpc-CHSjQyue.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/auth-client-DCWJavDe.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/apiConfig-91jwmUBU.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/schemas-DDv1cIf9.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/favicon.ico",
+        "release": "b",
+        "status": 404
+      },
+      {
+        "path": "/api/auth/get-session",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/.manifest",
+        "release": "b",
+        "status": 200
+      }
+    ]
+  }
+}

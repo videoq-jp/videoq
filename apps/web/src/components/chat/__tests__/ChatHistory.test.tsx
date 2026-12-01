@@ -124,7 +124,7 @@ describe('chat history loading and export', () => {
       fireEvent.click(button);
       await waitFor(() => expect(button).toBeDisabled());
       fireEvent.click(button);
-      expect(exportCsv).toHaveBeenCalledExactlyOnceWith(7);
+      expect(exportCsv).toHaveBeenCalledExactlyOnceWith(7, expect.any(AbortSignal));
       await act(async () => { pending.reject(new Error('Export failed')); });
       await waitFor(() => expect(button).toBeEnabled());
       expect(report).toHaveBeenCalledExactlyOnceWith('Failed to export CSV', expect.any(Error));

@@ -1,0 +1,50 @@
+{
+  "source": "f9f51645f073ded5e8e634d29fdb9f764a66ceaa",
+  "scope": "JA/EN main course detail now registered as complete Server view with request-local metadata/course read and scoped original interaction controllers",
+  "checks": {
+    "coverage": {
+      "files": 195,
+      "passed": 2149,
+      "lines": 96.05,
+      "branches": 86.68
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 41
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptBudgets": {
+      "exitCode": 1,
+      "existingRegressionCeilings": "passed unchanged",
+      "newDetail180000Gate": "failed",
+      "courseDetailJa": 193969,
+      "courseDetailEn": 192060,
+      "detailForbiddenModules": []
+    }
+  },
+  "verified": [
+    "Both main localized course routes return original complete Server masthead/player/learning/videos/prepared chat layout with private no-store",
+    "Built Node HTTP verifies session and courses.get once each, no eager account.me/chat fetch and no serialized identity diagnostics/transcript/share record",
+    "Anonymous redirects to localized login; denied returns403; unavailable returns503 without private diagnostics",
+    "Main bypasses LegacyApp and client-wide AppRoot",
+    "All legacy regression ceilings unchanged; added course detail180k gate is explicitly failing",
+    "Server tab/player/greeting icons preserve original SVG nodes but no longer emit Lucide Client references",
+    "Grouped detail client reference entry and native dynamic imports without speculative dependency preload tables keep existing list routes under150k"
+  ],
+  "notAcceptance": [
+    "Main detail initial JS gate remains failed at193969/192060 bytes; do not mark route migration complete",
+    "Flight payload149571/149471 bytes is not actual additional wire transfer and still needs reduction",
+    "No current-source real browser full screen/hydration/physical input or JS CPU/wire acceptance",
+    "Disabling speculative module preloads may alter first interaction latency; measure in browser",
+    "Successful delete plus detail revalidation404/navigation still needs integrated acceptance",
+    "History/BFCache and full owner-change/late Flight acceptance remain incomplete",
+    "Shared-course/video-detail/admin final targets still unmet",
+    "Worker pre-header HTTP1 cancellation remains existing TODO"
+  ]
+}

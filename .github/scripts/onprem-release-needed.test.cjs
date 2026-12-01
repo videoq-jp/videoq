@@ -1,7 +1,66 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const decide = require('./onprem-release-needed.cjs');
+const decide = require('./onprem-release-needed.cjs').normalReleaseNeeded;
 const A='a'.repeat(40), B='b'.repeat(40), repo={owner:'videoq-jp',repo:'videoq'};
+function configured(gate) {
+  const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+  const module={exports:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'onprem-release-needed.cjs'),'utf8'),{
+    module,require(name){assert.equal(name,'./web-only-release.cjs');return gate;},
+  },{timeout:100});
+  return module.exports;
+}
+test('production wrapper requires shared exact admission before suppressing On-prem and never calls publishing APIs',async()=>{
+  const f=fixture();f.workflowSha=B;
+  const admitted={scope:'web-only',digest:'fixed',web:'true',api:'false',worker:'false',migrate:'false',docs:'false'};
+  let checked=false;
+  const gate={readSourcePolicy:()=>({scope:'web-only'}),resolveConfiguredRelease(options,filters){
+    assert.deepEqual({...options},{event:'workflow_run',source:B,workflow:B});assert.equal(Object.keys(filters).length,0);
+    checked=true;return admitted;
+  }};
+  assert.equal((await configured(gate)(f)).needed,false);assert.equal(checked,true);assert.deepEqual(f.calls,[]);
+  for(const patch of [{scope:'normal'},{web:'false'},{api:'true'},{worker:'true'},{migrate:'true'},{docs:'true'}]) {
+    await assert.rejects(configured({...gate,resolveConfiguredRelease:()=>({...admitted,...patch})})(f));
+    assert.deepEqual(f.calls,[]);
+  }
+  await assert.rejects(configured({...gate,resolveConfiguredRelease(){throw Error('unreviewed tree');}})(f),/unreviewed/);
+  await assert.rejects(configured({...gate,readSourcePolicy:()=>({scope:'unknown'})})(f),/Unknown/);
+  const normal=fixture({files:[{filename:'apps/api/src/app.ts'}]});
+  assert.equal((await configured({readSourcePolicy:()=>({scope:'normal'})})(normal)).needed,true);
+  assert.equal(normal.calls.filter(c=>c[0]==='compare').length,1);
+});
+
+test('actual On-prem graph closes every side-effect job when exact source needed is false',()=>{
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),yaml=require('yaml');
+  const workflow=yaml.parse(fs.readFileSync(path.join(__dirname,'../workflows/onprem-release.yml'),'utf8'));
+  function reachable(needed) {
+    const states={source:{result:'success',outputs:{needed}}};
+    for(const [name,job] of Object.entries(workflow.jobs)) {
+      if(name==='source')continue;
+      const parents=typeof job.needs==='string'?[job.needs]:job.needs;
+      assert.ok(parents?.length && parents.every(parent=>states[parent]),name);
+      let allow=parents.every(parent=>states[parent].result==='success');
+      if(job.if) {
+        const expression=job.if.replace(/needs\.([\w-]+)\.(?:outputs\.(\w+)|(result))/g,
+          (_,key,output)=>JSON.stringify(output?states[key].outputs[output]:states[key].result));
+        allow=allow&&vm.runInNewContext(expression,{}, {timeout:100});
+      }
+      states[name]={result:allow?'success':'skipped',outputs:{}};
+    }
+    return states;
+  }
+  const closed=reachable('false'),normal=reachable('true');
+  for(const name of Object.keys(workflow.jobs).filter(name=>name!=='source')) {
+    assert.equal(closed[name].result,'skipped',name);assert.equal(normal[name].result,'success',name);
+  }
+  const source=workflow.jobs.source.steps.find(step=>step.id==='source');
+  assert.match(source.env.TRUSTED_WORKFLOW_SHA,/github.workflow_sha/);
+  assert.match(source.with.script,/workflowSha:process.env.TRUSTED_WORKFLOW_SHA/);
+  const checkout=workflow.jobs.source.steps.find(step=>step.uses?.startsWith('actions/checkout@'));
+  assert.equal(checkout.with.ref,'${{ github.workflow_sha }}');assert.equal(checkout.with['fetch-depth'],0);
+  assert.equal(workflow.concurrency.group,'onprem-release');assert.equal(workflow.concurrency['cancel-in-progress'],false);
+  assert.deepEqual(workflow.permissions,{contents:'read'});
+});
 function fixture({files=[],status='ahead',commits=2,releases,runPatch={}}={}) {
   const calls=[];
   const release={id:1,tag_name:`onprem-${A}-42-1`,target_commitish:A,draft:false,prerelease:false,
