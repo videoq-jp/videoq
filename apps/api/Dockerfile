@@ -16,8 +16,8 @@ FROM openssl-security-base AS openssl-security
 # Compile checksum-pinned upstream fixes until Alpine publishes these backports.
 RUN apk add --no-cache abuild build-base perl linux-headers
 COPY apps/security/openssl /build/openssl
-WORKDIR /build/openssl
-RUN abuild-keygen -a -n \
+RUN cd /build/openssl \
+    && abuild-keygen -a -n \
     && cp /root/.abuild/*.pub /etc/apk/keys/ \
     && MAKEFLAGS=-j4 abuild -F -d -r \
     && mkdir /security-packages \
