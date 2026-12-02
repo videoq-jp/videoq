@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { assembleRelease, inventory, verifyInventory, PROFILES, LOCK_SHA256, LEGACY_ARCHIVE_SHA256, REVIEWED } from './assemble-retained-release.mjs';
 import { retainAssets } from './retain-versioned-assets.mjs';
 import { parse } from 'acorn';
+import { CURRENT_CUSTODY } from './current-web-retention.mjs';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 async function fixture(run) {
   const dir = await mkdtemp(join(await realpath(tmpdir()), 'videoq-release-'));
@@ -24,13 +25,18 @@ async function fixture(run) {
       await writeFile(manifest, bytes);
       inputs[profile] = { root, manifest, manifestSha256: hash(bytes) };
     }
-    const options = { inputs, lineage, retention: { archiveSha256: LEGACY_ARCHIVE_SHA256, manifestSha256: 'c'.repeat(64), contractSha256: 'd'.repeat(64) }, output: join(dir, 'release') };
+    const options = { inputs, lineage, retention: { currentCustody: CURRENT_CUSTODY, archiveSha256: LEGACY_ARCHIVE_SHA256, manifestSha256: 'c'.repeat(64), contractSha256: 'd'.repeat(64) }, output: join(dir, 'release') };
     await run({ dir, options, async edit(profile, change) {
       const input = inputs[profile], manifest = JSON.parse(await readFile(input.manifest)); change(manifest);
       const bytes = JSON.stringify(manifest); await writeFile(input.manifest, bytes); input.manifestSha256 = hash(bytes);
     } });
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
+test('current production custody cannot be omitted or replaced by a different artifact', () => fixture(async ({ options }) => {
+  for (const currentCustody of [undefined, {...CURRENT_CUSTODY, artifact:'1'}, {...CURRENT_CUSTODY, source:'0'.repeat(40)}, {...CURRENT_CUSTODY, archiveSha256:'0'.repeat(64)}]) {
+    await assert.rejects(assembleRelease({...options,retention:{...options.retention,currentCustody}}),/current production custody/);
+  }
+}));
 test('three explicit entry profiles retain byte identity with deterministic manifests and capacity', () => fixture(async ({ dir, options }) => {
   const first = await assembleRelease(options);
   const second = await assembleRelease({ ...options, output: join(dir, 'second') });
