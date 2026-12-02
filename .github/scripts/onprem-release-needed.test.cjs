@@ -31,8 +31,21 @@ test('production wrapper requires shared exact admission before suppressing On-p
 });
 
 test('actual On-prem graph closes every side-effect job when exact source needed is false',()=>{
-  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),yaml=require('yaml');
-  const workflow=yaml.parse(fs.readFileSync(path.join(__dirname,'../workflows/onprem-release.yml'),'utf8'));
+  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+  const text=fs.readFileSync(path.join(__dirname,'../workflows/onprem-release.yml'),'utf8');
+  // Finite graph syntax: no installed YAML dependency in the security job.
+  const sections=text.split(/^jobs:\n/m);assert.equal(sections.length,2);
+  const entries=[...sections[1].matchAll(/^  ([a-z][a-z0-9-]*):\n/gm)];
+  assert.ok(entries.length>1);const workflow={jobs:{}};
+  for(let i=0;i<entries.length;i++){
+    const block=sections[1].slice(entries[i].index+entries[i][0].length,entries[i+1]?.index);
+    const fields=name=>[...block.matchAll(new RegExp('^    '+name+': (.+)$','gm'))];
+    const needs=fields('needs'),conditions=fields('if');assert.ok(needs.length<=1&&conditions.length<=1);
+    const value=needs[0]?.[1];
+    if(entries[i][1]!=='source')assert.match(value??'',/^(?:[a-z][a-z0-9-]*|\[[a-z][a-z0-9-]*(?:, [a-z][a-z0-9-]*)*\])$/);
+    const parents=value?.replace(/^\[|\]$/g,'').split(', ');
+    workflow.jobs[entries[i][1]]={needs:parents,if:conditions[0]?.[1],block};
+  }
   function reachable(needed) {
     const states={source:{result:'success',outputs:{needed}}};
     for(const [name,job] of Object.entries(workflow.jobs)) {
@@ -53,13 +66,11 @@ test('actual On-prem graph closes every side-effect job when exact source needed
   for(const name of Object.keys(workflow.jobs).filter(name=>name!=='source')) {
     assert.equal(closed[name].result,'skipped',name);assert.equal(normal[name].result,'success',name);
   }
-  const source=workflow.jobs.source.steps.find(step=>step.id==='source');
-  assert.match(source.env.TRUSTED_WORKFLOW_SHA,/github.workflow_sha/);
-  assert.match(source.with.script,/workflowSha:process.env.TRUSTED_WORKFLOW_SHA/);
-  const checkout=workflow.jobs.source.steps.find(step=>step.uses?.startsWith('actions/checkout@'));
-  assert.equal(checkout.with.ref,'${{ github.workflow_sha }}');assert.equal(checkout.with['fetch-depth'],0);
-  assert.equal(workflow.concurrency.group,'onprem-release');assert.equal(workflow.concurrency['cancel-in-progress'],false);
-  assert.deepEqual(workflow.permissions,{contents:'read'});
+  const source=workflow.jobs.source.block;
+  assert.match(source,/TRUSTED_WORKFLOW_SHA: \$\{\{ github\.workflow_sha \}\}/);
+  assert.match(source,/workflowSha:process\.env\.TRUSTED_WORKFLOW_SHA/);
+  assert.match(source,/uses: actions\/checkout@[a-f0-9]{40}[^\n]*\n        with:\n          ref: \$\{\{ github\.workflow_sha \}\}\n          persist-credentials: false\n          fetch-depth: 0/);
+  assert.match(text,/^permissions:\n  contents: read\nconcurrency:\n  group: onprem-release\n  cancel-in-progress: false\njobs:\n/m);
 });
 function fixture({files=[],status='ahead',commits=2,releases,runPatch={}}={}) {
   const calls=[];
