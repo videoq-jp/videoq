@@ -14,8 +14,8 @@ const CONTROLS = Object.freeze([
   '.github/workflows/onprem-release.yml',
 ]);
 const SNAPSHOTS = Object.freeze([
-  '98a6ae4355766ea69550bd5592cf304754e2527466ee0c604adf0c7e4762cbe0',
-  '97264387db66920d351cff1e451c45b4c1a91c77904d891f39e2979f27afb646',
+  'cfe19123592799e880e0b1ece341949f9fb7092f0546b2188b0e737731d8fb1d',
+  '15f703533ed154724eec3a8699921adb6ec564456bb1e1cdb8238842c97c6af3',
 ]);
 const TARGETS = Object.freeze(['api', 'worker', 'migrate', 'docs', 'web']);
 const shaPattern = /^[a-f0-9]{40}$/;
