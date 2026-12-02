@@ -63,13 +63,18 @@ def run_captured(run, args, **kwargs):
               'stderr': sanitized(error.stderr), 'stdout': sanitized(error.stdout)}), flush=True)
         fallback = quota_origin_arguments(args, error)
         if fallback is not None:
-            image = next(a for a in fallback if a.startswith('docker.io/'))
+            origins = [(a, re.fullmatch(r'docker\.io/(library/registry|rancher/k3s)@sha256:([0-9a-f]{64})', a))
+                       for a in fallback if isinstance(a, str)]
+            origins = [(a, match) for a, match in origins if match is not None]
+            if len(origins) != 1:
+                raise ValueError('Ambiguous origin fixture reference')
+            image, binding = origins[0]
             # Read raw manifest bytes, not a reformatted JSON representation.
             manifest = run(['docker', 'buildx', 'imagetools', 'inspect', image, '--raw'],
                            check=True, capture_output=True, timeout=60).stdout
-            if not isinstance(manifest, bytes) or hashlib.sha256(manifest).hexdigest() != image.rsplit('@sha256:', 1)[1]:
+            if not isinstance(manifest, bytes) or hashlib.sha256(manifest).hexdigest() != binding[2]:
                 raise ValueError('Origin manifest does not match the failed mirror digest')
-            print('INTEGRATION_QUOTA_ORIGIN_FALLBACK ' + json.dumps({'mirror': image.replace('docker.io/', CACHE_HOST + '/', 1),
+            print('INTEGRATION_QUOTA_ORIGIN_FALLBACK ' + json.dumps({'mirror': CACHE_HOST + '/' + binding[1] + '@sha256:' + binding[2],
                   'origin': image, 'manifestSha256': hashlib.sha256(manifest).hexdigest(), 'limit': 1}), flush=True)
             # One attempt only; an origin failure propagates without another fallback.
             return run(fallback, **kwargs).stdout.strip()
@@ -90,11 +95,12 @@ def quota_origin_arguments(args, error):
         return None
     index, mirror = matches[0]
     # Restrict this recovery to the two existing acceptance bootstrap fixtures.
-    if not re.fullmatch(r'mirror\.gcr\.io/(?:library/registry|rancher/k3s)@sha256:[0-9a-f]{64}', mirror):
+    binding = re.fullmatch(r'mirror\.gcr\.io/(library/registry|rancher/k3s)@sha256:([0-9a-f]{64})', mirror)
+    if binding is None:
         return None
     if "Unable to find image '" + mirror + "' locally" not in stderr:
         return None
-    origin = mirror.replace(CACHE_HOST + '/', 'docker.io/', 1)
+    origin = 'docker.io/' + binding[1] + '@sha256:' + binding[2]
     if acquisition_reference(origin) != mirror:
         raise ValueError('Origin is not bound to the original cache reference')
     result = list(args)
