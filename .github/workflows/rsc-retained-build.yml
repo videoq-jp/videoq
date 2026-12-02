@@ -15,30 +15,6 @@ permissions:
   contents: read
   actions: read
 jobs:
-  current-web-custody:
-    # A distinct custody receipt, not an extension of the original artifact.
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - name: Verify fixed original CD metadata and archive before preservation
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/preserve-current-web-input.py "$RUNNER_TEMP/current-web-custody"
-      - name: Preserve exact original archive and authority receipt
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: current-web-f3-custody-${{ github.event.pull_request.head.sha }}
-          path: ${{ runner.temp }}/current-web-custody
-          if-no-files-found: error
-          retention-days: 7
   profiles:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -80,10 +56,18 @@ jobs:
           path: ${{ runner.temp }}/legacy-c927.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Read separately reviewed current-production custody
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/videoq-jp/videoq/actions/artifacts/15588306152 > "$RUNNER_TEMP/current-custody-metadata.json"
+          python3 -c 'import json,sys,datetime; a=json.load(open(sys.argv[1])); r=a["workflow_run"]; assert a["id"]==15588306152 and not a["expired"] and a["digest"]=="sha256:f4c0b71ab578a09f8a3105f56094b715cd1e957d6a4e1f75c1cb23e7ede9b0f3"; assert r["id"]==46849734404 and r["repository_id"]==1083911938 and r["head_repository_id"]==1083911938 and r["head_sha"]=="aab931b4726888861eae7fc014679b0ebead5ab7"; assert a["expires_at"]=="2026-12-09T09:19:01Z" and datetime.datetime.fromisoformat(a["expires_at"].replace("Z","+00:00"))>datetime.datetime.now(datetime.timezone.utc)' "$RUNNER_TEMP/current-custody-metadata.json"
+          gh api repos/videoq-jp/videoq/actions/artifacts/15588306152/zip > "$RUNNER_TEMP/current-web-f3.zip"
+          printf '%s  %s\n' 'f4c0b71ab578a09f8a3105f56094b715cd1e957d6a4e1f75c1cb23e7ede9b0f3' "$RUNNER_TEMP/current-web-f3.zip" | sha256sum --check
       - name: Build and assemble three profiles without deployment credentials
         run: |
           npm run build --workspace @videoq/web
-          node apps/web/scripts/assemble-retained-release.mjs "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.retained-producer" "$RUNNER_TEMP/legacy-c927.zip" "$PRODUCER_SOURCE"
+          node apps/web/scripts/assemble-retained-release.mjs "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.retained-producer" "$RUNNER_TEMP/legacy-c927.zip" "$PRODUCER_SOURCE" "$RUNNER_TEMP/current-web-f3.zip"
       - name: Preserve bridge SPA
         id: bridge
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

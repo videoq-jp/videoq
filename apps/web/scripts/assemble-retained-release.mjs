@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { retainAssets, installRetainedAssets } from './retain-versioned-assets.mjs';
+import { CURRENT_CUSTODY, currentInput, verifyCurrentCoverage } from './current-web-retention.mjs';
 
 export const PROFILES = Object.freeze({
   'bridge-spa': { entry: 'apps/web/worker/retained-spa.ts', bundle: 'retained-spa.js' },
@@ -86,6 +87,7 @@ function assertLineage(lineage) {
 // artifact-controlled entry nor claims a rebuild is byte-identical to another CI.
 export async function assembleRelease({ inputs, output, lineage, retention }) {
   assertLineage(lineage);
+  if (JSON.stringify(retention.currentCustody) !== JSON.stringify(CURRENT_CUSTODY)) fail('expected current production custody required');
   if (lineage.ci && JSON.stringify(retention.custody) !== JSON.stringify(LEGACY_CUSTODY)) fail('expected pinned input custody required');
   if (Object.keys(inputs).sort().join(',') !== Object.keys(PROFILES).sort().join(',')) fail('three explicit profiles required');
   if (retention.archiveSha256 !== LEGACY_ARCHIVE_SHA256 || !/^[a-f0-9]{64}$/.test(retention.manifestSha256 ?? '') || !/^[a-f0-9]{64}$/.test(retention.contractSha256 ?? '')) fail('untrusted retention input');
@@ -137,8 +139,9 @@ export async function assembleRelease({ inputs, output, lineage, retention }) {
   return report;
 }
 
-export async function produce(root, output, archive, expectedSource) {
-  root = resolve(root); output = resolve(output); archive = resolve(archive);
+export async function produce(root, output, archive, expectedSource, currentArchive) {
+  if (!currentArchive) fail('source-pinned current production custody required');
+  root = resolve(root); output = resolve(output); archive = resolve(archive); currentArchive = resolve(currentArchive);
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   const source = git('rev-parse', 'HEAD'), tree = git('rev-parse', 'HEAD^{tree}');
   if (source !== expectedSource || git('status', '--porcelain', '--untracked-files=no')) fail('expected clean source required');
@@ -183,8 +186,10 @@ export async function produce(root, output, archive, expectedSource) {
     data.symbolicImports = Object.fromEntries(Object.entries(data.symbolicImports).filter(([file]) => selected.includes(file)));
     return data;
   };
+  const deployed = await currentInput(currentArchive, join(work, 'current-deployed'));
   const retained = await retainAssets({ schema: 1, output: join(work, 'union'), artifacts: [
     { ...REVIEWED.legacy, root: old, manifest: legacyManifestFile, manifestSha256: sha(legacyManifestBytes), archive },
+    deployed,
     { ...reviewed(assets), root: current, manifest: currentManifestFile, manifestSha256: sha(currentManifestBytes),
       source, provenance: 'local-production-bundle', publicPrefix: 'assets', assets },
   ] });
@@ -199,6 +204,7 @@ export async function produce(root, output, archive, expectedSource) {
     await mkdir(join(raw, 'web'), { recursive: true, mode: 0o700 });
     await cp(dist, assetsDir, { recursive: true, errorOnExist: true });
     await installRetainedAssets(assetsDir, retained);
+    await verifyCurrentCoverage(assetsDir);
     const command = ['apps/web/node_modules/wrangler/bin/wrangler.js', 'deploy', definition.entry,
       '--config', 'apps/web/wrangler.jsonc', '--env', 'production', '--dry-run', '--outdir', join(raw, 'web/worker'),
       '--assets', assetsDir, '--env-file', '/dev/null', '--no-autoconfig',
@@ -211,6 +217,7 @@ export async function produce(root, output, archive, expectedSource) {
     inputs[profile] = { root: raw, manifest: manifestPath, manifestSha256: sha(bytes) };
   }
   const retention = { archiveSha256: LEGACY_ARCHIVE_SHA256, manifestSha256: retained.manifestSha256, contractSha256: retained.contractSha256,
+    currentCustody: CURRENT_CUSTODY,
     custody: process.env.VIDEOQ_RETENTION_CUSTODY ? LEGACY_CUSTODY : null };
   const first = await assembleRelease({ inputs, output: join(output, 'release'), lineage, retention });
   await assembleRelease({ inputs, output: join(output, 'repeated-release'), lineage, retention });
@@ -4137,7 +4144,7 @@ export const REVIEWED = {
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const [root, output, archive, source] = process.argv.slice(2);
-  if (!root || !output || !archive || !source) fail('root/output/pinned archive/expected source required');
-  console.log(JSON.stringify(await produce(root, output, archive, source)));
+  const [root, output, archive, source, currentArchive] = process.argv.slice(2);
+  if (!root || !output || !archive || !source || !currentArchive) fail('root/output/legacy archive/expected source/current custody required');
+  console.log(JSON.stringify(await produce(root, output, archive, source, currentArchive)));
 }
