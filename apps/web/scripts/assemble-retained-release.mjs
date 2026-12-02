@@ -19,7 +19,7 @@ export const LEGACY_CUSTODY = Object.freeze({ repository: 'videoq-jp/videoq',
   workflowSha: '4644d769fbcd4758e93b0f70d327c2ed2cd9a65f', run: '46450083959', artifact: '15393492524',
   archiveSha256: '691fcb8eb00d7ca993af5cae387b30a553b9f4232d654586b1e6a9687c7c2e6d',
   innerArchiveSha256: LEGACY_ARCHIVE_SHA256 });
-export const LOCK_SHA256 = 'f18961394eea0158b24984118cf08e5575ef2b03c3e91c36d58d7657fb79c1bf';
+export const LOCK_SHA256 = '27498e073ee163d52f2972635b782320f536372ad2c10f806a14b87a22161624';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const fail = reason => { throw Error(`Retained release: ${reason}`); };
@@ -76,7 +76,7 @@ export async function verifyInventory(root, files) {
 }
 function assertLineage(lineage) {
   if (!/^[a-f0-9]{40}$/.test(lineage?.source ?? '') || !/^[a-f0-9]{40}$/.test(lineage.tree ?? '') ||
-      lineage.lockSha256 !== LOCK_SHA256 || lineage.node !== 'v26.13.1' || lineage.npm !== '12.2.3' || lineage.wrangler !== '4.169.1') fail('untrusted source/toolchain lineage');
+      lineage.lockSha256 !== LOCK_SHA256 || lineage.node !== 'v26.14.0' || lineage.npm !== '12.2.3' || lineage.wrangler !== '4.169.1') fail('untrusted source/toolchain lineage');
   const ci = lineage.ci;
   if (ci && (ci.repository !== 'videoq-jp/videoq' || !/^[1-9][0-9]*$/.test(ci.run ?? '') || !/^[1-9][0-9]*$/.test(ci.attempt ?? '') ||
       !/^[a-f0-9]{40}$/.test(ci.workflowSha ?? '') || !['.github/workflows/rsc-retained-build.yml', '.github/workflows/cd.yml'].includes(ci.workflow))) fail('invalid CI provenance');

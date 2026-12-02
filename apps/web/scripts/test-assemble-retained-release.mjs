@@ -11,7 +11,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 async function fixture(run) {
   const dir = await mkdtemp(join(await realpath(tmpdir()), 'videoq-release-'));
   try {
-    const lineage = { source: 'a'.repeat(40), tree: 'b'.repeat(40), lockSha256: LOCK_SHA256, node: 'v26.13.1', npm: '12.2.3', wrangler: '4.169.1', ci: null };
+    const lineage = { source: 'a'.repeat(40), tree: 'b'.repeat(40), lockSha256: LOCK_SHA256, node: 'v26.14.0', npm: '12.2.3', wrangler: '4.169.1', ci: null };
     const inputs = {};
     for (const [profile, definition] of Object.entries(PROFILES)) {
       const root = join(dir, profile); await mkdir(join(root, 'web/worker'), { recursive: true });
