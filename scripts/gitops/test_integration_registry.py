@@ -38,7 +38,10 @@ class IntegrationRegistryTests(unittest.TestCase):
                  (image, base.replace('Quota exceeded', 'network timeout'), 125), (image, base, 1),
                  (image.replace('mirror.gcr.io', 'evil.example'), base, 125),
                  (image.split('@')[0] + ':latest', base, 125),
-                 (image.replace('library/registry', 'other/image'), base, 125)]
+                 (image.replace('library/registry', 'other/image'), base, 125),
+                 ('evil.example/' + image, base, 125),
+                 (image.replace('mirror.gcr.io/', 'mirror.gcr.io/evil/docker.io/'), base, 125),
+                 (image + '/docker.io/', base, 125)]
         for index, (ref, stderr, code) in enumerate(cases):
             args = ['docker', 'run', ref]
             error = subprocess.CalledProcessError(code, args, stderr=stderr)
