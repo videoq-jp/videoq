@@ -1,0 +1,24 @@
+npm notice run @videoq/web@0.0.0 check:javascript
+npm notice run node scripts/javascript-budget.mjs
+┌─────────┬────────────────────┬───────────┬──────────────────────────┬─────────────────┬──────────────────┬──────────────┐
+│ (index) │ name               │ gzipBytes │ regressionLimitGzipBytes │ targetGzipBytes │ regressionPassed │ targetPassed │
+├─────────┼────────────────────┼───────────┼──────────────────────────┼─────────────────┼──────────────────┼──────────────┤
+│ 0       │ 'landing-ja'       │ 3211      │ 20000                    │ 20000           │ true             │ true         │
+│ 1       │ 'landing-en'       │ 3211      │ 20000                    │ 20000           │ true             │ true         │
+│ 2       │ 'guide-index'      │ 3211      │ 10000                    │ 10000           │ true             │ true         │
+│ 3       │ 'guide'            │ 3211      │ 10000                    │ 10000           │ true             │ true         │
+│ 4       │ 'legal'            │ 3211      │ 5000                     │ 5000            │ true             │ true         │
+│ 5       │ 'pricing'          │ 3211      │ 20000                    │ 20000           │ true             │ true         │
+│ 6       │ 'shared-course'    │ 149860    │ 150000                   │ 150000          │ true             │ true         │
+│ 7       │ 'shared-course-en' │ 149403    │ 150000                   │ 150000          │ true             │ true         │
+│ 8       │ 'dashboard'        │ 145236    │ 150000                   │ 150000          │ true             │ true         │
+│ 9       │ 'dashboard-en'     │ 144177    │ 150000                   │ 150000          │ true             │ true         │
+│ 10      │ 'video-detail'     │ 418193    │ 433000                   │ 180000          │ true             │ false        │
+│ 11      │ 'video-library'    │ 148377    │ 150000                   │ 150000          │ true             │ true         │
+│ 12      │ 'video-library-en' │ 148275    │ 150000                   │ 150000          │ true             │ true         │
+│ 13      │ 'admin'            │ 413118    │ 428000                   │ 150000          │ true             │ false        │
+│ 14      │ 'course-list'      │ 148938    │ 150000                   │ 150000          │ true             │ true         │
+│ 15      │ 'course-list-en'   │ 148440    │ 150000                   │ 150000          │ true             │ true         │
+│ 16      │ 'course-detail'    │ 177293    │ 180000                   │ 180000          │ true             │ true         │
+│ 17      │ 'course-detail-en' │ 176461    │ 180000                   │ 180000          │ true             │ true         │
+└─────────┴────────────────────┴───────────┴──────────────────────────┴─────────────────┴──────────────────┴──────────────┘

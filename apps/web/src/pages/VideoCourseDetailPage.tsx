@@ -1,6 +1,6 @@
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { parseResourceId } from '@videoq/trpc/schema';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -8,6 +8,7 @@ import type { DragEndEvent } from '@dnd-kit/core';
 import { useI18nNavigate } from '@/lib/i18n';
 import { handleAsyncError } from '@/lib/utils/errorHandling';
 import { useShareLink } from '@/hooks/useShareLink';
+import { useCourseVideoSelection } from '@/hooks/useCourseVideoSelection';
 import { useVideoPlayback } from '@/hooks/useVideoPlayback';
 import { useMobileTab } from '@/hooks/useMobileTab';
 import {
@@ -37,43 +38,21 @@ export default function VideoCourseDetailPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
-  const [selectedVideoId, setSelectedVideoId] = useState<number | null>(null);
-  const [autoVideoId, setAutoVideoId] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<{ name?: string; description?: string }>({});
   const editedName = draft.name ?? course?.name ?? '';
   const editedDescription = draft.description ?? course?.description ?? '';
 
-  const currentVideos = course?.videos;
-  const firstVideoId = currentVideos?.[0]?.id ?? null;
-  const autoVideoInList = autoVideoId !== null && (currentVideos?.some((video) => video.id === autoVideoId) ?? false);
-  if (!autoVideoInList && firstVideoId !== null) {
-    setAutoVideoId(firstVideoId);
-  }
-
-  const selectedVideo = useMemo(() => {
-    const videos = course?.videos;
-    if (!videos || videos.length === 0) return null;
-
-    if (selectedVideoId !== null) {
-      const found = videos.find((video) => video.id === selectedVideoId);
-      if (found) return found;
-    }
-
-    if (autoVideoId !== null) {
-      const found = videos.find((video) => video.id === autoVideoId);
-      if (found) return found;
-    }
-
-    return videos[0];
-  }, [course?.videos, selectedVideoId, autoVideoId]);
+  const { selectedVideoId, selectVideo, clearVideo, lifetime } = useCourseVideoSelection(String(courseId), course?.videos?.map(video => video.id) ?? []);
+  const selectedVideo = useMemo(() => course?.videos?.find(video => video.id === selectedVideoId) ?? null, [course?.videos, selectedVideoId]);
 
   const { isMobile } = useMobileTab('assistant');
   const { shareLink, isGeneratingLink, isDeletingLink, isCopied, generateShareLink, deleteShareLink, copyShareLink } = useShareLink(course);
 
   const { videoRef, handleVideoSelect, handleVideoCanPlay, handleVideoPlayFromTime, youtubeStartSeconds, youtubeSeekId } = useVideoPlayback({
     selectedVideo,
-    onVideoSelect: setSelectedVideoId,
+    onVideoSelect: selectVideo,
+    scope: lifetime,
   });
 
   const { removeVideoMutation, reorderVideosMutation, deleteCourseMutation, updateCourseMutation } =
@@ -91,7 +70,7 @@ export default function VideoCourseDetailPage() {
     if (!confirmed) return;
     try {
       await removeVideoMutation.mutateAsync(videoId);
-      if (selectedVideoId === videoId) setSelectedVideoId(null);
+      clearVideo(videoId);
     } catch (err) {
       handleAsyncError(err, t('videos.courseDetail.removeVideoError'), (message) => toast({ message, variant: 'error' }));
     }

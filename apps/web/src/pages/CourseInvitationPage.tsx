@@ -1,7 +1,7 @@
 import { features } from "@/lib/deployment";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { appTrpcClient, trpc } from '@/lib/trpc';
 import { useAuthSession } from '@/lib/authSession';

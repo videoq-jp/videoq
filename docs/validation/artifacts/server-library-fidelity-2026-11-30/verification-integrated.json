@@ -1,0 +1,31 @@
+{
+  "sourceRevision": "fcf2ceaef6f805ac4a7b4316cbc60093a556ca69",
+  "isolatedWorktreeBase": "20b3dcf496f0f637ab6a2eff9a936041326dddc7",
+  "sourceOverlay": [
+    "apps/web/",
+    "packages/trpc/",
+    "docs/validation/"
+  ],
+  "nodeVersion": "26.13.1",
+  "npmVersion": "12.2.3",
+  "npmIntegritySource": "apps/web/Dockerfile",
+  "packageLockSha256": "8a3f28011b532cf10a6dd531b212e87d8c71a481636f6fcdf4c2b1abefe47ce9",
+  "budgetReportSha256": "d2c77d985018bf4b20ad9a478b68d503243434dcd1f160e861507e9e8d76e4a0",
+  "unit": {
+    "files": 153,
+    "passed": 1702,
+    "lineCoveragePercent": 94.7
+  },
+  "nodeRuntimePassed": 36,
+  "workerd": {
+    "passed": 10,
+    "existingTodo": 1
+  },
+  "assetWorker": {
+    "passed": 19,
+    "browserCasesSkipped": 3
+  },
+  "browserAcceptance": false,
+  "deployed": false,
+  "thresholdsChanged": false
+}

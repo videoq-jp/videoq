@@ -1,24 +1,7 @@
 import { GUIDE_CATALOG, guidePath } from './guideCatalog';
+import { STATIC_PUBLIC_PATHS, NOINDEX_PREFIXES, APPLICATION_PAGE_PATHS, INTERNAL_PAGE_PATHS, matchesPagePath } from './pageRoutes';
 
 export const SITE_ORIGIN = 'https://videoq.jp';
-
-const STATIC_PUBLIC_PATHS = ['/', '/pricing', '/terms', '/privacy', '/refund', '/legal', '/guides', '/try'] as const;
-
-const NOINDEX_PREFIXES = [
-  '/login',
-  '/signup',
-  '/reset-password',
-  '/change-email',
-  '/consent',
-  '/moodle/connect',
-  '/teaching/connect',
-  '/moodle/manage',
-  '/videos',
-  '/settings',
-  '/admin',
-  '/share',
-  '/course-invitations',
-] as const;
 
 export type SiteLocale = 'en' | 'ja';
 
@@ -49,7 +32,8 @@ export function isPublicPath(pathname: string): boolean {
 
 /** False for URLs no route serves: these answer 404 instead of a login redirect. */
 export function isKnownPath(pathname: string): boolean {
-  return isPublicPath(pathname) || isNoindexPath(pathname);
+  const normalized = normalizePathname(pathname);
+  return isPublicPath(normalized) || [...APPLICATION_PAGE_PATHS, ...INTERNAL_PAGE_PATHS].some(pattern => matchesPagePath(normalized, pattern));
 }
 
 export function localizedPath(pathname: string, locale: SiteLocale): string {

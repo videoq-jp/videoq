@@ -806,12 +806,13 @@ export const LeavePendingHome: Story = {
     const { canvasElement, userEvent } = context;
     const canvas = within(canvasElement);
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
-    // Close the menu and navigate using the desktop link.
+    // Exercise an in-application route; pricing now opens a native document.
+    // Published-document navigation is verified against the Worker assets.
     await userEvent.click(within(header).getByRole('button', { name: i18n.t('navigation.closeMenu'), expanded: true }));
-    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.pricing') }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('pricing.title') });
+    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });
     await expect(header).toBeVisible();
-    await expect(within(header).getByRole('link', { name: i18n.t('navigation.pricing') })).toHaveAttribute('aria-current', 'page');
+    await expect(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
   },
 };
 
@@ -824,8 +825,8 @@ export const FailedLibrary: Story = {
     const canvas = within(canvasElement);
     await canvas.findByText('動画の取得に失敗しました');
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
-    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.pricing') }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('pricing.title') });
+    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });
     await expect(header).toBeVisible();
   },
 };

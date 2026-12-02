@@ -1,6 +1,6 @@
 import { isOnprem } from "@/lib/deployment";
 import { lazy, useSyncExternalStore } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router';
 import { addLocalePrefix, getSavedLocale, useLocaleSync } from '@/lib/i18n';
 import { defaultLocale, locales, type Locale } from '@/i18n/config';
 import { withQueryAndHash } from '@/lib/seo';

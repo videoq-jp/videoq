@@ -1,0 +1,30 @@
+{
+  "source": "efc04677",
+  "applicationImplementation": "0bfcfe5b",
+  "browser": "Chrome fallback; local synthetic fixture only",
+  "harness": "../browser-chat/harness.mjs with VIDEOQ_COURSE_DELETE=enabled",
+  "observed": [
+    "Original confirmation dialog opens without issuing mutation",
+    "Cancel restores focus to Manage course",
+    "Second confirmation executes exactly one courses.delete for ID 42",
+    "Success navigates to localized course list showing empty state",
+    "Deleted English detail shows Course not found and usable Back to list",
+    "Back to list → browser Back returns visible 404, not stuck checking overlay",
+    "Reload preserves visible English 404",
+    "Japanese detail shows localized not-found message and list link"
+  ],
+  "http": "Deleted JA/EN documents and Flight all return 404, private/no-store, no deleted-course diagnostic or viewer",
+  "tests": {
+    "command": "npm run test:rsc --workspace apps/web",
+    "passed": 42,
+    "newCoverage": "JA/EN × document/Flight × 404/410. Per request, one session read and one course read; localized sanitized message and list destination."
+  },
+  "fixtureValidation": "Node syntax check and live post-delete HTTP checks passed",
+  "limits": [
+    "In-memory synthetic deletion is reversible by restarting harness; real backend deletion not performed",
+    "Race between mutation completion and simultaneous session revalidation is not proven by this browser sequence; existing unit admission-pause tests remain narrower evidence",
+    "Actual BFCache, owner change and late-response acceptance remain incomplete",
+    "Other heavy-route JS targets and CSV saved-file verification remain outstanding"
+  ],
+  "applicationSourceChanges": "None; tests, local harness and receipts only"
+}

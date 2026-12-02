@@ -1,0 +1,54 @@
+Browser tab: 1741252747, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:52245/en/share/qa-write-browser".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:52245/en/share/qa-write-browser
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:52245/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+		6 container
+			45 text 1.00
+			46 container
+				47 container バッファリング
+				48 button
+				49 button
+				50 pop up button
+				51 slider 動画シークバー
+			52 heading 計測用の講義動画, Value: 2
+				53 text 計測用の講義動画
+			15 tab group Course details
+				16 tab (selectable, settable, boolean) Overview, Value: 0
+				17 tab (selected, settable, boolean) Q&A, Value: 1
+			18 container Q&A
+				54 heading Questions in this course (1), Value: 3
+					55 text Questions in this course (1)
+				56 button Ask a question
+				57 container
+					58 text Search course questions
+					59 search text field (settable) Search course questions
+					60 button Search
+				61 container
+					62 checkbox Description: Current lecture, Value: 0
+					63 text Current lecture
+				64 container
+					65 checkbox Description: Unanswered only, Value: 0
+					66 text Unanswered only
+				67 combo box (collapsed) Description: Sort questions, Value: Most recent, Secondary Actions: Expand
+					68 text Most recent
+				69 container
+					70 heading Member published question, Value: 4
+						71 button Member published question
+					72 text Synthetic question details Fixture member 11/30/2026
+					73 checkbox Description: Helpful, Value: 0
+					74 text 2 answers ·  計測用の講義動画
+		35 container
+			36 tab group Course panel
+				37 tab (selectable, settable, boolean) Videos, Value: 0
+				38 tab (selected, settable, boolean) Ask AI, Value: 1
+			39 container Ask AI
+				40 text AI Assistant
+				41 text Hello! Ask me anything about your videos.
+				42 container
+					43 text field (settable) Type a message...
+					44 button (disabled) Send
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:52245/en/share/qa-write-browser

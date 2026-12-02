@@ -1,0 +1,209 @@
+{
+  "headSha": "d5972c04078a1c838d857a09bfb13ba874617bed",
+  "status": "completed",
+  "conclusion": "success",
+  "runUrl": "https://github.com/videoq-jp/videoq/actions/runs/46373704883",
+  "jobs": [
+    {
+      "name": "Supply Chain Security",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696206047",
+      "startedAt": "2026-11-30T07:26:19Z",
+      "completedAt": "2026-11-30T07:27:50Z"
+    },
+    {
+      "name": "delivery-regression / Deployed consumers and browser CORS",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696206212",
+      "startedAt": "2026-11-30T07:26:19Z",
+      "completedAt": "2026-11-30T07:27:58Z"
+    },
+    {
+      "name": "Detect Changes",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696206363",
+      "startedAt": "2026-11-30T07:26:19Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "Deployment Security Tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696206722",
+      "startedAt": "2026-11-30T07:26:19Z",
+      "completedAt": "2026-11-30T07:26:44Z"
+    },
+    {
+      "name": "whisper-candidate-publish",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696208739",
+      "startedAt": "2026-11-30T07:26:17Z",
+      "completedAt": "2026-11-30T07:26:17Z"
+    },
+    {
+      "name": "whisper-candidate-dispatch",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696209077",
+      "startedAt": "2026-11-30T07:26:17Z",
+      "completedAt": "2026-11-30T07:26:17Z"
+    },
+    {
+      "name": "Frontend Build",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270138",
+      "startedAt": "2026-11-30T07:26:28Z",
+      "completedAt": "2026-11-30T07:28:43Z"
+    },
+    {
+      "name": "Frontend Storybook",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270208",
+      "startedAt": "2026-11-30T07:26:28Z",
+      "completedAt": "2026-11-30T07:29:22Z"
+    },
+    {
+      "name": "Frontend Lint & Type Check",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270305",
+      "startedAt": "2026-11-30T07:26:28Z",
+      "completedAt": "2026-11-30T07:28:05Z"
+    },
+    {
+      "name": "Documentation Build",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270324",
+      "startedAt": "2026-11-30T07:26:28Z",
+      "completedAt": "2026-11-30T07:28:51Z"
+    },
+    {
+      "name": "Frontend Tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270350",
+      "startedAt": "2026-11-30T07:26:28Z",
+      "completedAt": "2026-11-30T07:28:38Z"
+    },
+    {
+      "name": "Terraform Plan",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270681",
+      "startedAt": "2026-11-30T07:26:28Z",
+      "completedAt": "2026-11-30T07:26:30Z"
+    },
+    {
+      "name": "Container Validation",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696270752",
+      "startedAt": "2026-11-30T07:26:29Z",
+      "completedAt": "2026-11-30T07:26:32Z"
+    },
+    {
+      "name": "Worker Python",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696271701",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "Hono (apps/api)",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696271829",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "Local Inference Basic Checks",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696271963",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "Worker hashlib backport (native AMD64)",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696271970",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "terraform-checks",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696272341",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "lab-gitops",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696272367",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "container-checks",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696272379",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "Moodle installed acceptance",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696272401",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "operations-fixture",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696272553",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "On-prem Validation",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141696272721",
+      "startedAt": "2026-11-30T07:26:27Z",
+      "completedAt": "2026-11-30T07:26:26Z"
+    },
+    {
+      "name": "Frontend Coverage",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141697167355",
+      "startedAt": "2026-11-30T07:28:41Z",
+      "completedAt": "2026-11-30T07:28:53Z"
+    },
+    {
+      "name": "CI Success",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46373704883/job/141697460882",
+      "startedAt": "2026-11-30T07:29:24Z",
+      "completedAt": "2026-11-30T07:29:26Z"
+    }
+  ],
+  "scope": "Prior fixture commit d5972c04; does not prove the later identity fixture or all outstanding browser acceptance."
+}

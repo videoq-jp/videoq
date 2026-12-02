@@ -1,10 +1,13 @@
+import { GroupEditDialog } from './GroupEditDialog';
+import { CourseVideoListView, CourseVideoListEmptyView } from './CourseVideoListView';
 import { ViewerPlayerLoading } from '@/components/video/ViewerPlayerLoading';
 import { canManageCourse } from '@/application/course-access';
+import { CoursePlayerPanelView } from '@/components/video/CoursePlayerPanelView';
 import { ViewerPlayerFrame } from '@/components/video/ViewerPlayerFrame';
-import { useViewerViewport } from '@/hooks/useViewerViewport';
+import { useCourseViewerLayout } from '@/hooks/useCourseViewerLayout';
 import { CourseLearningDetails } from '@/components/video/CourseLearningDetails';
 import { features } from "@/lib/deployment";
-import { useId, useRef, useState, type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DndContext,
@@ -25,19 +28,17 @@ import {
   BarChart3,
   Pencil,
   Plus,
-  Save,
   Share2,
   Trash2,
   Users,
   LogOut,
-  X,
 } from 'lucide-react';
 import { apiClient, type VideoCourse, type VideoInCourse } from '@/lib/api';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
 import { Link } from '@/lib/i18n';
 import { ViewerActionsMenu } from '@/components/video/ViewerActionsMenu';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
-import { PanelTabs, type PanelTab } from '@/components/video/ViewerPanels';
+import { PanelTabs } from '@/components/video/ViewerPanels';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { ChatPanelLoading } from '@/components/chat/ChatPanelFrame';
 import { DashboardDialog } from '@/components/dashboard/DashboardDialog';
@@ -46,21 +47,9 @@ import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { Button } from '@/components/ui/button';
 import { MenuList, MenuListItem, MenuListItemButton } from '@/components/ui/menu-list';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { UtilityLink } from '@/components/ui/utility-link';
 import { CourseParticipantsDialog } from './CourseParticipantsDialog';
-import {
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogHeader,
-  DialogHeading,
-  useDialog,
-} from '@/components/ui/dialog';
 import { SortableVideoItem } from './SortableVideoItem';
 import { PickFromLibraryDialog } from './PickFromLibraryDialog';
 import { ShareLinkDialog } from './ShareLinkDialog';
@@ -112,99 +101,6 @@ interface VideoCourseDetailViewProps {
   onCopyShareLink: () => void;
 }
 
-function GroupEditDialog({
-  isOpen,
-  editedName,
-  editedDescription,
-  updateError,
-  isUpdating,
-  onOpenChange,
-  onNameChange,
-  onDescriptionChange,
-  onSave,
-}: {
-  isOpen: boolean;
-  editedName: string;
-  editedDescription: string;
-  updateError: string | null;
-  isUpdating: boolean;
-  onOpenChange: (open: boolean) => void;
-  onNameChange: (name: string) => void;
-  onDescriptionChange: (description: string) => void;
-  onSave: () => void;
-}) {
-  const { t } = useTranslation();
-
-  const dialog = useDialog({
-    open: isOpen,
-    onOpenChange,
-    onRequestClose: (event) => {
-      if (isUpdating) event.preventDefault();
-    },
-  });
-
-  return (
-    <Dialog {...dialog.dialogProps} width="min(32rem, 92vw)">
-      {isOpen && <DialogContent>
-        <DialogHeader>
-          <DialogHeading {...dialog.headingProps}>{t('videos.courseDetail.editTitle')}</DialogHeading>
-        </DialogHeader>
-        <DialogBody>
-          <p className="mb-4 text-std-17N-170 text-solid-gray-700">
-            {t('videos.courseDetail.editDescription', 'Update the course name and description.')}
-          </p>
-          <div className="space-y-4">
-            {updateError && <ErrorMessage message={updateError} />}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="course-edit-name">{t('videos.courses.nameLabel')}</Label>
-              <Input
-                id="course-edit-name"
-                type="text"
-                value={editedName}
-                onChange={(event) => onNameChange(event.target.value)}
-                disabled={isUpdating}
-                blockSize="md"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="course-edit-description">{t('videos.courses.descriptionLabel')}</Label>
-              <Textarea
-                id="course-edit-description"
-                value={editedDescription}
-                onChange={(event) => onDescriptionChange(event.target.value)}
-                disabled={isUpdating}
-                rows={3}
-                className="resize-none"
-              />
-            </div>
-          </div>
-        </DialogBody>
-        <DialogActions>
-          <div className="flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isUpdating}
-            >
-              <X className="w-3.5 h-3.5" />
-              {t('common.actions.cancel')}
-            </Button>
-            <Button
-              type="button"
-              onClick={onSave}
-              disabled={isUpdating || !editedName.trim()}
-            >
-              {isUpdating ? <InlineSpinner className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
-              {isUpdating ? t('common.actions.saving') : t('common.actions.save')}
-            </Button>
-          </div>
-        </DialogActions>
-      </DialogContent>}
-    </Dialog>
-  );
-}
-
 function GroupVideoList({
   course,
   selectedVideo,
@@ -233,13 +129,9 @@ function GroupVideoList({
   const { t } = useTranslation();
 
   return (
-    <aside className="flex h-full min-h-0 flex-col">
-      <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden border border-solid-gray-420 bg-white">
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-solid-gray-200 px-5 py-4">
-          <ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">
+    <CourseVideoListView count={<ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">
             {t('videos.courseDetail.videoCount', { count: course.videos?.length ?? 0 })}
-          </ChipLabel>
-          {canManage ? (
+          </ChipLabel>} add={canManage ? (
             <Button
               type="button"
               variant="outline"
@@ -251,8 +143,7 @@ function GroupVideoList({
             >
               <Plus className="h-3.5 w-3.5" />
             </Button>
-          ) : null}
-        </div>
+          ) : null}>
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {course.videos && course.videos.length > 0 ? (
             <DndContext
@@ -281,25 +172,14 @@ function GroupVideoList({
               </SortableContext>
             </DndContext>
           ) : (
-            <div className="flex flex-col items-center gap-3 py-10 text-center">
-              <p className="text-std-17N-170 text-solid-gray-600">
-                {t('videos.courseDetail.videoListEmpty')}
-              </p>
-              {canManage ? (
-                <>
-                  <p className="text-dns-14N-130 text-solid-gray-600">
-                    {t('videos.courseDetail.videoListEmptyHint')}
-                  </p>
-                  <Button type="button" variant="outline" size="sm" onClick={onOpenAdd} disabled={isMutationPending}>
-                    {t('videos.courseDetail.pickFromLibrary')}
-                  </Button>
-                </>
-              ) : null}
-            </div>
+            <CourseVideoListEmptyView message={t('videos.courseDetail.videoListEmpty')}
+              hint={canManage ? t('videos.courseDetail.videoListEmptyHint') : undefined}
+              add={<Button type="button" variant="outline" size="sm" onClick={onOpenAdd} disabled={isMutationPending}>
+                {t('videos.courseDetail.pickFromLibrary')}
+              </Button>} />
           )}
         </div>
-      </div>
-    </aside>
+    </CourseVideoListView>
   );
 }
 
@@ -324,8 +204,7 @@ function GroupPlayerPanel({
 
   return (
     <ViewerPlayerFrame title={selectedVideo?.title ?? t('videos.courseDetail.playerPlaceholder')} expanded={expanded} onExpandedChange={onExpandedChange}>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
-        <div className="w-full aspect-video max-h-[clamp(4rem,calc(100dvh-27rem),28dvh)] bg-black flex items-center justify-center lg:max-h-[72dvh]">
+      <CoursePlayerPanelView>
           {selectedVideo ? (
             features.youtube && selectedVideo.source_type === 'youtube' && selectedVideo.youtube_embed_url ? (
               <iframe
@@ -353,9 +232,7 @@ function GroupPlayerPanel({
           ) : (
             <p className="text-solid-gray-200 text-std-17N-170 text-center px-4">{t('videos.courseDetail.playerPlaceholder')}</p>
           )}
-        </div>
-
-      </div>
+      </CoursePlayerPanelView>
     </ViewerPlayerFrame>
   );
 }
@@ -406,27 +283,10 @@ export function VideoCourseDetailView({
   onCopyShareLink,
 }: VideoCourseDetailViewProps) {
   const { t } = useTranslation();
-  const viewportHeight = useViewerViewport();
-  const [playerExpanded, setPlayerExpanded] = useState(true);
+  const { viewportHeight, playerExpanded, setPlayerExpanded, panelId, pageRef, playerRef,
+    panelTabs, activeTab, setPanelTab, panelProps, revealPlayer, onComposerFocus } = useCourseViewerLayout(isMobile);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
-  const [requestedTab, setPanelTab] = useState<PanelTab>('assistant');
-  const panelId = useId();
-  const pageRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<HTMLDivElement>(null);
-  const panelTabs: PanelTab[] = isMobile ? ['assistant', 'videos', 'details'] : ['videos', 'assistant'];
-  const activeTab = panelTabs.includes(requestedTab) ? requestedTab : 'assistant';
-  const panelProps = (tab: PanelTab) => ({
-    id: `${panelId}-panel-${tab}`,
-    role: 'tabpanel',
-    'aria-labelledby': `${panelId}-tab-${tab}`,
-    className: `absolute inset-0 flex min-h-0 flex-col ${activeTab === tab ? '' : 'invisible'}`,
-  });
-  const revealPlayer = () => {
-    setPlayerExpanded(true);
-    if (pageRef.current) pageRef.current.scrollTop = 0;
-    if (playerRef.current) playerRef.current.scrollTop = 0;
-  };
 
   const canManage = canManageCourse(course);
   const isMutationPending = isDeleting || isReordering || removingVideoId !== null;
@@ -588,7 +448,7 @@ export function VideoCourseDetailView({
                   </div>
                   <div {...panelProps('assistant')}>
                     {course ? <ChatPanel
-                onComposerFocus={() => { if (isMobile) setPlayerExpanded(false); }}
+                onComposerFocus={onComposerFocus}
                       courseId={courseId ?? undefined}
                       showHistory={canManage}
                       showTitle={false}

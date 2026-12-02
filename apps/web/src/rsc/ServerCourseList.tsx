@@ -1,0 +1,40 @@
+import { Plus } from '../components/video/CourseIcons';
+import { courseListData } from '../server/course-list.server';
+import { requestScope } from '../server/request-scope.server';
+import { serverTranslations } from '../server/translations.server';
+import { AppPageHeader } from '../components/layout/AppPageHeader';
+import { ButtonView } from '../components/ui/button-view';
+import { Heading, HeadingTitle } from '../components/ui/heading';
+import { MenuList } from '../components/ui/menu-list';
+import { UtilityLink } from '../components/ui/utility-link';
+import { ErrorMessage } from '../components/auth/ErrorMessage';
+import { localizedPath } from '../lib/seo';
+import { ApplicationLink } from './ApplicationLink';
+import { CourseCreate, CourseCreateButton } from './CourseCreate';
+import { CourseResults } from './CourseResults';
+import { serverCourseRows } from './ServerCourseRows';
+
+export async function ServerCourseList() {
+  const scope = requestScope();
+  const [model, t, session] = await Promise.all([courseListData(), serverTranslations(scope.locale), scope.session()]);
+  if (!session) throw new Response(null, { status: 401 });
+  const create = (className?: string) => <CourseCreateButton><ButtonView type="button" variant="solid" size="md" className={className}><Plus className="w-4 h-4 mr-2" />{t('videos.courses.create')}</ButtonView></CourseCreateButton>;
+  const rows = serverCourseRows(model.courses, scope.locale, t);
+  return <CourseCreate locale={scope.locale} loadingLabel={t('common.messages.loading')} failureLabel={t('common.messages.connectionFailed')} retryLabel={t('settings.retry')}>
+    <AppPageHeader title={t('videos.courses.title')} description={t('videos.courses.subtitle')} action={create('shrink-0')} />
+    <div className="w-full">
+      <CourseResults subject={session.user.id} snapshot={scope.requestId} action={localizedPath('/videos/courses/_page', scope.locale)} locale={scope.locale}
+        first={rows} hasNext={model.hasNext} unavailable={model.unavailable} list={<MenuList className="border-t border-solid-gray-420" />}
+        joinedHeading={<Heading size="20" className="mb-3"><HeadingTitle level="h2">{t('videos.courses.joinedTitle')}</HeadingTitle></Heading>}
+        failure={<ErrorMessage message={t('common.messages.connectionFailed')} />}
+        retry={<ButtonView type="button" variant="outline" size="sm" className="mt-3">{t('videos.courses.retryLoad')}</ButtonView>}
+        loadingLabel={t('videos.courses.loadingMore')}
+        empty={model.courses.length === 0 && !model.unavailable ? <div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">
+          <Heading size="20" hasChip className="mb-2"><HeadingTitle level="h2">{t('videos.courses.empty')}</HeadingTitle></Heading>
+          <p className="max-w-2xl text-std-17N-170 text-solid-gray-700">{t('videos.courses.emptyDescription')}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">{create()}<UtilityLink asChild><ApplicationLink to={localizedPath('/videos', scope.locale)}>{t('videos.goToLibrary')}</ApplicationLink></UtilityLink></div>
+        </div> : null}
+      />
+    </div>
+  </CourseCreate>;
+}

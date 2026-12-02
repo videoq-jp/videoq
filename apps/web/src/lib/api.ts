@@ -2,6 +2,7 @@ import { createParser } from 'eventsource-parser';
 import { createChatStreamAdmission } from '../application/chat-stream-admission';
 import { uploadPreparedFile } from '../application/file-upload';
 import { authClient } from './auth-client';
+import { notifySession, SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from './session-events';
 import { getSafeNextPath } from './authRedirect';
 import { trackLandingEvent } from './landingAnalytics';
 import { API_URL } from './apiConfig';
@@ -78,8 +79,14 @@ export class ApiClient {
   }
 
   async logout(): Promise<void> {
-    const { error } = await authClient.signOut();
-    if (error) throw new ApiError(error.message || 'Logout failed', error.code || 'LOGOUT_FAILED');
+    notifySession(SESSION_CHANGING_EVENT);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw new ApiError(error.message || 'Logout failed', error.code || 'LOGOUT_FAILED');
+    } catch (error) {
+      notifySession(SESSION_CHECK_EVENT);
+      throw error;
+    }
   }
 
   private async notifyUnauthorized(): Promise<void> {
@@ -318,13 +325,16 @@ export class ApiClient {
     }
   }
 
-  async exportChatHistoryCsv(courseId: number): Promise<void> {
+  async exportChatHistoryCsv(courseId: number, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     const url = this.buildUrl(`/chat/courses/${courseId}/history.csv`);
 
     const response = await this.fetchFn(url, {
       method: 'GET',
       credentials: 'include',
+      ...(signal ? { signal } : {}),
     });
+    signal?.throwIfAborted();
     if (response.status === 401) {
       await this.handleAuthError();
     }
@@ -335,6 +345,7 @@ export class ApiClient {
     }
 
     const blob = await response.blob();
+    signal?.throwIfAborted();
     const disposition = response.headers.get('Content-Disposition') || '';
     const match = disposition.match(/filename="?([^";]+)"?/i);
     const filename = match?.[1] || `chat_history_course_${courseId}.csv`;

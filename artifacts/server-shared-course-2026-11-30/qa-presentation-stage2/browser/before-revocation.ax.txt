@@ -1,0 +1,6 @@
+Browser tab: 1741252848, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:49191/share/resize-stage2".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~						109 text field (settable) 質問のタイトル, Value: 失効時に消すタイトル
+~					111 text entry area (settable) 質問の内容, Value: 失効時に消す本文
+~					113 button 質問を投稿
+The focused UI element is 111 text entry area (settable) 質問の内容, Value: 失効時に消す本文

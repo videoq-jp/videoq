@@ -20,7 +20,7 @@
     "dist",
     "build",
     "coverage",
-    ".wrangler",
+    "**/.wrangler/**",
     ".docusaurus",
     "storybook-static",
     "worker-configuration.d.ts",

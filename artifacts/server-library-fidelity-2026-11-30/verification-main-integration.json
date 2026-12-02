@@ -1,0 +1,53 @@
+{
+  "sourceCommit": "86aadfa1ecb1f227c53418ab57aaa96aa6c0bef8",
+  "toolchain": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "dependencyInstallation": "Independent npm ci --ignore-scripts --no-audit --no-fund; no shared workspace module links",
+  "build": "passed",
+  "unit": {
+    "files": 153,
+    "passed": 1715
+  },
+  "javascriptBudget": "javascript-main-integration.json",
+  "budgetSha256": "70e151652f25083315b912e67d6b2c66dd0908975c87d93c255c6e79186fdbd2",
+  "browserExecuted": false,
+  "limitations": [
+    "Synthetic build accounting does not prove actual browser transfer, CPU, visual fidelity, scroll or locale history behavior.",
+    "Initial shared-module verification attempt was invalid because workspace package links referenced the foundation worktree; the final independent installation, build and tests supersede that attempt."
+  ],
+  "logs": {
+    "install": {
+      "sha256": "b961e504d43aee2663a246d2f9bb20e9cef63272a40a09e8d8959cd703b168ab"
+    },
+    "build": {
+      "sha256": "7f038eda01712e986db268e05e9f42a2c21aedff5b2223e481ff3975f862cc75"
+    },
+    "unit": {
+      "sha256": "24edbc3fbb0487b09f779f92c393b973ae1d8c344d06ad13b664a1da2ad25bda"
+    },
+    "capture": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "budget": {
+      "sha256": "0e2004fd26e715726ef48a20f2419eaa0404d25dd4b99cfbe1222a6f0019f43b"
+    },
+    "node": {
+      "sha256": "c54eddcbcf5038c997d06fe56ebf361a3b36a0693763e8b41ed83869a921e68e"
+    },
+    "worker": {
+      "sha256": "89650b6fd7a708e3fa01fd0fb5b4cc92bd8068f9b9fcbc10d519b9977f9ae5fc"
+    }
+  },
+  "node": {
+    "passed": 37,
+    "failed": 0
+  },
+  "worker": {
+    "passed": 10,
+    "failed": 0,
+    "todo": 1,
+    "limitation": "Local pre-header HTTP/1 disconnect cancellation remains an expected failure; explicit Request abort passes."
+  }
+}

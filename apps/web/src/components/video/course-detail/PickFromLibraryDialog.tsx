@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { VideoCourse } from '@/lib/api';
 import { Link } from '@/lib/i18n';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
@@ -25,22 +25,26 @@ type OrderingOption = (typeof ORDERING_OPTIONS)[number];
 
 interface PickFromLibraryDialogProps {
   isOpen: boolean;
+  enabled?: boolean;
   onOpenChange: (open: boolean) => void;
   courseId: number | null;
   course: VideoCourse | null;
-  onVideosAdded?: () => void;
+  onVideosAdded?: () => void | Promise<void>;
 }
 
 export function PickFromLibraryDialog({
   isOpen,
+  enabled = true,
   onOpenChange,
   courseId,
   course,
   onVideosAdded,
 }: PickFromLibraryDialogProps) {
   const { t } = useTranslation();
+  const admitted = useRef(enabled);
+  useLayoutEffect(() => { admitted.current = enabled; }, [enabled]);
   const toast = useToast();
-  const { tags } = useTags({ enabled: isOpen });
+  const { tags } = useTags({ enabled: isOpen && enabled });
 
   const [addError, setAddError] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -52,7 +56,10 @@ export function PickFromLibraryDialog({
   const [ordering, setOrdering] = useState<OrderingOption>('uploaded_at_desc');
   const [selectedVideos, setSelectedVideos] = useState<number[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-  const [isTagManagementOpen, setIsTagManagementOpen] = useState(false);
+  const [tagManagement, setTagManagement] = useState({ enabled, open: false });
+  if (tagManagement.enabled !== enabled) setTagManagement({ enabled, open: false });
+  const isTagManagementOpen = tagManagement.enabled === enabled && tagManagement.open;
+  const setIsTagManagementOpen = (open: boolean) => setTagManagement({ enabled, open });
 
   const handleOrderingChange = useCallback((value: string) => {
     if (ORDERING_OPTIONS.includes(value as OrderingOption)) {
@@ -85,7 +92,7 @@ export function PickFromLibraryDialog({
     refetch: refetchVideos,
     sentinelRef,
   } = useAddableVideosQuery({
-    isOpen,
+    isOpen: isOpen && enabled,
     courseId,
     course,
     q: videoSearch.trim(),
@@ -97,7 +104,7 @@ export function PickFromLibraryDialog({
   const addVideosMutation = useAddVideosToCourseMutation(courseId, onVideosAdded);
 
   const handleAddVideos = async () => {
-    if (!courseId || selectedVideos.length === 0 || addVideosMutation.isPending) return;
+    if (!admitted.current || !courseId || selectedVideos.length === 0 || addVideosMutation.isPending) return;
     setAddError(null);
     try {
       const result = await addVideosMutation.mutateAsync(selectedVideos);
@@ -115,7 +122,7 @@ export function PickFromLibraryDialog({
   };
 
   const dialog = useDialog({
-    open: isOpen,
+    open: isOpen && enabled,
     onOpenChange,
     onRequestClose: (event) => {
       if (addVideosMutation.isPending) event.preventDefault();
@@ -135,17 +142,17 @@ export function PickFromLibraryDialog({
                 {t('videos.courseDetail.pickFromLibraryDescription')}
               </p>
               {addError && <div ref={errorRef} tabIndex={-1} className="mb-4 focus-visible:outline-4 focus-visible:outline-black"><ErrorMessage message={addError} /></div>}
-              <fieldset disabled={addVideosMutation.isPending} className="min-w-0 space-y-4">
+              <fieldset disabled={!enabled || addVideosMutation.isPending} className="min-w-0 space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
-                    disabled={addVideosMutation.isPending}
+                    disabled={!enabled || addVideosMutation.isPending}
                     aria-label={t('videos.courseDetail.searchPlaceholder')}
                     value={videoSearchInput}
                     onChange={(event) => setVideoSearchInput(event.target.value)}
                     blockSize="md"
                     className="w-full md:w-1/2"
                   />
-                  <Select disabled={addVideosMutation.isPending} value={statusFilter || 'all'} onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}>
+                  <Select disabled={!enabled || addVideosMutation.isPending} value={statusFilter || 'all'} onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}>
                     <SelectTrigger aria-label={t('videos.detail.statusSection')} blockSize="md" className="w-auto min-w-[10rem] max-w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -158,7 +165,7 @@ export function PickFromLibraryDialog({
                       <SelectItem value="error">{t('videos.courseDetail.statusFilter.error')}</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Select disabled={addVideosMutation.isPending} value={ordering} onValueChange={handleOrderingChange}>
+                  <Select disabled={!enabled || addVideosMutation.isPending} value={ordering} onValueChange={handleOrderingChange}>
                     <SelectTrigger aria-label={t('videos.list.sortLabel')} blockSize="md" className="w-auto min-w-[12rem] max-w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -174,7 +181,7 @@ export function PickFromLibraryDialog({
                     variant="outline"
                     size="sm"
                     onClick={() => setSelectedVideos(availableVideos.map((video) => video.id))}
-                    disabled={addVideosMutation.isPending || isLoadingVideos || !availableVideos.length}
+                    disabled={!enabled || addVideosMutation.isPending || isLoadingVideos || !availableVideos.length}
                   >
                     {t('videos.courseDetail.selectAll')}
                   </Button>
@@ -183,7 +190,7 @@ export function PickFromLibraryDialog({
                     variant="outline"
                     size="sm"
                     onClick={() => setSelectedVideos([])}
-                    disabled={addVideosMutation.isPending || selectedVideos.length === 0}
+                    disabled={!enabled || addVideosMutation.isPending || selectedVideos.length === 0}
                   >
                     {t('videos.courseDetail.clearSelection')}
                   </Button>
@@ -194,7 +201,7 @@ export function PickFromLibraryDialog({
                   onToggle={handleTagToggle}
                   onClear={handleTagClear}
                   onManageTags={() => setIsTagManagementOpen(true)}
-                  disabled={isLoadingVideos || addVideosMutation.isPending}
+                  disabled={!enabled || isLoadingVideos || addVideosMutation.isPending}
                 />
                 {isLoadingVideos ? (
                   <div className="flex justify-center py-8"><LoadingSpinner /></div>
@@ -216,7 +223,7 @@ export function PickFromLibraryDialog({
                       <div key={video.id} className="flex items-start gap-3 p-3 border border-solid-gray-200 rounded-8 hover:bg-solid-gray-50 transition-colors">
                         <Checkbox
                           className="mt-1 shrink-0"
-                          disabled={addVideosMutation.isPending}
+                          disabled={!enabled || addVideosMutation.isPending}
                           id={`video-${video.id}`}
                           checked={selectedVideos.includes(video.id)}
                           onCheckedChange={(checked: boolean | 'indeterminate') => {
@@ -230,7 +237,7 @@ export function PickFromLibraryDialog({
                         </Label>
                       </div>
                     ))}
-                    {hasNextPage && !addVideosMutation.isPending && (
+                    {enabled && isOpen && hasNextPage && !addVideosMutation.isPending && (
                       <div ref={sentinelRef} className="h-1" aria-hidden="true" />
                     )}
                     {videosError && (
@@ -255,13 +262,13 @@ export function PickFromLibraryDialog({
           </DialogScrollArea>
           <DialogActions>
             <div className="flex justify-end gap-3">
-              <Button type="button" variant="outline" disabled={addVideosMutation.isPending} onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" disabled={!enabled || addVideosMutation.isPending} onClick={() => onOpenChange(false)}>
                 {t('common.actions.cancel')}
               </Button>
               <Button
                 type="button"
                 onClick={() => { void handleAddVideos(); }}
-                disabled={addVideosMutation.isPending || selectedVideos.length === 0}
+                disabled={!enabled || addVideosMutation.isPending || selectedVideos.length === 0}
               >
                 {addVideosMutation.isPending && <InlineSpinner className="w-3.5 h-3.5" />}
                 {addVideosMutation.isPending ? t('videos.courseDetail.adding') : t('videos.courseDetail.add')}
@@ -270,7 +277,7 @@ export function PickFromLibraryDialog({
           </DialogActions>
         </DialogContent>}
       </Dialog>
-      {isTagManagementOpen && (
+      {enabled && isTagManagementOpen && (
         <TagManagementModal isOpen={isTagManagementOpen} onClose={() => setIsTagManagementOpen(false)} />
       )}
     </>

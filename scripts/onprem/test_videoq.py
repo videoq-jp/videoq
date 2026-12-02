@@ -75,6 +75,7 @@ class InstallerTests(unittest.TestCase):
             for path in target.iterdir():
                 self.assertEqual(path.stat().st_mode & 0o777, 0o644 if path.name in videoq.PUBLIC_FILES else 0o600)
             services = json.loads((target / "compose.json").read_text())["services"]
+            self.assertEqual(services["web"]["environment"]["VIDEOQ_API_ORIGIN"], "http://api:8787")
             for name, service in services.items():
                 self.assertNotIn("build", service)
                 if name != "gateway":
@@ -171,6 +172,25 @@ class InstallerTests(unittest.TestCase):
         result=acceptance.safe_container_states(rows)
         self.assertNotIn('SECRET',json.dumps(result))
         self.assertEqual(result[0],{'Service':'api','State':'running','Health':'unhealthy','ExitCode':1})
+
+    def test_lifecycle_web_diagnostics_keep_startup_failure_without_secrets(self):
+        spec = importlib.util.spec_from_file_location('lifecycle_test', Path(__file__).with_name('test_lifecycle.py'))
+        lifecycle = importlib.util.module_from_spec(spec); spec.loader.exec_module(lifecycle)
+        state = {'Status': 'restarting', 'ExitCode': 1, 'OOMKilled': False,
+                 'Error': 'SECRET', 'Health': {'Status': 'unhealthy', 'Log': [{'ExitCode': 1, 'Output': 'SECRET'}]}}
+        def compose(directory, *arguments, **kwargs):
+            value = 'a' * 64 if arguments[0] == 'ps' else 'SECRET: ERR_MODULE_NOT_FOUND [emerg]'
+            return subprocess.CompletedProcess([], 0, stdout=value, stderr='')
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch.dict(os.environ, {'VIDEOQ_ONPREM_DIAGNOSTICS': temporary}), \
+                 patch.object(lifecycle.videoq, 'docker', side_effect=compose), \
+                 patch.object(lifecycle.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, stdout=json.dumps(state))):
+                lifecycle.retain_web_diagnostics(Path('/fixture/server'))
+            report = json.loads((Path(temporary) / 'server-web.json').read_text())
+            self.assertNotIn('SECRET', json.dumps(report))
+            self.assertEqual(report, {'status': 'restarting', 'exitCode': 1, 'oomKilled': False,
+                                    'health': 'unhealthy', 'healthExitCodes': [1],
+                                    'startupCodes': ['ERR_MODULE_NOT_FOUND'], 'nginxEmergency': True})
 
     def test_public_cli_private_identity_is_required_before_mutation_and_forwarded(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { expect, fn, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { englishVideo, longVideo, mediaHandlers, uploadedVideo, youtubeThumbnailUrl, youtubeVideo } from '../../../.storybook/fixtures/videos';

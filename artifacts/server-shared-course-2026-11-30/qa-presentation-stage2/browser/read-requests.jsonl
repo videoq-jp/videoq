@@ -1,0 +1,9 @@
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-read-stage2\"}}"}
+{"kind":"shared-authorize","slugs":["resize-read-stage2"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"resize-read-stage2\"}}"}
+{"kind":"shared-authorize","slugs":["resize-read-stage2"],"revokedSlugs":[]}
+{"kind":"qa-request","owner":"member","procedure":"qa.list","input":{"courseId":42,"shareSlug":"resize-read-stage2","search":"","sort":"recent","unanswered":false,"offset":0,"limit":20}}
+{"kind":"qa-read-ready","id":"resize-read","owner":"member","procedure":"qa.list"}
+{"kind":"qa-response","id":"resize-read","phase":"released","owner":"member","procedure":"qa.list"}

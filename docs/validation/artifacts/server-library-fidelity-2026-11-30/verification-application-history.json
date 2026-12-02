@@ -1,0 +1,28 @@
+{
+  "sourceRevision": "c6fcb236cae9ae2f10d7b7bd3a21fbb596a5bf6e",
+  "nodeVersion": "26.13.1",
+  "npmVersion": "12.2.3",
+  "runtimeSourceSha256": {
+    "apps/web/src/rsc/LibraryHistory.tsx": "f12e18384409e25efdd5db5daa5c1c5e780d6751b4034eff25cdd761b26da6aa",
+    "apps/web/src/rsc/LibraryResults.tsx": "a22d2c2286faf7d791e7f736df0fab25f74a7c48328a5159c9028a198d98c0d5",
+    "apps/web/src/rsc/ServerVideoLibrary.tsx": "0edb2b04be54d533d1dd3f2a4b860bcee2fca1db6a9677d4c7e0d9c920f78c9b",
+    "apps/web/src/rsc/SessionBoundary.tsx": "7a095c6ac1b9bf0161dd61dedcd93ca0a45201716c8e9a5c1c1be4ab4c7b05f0",
+    "apps/web/scripts/test-rsc-node-server.mjs": "b923e735a51138c059771ef195c882c5cbddb153875a1e7fe0197f5005572253"
+  },
+  "unit": {
+    "files": 153,
+    "passed": 1710,
+    "lineCoveragePercent": 94.74
+  },
+  "nodeRuntimePassed": 36,
+  "workerd": {
+    "passed": 10,
+    "existingTodo": 1
+  },
+  "budgetReportSha256": "3069c8a72a47c6c5f89c55124635450963eeaa6d7384b5f35086702fa40dd701",
+  "browserAcceptance": false,
+  "documentCrossingHistoryVerified": false,
+  "localeRangeRetentionVerified": false,
+  "thresholdsChanged": false,
+  "deployed": false
+}

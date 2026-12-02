@@ -1,0 +1,19 @@
+{"kind":"fixture-owner-change","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"pending-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["pending-owner-browser"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"member"}
+{"kind":"held-flight","id":"pending-owner","path":"/en/share/pending-owner-browser/_access.rsc","phase":"rendering","bytes":0,"status":null,"aborted":false,"includesViewer":false}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"pending-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["pending-owner-browser"],"revokedSlugs":[]}
+{"kind":"held-flight","id":"pending-owner","path":"/en/share/pending-owner-browser/_access.rsc","phase":"ready","bytes":7422,"status":200,"aborted":false,"includesViewer":false,"access":{"ok":true,"subject":"member","slug":"pending-owner-browser","courseId":42}}
+{"kind":"fixture-owner-change","owner":"admin"}
+{"kind":"session-read","owner":"admin"}
+{"kind":"held-flight","id":"pending-owner","path":"/en/share/pending-owner-browser/_access.rsc","phase":"ready","bytes":7422,"status":200,"aborted":true,"includesViewer":false,"access":{"ok":true,"subject":"member","slug":"pending-owner-browser","courseId":42}}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"pending-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["pending-owner-browser"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"admin"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"pending-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["pending-owner-browser"],"revokedSlugs":[]}
+{"kind":"held-flight","id":"pending-owner","path":"/en/share/pending-owner-browser/_access.rsc","phase":"released","bytes":7422,"status":200,"aborted":true,"includesViewer":false,"access":{"ok":true,"subject":"member","slug":"pending-owner-browser","courseId":42}}
+{"kind":"stream","path":"/api/chat/messages/stream?tool_progress=1&generation_progress=1&share_slug=pending-owner-browser","input":{"messages":[{"role":"user","content":"Admin question after pending handoff"}],"conversation_id":"5e7d915c-c255-4128-9cd7-678c3454bf4a","resume_conversation":false,"course_id":42}}

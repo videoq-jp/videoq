@@ -1,6 +1,6 @@
 import { startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics';
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { StructuredData } from '@/components/seo/StructuredData';

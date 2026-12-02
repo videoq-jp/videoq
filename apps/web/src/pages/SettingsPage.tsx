@@ -1,7 +1,7 @@
 import { isPaidPlan } from "@videoq/domain/billing-catalog";
 import { features } from "@/lib/deployment";
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';

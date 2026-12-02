@@ -1,5 +1,5 @@
 import { useQueryClient, useMutation } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Course as VideoCourse } from '@videoq/trpc';
 import { addLocalePrefix } from '@/lib/i18n';
@@ -19,7 +19,7 @@ interface UseShareLinkReturn {
   copyShareLink: () => Promise<void>;
 }
 
-export function useShareLink(course: VideoCourse | null): UseShareLinkReturn {
+export function useShareLink(course: VideoCourse | null, options: { enabled?: boolean; onUpdated?: () => void | Promise<void> } = {}): UseShareLinkReturn {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const requestConfirmation = useConfirm();
@@ -30,6 +30,19 @@ export function useShareLink(course: VideoCourse | null): UseShareLinkReturn {
   const [copiedLink, setCopiedLink] = useState<{ url: string } | null>(null);
 
   const updating = useRef(false);
+  const scope = JSON.stringify([course?.id ?? null, i18n.language]);
+  const lifetime = useRef({ active: true, enabled: options.enabled !== false, scope });
+  const latest = useRef(options);
+  useLayoutEffect(() => { latest.current = options; lifetime.current.enabled = options.enabled !== false; });
+  useLayoutEffect(() => {
+    const owner = { active: true, enabled: latest.current.enabled !== false, scope }; lifetime.current = owner;
+    return () => { owner.active = false; if (lifetime.current === owner) updating.current = false; };
+  }, [scope]);
+  const refresh = useCallback(async (owner: typeof lifetime.current) => {
+    if (!owner.active || lifetime.current !== owner) return;
+    try { await latest.current.onUpdated?.(); }
+    catch { if (owner.active && owner.enabled && lifetime.current === owner) toast({ message: t('common.messages.connectionFailed'), variant: 'error' }); }
+  }, [t, toast]);
   const shareMutation = useMutation({
     mutationFn: async ({ id, shareSlug }: { id: number; shareSlug: string | null }) => {
       if (shareSlug === null) {
@@ -57,20 +70,24 @@ export function useShareLink(course: VideoCourse | null): UseShareLinkReturn {
   }, [copiedLink]);
 
   const generateShareLink = useCallback(async (shareSlug: string) => {
-    if (!course || updating.current) return;
+    const owner = lifetime.current;
+    const active = () => owner.active && owner.enabled && owner.scope === scope && lifetime.current === owner;
+    if (!course || !active() || updating.current) return;
     updating.current = true;
     try {
       await shareMutation.mutateAsync({ id: course.id, shareSlug });
-      trackLandingEvent('course_share_created');
+      if (owner.active && lifetime.current === owner) { trackLandingEvent('course_share_created'); await refresh(owner); }
     } catch (err) {
-      handleAsyncError(err, t('videos.courseDetail.generateShareError'), (message) => toast({ message, variant: 'error' }));
+      if (active()) handleAsyncError(err, t('videos.courseDetail.generateShareError'), (message) => toast({ message, variant: 'error' }));
     } finally {
-      updating.current = false;
+      if (owner.active && lifetime.current === owner) updating.current = false;
     }
-  }, [course, shareMutation, t, toast]);
+  }, [course, shareMutation, t, toast, scope, refresh]);
 
   const deleteShareLink = useCallback(async () => {
-    if (!course || updating.current) return;
+    const owner = lifetime.current;
+    const active = () => owner.active && owner.enabled && owner.scope === scope && lifetime.current === owner;
+    if (!course || !active() || updating.current) return;
     updating.current = true;
     try {
       const confirmed = await requestConfirmation({
@@ -78,17 +95,20 @@ export function useShareLink(course: VideoCourse | null): UseShareLinkReturn {
         confirmLabel: t('common.actions.disable'),
         variant: 'danger',
       });
-      if (!confirmed) return;
+      if (!confirmed || !active()) return;
       await shareMutation.mutateAsync({ id: course.id, shareSlug: null });
+      await refresh(owner);
     } catch (err) {
-      handleAsyncError(err, t('videos.courseDetail.disableShareError'), (message) => toast({ message, variant: 'error' }));
+      if (active()) handleAsyncError(err, t('videos.courseDetail.disableShareError'), (message) => toast({ message, variant: 'error' }));
     } finally {
-      updating.current = false;
+      if (owner.active && lifetime.current === owner) updating.current = false;
     }
-  }, [requestConfirmation, course, shareMutation, t, toast]);
+  }, [requestConfirmation, course, shareMutation, t, toast, scope, refresh]);
 
   const copyShareLink = useCallback(async () => {
-    if (!shareLink) return;
+    const owner = lifetime.current;
+    const active = () => owner.active && owner.enabled && owner.scope === scope && lifetime.current === owner;
+    if (!shareLink || !active()) return;
 
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -115,12 +135,12 @@ export function useShareLink(course: VideoCourse | null): UseShareLinkReturn {
         }
       }
 
-      setCopiedLink({ url: shareLink });
+      if (active()) setCopiedLink({ url: shareLink });
     } catch (err) {
       console.error('Failed to copy:', err);
-      toast({ message: t('common.messages.copyFailed'), variant: 'error' });
+      if (active()) toast({ message: t('common.messages.copyFailed'), variant: 'error' });
     }
-  }, [shareLink, t, toast]);
+  }, [shareLink, t, toast, scope]);
 
   return {
     shareLink,

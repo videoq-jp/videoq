@@ -5,10 +5,11 @@ import { ViewerPlayerFrame } from '@/components/video/ViewerPlayerFrame';
 import { useViewerViewport } from '@/hooks/useViewerViewport';
 import { CourseLearningDetails } from '@/components/video/CourseLearningDetails';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { apiClient, type VideoInCourse } from '@/lib/api';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { SharedVideoItemView } from '@/components/video/SharedVideoItemView';
 import { Button } from '@/components/ui/button';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
@@ -30,23 +31,8 @@ interface VideoItemProps {
 }
 
 function VideoItem({ video, isSelected, onSelect }: VideoItemProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={isSelected}
-      onClick={() => onSelect(video.id)}
-      className={`flex w-full items-center gap-2 p-3 text-left rounded-8 transition-colors app-focus ${
-        isSelected ? 'border-l-4 border-key-900 bg-key-50' : 'hover:bg-solid-gray-50'
-      }`}
-    >
-      <span className="flex-1 min-w-0">
-        <span className={`block truncate ${isSelected ? 'text-std-17B-170 text-key-900' : 'text-std-17N-170 text-solid-gray-800'}`}>
-          {video.title}
-        </span>
-        <StatusBadge status={video.status} size="xs" className="mt-1 ml-0" />
-      </span>
-    </button>
-  );
+  return <SharedVideoItemView title={video.title} isSelected={isSelected} onClick={() => onSelect(video.id)}
+    status={<StatusBadge status={video.status} size="xs" className="mt-1 ml-0" />} />;
 }
 
 // ── Side panel tabs ───────────────────────────────────────────────────────────

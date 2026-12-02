@@ -1,0 +1,16 @@
+Browser tab: 1741252848, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:49191/share/resize-stage2".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 104-121
+~				103 container
++					104 heading 質問する, Value: 3
++						105 text 質問する
++					106 text 対象のレクチャー：計測用の講義動画
++					107 container
++						108 text 質問のタイトル
++						109 text field (settable) 質問のタイトル
++					110 text 質問の内容
++					111 text entry area (settable) 質問の内容
++					112 text 投稿は、この講座にアクセスできる人に公開されます。
++					113 button (disabled) 質問を投稿
++					114 button キャンセル
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49191/share/resize-stage2

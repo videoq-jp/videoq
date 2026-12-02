@@ -1,0 +1,68 @@
+{
+  "sourceCommit": "08b71d6463e53cbeba971f71366aaad51b134794",
+  "status": "Shared ID-only selection and scoped playback integrated into the existing client page; Server detail route not connected",
+  "checks": {
+    "focusedUnit": {
+      "files": 5,
+      "passed": 121
+    },
+    "fullUnit": {
+      "files": 170,
+      "passed": 1868
+    },
+    "coverage": {
+      "statements": 92.97,
+      "branches": 85.59,
+      "functions": 91.04,
+      "lines": 95.5
+    },
+    "typecheck": "passed",
+    "changedSourceLint": "passed",
+    "fullBuild": "passed",
+    "regressionBudgets": "all passed",
+    "existingDashboardLibraryCourseTargets": "all below unchanged 150000 B"
+  },
+  "regressionBefore": {
+    "sourceCommit": "a49647e1e7d2163cfe2b9b0ec8ff6ca581c8ba79",
+    "newTestFailed": 1,
+    "reason": "Selecting video 3 while removal of previously selected video 2 was pending was reset when removal completed"
+  },
+  "covered": [
+    "Late removal cannot clear a newer selection",
+    "Automatic selection remains stable across reorder and transient empty refresh",
+    "Owner/course lifetime changes discard old callbacks, including returning to the same scope string",
+    "Pending file seeks and YouTube targets cannot cross selection lifetimes",
+    "Retained same-course callbacks use the committed selected ID instead of seeking the wrong current file",
+    "Unmounted playback callbacks are ignored; normal file seeking and blocked autoplay remain supported"
+  ],
+  "browserExecutedLocally": false,
+  "limitations": [
+    "No new detail Server route or Client-boundary integration of prepared elements yet.",
+    "No detail JS reduction or browser CPU/wire measurement claim.",
+    "Physical media playback, pointer/touch, final rendering and BFCache acceptance remain pending.",
+    "Current selection-source CI/Storybook acceptance pending; earlier green CI covers preparation only."
+  ],
+  "logs": {
+    "tests": {
+      "sha256": "9dda78fd7acaa799f509f4778804db141bb7f6a2de5203e05ab39dee7839050b"
+    },
+    "coverage": {
+      "sha256": "a269b835da92ad228d7f2417068f47e788739a7fd4d087bbf0a5e5eaeedaf8d4"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "2545a082a8f83b1947174399c4a2a4bdc5a419faf63118f88bad9afe5a2eccf4"
+    },
+    "build": {
+      "sha256": "8e681e9fc946b0852ab5324e758f0d9bb37d9fa2ff2ca7134117fb036f02eae1"
+    },
+    "budget": {
+      "sha256": "5d27fa805c8d1424e0bd7c54193f13ab010576936b1bbfe4333f0388aba0e5a2"
+    },
+    "regression-before": {
+      "sha256": "98f95fec54d25d48552bc0b64c99c68c968ce3a52a2cecfb0b8a042bc7503a39"
+    }
+  }
+}

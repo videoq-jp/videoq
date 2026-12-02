@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import VideoDetailPage from '../VideoDetailPage';
 import VideoCourseDetailPage from '../VideoCourseDetailPage';
 
 const route = vi.hoisted(() => ({ id: undefined as string | undefined }));
-vi.mock('react-router-dom', async importOriginal => ({
-  ...await importOriginal<typeof import('react-router-dom')>(),
+vi.mock('react-router', async importOriginal => ({
+  ...await importOriginal<typeof import('react-router')>(),
   useParams: () => route,
 }));
 

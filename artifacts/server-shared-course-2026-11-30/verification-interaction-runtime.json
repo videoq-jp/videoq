@@ -1,0 +1,29 @@
+{
+  "source": "ec823077",
+  "implemented": [
+    "Deferred interaction entry verifies Better Auth owner before minimal Server capability check",
+    "Chat and QA are separate lazy modules, instantiated only after access verification",
+    "Prepared composer handoff explicitly bound to owner, discarded permanently after observed identity change within scope",
+    "Accepted queued send IDs tracked locally to prevent replay after auth failure remount",
+    "Server identity mismatch coalesces cookie-session refresh; unknown auth failure offers explicit retry",
+    "Stale held old-owner access read aborted before new owner admitted"
+  ],
+  "checks": {
+    "realMemoryRouterTests": 10,
+    "unitFiles": 206,
+    "unitTests": 2268,
+    "coverageLines": 96.22,
+    "coverageBranches": 87.13,
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "applicationAndRscBuild": "passed",
+    "javascriptRegressionCaps": "passed"
+  },
+  "limits": [
+    "Shared main route remains LegacyApp, and thin prepared composer/QA controllers plus full Server layout are not connected yet",
+    "Tests use real memory router and controlled session/island probes, not browser RSC transport or physical account switching",
+    "Initial handoff must be bound to a verified owner by future prepared controller; no unowned queued send is accepted",
+    "Actual BFCache, real backend persistence, shared initial JS reduction and transfer/CPU acceptance remain open",
+    "Node44/Worker15 plus known TODO1 were verified for prior resource source4bdb4a3b; these route-unchanged new runtime modules were not reverified in physical Node/Worker navigation"
+  ]
+}

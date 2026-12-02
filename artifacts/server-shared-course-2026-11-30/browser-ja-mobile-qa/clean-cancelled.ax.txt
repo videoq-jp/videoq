@@ -1,0 +1,46 @@
+Browser tab: 1741252809, Title: "計測用の講座 | VideoQ", URL: "http://127.0.0.1:61063/share/ja-mobile-qa-matrix".
+0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:61063/share/ja-mobile-qa-matrix
+	1 container
+		2 link Description: VideoQ, Value: 127.0.0.1:61063/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text 公開共有リンク
+		6 container
+			7 text 1.00
+			8 container
+				9 button
+				10 button
+				11 pop up button
+				12 slider 動画シークバー
+			13 heading 計測用の講義動画, Value: 2
+				14 text 計測用の講義動画
+			15 button (expanded) たたむ, Secondary Actions: Collapse
+		28 container
+			29 tab group 講座パネル
+				31 tab (selectable, settable, boolean) AIに質問, Value: 0
+				32 tab (selectable, settable, boolean) 動画一覧, Value: 0
+				33 tab (selected, settable, boolean) 講座情報, Value: 1
+			34 container 講座情報
+				35 container
+					36 tab group 講座の詳細
+						37 tab (selectable, settable, boolean) 概要, Value: 0
+						38 tab (selected, settable, boolean) Q&A, Value: 1
+					39 container Q&A
+						40 heading この講座の質問（0件）, Value: 3
+							41 text この講座の質問（0件）
+						42 button 質問する
+						43 container
+							44 text 講座の質問を検索
+							45 search text field (settable) 講座の質問を検索
+							46 button 検索
+						47 container
+							48 checkbox Description: 現在のレクチャー, Value: 0
+							49 text 現在のレクチャー
+						50 container
+							51 checkbox Description: 未回答のみ, Value: 0
+							52 text 未回答のみ
+						53 combo box (collapsed) Description: 並び順, Value: 新しい順, Secondary Actions: Expand
+							54 text 新しい順
+						55 text まだ質問がありません。最初の質問を投稿しましょう。
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:61063/share/ja-mobile-qa-matrix

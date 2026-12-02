@@ -1,0 +1,26 @@
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"stream","input":{"messages":[{"role":"user","content":"Shared browser question"}],"conversation_id":"9ef38a5f-83a4-42b8-8abf-a7179c6e3e68","resume_conversation":false,"course_id":42}}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"stream","input":{"messages":[{"role":"user","content":"Shared browser question"}],"conversation_id":"b210e569-2feb-4ee4-8757-a616265cb1c8","resume_conversation":false,"course_id":42}}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/chat.conversation","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"conversationId\":\"9ef38a5f-83a4-42b8-8abf-a7179c6e3e68\",\"limit\":50}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/chat.conversation","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"conversationId\":\"9ef38a5f-83a4-42b8-8abf-a7179c6e3e68\",\"limit\":50}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/qa.list","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"search\":\"\",\"sort\":\"recent\",\"unanswered\":false,\"offset\":0,\"limit\":20}}"}
+{"kind":"trpc","path":"/api/trpc/qa.list","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"search\":\"\",\"sort\":\"recent\",\"unanswered\":false,\"offset\":0,\"limit\":20}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/chat.conversation","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"conversationId\":\"b210e569-2feb-4ee4-8757-a616265cb1c8\",\"limit\":50}}"}
+{"kind":"trpc","path":"/api/trpc/qa.list","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"search\":\"\",\"sort\":\"recent\",\"unanswered\":false,\"offset\":0,\"limit\":20}}"}
+{"kind":"trpc","path":"/api/trpc/qa.list","input":"{\"0\":{\"courseId\":42,\"shareSlug\":\"performance\",\"search\":\"\",\"sort\":\"recent\",\"unanswered\":false,\"offset\":0,\"limit\":20}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"mobile-performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"mobile-performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"mobile-performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"mobile-performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"mobile-performance\"}}"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"mobile-performance\"}}"}

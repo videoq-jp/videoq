@@ -1,0 +1,32 @@
+Browser tab: 1741252773, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:55109/en/share/replay-browser".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:55109/en/share/replay-browser
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:55109/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+	6 container
+		46 heading Synthetic second lecture, Value: 2
+			47 text Synthetic second lecture
+		48 container
+			49 image エラー
+			50 text We couldn't get a valid response from the server. Please wait a moment and try again.
+		51 button Retry
+			52 text Retry
+		15 tab group Course details
+			16 tab (selected, settable, boolean) Overview, Value: 1
+			17 tab (selectable, settable, boolean) Q&A, Value: 0
+		18 container Overview
+		27 tab group Course panel
+			28 tab (selected, settable, boolean) Videos, Value: 1
+			29 tab (selectable, settable, boolean) Ask AI, Value: 0
+		37 container Videos
+			38 text 2 videos
+			39 checkbox 計測用の講義動画 Completed, Value: 0
+				40 text 計測用の講義動画
+				41 text Completed
+			42 checkbox Synthetic second lecture Completed, Value: 1
+				43 text Synthetic second lecture
+				44 text Completed
+
+The focused UI element is 42 checkbox Synthetic second lecture Completed, Value: 1

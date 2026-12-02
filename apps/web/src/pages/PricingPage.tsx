@@ -1,8 +1,9 @@
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { startLandingVisit } from '@/lib/landingAnalytics';
 import { planPurchaseAction } from '@/application/plan-purchase';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { trpc } from '@/lib/trpc';
 import { useAuthSession } from '@/lib/authSession';
@@ -42,6 +43,7 @@ export default function PricingPage() {
   const canceled = searchParams.get('billing') === 'cancel';
   const currentPlan = hasSession ? account.data?.plan_code : undefined;
   const awaitingAccount = session.isPending || (hasSession && account.isPending);
+  useMeasuredPageReady('pricing', !catalog.isLoading && !awaitingAccount);
   const loadError = catalog.error ?? (hasSession ? account.error : null);
   const cards = (catalog.data ?? []).filter(plan => plan.code === 'free' || plan.interval === interval);
 

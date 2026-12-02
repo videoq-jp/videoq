@@ -1,0 +1,71 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { useCourseOrder } from './useCourseOrder';
+const reorder = vi.hoisted(() => vi.fn());
+vi.mock('./course-order-mutation', () => ({ reorderCourseIds: reorder }));
+describe('prepared owned course ordering', () => {
+  it('moves immediately, blocks duplicate saves, and accepts the refreshed server order', async () => {
+    let finish!: () => void;
+    reorder.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    const refresh = vi.fn(async () => {});
+    const { result, rerender } = renderHook(({ ids }) => useCourseOrder(ids, 'ja', refresh), { initialProps: { ids: [1, 2] } });
+    let moved!: Promise<void>;
+    act(() => { moved = result.current.move(2, 1); });
+    expect(result.current.ids).toEqual([2, 1]); expect(result.current.pending).toBe(true);
+    await waitFor(() => expect(reorder).toHaveBeenCalled());
+    await act(async () => { await result.current.move(1, 2); });
+    expect(reorder).toHaveBeenCalledTimes(1);
+    expect(reorder.mock.calls[0].slice(0, 2)).toEqual([[2, 1], 'ja']);
+    rerender({ ids: [2, 1, 3] });
+    expect(result.current.ids).toEqual([2, 1, 3]);
+    await act(async () => { finish(); await moved; });
+    expect(refresh).toHaveBeenCalledTimes(1); expect(result.current.pending).toBe(false);
+    expect(result.current.ids).toEqual([2, 1, 3]);
+  });
+  it('rolls back a failed save while retaining newly loaded owned rows and permits retry', async () => {
+    reorder.mockClear();
+    let reject!: (error: Error) => void;
+    reorder.mockImplementationOnce(() => new Promise<void>((_, fail) => { reject = fail; }));
+    const refresh = vi.fn(async () => {});
+    const { result, rerender } = renderHook(({ ids }) => useCourseOrder(ids, 'en', refresh), { initialProps: { ids: [1, 2] } });
+    let moved!: Promise<void>;
+    act(() => { moved = result.current.move(2, 1); });
+    await waitFor(() => expect(reorder).toHaveBeenCalledTimes(1));
+    rerender({ ids: [1, 2, 3] });
+    await act(async () => { reject(new Error('Unavailable')); await moved; });
+    expect(result.current.ids).toEqual([1, 2, 3]); expect(result.current.failed).toBe(true);
+    expect(refresh).not.toHaveBeenCalled();
+    reorder.mockResolvedValueOnce(undefined);
+    await act(async () => { await result.current.move(2, 1); });
+    expect(reorder).toHaveBeenCalledTimes(2); expect(result.current.failed).toBe(false);
+  });
+  it('keeps a confirmed saved order if the subsequent read fails', async () => {
+    reorder.mockClear(); reorder.mockResolvedValueOnce(undefined);
+    const refresh = vi.fn(async () => { throw new Error('Refresh unavailable'); });
+    const { result } = renderHook(() => useCourseOrder([1, 2], 'en', refresh));
+    await act(async () => { await result.current.move(2, 1); });
+    expect(result.current.ids).toEqual([2, 1]);
+    expect(result.current.failed).toBe(true); expect(result.current.pending).toBe(false);
+    expect(reorder).toHaveBeenCalledTimes(1);
+  });
+  it('ignores IDs outside the supplied owned set', async () => {
+    reorder.mockClear();
+    const { result } = renderHook(() => useCourseOrder([1, 2], 'en', async () => {}));
+    await act(async () => { await result.current.move(9, 1); await result.current.move(1, 9); });
+    expect(reorder).not.toHaveBeenCalled(); expect(result.current.ids).toEqual([1, 2]);
+  });
+  it('aborts on unmount and never refreshes the next owner after a late completion', async () => {
+    reorder.mockClear();
+    let finish!: () => void;
+    reorder.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    const refresh = vi.fn(async () => {});
+    const { result, unmount } = renderHook(() => useCourseOrder([1, 2], 'en', refresh));
+    let moved!: Promise<void>;
+    act(() => { moved = result.current.move(2, 1); });
+    await waitFor(() => expect(reorder).toHaveBeenCalledTimes(1));
+    const signal = reorder.mock.calls[0][2] as AbortSignal;
+    unmount(); expect(signal.aborted).toBe(true);
+    await act(async () => { finish(); await moved; });
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});

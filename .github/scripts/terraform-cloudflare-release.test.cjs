@@ -3,9 +3,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {releaseVersion,releaseMigrationTag}=require('./terraform-cloudflare-release.cjs');
+const {releaseVersion,releaseMigrationTag,singleReleaseVersion}=require('./terraform-cloudflare-release.cjs');
 const settings={bindings:[{name:'AUTH_SECRET',type:'secret_text'},{name:'STATE',type:'durable_object_namespace',class_name:'State',namespace_id:'existing-namespace'}]};
 const config={compatibility_date:'2026-11-23',vars:{ENVIRONMENT:'production'},durable_objects:{bindings:[{name:'STATE',class_name:'State'}]},migrations:[{tag:'v1',new_sqlite_classes:['State']}]};
+test('release identity excludes deposed versions and rejects ambiguous or unsafe output values',()=>{
+ const state={resources:[{type:'cloudflare_worker_version',instances:[{deposed:'old',attributes:{id:'old'}},{attributes:{id:'current-release'}}]}]};
+ assert.equal(singleReleaseVersion(state).id,'current-release');
+ assert.throws(()=>singleReleaseVersion({resources:[]}),/ONE_CURRENT_VERSION/);
+ state.resources[0].instances.push({attributes:{id:'second'}});
+ assert.throws(()=>singleReleaseVersion(state),/ONE_CURRENT_VERSION/);
+ assert.throws(()=>singleReleaseVersion({resources:[{type:'cloudflare_worker_version',instances:[{attributes:{id:'unsafe\nvalue'}}]}]}),/ONE_CURRENT_VERSION/);
+});
 test('secrets inherit from the deployed version and Durable Objects retain their namespace',()=>{
  const value=releaseVersion(config,settings,'deployed-version','v1');
  assert.deepEqual(value.bindings.find(b=>b.name==='AUTH_SECRET'),{type:'inherit',name:'AUTH_SECRET',version_id:'deployed-version'});
@@ -16,6 +24,12 @@ test('unknown object migrations and accidental plaintext secrets are rejected',(
  assert.throws(()=>releaseVersion(config,settings,'deployed-version','v2'),/MIGRATION_TAG/);
  assert.throws(()=>releaseVersion({...config,vars:{AUTH_SECRET:'unsafe'}},settings,'version','v1'),/PLAINTEXT/);
  assert.throws(()=>releaseVersion(config,{bindings:[]},'version','v1'),/DURABLE_OBJECT_MIGRATION/);
+});
+test('RSC service and release metadata bindings survive the Terraform artifact translation',()=>{
+ const result=releaseVersion({services:[{binding:'API',service:'videoq-api'}],version_metadata:{binding:'VERSION'}},{bindings:[]},'version');
+ assert.deepEqual(result.bindings,[{type:'service',name:'API',service:'videoq-api'},{type:'version_metadata',name:'VERSION'}]);
+ assert.throws(()=>releaseVersion({services:[{binding:'API'}]},{bindings:[]},'version'),/INVALID_SERVICE_BINDING/);
+ assert.throws(()=>releaseVersion({vars:{API:'conflict'},services:[{binding:'API',service:'videoq-api'}]},{bindings:[]},'version'),/DUPLICATE_BINDING/);
 });
 test('prebuilt JavaScript and static header modules are preserved without bundling',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cf-release-test-'));
