@@ -66,7 +66,9 @@
     "serve-handler": {
       "minimatch": "3.1.5"
     },
-    "glob": "^14.0.4"
+    "glob": "^14.0.4",
+    "ws@8": "8.23.0",
+    "ws@7": "7.5.14"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

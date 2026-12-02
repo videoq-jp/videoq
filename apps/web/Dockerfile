@@ -5,6 +5,8 @@ ARG OPENSSL_SECURITY_REFRESH=2026-11-25
 # CI imports only daily caches; security scans always run.
 # The pinned base predates the Alpine zlib security update.
 RUN test -n "$OPENSSL_SECURITY_REFRESH" && apk upgrade --no-cache zlib
+# CVE-2026-140044: require the stable BusyBox security revision.
+RUN apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 # Alpine stable still ships OpenSSL 3.5.9-r0. The official r1 backports fix
 # CVE-2026-88823, CVE-2026-95691, CVE-2026-95692 and CVE-2026-107496.
 RUN apk add --no-cache --upgrade \
@@ -99,6 +101,9 @@ RUN npm ci --omit=dev --omit=optional --workspace @videoq/web --ignore-scripts -
     && test ! -e node_modules/@esbuild-kit/core-utils
 
 FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS runtime
+
+# CVE-2026-140044: use the stable repository security revision.
+RUN apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 
 # Refresh the pinned base's Brotli, curl, Expat and libxslt security fixes.
 RUN apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' 'libexpat>=2.10.0-r0' 'libxslt>=1.1.43-r4'
