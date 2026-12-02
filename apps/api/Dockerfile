@@ -3,7 +3,7 @@
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS openssl-security-base
 ARG OPENSSL_SECURITY_REFRESH=2026-11-25
 # Bump this epoch for a trusted repository refresh on a reused local builder.
-# CI discards the entire runner-local builder after the job; scans always run.
+# CI imports only daily caches; security scans always run.
 # The pinned base predates the Alpine zlib security update.
 RUN test -n "$OPENSSL_SECURITY_REFRESH" && apk upgrade --no-cache zlib
 # Alpine stable still ships OpenSSL 3.5.9-r0. The official r1 backports fix
@@ -16,8 +16,8 @@ FROM openssl-security-base AS openssl-security
 # Compile checksum-pinned upstream fixes until Alpine publishes these backports.
 RUN apk add --no-cache abuild build-base perl linux-headers
 COPY apps/security/openssl /build/openssl
-WORKDIR /build/openssl
-RUN abuild-keygen -a -n \
+RUN cd /build/openssl \
+    && abuild-keygen -a -n \
     && cp /root/.abuild/*.pub /etc/apk/keys/ \
     && MAKEFLAGS=-j4 abuild -F -d -r \
     && mkdir /security-packages \
@@ -25,7 +25,8 @@ RUN abuild-keygen -a -n \
     && find /root/packages -name 'libcrypto3-3.5.9-r100.apk' -exec cp {} /security-packages/ \; \
     && cp /root/.abuild/*.pub /security-packages/ \
     && test -f /security-packages/libssl3-3.5.9-r100.apk \
-    && test -f /security-packages/libcrypto3-3.5.9-r100.apk
+    && test -f /security-packages/libcrypto3-3.5.9-r100.apk \
+    && rm -rf /root/.abuild
 
 # END shared OpenSSL security
 

@@ -1782,6 +1782,27 @@
       "exactFindingReview": [
         "CVE-2026-137907"
       ]
+    },
+    {
+      "type": "ubuntu",
+      "origin": "kernel-headers-exact-files",
+      "status": "not_affected",
+      "impactStatement": "Only the exact two primary records for Bluetooth kernel implementation net/bluetooth/l2cap_core.c, absent from the verified 990 user-space linux-libc-dev header/document files. No host-kernel, GPU-driver, patch, severity downgrade or general-image safety claim. Unknown CVEs/identities remain blocking.",
+      "references": [
+        "apps/inference/vllm/security/kernel-20261202-review.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc/cves/2026/99xxx/CVE-2026-99806.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc/cves/2026/99xxx/CVE-2026-99807.json"
+      ],
+      "vulnerabilities": [
+        "CVE-2026-99806",
+        "CVE-2026-99807"
+      ],
+      "packages": {
+        "linux-libc-dev": {
+          "version": "6.8.0-147.147",
+          "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
+        }
+      }
     }
   ],
   "runtimeEnv": {
@@ -2506,5 +2527,10 @@
     "file": "masked-ffmpeg-20261128-review.json",
     "sha256": "c22315f878bffed1d71b2e9ca75ec17e6855680a1d1d498aff743baca9168fcc",
     "count": 1
+  },
+  "latestKernelAffectedFileReview": {
+    "file": "kernel-20261202-review.json",
+    "sha256": "4588cb1feea64e9e0684d8c71db36dfdfc9f42b017d9601ae9a4ce0702caa25b",
+    "count": 2
   }
 }
