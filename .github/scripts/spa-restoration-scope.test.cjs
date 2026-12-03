@@ -29,3 +29,26 @@ test("a later main commit still suppresses DB work before first SPA deployment",
   assert.equal(decide({ event: "workflow_run", deploymentBase: BASE, protectedUnchanged: true }, normal).migrate, "false");
   assert.throws(() => decide({ event: "workflow_run", deploymentBase: BASE, protectedUnchanged: false }, normal), /UNRELATED_RUNTIME_CHANGED/);
 });
+
+test("CLI requires an existing ancestor deployment commit", () => {
+  const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
+  const { tmpdir } = require("node:os");
+  const { join } = require("node:path");
+  const { execFileSync, spawnSync } = require("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "spa-base-"));
+  const git = args => execFileSync("git", args, { encoding: "utf8" }).trim();
+  const env = { ...process.env, RELEASE_EVENT: "workflow_run", GITHUB_OUTPUT: join(dir, "output") };
+  for (const key of ["API", "WORKER", "MIGRATE", "DOCS", "WEB"]) env["FILTER_" + key] = "true";
+  const run = base => spawnSync(process.execPath, [require.resolve("./spa-restoration-scope.cjs")], { env: { ...env, DEPLOYMENT_BASE: base }, encoding: "utf8" });
+  try {
+    const ancestor = git(["rev-parse", "HEAD"]);
+    assert.equal(run(ancestor).status, 0);
+    assert.match(readFileSync(env.GITHUB_OUTPUT, "utf8"), /migrate=true/);
+    const unrelated = execFileSync("git", ["commit-tree", git(["rev-parse", "HEAD^{tree}"])], { input: "Unrelated test root\n", encoding: "utf8" }).trim();
+    for (const base of ["1".repeat(40), unrelated]) {
+      const result = run(base);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /INVALID_DEPLOYMENT_BASE_ANCESTRY/);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

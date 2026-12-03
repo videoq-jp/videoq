@@ -30,6 +30,14 @@ if (require.main === module) {
   const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
   const deploymentBase = process.env.DEPLOYMENT_BASE;
   if (process.env.RELEASE_EVENT === 'workflow_run' && !/^[a-f0-9]{40}$/.test(deploymentBase || '')) throw Error('INVALID_DEPLOYMENT_BASE');
+  if (process.env.RELEASE_EVENT === 'workflow_run') {
+    try {
+      git(['cat-file', '-e', `${deploymentBase}^{commit}`]);
+      git(['merge-base', '--is-ancestor', deploymentBase, 'HEAD']);
+    } catch {
+      throw Error('INVALID_DEPLOYMENT_BASE_ANCESTRY');
+    }
+  }
   const names = ['api', 'worker', 'migrate', 'docs', 'web'];
   const normal = Object.fromEntries(names.map(name => [name, process.env.RELEASE_EVENT === 'workflow_dispatch' ? 'true' : process.env[`FILTER_${name.toUpperCase()}`]]));
   if (Object.values(normal).some(value => !['true', 'false'].includes(value))) throw Error('INVALID_RELEASE_FILTER');
