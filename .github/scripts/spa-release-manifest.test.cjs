@@ -1,0 +1,33 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
+const { create, verify } = require('./spa-release-manifest.cjs');
+
+test('SPA inventory binds source/tree/lock and rejects mutated bytes or extra Worker files', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'spa-inventory-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(directory, 'web/assets'), { recursive: true });
+  fs.mkdirSync(path.join(directory, 'web/worker'));
+  fs.writeFileSync(path.join(directory, 'web/assets/app-shell.html'), '<div id="root"></div>');
+  const worker = path.join(directory, 'web/worker/index.js');
+  fs.writeFileSync(worker, 'export default {}');
+  const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  create(directory, source);
+  assert.equal(verify(directory, source).profile, 'spa');
+  assert.throws(() => verify(directory, 'a'.repeat(40)), /CHECKOUT_MISMATCH/);
+  const manifest = path.join(directory, 'spa-release.json');
+  const original = fs.readFileSync(manifest);
+  const changed = JSON.parse(original);
+  changed.lockSha256 = 'a'.repeat(64);
+  fs.writeFileSync(manifest, JSON.stringify(changed));
+  assert.throws(() => verify(directory, source), /LINEAGE_MISMATCH/);
+  fs.writeFileSync(manifest, original);
+  fs.writeFileSync(worker, 'changed');
+  assert.throws(() => verify(directory, source), /PAYLOAD_MISMATCH/);
+  fs.writeFileSync(worker, 'export default {}');
+  fs.symlinkSync(worker, path.join(directory, 'web/worker/other.js'));
+  assert.throws(() => verify(directory, source), /NON_REGULAR_FILE/);
+});

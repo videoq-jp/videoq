@@ -18,6 +18,7 @@ if [ "$component" != docs ]; then
     --outdir "$stage/$component/worker" --env-file /dev/null "${flags[@]}"
 fi
 if [ "$component" = web ]; then cp -R apps/web/dist "$stage/web/assets"; fi
+if [ "$component" = web ]; then node .github/scripts/spa-release-manifest.cjs create "$stage" "$(git rev-parse HEAD)"; fi
 if [ "$component" = docs ]; then cp -R apps/docs/build "$stage/docs/assets"; fi
 node .github/scripts/deployment-config.cjs "$component" "$stage" "$stage/deployment.json"
 node .github/deploy-tools/node_modules/wrangler/bin/wrangler.js deploy \

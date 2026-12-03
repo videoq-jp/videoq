@@ -70,7 +70,7 @@ function spaFixture(profile = 'bridge-spa', change = {}) {
     return new Response('<html>Not Found</html>', { status: 404, headers });
   };
 }
-for (const profile of ['bridge-spa', 'recovery-spa']) test(`${profile} uses an explicit SPA contract with static identity limitation`, async () => {
+for (const profile of ['spa', 'bridge-spa', 'recovery-spa']) test(`${profile} uses an explicit SPA contract with static identity limitation`, async () => {
   const result = await checkWebRelease('https://web.test', 'release-v2', spaFixture(profile), profile);
   assert.equal(result.profile, profile); assert.equal(result.flightBytes, 0); assert.match(result.staticIdentity, /not observed/);
 });

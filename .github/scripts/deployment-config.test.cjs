@@ -1,10 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { mkdtempSync, symlinkSync, rmSync, mkdirSync, writeFileSync, readFileSync } = require('node:fs');
+const { mkdtempSync, symlinkSync, rmSync } = require('node:fs');
 const { join } = require('node:path');
 const { tmpdir } = require('node:os');
-const { deploymentConfig, rejectSymlinks, verifyWebRelease, WEB_PROFILES } = require('./deployment-config.cjs');
-const { createHash } = require('node:crypto');
+const { deploymentConfig, rejectSymlinks } = require('./deployment-config.cjs');
 
 test('production bindings survive while build hooks and arbitrary entrypoints do not', () => {
   const result = deploymentConfig({
@@ -37,22 +36,6 @@ test('web uploads include the hashed Text module imported by the prebuilt Worker
   const result = deploymentConfig({ name: 'videoq-web', env: { production: { name: 'videoq-web' } } }, 'web', '/artifacts');
   assert.ok(result.rules.some(rule => rule.type === 'Text' && rule.globs.includes('**/*-_headers')));
   assert.equal(result.preserve_file_names, true);
-  assert.equal(result.main, '/artifacts/web/worker/rsc.js');
-});
-
-test('RSC production artifacts carry API binding, version metadata and server source maps', () => {
-  const original = { name: 'videoq-web-dev', services: [{ binding: 'API', service: 'videoq-api-dev' }],
-    version_metadata: { binding: 'DEV_VERSION' }, upload_source_maps: true,
-    env: { production: { name: 'videoq-web', services: [{ binding: 'API', service: 'videoq-api' }], version_metadata: { binding: 'VERSION' } } } };
-  const production = deploymentConfig(original, 'web', '/artifacts');
-  assert.deepEqual(production.services, [{ binding: 'API', service: 'videoq-api' }]);
-  assert.deepEqual(production.version_metadata, { binding: 'VERSION' });
-  assert.equal(production.upload_source_maps, true);
-  delete original.env.production.services;
-  delete original.env.production.version_metadata;
-  const missing = deploymentConfig(original, 'web', '/artifacts');
-  assert.equal(missing.services, undefined);
-  assert.equal(missing.version_metadata, undefined);
 });
 
 test('symlinked artifacts fail before credentials are used', () => {
@@ -116,56 +99,4 @@ test('prebuilt API uploads retain production queues and Workflows without inheri
   const omitted = deploymentConfig(original, 'api', '/artifacts');
   assert.equal(omitted.queues, undefined);
   assert.equal(omitted.workflows, undefined);
-});
-
-test('profiles select only source-allowlisted entries; default stays RSC', () => {
-  // Deployment policy tests run with only the separately locked deploy-tools,
-  // so they must not import application build dependencies.
-  const producer = readFileSync('apps/web/scripts/assemble-retained-release.mjs', 'utf8');
-  for (const definition of Object.values(WEB_PROFILES)) {
-    assert.ok(producer.includes(`entry: '${definition.entry}', bundle: '${definition.bundle}'`));
-  }
-  const original = { name: 'videoq-web', assets: { directory: 'untrusted' } };
-  for (const [profile, definition] of Object.entries(WEB_PROFILES)) {
-    const result = deploymentConfig(original, 'web', '/artifacts', profile);
-    assert.equal(result.main, '/artifacts/web/worker/' + definition.bundle);
-    assert.equal(result.assets.directory, '/artifacts/web/assets');
-  }
-  assert.throws(() => deploymentConfig(original, 'web', '/artifacts', '../index.js'));
-  assert.throws(() => deploymentConfig({ name: 'videoq-api' }, 'api', '/artifacts', 'bridge-spa'));
-});
-test('release verifier binds every entry to trusted profile/source and refuses renamed SPA manifests', () => {
-  for (const profile of ['constructor', '__proto__', 'toString']) assert.throws(() => verifyWebRelease('/unused', profile, 'a'.repeat(40)), /EXPECTED_WEB_PROFILE_SOURCE/);
-  const root = mkdtempSync(join(tmpdir(), 'web-artifact-'));
-  try {
-    mkdirSync(join(root, 'web/worker'), { recursive: true }); mkdirSync(join(root, 'web/assets'), { recursive: true });
-    const files = [['web/worker/retained-spa.js', 'export default {}'], ['web/assets/app-shell.html', '<div id="root"></div>']].map(([path, value]) => {
-      writeFileSync(join(root, path), value); return { path, bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex') };
-    });
-    const manifest = { schema: 1, kind: 'retained-web-release', profile: 'bridge-spa', ...WEB_PROFILES['bridge-spa'],
-      lineage: { source: 'a'.repeat(40), tree: 'b'.repeat(40), lockSha256: '80eb4c1905e90994e5225360cd0d61ec861122995d688d8112ecbd7d4280bbd3' },
-      retention: { archiveSha256: 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9' }, files };
-    const save = () => writeFileSync(join(root, 'release-manifest.json'), JSON.stringify(manifest)); save();
-    assert.equal(verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)).profile, 'bridge-spa');
-    assert.equal(manifest.lineage.lockSha256, createHash('sha256').update(readFileSync('package-lock.json')).digest('hex'));
-    manifest.lineage.lockSha256 = 'f18961394eea0158b24984118cf08e5575ef2b03c3e91c36d58d7657fb79c1bf'; save();
-    assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /LINEAGE/);
-    manifest.lineage.lockSha256 = '80eb4c1905e90994e5225360cd0d61ec861122995d688d8112ecbd7d4280bbd3';
-    manifest.retention.archiveSha256 = '0'.repeat(64); save();
-    assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /LINEAGE/);
-    manifest.retention.archiveSha256 = 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9'; save();
-    for (const [profile, source] of [['rsc', 'a'.repeat(40)], ['recovery-spa', 'a'.repeat(40)], ['bridge-spa', 'c'.repeat(40)]]) assert.throws(() => verifyWebRelease(root, profile, source), /LINEAGE/);
-    manifest.entry = WEB_PROFILES.rsc.entry; save(); assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /LINEAGE/);
-    manifest.entry = WEB_PROFILES['bridge-spa'].entry; save();
-    writeFileSync(join(root, files[0].path), 'tampered'); assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /HASH_MISMATCH/);
-    writeFileSync(join(root, files[0].path), 'export default {}');
-    writeFileSync(join(root, 'web/worker/extra'), 'hidden'); assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /UNDECLARED/);
-    rmSync(join(root, 'web/worker/extra')); symlinkSync('/etc/passwd', join(root, 'escape')); assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /symlink/);
-  } finally { rmSync(root, { recursive: true, force: true }); }
-});
-
-test('profile-only producer cannot dispatch/deploy or obtain production credentials', () => {
-  const source = readFileSync('.github/workflows/rsc-retained-build.yml', 'utf8');
-  assert.doesNotMatch(source, /workflow_dispatch|workflow_call|pull_request_target|environment:|secrets\.|terraform|wrangler (?:publish|upload)|versions upload/);
-  assert.match(source, /retention-days: 7/); assert.match(source, /actions: read/);
 });

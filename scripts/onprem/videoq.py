@@ -121,7 +121,7 @@ def compose(refs, public_url, storage_url, bind_address=None):
                                   "queue": {"condition": "service_healthy"},
                                   "storage-init": {"condition": "service_completed_successfully"}}},
         "web": {"image": refs["web"], "restart": "unless-stopped",
-                "environment": {"VIDEOQ_CSP_STORAGE_ORIGINS": storage_url, "VIDEOQ_API_ORIGIN": "http://api:8787"}},
+                "environment": {"VIDEOQ_CSP_STORAGE_ORIGINS": storage_url}},
         "gateway": {"image": INFRA["gateway"], "restart": "unless-stopped",
                     "ports": ports,
                     "volumes": ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data", "caddy_config:/config"],

@@ -12,12 +12,6 @@ on:
 permissions:
   contents: read
 
-# Trusted source policy, changed only by a separately reviewed profile commit.
-# Recovery must retain the union; reverting the entire RSC stack is unsafe.
-env:
-  WEB_RELEASE_PROFILE: rsc
-  RELEASE_SCOPE: web-only
-
 concurrency:
   group: cd-production
   cancel-in-progress: false
@@ -33,8 +27,6 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.validate.outputs.sha }}
-      scope: ${{ steps.resolve.outputs.scope }}
-      scope_digest: ${{ steps.resolve.outputs.digest }}
       api: ${{ steps.resolve.outputs.api }}
       worker: ${{ steps.resolve.outputs.worker }}
       migrate: ${{ steps.resolve.outputs.migrate }}
@@ -213,16 +205,20 @@ jobs:
               - ".github/scripts/package-managers.py"
       - name: Resolve deploy flags
         id: resolve
-        env:
-          SOURCE_SHA: ${{ steps.validate.outputs.sha }}
-          TRUSTED_WORKFLOW_SHA: ${{ github.workflow_sha }}
-          RELEASE_EVENT: ${{ github.event_name }}
-          FILTER_API: ${{ steps.filter.outputs.api }}
-          FILTER_WORKER: ${{ steps.filter.outputs.worker }}
-          FILTER_MIGRATE: ${{ steps.filter.outputs.migrate }}
-          FILTER_DOCS: ${{ steps.filter.outputs.docs }}
-          FILTER_WEB: ${{ steps.filter.outputs.web }}
-        run: node .github/scripts/web-only-release.cjs
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "api=true" >> "$GITHUB_OUTPUT"
+            echo "worker=true" >> "$GITHUB_OUTPUT"
+            echo "migrate=true" >> "$GITHUB_OUTPUT"
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "api=${{ steps.filter.outputs.api }}" >> "$GITHUB_OUTPUT"
+            echo "worker=${{ steps.filter.outputs.worker }}" >> "$GITHUB_OUTPUT"
+            echo "migrate=${{ steps.filter.outputs.migrate }}" >> "$GITHUB_OUTPUT"
+            echo "docs=${{ steps.filter.outputs.docs }}" >> "$GITHUB_OUTPUT"
+            echo "web=${{ steps.filter.outputs.web }}" >> "$GITHUB_OUTPUT"
+          fi
 
   application-build:
     name: Build application without production credentials
@@ -247,44 +243,24 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run audit:signatures
       - name: Build API Worker
-        if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.api == 'true'
+        if: needs.changes.outputs.api == 'true'
         run: |
           mkdir -p deploy-artifacts/api/worker
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/api/wrangler.jsonc --env production --minify --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/api/worker"
-      - name: Read pinned web retention input
+      - name: Build web application and Worker
         if: needs.changes.outputs.web == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api repos/videoq-jp/videoq/actions/artifacts/15393492524/zip > "$RUNNER_TEMP/retention-custody.zip"
-          printf '%s  %s\n' '691fcb8eb00d7ca993af5cae387b30a553b9f4232d654586b1e6a9687c7c2e6d' "$RUNNER_TEMP/retention-custody.zip" | sha256sum --check
-          python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); z.namelist()==["legacy-c927.zip"] or sys.exit("unexpected custody entries"); open(sys.argv[2],"xb").write(z.read("legacy-c927.zip"))' "$RUNNER_TEMP/retention-custody.zip" "$RUNNER_TEMP/legacy-c927.zip"
-          printf '%s  %s\n' 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9' "$RUNNER_TEMP/legacy-c927.zip" | sha256sum --check
-      - name: Read separately reviewed current-production custody
-        if: needs.changes.outputs.web == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api repos/videoq-jp/videoq/actions/artifacts/15588306152 > "$RUNNER_TEMP/current-custody-metadata.json"
-          python3 -c 'import json,sys,datetime; a=json.load(open(sys.argv[1])); r=a["workflow_run"]; assert a["id"]==15588306152 and not a["expired"] and a["digest"]=="sha256:f4c0b71ab578a09f8a3105f56094b715cd1e957d6a4e1f75c1cb23e7ede9b0f3"; assert r["id"]==46849734404 and r["repository_id"]==1083911938 and r["head_repository_id"]==1083911938 and r["head_sha"]=="aab931b4726888861eae7fc014679b0ebead5ab7"; assert a["expires_at"]=="2026-12-09T09:19:01Z" and datetime.datetime.fromisoformat(a["expires_at"].replace("Z","+00:00"))>datetime.datetime.now(datetime.timezone.utc)' "$RUNNER_TEMP/current-custody-metadata.json"
-          gh api repos/videoq-jp/videoq/actions/artifacts/15588306152/zip > "$RUNNER_TEMP/current-web-f3.zip"
-          printf '%s  %s\n' 'f4c0b71ab578a09f8a3105f56094b715cd1e957d6a4e1f75c1cb23e7ede9b0f3' "$RUNNER_TEMP/current-web-f3.zip" | sha256sum --check
-      - name: Build web profiles without production credentials
-        if: needs.changes.outputs.web == 'true'
-        env:
-          WRANGLER_SEND_METRICS: 'false'
-          CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: 'false'
-          VIDEOQ_RETENTION_CUSTODY: '15393492524'
         run: |
           npm run build --workspace @videoq/web
-          node apps/web/scripts/assemble-retained-release.mjs "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.retained-producer" "$RUNNER_TEMP/legacy-c927.zip" "$GITHUB_SHA" "$RUNNER_TEMP/current-web-f3.zip"
-          case "$WEB_RELEASE_PROFILE" in rsc|bridge-spa|recovery-spa) ;; *) exit 1 ;; esac
-          mkdir -p deploy-artifacts
-          cp -R ".retained-producer/release/$WEB_RELEASE_PROFILE" deploy-artifacts/web-release
-          cp -R .retained-producer/release deploy-artifacts/web-profiles
-          node -e 'require("./.github/scripts/deployment-config.cjs").verifyWebRelease("deploy-artifacts/web-release", process.env.WEB_RELEASE_PROFILE, process.env.GITHUB_SHA)'
+          gh api repos/videoq-jp/videoq/actions/artifacts/15682864129/zip > "$RUNNER_TEMP/previous-web.zip"
+          python3 .github/scripts/retain-spa-transition-assets.py "$RUNNER_TEMP/previous-web.zip" apps/web/dist
+          mkdir -p deploy-artifacts/web/worker
+          cp -R apps/web/dist deploy-artifacts/web/assets
+          node node_modules/wrangler/bin/wrangler.js deploy --config apps/web/wrangler.jsonc --env production --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/web/worker"
+          node .github/scripts/spa-release-manifest.cjs create deploy-artifacts "$GITHUB_SHA"
       - name: Build and validate documentation
-        if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.docs == 'true'
+        if: needs.changes.outputs.docs == 'true'
         run: |
           npm run typecheck --workspace @videoq/docs
           npm run build:docs
@@ -297,7 +273,7 @@ jobs:
           path: deploy-artifacts
           if-no-files-found: error
           include-hidden-files: true
-          retention-days: 7
+          retention-days: 1
 
   web-deploy:
     name: Deploy web (prebuilt Cloudflare artifact)
@@ -333,7 +309,7 @@ jobs:
           name: application-${{ needs.changes.outputs.sha }}
           path: deploy-artifacts
       - name: Generate upload-only config from trusted main
-        run: node .github/scripts/deployment-config.cjs web deploy-artifacts/web-release deployment.json "$WEB_RELEASE_PROFILE" "$GITHUB_SHA"
+        run: node .github/scripts/deployment-config.cjs web deploy-artifacts deployment.json "$GITHUB_SHA"
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.15.1
@@ -350,10 +326,11 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           node .github/scripts/terraform-cloudflare-release.cjs web deployment.json
-      - name: Verify deployed web version, private HTML and Flight
+
+      - name: Verify deployed SPA version, private shell and rejected Flight
         env:
           WEB_VERSION: ${{ steps.web-release.outputs.version_id }}
-        run: node .github/scripts/check-web-release.cjs https://videoq.jp "$WEB_VERSION" "$WEB_RELEASE_PROFILE"
+        run: node .github/scripts/check-web-release.cjs https://videoq.jp "$WEB_VERSION" spa
 
   docs-deploy:
     name: Deploy docs (prebuilt Cloudflare artifact)
@@ -363,7 +340,6 @@ jobs:
     needs: [changes, application-build]
     if: |
       always() &&
-      needs.changes.outputs.scope != 'web-only' &&
       needs.changes.result == 'success' &&
       needs.application-build.result == 'success' &&
       needs.changes.outputs.docs == 'true'
@@ -414,7 +390,6 @@ jobs:
     needs: [changes, application-build, db-migrate]
     if: |
       always() &&
-      needs.changes.outputs.scope != 'web-only' &&
       needs.changes.result == 'success' &&
       needs.application-build.result == 'success' &&
       needs.changes.outputs.api == 'true' &&
@@ -470,7 +445,7 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 125
     needs: [changes]
-    if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.migrate == 'true'
+    if: needs.changes.outputs.migrate == 'true'
     permissions:
       contents: read
       actions: read
@@ -508,7 +483,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     needs: [changes]
-    if: needs.changes.outputs.scope != 'web-only' && needs.changes.outputs.worker == 'true'
+    if: needs.changes.outputs.worker == 'true'
     permissions:
       contents: read
     steps:
@@ -541,7 +516,6 @@ jobs:
     needs: [changes, worker-build, db-migrate, api-deploy, web-deploy]
     if: |
       always() &&
-      needs.changes.outputs.scope != 'web-only' &&
       needs.changes.result == 'success' &&
       needs.worker-build.result == 'success' &&
       needs.changes.outputs.worker == 'true' &&

@@ -75,7 +75,7 @@ class InstallerTests(unittest.TestCase):
             for path in target.iterdir():
                 self.assertEqual(path.stat().st_mode & 0o777, 0o644 if path.name in videoq.PUBLIC_FILES else 0o600)
             services = json.loads((target / "compose.json").read_text())["services"]
-            self.assertEqual(services["web"]["environment"]["VIDEOQ_API_ORIGIN"], "http://api:8787")
+            self.assertNotIn("VIDEOQ_API_ORIGIN", services["web"]["environment"])
             for name, service in services.items():
                 self.assertNotIn("build", service)
                 if name != "gateway":
