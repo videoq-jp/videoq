@@ -1,4 +1,4 @@
-import { Links, Meta, Outlet, useLoaderData, useRevalidator } from 'react-router'
+import { Links, Meta, Outlet, ScrollRestoration, useLoaderData, useRevalidator } from 'react-router'
 import type { ReactNode } from 'react'
 import { requestScope } from '../server/request-scope.server'
 import { applicationSession } from '../server/session.server'
@@ -23,5 +23,5 @@ export function shouldRevalidate() { return true }
 export default function Root() {
   const data = useLoaderData<typeof loader>()
   const { revalidate } = useRevalidator()
-  return <SessionBoundary {...data} refresh={revalidate}><Outlet /></SessionBoundary>
+  return <><SessionBoundary {...data} refresh={revalidate}><Outlet /></SessionBoundary><ScrollRestoration /></>
 }
