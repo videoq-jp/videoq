@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs && npm run build:rsc",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "preview:worker": "wrangler dev",
@@ -27,11 +27,7 @@
     "check:javascript": "node scripts/javascript-budget.mjs",
     "test:javascript": "node --test scripts/test-javascript-budget.mjs scripts/test-performance-server.mjs scripts/test-public-document.mjs",
     "preview:performance": "node scripts/performance-server.mjs",
-    "measure:performance": "node scripts/run-performance-measurement.mjs",
-    "build:rsc": "react-router build --config vite.rsc.config.ts && node scripts/prepare-rsc-assets.mjs && node scripts/capture-rsc-budget.mjs",
-    "start:rsc": "node scripts/rsc-node-server.mjs",
-    "test:rsc": "node --test scripts/test-rsc-node-server.mjs scripts/test-public-navigation-node-server.mjs scripts/test-pricing-node-server.mjs scripts/test-runtime-security.mjs scripts/test-asset-recovery.mjs",
-    "test:rsc:worker": "node --test scripts/test-rsc-worker.mjs"
+    "measure:performance": "node scripts/run-performance-measurement.mjs"
   },
   "dependencies": {
     "@better-auth/api-key": "^1.7.27",

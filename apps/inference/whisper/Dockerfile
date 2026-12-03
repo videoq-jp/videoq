@@ -27,6 +27,7 @@ RUN rm -f /usr/local/lib/python3.12/lib-dynload/readline*.so /usr/local/lib/pyth
 
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7
 RUN apk add --no-cache python-3.12 zlib sqlite-libs libstdc++ libgomp lame-libs \
+    'openssl-4.0-libcrypto>=4.0.4-r0' 'openssl-4.0-libssl>=4.0.4-r0' \
     && mkdir -p /usr/local/bin \
     && ln -s /usr/bin/python3.12 /usr/local/bin/python \
     && ln -s /usr/bin/python3.12 /usr/local/bin/python3 \

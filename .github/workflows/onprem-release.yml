@@ -26,19 +26,14 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
-          fetch-depth: 0
-          sparse-checkout: |
-            .github/scripts
-            .github/workflows
+          sparse-checkout: .github/scripts
       - id: source
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          TRUSTED_WORKFLOW_SHA: ${{ github.workflow_sha }}
         with:
           script: |
             const validate = require('./.github/scripts/validate-deployment.cjs');
             const sha = await validate({ github, context });
-            const decision = await require('./.github/scripts/onprem-release-needed.cjs')({ github, context, sha, workflowSha:process.env.TRUSTED_WORKFLOW_SHA });
+            const decision = await require('./.github/scripts/onprem-release-needed.cjs')({ github, context, sha });
             core.setOutput('sha', sha);
             core.setOutput('needed', String(decision.needed));
             core.notice(decision.reason);
