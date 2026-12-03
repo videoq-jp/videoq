@@ -1,5 +1,5 @@
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7 AS ffmpeg-build
-RUN apk add --no-cache build-base nasm curl xz zlib-dev lame-dev openssl-4.0-dev pkgconf
+RUN apk add --no-cache build-base nasm curl xz zlib-dev lame-dev 'openssl-4.0-dev>=4.0.4-r0' pkgconf
 ARG FFMPEG_VERSION=9.1
 ARG FFMPEG_SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
 RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o /tmp/ffmpeg.tar.xz \
@@ -40,6 +40,7 @@ FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c52571
 # Patched glibc, C++ runtime and SQLite come from one maintained distribution.
 ARG PYTHON_VERSION=3.14.10
 RUN apk add --no-cache python-3.14 zlib sqlite-libs libstdc++ lame-libs \
+    'openssl-4.0-libcrypto>=4.0.4-r0' 'openssl-4.0-libssl>=4.0.4-r0' \
     && mkdir -p /usr/local/bin \
     && ln -s /usr/bin/python3.14 /usr/local/bin/python \
     && ln -s /usr/bin/python3.14 /usr/local/bin/python3 \
