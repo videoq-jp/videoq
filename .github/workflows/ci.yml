@@ -943,9 +943,7 @@ jobs:
       - name: Test browser CSP enforcement
         run: npm run test:csp --workspace @videoq/web
       - name: Verify upload-only web deployment
-        run: |
-          python3 .github/scripts/test_retain_spa_transition_assets.py
-          bash .github/scripts/verify-prebuilt-deployment.sh web
+        run: bash .github/scripts/verify-prebuilt-deployment.sh web
       - name: Upload build artifacts
         # CD produces its own immutable application artifact. Retain a duplicate
         # CI build only when an operator explicitly dispatches this workflow.

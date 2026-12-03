@@ -244,7 +244,6 @@ jobs:
         if: needs.changes.outputs.web == 'true'
         run: |
           npm run build --workspace @videoq/web
-          python3 .github/scripts/retain-spa-transition-assets.py .github/scripts/spa-retained-assets.zip apps/web/dist
           mkdir -p deploy-artifacts/web/worker
           cp -R apps/web/dist deploy-artifacts/web/assets
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/web/wrangler.jsonc --env production --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/web/worker"
