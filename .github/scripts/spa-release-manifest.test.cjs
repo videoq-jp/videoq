@@ -4,7 +4,29 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
-const { create, verify } = require('./spa-release-manifest.cjs');
+const { create, verify, regularBytes } = require('./spa-release-manifest.cjs');
+
+test('bounded reads keep the opened inode when its pathname is replaced', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'spa-fd-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const target = path.join(directory, 'target');
+  const replacement = path.join(directory, 'replacement');
+  fs.writeFileSync(target, 'original');
+  fs.writeFileSync(replacement, 'replacement');
+  const read = fs.readSync;
+  let replaced = false;
+  fs.readSync = (...args) => {
+    if (!replaced) { replaced = true; fs.renameSync(replacement, target); }
+    return read(...args);
+  };
+  try { assert.equal(regularBytes(target, 64).toString(), 'original'); }
+  finally { fs.readSync = read; }
+  assert.equal(fs.readFileSync(target, 'utf8'), 'replacement');
+  assert.throws(() => regularBytes(target, 2), /OVERSIZE/);
+  const link = path.join(directory, 'symlink');
+  fs.symlinkSync(target, link);
+  assert.throws(() => regularBytes(link, 64), { code: 'ELOOP' });
+});
 
 test('SPA inventory binds source/tree/lock and rejects mutated bytes or extra Worker files', t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'spa-inventory-'));

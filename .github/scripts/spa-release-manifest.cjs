@@ -4,6 +4,22 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+function regularBytes(target, limit) {
+  const fd = fs.openSync(target, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  try {
+    const info = fs.fstatSync(fd);
+    if (!info.isFile() || info.size > limit) throw Error('SPA_NON_REGULAR_OR_OVERSIZE_FILE');
+    const bytes = Buffer.alloc(info.size + 1);
+    let size = 0;
+    while (size < bytes.length) {
+      const count = fs.readSync(fd, bytes, size, bytes.length - size, null);
+      if (!count) break;
+      size += count;
+    }
+    if (size !== info.size) throw Error('SPA_FILE_CHANGED_DURING_READ');
+    return bytes.subarray(0, size);
+  } finally { fs.closeSync(fd); }
+}
 function inventory(directory) {
   const files = [];
   let total = 0;
@@ -14,9 +30,10 @@ function inventory(directory) {
     if (info.isDirectory()) {
       for (const name of fs.readdirSync(target).sort()) visit(path.join(relative, name));
     } else {
-      total += info.size;
+      const bytes = regularBytes(target, 64 * 1024 * 1024 - total);
+      total += bytes.length;
       if (total > 64 * 1024 * 1024) throw Error('SPA_ARTIFACT_LIMIT');
-      files.push({ path: relative.replaceAll(path.sep, '/'), bytes: info.size, sha256: hash(fs.readFileSync(target)) });
+      files.push({ path: relative.replaceAll(path.sep, '/'), bytes: bytes.length, sha256: hash(bytes) });
     }
   }
   visit('web');
@@ -36,14 +53,13 @@ function create(directory, source) {
 }
 function verify(directory, source) {
   const manifestPath = path.join(directory, 'spa-release.json');
-  if (!fs.lstatSync(manifestPath).isFile() || fs.lstatSync(manifestPath).isSymbolicLink() || fs.statSync(manifestPath).size > 2 * 1024 * 1024) throw Error('SPA_MANIFEST_INVALID');
-  const value = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const value = JSON.parse(regularBytes(manifestPath, 2 * 1024 * 1024).toString('utf8'));
   const trusted = expected(source);
   if (value.schema !== 1 || value.profile !== 'spa' || Object.keys(trusted).some(key => value[key] !== trusted[key])) throw Error('SPA_LINEAGE_MISMATCH');
   if (JSON.stringify(value.files) !== JSON.stringify(inventory(directory))) throw Error('SPA_PAYLOAD_MISMATCH');
   return value;
 }
-module.exports = { create, verify, inventory };
+module.exports = { create, verify, inventory, regularBytes };
 if (require.main === module) {
   const [mode, directory, source] = process.argv.slice(2);
   if (!['create', 'verify'].includes(mode)) throw Error('SPA_MODE_REQUIRED');
