@@ -2,7 +2,6 @@ import { NOT_FOUND_COPY, resolveFirstByteCopy } from '../src/lib/pageCopy';
 import headerRules from '../public/_headers';
 import { collectLandingEvent } from './landing-events';
 import { serveLandingVideo } from './landing-media';
-import { hasSessionCookie, isPersonalizablePublicDocument } from '../scripts/runtime-security.mjs';
 import {
   absoluteUrl,
   hreflangEntries,
@@ -28,7 +27,7 @@ function isHtml(response: Response): boolean {
   return (response.headers.get('content-type') ?? '').includes('text/html');
 }
 
-export async function serve(request: Request, env: WebEnv, render?: (request: Request) => Promise<Response>): Promise<Response> {
+async function serve(request: Request, env: WebEnv): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
 
@@ -41,6 +40,12 @@ export async function serve(request: Request, env: WebEnv, render?: (request: Re
 
   if (pathname === '/__events/landing') {
     return collectLandingEvent(request, env.ENVIRONMENT);
+  }
+  if (pathname === '/__health/web') {
+    const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+    if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, HEAD' } });
+    if (!env.VERSION?.id || !/^[a-zA-Z0-9_-]+$/.test(env.VERSION.id)) return new Response(null, { status: 503, headers });
+    return new Response(request.method === 'HEAD' ? null : JSON.stringify({ status: 'ok', release: env.VERSION.id, profile: 'spa' }), { headers });
   }
   if (/^\/demo\/(explain|student-demo|provider-demo)-(ja|en)\.mp4$/.test(pathname)) {
     return serveLandingVideo(request, env.ASSETS);
@@ -74,7 +79,7 @@ export async function serve(request: Request, env: WebEnv, render?: (request: Re
   // Static hits are served without invoking this Worker. A miss must remain a
   // non-HTML 404, rather than becoming an application shell with immutable TTL.
   const opaqueTokenPage = /^\/(?:share|course-invitations)\/[^/]+$/.test(path);
-  const fileRequest = /\.[^/]+$/.test(pathname) && !opaqueTokenPage && !pathname.endsWith('.rsc') && !pathname.endsWith('.manifest') && !isPersonalizablePublicDocument(pathname);
+  const fileRequest = /\.[^/]+$/.test(pathname) && !opaqueTokenPage;
   if (pathname.startsWith('/assets/') || fileRequest) {
     const original = await env.ASSETS.fetch(request);
     if (original.status < 400 && !isHtml(original)) return original;
@@ -85,13 +90,6 @@ export async function serve(request: Request, env: WebEnv, render?: (request: Re
   if (pathname === '/en' || (pathname.length > 1 && pathname !== '/en/' && pathname.endsWith('/'))) {
     url.pathname = pathname === '/en' ? '/en/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
     return Response.redirect(url.href, 301);
-  }
-  if (render && (pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || path === '/pricing' || !isPublicPath(path) || ((path === '/' || isPersonalizablePublicDocument(pathname)) && hasSessionCookie(request.headers.get('Cookie'))))) {
-    // Keep static resources on the asset path, including a real 404 for missing
-    // chunks. Only page/protocol requests enter the request-scoped renderer.
-    if (!pathname.startsWith('/assets/') && (opaqueTokenPage || !/\.[^/]+$/.test(pathname) || pathname.endsWith('.rsc') || pathname.endsWith('.manifest') || (isPersonalizablePublicDocument(pathname) && hasSessionCookie(request.headers.get('Cookie'))))) {
-      return render(request);
-    }
   }
   const shell = () => env.ASSETS.fetch(new URL('/app-shell', url));
   // HTMLRewriter cannot transform the bodyless response to HEAD. Render as GET;
@@ -181,6 +179,13 @@ export default {
     const original = await serve(request, env);
     const response = new Response(request.method === 'HEAD' ? null : original.body, original);
     for (const [name, value] of securityHeaders) response.headers.set(name, value);
+    if (response.headers.get("Content-Type")?.includes("text/html")) {
+      if (env.VERSION?.id) response.headers.set("X-VideoQ-Release", env.VERSION.id);
+      response.headers.set("X-VideoQ-Profile", "spa");
+      response.headers.set("Cache-Control", "private, no-store");
+      response.headers.delete("ETag");
+      response.headers.delete("Last-Modified");
+    }
     if (env.ENVIRONMENT !== 'production') {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }

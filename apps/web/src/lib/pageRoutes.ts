@@ -18,7 +18,7 @@ export function matchesPagePath(pathname: string, pattern: string): boolean {
 // Leave /assets/* unmatched so only misses reach the Worker, while page HTML
 // continues through locale rewriting, authentication, and security headers.
 const pagePatterns = [...new Set([
-  '/', '/index.html', '/en', '/en/*', '/ja', '/ja/*', '/*.rsc', '/*.manifest', '/__manifest', '/health', '/ready',
+  '/', '/index.html', '/en', '/en/*', '/ja', '/ja/*', '/health', '/ready',
   ...STATIC_PUBLIC_PATHS.filter(path => path !== '/').flatMap(path => [path, `${path}/`, `${path}.html`]),
   ...NOINDEX_PREFIXES.flatMap(path => [path, `${path}/*`]),
   '/guides/*', '/app-shell', '/app-shell.html',

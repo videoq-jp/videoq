@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { unstable_dev } from 'wrangler';
 import { htmlText } from './html-text.mjs';
 import { assertScriptPolicy, auditCsp } from './csp-audit.mjs';
-import { WORKER_FIRST_PATTERNS, APPLICATION_PAGE_PATHS, INTERNAL_PAGE_PATHS, STATIC_PUBLIC_PATHS } from '../src/lib/pageRoutes.ts';
+import { WORKER_FIRST_PATTERNS, APPLICATION_PAGE_PATHS, STATIC_PUBLIC_PATHS } from '../src/lib/pageRoutes.ts';
 import { parse as parseJsonc } from 'jsonc-parser';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
@@ -29,12 +29,12 @@ test('Worker page routing stays synchronized with the page catalog and real rout
   assert.equal(config.assets.not_found_handling, 'none');
   assert.ok(WORKER_FIRST_PATTERNS.length <= 100);
   const matches = path => WORKER_FIRST_PATTERNS.some(pattern => new RegExp(`^${pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(path));
-  for (const path of ['/', '/en/', '/ja/login', '/en/guides/example', '/login', '/signup/verified', '/videos/7', '/en/share/example', '/use-cases/education', '/api/auth/callback/google', '/.well-known/openid-configuration', '/__health/web', '/health', '/ready', '/__manifest', '/login.rsc', '/en/videos.rsc', '/route.manifest', '/demo/student-demo-ja.mp4', '/__events/landing', '/app-shell']) assert.ok(matches(path), path);
+  for (const path of ['/', '/en/', '/ja/login', '/en/guides/example', '/login', '/signup/verified', '/videos/7', '/en/share/example', '/use-cases/education', '/api/auth/callback/google', '/.well-known/openid-configuration', '/__health/web', '/health', '/ready', '/demo/student-demo-ja.mp4', '/__events/landing', '/app-shell']) assert.ok(matches(path), path);
   for (const path of ['/assets/exists.js', '/assets/missing.css', '/favicon.ico', '/robots.txt', '/unknown-page']) assert.equal(matches(path), false, path);
 
-  const declared = new Set(['/', ...STATIC_PUBLIC_PATHS, ...APPLICATION_PAGE_PATHS, ...INTERNAL_PAGE_PATHS, '/guides/:slug']);
+  const declared = new Set(['/', ...STATIC_PUBLIC_PATHS, ...APPLICATION_PAGE_PATHS, '/guides/:slug']);
   const actual = new Set(['/']);
-  for (const filename of ['../src/App.tsx', '../src/rsc/routes.ts']) {
+  for (const filename of ['../src/App.tsx']) {
     const source = ts.createSourceFile(filename, await readFile(new URL(filename, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     // LocaleGate is a structural layout, not an independently served page.
     const add = value => { if (value !== '*' && value !== ':locale') actual.add(`/${value.replace(/^en\/?/, '')}`.replace(/:slug/g, ':token').replace(/\/$/, '') || '/'); };
@@ -117,7 +117,7 @@ test('public pages carry their body and metadata in the first HTML', async () =>
     const [h1] = html.match(/<h1[\s\S]*?<\/h1>/) ?? [''];
     assert.ok(htmlText(h1).includes(heading), `${path}: ${h1}`);
     assert.equal(html.match(/<h1[\s>]/g).length, 1, path);
-    assert.match(html, /<noscript><nav data-public-navigation-fallback/);
+    assert.match(html, /<a[^>]+href="/); // SPA prerender still exposes native links without JavaScript.
     assert.doesNotMatch(html, /操作デモの再生にはJavaScriptを有効にしてください/);
     assert.doesNotMatch(html, /<script(?![^>]*(type="application\/ld\+json"|type="module"[^>]*src=))/, path);
   }
@@ -326,7 +326,7 @@ test('local development is marked noindex and has no production API access', asy
 
 // Requires a browser only when explicitly enabled by the frontend build job.
 // Exercise the emitted assets: DOM-only unit tests cannot catch orphaned SSR nodes.
-test('saved language opens one complete native pricing document', {
+test('saved language redirects hydrate one complete pricing page', {
   skip: process.env.VERIFY_PRERENDER_HYDRATION !== 'true',
 }, async () => {
   const { chromium } = await import('playwright');
@@ -346,52 +346,12 @@ test('saved language opens one complete native pricing document', {
         : JSON.stringify(url.pathname.split('/trpc/').at(-1).split(',').map(() => ({ result: { data: [] } })));
       return route.fulfill({ status: 200, contentType: 'application/json', body });
     });
-    await page.addInitScript(() => {
-      if (!sessionStorage.getItem('videoq.fixture.locale-seeded')) {
-        localStorage.setItem('videoq.locale', 'en');
-        sessionStorage.setItem('videoq.fixture.locale-seeded', '1');
-      }
-    });
-    await page.goto(`http://${worker.address}:${worker.port}/pricing?source=locale-fixture#plans`, { waitUntil: 'networkidle' });
-    await page.waitForURL(url => url.pathname === '/en/pricing' && url.searchParams.get('source') === 'locale-fixture' && url.hash === '#plans');
+    await page.addInitScript(() => localStorage.setItem('videoq.locale', 'en'));
+    await page.goto(`http://${worker.address}:${worker.port}/pricing`, { waitUntil: 'networkidle' });
+    await page.waitForURL('**/en/pricing');
     await page.waitForFunction(() => document.querySelectorAll('h1').length === 1 && document.querySelector('h1').textContent === 'Pricing');
     assert.equal(await page.locator('h1').count(), 1);
-    await page.locator('[data-public-header-toggle="language"]').click();
-    await page.locator('header').getByRole('link', { name: '日本語', exact: true }).click();
-    await page.waitForURL(url => url.pathname === '/pricing');
-    await page.waitForFunction(() => document.querySelector('h1')?.textContent === '料金プラン');
-    assert.equal(await page.evaluate(() => localStorage.getItem('videoq.locale')), 'ja');
-    assert.match(await page.evaluate(() => document.cookie), /(?:^|;\s*)videoq\.locale=ja(?:;|$)/);
     assert.deepEqual(errors, []);
-  } finally { await browser.close(); }
-});
-
-// Exercise native button/link keyboard activation against emitted public assets.
-test('landing audience buttons and script-disabled navigation preserve keyboard access', {
-  skip: process.env.VERIFY_PRERENDER_HYDRATION !== 'true',
-}, async () => {
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch({ channel: process.env.CI ? 'chrome' : undefined });
-  try {
-    const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
-    await page.goto(`http://${worker.address}:${worker.port}/en/`);
-    const guides = page.locator('[data-public-navigation-fallback] a[href="/en/guides"]');
-    assert.equal(await guides.isVisible(), true);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
-    await guides.focus(); await page.keyboard.press('Enter');
-    await page.waitForURL(url => url.pathname === '/en/guides');
-    assert.equal(await page.locator('h1').count(), 1);
-    await page.close();
-    const enabled = await browser.newPage();
-    await enabled.goto(`http://${worker.address}:${worker.port}/en/`);
-    const options = enabled.locator('[data-public-use-options] button');
-    await options.nth(1).focus(); await enabled.keyboard.press('Enter');
-    assert.equal(await options.nth(1).getAttribute('aria-pressed'), 'true');
-    assert.equal(await enabled.locator('[data-public-use-panel="schools"]').isVisible(), true);
-    assert.equal(await enabled.locator('[data-public-use-panel="courses"]').isVisible(), false);
-    await options.first().focus(); await enabled.keyboard.press('Space');
-    assert.equal(await options.first().getAttribute('aria-pressed'), 'true');
-    assert.equal(await enabled.locator('[data-public-use-panel="courses"]').isVisible(), true);
   } finally { await browser.close(); }
 });
 

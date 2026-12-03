@@ -16,7 +16,7 @@ async function text(response, limit) {
 }
 
 async function checkWebRelease(origin, expectedVersion, fetcher = fetch, profile = 'rsc') {
-  if (!['rsc', 'bridge-spa', 'recovery-spa'].includes(profile)) throw Error('EXPECTED_WEB_PROFILE_REQUIRED');
+  if (!['spa', 'rsc', 'bridge-spa', 'recovery-spa'].includes(profile)) throw Error('EXPECTED_WEB_PROFILE_REQUIRED');
   if (typeof expectedVersion !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(expectedVersion)) throw Error('EXPECTED_WEB_VERSION_REQUIRED');
   const request = (path) => fetcher(new Request(new URL(path, origin), { redirect: 'error',
     headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(10000) }));

@@ -14,7 +14,7 @@ function operational(path) {
     path.startsWith('.github/deployment-pins/') || housekeeping.has(path));
 }
 
-async function normalReleaseNeeded({github, context, sha}) {
+module.exports = async function releaseNeeded({github, context, sha}) {
   if (`${context.repo.owner}/${context.repo.repo}` !== REPOSITORY || !/^[a-f0-9]{40}$/.test(sha)) {
     throw new Error('Invalid on-prem release source');
   }
@@ -52,21 +52,4 @@ async function normalReleaseNeeded({github, context, sha}) {
     (f.previous_filename !== undefined && !operational(f.previous_filename)));
   return {needed, baseline, reason:needed ? 'Runtime or distribution inputs changed' :
     'Only documentation, adopted-version pins or retention housekeeping changed; retaining the existing release'};
-}
-
-module.exports = async function releaseNeeded(options) {
-  const {context, sha, workflowSha} = options;
-  if (`${context.repo.owner}/${context.repo.repo}` !== REPOSITORY || !/^[a-f0-9]{40}$/.test(sha) ||
-      !['workflow_run', 'workflow_dispatch'].includes(context.eventName)) throw new Error('Invalid on-prem release source');
-  const gate = require('./web-only-release.cjs');
-  const policy = gate.readSourcePolicy();
-  if (!['normal','web-only'].includes(policy.scope)) throw new Error('Unknown release scope');
-  if (policy.scope === 'web-only') {
-    const admission = gate.resolveConfiguredRelease({event:context.eventName,source:sha,workflow:workflowSha}, {});
-    if (admission.scope !== 'web-only' || admission.web !== 'true' ||
-        ['api','worker','migrate','docs'].some(name => admission[name] !== 'false')) throw new Error('Contradictory web-only admission');
-    return {needed:false,reason:'Reviewed exact Web-only source; On-prem publication is outside this release scope',scope:admission.scope,digest:admission.digest};
-  }
-  return normalReleaseNeeded(options);
 };
-module.exports.normalReleaseNeeded = normalReleaseNeeded;
