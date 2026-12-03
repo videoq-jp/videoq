@@ -12,7 +12,8 @@ test('initial restore suppresses unrelated release only after unchanged runtime 
 test('only exact reviewed security inputs can accompany Web-only restore', () => {
   const changes = Object.keys(SECURITY_INPUTS);
   const entries = Object.fromEntries(changes.map(name => [name, `100644 blob ${SECURITY_INPUTS[name]}\t${name}`]));
-  assert.equal(admittedProtectedChanges([], {}), true);
+  assert.equal(admittedProtectedChanges([], {}), false);
+  assert.equal(admittedProtectedChanges([], entries), true);
   assert.equal(admittedProtectedChanges(changes, entries), true);
   assert.equal(admittedProtectedChanges([...changes, 'apps/worker/worker_python/job.py'], entries), false);
   assert.equal(admittedProtectedChanges(['apps/inference/whisper/server.py'], {}), false);
@@ -22,6 +23,9 @@ test('only exact reviewed security inputs can accompany Web-only restore', () =>
   }
   assert.equal(admittedProtectedChanges(["apps/api/scripts/acceptance/unreviewed.mjs"], {}), false);
   assert.equal(admittedProtectedChanges(["apps/api/scripts/db-migrate.sh"], {}), false);
+  const removed = { ...entries };
+  delete removed["apps/api/scripts/acceptance/cloudflare-token.mjs"];
+  assert.equal(admittedProtectedChanges(changes.filter(name => name !== "apps/api/scripts/acceptance/cloudflare-token.mjs"), removed), false);
   const admitted = admittedProtectedChanges(changes, entries);
   assert.deepEqual(decide({ event: 'workflow_run', deploymentBase: BASE, protectedUnchanged: admitted }, normal),
     { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true' });

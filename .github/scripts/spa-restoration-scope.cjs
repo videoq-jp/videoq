@@ -19,8 +19,9 @@ const SECURITY_INPUTS = Object.freeze({
   'apps/inference/whisper/Dockerfile': '11f4e0a8027f0ebc110ab32051563bb274e55349',
 });
 function admittedProtectedChanges(changes, entries) {
-  return changes.every(name => Object.hasOwn(SECURITY_INPUTS, name) &&
-    entries[name] === `100644 blob ${SECURITY_INPUTS[name]}\t${name}`);
+  return changes.every(name => Object.hasOwn(SECURITY_INPUTS, name)) &&
+    Object.entries(SECURITY_INPUTS).every(([name, blob]) =>
+      entries[name] === `100644 blob ${blob}\t${name}`);
 }
 function decide({ event, deploymentBase, protectedUnchanged }, normal) {
   if (event === 'workflow_run' && deploymentBase === BASE) {
@@ -47,7 +48,7 @@ if (require.main === module) {
   const normal = Object.fromEntries(names.map(name => [name, process.env.RELEASE_EVENT === 'workflow_dispatch' ? 'true' : process.env[`FILTER_${name.toUpperCase()}`]]));
   if (Object.values(normal).some(value => !['true', 'false'].includes(value))) throw Error('INVALID_RELEASE_FILTER');
   const changes = deploymentBase === BASE ? git(['diff', '--name-only', BASE, 'HEAD', '--', ...PROTECTED]).split('\n').filter(Boolean) : [];
-  const entries = Object.fromEntries(changes.map(name => [name, git(['ls-tree', 'HEAD', '--', name])]));
+  const entries = Object.fromEntries([...new Set([...changes, ...Object.keys(SECURITY_INPUTS)])].map(name => [name, git(['ls-tree', 'HEAD', '--', name])]));
   const protectedUnchanged = deploymentBase === BASE && admittedProtectedChanges(changes, entries);
   const value = decide({ event: process.env.RELEASE_EVENT, deploymentBase, protectedUnchanged }, normal);
   appendFileSync(process.env.GITHUB_OUTPUT, names.map(name => `${name}=${value[name]}\n`).join(''));
