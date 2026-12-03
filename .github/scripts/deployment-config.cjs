@@ -58,7 +58,7 @@ function verifyWebRelease(artifactRoot, profile, source) {
   if (manifest.kind !== 'retained-web-release' || manifest.schema !== 1 || manifest.profile !== profile ||
       manifest.entry !== definition.entry || manifest.bundle !== definition.bundle || manifest.lineage?.source !== source ||
       !/^[a-f0-9]{40}$/.test(manifest.lineage?.tree ?? '') ||
-      manifest.lineage?.lockSha256 !== '80eb4c1905e90994e5225360cd0d61ec861122995d688d8112ecbd7d4280bbd3' ||
+      manifest.lineage?.lockSha256 !== '31d5976961bb36688a12fa264b095a3d88cfc81e4c8dc41919e5b46de74778db' ||
       manifest.retention?.archiveSha256 !== 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9') throw Error('WEB_PROFILE_LINEAGE_MISMATCH');
   if (!Array.isArray(manifest.files) || !manifest.files.length) throw Error('WEB_EMPTY_INVENTORY');
   const expected = new Set(); let size = manifestBytes.length;

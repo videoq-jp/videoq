@@ -143,14 +143,14 @@ test('release verifier binds every entry to trusted profile/source and refuses r
       writeFileSync(join(root, path), value); return { path, bytes: Buffer.byteLength(value), sha256: createHash('sha256').update(value).digest('hex') };
     });
     const manifest = { schema: 1, kind: 'retained-web-release', profile: 'bridge-spa', ...WEB_PROFILES['bridge-spa'],
-      lineage: { source: 'a'.repeat(40), tree: 'b'.repeat(40), lockSha256: '80eb4c1905e90994e5225360cd0d61ec861122995d688d8112ecbd7d4280bbd3' },
+      lineage: { source: 'a'.repeat(40), tree: 'b'.repeat(40), lockSha256: '31d5976961bb36688a12fa264b095a3d88cfc81e4c8dc41919e5b46de74778db' },
       retention: { archiveSha256: 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9' }, files };
     const save = () => writeFileSync(join(root, 'release-manifest.json'), JSON.stringify(manifest)); save();
     assert.equal(verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)).profile, 'bridge-spa');
     assert.equal(manifest.lineage.lockSha256, createHash('sha256').update(readFileSync('package-lock.json')).digest('hex'));
     manifest.lineage.lockSha256 = 'f18961394eea0158b24984118cf08e5575ef2b03c3e91c36d58d7657fb79c1bf'; save();
     assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /LINEAGE/);
-    manifest.lineage.lockSha256 = '80eb4c1905e90994e5225360cd0d61ec861122995d688d8112ecbd7d4280bbd3';
+    manifest.lineage.lockSha256 = '31d5976961bb36688a12fa264b095a3d88cfc81e4c8dc41919e5b46de74778db';
     manifest.retention.archiveSha256 = '0'.repeat(64); save();
     assert.throws(() => verifyWebRelease(root, 'bridge-spa', 'a'.repeat(40)), /LINEAGE/);
     manifest.retention.archiveSha256 = 'eca1f8cd5e000fe499c2ee2662d939a5a1088d7f13400dd51019f9deff3224d9'; save();

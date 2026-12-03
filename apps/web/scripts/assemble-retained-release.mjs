@@ -20,7 +20,7 @@ export const LEGACY_CUSTODY = Object.freeze({ repository: 'videoq-jp/videoq',
   workflowSha: '4644d769fbcd4758e93b0f70d327c2ed2cd9a65f', run: '46450083959', artifact: '15393492524',
   archiveSha256: '691fcb8eb00d7ca993af5cae387b30a553b9f4232d654586b1e6a9687c7c2e6d',
   innerArchiveSha256: LEGACY_ARCHIVE_SHA256 });
-export const LOCK_SHA256 = '80eb4c1905e90994e5225360cd0d61ec861122995d688d8112ecbd7d4280bbd3';
+export const LOCK_SHA256 = '31d5976961bb36688a12fa264b095a3d88cfc81e4c8dc41919e5b46de74778db';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const fail = reason => { throw Error(`Retained release: ${reason}`); };
