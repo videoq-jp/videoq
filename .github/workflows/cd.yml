@@ -207,6 +207,7 @@ jobs:
         id: resolve
         env:
           RELEASE_EVENT: ${{ github.event_name }}
+          DEPLOYMENT_BASE: ${{ steps.path_base.outputs.sha }}
           FILTER_API: ${{ steps.filter.outputs.api }}
           FILTER_WORKER: ${{ steps.filter.outputs.worker }}
           FILTER_MIGRATE: ${{ steps.filter.outputs.migrate }}
