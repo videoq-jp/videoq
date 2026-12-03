@@ -8,6 +8,11 @@ const PROTECTED = ['apps/api/src', 'apps/api/scripts', 'apps/api/wrangler.jsonc'
 // Only these exact reviewed Dockerfile bytes may accompany the initial Web
 // restore. They repair scan failures; they do not enable worker/DB deployment.
 const SECURITY_INPUTS = Object.freeze({
+  'apps/api/scripts/acceptance/cloud-control.mjs': '902d16bdfea4560af8a174b126b7790d7b00cc53',
+  'apps/api/scripts/acceptance/cloudflare-token.mjs': '7e7d72b535ad781b63c90a67b04ab3692f90fafd',
+  'apps/api/scripts/acceptance/collect-d1-insights.mjs': 'a9a2e3ad31cf952235059e1103233d4a5438e4eb',
+  'apps/api/scripts/acceptance/io-boundary.test.mjs': 'c31de364aba10fab012657e9622fd281371c5e5e',
+  'apps/api/scripts/acceptance/verify-read-replay-cleanup.mjs': 'dc5c108c31bb3237d8195cb6d1694ebeb152badc',
   'package.json': '6a340c15d8e036067e7701ddc950c6259ea4af3a',
   'package-lock.json': '7cd4845e6731a2e967a6c05bb31780d5eaef68ca',
   'apps/worker/Dockerfile.onprem': 'd2696e40d523fbdc1252da6931d5c88ff86e6ff9',

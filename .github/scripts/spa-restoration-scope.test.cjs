@@ -20,6 +20,8 @@ test('only exact reviewed security inputs can accompany Web-only restore', () =>
     assert.equal(admittedProtectedChanges(changes, { ...entries, [name]: entries[name].replace('100644', '120000') }), false);
     assert.equal(admittedProtectedChanges(changes, { ...entries, [name]: entries[name].replace(SECURITY_INPUTS[name], '0'.repeat(40)) }), false);
   }
+  assert.equal(admittedProtectedChanges(["apps/api/scripts/acceptance/unreviewed.mjs"], {}), false);
+  assert.equal(admittedProtectedChanges(["apps/api/scripts/db-migrate.sh"], {}), false);
   const admitted = admittedProtectedChanges(changes, entries);
   assert.deepEqual(decide({ event: 'workflow_run', deploymentBase: BASE, protectedUnchanged: admitted }, normal),
     { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true' });
