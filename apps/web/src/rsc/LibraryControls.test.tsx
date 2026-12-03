@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, useLoaderData, useSearchParams } from 'react-router';
 import { LibraryControls } from './LibraryControls';
@@ -36,7 +36,7 @@ describe('existing library toolbar with Server data', () => {
     let publish!: (value: string) => void;
     function StreamedControls() {
       const [inputValue, setInputValue] = useState('');
-      publish = setInputValue;
+      useEffect(() => { publish = setInputValue; }, []);
       const [params] = useSearchParams();
       return <LibraryControls query={libraryParameters(params)} inputValue={inputValue}><input name="q" type="search" defaultValue={inputValue} /></LibraryControls>;
     }
