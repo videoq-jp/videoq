@@ -538,3 +538,44 @@ test('November 28 boxblur review is limited to the exact masked image tuple and 
   { const f = make(), finding = f.report.Results[0].Vulnerabilities[0]; finding.Aliases = [finding.VulnerabilityID]; finding.VulnerabilityID = 'forged-alias'; assert.throws(() => run(f)); }
   assert.throws(() => { const f = make(); return assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-11T00:00:00Z'), f.runtime); });
 });
+
+function restorationKernelFixture() {
+  const f = additionalFindingFixture();
+  const review = require("../../apps/inference/vllm/security/kernel-20261203-review.json");
+  f.report.Results = [{Type: "ubuntu", Vulnerabilities: review.rows.map(row => ({Severity: "HIGH", VulnerabilityID: row.cve, PkgName: row.package, InstalledVersion: row.version, PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
+  return f;
+}
+const runRestoration = f => assess(f.report, f.policy, f.native, f.profiles, new Date("2026-12-04T00:00:00Z"), f.runtime);
+test("153 exact kernel findings require primary records and actual exported-header content", () => {
+  const result = runRestoration(restorationKernelFixture());
+  assert.equal(result.accepted.length, 153);
+  assert.equal(result.blocking.length, 0);
+});
+test("restoration review rejects changed identity, missing proof and executable kernel content", () => {
+  for (const mutate of [
+    f => delete f.policy.restorationKernelAffectedFileReview,
+    f => f.policy.restorationKernelAffectedFileReview.sha256 = "0".repeat(64),
+    f => f.policy.restorationKernelAffectedFileReview.count = 154,
+    f => f.native.inventory.kernelHeaders.kernelBinariesOrModules = true,
+    f => f.native.inventory.kernelHeaders.files.find(x => x.path === "/usr/include/linux/bpf.h").sha256 = "0".repeat(64),
+    f => f.report.Results[0].Vulnerabilities[0].Locations.push("/tmp/unknown"),
+  ]) { const f = restorationKernelFixture(); mutate(f); assert.throws(() => runRestoration(f)); }
+  const f = restorationKernelFixture(); f.report.Results[0].Vulnerabilities[0].VulnerabilityID = "CVE-unreviewed";
+  assert.equal(runRestoration(f).blocking.length, 1);
+});
+
+test("four internal header distinctions require unchanged actual bytes and primary patches", () => {
+  const review = require("../../apps/inference/vllm/security/kernel-20261203-review.json");
+  const { verifyInternalHeaderProof } = require("./check-vllm-applicability.cjs");
+  for (const original of review.rows.filter(row => row.internalHeaderProof)) {
+    const path = "include/" + original.internalHeaderProof.headerPath.slice("/usr/include/".length);
+    verifyInternalHeaderProof(original, path, review.inventoryFiles);
+    for (const mutate of [
+      row => row.internalHeaderProof.headerBytes += "tampered",
+      row => row.internalHeaderProof.primaryPatch += "tampered",
+      row => row.internalHeaderProof.internalAffectedSymbolsAbsent = [],
+      row => row.internalHeaderProof.patchUrl += "unreviewed",
+      row => row.cve = "CVE-unreviewed",
+    ]) { const row = structuredClone(original); mutate(row); assert.throws(() => verifyInternalHeaderProof(row, path, review.inventoryFiles)); }
+  }
+});
