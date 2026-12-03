@@ -44,7 +44,7 @@ test("CLI requires an existing ancestor deployment commit", () => {
     const ancestor = git(["rev-parse", "HEAD"]);
     assert.equal(run(ancestor).status, 0);
     assert.match(readFileSync(env.GITHUB_OUTPUT, "utf8"), /migrate=true/);
-    const unrelated = execFileSync("git", ["commit-tree", git(["rev-parse", "HEAD^{tree}"])], { input: "Unrelated test root\n", encoding: "utf8" }).trim();
+    const unrelated = execFileSync("git", ["commit-tree", git(["rev-parse", "HEAD^{tree}"])], { input: "Unrelated test root\n", encoding: "utf8", env: { ...process.env, GIT_AUTHOR_NAME: "SPA scope fixture", GIT_AUTHOR_EMAIL: "spa-fixture@example.invalid", GIT_COMMITTER_NAME: "SPA scope fixture", GIT_COMMITTER_EMAIL: "spa-fixture@example.invalid" } }).trim();
     for (const base of ["1".repeat(40), unrelated]) {
       const result = run(base);
       assert.notEqual(result.status, 0);
