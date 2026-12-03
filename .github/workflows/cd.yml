@@ -205,20 +205,14 @@ jobs:
               - ".github/scripts/package-managers.py"
       - name: Resolve deploy flags
         id: resolve
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "api=true" >> "$GITHUB_OUTPUT"
-            echo "worker=true" >> "$GITHUB_OUTPUT"
-            echo "migrate=true" >> "$GITHUB_OUTPUT"
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-            echo "web=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "api=${{ steps.filter.outputs.api }}" >> "$GITHUB_OUTPUT"
-            echo "worker=${{ steps.filter.outputs.worker }}" >> "$GITHUB_OUTPUT"
-            echo "migrate=${{ steps.filter.outputs.migrate }}" >> "$GITHUB_OUTPUT"
-            echo "docs=${{ steps.filter.outputs.docs }}" >> "$GITHUB_OUTPUT"
-            echo "web=${{ steps.filter.outputs.web }}" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          RELEASE_EVENT: ${{ github.event_name }}
+          FILTER_API: ${{ steps.filter.outputs.api }}
+          FILTER_WORKER: ${{ steps.filter.outputs.worker }}
+          FILTER_MIGRATE: ${{ steps.filter.outputs.migrate }}
+          FILTER_DOCS: ${{ steps.filter.outputs.docs }}
+          FILTER_WEB: ${{ steps.filter.outputs.web }}
+        run: node .github/scripts/spa-restoration-scope.cjs
 
   application-build:
     name: Build application without production credentials
