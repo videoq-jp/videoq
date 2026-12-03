@@ -18,16 +18,16 @@ class RetentionTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.archive = self.root / 'previous.zip'
         self.destination = self.root / 'assets'
-        files = {f'web/assets/assets/chunk-{i}.js': b'public immutable' for i in range(426)}
-        files.update({f'web/worker/private-{i}.js': b'never deploy' for i in range(60)})
-        manifest = {'profile': 'rsc', 'lineage': {'source': 'dc0e604b27074b9950ec86fc8f58caf0904b7d8b'},
+        files = {f'assets/chunk-{i}.js': b'public immutable' for i in range(426)}
+        manifest = {'schema': 1, 'kind': 'immutable-spa-asset-seed', 'source': 'dc0e604b27074b9950ec86fc8f58caf0904b7d8b',
                     'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
                               for name, data in files.items()]}
         self.raw = json.dumps(manifest).encode()
+        retention.MANIFEST = self.root / 'manifest.json'
+        retention.MANIFEST.write_bytes(self.raw)
         with zipfile.ZipFile(self.archive, 'w') as z:
-            z.writestr('web-release/release-manifest.json', self.raw)
             for name, data in files.items():
-                z.writestr('web-release/' + name, data)
+                z.writestr(name, data)
         self.pin()
 
     def pin(self):
@@ -58,6 +58,20 @@ class RetentionTest(unittest.TestCase):
             z.writestr('../escape', b'no')
         self.pin()
         with self.assertRaisesRegex(ValueError, 'unsafe entry'):
+            retention.retain(self.archive, self.destination)
+        self.assertFalse(self.destination.exists())
+
+    def test_unlisted_worker_rejected_before_any_output(self):
+        with zipfile.ZipFile(self.archive, 'a') as z:
+            z.writestr('worker/index.js', b'never deploy')
+        self.pin()
+        with self.assertRaisesRegex(ValueError, 'payload count'):
+            retention.retain(self.archive, self.destination)
+        self.assertFalse(self.destination.exists())
+
+    def test_inventory_tamper_rejected(self):
+        retention.MANIFEST.write_bytes(self.raw + b' ')
+        with self.assertRaisesRegex(ValueError, 'manifest digest'):
             retention.retain(self.archive, self.destination)
         self.assertFalse(self.destination.exists())
 

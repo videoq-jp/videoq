@@ -222,7 +222,6 @@ jobs:
     if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.docs == 'true'
     permissions:
       contents: read
-      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -243,12 +242,9 @@ jobs:
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/api/wrangler.jsonc --env production --minify --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/api/worker"
       - name: Build web application and Worker
         if: needs.changes.outputs.web == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           npm run build --workspace @videoq/web
-          gh api repos/videoq-jp/videoq/actions/artifacts/15682864129/zip > "$RUNNER_TEMP/previous-web.zip"
-          python3 .github/scripts/retain-spa-transition-assets.py "$RUNNER_TEMP/previous-web.zip" apps/web/dist
+          python3 .github/scripts/retain-spa-transition-assets.py .github/scripts/spa-retained-assets.zip apps/web/dist
           mkdir -p deploy-artifacts/web/worker
           cp -R apps/web/dist deploy-artifacts/web/assets
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/web/wrangler.jsonc --env production --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/web/worker"
