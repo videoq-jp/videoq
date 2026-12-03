@@ -14,6 +14,10 @@ The isolated account/resource identity, Worker versions, D1 export hash/bookmark
 # Apply every current migration. Create user_id/string, video_id/number, vector_id/string metadata indexes.
 # Bind AI; use production auth mode, an isolated admin session and unique native BetterAuth secret.
 # The real HTTP sink is notification-sink.worker.ts with a matching secret and isolated D1 binding.
+# Supply a scoped fixture token through your secret manager/environment.
+# Cloud control/analytics/cleanup tools do not read cached Wrangler OAuth credentials.
+: "${CLOUDFLARE_API_TOKEN:?Supply an explicit scoped Cloudflare token}"
+export CLOUDFLARE_API_TOKEN
 export ACCEPTANCE_PRIVATE_DIR=/absolute/private/fixture
 node apps/api/scripts/acceptance/prepare-fixture.mjs
 # This generates private native-auth credentials and seed.sql, without cloud access.
