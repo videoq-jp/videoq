@@ -39,9 +39,11 @@ export function performanceScenario(name, { web, repetitions = 3 }) {
     ] },
     library: { ...common, baseUrl: authenticated, path: '/videos', ready: textReady('計測用の講義動画'), interactions: [
       { name: 'filter-no-results-and-restore', run: async page => {
-        await page.fill('input[aria-label="動画を検索..."]', 'no-match');
+        await page.fill('input[name="q"]', 'no-match');
+        await page.press('input[name="q"]', 'Enter');
         await page.waitForFunction(() => location.search.includes('q=no-match') && !document.querySelector('a[href="/videos/7"]'));
-        await page.fill('input[aria-label="動画を検索..."]', '');
+        await page.fill('input[name="q"]', '');
+        await page.press('input[name="q"]', 'Enter');
         await page.waitForSelector('a[href="/videos/7"]');
       } },
       { name: 'client-navigation-to-detail', run: async page => {

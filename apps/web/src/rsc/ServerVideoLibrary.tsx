@@ -12,7 +12,9 @@ import { BrowsePageHeader } from '../components/browse/BrowsePageHeader';
 import { Heading, HeadingTitle } from '../components/ui/heading';
 import { ServerLibraryControls } from './ServerLibraryControls';
 import { ServerLibraryAction } from './ServerLibraryAction';
-import { ServerButtonLink } from './ServerButtonLink';
+import { LibraryClearLink } from './LibraryClearLink';
+import { buttonVariants } from '../components/ui/button-styles';
+import { cn } from '../lib/digital-agency/cn';
 import { LibraryDialogsProvider } from './LibraryActions';
 import { ServerVideoRows } from './ServerVideoRows';
 import { LibraryResults } from './LibraryResults';
@@ -43,7 +45,7 @@ export async function ServerVideoLibrary() {
         : videos.data.length === 0 ? <section className="py-10">
           <Heading size="20" hasChip className="mb-3"><HeadingTitle level="h2">{t('videos.list.noMatch')}</HeadingTitle></Heading>
           <p className="text-std-17N-170 text-solid-gray-700">{t('videos.list.noMatchHint')}</p>
-          <ServerButtonLink className="mt-6" variant="outline" to={base + librarySearch(query, { q: '', status: 'all', tags: [], page: 1 })}>{t('videos.list.clearFilters')}</ServerButtonLink>
+          <LibraryClearLink className={cn(buttonVariants({ variant: 'outline', size: 'md' }), 'mt-6')} to={base + librarySearch(query, { q: '', status: 'all', tags: [], page: 1 })}>{t('videos.list.clearFilters')}</LibraryClearLink>
         </section>
         : null}
       <LibraryResults key={JSON.stringify([session.user.id, base, librarySearch(query, { page: 1, upload: false }), query.page])} snapshot={scope.requestId} subject={session.user.id} action={`${base}/_page`} filter={librarySearch(query, { page: 1, upload: false })} firstPage={query.page} hasNext={query.page * LIBRARY_PAGE_SIZE < videos.meta.total}

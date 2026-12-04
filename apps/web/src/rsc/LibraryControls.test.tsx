@@ -1,3 +1,4 @@
+import { LibraryClearLink } from './LibraryClearLink';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router';
@@ -10,12 +11,12 @@ const labels = Object.fromEntries(LIBRARY_TOOLBAR_LABELS.map(key => [key, key]))
 function Controls() {
   const [params] = useSearchParams();
   const query = libraryParameters(params);
-  return <LibraryControls query={query} inputValue={params.get('q') ?? ''}><VideoLibraryToolbar labels={labels} searchQuery={params.get('q') ?? ''} statusFilter={query.status} selectedTagIds={query.tags} tags={[{ id: 2, name: 'Science', color: 'blue' }]} sortControl={<button role="combobox">Sort</button>} tagManagement={<button>Manage tags</button>} /></LibraryControls>;
+  return <><LibraryClearLink to="/videos">Clear results</LibraryClearLink><LibraryControls query={query} inputValue={params.get('q') ?? ''}><VideoLibraryToolbar labels={labels} searchQuery={params.get('q') ?? ''} statusFilter={query.status} selectedTagIds={query.tags} tags={[{ id: 2, name: 'Science', color: 'blue' }]} sortControl={<button role="combobox">Sort</button>} tagManagement={<button>Manage tags</button>} /></LibraryControls></>;
 
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe('existing library toolbar with Server data', () => {
-  it('keeps typed search when a status or tag is changed, removes pagination and preserves other query state', async () => {
+  it('keeps a draft while filters change and applies it only when the search is submitted', async () => {
     vi.useFakeTimers();
     const router = createMemoryRouter([{ path: '/videos', element: <Controls /> }], { initialEntries: ['/videos?page=3&ordering=title_asc'] });
     render(<RouterProvider router={router} />);
@@ -23,10 +24,13 @@ describe('existing library toolbar with Server data', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'searchPlaceholder' }), { target: { value: 'lecture' } });
     expect(router.state.location.search).toContain('page=3');
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'filter.completed' })); });
-    expect(new URLSearchParams(router.state.location.search)).toEqual(new URLSearchParams('ordering=title_asc&q=lecture&status=completed'));
+    expect(new URLSearchParams(router.state.location.search)).toEqual(new URLSearchParams('ordering=title_asc&status=completed'));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Science' })); });
     expect(screen.getByRole('button', { name: 'Science' })).toHaveAttribute('aria-pressed', 'true');
     expect(router.state.location.search).toContain('tags=2');
+    expect(screen.getByRole('searchbox', { name: 'searchPlaceholder' })).toHaveValue('lecture');
+    await act(async () => { fireEvent.submit(screen.getByRole('search')); });
+    expect(router.state.location.search).toContain('q=lecture');
     await act(async () => { await vi.advanceTimersByTimeAsync(250); });
     expect(router.state.location.search).toContain('tags=2');
   });
@@ -63,6 +67,35 @@ describe('existing library toolbar with Server data', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Science' })); });
     expect(new URLSearchParams(router.state.location.search)).toEqual(new URLSearchParams('q=lecture'));
+  });
+
+  it('restores submitted queries through history, and clears an unsent draft with all conditions', async () => {
+    const router = createMemoryRouter([{ path: '/videos', element: <Controls /> }], { initialEntries: ['/videos?q=old&status=completed&tags=2&page=3&ordering=title_asc&source=link'] });
+    render(<RouterProvider router={router} />);
+    const input = screen.getByRole('searchbox', { name: 'searchPlaceholder' }); input.focus();
+    fireEvent.change(input, { target: { value: 'new' } });
+    expect(router.state.location.search).toContain('q=old');
+    await act(async () => { fireEvent.submit(screen.getByRole('search')); });
+    expect(new URLSearchParams(router.state.location.search)).toEqual(new URLSearchParams('q=new&status=completed&tags=2&ordering=title_asc&source=link'));
+    expect(input).toHaveFocus();
+    await act(async () => { await router.navigate(-1); });
+    expect(input).toHaveValue('old');
+    expect(router.state.location.search).toContain('page=3');
+    fireEvent.change(input, { target: { value: 'unsent' } });
+    fireEvent.click(screen.getByText('details'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'clearFilters' })); });
+    expect(input).toHaveValue('');
+    expect(new URLSearchParams(router.state.location.search)).toEqual(new URLSearchParams('ordering=title_asc&source=link'));
+  });
+
+  it('clears an unsent draft from the results-frame action even when the applied query is empty', async () => {
+    const router = createMemoryRouter([{ path: '/videos', element: <Controls /> }], { initialEntries: ['/videos?status=error'] });
+    render(<RouterProvider router={router} />);
+    const input = screen.getByRole('searchbox', { name: 'searchPlaceholder' });
+    fireEvent.change(input, { target: { value: 'unsent' } });
+    await act(async () => { fireEvent.click(screen.getByRole('link', { name: 'Clear results' })); });
+    expect(router.state.location.search).toBe('');
+    expect(input).toHaveValue('');
   });
 
 });

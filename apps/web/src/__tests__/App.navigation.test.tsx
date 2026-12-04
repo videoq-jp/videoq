@@ -201,6 +201,8 @@ it('keeps the search input mounted and focused when query parameters change', as
   const input = await screen.findByRole('searchbox', { name: i18n.t('videos.list.searchPlaceholder') });
   input.focus();
   fireEvent.change(input, { target: { value: 'matrix' } });
+  expect(window.location.search).toBe('');
+  fireEvent.submit(input.closest('form')!);
   await waitFor(() => expect(window.location.search).toBe('?q=matrix'));
   expect(screen.getByRole('searchbox', { name: i18n.t('videos.list.searchPlaceholder') })).toBe(input);
   expect(input).toHaveFocus();

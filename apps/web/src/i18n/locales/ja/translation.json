@@ -373,7 +373,8 @@
         "processing": "処理中",
         "indexing": "インデックス中"
       },
-      "searchPlaceholder": "動画を検索...",
+      "searchPlaceholder": "動画を検索",
+      "searchSubmit": "検索",
       "sortLabel": "並び替え:",
       "sort": {
         "uploadedDesc": "アップロード順 ↓",

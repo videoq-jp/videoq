@@ -184,12 +184,14 @@ describe('VideoLibraryPage', () => {
   it('should update the URL when filters change', () => {
     render(<VideoLibraryPage />)
 
-    fireEvent.change(screen.getByLabelText('videos.list.searchPlaceholder'), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'videos.list.searchPlaceholder' }), {
       target: { value: 'django' },
     })
+    expect(globalThis.__getMockSetSearchParams()).not.toHaveBeenCalled()
+    fireEvent.submit(screen.getByRole('search'))
     let lastCall = globalThis.__getMockSetSearchParams().mock.calls.at(-1)
     expect(lastCall?.[0].toString()).toBe('q=django')
-    expect(lastCall?.[1]).toEqual({ replace: true, preventScrollReset: true })
+    expect(lastCall?.[1]).toEqual({ replace: false, preventScrollReset: true })
 
     fireEvent.click(screen.getByText('videos.list.details'))
     fireEvent.click(screen.getByText('videos.list.filter.completed'))

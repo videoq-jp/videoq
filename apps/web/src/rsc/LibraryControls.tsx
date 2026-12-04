@@ -13,31 +13,30 @@ export function useLibraryUpdate() {
 export function LibraryControls({ query, inputValue, children }: { query: LibraryParameters; inputValue: string; children: ReactNode }) {
   const [search, setSearch] = useSearchParams();
   const root = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
-    clearTimeout(timer.current);
     const input = root.current?.querySelector<HTMLInputElement>('input[name=q]');
     if (input) input.value = inputValue;
   }, [inputValue]);
   const update = (updates: Record<string, string | null>, replace = false) => {
-    clearTimeout(timer.current);
     const next = new URLSearchParams(search);
     next.delete('page');
-    const input = root.current?.querySelector<HTMLInputElement>('input[name=q]');
-    for (const [key, value] of Object.entries({ q: input?.value ?? inputValue, ...updates })) {
+    for (const [key, value] of Object.entries(updates)) {
       if (value === null || value === '') next.delete(key); else next.set(key, value);
     }
     setSearch(next, { replace, preventScrollReset: true });
   };
-  return <ControlsContext value={update}><div ref={root} className="contents" onChange={event => {
-    if (!(event.target instanceof HTMLInputElement) || event.target.name !== 'q') return;
-    const value = event.target.value;
-    clearTimeout(timer.current); timer.current = setTimeout(() => update({ q: value }, true), 250);
+  return <ControlsContext value={update}><div ref={root} className="contents" onSubmit={event => {
+    if (!(event.target instanceof HTMLFormElement) || !event.target.hasAttribute('data-library-search')) return;
+    event.preventDefault();
+    const value = new FormData(event.target).get('q');
+    update({ q: typeof value === 'string' ? value : '' });
   }} onClick={event => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-library-status],button[data-library-tag],button[data-library-clear]');
     if (!button) return;
-    if (button.hasAttribute('data-library-clear')) { update({ q: null, status: null, tags: null }); return; }
+    if (button.hasAttribute('data-library-clear')) {
+      const input = root.current?.querySelector<HTMLInputElement>('input[name=q]'); if (input) input.value = '';
+      update({ q: null, status: null, tags: null }); return;
+    }
     if (button.dataset.libraryStatus !== undefined) {
       const status = button.dataset.libraryStatus;
       update({ status: status === 'all' ? null : status });

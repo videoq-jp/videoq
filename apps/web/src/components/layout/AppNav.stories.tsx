@@ -75,7 +75,7 @@ export const LoggedOut: Story = {
 export const Member: Story = {
   async play({ canvasElement }) {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('link', { name: /ライブラリ|Library/ })).toHaveAttribute('aria-current', 'page');
+    await expect(canvas.getByRole('link', { name: /ホーム|Home/ })).toHaveAttribute('aria-current', 'page');
     await expect(canvas.queryByRole('link', { name: /^(管理|Admin)$/ })).not.toBeInTheDocument();
   },
 };
@@ -95,7 +95,7 @@ export const DesktopMenu: Story = {
     const trigger = canvas.getByRole('button', { name: menuName });
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(within(menuPanel(canvasElement, trigger)).getByRole('link', { name: /ライブラリ|Library/ })).toHaveAttribute('aria-current', 'page');
+    await expect(within(menuPanel(canvasElement, trigger)).getByRole('link', { name: /ホーム|Home/ })).toHaveAttribute('aria-current', 'page');
   },
 };
 export const MobileMenu: Story = { ...DesktopMenu, globals: { viewport: { value: 'mobile', isRotated: false } } };

@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { parseResourceId } from '@videoq/trpc/resource-id';
@@ -55,6 +55,11 @@ export default function VideoLibraryPage() {
   );
   const statusFilter = parseStatusFilter(searchParams.get('status'));
   const searchQuery = searchParams.get('q') ?? '';
+  const toolbarRoot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const input = toolbarRoot.current?.querySelector<HTMLInputElement>('input[name=q]');
+    if (input) input.value = searchQuery;
+  }, [searchQuery]);
   const sortOrder = parseSortOrder(searchParams.get('ordering'));
   const apiStatusFilter = toApiStatusFilter(statusFilter);
 
@@ -112,6 +117,11 @@ export default function VideoLibraryPage() {
     }
   };
 
+  const clearFilters = () => {
+    const input = toolbarRoot.current?.querySelector<HTMLInputElement>('input[name=q]'); if (input) input.value = '';
+    updateSearchParams({ q: null, status: null, tags: null });
+  };
+
   const isUploadDisabled = !user || userLoading;
   const hasFilters = searchQuery !== '' || statusFilter !== 'all' || selectedTagIds.length > 0;
   // Nothing to search, sort, or count yet: lead with the one useful action.
@@ -143,15 +153,16 @@ export default function VideoLibraryPage() {
 
       {showToolbar && (
         <>
-          <VideoLibraryToolbar
+          <div className="contents" ref={toolbarRoot}><VideoLibraryToolbar
             labels={Object.fromEntries(LIBRARY_TOOLBAR_LABELS.map(key => [key, t(`videos.list.${key}`)])) as LibraryToolbarLabels}
             searchQuery={searchQuery} sortControl={<VideoLibrarySort value={sortOrder} labels={{ uploadedDesc: t('videos.list.sort.uploadedDesc'), uploadedAsc: t('videos.list.sort.uploadedAsc'), titleAsc: t('videos.list.sort.titleAsc') }} onChange={ordering => updateSearchParams({ ordering: ordering === 'uploaded_at_desc' ? null : ordering })} />} statusFilter={statusFilter} selectedTagIds={selectedTagIds} tags={tags}
-            onSearchChange={q => updateSearchParams({ q }, true)}
-            onClear={() => updateSearchParams({ q: null, status: null, tags: null })}
+            hiddenFields={[...searchParams].filter(([key]) => key !== 'q' && key !== 'page')}
+            onSearchSubmit={q => updateSearchParams({ q })}
+            onClear={clearFilters}
             onStatusChange={status => updateSearchParams({ status: status === 'all' ? null : status })}
             onTagToggle={handleTagToggle}
             tagManagement={<Button type="button" size="sm" variant="text" onClick={() => setIsTagManagementOpen(true)} className="ml-2"><Tag className="w-3.5 h-3.5 mr-1" />{t('videos.list.manageTags')}</Button>}
-          />
+          /></div>
         </>
       )}
 
@@ -192,7 +203,7 @@ export default function VideoLibraryPage() {
             variant="outline"
             size="md"
             className="mt-6"
-            onClick={() => updateSearchParams({ q: null, status: null, tags: null })}
+            onClick={clearFilters}
           >
             {t('videos.list.clearFilters')}
           </Button>

@@ -375,7 +375,8 @@
         "processing": "Processing",
         "indexing": "Indexing"
       },
-      "searchPlaceholder": "Search videos...",
+      "searchPlaceholder": "Search videos",
+      "searchSubmit": "Search",
       "sortLabel": "Sort by:",
       "sort": {
         "uploadedDesc": "Upload date ↓",

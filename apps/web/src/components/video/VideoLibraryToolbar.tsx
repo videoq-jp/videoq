@@ -14,27 +14,28 @@ type StatusFilter = 'all' | 'completed' | 'processing' | 'error';
 import type { LibraryToolbarLabels } from '@/lib/video-library-labels';
 export { LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels } from '@/lib/video-library-labels';
 
-export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortControl, statusFilter, selectedTagIds, tags, tagManagement, onSearchChange, onStatusChange, onTagToggle, onClear }: {
+export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortControl, statusFilter, selectedTagIds, tags, tagManagement, onSearchSubmit, onStatusChange, onTagToggle, onClear, hiddenFields = [] }: {
   labels: LibraryToolbarLabels; searchQuery: string; searchIcon?: ReactNode; sortControl: ReactNode; statusFilter: StatusFilter;
   selectedTagIds: number[]; tags: { id: number; name: string; color: string; video_count?: number }[]; tagManagement: ReactNode;
-  onSearchChange?: (value: string) => void;
+  onSearchSubmit?: (value: string) => void;
+  hiddenFields?: [string, string][];
   onStatusChange?: (value: StatusFilter) => void; onTagToggle?: (id: number) => void; onClear?: () => void;
 }) {
   const StatusButton = onStatusChange ? Button : ButtonView;
   return (
           <section className="mb-6 min-w-0">
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="relative min-w-0 flex-grow">
-                {searchIcon ?? <VideoLibrarySearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />}
-                <Input
-                  className="pl-12"
-                  blockSize="md"
-                  aria-label={labels['searchPlaceholder']}
-                  name="q"
-                  type="search"
-                  {...(onSearchChange ? { value: searchQuery, onChange: (e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value) } : { defaultValue: searchQuery })}
-                />
-              </div>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end">
+              <form role="search" aria-label={labels.searchPlaceholder} method="get" data-library-search className="min-w-0 flex-1"
+                onSubmit={onSearchSubmit ? event => { event.preventDefault(); const value = new FormData(event.currentTarget).get('q'); onSearchSubmit(typeof value === 'string' ? value : ''); } : undefined}>
+                {hiddenFields.map(([name, value], index) => <input key={`${name}:${index}`} type="hidden" name={name} value={value} />)}
+                <Label htmlFor="videos-query" className="mb-2 block">{labels.searchPlaceholder}</Label>
+                <div className="flex min-w-0 items-start gap-2">
+                  <Input id="videos-query" className="min-w-0 flex-1" blockSize="md" name="q" type="search" defaultValue={searchQuery} />
+                  <StatusButton type="submit" size="md" className="shrink-0">
+                    {searchIcon ?? <VideoLibrarySearchIcon className="mr-2 h-5 w-5" />}{labels.searchSubmit}
+                  </StatusButton>
+                </div>
+              </form>
               <div className="flex items-center gap-2 shrink-0">
                 <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">
                   {labels['sortLabel']}
