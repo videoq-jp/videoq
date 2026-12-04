@@ -25,7 +25,7 @@ chat and visual inspection use `ChatCloudflareWorkersAI`; embeddings use
 
 The native paths no longer emulate an OpenAI HTTP endpoint. The old embeddings bridge
 and chat fetch bridge are removed. Provider defaults remain the configured Gemma models;
-task prefixes and 768-dimensional EmbeddingGemma output are unchanged. No re-embedding,
+task prefixes and 768-dimensional EmbeddingGemma output are unchanged. No re-embedding
 or schema/data migration is required. Local probes do not deploy Workers; normal main
 CI/CD follows its existing protected workflow. Non-native OpenAI/private endpoint
 behavior is retained.
@@ -187,6 +187,34 @@ bypass/ignored-result variants; detected failures in those negative controls are
 expected. These are original PR results; protected Merge Queue runs separately validate
 each stage against the main branch before merging.
 
+### Final main integration audit
+
+All three functional PRs merged through the protected queue:
+
+| Stage | Main merge commit | Successful queue CI |
+| --- | --- | --- |
+| Workers AI, #1904 | `5ab4bd62f0bff956abda9fa44de4fced1f94ab87` | [47424959718](https://github.com/videoq-jp/videoq/actions/runs/47424959718) |
+| D1/Vectorize, #1906 | `20689338edfe5cf4783ea632b4a223027a11759c` | [47431175666](https://github.com/videoq-jp/videoq/actions/runs/47431175666) |
+| Postgres, #1907 | `718e562dd50cf1ed67559a2cde51f368b9e514a1` | [47443601277](https://github.com/videoq-jp/videoq/actions/runs/47443601277) |
+
+At the final merge, all 22 migration paths in fetched main matched the locally
+validated source head `dfa0db0ceed4e4c0002589d1316d7ec132d08689`. The only additional
+paths came from the separately merged MCP tag feature #1899; those changes were
+retained. The final integrated queue CI passed **515 API files / 5,789 tests**
+(16 optional files / 121 skipped cases), **119 Worker-runtime tests** and **10 SQS
+tests**, as well as the Node admission/lifecycle probe, ownership negative controls
+and on-prem image validation. The additional API cases reflect the intervening
+feature; they do not replace the migration-specific positive/foreign-owner,
+transaction and checkpoint evidence above.
+
+The audited main manifest and lockfile resolve public Cloudflare 0.1.3 / Postgres
+0.3.3 and match the registry artifacts used for the clean install/signature and
+consumer smoke checks below. The old Cloudflare package, native protocol bridges
+and PostgreSQL metadata query patches are absent. The scoped D1 saver, pinned
+Postgres transaction and other application responsibilities remain as documented.
+This final audit adds documentation only; deployed health remains a separate CI/CD
+and environment observation.
+
 The real-DB suite covers owner/selection rejection and normal search, both vector
 profiles, atomic transcript replacement, rollback after later insert failure, concurrent
 readers retaining the old committed index, stale transcript rejection, read-snapshot
@@ -229,7 +257,7 @@ usage. The trusted initial-search planner may execute the MCP tool before the an
 model; a redundant model-emitted function call is not required. These probes used fixed
 scene fixtures and no user data.
 
- ### Adoption order
+### Adoption order
 
 Integrate the source in dependency order, retaining each stage's manifest and
 lockfile: **#1904 (Workers AI), #1906 (Vectorize), #1907 (Postgres)**. Each stage
