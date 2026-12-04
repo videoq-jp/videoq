@@ -94,8 +94,11 @@ export const videoListItemSchema = z.object({
   tags: z.array(videoTagSchema).optional(),
 });
 
+export const youtubeDescriptionImportSchema = z.enum(['imported', 'empty', 'unavailable', 'too_large']);
+
 export const videoSchema = videoListItemSchema.extend({
   user: z.string().optional(),
+  youtube_description_import: youtubeDescriptionImportSchema.optional(),
   transcript: z.string().nullable().optional(),
   error_message: z.string().nullable().optional(),
 });

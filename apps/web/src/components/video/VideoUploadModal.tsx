@@ -104,13 +104,13 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
   }, [isUploading, onClose, reset, dialog.dialogProps.ref]);
 
   useEffect(() => {
-    if (isOpen && success && autoCloseDelayMs !== null) {
+    if (isOpen && success && !warning && autoCloseDelayMs !== null) {
       const timer = setTimeout(() => {
         handleClose();
       }, autoCloseDelayMs);
       return () => clearTimeout(timer);
     }
-  }, [isOpen, success, autoCloseDelayMs, handleClose]);
+  }, [isOpen, success, warning, autoCloseDelayMs, handleClose]);
 
   if (!isOpen) return null;
 

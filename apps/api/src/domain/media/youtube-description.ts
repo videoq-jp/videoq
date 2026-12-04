@@ -12,3 +12,5 @@ export function descriptionAppendix(videoId: string, description: string): strin
   return `\n\n--- YouTube: https://www.youtube.com/watch?v=${videoId} ---\n\n${validateYoutubeDescription(description)}`;
 }
 export function validDescriptionVideoId(value: string): boolean { return videoIdPattern.test(value); }
+
+export type YoutubeDescriptionImportStatus = 'imported' | 'empty' | 'unavailable' | 'too_large';

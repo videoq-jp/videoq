@@ -10,7 +10,7 @@ import type { VideoManagementDependencies } from "../src/features/videos/managem
 function videoFixture() {
   const deps = {
     extractYoutubeVideoId,
-    importYoutubeDescription: vi.fn(async () => {}),
+    importYoutubeDescription: vi.fn(async () => 'empty' as const),
     list: vi
       .fn<VideoManagementDependencies["list"]>()
       .mockResolvedValue({ count: 0, results: [] }),
@@ -199,7 +199,7 @@ describe("account billing deletion workflow", () => {
   function fixture(enabled = true) {
     const deps = {
     extractYoutubeVideoId,
-    importYoutubeDescription: vi.fn(async () => {}),
+    importYoutubeDescription: vi.fn(async () => 'empty' as const),
       enabled,
       findUser: vi
         .fn<AccountBillingDeletionDependencies["findUser"]>()
@@ -286,7 +286,7 @@ describe("membership workflows", () => {
 it('imports a new YouTube description before dispatching captions and skips idempotent replays', async () => {
   const { deps, service } = videoFixture();
   const events: string[] = [];
-  deps.importYoutubeDescription.mockImplementation(async () => { events.push('description'); });
+  deps.importYoutubeDescription.mockImplementation(async () => { events.push('description'); return 'empty'; });
   deps.dispatch.mockImplementation(async () => { events.push('captions'); });
   const input = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: 'Manual note' };
   await service.createUserYoutubeVideo('owner', input);

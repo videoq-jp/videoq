@@ -9,7 +9,7 @@ import { defineTool, type ToolDefinition, type ToolMetadata } from "./definition
 import { ToolError } from "./errors";
 export { ToolError } from "./errors";
 import { videoSourceTypeSchema, videoStatusSchema } from "@videoq/trpc";
-import { visualProcessingSchema } from "@videoq/trpc/schema";
+import { visualProcessingSchema, youtubeDescriptionImportSchema } from "@videoq/trpc/schema";
 import type { Bindings } from "../types/bindings";
 import { sha256Hex } from "../shared/crypto";
 import { listVideosPage, getVideoDetail, getVideoMetadata } from "../repositories/video-repository";
@@ -197,6 +197,7 @@ const transcriptChunk = z.object({
  * Detail responses may expose a bounded transcript chunk and transcript metadata.
  */
 const compactVideoOutput = z.object({
+  youtube_description_import: youtubeDescriptionImportSchema.optional(),
   id: z.number().int().positive(),
   title: z.string(),
   description: z.string(),

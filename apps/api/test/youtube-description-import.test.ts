@@ -41,10 +41,16 @@ it('contains credential, network and database failures so registration and capti
   const fetcher = vi.fn<typeof fetch>(async () => { throw new Error('private-url-and-key'); });
   vi.stubGlobal('fetch', fetcher);
   const managed = { ...env, TRANSCRIPTAPI_API_KEY: 'secret' };
-  await expect(importYoutubeDescription(managed, 1, 'owner')).resolves.toBeUndefined();
+  await expect(importYoutubeDescription(managed, 1, 'owner')).resolves.toBe('unavailable');
   repo.source.mockRejectedValueOnce(new Error('private-sql'));
-  await expect(importYoutubeDescription(managed, 1, 'owner')).resolves.toBeUndefined();
+  await expect(importYoutubeDescription(managed, 1, 'owner')).resolves.toBe('unavailable');
   repo.source.mockResolvedValueOnce({ youtubeVideoId: 'abcdefghijk', encryptedKey: 'bad-envelope' });
-  await expect(importYoutubeDescription(env, 1, 'owner')).resolves.toBeUndefined();
+  await expect(importYoutubeDescription(env, 1, 'owner')).resolves.toBe('unavailable');
   expect(JSON.stringify(vi.mocked(console.info).mock.calls)).not.toMatch(/private-url|private-sql|bad-envelope/);
+});
+
+it('returns an explicit size warning when metadata could not be stored in full', async () => {
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ videoId: 'abcdefghijk', description: 'Original' })));
+  repo.append.mockResolvedValue('too_long');
+  expect(await importYoutubeDescription({ ...env, TRANSCRIPTAPI_API_KEY: 'secret' }, 1, 'owner')).toBe('too_large');
 });

@@ -1,3 +1,4 @@
+import type { YoutubeDescriptionImportStatus } from '../../domain/media/youtube-description';
 import type { CreationIdempotency } from "../../persistence/contracts/creation-idempotency";
 import type {
   VideoReadRepository,
@@ -36,7 +37,7 @@ export interface VideoManagementDependencies {
   mapDetail(row: VideoDetailRow): Promise<VideoDetail>;
   validateTranscript(value: string): string | null;
   requireYoutube(): void;
-  importYoutubeDescription(videoId: number, userId: string): Promise<void>;
+  importYoutubeDescription(videoId: number, userId: string): Promise<YoutubeDescriptionImportStatus>;
   storageBytes(fileKey: string | null): Promise<number | null>;
   dispatch(taskId: number): Promise<void>;
 }

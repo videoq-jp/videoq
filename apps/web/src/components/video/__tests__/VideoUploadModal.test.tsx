@@ -74,6 +74,17 @@ describe('VideoUploadModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps successful YouTube registration open when the description needs attention', async () => {
+    vi.useFakeTimers()
+    vi.mocked(useVideoUpload).mockReturnValue({ ...baseHook, sourceMode: 'youtube', progress: 100, success: true, warning: 'youtubeDescription:tooLarge' })
+    const onClose = vi.fn()
+    render(<VideoUploadModal isOpen onClose={onClose} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByText('youtubeDescription:tooLarge')).toBeInTheDocument()
+    expect(screen.getByRole<HTMLDialogElement>('dialog').open).toBe(true)
+  })
+
   it('keeps success open when auto close is disabled and permits manual close', async () => {
     vi.useFakeTimers()
     vi.mocked(useVideoUpload).mockReturnValue({ ...baseHook, progress: 100, success: true })

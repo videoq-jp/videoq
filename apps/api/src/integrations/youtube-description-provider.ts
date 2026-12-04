@@ -1,4 +1,4 @@
-import { validDescriptionVideoId, validateYoutubeDescription } from '../domain/media/youtube-description';
+import { validDescriptionVideoId, validateYoutubeDescription, MAX_DESCRIPTION_CHARACTERS } from '../domain/media/youtube-description';
 
 export class YoutubeDescriptionImportError extends Error {
   constructor(readonly code: string) { super(code); }
@@ -34,6 +34,7 @@ export async function fetchYoutubeDescription(videoId: string, key: string, fetc
     body += decoder.decode();
     const value: unknown = JSON.parse(body);
     if (!value || typeof value !== 'object' || !('videoId' in value) || value.videoId !== videoId || !('description' in value)) throw new Error();
+    if (typeof value.description === 'string' && Array.from(value.description).length > MAX_DESCRIPTION_CHARACTERS) throw new YoutubeDescriptionImportError('DESCRIPTION_LIMIT');
     return validateYoutubeDescription(value.description);
   } catch (error) {
     if (error instanceof YoutubeDescriptionImportError) throw error;

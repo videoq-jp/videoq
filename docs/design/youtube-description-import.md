@@ -44,6 +44,12 @@ checks. Stable diagnostic events contain only the internal video ID and an
 outcome/error code; credentials, source text, provider bodies and exceptions are
 not logged.
 
+The owned creation response includes a transient `youtube_description_import`
+outcome (`imported`, `empty`, `unavailable`, or `too_large`). Web shows retrieval
+and size failures as a warning while keeping registration successful and the
+modal open for review; MCP receives the same outcome. This creation-only hint is
+not a stored video processing status or a claim about caption success.
+
 This is a best-effort registration enhancement, not a durable backfill job.
 Process termination after creation but before this step can leave a video without
 an imported description. Retrying the same idempotency key retains that video and

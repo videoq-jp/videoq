@@ -12,7 +12,7 @@ it.each([200,201,247])('shares URL length policy at %i characters across transpo
   expect(inputSchemas['videos.createYoutube'].safeParse({youtubeUrl:url,title:'Clip'}).success).toBe(allowed);
   expect(managementToolSchemas.create_youtube_video.safeParse({idempotency_key:'test-key-123',youtube_url:url,title:'Clip'}).success).toBe(allowed);
   const createYoutube = vi.fn(async()=>({videoId:1,taskId:null,reused:false}));
-  const deps = {createYoutube,importYoutubeDescription:vi.fn(async()=>{}),requireYoutube:()=>{},extractYoutubeVideoId,detail:vi.fn(async()=>null)} as unknown as VideoManagementDependencies;
+  const deps = {createYoutube,importYoutubeDescription:vi.fn(async()=>'empty' as const),requireYoutube:()=>{},extractYoutubeVideoId,detail:vi.fn(async()=>null)} as unknown as VideoManagementDependencies;
   const result = await createVideoManagementService(deps).createUserYoutubeVideo('owner',{youtube_url:url,title:'Clip',description:''});
   if (allowed) expect(createYoutube).toHaveBeenCalledWith('owner',expect.objectContaining({sourceUrl:url}),undefined);
   else { expect(result).toHaveProperty('fieldError.youtube_url'); expect(createYoutube).not.toHaveBeenCalled(); }

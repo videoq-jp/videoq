@@ -145,6 +145,7 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
       const args = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Imported lesson', description: 'Manual note', idempotency_key: 'youtube-description-mcp-http' };
       const created = await call(client, 'create_youtube_video', args);
       expect(created.isError).not.toBe(true);
+      expect(created.structuredContent).toMatchObject({ video: { youtube_description_import: 'imported' } });
       const value = created.structuredContent as { video: { id: number; description: string }; reused: boolean };
       expect(value.video.description).toContain('Manual note');
       expect(value.video.description).toContain(providerText);
