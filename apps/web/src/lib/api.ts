@@ -8,8 +8,6 @@ import { trackLandingEvent } from './landingAnalytics';
 import { API_URL } from './apiConfig';
 import { ApiError } from './api-error';
 import { createAppTrpcClient, TRPC_UNAUTHORIZED_EVENT } from './trpc';
-import { videoSchema } from '@videoq/trpc/schema';
-import { chatStreamEventSchema } from '@videoq/trpc/chat';
 import { MULTIPART_UPLOAD_THRESHOLD, videoUploadContentType } from '@videoq/domain/video-upload';
 import { uploadMultipartFile } from './multipartUpload';
 import i18n from '@/i18n/config';
@@ -254,6 +252,7 @@ export class ApiClient {
   }
 
   async *chatStream(data: ChatRequest, signal?: AbortSignal): AsyncGenerator<ChatStreamEvent> {
+    const { chatStreamEventSchema } = await import('@videoq/trpc/chat');
     const { share_slug, ...bodyData } = data;
     const params = new URLSearchParams();
     params.set('tool_progress', '1');
@@ -439,6 +438,8 @@ export class ApiClient {
     });
     if (response.status === 401) await this.handleAuthError();
     if (!response.ok) await this.handleError(response);
+    // Upload response validation is only needed after the upload completes.
+    const { videoSchema } = await import('@videoq/trpc/schema');
     return videoSchema.parse(await response.json());
   }
 

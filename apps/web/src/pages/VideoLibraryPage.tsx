@@ -1,7 +1,7 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { parseResourceId } from '@videoq/trpc/schema';
+import { parseResourceId } from '@videoq/trpc/resource-id';
 import { useVideos, IN_PROGRESS_STATUSES, type VideosOrdering } from '@/hooks/useVideos';
 import { VideoUploadModal } from '@/components/video/VideoUploadModal';
 import { VideoList } from '@/components/video/VideoList';
