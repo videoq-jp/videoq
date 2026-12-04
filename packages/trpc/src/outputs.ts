@@ -64,6 +64,7 @@ export const outputSchemas = {
   "videos.abortUpload": z.object({ success: z.boolean() }),
   "videos.createYoutube": videoSchema,
   "videos.update": videoSchema,
+  "videos.retryYoutube": videoSchema,
   "videos.delete": successSchema,
 
   "courses.list": models.pageSchema(models.courseListItemSchema),

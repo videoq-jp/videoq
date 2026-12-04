@@ -1,0 +1,13 @@
+{
+  "missingKey": "A TranscriptAPI key is required. Save your key in Settings, then try again.",
+  "auth": "The TranscriptAPI key could not be verified. Save a valid key in Settings.",
+  "quota": "The caption service quota is exhausted. Check your TranscriptAPI allowance, then try again.",
+  "captions": "Captions could not be retrieved. Check that the YouTube video is public and has available captions.",
+  "temporary": "The caption service could not be reached. If automatic retries fail, wait a while and try again.",
+  "processingQuota": "Your video processing allowance is exhausted. Try again when allowance is available.",
+  "unknown": "YouTube processing failed. Check your settings and video availability, then try again.",
+  "retry": "Try again",
+  "retrying": "Retrying…",
+  "retryFailed": "Could not start the retry. Refresh the page to check processing status.",
+  "settings": "Open Settings"
+}

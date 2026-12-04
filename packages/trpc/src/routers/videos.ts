@@ -42,6 +42,10 @@ export const videosRouter = t.router({
     .input(videosInputSchemas["videos.update"])
     .output(outputSchemas["videos.update"])
     .mutation(({ ctx, input }) => ctx.call("videos.update", input)),
+  retryYoutube: protectedProcedure
+    .input(videosInputSchemas["videos.retryYoutube"])
+    .output(outputSchemas["videos.retryYoutube"])
+    .mutation(({ ctx, input }) => ctx.call("videos.retryYoutube", input)),
   delete: protectedProcedure
     .input(videosInputSchemas["videos.delete"])
     .output(outputSchemas["videos.delete"])

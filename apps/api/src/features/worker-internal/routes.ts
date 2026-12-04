@@ -2,7 +2,7 @@ import { WORKERS_AI_TRANSCRIPTION_MODEL, transcriptionAudioRequest, transcribeWo
 import { parseBackgroundJob } from '../../application/background-job';
 import { createJobTask } from '../../repositories/external-task-repository';
 import { processExternalTaskById } from '../../lib/external-tasks';
-import { transcriptionFailureAllowed, validTranscriptionPlan, validTranscriptionSegments } from '../../domain/media/transcription-policy';
+import { TRANSCRIPTION_FAILURES, transcriptionFailureAllowed, validTranscriptionPlan, validTranscriptionSegments } from '../../domain/media/transcription-policy';
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -157,7 +157,7 @@ workerInternalRoutes.post("/processing/reserve", async c => {
 const transcriptionSnapshot = sourceRequest.extend({ userId, sourceRevision: sourceRevisionToken, fileKey: z.string().max(4096) }).strict();
 const transcriptionBegin = transcriptionSnapshot.extend({ expectedStatus: z.enum(["pending", "error", "processing"]) }).strict();
 const transcriptionFinish = transcriptionSnapshot.extend({ transcript: z.string().max(1_800_000).nullable(),
-  errorCode: z.enum(["TRANSCRIPTION_FAILED", "PROCESSING_QUOTA_EXCEEDED"]).nullable(),
+  errorCode: z.enum(TRANSCRIPTION_FAILURES).nullable(),
 }).strict();
 workerInternalRoutes.use("/transcription/*", bodyLimit({ maxSize: 1_900_000, onError: c => c.json({ error: "BODY_TOO_LARGE" }, 413) }));
 workerInternalRoutes.post("/transcription/:action", async c => {

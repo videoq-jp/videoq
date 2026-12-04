@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Generic, TypeVar
 
+from worker_python.domain.youtube_failure import YoutubeTranscriptionError
 from worker_python.domain.video_processing import transcription_admission, transcription_failure_retry
 from worker_python.use_cases.transcription import (
     ProcessingQuotaExceededError, TranscriptionExecutionFailedError,
@@ -45,12 +46,16 @@ def execute_cloud_transcription(video_id: int, deps: CloudTranscriptionDependenc
         raise TranscriptionExecutionFailedError("Transcription source changed before processing; retry")
     transcript = None
     error_code = None
+    retryable = True
     try:
         transcript = deps.transcribe(video)
     except ProcessingQuotaExceededError:
         error_code = "PROCESSING_QUOTA_EXCEEDED"
+    except YoutubeTranscriptionError as exc:
+        error_code = exc.code
+        retryable = exc.retryable
     except Exception:
         error_code = "TRANSCRIPTION_FAILED"
     status = deps.finish(video, transcript, error_code)
-    if transcription_failure_retry(status, error_code == "TRANSCRIPTION_FAILED"):
+    if transcription_failure_retry(status, retryable and error_code not in {None, "PROCESSING_QUOTA_EXCEEDED"}):
         raise TranscriptionExecutionFailedError("Cloud transcription failed; retry")

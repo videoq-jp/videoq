@@ -221,6 +221,15 @@ export function createPostgresVideoMutationRepository(
   env: Bindings,
 ): VideoMutationRepository {
   return {
+    retryYoutube: (videoId, userId) => withDb(env, db => db.transaction(async tx => {
+      const rows = await tx.update(videos).set({ status: 'pending', errorMessage: '' })
+        .where(and(eq(videos.id, videoId), eq(videos.userId, userId),
+          eq(videos.sourceType, 'youtube'), eq(videos.status, 'error'))).returning({ id: videos.id });
+      if (!rows.length) return { accepted: false, taskId: null };
+      const message = buildJobMessage('transcribe_video', { video_id: videoId });
+      const task = await insertJobTask(tx, { message });
+      return { accepted: true, taskId: task.id };
+    })),
     update: (videoId, userId, fields) =>
       updateVideo(env, videoId, userId, fields),
     delete: async (videoId, userId, options = {}) => {

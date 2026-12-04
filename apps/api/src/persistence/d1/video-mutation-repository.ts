@@ -56,6 +56,27 @@ export function createD1VideoMutationRepository(
     }
   };
   return {
+    async retryYoutube(videoId, userId) {
+      const token = crypto.randomUUID();
+      const message = buildJobMessage('transcribe_video', { video_id: videoId });
+      const dedupeKey = `job:${message.job_id}`;
+      const results = await runD1Batch(database, [
+        db.insert(receipts).select(db.select(insertSelectFields(receipts, {
+          token: sql`${token}`, kind: sql`'youtube_retry'`, resourceId: videos.id,
+        })).from(videos).where(and(eq(videos.id, videoId), eq(videos.userId, userId),
+          eq(videos.sourceType, 'youtube'), eq(videos.status, 'error')))),
+        db.update(videos).set({ status: 'pending', errorMessage: '' })
+          .where(and(eq(videos.id, videoId), gate(token))),
+        db.insert(externalTasks).select(db.select(insertSelectFields(externalTasks, {
+          kind: sql`'sqs_job'`, payload: sql`${JSON.stringify({ message })}`, dedupeKey: sql`${dedupeKey}`,
+        })).from(receipts).where(eq(receipts.token, token))),
+        db.select({ id: externalTasks.id }).from(externalTasks).where(eq(externalTasks.dedupeKey, dedupeKey)),
+        db.delete(receipts).where(eq(receipts.token, token)),
+      ]);
+      const taskId = results[3].results[0] ? Number(results[3].results[0].id) : null;
+      if (taskId !== null) await notify();
+      return { accepted: taskId !== null, taskId };
+    },
     async update(videoId, userId, fields) {
       const token = crypto.randomUUID(),
         transcriptToken = token + ":transcript";

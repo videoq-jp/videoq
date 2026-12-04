@@ -1,7 +1,10 @@
 export const TRANSCRIPTION_LANES = 4;
 export const TRANSCRIPTION_FAILURE_LIMIT = 5;
 export type TranscriptionStatus = 'pending' | 'processing' | 'error';
-export type TranscriptionFailure = 'TRANSCRIPTION_FAILED' | 'PROCESSING_QUOTA_EXCEEDED';
+export const TRANSCRIPTION_FAILURES = ['TRANSCRIPTION_FAILED', 'PROCESSING_QUOTA_EXCEEDED',
+  'YOUTUBE_KEY_MISSING', 'YOUTUBE_AUTH_FAILED', 'YOUTUBE_PROVIDER_QUOTA',
+  'YOUTUBE_CAPTIONS_UNAVAILABLE', 'YOUTUBE_PROVIDER_UNAVAILABLE'] as const;
+export type TranscriptionFailure = typeof TRANSCRIPTION_FAILURES[number];
 export type TranscriptSegment = { start: number; end: number; text: string };
 export type TranscriptionRun = {
   videoId: number; runId: string; fileKey: string; sourceRevision: string;
@@ -35,7 +38,7 @@ export function validateTranscriptionFinish(transcript: string | null, errorCode
 }
 
 export function transcriptionFailureAllowed(transcript: string | null, errorCode: string | null): boolean {
-  return transcript !== null || errorCode === 'TRANSCRIPTION_FAILED' || errorCode === 'PROCESSING_QUOTA_EXCEEDED';
+  return transcript !== null || TRANSCRIPTION_FAILURES.some(code => code === errorCode);
 }
 
 /** These operations evaluate facts or compile the same policy inside a write fence. */
