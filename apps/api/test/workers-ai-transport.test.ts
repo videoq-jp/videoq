@@ -92,6 +92,25 @@ describe("Workers AI native transport", () => {
     expect(run).toHaveBeenCalledOnce();
     expect(ledger.calls).toMatchObject([{ status: "failed" }]);
   });
+  it.each([false, true])("rejects malformed, refused and truncated native answers (stream=%s)", async streaming => {
+    for (const [content, finishReason, refusal] of [
+      ["not JSON", "stop", undefined],
+      [JSON.stringify({ segments: [] }), "stop", undefined],
+      [JSON.stringify(answer), "length", undefined],
+      [JSON.stringify(answer), "stop", "refused"],
+    ] as const) {
+      const run = vi.fn(async () => streaming
+        ? new Response(`data: ${JSON.stringify({ choices: [{ delta: { content, ...(refusal ? { refusal } : {}) }, finish_reason: finishReason }] })}\n\ndata: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } })
+        : Response.json({ choices: [{ message: { content, ...(refusal ? { refusal } : {}) }, finish_reason: finishReason }] }));
+      const env = { AI: { run }, LLM_MODEL: WORKERS_AI_LLM_MODEL } as Bindings;
+      const attempt = async () => {
+        if (streaming) { for await (const _chunk of streamReply(env, "S", "Q")) { /* consume validation */ } }
+        else await generateReply(env, "S", "Q");
+      };
+      await expect(attempt()).rejects.toThrow(LlmProviderError);
+      expect(run).toHaveBeenCalledOnce();
+    }
+  });
   it("cancels native inference without the OpenAI protocol bridge", async () => {
     const controller=new AbortController();
     const started=Promise.withResolvers<void>();

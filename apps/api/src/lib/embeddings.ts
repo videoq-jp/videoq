@@ -142,7 +142,6 @@ async function embedWithWorkersAi(env: EmbeddingEnv, texts: string[], inputType:
             validateEmbedding(item.embedding, "EMBEDDING_OUTPUT_INVALID", config);
           }
           usage = payload.usage;
-          return payload;
         }
         return response;
       } catch (error) { transportError = error; throw error; }
