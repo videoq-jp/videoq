@@ -47,8 +47,16 @@ describe("D1 video service pipeline", () => {
   it("registers and dispatches an idempotent YouTube import", async () => {
     const idempotency = { action: "create_youtube_video" as const, key: "youtube-retry", requestHash: "a".repeat(64) };
     const body = { youtube_url: "https://www.youtube.com/watch?v=abcdefghijk", title: "YouTube", description: "" };
-    const created = await createUserYoutubeVideo(env, "owner", body, idempotency);
-    const replay = await createUserYoutubeVideo(env, "owner", body, idempotency);
+    env.TRANSCRIPTAPI_API_KEY = 'metadata-fixture-key';
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ videoId: 'abcdefghijk', description: 'YouTube original\n00:00 Intro' })));
+    let created, replay;
+    try {
+      created = await createUserYoutubeVideo(env, "owner", body, idempotency);
+      replay = await createUserYoutubeVideo(env, "owner", body, idempotency);
+      expect(created).toMatchObject({ video: { description: 'YouTube original\n00:00 Intro' } });
+      expect(replay).toMatchObject({ video: { description: 'YouTube original\n00:00 Intro' } });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    } finally { fetcher.mockRestore(); }
     expect(created).toMatchObject({ reused: false, video: { status: "pending", source_type: "youtube", title: "YouTube" } });
     expect(replay).toMatchObject({ reused: true });
     expect(sendSqsMessage).toHaveBeenCalledTimes(1);

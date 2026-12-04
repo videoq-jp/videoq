@@ -36,6 +36,7 @@ export interface VideoManagementDependencies {
   mapDetail(row: VideoDetailRow): Promise<VideoDetail>;
   validateTranscript(value: string): string | null;
   requireYoutube(): void;
+  importYoutubeDescription(videoId: number, userId: string): Promise<void>;
   storageBytes(fileKey: string | null): Promise<number | null>;
   dispatch(taskId: number): Promise<void>;
 }

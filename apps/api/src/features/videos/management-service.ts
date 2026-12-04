@@ -75,6 +75,7 @@ export function createVideoManagementService(
       idempotency,
     );
     if ("idempotencyConflict" in created) return created;
+    if (!created.reused) await deps.importYoutubeDescription(created.videoId, userId);
     if (created.taskId !== null) {
       await deps.dispatch(created.taskId);
     }

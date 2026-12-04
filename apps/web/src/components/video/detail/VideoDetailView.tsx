@@ -195,7 +195,7 @@ function VideoMetaPanel({
 
       {video.description && (
         <div className="border-t border-solid-gray-200 pt-4">
-          <p className="text-std-17N-170 text-solid-gray-700">{video.description}</p>
+          <p className="whitespace-pre-wrap break-words text-std-17N-170 text-solid-gray-700">{video.description}</p>
         </div>
       )}
 

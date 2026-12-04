@@ -6,7 +6,7 @@ import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { migrateDatabase } from "../scripts/migrate-database";
 import { nodeBindings } from "../src/runtime/node-config";
 import { createNodeApp } from "../src/runtime/node-app";
@@ -122,6 +122,40 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
 
   beforeEach(async () => {
     key = (await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "member" } }))).key;
+  });
+
+  it('imports original descriptions through authenticated MCP and preserves them on idempotent replay', async () => {
+    const saved = { DEPLOYMENT_EDITION: env.DEPLOYMENT_EDITION, PERSISTENCE_BACKEND: env.PERSISTENCE_BACKEND, MIGRATION_ALLOW_CLOUD_POSTGRES: env.MIGRATION_ALLOW_CLOUD_POSTGRES, TRANSCRIPTAPI_API_KEY: env.TRANSCRIPTAPI_API_KEY };
+    // Exercise the existing cloud feature on the disposable PostgreSQL migration backend.
+    Object.assign(env, { DEPLOYMENT_EDITION: 'cloud', PERSISTENCE_BACKEND: 'postgres', MIGRATION_ALLOW_CLOUD_POSTGRES: 'true', TRANSCRIPTAPI_API_KEY: 'metadata-private-key' });
+    const actualFetch = globalThis.fetch;
+    let metadataRequests = 0;
+    const providerText = 'Original description 😀\n00:00 Introduction\nhttps://example.test/reference';
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.startsWith('https://transcriptapi.com/api/v2/youtube/video/metadata?')) {
+        metadataRequests++;
+        return new Response(JSON.stringify({ videoId: 'abcdefghijk', description: providerText }));
+      }
+      return actualFetch(input, init);
+    });
+    try {
+      const writeKey = (await withAuth(env, auth => auth.api.createApiKey({ body: { userId: 'owner', configId: 'read-write' } }))).key;
+      const client = await external(writeKey);
+      const args = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Imported lesson', description: 'Manual note', idempotency_key: 'youtube-description-mcp-http' };
+      const created = await call(client, 'create_youtube_video', args);
+      expect(created.isError).not.toBe(true);
+      const value = created.structuredContent as { video: { id: number; description: string }; reused: boolean };
+      expect(value.video.description).toContain('Manual note');
+      expect(value.video.description).toContain(providerText);
+      const fetched = await call(client, 'get_video', { video_id: value.video.id });
+      expect(fetched.structuredContent).toMatchObject({ video: { description: value.video.description } });
+      const replay = await call(client, 'create_youtube_video', args);
+      expect(replay.structuredContent).toMatchObject({ reused: true, video: { id: value.video.id, description: value.video.description } });
+      expect(metadataRequests).toBe(1);
+      expect(JSON.stringify(fetched)).not.toContain('metadata-private-key');
+      expect((await call(await external(), 'get_video', { video_id: value.video.id })).isError).toBe(true);
+    } finally { fetcher.mockRestore(); Object.assign(env, saved); }
   });
 
   afterAll(async () => {

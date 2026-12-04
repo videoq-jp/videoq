@@ -64,6 +64,18 @@ beforeEach(() => {
 })
 
 describe('VideoDetailPage', () => {
+  it('renders imported description text inertly with line breaks and keeps it editable', () => {
+    const description = 'YouTube description\n00:00 Intro\n<script>alert(1)</script>\nhttps://example.test/path';
+    mockUseVideoReturn = { video: { ...mockVideo, description }, isLoading: false, error: null };
+    const { container } = render(<VideoDetailPage />);
+    const paragraph = screen.getByText((_text, node) => node?.tagName === 'P' && node.textContent === description);
+    expect(paragraph).toHaveClass('whitespace-pre-wrap', 'break-words');
+    expect(container.querySelector('script')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'videos.detail.manage' }));
+    fireEvent.click(screen.getByText('videos.detail.editButton'));
+    expect(screen.getByDisplayValue(/YouTube description/)).toHaveValue(description);
+  });
+
   beforeEach(() => {
     vi.clearAllMocks()
     mockUseVideoReturn = { video: mockVideo, isLoading: false, error: null }

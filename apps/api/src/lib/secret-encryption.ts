@@ -70,3 +70,15 @@ export async function encryptUserSecret(
   );
   return `v1.${encodeBase64Url(nonce)}.${encodeBase64Url(ciphertext)}`;
 }
+
+/** Internal counterpart of encryptUserSecret; do not return its result to clients. */
+export async function decryptUserSecret(env: Bindings, envelope: string): Promise<string> {
+  try {
+    const [version, nonceText, ciphertext, extra] = envelope.split('.');
+    if (version !== 'v1' || !nonceText || !ciphertext || extra !== undefined) throw new Error();
+    const nonce = decodeBase64Url(nonceText);
+    if (nonce.length !== 12) throw new Error();
+    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, await encryptionKey(env, ['decrypt']), decodeBase64Url(ciphertext));
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(plaintext);
+  } catch { throw new Error('User secret could not be decrypted'); }
+}
