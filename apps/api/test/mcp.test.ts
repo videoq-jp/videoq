@@ -304,7 +304,7 @@ describe("MCP JSON-RPC", () => {
         "get_course",
         "create_course",
         "add_video_to_course",
-        "list_tags", "create_tag", "update_tag", "add_tags_to_video", "remove_tag_from_video",
+        "list_tags", "create_tag", "update_tag", "delete_tag", "add_tags_to_video", "remove_tag_from_video",
         "get_chat_history",
         "get_chat_analytics",
       ].sort(),
@@ -347,7 +347,11 @@ describe("MCP JSON-RPC", () => {
         (tool) =>
           (tool.annotations as { readOnlyHint?: boolean }).readOnlyHint === false,
       ),
-    ).toHaveLength(9);
+    ).toHaveLength(10);
+    expect(tools.find(tool => tool.name === "delete_tag")).toMatchObject({
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+      outputSchema: { properties: { success: { const: true } } },
+    });
     expect(tools.find((tool) => tool.name === "list_videos")).toMatchObject({
       title: "List videos",
       annotations: {
@@ -394,6 +398,14 @@ describe("MCP JSON-RPC", () => {
       expect(current, `${name} concrete output properties`).toBeTypeOf("object");
       expect(current, `${name} output field ${field}`).toHaveProperty(field);
     }
+  });
+
+  it("rejects global tag deletion for a read-only API key before persistence", async () => {
+    const res = await post(jsonrpc("tools/call", { name: "delete_tag", arguments: { tag_id: 2 } }), {
+      "X-VideoQ-Test-Access-Level": "read_only",
+    });
+    expect((await res.json()).result).toMatchObject({ isError: true, structuredContent: { status: 403 } });
+    expect(calls).toHaveLength(0);
   });
 
   it("rejects write tools for a read_only API key", async () => {
