@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { workersAiFetch, WORKERS_AI_LLM_MODEL } from "../src/lib/workers-ai-transport";
+import { WORKERS_AI_LLM_MODEL } from "../src/lib/workers-ai-transport";
 import { AnswerCostLedger } from "../src/lib/answer-cost-ledger";
 import { createChatModel } from "../src/lib/chat-model";
 import { generateReply, streamReply } from "../src/lib/llm";
@@ -43,34 +43,6 @@ describe("Workers AI native transport", () => {
     expect(search).toHaveBeenCalledWith(query, undefined, expect.any(AbortSignal));
     expect(ledger.calls).toMatchObject([{ status: "completed", usage: { total_tokens: 18 } }]);
   });
-  it.each([
-    ['{"query":"null","video_ids":null}', "search_scenes"],
-    ['{"query":"null","video_ids":[42]}', "search_scenes"],
-    ['{"query":"null","video_ids":"NULL"}', "search_scenes"],
-    ['{"query":"None","video_ids":"none"}', "search_scenes"],
-    ['{"query":"None","video_ids":" None "}', "search_scenes"],
-    ['{"query":"null","video_ids":"[]"}', "search_scenes"],
-    ['{"query":"null","video_ids":"null"}', "other_tool"],
-    ['{"query":"None","video_ids":"None"}', "other_tool"],
-    ['not JSON', "search_scenes"],
-  ])("preserves unrelated or invalid arguments: %s (%s)", async (args, name) => {
-    const completion = toolCompletion(args, name);
-    const run = vi.fn(async () => Response.json(completion));
-    const response = await workersAiFetch({ run })("https://workers-ai.internal/v1/chat/completions", {
-      method: "POST", body: JSON.stringify({ model: WORKERS_AI_LLM_MODEL, messages: [], tools: [searchTool] }),
-    });
-    expect(await response.json()).toEqual(completion);
-  });
-  it.each([false, true])("passes provider errors and streaming bodies through without reading (stream=%s)", async streaming => {
-    const response = new Response(streaming ? "data: [DONE]\n\n" : '{"error":"unavailable"}', {
-      status: streaming ? 200 : 503,
-    });
-    const run = vi.fn(async () => response);
-    expect(await workersAiFetch({ run })("https://workers-ai.internal/v1/chat/completions", {
-      method: "POST", body: JSON.stringify({ model: WORKERS_AI_LLM_MODEL, messages: [], tools: [searchTool], stream: streaming }),
-    })).toBe(response);
-    expect(response.bodyUsed).toBe(false);
-  });
   it("shares the binding between answers and summaries without external credentials", async () => {
     const external = vi.fn();
     vi.stubGlobal("fetch", external);
@@ -101,24 +73,16 @@ describe("Workers AI native transport", () => {
       expect(options.returnRawResponse).toBe(true);
     }
   });
-  it("forwards cancellation to the binding and returns its raw response unchanged", async () => {
-    const response = Response.json({ choices: [] });
-    const run = vi.fn(async (_model: string, _body: unknown, _options: { signal: AbortSignal }) => response);
-    const controller = new AbortController();
-    expect(await workersAiFetch({ run })("https://workers-ai.internal/v1/chat/completions", {
-      method: "POST", signal: controller.signal,
-      body: JSON.stringify({ model: WORKERS_AI_LLM_MODEL, messages: [{ role: "user", content: "Q" }] }),
-    })).toBe(response);
-    const options = run.mock.calls[0][2];
-    controller.abort();
-    expect(options.signal.aborted).toBe(true);
-  });
-  it("rejects another operation or model before calling inference", async () => {
-    const run = vi.fn();
-    const fetch = workersAiFetch({ run });
-    expect((await fetch("https://workers-ai.internal/v1/embeddings", { method: "POST" })).status).toBe(400);
-    expect((await fetch("https://workers-ai.internal/v1/chat/completions", { method: "POST",
-      body: JSON.stringify({ model: "gpt", messages: [] }) })).status).toBe(400);
-    expect(run).not.toHaveBeenCalled();
+  it("cancels native inference without the OpenAI protocol bridge", async () => {
+    const controller=new AbortController();
+    const started=Promise.withResolvers<void>();
+    const run=vi.fn((_model:unknown,_input:unknown,options:{signal:AbortSignal})=>new Promise<Response>((_resolve,reject)=>{
+      options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}); started.resolve();
+    }));
+    const model=createChatModel({AI:{run},LLM_MODEL:WORKERS_AI_LLM_MODEL} as unknown as Bindings,{timeoutMs:1000});
+    const pending=model.invoke('test',{signal:controller.signal});
+    const reason=new DOMException('Disconnected','AbortError');
+    const assertion=expect(pending).rejects.toBe(reason);
+    await started.promise;controller.abort(reason);await assertion;expect(run).toHaveBeenCalledOnce();
   });
 });
