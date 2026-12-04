@@ -11,6 +11,7 @@ const trpcApi = vi.hoisted(() => ({
 }))
 
 import { useTags } from '../useTags'
+import { useRenameTag } from '../useRenameTag'
 
 const tag = (fields: Partial<Tag> & Pick<Tag, 'id' | 'name' | 'color'>): Tag => ({
   created_at: '2023-01-01',
@@ -46,7 +47,7 @@ describe('useTags', () => {
     let saved = tag({ id: 1, name: 'Old', color: 'blue' })
     trpcApi.listTags.mockImplementation(async () => [saved])
     trpcApi.updateTag.mockImplementation(async ({ name }) => { saved = { ...saved, name }; return saved })
-    const { result } = renderHook(() => useTags())
+    const { result } = renderHook(() => ({ ...useTags(), ...useRenameTag() }))
     await waitFor(() => expect(result.current.tags[0]?.name).toBe('Old'))
     await act(async () => { await result.current.renameTag(1, 'New') })
     expect(trpcApi.updateTag).toHaveBeenCalledWith({ id: 1, name: 'New' })

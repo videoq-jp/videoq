@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { TagManagementModal } from '../TagManagementModal'
 import { useTags } from '@/hooks/useTags'
+import { useRenameTag } from '@/hooks/useRenameTag'
 import enTranslation from '@/i18n/locales/en/translation.json'
 import jaTranslation from '@/i18n/locales/ja/translation.json'
 
@@ -26,6 +27,7 @@ const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefin
 vi.mock('@/hooks/useTags', () => ({
     useTags: vi.fn(),
 }))
+vi.mock('@/hooks/useRenameTag', () => ({ useRenameTag: vi.fn() }))
 
 // Mock useTranslation with the real translation resources so missing keys fall back like production.
 vi.mock('react-i18next', () => ({
@@ -67,11 +69,10 @@ describe('TagManagementModal', () => {
             i18nMock.language = language
         })
         mockDeleteTag.mockResolvedValue(undefined)
+        vi.mocked(useRenameTag).mockReturnValue({ renameTag: mockRenameTag, isRenaming: false, error: null })
             ; (useTags as any).mockReturnValue({
                 tags: mockTags,
                 deleteTag: mockDeleteTag,
-                renameTag: mockRenameTag,
-                isRenaming: false,
                 deletingTagId: null,
             })
     })

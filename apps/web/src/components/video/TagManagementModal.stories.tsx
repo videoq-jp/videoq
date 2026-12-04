@@ -185,6 +185,8 @@ export const KeyboardDeleteLastTag: Story = {
   async play(context) {
     const dialog = await openList(context);
     await context.userEvent.tab();
+    await expect(dialog.getByRole('button', { name: `${i18n.t('tags.management.rename')}: ${tags[0].name}` })).toHaveFocus();
+    await context.userEvent.tab();
     await expect(dialog.getByTestId(`delete-tag-${tags[0].id}`)).toHaveFocus();
     await context.userEvent.keyboard('{Enter}');
     await expect(dialog.getByTestId(`cancel-delete-${tags[0].id}`)).toHaveFocus();

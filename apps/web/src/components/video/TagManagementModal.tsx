@@ -14,6 +14,7 @@ import {
   useDialog,
 } from '@/components/ui/dialog';
 import { useTags } from '@/hooks/useTags';
+import { useRenameTag } from '@/hooks/useRenameTag';
 import { Input } from '@/components/ui/input';
 import { TagBadge } from '@/components/video/TagBadge';
 
@@ -25,7 +26,9 @@ interface TagManagementModalProps {
 export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps) {
   const { t } = useTranslation();
   // Not `error`: handleDelete's catch clause would shadow it.
-  const { tags, deleteTag, renameTag, isRenaming, deletingTagId, error: tagsError } = useTags({ enabled: isOpen });
+  const { tags, deleteTag, deletingTagId, error } = useTags({ enabled: isOpen });
+  const { renameTag, isRenaming, error: renameError } = useRenameTag();
+  const tagsError = error ?? renameError;
   const [renameId, setRenameId] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
   const [renameMessage, setRenameMessage] = useState<string | null>(null);
