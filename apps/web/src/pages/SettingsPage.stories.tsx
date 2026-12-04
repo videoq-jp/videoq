@@ -14,6 +14,8 @@ const api = {
   auth: authFixture({ ...regularUser, username: 'yuki' }),
   trpc: [
     trpcQuery('account.searchApiKeyStatus', success({ has_api_key: false })),
+    trpcQuery('videos.statusCounts', success({ total: 216, completed: 200, pending: 2, processing: 3, indexing: 4, uploading: 5, error: 2 })),
+    trpcQuery('courses.list', success({ data: [], meta: { total: 30, limit: 1, offset: 0 } })),
     trpcQuery('account.integrationApiKeys', () => { keyListRequest(); return success(integrationApiKeys); }),
     trpcQuery('account.connectedApps', success(consents)),
   ],
@@ -176,4 +178,14 @@ export const GeneratedKeyCopyRetry: Story = {
 };
 export const GeneratedKeyCopyRetryEnglishMobile: Story = {
   ...GeneratedKeyCopyRetry, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
+
+export const UsageCounts: Story = {
+  async play({ canvas, userEvent }) {
+    await userEvent.click(canvas.getByRole('link', { name: i18n.t('home.usage.title') }));
+    const usage = canvas.getByRole('region', { name: i18n.t('home.usage.title') });
+    await expect(within(usage).getByText('216')).toBeVisible();
+    await expect(within(usage).getByText('30')).toBeVisible();
+    await expect(within(usage).getByText(i18n.t('quota.usage.monthlyUpload'))).toBeVisible();
+  },
 };

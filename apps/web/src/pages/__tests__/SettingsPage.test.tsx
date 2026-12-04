@@ -7,6 +7,8 @@ import { trpc } from '@/lib/trpc'
 const listApiKeys = vi.fn<() => Promise<IntegrationApiKey[]>>();
 beforeEach(() => {
   listApiKeys.mockReset().mockResolvedValue([]);
+  globalThis.__setTrpcHandler('videos.statusCounts', () => ({ total: 0, completed: 0, pending: 0, processing: 0, indexing: 0, uploading: 0, error: 0 }));
+  globalThis.__setTrpcHandler('courses.list', () => ({ data: [], meta: { total: 0, limit: 1, offset: 0 } }));
   globalThis.__setTrpcHandler('account.integrationApiKeys', listApiKeys);
   globalThis.__setTrpcHandler('account.connectedApps', () => []);
 });
@@ -163,7 +165,7 @@ describe('SettingsPage interactions', () => {
   it('groups settings by task and links to each section', () => {
     render(<SettingsPage />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-      'settings.account.title', 'settings.billing.title', 'settings.searchApiKey.title', 'settings.integrations.title',
+      'home.usage.title', 'home.stats.summaryTitle', 'settings.account.title', 'settings.billing.title', 'settings.searchApiKey.title', 'settings.integrations.title',
     ])
     const navigation = screen.getByRole('navigation', { name: 'settings.navigation' })
     for (const link of within(navigation).getAllByRole('link')) {

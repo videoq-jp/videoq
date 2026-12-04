@@ -30,12 +30,13 @@ import { ConnectedAppsSection } from '@/components/auth/ConnectedAppsSection';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { trpc } from '@/lib/trpc';
+import { SettingsUsage } from '@/components/settings/SettingsUsage';
 
 const SETTINGS_SECTION_CLASS =
   'scroll-mt-28';
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const { t } = useTranslation();
   const locale = useLocale();
   const [searchParams] = useSearchParams();
@@ -103,6 +104,7 @@ export default function SettingsPage() {
       />
 
       <nav aria-label={t('settings.navigation')} className="mb-6 flex flex-wrap gap-x-6 gap-y-2 pb-4">
+        <DaLink href="#usage">{t('home.usage.title')}</DaLink>
         <DaLink href="#account">{t('settings.account.title')}</DaLink>
         {features.billing && <DaLink href="#billing">{t('settings.billing.title')}</DaLink>}
         {features.youtube && <DaLink href="#youtube">{t('settings.searchApiKey.title')}</DaLink>}
@@ -110,6 +112,7 @@ export default function SettingsPage() {
       </nav>
 
       <div className="flex flex-col gap-16 md:gap-24">
+          <SettingsUsage user={user} loading={isLoading} />
           <AccountSettingsSection />
           {features.billing && <>
           <section id="billing" aria-labelledby="billing-heading" className={SETTINGS_SECTION_CLASS}>
