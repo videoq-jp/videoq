@@ -16,7 +16,6 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { createD1Connection } from "../../db/d1/connection";
 import {
   insertSelectFields,
-  insertSelectValues,
   runD1Batch,
 } from "../../db/d1/query-builders";
 import {
@@ -29,6 +28,7 @@ import {
   videoIndexHeads as heads,
   mutationReceipts as receipts,
   externalTasks,
+  videoYoutubeRecovery as recovery,
 } from "../../db/schema/sqlite";
 import type {
   SceneIndexTask,
@@ -247,10 +247,12 @@ export function createD1SceneIndexTaskRepository(
           .select(
             db
               .select(
-                insertSelectValues(externalTasks, {
-                  kind: "sqs_job",
-                  payload: { message },
-                  dedupeKey: `scene-ready:${task.dimensions}:${task.videoId}:${task.revision}`,
+                insertSelectFields(externalTasks, {
+                  kind: sql`'sqs_job'`,
+                  payload: sql`CASE WHEN coalesce((${db.select({ generation: recovery.generation }).from(recovery).where(eq(recovery.videoId, task.videoId))}), '')=''
+                    THEN ${JSON.stringify({ message })}
+                    ELSE json_set(${JSON.stringify({ message })}, '$.message.payload.retry_generation', (${db.select({ generation: recovery.generation }).from(recovery).where(eq(recovery.videoId, task.videoId))})) END`,
+                  dedupeKey: sql`${`scene-ready:${task.dimensions}:${task.videoId}:${task.revision}`}`,
                 }),
               )
               .from(receipts)

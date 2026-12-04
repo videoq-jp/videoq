@@ -63,6 +63,7 @@ def video_db():
                 transcription_language varchar(3)
             )
         """)
+        conn.execute("CREATE TEMP TABLE video_youtube_recovery(video_id bigint PRIMARY KEY REFERENCES videos(id), generation text NOT NULL, automatic_attempts integer NOT NULL)")
         yield conn, returned_rows
         conn.rollback()
 
@@ -88,7 +89,8 @@ def test_task_metadata_does_not_transfer_existing_transcript(video_db, status):
     assert (video.id, video.user_id, video.title, video.status) == (109, "owner", "Title", status)
     assert (video.source_type, video.file_key, video.youtube_video_id) == ("youtube", None, "abcdefghijk")
     # Inspect the actual database response, before the row mapper can drop data.
-    assert len(returned_rows) == 1
+    assert len(returned_rows) == 2
+    assert returned_rows[1] is None  # No recovery record for a legacy initial attempt.
     assert returned_rows[0]["transcript"] is None
     assert len(json.dumps(returned_rows[0], ensure_ascii=False)) < 1024
 

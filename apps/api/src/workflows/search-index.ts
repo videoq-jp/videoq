@@ -94,6 +94,15 @@ export class SearchIndexWorkflow extends WorkflowEntrypoint<Bindings, unknown> {
     const identity = { jobId: job.job_id, jobType: job.type, payloadSha256: await sha256(canonicalBackgroundJob(job)) };
     if (!this.env.DB) throw new Error('Search workflow requires D1');
     const database = this.env.DB;
+    const currentGeneration = async () => {
+      if (job.type !== 'index_video_transcript') return true;
+      const state = await database.prepare('SELECT generation FROM video_youtube_recovery WHERE video_id=?').bind(job.payload.video_id).first<{ generation: string }>();
+      return (state?.generation ?? '') === (job.payload.retry_generation ?? '');
+    };
+    if (!await currentGeneration()) {
+      await durable('superseded-job-cleanup', retry, cleanup);
+      return;
+    }
     const alreadyComplete = await io('read-job-state', () => database.prepare("SELECT job_id FROM job_executions WHERE job_id=? AND job_type=? AND payload_sha256=? AND status='completed'")
       .bind(identity.jobId, identity.jobType, identity.payloadSha256).first());
     if (alreadyComplete) {
@@ -109,6 +118,7 @@ export class SearchIndexWorkflow extends WorkflowEntrypoint<Bindings, unknown> {
     if (claim.status !== 'claimed') throw new Error('Invalid search job claim');
     let leaseToken = claim.leaseToken;
     const renew = async () => {
+      if (!await currentGeneration()) throw new SafeJobError('INDEX_SOURCE_CHANGED', false, 'Video retry generation changed');
       if (await repository.heartbeat(job.job_id, leaseToken)) return;
       const current = await repository.claim(identity);
       if (current.status !== 'claimed') throw new Error(`Search job lease ${current.status}`);

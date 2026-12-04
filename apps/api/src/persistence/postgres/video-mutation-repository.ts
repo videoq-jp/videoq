@@ -1,3 +1,4 @@
+import { youtubeManualRetry } from '../../domain/media/youtube-retry-policy';
 import {
   videoDeletionAllowed,
   videoCleanup,
@@ -13,6 +14,7 @@ import {
   sceneEmbeddings,
   mcpIdempotencyRecords,
   videos,
+  videoYoutubeRecovery as recovery,
 } from "../../db/schema";
 import {
   insertJobTask,
@@ -219,14 +221,28 @@ export async function deleteVideoInTransaction(
 
 export function createPostgresVideoMutationRepository(
   env: Bindings,
+  clock: () => number = Date.now,
 ): VideoMutationRepository {
   return {
+    youtubeRecovery: (videoId, userId) => withDb(env, async db => {
+      const [state] = await db.select({ manualAttempts: recovery.manualAttempts, manualAttemptTimes: recovery.manualAttemptTimes, manualWindowStartedAt: recovery.manualWindowStartedAt,
+        lastManualAttemptAt: recovery.lastManualAttemptAt, automaticAttempts: recovery.automaticAttempts,
+        automaticRetryPending: recovery.automaticRetryPending }).from(recovery).innerJoin(videos, eq(videos.id, recovery.videoId))
+        .where(and(eq(videos.id, videoId), eq(videos.userId, userId), eq(videos.sourceType, 'youtube')));
+      return state ?? null;
+    }),
     retryYoutube: (videoId, userId) => withDb(env, db => db.transaction(async tx => {
-      const rows = await tx.update(videos).set({ status: 'pending', errorMessage: '' })
-        .where(and(eq(videos.id, videoId), eq(videos.userId, userId),
-          eq(videos.sourceType, 'youtube'), eq(videos.status, 'error'))).returning({ id: videos.id });
-      if (!rows.length) return { accepted: false, taskId: null };
-      const message = buildJobMessage('transcribe_video', { video_id: videoId });
+      const [video] = await tx.select({ id: videos.id }).from(videos)
+        .where(and(eq(videos.id, videoId), eq(videos.userId, userId), eq(videos.sourceType, 'youtube'), eq(videos.status, 'error'))).for('update');
+      if (!video) return { accepted: false, taskId: null };
+      const [current] = await tx.select().from(recovery).where(eq(recovery.videoId, videoId));
+      const decision = youtubeManualRetry(current ?? null, clock());
+      if (!decision.allowed) return { accepted: false, taskId: null, retryAfterSeconds: decision.retryAfterSeconds };
+      const generation = crypto.randomUUID();
+      const next = { generation, ...decision.budget, automaticAttempts: 0, automaticRetryPending: false };
+      await tx.insert(recovery).values({ videoId, ...next }).onConflictDoUpdate({ target: recovery.videoId, set: next });
+      await tx.update(videos).set({ status: 'pending', errorMessage: '' }).where(eq(videos.id, videoId));
+      const message = buildJobMessage('transcribe_video', { video_id: videoId, retry_generation: generation });
       const task = await insertJobTask(tx, { message });
       return { accepted: true, taskId: task.id };
     })),

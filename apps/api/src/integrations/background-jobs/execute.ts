@@ -46,6 +46,7 @@ export async function runBackgroundJob(env: Bindings, input: unknown, signal?: A
       await indexTranscript(env, job.payload.video_id, {
         finishIndexing: job.type === 'index_video_transcript',
         allowEmpty: job.type === 'index_video_transcript' && job.payload.allow_empty,
+        retryGeneration: job.type === 'index_video_transcript' ? job.payload.retry_generation ?? null : undefined,
       }, signal);
     },
   });

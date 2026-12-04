@@ -35,3 +35,13 @@ def test_shared_background_job_contract(case):
         assert canonical == case['canonical']
         assert _payload_sha256(kind, payload) == case['sha256']
     task.assert_not_called()
+
+@pytest.mark.parametrize('generation,accepted', [('12345678-1234-1234-1234-123456789abc', True), ('invalid', False), (None, False)])
+def test_transcription_retry_generation_contract(generation, accepted):
+    from worker_python.domain.jobs import validate_job_payload
+    payload = {'video_id': 42, 'retry_generation': generation}
+    if accepted:
+        validate_job_payload('transcribe_video', payload)
+    else:
+        with pytest.raises(ValueError):
+            validate_job_payload('transcribe_video', payload)

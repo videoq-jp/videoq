@@ -11,14 +11,14 @@ type ChunkPayload = RunPayload & { chunk_index: number };
 
 /** Producer contracts. Persisted JSON still requires validation at consumption. */
 export interface JobPayloadMap {
-  transcribe_video: VideoPayload;
+  transcribe_video: VideoPayload & { retry_generation?: string };
   transcribe_video_chunk: ChunkPayload;
   finish_video_transcription: RunPayload;
   prepare_video_visuals: VideoPayload;
   build_video_visuals: RunPayload & { cache_kind: 'coarse' | 'focus' };
   build_video_visual_chunk: ChunkPayload;
   finish_video_visuals: RunPayload;
-  index_video_transcript: VideoPayload & { allow_empty?: boolean };
+  index_video_transcript: VideoPayload & { allow_empty?: boolean; retry_generation?: string };
   reindex_video_transcript: VideoPayload;
   delete_account_data: { user_id: string };
   reindex_all_videos_embeddings: { after_id?: number; root_job_id?: string };

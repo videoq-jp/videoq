@@ -2,7 +2,7 @@ export const TRANSCRIPTION_LANES = 4;
 export const TRANSCRIPTION_FAILURE_LIMIT = 5;
 export type TranscriptionStatus = 'pending' | 'processing' | 'error';
 export const TRANSCRIPTION_FAILURES = ['TRANSCRIPTION_FAILED', 'PROCESSING_QUOTA_EXCEEDED',
-  'YOUTUBE_KEY_MISSING', 'YOUTUBE_AUTH_FAILED', 'YOUTUBE_PROVIDER_QUOTA',
+  'YOUTUBE_DISABLED', 'YOUTUBE_KEY_MISSING', 'YOUTUBE_AUTH_FAILED', 'YOUTUBE_PROVIDER_QUOTA',
   'YOUTUBE_CAPTIONS_UNAVAILABLE', 'YOUTUBE_PROVIDER_UNAVAILABLE'] as const;
 export type TranscriptionFailure = typeof TRANSCRIPTION_FAILURES[number];
 export type TranscriptSegment = { start: number; end: number; text: string };

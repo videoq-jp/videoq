@@ -18,6 +18,7 @@ from worker_python.video_sql import (
     reserve_processing_seconds,
     finish_transcription,
     transition_video_status,
+    begin_youtube_transcription,
 )
 from worker_python.video_status import VideoStatus
 
@@ -49,8 +50,10 @@ def _load_searchapi_key(user_id: str) -> str | None:
     return try_decrypt(row.get("searchapi_api_key_encrypted"))
 
 
-def _enqueue_indexing(video_id: int, parent_job_id: str) -> None:
+def _enqueue_indexing(video_id: int, parent_job_id: str, *, retry_generation: str | None = None) -> None:
     payload = {"video_id": video_id}
+    if retry_generation is not None:
+        payload["retry_generation"] = retry_generation
     next_job_id = child_job_id(parent_job_id, JOB_INDEX_VIDEO_TRANSCRIPT, payload)
     message_id = enqueue_job(JOB_INDEX_VIDEO_TRANSCRIPT, payload, job_id=next_job_id)
     if message_id:
@@ -58,25 +61,42 @@ def _enqueue_indexing(video_id: int, parent_job_id: str) -> None:
     raise RuntimeError("Search queue is unavailable; retry the TypeScript indexing handoff")
 
 
-def transcribe_video(video_id: int, *, job_id: str | None = None) -> None:
+def transcribe_video(video_id: int, *, job_id: str | None = None, retry_generation: str | None = None) -> None:
     """Select the runtime adapter and execute the transcription lifecycle."""
     logger.info("Transcription task started for video ID: %d", video_id)
     if uses_internal_persistence():
         from worker_python.tasks.cloud_transcription import transcribe_cloud_video
-        transcribe_cloud_video(video_id)
+        if retry_generation is None:
+            transcribe_cloud_video(video_id)
+        else:
+            transcribe_cloud_video(video_id, retry_generation=retry_generation)
         return
+
+    automatic_retry_pending = True
 
     def load(identifier):
         with db_connection() as conn:
-            return get_video_for_task(conn, identifier, include_transcript=False)
+            video = get_video_for_task(conn, identifier, include_transcript=False)
+            if video is not None and video.retry_generation != retry_generation:
+                return None
+            if video is not None and video.source_type == "youtube" and video.automatic_attempts >= 5 and video.status == "error":
+                return None
+            return video
 
     def begin(video):
         with db_connection() as conn:
+            if video.source_type == "youtube":
+                return begin_youtube_transcription(conn, video)
             return transition_video_status(conn, video.id, video.status, VideoStatus.PROCESSING)
 
     def finish(video, transcript, error_message):
+        nonlocal automatic_retry_pending
         with db_connection() as conn:
-            return finish_transcription(conn, video, transcript=transcript, error_message=error_message)
+            status = finish_transcription(conn, video, transcript=transcript, error_message=error_message)
+            if video.source_type == "youtube":
+                state = conn.execute("SELECT automatic_retry_pending FROM video_youtube_recovery WHERE video_id=%s AND generation=%s", (video.id, video.retry_generation or "")).fetchone()
+                automatic_retry_pending = state is not None and state["automatic_retry_pending"] is True
+            return status
 
     def transcribe(video):
         require_transcription_source_allowed(video.source_type, os.environ.get("DEPLOYMENT_EDITION") != "onprem")
@@ -107,6 +127,6 @@ def transcribe_video(video_id: int, *, job_id: str | None = None) -> None:
 
     execute_transcription(video_id, TranscriptionDependencies(
         load=load, begin=begin, transcribe=transcribe, finish=finish,
-        handoff=_enqueue_indexing, start_segmented=start_segmented,
-        segmented_enabled=heavy_pipeline_enabled(),
+        handoff=_enqueue_indexing if retry_generation is None else lambda identifier, parent: _enqueue_indexing(identifier, parent, retry_generation=retry_generation), start_segmented=start_segmented,
+        segmented_enabled=heavy_pipeline_enabled(), automatic_retry_allowed=lambda: automatic_retry_pending,
     ), job_id=job_id)

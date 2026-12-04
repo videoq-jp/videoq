@@ -24,11 +24,12 @@ export function parseBackgroundJob(value: unknown): BackgroundJob {
       break;
     case 'reindex_video_transcript':
     case 'index_video_transcript':
-      if (positive(payload.video_id) && fields.every(k => k === 'video_id' || k === 'allow_empty' && value.type === 'index_video_transcript') &&
-          (payload.allow_empty === undefined || typeof payload.allow_empty === 'boolean')) {
+      if (positive(payload.video_id) && fields.every(k => k === 'video_id' || (k === 'allow_empty' || k === 'retry_generation') && value.type === 'index_video_transcript') &&
+          (payload.allow_empty === undefined || typeof payload.allow_empty === 'boolean') &&
+          (payload.retry_generation === undefined || typeof payload.retry_generation === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(payload.retry_generation))) {
         return value.type === 'reindex_video_transcript'
           ? { type: value.type, job_id: value.job_id, payload: { video_id: payload.video_id } }
-          : { type: value.type, job_id: value.job_id, payload: { video_id: payload.video_id, ...(typeof payload.allow_empty === 'boolean' ? { allow_empty: payload.allow_empty } : {}) } };
+          : { type: value.type, job_id: value.job_id, payload: { video_id: payload.video_id, ...(typeof payload.allow_empty === 'boolean' ? { allow_empty: payload.allow_empty } : {}), ...(typeof payload.retry_generation === 'string' ? { retry_generation: payload.retry_generation } : {}) } };
       }
       break;
     case 'reindex_all_videos_embeddings':

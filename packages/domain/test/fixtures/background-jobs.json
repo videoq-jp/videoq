@@ -661,5 +661,43 @@
     "name": "array-message",
     "message": [],
     "accepted": false
+  },
+  {
+    "name": "index_video_transcript retry generation valid",
+    "message": {
+      "type": "index_video_transcript",
+      "job_id": "generation-contract",
+      "payload": {
+        "video_id": 42,
+        "retry_generation": "12345678-1234-1234-1234-123456789abc"
+      }
+    },
+    "accepted": true,
+    "canonical": "{\"payload\":{\"retry_generation\":\"12345678-1234-1234-1234-123456789abc\",\"video_id\":42},\"type\":\"index_video_transcript\"}",
+    "sha256": "8e9839789cda7e4b60398b4da1ee28c62c9211e557da3db97eb8c04dc09bad40"
+  },
+  {
+    "name": "index_video_transcript retry generation invalid",
+    "message": {
+      "type": "index_video_transcript",
+      "job_id": "generation-contract",
+      "payload": {
+        "video_id": 42,
+        "retry_generation": "not-a-generation"
+      }
+    },
+    "accepted": false
+  },
+  {
+    "name": "index_video_transcript retry generation null",
+    "message": {
+      "type": "index_video_transcript",
+      "job_id": "generation-contract",
+      "payload": {
+        "video_id": 42,
+        "retry_generation": null
+      }
+    },
+    "accepted": false
   }
 ]
