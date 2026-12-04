@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
 import { refreshQuery } from '@/lib/cacheInvalidation';
-import { updateTagList } from './useTags';
+import { updateTagList, compareTags } from './useTags';
 
 /** Loaded with tag management, rather than every tag-catalog consumer. */
 export function useRenameTag() {
@@ -9,7 +9,7 @@ export function useRenameTag() {
   const mutation = useMutation(trpc.tags.update.mutationOptions({
     onSuccess: async tag => {
       await updateTagList(queryClient, tags => tags.map(current => current.id === tag.id ? tag : current)
-        .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id));
+        .sort(compareTags));
       await Promise.all([
         refreshQuery(queryClient, trpc.videos.list.pathFilter()),
         refreshQuery(queryClient, trpc.videos.get.pathFilter()),

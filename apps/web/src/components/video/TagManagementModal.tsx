@@ -1,3 +1,6 @@
+import i18n from 'i18next';
+import enTagEditing from '@/i18n/locales/en/tagEditing.json';
+import jaTagEditing from '@/i18n/locales/ja/tagEditing.json';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
@@ -18,6 +21,10 @@ import { useRenameTag } from '@/hooks/useRenameTag';
 import { Input } from '@/components/ui/input';
 import { TagBadge } from '@/components/video/TagBadge';
 
+// Keep editor-only copy out of the public-page translation bundle.
+i18n.addResourceBundle('en', 'tagEditing', enTagEditing);
+i18n.addResourceBundle('ja', 'tagEditing', jaTagEditing);
+
 interface TagManagementModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -31,7 +38,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
   const tagsError = error ?? renameError;
   const [renameId, setRenameId] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
-  const [renameMessage, setRenameMessage] = useState<string | null>(null);
+  const [renamed, setRenamed] = useState(false);
   const busy = isRenaming || deletingTagId !== null;
   const isDeleting = deletingTagId !== null;
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
@@ -47,7 +54,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
         dialog.dialogProps.ref.current?.close();
         setDeleteConfirmId(null);
         setRenameId(null);
-        setRenameMessage(null);
+        setRenamed(false);
         onClose();
       }
     },
@@ -94,8 +101,8 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
             {t('tags.management.description', 'Review existing tags and remove tags you no longer need.')}
           </p>
 
-          <p className="mb-4 text-std-16N-170">{t('tags.management.renameNotice')}</p>
-          {renameMessage && <p role="status">{renameMessage}</p>}
+          <p className="mb-4 text-std-16N-170">{t('tagEditing:renameNotice')}</p>
+          {renamed && <p role="status">{t('tagEditing:renameSaved')}</p>}
           {/* Outside the scrolling list on purpose: a failure on a tag further
               down would otherwise be reported off screen. */}
           {tagsError ? (
@@ -124,17 +131,17 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                       <form className="flex flex-wrap items-center gap-2" onSubmit={event => {
                         event.preventDefault();
                         if (busy || !newName.trim()) return;
-                        setRenameMessage(null);
+                        setRenamed(false);
                         void renameTag(tag.id, newName.trim()).then(() => {
                           setRenameId(null);
-                          setRenameMessage(t('tags.management.renameSaved'));
+                          setRenamed(true);
                         }).catch(() => { /* useTags exposes the mutation error above. */ });
                       }}>
-                        <Input aria-label={t('tags.management.newName')} value={newName} maxLength={50} disabled={busy} onChange={event => setNewName(event.target.value)} />
+                        <Input aria-label={t('tags.create.nameLabel')} value={newName} maxLength={50} disabled={busy} onChange={event => setNewName(event.target.value)} />
                         <Button type="submit" size="sm" disabled={busy || !newName.trim()}>{t('common.actions.save')}</Button>
                         <Button type="button" variant="text" size="sm" disabled={busy} onClick={() => setRenameId(null)}>{t('common.actions.cancel')}</Button>
                       </form>
-                    ) : <Button variant="text" size="sm" disabled={busy || deleteConfirmId !== null} aria-label={`${t('tags.management.rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setRenameMessage(null); }}>{t('tags.management.rename')}</Button>}
+                    ) : <Button variant="text" size="sm" disabled={busy || deleteConfirmId !== null} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
                     {deleteConfirmId === tag.id ? (
                       <div className="ml-auto flex shrink-0 items-center gap-2">
                         <Button

@@ -5,6 +5,9 @@ import { useRenameTag } from '@/hooks/useRenameTag'
 import enTranslation from '@/i18n/locales/en/translation.json'
 import jaTranslation from '@/i18n/locales/ja/translation.json'
 
+import enTagEditing from '@/i18n/locales/en/tagEditing.json'
+import jaTagEditing from '@/i18n/locales/ja/tagEditing.json'
+
 const i18nMock = vi.hoisted(() => ({
     language: 'en',
     t: vi.fn(),
@@ -12,6 +15,7 @@ const i18nMock = vi.hoisted(() => ({
 }))
 
 const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefined => {
+    if (key.startsWith('tagEditing:')) return ({ en: enTagEditing, ja: jaTagEditing }[language] as Record<string, string>)[key.split(':')[1]]
     const resources = { en: enTranslation, ja: jaTranslation }
     let current: unknown = resources[language]
     for (const segment of key.split('.')) {
@@ -22,6 +26,8 @@ const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefin
     }
     return typeof current === 'string' ? current : undefined
 }
+
+vi.mock('i18next', () => ({ default: { addResourceBundle: vi.fn() } }))
 
 // Mock useTags
 vi.mock('@/hooks/useTags', () => ({
@@ -85,9 +91,9 @@ describe('TagManagementModal', () => {
     it('renames without deleting and explains that all attached videos change', async () => {
         mockRenameTag.mockResolvedValue({ id: 1, name: 'Updated' })
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
-        expect(screen.getByText(/Renaming a tag updates its name on every video/)).toBeInTheDocument()
+        expect(screen.getByText(/Renames apply to all videos/)).toBeInTheDocument()
         fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
-        fireEvent.change(screen.getByRole('textbox', { name: 'New tag name' }), { target: { value: ' Updated ' } })
+        fireEvent.change(screen.getByRole('textbox', { name: 'Tag Name' }), { target: { value: ' Updated ' } })
         fireEvent.click(screen.getByRole('button', { name: 'Save' }))
         await waitFor(() => expect(mockRenameTag).toHaveBeenCalledWith(1, 'Updated'))
         expect(await screen.findByRole('status')).toHaveTextContent('Tag renamed.')
@@ -98,10 +104,10 @@ describe('TagManagementModal', () => {
         mockRenameTag.mockRejectedValue(new Error('conflict'))
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
         fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
-        fireEvent.change(screen.getByRole('textbox', { name: 'New tag name' }), { target: { value: 'Taken' } })
+        fireEvent.change(screen.getByRole('textbox', { name: 'Tag Name' }), { target: { value: 'Taken' } })
         fireEvent.click(screen.getByRole('button', { name: 'Save' }))
         await waitFor(() => expect(mockRenameTag).toHaveBeenCalled())
-        expect(screen.getByRole('textbox', { name: 'New tag name' })).toHaveValue('Taken')
+        expect(screen.getByRole('textbox', { name: 'Tag Name' })).toHaveValue('Taken')
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })
 

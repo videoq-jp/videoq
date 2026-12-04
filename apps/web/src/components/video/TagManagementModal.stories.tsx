@@ -76,12 +76,12 @@ export const List: Story = { async play(context) {
 } };
 export const Rename: Story = { async play(context) {
   const dialog = await openList(context);
-  await context.userEvent.click(dialog.getByRole('button', { name: `${i18n.t('tags.management.rename')}: ${tags[0].name}` }));
-  const input = dialog.getByRole('textbox', { name: i18n.t('tags.management.newName') });
+  await context.userEvent.click(dialog.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[0].name}` }));
+  const input = dialog.getByRole('textbox', { name: i18n.t('tags.create.nameLabel') });
   await context.userEvent.clear(input);
   await context.userEvent.type(input, 'Renamed fixture');
   await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('common.actions.save') }));
-  await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent(i18n.t('tags.management.renameSaved')));
+  await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent(i18n.t('tagEditing:renameSaved')));
   await expect(dialog.getByText('Renamed fixture')).toBeVisible();
 } };
 export const Empty: Story = {
@@ -185,7 +185,7 @@ export const KeyboardDeleteLastTag: Story = {
   async play(context) {
     const dialog = await openList(context);
     await context.userEvent.tab();
-    await expect(dialog.getByRole('button', { name: `${i18n.t('tags.management.rename')}: ${tags[0].name}` })).toHaveFocus();
+    await expect(dialog.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[0].name}` })).toHaveFocus();
     await context.userEvent.tab();
     await expect(dialog.getByTestId(`delete-tag-${tags[0].id}`)).toHaveFocus();
     await context.userEvent.keyboard('{Enter}');

@@ -9,7 +9,7 @@ import {
   isTagChipColor,
 } from '@/lib/tagColors';
 
-const compareTags = (left: Tag, right: Tag) => left.name.localeCompare(right.name) || left.id - right.id;
+export const compareTags = (left: Tag, right: Tag) => left.name.localeCompare(right.name) || left.id - right.id;
 
 const allTagsOptions = queryOptions({
   // Keep the complete selector list distinct from individual API pages while

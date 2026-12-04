@@ -59,10 +59,6 @@
     },
     "management": {
       "title": "Manage Tags",
-      "renameNotice": "Renaming a tag updates its name on every video using it. Removing a tag from a video in the video editor does not delete the tag.",
-      "rename": "Rename",
-      "newName": "New tag name",
-      "renameSaved": "Tag renamed.",
       "description": "Review existing tags and remove tags you no longer need."
     },
     "selector": {

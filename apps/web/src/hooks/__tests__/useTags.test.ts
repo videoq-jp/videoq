@@ -54,6 +54,20 @@ describe('useTags', () => {
     await waitFor(() => expect(result.current.tags[0]?.name).toBe('New'))
   })
 
+  it('preserves the catalog on rename failure and exposes the API error', async () => {
+    const original = tag({ id: 1, name: 'Original', color: 'blue' })
+    trpcApi.listTags.mockResolvedValue([original])
+    trpcApi.updateTag.mockRejectedValue(new Error('Tag name already exists'))
+    const { result } = renderHook(() => ({ catalog: useTags(), rename: useRenameTag() }))
+    await waitFor(() => expect(result.current.catalog.tags).toEqual([original]))
+    await act(async () => {
+      await expect(result.current.rename.renameTag(1, 'Duplicate')).rejects.toThrow('Tag name already exists')
+    })
+    await waitFor(() => expect(result.current.rename.error).toBe('Tag name already exists'))
+    expect(result.current.catalog.tags).toEqual([original])
+    expect(result.current.rename.isRenaming).toBe(false)
+  })
+
   it('should load tags on mount', async () => {
     const mockTags = [
       tag({ id: 1, name: 'Tag 1', color: 'red' }),
