@@ -1,3 +1,4 @@
+import { mapCoursePreview } from '../../repositories/course-preview-mapping';
 import { QueryBuilder } from "drizzle-orm/sqlite-core";
 import {
   insertSelectValues,
@@ -57,6 +58,13 @@ const count = sql<number>`(${builder
   .select({ value: sql`count(*)` })
   .from(videoCourseMembers)
   .where(eq(videoCourseMembers.courseId, videoCourses.id))})`.as("video_count");
+// One correlated, indexed read per visible course within the list SQL, not one API call per card.
+const preview = sql<unknown>`(${builder.select({ value: sql`json_object(
+  'id', ${videos.id}, 'file', nullif(${videos.file}, ''),
+  'source_type', ${videos.sourceType}, 'youtube_video_id', nullif(${videos.youtubeVideoId}, '')
+)` }).from(videoCourseMembers).innerJoin(videos, eq(videos.id, videoCourseMembers.videoId))
+  .where(eq(videoCourseMembers.courseId, videoCourses.id))
+  .orderBy(asc(videoCourseMembers.order), asc(videoCourseMembers.addedAt), asc(videoCourseMembers.id)).limit(1)})`.as('preview_video');
 const projection = {
   id: videoCourses.id,
   name: videoCourses.name,
@@ -510,7 +518,7 @@ export function createD1CourseRepository(
           ? { ok: true }
           : { notConfigured: true };
     },
-    async listPage(userId, limit, offset) {
+    async listPage(userId, limit, offset, options = {}) {
       const where = readable(userId),
         role = courseAuthenticatedRole(
           sql`${videoCourses.userId}=${userId}`,
@@ -530,6 +538,7 @@ export function createD1CourseRepository(
             created_at: videoCourses.createdAt,
             video_count: count,
             access_role: role,
+            preview_video: options.includePreview ? preview : sql<null>`null`,
           })
           .from(videoCourses)
           .where(where)
@@ -547,10 +556,11 @@ export function createD1CourseRepository(
       ]);
       return {
         count: totals[0].count,
-        results: rows.map((row) => ({
+        results: await Promise.all(rows.map(async ({ preview_video, ...row }) => ({
           ...row,
           created_at: toUtcIso(row.created_at),
-        })),
+          ...(options.includePreview ? { preview_video: await mapCoursePreview(env, preview_video) } : {}),
+        }))),
       };
     },
   };

@@ -1,3 +1,4 @@
+import { mapCoursePreview } from '../../repositories/course-preview-mapping';
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import {
   courseEditable,
@@ -20,6 +21,7 @@ import type {
   CourseDetail,
   CourseListItem,
   CourseReadOptions,
+  CourseListReadOptions,
 } from "../contracts/course-repository";
 import { and, asc, desc, eq, exists, type SQL, sql } from "drizzle-orm";
 import { videoStatusSchema } from "@videoq/trpc";
@@ -51,6 +53,13 @@ const courseVideoCount = sql<number>`(${new QueryBuilder()
   .select({ value: sql`count(*)::int` })
   .from(videoCourseMembers)
   .where(eq(videoCourseMembers.courseId, videoCourses.id))})`.as("video_count");
+
+const coursePreview = sql<unknown>`(${new QueryBuilder().select({ value: sql`json_build_object(
+  'id', ${videos.id}, 'file', nullif(${videos.file}, ''),
+  'source_type', ${videos.sourceType}, 'youtube_video_id', nullif(${videos.youtubeVideoId}, '')
+)` }).from(videoCourseMembers).innerJoin(videos, eq(videos.id, videoCourseMembers.videoId))
+  .where(eq(videoCourseMembers.courseId, videoCourses.id))
+  .orderBy(asc(videoCourseMembers.order), asc(videoCourseMembers.addedAt), asc(videoCourseMembers.id)).limit(1)})`.as('preview_video');
 
 /** ReAct 用の講座情報。確認済みの所有者に限定し、タグ・ファイル情報は取得しない。 */
 export function getCourseInfo(
@@ -580,6 +589,7 @@ export async function listCoursesPage(
   userId: string,
   limit: number,
   offset: number,
+  options: CourseListReadOptions = {},
 ): Promise<{ count: number; results: CourseListItem[] }> {
   return withDb(env, async (db) => {
     const visibleToUser = nativeCourseReadableBy(userId);
@@ -598,6 +608,7 @@ export async function listCoursesPage(
         display_order: videoCourses.displayOrder,
         created_at: videoCourses.createdAt,
         video_count: courseVideoCount,
+        preview_video: options.includePreview ? coursePreview : sql<null>`null`,
         access_role: courseAuthenticatedRole(
           sql`${videoCourses.userId} = ${userId}`,
           courseDrizzleRoleChoice,
@@ -617,7 +628,7 @@ export async function listCoursesPage(
       .limit(limit)
       .offset(offset);
 
-    const results: CourseListItem[] = rows.map((r) => ({
+    const results: CourseListItem[] = await Promise.all(rows.map(async (r) => ({
       id: Number(r.id),
       name: r.name,
       description: r.description,
@@ -625,7 +636,8 @@ export async function listCoursesPage(
       created_at: toUtcIso(r.created_at),
       video_count: r.video_count,
       access_role: r.access_role,
-    }));
+      ...(options.includePreview ? { preview_video: await mapCoursePreview(env, r.preview_video) } : {}),
+    })));
     return { count, results };
   });
 }

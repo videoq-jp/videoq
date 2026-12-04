@@ -66,6 +66,13 @@ export const VIDEO_SOURCE_TYPES = ["uploaded", "youtube"] as const;
 export const videoStatusSchema = z.enum(VIDEO_STATUSES);
 export const videoSourceTypeSchema = z.enum(VIDEO_SOURCE_TYPES);
 
+export const coursePreviewVideoSchema = z.object({
+  id: z.number(),
+  file: z.string().nullable(),
+  source_type: videoSourceTypeSchema,
+  youtube_video_id: z.string().nullable(),
+});
+
 export const videoTagSchema = z.object({
   id: z.number(),
   name: z.string(),

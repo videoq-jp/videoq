@@ -48,6 +48,21 @@ export function courseContract(name:string,setup:()=>Promise<Fixture>){
       expect(await f.repository.listPage('owner',2,20)).toEqual({count:3,results:[]});
       const page=await f.repository.listPage('learner',1,0);expect(page).toMatchObject({count:1,results:[{id:10,access_role:'member'}]});
     });
+    it('returns the first ordered preview only when requested and preserves native authority',async()=>{
+      expect((await f.repository.listPage('owner',20,0)).results.every(c=>c.preview_video===undefined)).toBe(true);
+      const owned=await f.repository.listPage('owner',20,0,{includePreview:true});
+      expect(owned.results.find(c=>c.id===10)?.preview_video).toEqual({id:1,file:'/api/media/file.mp4',source_type:'uploaded',youtube_video_id:null});
+      const service=createCourseService(f.repository);
+      expect((await service.listCourses('learner',20,0)).results).toMatchObject([{id:10,preview_video:{id:1}}]);
+      expect((await f.repository.listPage('other',20,0,{includePreview:true})).results).toMatchObject([{id:20,preview_video:null}]);
+      expect(await f.repository.listPage('missing',20,0,{includePreview:true})).toEqual({count:0,results:[]});
+      await f.execute('UPDATE video_course_members SET "order"=-1 WHERE course_id=10 AND video_id=2');
+      await f.execute("UPDATE videos SET source_type='youtube',youtube_video_id='abcdefghijk',file='' WHERE id=2");
+      expect((await service.listCourses('learner',20,0)).results[0].preview_video).toEqual({id:2,file:null,source_type:'youtube',youtube_video_id:'abcdefghijk'});
+      await f.execute('UPDATE video_courses SET native_access_disabled=? WHERE id=10',[true]);
+      expect((await service.listCourses('learner',20,0)).results).toEqual([]);
+      expect((await service.listCourses('owner',20,0)).results.find(c=>c.id===10)?.preview_video?.id).toBe(2);
+    });
     it('reads bounded Unicode metadata only for the verified owner',async()=>{
       const options={videoLimit:1,videoOffset:0,courseDescriptionLimit:2,videoDescriptionLimit:2};
       const info=await f.repository.getInfo(10,'owner',options);

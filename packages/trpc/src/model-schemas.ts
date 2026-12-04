@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { videoListItemSchema, videoSchema } from "./schema";
+import { videoListItemSchema, videoSchema, coursePreviewVideoSchema } from "./schema";
 import { chatAnswerSchema, chatSourceSchema } from "./chat-answer";
 
 export const paginationMetaSchema = z.object({
@@ -133,6 +133,7 @@ export const courseListItemSchema = z.object({
   created_at: z.string(),
   video_count: z.number(),
   access_role: z.enum(["owner", "member"]),
+  preview_video: coursePreviewVideoSchema.nullable().optional(),
 });
 
 export const courseSchema = courseListItemSchema.extend({

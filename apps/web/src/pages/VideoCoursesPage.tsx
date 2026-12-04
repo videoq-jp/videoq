@@ -73,7 +73,7 @@ function SortableCourseRow({
   };
 
   return <li ref={setNodeRef} style={style} className={`min-w-0 ${isDragging ? 'z-50 bg-white' : ''}`}>
-    <BrowseCourseCard title={course.name} primaryLink={<Link href={`/videos/courses/${course.id}`} />}
+    <BrowseCourseCard preview={course.preview_video} title={course.name} primaryLink={<Link href={`/videos/courses/${course.id}`} />}
       description={course.description || t('common.messages.noDescription')}
       count={<VideoCourseCount label={t('videos.courses.videoCount', { count: course.video_count })} />}
       member={course.access_role === 'member' ? <VideoCourseMemberBadge label={t('videos.courses.memberBadge')} /> : undefined}

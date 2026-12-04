@@ -9,6 +9,7 @@ export type CourseListItem = {
   created_at: string;
   video_count: number;
   access_role: "owner" | "member";
+  preview_video?: Pick<VideoListItem, "id" | "file" | "source_type" | "youtube_video_id"> | null;
 };
 
 /**
@@ -44,6 +45,7 @@ export type CourseReadOptions = {
 
 
 export type CourseInfoOptions={videoIds?:readonly number[];videoLimit:number;videoOffset:number;courseDescriptionLimit:number;videoDescriptionLimit:number};
+export type CourseListReadOptions = { includePreview?: boolean };
 export interface CourseRepository {
   getInfo(courseId:number,ownerUserId:string,options:CourseInfoOptions):Promise<CourseInfo|null>;
   getDetail(courseId:number,userId:string,options?:CourseReadOptions):Promise<CourseDetail|null>;
@@ -55,5 +57,5 @@ export interface CourseRepository {
   ownedBy(courseId:number,userId:string):Promise<boolean>;
   setShareSlug(courseId:number,userId:string,slug:string):Promise<{conflict:true}|{notFound:true}|{ok:true}>;
   clearShareSlug(courseId:number,userId:string):Promise<{notFound:true}|{notConfigured:true}|{ok:true}>;
-  listPage(userId:string,limit:number,offset:number):Promise<{count:number;results:CourseListItem[]}>;
+  listPage(userId:string,limit:number,offset:number,options?:CourseListReadOptions):Promise<{count:number;results:CourseListItem[]}>;
 }

@@ -82,7 +82,7 @@ export function createCourseService(courses: CourseRepository) {
 
   return {
     getCourse, getSharedCourse, createUserCourse, createUserCourseIdempotent, saveShareLink,
-    listCourses: (userId: string, limit: number, offset: number) => courses.listPage(userId, limit, offset),
+    listCourses: (userId: string, limit: number, offset: number) => courses.listPage(userId, limit, offset, { includePreview: true }),
     updateUserCourse: async (id: number, userId: string, fields: { name?: string; description?: string }) => {
       if (fields.description !== undefined && textValueFailure(fields.description)) {
         if (!await courses.ownedBy(id, userId)) return { notFound: true } as const;

@@ -31,7 +31,7 @@ export function serverCourseRows(courses: CourseListItem[], locale: 'ja' | 'en',
   const row = (course: CourseListItem, owned: boolean): PreparedCourseRow => {
     const to = localizedPath(`/videos/courses/${course.id}`, locale);
     return { id: course.id, content: <li className="min-w-0">
-      <BrowseCourseCard title={course.name} primaryLink={<ApplicationLink to={to} />} description={course.description || t('common.messages.noDescription')}
+      <BrowseCourseCard preview={course.preview_video} title={course.name} primaryLink={<ApplicationLink to={to} />} description={course.description || t('common.messages.noDescription')}
         count={countBadge(course.video_count)} member={owned ? undefined : memberBadge}
         actions={owned && ownedCourses.length > 1 ? <BrowseDisclosure title={t('videos.courses.orderOptions')}>
           <div className="flex flex-wrap items-center gap-4">

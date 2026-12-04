@@ -1,3 +1,4 @@
+import { uploadedVideo, youtubeVideo, mediaHandlers } from '../../.storybook/fixtures/videos';
 import type { CourseListItem } from '@videoq/trpc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
@@ -14,7 +15,7 @@ let result: string | undefined;
 const meta = {
   title: 'Pages/Course ordering', component: VideoCoursesPage,
   render: () => <AppPageShell activePage="courses" variant="browse"><VideoCoursesPage /></AppPageShell>,
-  parameters: { pathname: '/videos/courses', api: { auth: authFixtures.user, trpc: [
+  parameters: { pathname: '/videos/courses', api: { auth: authFixtures.user, rest: mediaHandlers, trpc: [
     trpcQuery('courses.list', () => result === 'pending' ? pending() : result === 'error' ? failure('Course list unavailable') : success({ data: courses, meta: { total: courses.length, limit: 24, offset: 0 } })),
     trpcMutation('courses.reorder', ({ courseIds }) => {
       courses = [...courseIds.map(id => courses.find(course => course.id === id)!), ...courses.filter(course => !courseIds.includes(course.id))];
@@ -27,6 +28,7 @@ const meta = {
     courses = Array.from({ length: count }, (_, i) => ({ ...fixture[i % 2], id: 42 + i, display_order: i,
       name: parameters.longText ? globals.locale === 'en' ? `Course ${i + 1}: Linear algebra and coordinate transformations with worked examples` : `講座${i + 1}：線形代数と座標変換を具体的な計算例から理解する長い講座名` : fixture[i % 2].name,
       description: parameters.longText ? 'VeryLongCourseDescriptionWithoutSpacesForOverflowChecks'.repeat(3) : fixture[i % 2].description,
+      preview_video: parameters.emptyPreview ? null : { id: i + 1, file: i % 2 ? uploadedVideo.file ?? null : null, source_type: i % 2 ? 'uploaded' as const : 'youtube' as const, youtube_video_id: i % 2 ? null : youtubeVideo.youtube_video_id ?? null },
       access_role: parameters.joined && i % 2 ? 'member' as const : 'owner' as const,
     }));
   },
@@ -59,3 +61,5 @@ export const OwnedAndJoined: Story = { parameters: { courseCount: 6, joined: tru
 export const NoCourses: Story = { parameters: { courseCount: 0 } };
 export const Loading: Story = { parameters: { result: 'pending' } };
 export const Failed: Story = { parameters: { result: 'error' } };
+
+export const MissingPreview: Story = { parameters: { emptyPreview: true } };

@@ -28,6 +28,15 @@ describe('shared server course row presentation', () => {
     expect(container.querySelector('img, script')).toBeNull();
   });
 
+  it('passes authorized list preview metadata to the shared card without losing the count', () => {
+    const rows = serverCourseRows([{ ...courses[1], preview_video: { id: 7, source_type: 'youtube', youtube_video_id: 'abcdefghijk', file: null } }], 'en', t);
+    const router = createMemoryRouter([{ path: '/', element: <ul>{rows.joined.map(row => cloneElement(row.content, { key: row.id }))}</ul> }]);
+    const { container } = render(<RouterProvider router={router} />);
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg');
+    expect(screen.getByText('videos.courses.videoCount 4')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Joined course' })).toHaveAttribute('href', '/en/videos/courses/2');
+  });
+
   it.each(['ja', 'en'] as const)('retains row content and sorting only for owners: %s', async locale => {
     const rows = serverCourseRows(courses, locale, t);
     expect(rows.owned.map(row => row.id)).toEqual([1, 3]); expect(rows.joined.map(row => row.id)).toEqual([2]);

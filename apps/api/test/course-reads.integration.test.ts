@@ -248,6 +248,21 @@ describeWithPostgres("course reads on PostgreSQL", () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 
+  it('adds preview metadata in the same two list queries and leaves compact reads without files', async () => {
+    const resolveFileUrl = vi.spyOn(media, 'resolveFileUrl');
+    const query = vi.spyOn(pg.Client.prototype, 'query');
+    const list = await listCoursesPage(env, 'owner', 10, 0, { includePreview: true });
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(list.results.find(course => course.id === 10)?.preview_video).toMatchObject({ id: 1, file: '/api/media/videos/example.mp4' });
+    expect(list.results.find(course => course.id === 30)?.preview_video).toBeNull();
+    expect(resolveFileUrl).toHaveBeenCalledTimes(1);
+    query.mockClear(); resolveFileUrl.mockClear();
+    const compact = await listCoursesPage(env, 'member', 10, 0);
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(compact.results[0]).not.toHaveProperty('preview_video');
+    expect(resolveFileUrl).not.toHaveBeenCalled();
+  });
+
   it("preserves full repository reads, tag-detail correlation and access restrictions", async () => {
     expect(await getCourseDetail(env, 10, "owner")).toMatchObject({ videos: [
       { id: 1, tags: [{ id: 2 }, { id: 1 }] }, { id: 2, tags: [{ id: 1 }] },
