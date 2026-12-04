@@ -25,6 +25,8 @@ def transcribe_cloud_video(video_id: int, *, retry_generation: str | None = None
         source = call_internal_api("transcription/source", {"videoId": identifier}).get("source")
         if source is not None and (not isinstance(source, dict) or source.get("videoId") != identifier):
             raise RuntimeError("Invalid transcription source response")
+        if source is not None and retry_generation is not None and "retryGeneration" not in source:
+            raise RuntimeError("Recovery requires the generation-aware persistence API; retry")
         if source is not None and source.get("retryGeneration") != retry_generation:
             return None
         if source is not None and source.get("sourceType") == "youtube" and source.get("automaticAttempts", 0) >= 5 and source.get("status") == "error":

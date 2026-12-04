@@ -1,3 +1,4 @@
+import { youtubeRecoveryGeneration } from '../domain/media/youtube-retry-policy';
 import { sceneIndexAdmission, sceneTranscriptState, sceneTranscriptRequired, sceneIndexFinishDecision, sceneSplitResultValid } from '../domain/search/index-lifecycle';
 import { logJobFailure } from '../integrations/background-jobs/diagnostics';
 import { SafeJobError, classifyJobFailure, JOB_FAILURE_CODES, safeJobFailureCode } from '../domain/operations/job-failure';
@@ -97,7 +98,7 @@ export class SearchIndexWorkflow extends WorkflowEntrypoint<Bindings, unknown> {
     const currentGeneration = async () => {
       if (job.type !== 'index_video_transcript') return true;
       const state = await database.prepare('SELECT generation FROM video_youtube_recovery WHERE video_id=?').bind(job.payload.video_id).first<{ generation: string }>();
-      return (state?.generation ?? '') === (job.payload.retry_generation ?? '');
+      return (state?.generation ?? '') === (youtubeRecoveryGeneration(job.job_id) ?? '');
     };
     if (!await currentGeneration()) {
       await durable('superseded-job-cleanup', retry, cleanup);

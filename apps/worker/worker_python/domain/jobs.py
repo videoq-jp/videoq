@@ -88,8 +88,6 @@ def validate_job_payload(job_type: str, payload: dict) -> None:
         expected.add("chunk_index")
     if job_type == JOB_BUILD_VIDEO_VISUALS:
         expected.add("cache_kind")
-    if job_type in {JOB_TRANSCRIBE_VIDEO, JOB_INDEX_VIDEO_TRANSCRIPT} and isinstance(payload, dict) and "retry_generation" in payload:
-        expected.add("retry_generation")
     if job_type == JOB_INDEX_VIDEO_TRANSCRIPT and isinstance(payload, dict) and "allow_empty" in payload:
         expected.add("allow_empty")
     if not isinstance(payload, dict) or set(payload) != expected:
@@ -110,13 +108,6 @@ def validate_job_payload(job_type: str, payload: dict) -> None:
         # Match the API's positive safe integer IDs. bool is an int subclass;
         # int(float/string/bool) would silently change the queued operation.
         raise ValueError(f"{field} must be a positive safe integer")
-    if "retry_generation" in expected:
-        generation = payload["retry_generation"]
-        try:
-            if not isinstance(generation, str) or str(UUID(generation)) != generation:
-                raise ValueError()
-        except (ValueError, TypeError, AttributeError):
-            raise ValueError("retry_generation must be a canonical UUID") from None
     if "run_id" in expected:
         run_id = payload["run_id"]
         if not isinstance(run_id, str):

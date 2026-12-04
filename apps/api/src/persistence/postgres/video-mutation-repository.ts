@@ -1,4 +1,4 @@
-import { youtubeManualRetry } from '../../domain/media/youtube-retry-policy';
+import { youtubeManualRetry, youtubeRecoveryJobId } from '../../domain/media/youtube-retry-policy';
 import {
   videoDeletionAllowed,
   videoCleanup,
@@ -242,7 +242,7 @@ export function createPostgresVideoMutationRepository(
       const next = { generation, ...decision.budget, automaticAttempts: 0, automaticRetryPending: false };
       await tx.insert(recovery).values({ videoId, ...next }).onConflictDoUpdate({ target: recovery.videoId, set: next });
       await tx.update(videos).set({ status: 'pending', errorMessage: '' }).where(eq(videos.id, videoId));
-      const message = buildJobMessage('transcribe_video', { video_id: videoId, retry_generation: generation });
+      const message = buildJobMessage('transcribe_video', { video_id: videoId }, youtubeRecoveryJobId(generation, generation));
       const task = await insertJobTask(tx, { message });
       return { accepted: true, taskId: task.id };
     })),

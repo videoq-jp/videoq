@@ -251,7 +251,7 @@ export function createD1SceneIndexTaskRepository(
                   kind: sql`'sqs_job'`,
                   payload: sql`CASE WHEN coalesce((${db.select({ generation: recovery.generation }).from(recovery).where(eq(recovery.videoId, task.videoId))}), '')=''
                     THEN ${JSON.stringify({ message })}
-                    ELSE json_set(${JSON.stringify({ message })}, '$.message.payload.retry_generation', (${db.select({ generation: recovery.generation }).from(recovery).where(eq(recovery.videoId, task.videoId))})) END`,
+                    ELSE json_set(${JSON.stringify({ message })}, '$.message.job_id', 'yt-retry:' || (${db.select({ generation: recovery.generation }).from(recovery).where(eq(recovery.videoId, task.videoId))}) || ':' || ${message.job_id}) END`,
                   dedupeKey: sql`${`scene-ready:${task.dimensions}:${task.videoId}:${task.revision}`}`,
                 }),
               )

@@ -207,3 +207,21 @@ def test_youtube_automatic_recovery_stops_after_five_executions(transcription_db
         from worker_python.video_sql import begin_youtube_transcription, get_video_for_task
         current = get_video_for_task(conn, 42, include_transcript=False)
         assert begin_youtube_transcription(conn, current) is False
+
+
+def test_recovery_job_identity_reaches_provider_and_index_handoff(transcription_db, monkeypatch):
+    generation = str(uuid.uuid4())
+    with transcription_db() as conn:
+        conn.execute("UPDATE videos SET source_type='youtube',status='pending',file='',youtube_video_id='abcdefghijk' WHERE id=42")
+        conn.execute("INSERT INTO video_youtube_recovery(video_id,generation) VALUES(42,%s)", (generation,))
+    monkeypatch.setattr(transcription, '_load_searchapi_key', lambda _user: None)
+    provider = MagicMock(return_value=GENERATED)
+    enqueue = MagicMock(return_value='delivered')
+    monkeypatch.setattr(transcription, 'run_transcription', provider)
+    monkeypatch.setattr(transcription, 'enqueue_job', enqueue)
+    transcription.transcribe_video(42, job_id=f'yt-retry:{generation}:{generation}')
+    provider.assert_called_once()
+    assert enqueue.call_args.args == ('index_video_transcript', {'video_id': 42})
+    assert enqueue.call_args.kwargs['job_id'].startswith(f'yt-retry:{generation}:')
+    with transcription_db() as conn:
+        assert conn.execute('SELECT transcript,status FROM videos WHERE id=42').fetchone() == {'transcript': GENERATED, 'status': 'indexing'}

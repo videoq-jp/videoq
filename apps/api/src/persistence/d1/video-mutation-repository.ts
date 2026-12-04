@@ -1,4 +1,4 @@
-import { youtubeManualRetry } from '../../domain/media/youtube-retry-policy';
+import { youtubeManualRetry, youtubeRecoveryJobId } from '../../domain/media/youtube-retry-policy';
 import {
   videoDeletionAllowed,
   videoCleanup,
@@ -78,7 +78,7 @@ export function createD1VideoMutationRepository(
       }, clock());
       if (!decision.allowed) return { accepted: false, taskId: null, retryAfterSeconds: decision.retryAfterSeconds };
       const token = crypto.randomUUID();
-      const message = buildJobMessage('transcribe_video', { video_id: videoId, retry_generation: token });
+      const message = buildJobMessage('transcribe_video', { video_id: videoId }, youtubeRecoveryJobId(token, token));
       const dedupeKey = `job:${message.job_id}`;
       const sameGeneration = current.generation === null
         ? not(exists(db.select({ id: recovery.videoId }).from(recovery).where(eq(recovery.videoId, videoId))))

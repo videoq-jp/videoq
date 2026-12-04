@@ -52,9 +52,9 @@ def _load_searchapi_key(user_id: str) -> str | None:
 
 def _enqueue_indexing(video_id: int, parent_job_id: str, *, retry_generation: str | None = None) -> None:
     payload = {"video_id": video_id}
-    if retry_generation is not None:
-        payload["retry_generation"] = retry_generation
     next_job_id = child_job_id(parent_job_id, JOB_INDEX_VIDEO_TRANSCRIPT, payload)
+    if retry_generation is not None:
+        next_job_id = f"yt-retry:{retry_generation}:{next_job_id}"
     message_id = enqueue_job(JOB_INDEX_VIDEO_TRANSCRIPT, payload, job_id=next_job_id)
     if message_id:
         return
@@ -63,6 +63,10 @@ def _enqueue_indexing(video_id: int, parent_job_id: str, *, retry_generation: st
 
 def transcribe_video(video_id: int, *, job_id: str | None = None, retry_generation: str | None = None) -> None:
     """Select the runtime adapter and execute the transcription lifecycle."""
+    if retry_generation is None and job_id:
+        import re
+        match = re.fullmatch(r"yt-retry:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):[0-9a-f-]{1,64}", job_id)
+        retry_generation = match.group(1) if match else None
     logger.info("Transcription task started for video ID: %d", video_id)
     if uses_internal_persistence():
         from worker_python.tasks.cloud_transcription import transcribe_cloud_video

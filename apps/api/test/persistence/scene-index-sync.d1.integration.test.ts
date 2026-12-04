@@ -155,7 +155,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await fixture.database.prepare("SELECT pending_vectors FROM scene_index_runs WHERE id='visibility'").first("pending_vectors")).toBe(0);
     expect(upsert).toHaveBeenCalledTimes(3);
     expect(await fixture.database.prepare("SELECT count(*) AS n FROM external_tasks").first("n")).toBe(1);
-    expect(JSON.parse((await fixture.database.prepare("SELECT payload FROM external_tasks").first<string>("payload"))!)).toMatchObject({ message: { type: "index_video_transcript", payload: { video_id: 1, ...(generation ? { retry_generation: generation } : {}) } } });
+    expect(JSON.parse((await fixture.database.prepare("SELECT payload FROM external_tasks").first<string>("payload"))!)).toMatchObject({ message: { type: "index_video_transcript", payload: { video_id: 1 }, ...(generation ? { job_id: expect.stringMatching(new RegExp('^yt-retry:' + generation + ':')) } : {}) } });
     expect(await finish()).toBe("completed");
     expect(await finish()).toBe("completed");
     expect((await sync()).claimed).toBe(0);

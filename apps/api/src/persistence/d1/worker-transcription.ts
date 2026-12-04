@@ -1,4 +1,4 @@
-import { YOUTUBE_AUTOMATIC_ATTEMPT_LIMIT } from '../../domain/media/youtube-retry-policy';
+import { YOUTUBE_AUTOMATIC_ATTEMPT_LIMIT, youtubeRecoveryJobId } from '../../domain/media/youtube-retry-policy';
 import { and, eq, exists, inArray, isNull, isNotNull, sql } from "drizzle-orm";
 import { createD1Connection } from "../../db/d1/connection";
 import {
@@ -169,8 +169,7 @@ export function createD1WorkerTranscriptionRepository(
       ).saveTranscript;
       const message = buildJobMessage("index_video_transcript", {
         video_id: input.videoId,
-        ...(input.retryGeneration ? { retry_generation: input.retryGeneration } : {}),
-      });
+      }, input.retryGeneration ? youtubeRecoveryJobId(input.retryGeneration, crypto.randomUUID()) : undefined);
       const result = await runD1Batch<{ status: string }>(database, [
         db.insert(receipts).select(
           db

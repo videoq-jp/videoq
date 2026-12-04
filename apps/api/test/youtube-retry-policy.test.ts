@@ -39,3 +39,13 @@ it('expires individual manual attempts instead of resetting the entire budget at
   if (!replacement.allowed) throw Error('The oldest attempt has expired');
   expect(youtubeManualRetry(replacement.budget, now + YOUTUBE_MANUAL_RETRY_WINDOW_MS + 30_000)).toEqual({ allowed: false, reason: 'daily_limit', retryAfterSeconds: 30 });
 });
+
+it('round-trips a generation through the existing identity without changing the job payload', async () => {
+  const { youtubeRecoveryJobId, youtubeRecoveryGeneration } = await import('../src/domain/media/youtube-retry-policy');
+  const generation = '12345678-1234-1234-1234-123456789abc';
+  const id = youtubeRecoveryJobId(generation, 'a'.repeat(64));
+  expect(id.length).toBeLessThanOrEqual(128);
+  expect(youtubeRecoveryGeneration(id)).toBe(generation);
+  expect(youtubeRecoveryGeneration('an-existing-job-id')).toBeNull();
+  expect(youtubeRecoveryGeneration('yt-retry:invalid:123')).toBeNull();
+});

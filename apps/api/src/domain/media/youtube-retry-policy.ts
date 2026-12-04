@@ -41,3 +41,12 @@ export function youtubeAutomaticRetry(errorCode: string | null, attempts: number
   return attempts < YOUTUBE_AUTOMATIC_ATTEMPT_LIMIT &&
     (errorCode === 'YOUTUBE_PROVIDER_UNAVAILABLE' || errorCode === 'TRANSCRIPTION_FAILED');
 }
+
+const retryJobPrefix = 'yt-retry:';
+/** Existing job identity carries recovery ownership without changing the wire payload/hash. */
+export function youtubeRecoveryJobId(generation: string, identity: string): string {
+  return `${retryJobPrefix}${generation}:${identity}`;
+}
+export function youtubeRecoveryGeneration(jobId: string): string | null {
+  return /^yt-retry:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):[0-9a-f-]{1,64}$/.exec(jobId)?.[1] ?? null;
+}

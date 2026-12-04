@@ -1,3 +1,4 @@
+import { youtubeRecoveryGeneration } from '../../domain/media/youtube-retry-policy';
 import { executeBackgroundJob, canonicalBackgroundJob, type BackgroundJob } from '../../application/background-job';
 import { executeLeasedAccountDeletion } from '../../application/search-index-execution';
 import { createJobRepository, createReindexRepository, stepWorkerAccountDeletion } from '../../persistence/factory';
@@ -46,7 +47,7 @@ export async function runBackgroundJob(env: Bindings, input: unknown, signal?: A
       await indexTranscript(env, job.payload.video_id, {
         finishIndexing: job.type === 'index_video_transcript',
         allowEmpty: job.type === 'index_video_transcript' && job.payload.allow_empty,
-        retryGeneration: job.type === 'index_video_transcript' ? job.payload.retry_generation ?? null : undefined,
+        retryGeneration: job.type === 'index_video_transcript' ? youtubeRecoveryGeneration(job.job_id) : undefined,
       }, signal);
     },
   });

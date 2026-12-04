@@ -67,6 +67,6 @@ it('persists a generation per admission, enforces cooldown/daily limits, and res
     expect((await repo.retryYoutube(1, 'owner')).accepted).toBe(true);
     expect(await fixture.database.prepare('SELECT manual_attempts FROM video_youtube_recovery WHERE video_id=1').first<number>('manual_attempts')).toBe(5);
     const payloads = await fixture.database.prepare('SELECT payload FROM external_tasks').all<{ payload: string }>();
-    expect(payloads.results.every(p => typeof JSON.parse(p.payload).message.payload.retry_generation === 'string')).toBe(true);
+    expect(payloads.results.every(p => JSON.parse(p.payload).message.job_id.startsWith('yt-retry:'))).toBe(true);
   } finally { await fixture.dispose(); }
 });

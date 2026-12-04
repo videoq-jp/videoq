@@ -22,7 +22,7 @@ const url = process.env.PERSISTENCE_TEST_DATABASE_URL;
     expect(results.filter(r => r.accepted)).toHaveLength(1);
     expect((await pool.query('SELECT status,error_message FROM videos')).rows).toEqual([{ status: 'pending', error_message: '' }]);
     expect((await pool.query('SELECT payload FROM external_tasks')).rows).toEqual([
-      { payload: { message: expect.objectContaining({ type: 'transcribe_video', payload: expect.objectContaining({ video_id: 1, retry_generation: expect.any(String) }) }) } },
+      { payload: { message: expect.objectContaining({ type: 'transcribe_video', job_id: expect.stringMatching(/^yt-retry:/), payload: { video_id: 1 } }) } },
     ]);
     now += 60_000;
     await pool.query(`UPDATE videos SET status='error',error_message='YOUTUBE_AUTH_FAILED';
