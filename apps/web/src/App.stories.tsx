@@ -703,7 +703,7 @@ export const HomeNavigation: Story = {
       await userEvent.keyboard('{Enter}');
     }
     await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.home') }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('home.welcome.greeting', { username: api.auth.profile!.username }) });
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.list.title') });
     await expect(canvas.getByRole('link', { name: 'VideoQ' }).closest('header')).toBe(header);
     await expect(canvas.getByRole('contentinfo')).toBe(footer);
     await expect(canvas.getByRole('main')).toBe(main);
@@ -735,7 +735,7 @@ export const CoursesCaseInsensitive: Story = {
     }
     await expect(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
     await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.home') }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('home.welcome.greeting', { username: api.auth.profile!.username }) });
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.list.title') });
     await expect(canvas.getByRole('link', { name: 'VideoQ' }).closest('header')).toBe(header);
     await expect(canvas.getByRole('main')).toBe(main);
     await expect(canvas.getByRole('contentinfo')).toBe(footer);
@@ -909,7 +909,7 @@ export const EncodedLocaleVideoMobile: Story = {
     const canvas = within(context.canvasElement);
     await expect(i18n.language).toBe('en');
     await context.userEvent.click(canvas.getByRole('link', { name: 'VideoQ' }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('navigation.videoLibrary') });
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.list.title') });
   },
 };
 

@@ -34,6 +34,6 @@ export function videoLibraryData() {
 }
 export async function videoLibraryLoader() {
   const model = await videoLibraryData();
-  const metadata = { title: requestScope().locale === 'en' ? 'Library | VideoQ' : '動画一覧 | VideoQ' };
+  const metadata = { title: requestScope().locale === 'en' ? 'Home | VideoQ' : 'ホーム | VideoQ' };
   return model.listUnavailable ? data(metadata, { status: 503 }) : metadata;
 }

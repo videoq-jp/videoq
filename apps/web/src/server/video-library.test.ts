@@ -16,7 +16,7 @@ describe('server video library', () => {
   it('renders from one initial batch, shares account/loader reads, and exposes only metadata in loaderData', async () => {
     const { scope, fetchApi } = setup('?q=講義&status=completed&ordering=title_asc&tags=3,1,3');
     await withRequestScope(scope, async () => {
-      expect(await videoLibraryLoader()).toEqual({ title: 'Library | VideoQ' });
+      expect(await videoLibraryLoader()).toEqual({ title: 'Home | VideoQ' });
       const [first, second, account] = await Promise.all([videoLibraryData(), videoLibraryData(), accountData()]);
       expect(first).toBe(second); expect(first.account).toBe(account);
       expect(first.query.tags).toEqual([1, 3]);
@@ -73,7 +73,7 @@ describe('server video library', () => {
       expect(model.query.status).toBe('completed');
       expect(model.account.id).toBe('member');
       const result = await videoLibraryLoader();
-      expect(result).toMatchObject({ data: { title: 'Library | VideoQ' }, init: { status: 503 } });
+      expect(result).toMatchObject({ data: { title: 'Home | VideoQ' }, init: { status: 503 } });
       expect(JSON.stringify(result)).not.toContain('private upstream');
     });
   });

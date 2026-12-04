@@ -4,9 +4,9 @@ import { createRequestScope, withRequestScope } from './request-scope.server';
 import { dashboardData, dashboardLoader } from './dashboard.server';
 import { serverTranslations } from './translations.server';
 
-function scope(identity: string | null, locale: 'ja' | 'en' = 'ja', preference?: 'ja' | 'en') {
+function scope(identity: string | null, locale: 'ja' | 'en' = 'ja', preference?: 'ja' | 'en', search = '') {
   const fetchApi = vi.fn((request: Request) => api.fetch(request));
-  const context = createRequestScope(new Request(`https://web.example.test/${locale === 'en' ? 'en/' : ''}`, {
+  const context = createRequestScope(new Request(`https://web.example.test/${locale === 'en' ? 'en/' : ''}${search}`, {
     headers: identity ? { Cookie: `better-auth.session_token=${identity}${preference ? `; videoq.locale=${preference}` : ''}` } : {},
   }), { apiOrigin: 'https://api.example.test', fetchApi, release: 'dashboard-test', environment: 'test' });
   return { context, fetchApi };
@@ -16,7 +16,6 @@ describe('server dashboard initial reads', () => {
   it('shares loader/render data within one request and keeps independent reads in one batch', async () => {
     const { context, fetchApi } = scope('member');
     await withRequestScope(context, async () => {
-      expect(await dashboardLoader()).toEqual({ title: 'ホーム | VideoQ' });
       const [first, second] = await Promise.all([dashboardData(), dashboardData()]);
       expect(first).toBe(second);
       expect(first.account.username).toBe('計測ユーザー');
@@ -72,10 +71,28 @@ describe('server dashboard initial reads', () => {
       try { await dashboardLoader(); throw new Error('Expected preference redirect'); }
       catch (error) {
         expect(error).toBeInstanceOf(Response);
-        expect((error as Response).headers.get('Location')).toBe('/en/');
+        expect((error as Response).headers.get('Location')).toBe('/en/videos');
       }
     });
     expect(fetchApi).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([['ja', '/videos'], ['en', '/en/videos']] as const)('redirects authenticated %s home without loading private aggregates', async (locale, target) => {
+    const { context, fetchApi } = scope('member', locale);
+    try { await withRequestScope(context, dashboardLoader); throw new Error('Expected home redirect'); }
+    catch (error) {
+      expect(error).toBeInstanceOf(Response);
+      expect((error as Response).status).toBe(302);
+      expect((error as Response).headers.get('Location')).toBe(target);
+    }
+    expect(fetchApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves video filters and the upload action through the server home redirect', async () => {
+    const { context } = scope('member', 'en', undefined, '?q=matrix&tags=2&upload=true');
+    await expect(withRequestScope(context, dashboardLoader)).rejects.toMatchObject({ status: 302 });
+    try { await withRequestScope(context, dashboardLoader); }
+    catch (error) { expect((error as Response).headers.get('Location')).toBe('/en/videos?q=matrix&tags=2&upload=true'); }
   });
 
   it('does not expose an unavailable API response after valid authentication', async () => {

@@ -176,8 +176,7 @@ export function AppNav({ activePage }: AppNavProps) {
     authRequired?: boolean;
     adminRequired?: boolean;
   }[] = [
-    { href: '/', label: t('navigation.home'), key: 'home' },
-    { href: '/videos', label: t('navigation.videoLibrary'), key: 'videoLibrary', authRequired: true },
+    { href: isAuthenticated ? '/videos' : '/', label: t('navigation.home'), key: isAuthenticated ? 'videoLibrary' : 'home' },
     { href: '/videos/courses', label: t('navigation.coursesNav'), key: 'courses', authRequired: true },
     { href: '/pricing', label: t('navigation.pricing'), key: 'pricing' },
     { href: '/settings', label: t('navigation.settings'), key: 'settings', authRequired: true },
@@ -202,7 +201,7 @@ export function AppNav({ activePage }: AppNavProps) {
     <AppHeaderView headerRef={headerRef}
       brand={(
             <Link
-              href="/"
+              href={isAuthenticated ? '/videos' : '/'}
               reloadDocument={documentHome}
               className="site-header-logo text-std-20B-150"
             >

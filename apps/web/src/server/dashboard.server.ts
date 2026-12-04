@@ -34,7 +34,11 @@ async function readDashboard() {
       hasCourseVideos: (ownedCourse?.video_count ?? 0) > 0, hasAskedQuestion: (history?.meta.total ?? 0) > 0 }) };
 }
 
+/** Authenticated home is the canonical video library; never reads dashboard aggregates. */
 export async function dashboardLoader() {
-  await dashboardData();
-  return { title: requestScope().locale === 'en' ? 'Home | VideoQ' : 'ホーム | VideoQ' };
+  const scope = requestScope();
+  const session = await scope.session();
+  if (!session) throw redirect(scope.locale === 'en' ? '/en/' : '/', { headers: { 'X-Remix-Reload-Document': 'true' } });
+  const englishPreference = scope.locale === 'ja' && (scope.request.headers.get('Cookie') ?? '').split(';').some(part => part.trim() === 'videoq.locale=en');
+  throw redirect(`${scope.locale === 'en' || englishPreference ? '/en' : ''}/videos${new URL(scope.request.url).search}`);
 }

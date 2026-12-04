@@ -22,13 +22,13 @@ export function ServerAppShell({ locale, t, admin, path, search = '', children }
   locale: 'ja' | 'en'; t: TFunction; admin: boolean; path: string; search?: string; children: ReactNode;
 }) {
   const href = (value: string) => localizedPath(value, locale);
-  const nav = [['/', 'home'], ['/videos', 'videoLibrary'], ['/videos/courses', 'coursesNav'], ...(features.billing ? [['/pricing', 'pricing']] : []), ['/settings', 'settings'], ...(admin ? [['/admin', 'admin']] : [])];
+  const nav = [['/videos', 'home'], ['/videos/courses', 'coursesNav'], ...(features.billing ? [['/pricing', 'pricing']] : []), ['/settings', 'settings'], ...(admin ? [['/admin', 'admin']] : [])];
   const footerLinks = [['/', 'navigation.home'], ...(features.marketing ? [['/pricing', 'navigation.pricing'], ['/guides', 'navigation.guides'], ['/terms', 'legal.terms.title'], ['/privacy', 'legal.privacy.title'], ['/refund', 'legal.refund.title'], ['/legal', 'legal.scta.shortTitle']] : []), ['/login', 'auth.login.submit'], ...(features.publicSignup ? [['/signup', 'auth.signup.submit']] : [])];
   const logout = (className: string) => <LogoutButton login={href('/login')} label={t('navigation.logout')} failureLabel={t('navigation.logoutFailed')} className={className} />;
   return <div className="flex min-h-screen flex-col bg-background text-solid-gray-800">
     <ApplicationHeader localeHrefs={{ ja: localizedPath(path, 'ja') + search, en: localizedPath(path, 'en') + search }}>
       <AppHeaderView
-        brand={<ApplicationLink to={href('/')} className="site-header-logo text-std-20B-150"><BrandLogo /></ApplicationLink>}
+        brand={<ApplicationLink to={href('/videos')} className="site-header-logo text-std-20B-150"><BrandLogo /></ApplicationLink>}
         navigation={<nav className="site-header-desktop" aria-label={t('navigation.menu')}><ul className="site-header-menu">{nav.map(([target, label]) => <li key={target} className="shrink-0"><ApplicationLink to={href(target)} className="site-header-item" aria-current={target === path ? 'page' : undefined}>{t(`navigation.${label}`)}</ApplicationLink></li>)}</ul></nav>}
         language={<HeaderLanguageRoot><LanguageSelector>
           <HeaderToggle kind="language"><LanguageSelectorButton className="site-header-language"><LanguageSelectorGlobeIcon /><span>Language</span><HeaderLanguageArrow><SiteLanguageArrowIcon className="transition-transform" /></HeaderLanguageArrow></LanguageSelectorButton></HeaderToggle>

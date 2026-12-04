@@ -1,21 +1,18 @@
 import { useAuthSession } from '@/lib/authSession';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { isOnprem } from '@/lib/deployment';
+import { addLocalePrefix, useLocale } from '@/lib/i18n';
 import LandingPage from '@/pages/LandingPage';
-
-import { lazy, Suspense } from 'react';
-import { HomeDashboardPending } from '@/components/home/HomeDashboardLayout';
-const HomeDashboard = lazy(() => import('@/pages/HomeDashboard'));
 
 export default function HomePage() {
   const session = useAuthSession();
-
-  // Public content is ready immediately, including while the cookie session is checked.
+  const locale = useLocale();
+  const location = useLocation();
+  // Keep the public landing ready while an anonymous cookie session is checked.
   if (!session.data?.user) {
-    if (isOnprem) return session.isPending ? <LoadingSpinner fullScreen /> : <Navigate to="/login" replace />;
+    if (isOnprem) return session.isPending ? <LoadingSpinner fullScreen /> : <Navigate to={addLocalePrefix('/login', locale)} replace />;
     return <LandingPage />;
   }
-
-  return <Suspense fallback={<HomeDashboardPending username={session.data.user.username ?? undefined} />}><HomeDashboard /></Suspense>;
+  return <Navigate to={addLocalePrefix('/videos', locale) + location.search + location.hash} replace />;
 }

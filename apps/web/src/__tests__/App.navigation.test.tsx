@@ -11,18 +11,6 @@ vi.unmock('react-i18next');
 vi.unmock('@/lib/i18n');
 vi.unmock('@/components/layout/AppNav');
 
-const dashboardModule = vi.hoisted(() => {
-  let finish!: () => void;
-  const ready = new Promise<void>((resolve) => { finish = resolve; });
-  return { ready, finish, requested: false, imported: undefined as Promise<unknown> | undefined };
-});
-vi.mock('@/pages/HomeDashboard', async (importOriginal) => {
-  dashboardModule.requested = true;
-  dashboardModule.imported = importOriginal();
-  await dashboardModule.ready;
-  return dashboardModule.imported;
-});
-
 const renderFailure = vi.hoisted(() => ({ enabled: false }));
 vi.mock('@/pages/LegalPage', async (importOriginal) => {
   const { default: LegalPage } = await importOriginal<typeof import('@/pages/LegalPage')>();
@@ -41,7 +29,7 @@ const listVideos = vi.fn();
 const listCourses = vi.fn();
 
 beforeAll(async () => {
-  // Only HomeDashboard's module delay is under test. Prepare other modules before
+  // Prepare route modules before
   // testing API delays so cold transforms cannot consume assertion timeouts.
   await Promise.all([
     import('@/pages/PricingPage'), import('@/pages/VideoLibraryPage'),
@@ -51,7 +39,6 @@ beforeAll(async () => {
   ]);
 });
 
-afterEach(() => { if (dashboardModule.requested) dashboardModule.finish(); });
 
 beforeEach(async () => {
   localStorage.removeItem('videoq.locale');
@@ -102,7 +89,6 @@ it.each(['/', '/en/'])('renders the landing page immediately while the session i
 
   expect(heading).toHaveTextContent(i18n.t('landing.title'));
   expect(screen.queryByText(i18n.t('common.messages.loading'))).not.toBeInTheDocument();
-  expect(dashboardModule.requested).toBe(false);
   expect(getAccount).not.toHaveBeenCalled();
   expect(listVideos).not.toHaveBeenCalled();
   expect(listCourses).not.toHaveBeenCalled();
@@ -122,30 +108,19 @@ function expectsNativeDocument(link: HTMLElement) {
   expect(prevented).toBe(false);
 }
 
-it('keeps the same layout and intercepts navigation while the dashboard module loads', async () => {
+it('uses one authenticated home link and preserves the layout when opening the video home', async () => {
   renderApp();
   await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
   const nav = primaryNav();
-  const header = nav.closest('header')!;
   const footer = screen.getByRole('contentinfo');
-
-  // A cancelled anchor default proves the router handled this instead of a document navigation.
+  expect(homeLink()).toHaveAttribute('href', '/videos');
   expect(fireEvent.click(homeLink())).toBe(false);
-  await waitFor(() => expect(dashboardModule.requested).toBe(true));
-  expect(window.location.pathname).toBe('/');
-  expect(within(screen.getByRole('main')).getAllByRole('progressbar', { name: i18n.t('common.messages.loading') }).length).toBeGreaterThan(0);
-  expect(primaryNav()).toBe(nav);
+  await screen.findByRole('heading', { name: i18n.t('videos.list.title'), level: 1 });
+  expect(window.location.pathname).toBe('/videos');
   expect(homeLink()).toHaveAttribute('aria-current', 'page');
-  const menuButton = within(header).getByRole('button', { name: i18n.t('navigation.menu') });
-  fireEvent.click(menuButton);
-
-  // Cold module transforms can take longer than the DOM assertion timeout when
-  // the full suite runs. Await that work separately from the deliberate delay.
-  await act(async () => { await dashboardModule.imported; dashboardModule.finish(); });
-  await screen.findByRole('heading', { name: i18n.t('home.welcome.greeting', { username: profile.username }), level: 1 });
+  expect(within(nav).queryByRole('link', { name: i18n.t('navigation.videoLibrary') })).not.toBeInTheDocument();
   expect(primaryNav()).toBe(nav);
   expect(screen.getByRole('contentinfo')).toBe(footer);
-  expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 });
 
 it.each(['account', 'videos', 'courses'] as const)(
@@ -158,13 +133,13 @@ it.each(['account', 'videos', 'courses'] as const)(
     await waitFor(() => expect(handler).toHaveBeenCalled());
     const nav = primaryNav();
     const footer = screen.getByRole('contentinfo');
-    expect(within(screen.getByRole('main')).getAllByRole('progressbar', { name: i18n.t('common.messages.loading') }).length).toBeGreaterThan(0);
+    if (resource === 'videos') expect(within(screen.getByRole('main')).getAllByRole('progressbar', { name: i18n.t('common.messages.loading') }).length).toBeGreaterThan(0);
     const trigger = within(nav.closest('header')!).getByRole('button', { name: i18n.t('navigation.menu') });
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     await act(async () => { finish(resource === 'account' ? profile : emptyPage); });
-    await screen.findByRole('heading', { name: i18n.t('home.welcome.greeting', { username: profile.username }), level: 1 });
+    await screen.findByRole('heading', { name: i18n.t('videos.list.title'), level: 1 });
     expect(primaryNav()).toBe(nav);
     expect(screen.getByRole('contentinfo')).toBe(footer);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -178,14 +153,14 @@ it.each(['ja', 'en'] as const)('preserves the layout across standard pages and h
   const nav = primaryNav();
   const footer = screen.getByRole('contentinfo');
   for (const [label, path, title] of [
-    ['navigation.home', '/', 'home.welcome.greeting'],
-    ['navigation.videoLibrary', '/videos', 'videos.list.title'],
+    ['navigation.home', '/videos', 'videos.list.title'],
     ['navigation.coursesNav', '/videos/courses', 'videos.courses.title'],
   ]) {
     const link = within(nav).getByRole('link', { name: i18n.t(label) });
     expect(fireEvent.click(link)).toBe(false);
     await screen.findByRole('heading', { name: i18n.t(title, { username: profile.username }), level: 1 });
     expect(window.location.pathname).toBe(locale === 'en' ? `/en${path}` : path);
+    if (path === '/videos') expect(document.title).toBe(`${i18n.t('videos.list.title')} | VideoQ`);
     expect(link).toHaveAttribute('aria-current', 'page');
     expect(primaryNav()).toBe(nav);
     expect(screen.getByRole('contentinfo')).toBe(footer);
@@ -321,7 +296,7 @@ it('keeps the admin layout visible during the authentication check', async () =>
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   expect(within(screen.getByRole('main')).getAllByRole('progressbar', { name: i18n.t('common.messages.loading') }).length).toBeGreaterThan(0);
   fireEvent.click(homeLink());
-  await waitFor(() => expect(window.location.pathname).toBe('/'));
+  await waitFor(() => expect(window.location.pathname).toBe('/videos'));
   expect(primaryNav()).toBe(nav);
 });
 
@@ -358,7 +333,7 @@ it('contains a page render error inside the layout and recovers on navigation', 
     const nav = primaryNav();
     const footer = screen.getByRole('contentinfo');
     fireEvent.click(homeLink());
-    await screen.findByRole('heading', { name: i18n.t('home.welcome.greeting', { username: profile.username }), level: 1 });
+    await screen.findByRole('heading', { name: i18n.t('videos.list.title'), level: 1 });
     expect(primaryNav()).toBe(nav);
     expect(screen.getByRole('contentinfo')).toBe(footer);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

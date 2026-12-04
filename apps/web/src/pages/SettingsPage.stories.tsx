@@ -186,8 +186,8 @@ export const UsageCounts: Story = {
     // browser check covers the jump; here assert its target and rendered data.
     await expect(canvas.getByRole('link', { name: i18n.t('home.usage.title') })).toHaveAttribute('href', '#usage');
     const usage = canvas.getByRole('region', { name: i18n.t('home.usage.title') });
-    await expect(within(usage).getByText('216')).toBeVisible();
-    await expect(within(usage).getByText('30')).toBeVisible();
+    await expect(await within(usage).findByText('216')).toBeVisible();
+    await expect(await within(usage).findByText('30')).toBeVisible();
     await expect(within(usage).getByText(i18n.t('quota.usage.monthlyUpload'))).toBeVisible();
   },
 };

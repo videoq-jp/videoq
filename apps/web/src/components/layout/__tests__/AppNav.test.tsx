@@ -172,9 +172,9 @@ describe('AppNav - no authenticated user (empty cache)', () => {
 })
 
 describe('AppNav - authenticated user (cache populated)', () => {
-  it('shows videos nav link', () => {
+  it('shows one video-home nav link', () => {
     renderWithUser(<AppNav />)
-    expect(within(getPrimaryNav()).getByText('navigation.videoLibrary')).toBeInTheDocument()
+    expect(within(getPrimaryNav()).getByText('navigation.home')).toHaveAttribute('href', '/videos')
   })
 
   it('shows courses nav link', () => {
@@ -206,16 +206,16 @@ describe('AppNav - auth cache uninitialized (fetches from API)', () => {
   it('loads app profile via getMeOrNull only when BA session exists', async () => {
     render(<AppNav />)
     await waitFor(() => {
-      expect(within(getPrimaryNav()).getByText('navigation.videoLibrary')).toBeInTheDocument()
+      expect(within(getPrimaryNav()).getByText('navigation.home')).toHaveAttribute('href', '/videos')
     })
-    expect(getAccount).toHaveBeenCalled()
+    await waitFor(() => expect(getAccount).toHaveBeenCalled())
   })
 
   it('shows authenticated menu after fetching user from API when cache is empty', async () => {
     getAccount.mockResolvedValue({ id: '1', username: 'testuser' })
     render(<AppNav />)
     await waitFor(() => {
-      expect(within(getPrimaryNav()).getByText('navigation.videoLibrary')).toBeInTheDocument()
+      expect(within(getPrimaryNav()).getByText('navigation.home')).toHaveAttribute('href', '/videos')
     })
     expect(screen.queryByText('auth.login.submit')).not.toBeInTheDocument()
   })

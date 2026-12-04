@@ -31,10 +31,10 @@ export function performanceScenario(name, { web, repetitions = 3 }) {
       } },
     ] },
     dashboard: { ...common, baseUrl: authenticated, path: '/', ready: textReady('計測用の講義動画'), interactions: [
-      { name: 'client-navigation-to-library', run: async page => {
-        await page.click('main a[href="/videos"]', { label: 'Open video library' });
-        await page.waitForURL('**/videos');
-        await page.waitForSelector('input[aria-label="動画を検索..."]');
+      { name: 'client-navigation-from-home-to-courses', run: async page => {
+        await page.click('header a[href="/videos/courses"]', { label: 'Open video courses' });
+        await page.waitForURL('**/videos/courses');
+        await page.waitForSelector('[data-course-card]');
       } },
     ] },
     library: { ...common, baseUrl: authenticated, path: '/videos', ready: textReady('計測用の講義動画'), interactions: [

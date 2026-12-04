@@ -134,6 +134,7 @@ function resolvePageCopy(
   pathname: string,
   t: ReturnType<ReturnType<typeof useTranslation>['i18n']['getFixedT']>,
 ): { title: string; description: string } {
+  if (/^\/videos\/?$/i.test(pathname)) return { title: `${t('videos.list.title')} | VideoQ`, description: t('site.description') };
   const key = pageMetaKey(pathname);
   if (key === 'pricing') {
     return { title: `${t('pricing.title')} | VideoQ`, description: t('pricing.subtitle') };

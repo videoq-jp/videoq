@@ -1,3 +1,4 @@
+import { HomeLocalePreference } from './ApplicationLink';
 import { Suspense } from 'react';
 import { ServerLibraryGuide } from './ServerLibraryGuide';
 import { videoLibraryData } from '../server/video-library.server';
@@ -26,6 +27,7 @@ export async function ServerVideoLibrary() {
   const empty = !model.listUnavailable && videos.meta.total === 0 && !filtered;
   const toolbar = !empty || tags.length > 0;
   return <LibraryDialogsProvider locale={scope.locale} labels={{ upload: t('videos.list.uploadButton'), tags: t('videos.list.manageTags'), loading: t('common.messages.loading'), failure: t('common.messages.connectionFailed'), retry: t('settings.retry') }}>
+    <HomeLocalePreference locale={scope.locale} path="/videos" />
     <BrowsePageHeader title={t('videos.list.title')} description={t(filtered ? 'videos.list.filteredCount' : 'videos.list.managingCount', { count: videos.meta.total })} action={<ServerLibraryAction kind="upload" label={t('videos.list.uploadButton')} className="shrink-0" />} />
     <Suspense fallback={null}><ServerLibraryGuide userId={model.account.id} /></Suspense>
     {toolbar && <>

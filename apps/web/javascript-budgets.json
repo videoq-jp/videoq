@@ -120,7 +120,7 @@
       "name": "dashboard",
       "path": "/ (authenticated)",
       "html": "app-shell.html",
-      "source": "/src/pages/HomeDashboard.tsx",
+      "source": "/src/pages/VideoLibraryPage.tsx",
       "regressionLimitGzipBytes": 417000,
       "targetGzipBytes": 150000,
       "forbiddenModules": [],

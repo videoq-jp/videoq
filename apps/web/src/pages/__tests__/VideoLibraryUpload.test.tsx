@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { apiClient } from '@/lib/api'
 import { useAuthSession } from '@/lib/authSession'
 import VideoLibraryPage from '../VideoLibraryPage'
-import HomePage from '../HomePage'
+import SettingsPage from '../SettingsPage'
 
 vi.mock('@/lib/videoCompression', () => ({
   supportsVideoCompression: () => true,
@@ -17,7 +17,7 @@ describe('video library uploads', () => {
   })
 
   it.each(['file', 'youtube'] as const)(
-    'refreshes videos after a %s upload and loads usage when returning home, without refreshing the session',
+    'refreshes videos after a %s upload and loads usage from settings, without refreshing the session',
     async (source) => {
       let uploaded = false
       const video = {
@@ -48,6 +48,9 @@ describe('video library uploads', () => {
       globalThis.__setTrpcHandler('tags.list', () => ({
         data: [], meta: { total: 0, limit: 100, offset: 0 },
       }))
+      globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
+      globalThis.__setTrpcHandler('account.integrationApiKeys', () => [])
+      globalThis.__setTrpcHandler('account.connectedApps', () => [])
       globalThis.__setTrpcHandler('courses.list', () => ({
         data: [], meta: { total: 0, limit: 24, offset: 0 },
       }))
@@ -83,8 +86,8 @@ describe('video library uploads', () => {
       expect(sessionRefetch).not.toHaveBeenCalled()
       expect(getAccount).toHaveBeenCalledTimes(1)
 
-      globalThis.__setMockPathname('/')
-      rerender(<HomePage />)
+      globalThis.__setMockPathname('/settings')
+      rerender(<SettingsPage />)
       await waitFor(() => expect(getAccount).toHaveBeenCalledTimes(2))
       await screen.findByText(/2\.0/)
       await waitFor(() => expect(getCounts).toHaveBeenCalledTimes(2))

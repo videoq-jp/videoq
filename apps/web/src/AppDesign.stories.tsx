@@ -88,7 +88,7 @@ type Story = StoryObj<typeof meta>;
 const guest = { api: { auth: authFixtures.loggedOut } };
 const compact = { compactTitle: true };
 
-export const Home: Story = { parameters: { pathname: '/' } };
+export const Home: Story = { parameters: { pathname: '/', browseTitle: true } };
 export const HomeMobile: Story = { ...Home, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const HomeEnglishMobile: Story = { ...Home, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
