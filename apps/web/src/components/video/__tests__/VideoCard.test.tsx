@@ -38,6 +38,17 @@ describe('VideoCard', () => {
     description: 'Test description',
   }
 
+  it('uses the browse presentation only when requested, summarizing tags at the same video destination', () => {
+    const tags = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: `Subject ${i + 1}`, color: 'blue' }));
+    const { container } = render(<VideoCard video={{ ...mockVideo, tags }} variant="browse" />);
+    expect(container.querySelector('[data-browse-card]')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Test Video' })).toHaveAttribute('href', '/videos/1');
+    expect(screen.getByText('Subject 1')).toBeInTheDocument();
+    expect(screen.getByText('Subject 2')).toBeInTheDocument();
+    expect(screen.queryByText('Subject 3')).not.toBeInTheDocument();
+    expect(screen.getByText('videos.list.moreTags {"count":4}')).toBeInTheDocument();
+  });
+
   it('should render video card with title', () => {
     render(<VideoCard video={mockVideo} />)
 

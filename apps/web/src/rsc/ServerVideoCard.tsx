@@ -5,8 +5,10 @@ import { features } from '../lib/deployment';
 import { API_URL } from '../lib/apiConfig';
 import { localizedPath } from '../lib/seo';
 import { getStatusLabel, getVideoDisplayStatus } from '../lib/utils/video';
-import { VideoCardView, VideoPlaceholder, MissingVideoPlaceholder } from '../components/video/VideoCardView';
-import { TagBadgeView } from '../components/video/TagBadgeView';
+import { StatusBadgeWithIcon } from '../components/video/VideoCardView';
+import { VideoPlaceholder, MissingVideoPlaceholder } from '../components/video/VideoCardView';
+import { BrowseCard } from '../components/browse/BrowseCard';
+import { BrowseVideoMetadata } from '../components/browse/BrowseVideoMetadata';
 import { ApplicationLink } from './ApplicationLink';
 import { LocalizedTime } from './LocalizedTime';
 import { LibraryThumbnail } from './LibraryThumbnail';
@@ -23,9 +25,8 @@ export function ServerVideoCard({ video, locale, t, presentation }: { video: Vid
     : video.file ? <LibraryThumbnail src={mediaUrl(video.file)}>{presentation?.previewPlaceholder ?? <VideoPlaceholder />}</LibraryThumbnail>
       : <div className="relative h-full w-full overflow-hidden bg-solid-gray-100">{presentation?.missingPlaceholder ?? <MissingVideoPlaceholder />}</div>;
   const status = getVideoDisplayStatus(video);
-  return <ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} className="block no-underline"><VideoCardView title={video.title} thumbnail={thumbnail}
-    date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />}
-    tags={presentation ? undefined : video.tags?.length ? video.tags.map(tag => <TagBadgeView key={tag.id} tag={tag} size="sm" />) : undefined}
-    tagContent={presentation?.tagContent} status={status} statusLabel={t(getStatusLabel(status))} statusContent={presentation?.statusContent}
-  /></ApplicationLink>;
+  return <BrowseCard kind="video" title={video.title} primaryLink={<ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} />} image={thumbnail}
+    metadata={<BrowseVideoMetadata date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />} tags={video.tags} tagContent={presentation?.tagContent} moreLabel={t('videos.list.moreTags', { count: (video.tags?.length ?? 0) - 2 })} />}
+    status={presentation?.statusContent ?? <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} />}
+  />;
 }

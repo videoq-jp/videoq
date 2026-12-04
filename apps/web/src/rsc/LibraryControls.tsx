@@ -20,7 +20,7 @@ export function LibraryControls({ query, inputValue, children }: { query: Librar
     const input = root.current?.querySelector<HTMLInputElement>('input[name=q]');
     if (input) input.value = inputValue;
   }, [inputValue]);
-  const update = (updates: Record<string, string | null>) => {
+  const update = (updates: Record<string, string | null>, replace = false) => {
     clearTimeout(timer.current);
     const next = new URLSearchParams(search);
     next.delete('page');
@@ -28,15 +28,16 @@ export function LibraryControls({ query, inputValue, children }: { query: Librar
     for (const [key, value] of Object.entries({ q: input?.value ?? inputValue, ...updates })) {
       if (value === null || value === '') next.delete(key); else next.set(key, value);
     }
-    setSearch(next, { replace: true, preventScrollReset: true });
+    setSearch(next, { replace, preventScrollReset: true });
   };
   return <ControlsContext value={update}><div ref={root} className="contents" onChange={event => {
     if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'search') return;
     const value = event.target.value;
-    clearTimeout(timer.current); timer.current = setTimeout(() => update({ q: value }), 250);
+    clearTimeout(timer.current); timer.current = setTimeout(() => update({ q: value }, true), 250);
   }} onClick={event => {
-    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-library-status],button[data-library-tag]');
+    const button = (event.target as Element).closest<HTMLButtonElement>('button[data-library-status],button[data-library-tag],button[data-library-clear]');
     if (!button) return;
+    if (button.hasAttribute('data-library-clear')) { update({ q: null, status: null, tags: null }); return; }
     if (button.dataset.libraryStatus !== undefined) {
       const status = button.dataset.libraryStatus;
       update({ status: status === 'all' ? null : status });

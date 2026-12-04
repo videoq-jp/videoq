@@ -6,6 +6,9 @@ import { apiClient } from '@/lib/api';
 import { formatDate, getStatusLabel, getVideoDisplayStatus } from '@/lib/utils/video';
 import { Link } from '@/lib/i18n';
 import { TagBadge } from './TagBadge';
+import { BrowseCard } from '../browse/BrowseCard';
+import { BrowseVideoMetadata } from '../browse/BrowseVideoMetadata';
+import { StatusBadgeWithIcon } from './VideoCardView';
 import { VideoCardView, VideoPlaceholder, MissingVideoPlaceholder } from './VideoCardView';
 
 interface VideoCardProps {
@@ -13,6 +16,7 @@ interface VideoCardProps {
   showLink?: boolean;
   className?: string;
   onClick?: () => void;
+  variant?: 'row' | 'browse';
 }
 
 /**
@@ -92,7 +96,7 @@ function VideoThumbnail({
   );
 }
 
-export function VideoCard({ video, showLink = true, className = '', onClick }: VideoCardProps) {
+export function VideoCard({ video, showLink = true, className = '', onClick, variant = 'row' }: VideoCardProps) {
   const { t, i18n } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -106,6 +110,17 @@ export function VideoCard({ video, showLink = true, className = '', onClick }: V
     vid.pause();
     vid.currentTime = 0;
   }, []);
+
+  if (variant === 'browse' && showLink) {
+    const tags = 'tags' in video ? video.tags ?? [] : [];
+    const status = getVideoDisplayStatus(video);
+    return <BrowseCard kind="video" title={video.title}
+      primaryLink={<Link href={`/videos/${video.id}`} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} />}
+      image={<VideoThumbnail video={video} videoRef={videoRef} />}
+      status={<StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} />}
+      metadata={<BrowseVideoMetadata date={formatDate(video.uploaded_at, 'full', i18n.language)} tags={tags} moreLabel={t('videos.list.moreTags', { count: tags.length - 2 })} />}
+    />;
+  }
 
   const rowContent = (
     <VideoCardView

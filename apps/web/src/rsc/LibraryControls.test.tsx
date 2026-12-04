@@ -19,6 +19,7 @@ describe('existing library toolbar with Server data', () => {
     vi.useFakeTimers();
     const router = createMemoryRouter([{ path: '/videos', element: <Controls /> }], { initialEntries: ['/videos?page=3&ordering=title_asc'] });
     render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByText('details'));
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'lecture' } });
     expect(router.state.location.search).toContain('page=3');
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'filter.completed' })); });
@@ -29,4 +30,21 @@ describe('existing library toolbar with Server data', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(250); });
     expect(router.state.location.search).toContain('tags=2');
   });
+  it('restores selected conditions through browser history and keeps ordering when clearing', async () => {
+    const router = createMemoryRouter([{ path: '/videos', element: <Controls /> }], { initialEntries: ['/videos?ordering=title_asc'] });
+    render(<RouterProvider router={router} />);
+    fireEvent.click(screen.getByText('details'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'filter.completed' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Science' })); });
+    expect(router.state.location.search).toContain('tags=2');
+    await act(async () => { await router.navigate(-1); });
+    expect(router.state.location.search).toContain('status=completed');
+    expect(router.state.location.search).not.toContain('tags=');
+    expect(screen.getByRole('button', { name: 'Science' })).toHaveAttribute('aria-pressed', 'false');
+    await act(async () => { await router.navigate(1); });
+    expect(screen.getByRole('button', { name: 'Science' })).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'clearFilters' })); });
+    expect(router.state.location.search).toBe('?ordering=title_asc');
+  });
+
 });

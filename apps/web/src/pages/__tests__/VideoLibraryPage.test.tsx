@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import VideoLibraryPage from '../VideoLibraryPage'
 
 const mockVideos = [
@@ -122,6 +122,7 @@ describe('VideoLibraryPage', () => {
     // would survive a close and greet the user again on reopen.
     expect(screen.queryByTestId('tag-modal-mounted')).not.toBeInTheDocument()
 
+    fireEvent.click(screen.getByText('videos.list.details'))
     fireEvent.click(screen.getByText('videos.list.manageTags'))
 
     expect(screen.getByTestId('tag-modal-mounted')).toBeInTheDocument()
@@ -134,14 +135,10 @@ describe('VideoLibraryPage', () => {
     expect(screen.getByText('videos.list.uploadButton')).toBeInTheDocument()
   })
 
-  it('should render stats cards', () => {
+  it('keeps management statistics out of the video browsing page', () => {
     render(<VideoLibraryPage />)
-
-    expect(screen.getByText('videos.list.statsRow.all')).toBeInTheDocument()
-    expect(screen.getByText('videos.list.statsRow.completed')).toBeInTheDocument()
-    expect(screen.getByText('videos.list.statsRow.pending')).toBeInTheDocument()
-    expect(screen.getByText('videos.list.statsRow.processing')).toBeInTheDocument()
-    expect(screen.getByText('videos.list.statsRow.indexing')).toBeInTheDocument()
+    expect(screen.queryByText('videos.list.statsRow.all')).not.toBeInTheDocument()
+    expect(screen.queryByText('videos.list.statsRow.completed')).not.toBeInTheDocument()
   })
 
   it('should render video list', () => {
@@ -192,12 +189,13 @@ describe('VideoLibraryPage', () => {
     })
     let lastCall = globalThis.__getMockSetSearchParams().mock.calls.at(-1)
     expect(lastCall?.[0].toString()).toBe('q=django')
-    expect(lastCall?.[1]).toEqual({ replace: true })
+    expect(lastCall?.[1]).toEqual({ replace: true, preventScrollReset: true })
 
+    fireEvent.click(screen.getByText('videos.list.details'))
     fireEvent.click(screen.getByText('videos.list.filter.completed'))
     lastCall = globalThis.__getMockSetSearchParams().mock.calls.at(-1)
     expect(lastCall?.[0].toString()).toBe('status=completed')
-    expect(lastCall?.[1]).toEqual({ replace: true })
+    expect(lastCall?.[1]).toEqual({ replace: false, preventScrollReset: true })
   })
 
   it('should open upload modal when upload button is clicked', () => {
@@ -225,11 +223,11 @@ describe('VideoLibraryPage', () => {
     })
   })
 
-  it('should display stat values correctly', () => {
+  it('keeps selected filters in the optional details panel', () => {
+    globalThis.__setMockSearchParams('status=completed')
     render(<VideoLibraryPage />)
-
-    const statCards = screen.getAllByText(/^\d+$/)
-    expect(statCards.length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByText('videos.list.details'))
+    expect(screen.getByRole('button', { name: 'videos.list.filter.completed' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('should not render load more button', () => {
@@ -305,7 +303,7 @@ describe('VideoLibraryPage - Upload Limit', () => {
       render(<VideoLibraryPage />)
 
       expect(screen.getByRole('heading', { name: 'videos.list.noMatch' })).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'videos.list.clearFilters' }))
+      fireEvent.click(within(screen.getByRole('heading', { name: 'videos.list.noMatch' }).closest('section')!).getByRole('button', { name: 'videos.list.clearFilters' }))
 
       const [next] = globalThis.__getMockSetSearchParams().mock.lastCall!
       expect(next.toString()).toBe('')

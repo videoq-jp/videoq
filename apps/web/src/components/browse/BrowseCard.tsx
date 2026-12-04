@@ -1,17 +1,18 @@
-import { cloneElement, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 
 type NavigationElement = ReactElement<{ children?: ReactNode; className?: string; 'aria-label'?: string }>;
 
 /** DADS card: image + main form one destination; optional actions remain outside that link. */
-export function BrowseCard({ title, primaryLink, image, metadata, status, actions }: {
+export function BrowseCard({ title, primaryLink, image, metadata, status, actions, kind }: {
   title: string;
+  kind?: 'video' | 'course';
   primaryLink: NavigationElement;
   image: ReactNode;
   metadata?: ReactNode;
   status?: ReactNode;
   actions?: ReactNode;
 }) {
-  return <article data-browse-card className="flex min-w-0 flex-col rounded-8 border border-solid-gray-600 bg-white text-solid-gray-800">
+  return <article data-browse-card data-video-card={kind === 'video' ? '' : undefined} className="flex min-w-0 flex-col rounded-8 border border-solid-gray-600 bg-white text-solid-gray-800">
     {cloneElement(primaryLink, {
       'aria-label': title,
       className: 'group block min-w-0 flex-1 rounded-8 no-underline focus-visible:outline focus-visible:outline-4 focus-visible:outline-black focus-visible:outline-offset-2 focus-visible:bg-yellow-300 focus-visible:ring-2 focus-visible:ring-yellow-300',
@@ -29,6 +30,6 @@ export function BrowseCard({ title, primaryLink, image, metadata, status, action
 }
 
 /** Two body-text ems between columns; columns shrink to one before a card overflows. */
-export function BrowseGrid({ children }: { children: ReactNode }) {
-  return <ul className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-[2.125rem]">{children}</ul>;
+export function BrowseGrid({ children, hidden }: Pick<ComponentProps<'ul'>, 'children' | 'hidden'>) {
+  return <ul hidden={hidden} className="grid min-w-0 [&[hidden]]:hidden grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-[2.125rem]">{children}</ul>;
 }

@@ -79,7 +79,7 @@ describe('video library uploads', () => {
       await waitFor(() => expect(submit).toBeEnabled())
       expect(upload).toHaveBeenCalledTimes(1)
       expect(listVideos).toHaveBeenCalledTimes(2)
-      expect(getCounts).toHaveBeenCalledTimes(2)
+      expect(getCounts).not.toHaveBeenCalled()
       expect(sessionRefetch).not.toHaveBeenCalled()
       expect(getAccount).toHaveBeenCalledTimes(1)
 
@@ -87,6 +87,7 @@ describe('video library uploads', () => {
       rerender(<HomePage />)
       await waitFor(() => expect(getAccount).toHaveBeenCalledTimes(2))
       await screen.findByText(/2\.0/)
+      await waitFor(() => expect(getCounts).toHaveBeenCalledTimes(1))
       expect(sessionRefetch).not.toHaveBeenCalled()
     },
   )

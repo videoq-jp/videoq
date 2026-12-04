@@ -1,7 +1,7 @@
 import type { VideoList as VideoListType } from '@/lib/api';
 import { VideoCard } from './VideoCard';
 import { useTranslation } from 'react-i18next';
-import { MenuList, MenuListItem } from '@/components/ui/menu-list';
+import { BrowseGrid } from '../browse/BrowseCard';
 
 interface VideoListProps {
   videos: VideoListType[];
@@ -22,12 +22,12 @@ export function VideoList({ videos }: VideoListProps) {
   }
 
   return (
-    <MenuList className="border-t border-solid-gray-420">
+    <BrowseGrid>
       {videos.map((video) => (
-        <MenuListItem key={video.id} className="border-b border-solid-gray-200">
-          <VideoCard video={video} />
-        </MenuListItem>
+        <li key={video.id} className="min-w-0">
+          <VideoCard video={video} variant="browse" />
+        </li>
       ))}
-    </MenuList>
+    </BrowseGrid>
   );
 }

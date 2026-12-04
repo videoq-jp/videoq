@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { parseResourceId } from '@videoq/trpc/schema';
 import { useVideos, IN_PROGRESS_STATUSES, type VideosOrdering } from '@/hooks/useVideos';
-import { useVideoStatusCounts } from '@/hooks/useVideoStats';
 import { VideoUploadModal } from '@/components/video/VideoUploadModal';
 import { VideoList } from '@/components/video/VideoList';
 import { TagManagementModal } from '@/components/video/TagManagementModal';
@@ -11,7 +10,7 @@ import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { useAuth } from '@/hooks/useAuth';
 import { useTags } from '@/hooks/useTags';
-import { AppPageHeader } from '@/components/layout/AppPageHeader';
+import { BrowsePageHeader } from '@/components/browse/BrowsePageHeader';
 import { Button } from '@/components/ui/button';
 import { VideoLibrarySort } from '@/components/video/VideoLibrarySort';
 import { VideoLibraryToolbar, LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels } from '@/components/video/VideoLibraryToolbar';
@@ -59,8 +58,9 @@ export default function VideoLibraryPage() {
   const apiStatusFilter = toApiStatusFilter(statusFilter);
 
   const updateSearchParams = useCallback(
-    (updates: Record<string, string | null>) => {
+    (updates: Record<string, string | null>, replace = false) => {
       const next = new URLSearchParams(searchParams);
+      next.delete('page');
       Object.entries(updates).forEach(([key, value]) => {
         if (value === null || value === '') {
           next.delete(key);
@@ -68,7 +68,7 @@ export default function VideoLibraryPage() {
         }
         next.set(key, value);
       });
-      setSearchParams(next, { replace: true });
+      setSearchParams(next, { replace, preventScrollReset: true });
     },
     [searchParams, setSearchParams],
   );
@@ -87,7 +87,6 @@ export default function VideoLibraryPage() {
     ordering: sortOrder,
   });
 
-  const { stats } = useVideoStatusCounts();
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isTagManagementOpen, setIsTagManagementOpen] = useState(false);
   const { t } = useTranslation();
@@ -119,19 +118,11 @@ export default function VideoLibraryPage() {
   // Leftover tags still need their management entry point in the toolbar.
   const showToolbar = !isLibraryEmpty || tags.length > 0;
 
-  const statsItems = [
-    { label: t('videos.list.statsRow.all'), value: stats.total },
-    { label: t('videos.list.statsRow.completed'), value: stats.completed },
-    { label: t('videos.list.statsRow.pending'), value: stats.pending },
-    { label: t('videos.list.statsRow.processing'), value: stats.processing },
-    { label: t('videos.list.statsRow.indexing'), value: stats.indexing },
-  ];
-
   return (
     <>
-      <AppPageHeader
+      <BrowsePageHeader
         title={t('videos.list.title')}
-        description={t('videos.list.managingCount', { count: totalCount })}
+        description={t(hasFilters ? 'videos.list.filteredCount' : 'videos.list.managingCount', { count: totalCount })}
         action={(
           <Button
             variant="solid"
@@ -148,22 +139,11 @@ export default function VideoLibraryPage() {
 
       {showToolbar && (
         <>
-          <dl className="mb-10 grid grid-cols-1 border-t border-solid-gray-420 sm:grid-cols-2 lg:grid-cols-5">
-            {statsItems.map(({ label, value }) => (
-              <div
-                key={label}
-                className="flex items-baseline justify-between gap-4 border-b border-solid-gray-200 py-4 sm:pr-6"
-              >
-                <dt className="text-std-17N-170 text-solid-gray-700">{label}</dt>
-                <dd className="text-std-20B-150 text-solid-gray-800">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
           <VideoLibraryToolbar
             labels={Object.fromEntries(LIBRARY_TOOLBAR_LABELS.map(key => [key, t(`videos.list.${key}`)])) as LibraryToolbarLabels}
             searchQuery={searchQuery} sortControl={<VideoLibrarySort value={sortOrder} labels={{ uploadedDesc: t('videos.list.sort.uploadedDesc'), uploadedAsc: t('videos.list.sort.uploadedAsc'), titleAsc: t('videos.list.sort.titleAsc') }} onChange={ordering => updateSearchParams({ ordering: ordering === 'uploaded_at_desc' ? null : ordering })} />} statusFilter={statusFilter} selectedTagIds={selectedTagIds} tags={tags}
-            onSearchChange={q => updateSearchParams({ q })}
+            onSearchChange={q => updateSearchParams({ q }, true)}
+            onClear={() => updateSearchParams({ q: null, status: null, tags: null })}
             onStatusChange={status => updateSearchParams({ status: status === 'all' ? null : status })}
             onTagToggle={handleTagToggle}
             tagManagement={<Button type="button" size="sm" variant="text" onClick={() => setIsTagManagementOpen(true)} className="ml-2"><Tag className="w-3.5 h-3.5 mr-1" />{t('videos.list.manageTags')}</Button>}
