@@ -402,7 +402,9 @@
       "emptyFormats": "Supported formats: MP4, MOV, WebM, and others",
       "noMatch": "No videos match these conditions",
       "noMatchHint": "Change the search term or filters.",
-      "clearFilters": "Clear conditions"
+      "clearFilters": "Clear conditions",
+      "tagSearch": "Search tags",
+      "noMatchingTags": "No matching tags"
     },
     "upload": {
       "languageLabel": "Audio language",

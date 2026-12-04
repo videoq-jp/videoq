@@ -31,7 +31,7 @@ export function LibraryControls({ query, inputValue, children }: { query: Librar
     setSearch(next, { replace, preventScrollReset: true });
   };
   return <ControlsContext value={update}><div ref={root} className="contents" onChange={event => {
-    if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'search') return;
+    if (!(event.target instanceof HTMLInputElement) || event.target.name !== 'q') return;
     const value = event.target.value;
     clearTimeout(timer.current); timer.current = setTimeout(() => update({ q: value }, true), 250);
   }} onClick={event => {

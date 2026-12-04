@@ -8,6 +8,7 @@ import { ChipLabel } from '@/components/ui/chip-label';
 import { resolveTagChipColor } from '@/lib/tagColors';
 import { cn } from '@/lib/digital-agency/cn';
 import { BrowseDisclosure } from '../browse/BrowseDisclosure';
+import { BrowseTagFilter } from '../browse/BrowseTagFilter';
 
 type StatusFilter = 'all' | 'completed' | 'processing' | 'error';
 import type { LibraryToolbarLabels } from '@/lib/video-library-labels';
@@ -73,10 +74,9 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
               {tags.length > 0 && (
                 <>
                   <div className="mx-2 hidden h-6 w-px bg-solid-gray-300 sm:block" />
-                  <div className="flex max-h-80 min-w-0 flex-wrap items-center gap-4 overflow-y-auto overscroll-contain p-2">
-                    {tags.map((tag) => {
+                  <BrowseTagFilter label={labels.tagSearch} emptyLabel={labels.noMatchingTags} items={tags.map((tag) => {
                       const isSelected = selectedTagIds.includes(tag.id);
-                      return (
+                      return { id: tag.id, name: tag.name, content: (
                         <button
                           key={tag.id}
                           type="button"
@@ -99,9 +99,8 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
                             )}
                           </ChipLabel>
                         </button>
-                      );
-                    })}
-                  </div>
+                      ) };
+                    })} />
                 </>
               )}
             </div>

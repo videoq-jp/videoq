@@ -400,7 +400,9 @@
       "emptyFormats": "対応形式：MP4、MOV、WebM など",
       "noMatch": "条件に一致する動画はありません",
       "noMatchHint": "検索語や絞り込み条件を変更してください。",
-      "clearFilters": "条件をクリア"
+      "clearFilters": "条件をクリア",
+      "tagSearch": "タグを検索",
+      "noMatchingTags": "一致するタグがありません"
     },
     "upload": {
       "languageLabel": "音声の言語",
