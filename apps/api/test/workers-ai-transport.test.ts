@@ -18,7 +18,7 @@ describe("Workers AI native transport", () => {
   } } };
   const toolCompletion = (args: string, name = "search_scenes") => ({
     id: "native-tool", model: WORKERS_AI_LLM_MODEL, object: "chat.completion", created: 0,
-    choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: null,
+    choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: "まず検索します",
       tool_calls: [{ id: "call-search", type: "function", function: { name, arguments: args } }],
     } }], usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
   });
@@ -33,8 +33,15 @@ describe("Workers AI native transport", () => {
     const options = { tools: [searchTool], response_format: answerResponseFormat };
     const calls = [];
     if (streaming) {
-      for await (const chunk of await model.stream("SIFTとは", options)) calls.push(...(chunk.tool_calls ?? []));
-    } else calls.push(...((await model.invoke("SIFTとは", options)).tool_calls ?? []));
+      for await (const chunk of await model.stream("SIFTとは", options)) {
+        expect(chunk.content).toBe("");
+        calls.push(...(chunk.tool_calls ?? []));
+      }
+    } else {
+      const message = await model.invoke("SIFTとは", options);
+      expect(message.content).toBe("");
+      calls.push(...(message.tool_calls ?? []));
+    }
     expect(calls).toHaveLength(1);
     const search = vi.fn(async () => []);
     const definition = createSceneSearchTool({ search, close: async () => undefined }, [42]);

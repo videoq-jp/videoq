@@ -43,7 +43,12 @@ export class VideoQCloudflareChatModel extends ChatCloudflareWorkersAI {
     const result = await this.trackedGenerate(messages, { ...options, response_format: undefined });
     const message = result.generations[0]?.message;
     if (!message || !isAIMessage(message) || message.invalid_tool_calls?.length || !['stop', 'tool_calls'].includes(String(message.response_metadata.finish_reason))) throw new LlmProviderError('Local tool decision refused or incomplete.');
-    return message.tool_calls?.length ? result : undefined;
+    if (message.tool_calls?.length) {
+      // Tool preambles are not terminal structured answers.
+      message.content = '';
+      return result;
+    }
+    return undefined;
   }
   override async _generate(messages: BaseMessage[], options: this['ParsedCallOptions']): Promise<ChatResult> {
     const bounded = this.options(options);

@@ -2,13 +2,13 @@
 
 VideoQ uses `@cf/google/gemma-4-26b-a4b-it` for answer generation, conversation summaries, and image inspection inside video tools. Embeddings and transcription also use Workers AI through their dedicated model bindings.
 
-The API continues to use its existing LangChain Chat Completions agent and OpenAI vision SDK. In Cloudflare Workers these send requests through the native `AI` binding; Node can use Workers AI's OpenAI-compatible endpoint. This retains the existing tool protocol, citations, deadlines, cancellation, structured output validation, and usage ledger in both Workers and Node runtimes.
+In Cloudflare Workers, answers, summaries, and image inspection use `ChatCloudflareWorkersAI` from the published `@videoq-jp/langchainjs-cloudflare` package through the native `AI` binding. Embeddings use its `CloudflareWorkersAIEmbeddings`. Node and configured private endpoints retain the OpenAI-compatible SDK path. VideoQ retains its agent, citations, deadlines, cancellation, structured output validation, and usage ledger.
 
 ## Configuration
 
-The API's Wrangler development and production configuration includes `ai: { "binding": "AI" }` and selects Gemma. No separate inference API token is required in Workers. Leave `LLM_BASE_URL` unset to select the native binding. The SDK's placeholder credential never leaves the application; the binding supplies Cloudflare authentication. The CI deployment config preserves the `ai` binding.
+The API's Wrangler development and production configuration includes `ai: { "binding": "AI" }` and selects Gemma. No separate inference API token is required in Workers. Leave `LLM_BASE_URL` unset to select the native binding. The binding supplies Cloudflare authentication; the native model does not require a placeholder OpenAI credential. The CI deployment config preserves the `ai` binding.
 
-The transport forwards request cancellation to `AI.run()` and returns its raw response without buffering. Native streams include per-delta usage and a final aggregate outside the OpenAI choices schema: the model boundary uses only the aggregate for usage and converts that final frame into an empty choices chunk.
+The transport forwards request cancellation to `AI.run()` and returns its raw response without buffering. The npm integration decodes native streams, including the final aggregate usage envelope. VideoQ records the aggregate in its usage ledger.
 
 For Node or another account, use the following API runtime settings:
 
