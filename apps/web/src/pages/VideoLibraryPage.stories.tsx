@@ -11,7 +11,7 @@ import { installUploadFixture } from '../../.storybook/mocks/videoUpload';
 const subjects = ['線形代数', '確率統計', '数値解析', 'データ分析', '強化学習', '機械学習', '深層学習', '自然言語処理', '画像処理', '情報理論', 'プログラミング', '講座A', '講座B', '講座C'];
 const meta = {
   title: 'Pages/VideoLibrary', component: VideoLibraryPage,
-  render: () => <AppPageShell activePage="videoLibrary"><VideoLibraryPage /></AppPageShell>,
+  render: () => <AppPageShell activePage="videoLibrary" variant="browse"><VideoLibraryPage /></AppPageShell>,
   parameters: { pathname: '/videos', api: { auth: authFixtures.user, rest: mediaHandlers } },
   beforeEach({ msw, parameters, globals }) {
     const cleanup = installUploadFixture({});

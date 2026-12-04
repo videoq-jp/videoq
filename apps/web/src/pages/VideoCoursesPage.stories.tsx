@@ -13,7 +13,7 @@ let courses: CourseListItem[] = [...fixture];
 let result: string | undefined;
 const meta = {
   title: 'Pages/Course ordering', component: VideoCoursesPage,
-  render: () => <AppPageShell activePage="courses"><VideoCoursesPage /></AppPageShell>,
+  render: () => <AppPageShell activePage="courses" variant="browse"><VideoCoursesPage /></AppPageShell>,
   parameters: { pathname: '/videos/courses', api: { auth: authFixtures.user, trpc: [
     trpcQuery('courses.list', () => result === 'pending' ? pending() : result === 'error' ? failure('Course list unavailable') : success({ data: courses, meta: { total: courses.length, limit: 24, offset: 0 } })),
     trpcMutation('courses.reorder', ({ courseIds }) => {

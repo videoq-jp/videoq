@@ -1,3 +1,5 @@
+import { BrowseWorkspace } from '../browse/BrowseWorkspace';
+import { BrowseNavigation } from '../browse/BrowseNavigation';
 import type { ReactNode } from 'react';
 import { AppFooter } from '@/components/layout/AppFooter';
 import { AppNav, type ActivePage } from '@/components/layout/AppNav';
@@ -7,7 +9,7 @@ interface AppPageShellProps {
   activePage?: ActivePage;
   children: ReactNode;
   contentClassName?: string;
-  variant?: 'standard' | 'workspace' | 'viewer';
+  variant?: 'standard' | 'workspace' | 'viewer' | 'browse';
 }
 
 export function AppPageShell({
@@ -24,13 +26,11 @@ export function AppPageShell({
 
   return (
     <div
-      className={`flex min-h-screen flex-col text-solid-gray-800 ${variant === 'standard' ? 'bg-background' : 'bg-solid-gray-50'}`}
+      className={`flex min-h-screen flex-col text-solid-gray-800 ${variant === 'standard' || variant === 'browse' ? 'bg-background' : 'bg-solid-gray-50'}`}
     >
-      <AppNav activePage={activePage} />
-      <main className={mainClassName}>
-        {children}
-      </main>
-      {variant === 'standard' && <AppFooter />}
+      <AppNav activePage={activePage} navigationMode={variant === 'browse' ? 'sidebar' : 'header'} />
+      {variant === 'browse' ? <BrowseWorkspace navigation={<BrowseNavigation activePage={activePage} />}>{children}</BrowseWorkspace> : <main className={mainClassName}>{children}</main>}
+      {(variant === 'standard' || variant === 'browse') && <AppFooter />}
     </div>
   );
 }

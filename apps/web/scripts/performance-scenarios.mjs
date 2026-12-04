@@ -32,7 +32,7 @@ export function performanceScenario(name, { web, repetitions = 3 }) {
     ] },
     dashboard: { ...common, baseUrl: authenticated, path: '/', ready: textReady('計測用の講義動画'), interactions: [
       { name: 'client-navigation-from-home-to-courses', run: async page => {
-        await page.click('header a[href="/videos/courses"]', { label: 'Open video courses' });
+        await page.click('[data-browse-navigation] a[href="/videos/courses"]', { label: 'Open video courses' });
         await page.waitForURL('**/videos/courses');
         await page.waitForSelector('[data-course-card]');
       } },

@@ -1,3 +1,5 @@
+import { MenuListItem, menuListItemVariants } from '../components/ui/menu-list';
+import { BrowseWorkspace, BrowseNavigationList } from '../components/browse/BrowseWorkspace';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { localizedPath } from '../lib/seo';
@@ -21,6 +23,7 @@ const locales = ['en', 'ja'] as const;
 export function ServerAppShell({ locale, t, admin, path, search = '', children }: {
   locale: 'ja' | 'en'; t: TFunction; admin: boolean; path: string; search?: string; children: ReactNode;
 }) {
+  const browse = path === '/videos' || path === '/videos/courses';
   const href = (value: string) => localizedPath(value, locale);
   const nav = [['/videos', 'home'], ['/videos/courses', 'coursesNav'], ...(features.billing ? [['/pricing', 'pricing']] : []), ['/settings', 'settings'], ...(admin ? [['/admin', 'admin']] : [])];
   const footerLinks = [['/', 'navigation.home'], ...(features.marketing ? [['/pricing', 'navigation.pricing'], ['/guides', 'navigation.guides'], ['/terms', 'legal.terms.title'], ['/privacy', 'legal.privacy.title'], ['/refund', 'legal.refund.title'], ['/legal', 'legal.scta.shortTitle']] : []), ['/login', 'auth.login.submit'], ...(features.publicSignup ? [['/signup', 'auth.signup.submit']] : [])];
@@ -29,7 +32,7 @@ export function ServerAppShell({ locale, t, admin, path, search = '', children }
     <ApplicationHeader localeHrefs={{ ja: localizedPath(path, 'ja') + search, en: localizedPath(path, 'en') + search }}>
       <AppHeaderView
         brand={<ApplicationLink to={href('/videos')} className="site-header-logo text-std-20B-150"><BrandLogo /></ApplicationLink>}
-        navigation={<nav className="site-header-desktop" aria-label={t('navigation.menu')}><ul className="site-header-menu">{nav.map(([target, label]) => <li key={target} className="shrink-0"><ApplicationLink to={href(target)} className="site-header-item" aria-current={target === path ? 'page' : undefined}>{t(`navigation.${label}`)}</ApplicationLink></li>)}</ul></nav>}
+        navigation={browse ? undefined : <nav className="site-header-desktop" aria-label={t('navigation.menu')}><ul className="site-header-menu">{nav.map(([target, label]) => <li key={target} className="shrink-0"><ApplicationLink to={href(target)} className="site-header-item" aria-current={target === path ? 'page' : undefined}>{t(`navigation.${label}`)}</ApplicationLink></li>)}</ul></nav>}
         language={<HeaderLanguageRoot><LanguageSelector>
           <HeaderToggle kind="language"><LanguageSelectorButton className="site-header-language"><LanguageSelectorGlobeIcon /><span>Language</span><HeaderLanguageArrow><SiteLanguageArrowIcon className="transition-transform" /></HeaderLanguageArrow></LanguageSelectorButton></HeaderToggle>
           <HeaderPanel kind="language"><div className="site-header-language-menu absolute top-full z-50"><LanguageSelectorMenu>
@@ -49,7 +52,9 @@ export function ServerAppShell({ locale, t, admin, path, search = '', children }
         </div></nav></div></HeaderPanel>
       </AppHeaderView>
     </ApplicationHeader>
-    <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}>{children}</main>
+    {browse ? <BrowseWorkspace navigation={<BrowseNavigationList label={t('navigation.menu')}>{nav.map(([target, label]) => <MenuListItem key={target}>
+      <ApplicationLink data-type="standard" data-size="regular" data-current={target === path ? '' : undefined} to={href(target)} className={menuListItemVariants()} aria-current={target === path ? 'page' : undefined} reloadDocument={target === '/pricing' || undefined}>{t(`navigation.${label}`)}</ApplicationLink>
+    </MenuListItem>)}</BrowseNavigationList>}>{children}</BrowseWorkspace> : <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}>{children}</main>}
     <AppFooterView tagline={t('layout.authBranding.tagline')} links={<>{footerLinks.map(([target, key]) => <li key={target}><UtilityLink asChild>{features.marketing && target !== '/' && target !== '/login' && target !== '/signup' ? <a href={href(target)}>{t(key)}</a> : <ApplicationLink to={href(target)}>{t(key)}</ApplicationLink>}</UtilityLink></li>)}</>} />
   </div>;
 }

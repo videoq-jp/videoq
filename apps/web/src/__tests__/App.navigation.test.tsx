@@ -63,8 +63,10 @@ function renderApp(path = '/pricing') {
 }
 
 function primaryNav() {
-  return screen.getAllByRole('navigation', { name: i18n.t('navigation.menu') })[0];
+  return document.querySelector<HTMLElement>('[data-browse-navigation]') ?? screen.getAllByRole('navigation', { name: i18n.t('navigation.menu') })[0];
 }
+
+function appHeader() { return screen.getByRole('link', { name: 'VideoQ' }).closest('header')!; }
 
 function homeLink() {
   return within(primaryNav()).getByRole('link', { name: i18n.t('navigation.home') });
@@ -111,15 +113,15 @@ function expectsNativeDocument(link: HTMLElement) {
 it('uses one authenticated home link and preserves the layout when opening the video home', async () => {
   renderApp();
   await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
-  const nav = primaryNav();
+  const header = appHeader();
   const footer = screen.getByRole('contentinfo');
   expect(homeLink()).toHaveAttribute('href', '/videos');
   expect(fireEvent.click(homeLink())).toBe(false);
   await screen.findByRole('heading', { name: i18n.t('videos.list.title'), level: 1 });
   expect(window.location.pathname).toBe('/videos');
   expect(homeLink()).toHaveAttribute('aria-current', 'page');
-  expect(within(nav).queryByRole('link', { name: i18n.t('navigation.videoLibrary') })).not.toBeInTheDocument();
-  expect(primaryNav()).toBe(nav);
+  expect(within(primaryNav()).queryByRole('link', { name: i18n.t('navigation.videoLibrary') })).not.toBeInTheDocument();
+  expect(appHeader()).toBe(header);
   expect(screen.getByRole('contentinfo')).toBe(footer);
 });
 
@@ -134,7 +136,7 @@ it.each(['account', 'videos', 'courses'] as const)(
     const nav = primaryNav();
     const footer = screen.getByRole('contentinfo');
     if (resource === 'videos') expect(within(screen.getByRole('main')).getAllByRole('progressbar', { name: i18n.t('common.messages.loading') }).length).toBeGreaterThan(0);
-    const trigger = within(nav.closest('header')!).getByRole('button', { name: i18n.t('navigation.menu') });
+    const trigger = within(appHeader()).getByRole('button', { name: i18n.t('navigation.menu') });
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -150,26 +152,41 @@ it.each(['ja', 'en'] as const)('preserves the layout across standard pages and h
   await i18n.changeLanguage(locale);
   renderApp(locale === 'en' ? '/en/pricing' : '/pricing');
   await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
-  const nav = primaryNav();
+  const header = appHeader();
   const footer = screen.getByRole('contentinfo');
   for (const [label, path, title] of [
     ['navigation.home', '/videos', 'videos.list.title'],
     ['navigation.coursesNav', '/videos/courses', 'videos.courses.title'],
   ]) {
-    const link = within(nav).getByRole('link', { name: i18n.t(label) });
+    const link = within(primaryNav()).getByRole('link', { name: i18n.t(label) });
     expect(fireEvent.click(link)).toBe(false);
     await screen.findByRole('heading', { name: i18n.t(title, { username: profile.username }), level: 1 });
     expect(window.location.pathname).toBe(locale === 'en' ? `/en${path}` : path);
     if (path === '/videos') expect(document.title).toBe(`${i18n.t('videos.list.title')} | VideoQ`);
-    expect(link).toHaveAttribute('aria-current', 'page');
-    expect(primaryNav()).toBe(nav);
+    expect(within(primaryNav()).getByRole('link', { name: i18n.t(label) })).toHaveAttribute('aria-current', 'page');
+    expect(appHeader()).toBe(header);
     expect(screen.getByRole('contentinfo')).toBe(footer);
     expect(screen.getAllByRole('main')).toHaveLength(1);
   }
-  const pricing = within(nav).getByRole('link', { name: i18n.t('navigation.pricing') });
+  const pricing = within(primaryNav()).getByRole('link', { name: i18n.t('navigation.pricing') });
   expect(pricing).toHaveAttribute('href', locale === 'en' ? '/en/pricing' : '/pricing');
   expectsNativeDocument(pricing);
   expect(window.location.pathname).toBe(locale === 'en' ? '/en/videos/courses' : '/videos/courses');
+});
+
+it('limits sidebar navigation to browse routes and shares the authenticated profile read', async () => {
+  renderApp('/videos');
+  await screen.findByRole('heading', { name: i18n.t('videos.list.title'), level: 1 });
+  expect(document.querySelectorAll('[data-browse-navigation]')).toHaveLength(1);
+  expect(appHeader().querySelector('nav.site-header-desktop')).toBeNull();
+  await waitFor(() => expect(getAccount).toHaveBeenCalledTimes(1));
+  fireEvent.click(within(primaryNav()).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+  await screen.findByRole('heading', { name: i18n.t('videos.courses.title'), level: 1 });
+  expect(document.querySelectorAll('[data-browse-navigation]')).toHaveLength(1);
+  fireEvent.click(within(primaryNav()).getByRole('link', { name: i18n.t('navigation.settings') }));
+  await screen.findByRole('heading', { name: i18n.t('settings.title'), level: 1 });
+  expect(document.querySelector('[data-browse-navigation]')).not.toBeInTheDocument();
+  expect(appHeader().querySelector('nav.site-header-desktop')).toBeInTheDocument();
 });
 
 it.each([
@@ -219,6 +236,7 @@ it.each([
   renderApp(path);
   await screen.findByText(i18n.t(message));
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  expect(document.querySelector('[data-browse-navigation]')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
 });
 
@@ -228,6 +246,7 @@ it.each(['/en/%76ideos/courses/7', '/e%6e/videos/courses/7'])(
     renderApp(path);
     await screen.findByText(i18n.t('common.messages.courseNotFound'));
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  expect(document.querySelector('[data-browse-navigation]')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
   },
 );
@@ -241,6 +260,7 @@ it('keeps the app navigation out of a pending course viewer', async () => {
   expect(screen.getByRole('tab', { name: i18n.t('videos.shared.tabs.videos') })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  expect(document.querySelector('[data-browse-navigation]')).not.toBeInTheDocument();
 });
 
 it('normalizes the matched locale without decoding the remaining path or losing query and hash', async () => {
@@ -257,6 +277,7 @@ it('normalizes the matched locale without decoding the remaining path or losing 
   expect(i18n.language).toBe('en');
   expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  expect(document.querySelector('[data-browse-navigation]')).not.toBeInTheDocument();
 });
 
 it('normalizes the locale before rendering an authentication page', async () => {
@@ -281,6 +302,7 @@ it('keeps app navigation out of a pending video viewer', async () => {
   expect(screen.getAllByRole('progressbar', { name: i18n.t('common.messages.loading') })).toHaveLength(2);
   expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  expect(document.querySelector('[data-browse-navigation]')).not.toBeInTheDocument();
 });
 
 it.each(['/no-such-page', '/en/no/such/page'])('shows the 404 page at %s without redirecting', async (path) => {
@@ -294,12 +316,12 @@ it('keeps the admin layout visible during the authentication check', async () =>
   getAccount.mockReturnValue(new Promise(() => {}));
   renderApp('/admin');
   await waitFor(() => expect(getAccount).toHaveBeenCalled());
-  const nav = primaryNav();
+  const header = appHeader();
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   expect(within(screen.getByRole('main')).getAllByRole('progressbar', { name: i18n.t('common.messages.loading') }).length).toBeGreaterThan(0);
   fireEvent.click(homeLink());
   await waitFor(() => expect(window.location.pathname).toBe('/videos'));
-  expect(primaryNav()).toBe(nav);
+  expect(appHeader()).toBe(header);
 });
 
 it('keeps one authentication layout across login and signup', async () => {
@@ -332,11 +354,11 @@ it('contains a page render error inside the layout and recovers on navigation', 
     renderApp('/privacy');
     await screen.findByRole('alert');
     expect(screen.getByRole('alert')).toHaveTextContent(i18n.t('common.messages.pageLoadFailed'));
-    const nav = primaryNav();
+    const header = appHeader();
     const footer = screen.getByRole('contentinfo');
     fireEvent.click(homeLink());
     await screen.findByRole('heading', { name: i18n.t('videos.list.title'), level: 1 });
-    expect(primaryNav()).toBe(nav);
+    expect(appHeader()).toBe(header);
     expect(screen.getByRole('contentinfo')).toBe(footer);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   } finally {

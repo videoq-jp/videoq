@@ -36,6 +36,7 @@ export type ActivePage = 'home' | 'videoLibrary' | 'courses' | 'pricing' | 'sett
 
 interface AppNavProps {
   activePage?: ActivePage;
+  navigationMode?: 'header' | 'sidebar';
 }
 
 const LOCALE_LABELS: Record<Locale, string> = {
@@ -52,7 +53,7 @@ const megaMenuLinkClassName = cn(
   'active:text-orange-700',
 );
 
-export function AppNav({ activePage }: AppNavProps) {
+export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
   const { t } = useTranslation();
   const navigate = useI18nNavigate();
   const routerNavigate = useNavigate();
@@ -208,7 +209,7 @@ export function AppNav({ activePage }: AppNavProps) {
               <BrandLogo />
             </Link>
       )}
-      navigation={(
+      navigation={navigationMode === 'sidebar' ? undefined : (
               <nav
                 className="site-header-desktop"
                 aria-label={t('navigation.menu')}
