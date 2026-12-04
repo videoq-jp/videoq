@@ -143,7 +143,7 @@ export async function inspectVideoClip(
         // Do not inherit the parent agent callbacks: image observations are tool
         // evidence, never answer-stream tokens. Validation remains below.
         const message = await vision.invoke([
-          new SystemMessage(String(request.messages[0].content)),
+          new SystemMessage(typeof request.messages[0].content === "string" ? request.messages[0].content : ""),
           new HumanMessage({content:content.map(part=>({...part}))}),
         ], {signal:inspectionSignal,response_format:request.response_format,callbacks:[]});
         const usage=message.usage_metadata;

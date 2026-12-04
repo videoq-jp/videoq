@@ -77,7 +77,7 @@ describe("Workers AI native transport", () => {
     const controller=new AbortController();
     const started=Promise.withResolvers<void>();
     const run=vi.fn((_model:unknown,_input:unknown,options:{signal:AbortSignal})=>new Promise<Response>((_resolve,reject)=>{
-      options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}); started.resolve();
+      options.signal.addEventListener('abort',()=>reject(options.signal.reason instanceof Error ? options.signal.reason : new Error('Aborted')),{once:true}); started.resolve();
     }));
     const model=createChatModel({AI:{run},LLM_MODEL:WORKERS_AI_LLM_MODEL} as unknown as Bindings,{timeoutMs:1000});
     const pending=model.invoke('test',{signal:controller.signal});
