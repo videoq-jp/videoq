@@ -268,3 +268,13 @@ SPA/RSC共通カードでYouTubeの遅延画像と、表示領域付近だけ読
 検証: API全体5,710件成功・200件skip、D1/実PostgreSQLを含む関連68件、Web全体2,338件、追加後のRSC・プレビュー関連7件、型・lint、SPA/RSC build、10経路実描画・11経路JS上限に成功。ego-browserで1440pxと390px、YouTube画像の読み込み、アップロード動画の実フレーム（readyState 4、320×180）、停止状態・自動再生なし・操作UIなし、空プレビューの代替画像とリンク・件数保持、横はみ出しなしを確認。StorybookのWebMはseekable範囲が0でcurrentTimeも0のため、0.1秒へのシーク成功とは扱わず実際の先頭フレーム表示として確認した。画像: `/tmp/videoq-course-preview-diagnostic.png`、`/tmp/videoq-course-preview-390.png`、`/tmp/videoq-course-preview-missing-390.png`。
 
 ブラウザー本来の200%ズーム、全DADS監査、チャットの同条件画像比較と新headのCIは未完了。Issue全体は引き続き未完了として扱う。
+
+### チャットの変更境界と同条件比較
+
+比較元はDescriptionブランチ `e2dc42b32cfc56bc2ff11d43f8474411ad3a8a09` のStorybook（6021）、変更後は `b3ebf728`（6029）。比較元は純粋な基点ビルドではないため、その点を比較の限界として明記する。基点 `c1240b1c` からチャット部品・スタイルに変更はなく、共通シェルのviewer早期returnより後にbrowse構成を追加している。
+
+同じ `Pages/Mobile viewer / Shared course` fixtureを390×844と1440×844で表示し、質問を入力して動画一覧→AIに質問と移動した後も文面が保持されることをego-browserで確認。両版ともbrowseナビは存在しない。390pxはviewerが390×844、入力欄がx12/y776/366×56。1440pxはviewerが1425×844、入力欄がx1014.5/y772/394.5×56で一致した。横はみ出しはない。
+
+画像 `/tmp/videoq-chat-before-390.png`、`/tmp/videoq-chat-after-390.png`、`/tmp/videoq-chat-before-1440.png`、`/tmp/videoq-chat-after-1440.png` を目視比較した。本文・入力・送信・パネル配置は同じ。画像差分はタブ／ヘッダー付近にあり、タブ切替の描画時点が異なるためピクセル完全一致とは主張しない。最初のCourseMember比較はStorybook自身のplay関数の入力と競合したため証拠に採用せず、自動入力のないSharedCourseで手操作を行った。
+
+送信・ストリーミング・引用操作や所有者経路の全挙動まで、この表示比較だけで確認済みとはしない。既存単体・Storybookの結果と併せて最終監査する。
