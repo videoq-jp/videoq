@@ -110,3 +110,44 @@ receipts. Library-level mutation polling is not used to replace the app's
 revision-aware readiness protocol.
 
 Storage verification: 47 D1 scene search/synchronization tests, 29 retained checkpoint/conversation/interrupt-resume tests, 7 architecture boundary tests, 117 Worker-native tests, API typecheck/lint and edge/Node builds pass. The isolated PostgreSQL Node lifecycle probe also passes startup admission, rebuild/preflight, changed-fingerprint rejection and HTTP health without an AI binding. CI and final combined dependency validation remain required before completion.
+
+## Postgres (#1903)
+
+The baseline app declares `@videoq-jp/langchainjs-postgres: ^0.3.0` and actually
+resolves **0.3.0** in the lockfile. Registry 0.3.2 has the same vector/engine source;
+its intervening changes are release/runtime maintenance. The app now adopts registry **0.3.3**, including the metadata-decoding
+fix in [library #92](https://github.com/videoq-jp/langchainjs-postgres/pull/92).
+The installed lockfile tarball URL and SHA-512 integrity match the registry; both
+this package and Cloudflare 0.1.3 expose provenance attestations.
+
+| Responsibility | Owner / decision |
+| --- | --- |
+| Vector SQL, parameterized metadata filters, row-to-Document mapping, distance ordering, vector-index APIs | npm PGEngine / PGVectorStore |
+| JSON object/text metadata normalization | Move into the npm integration; remove the app's Pool.query / PoolClient.query monkey patches |
+| Allowed owner/video selection, 768/1536 table allowlist, embedding identity/fingerprint admission | VideoQ scene search and embedding contract/schema helpers |
+| Snapshot import, single-connection read fence and connection/error cleanup | VideoQ request-scoped repository; retain max-one pool and snapshot rejection behavior |
+| Transcript snapshot, title/source freshness and per-video atomic replacement | VideoQ writer transaction with a borrowed/pinned library engine |
+| Conversation ownership, course/LTI visibility, structured answers/citations, feedback and sharing | Existing application chat repository; generic PostgresChatMessageHistory is not a replacement |
+| LangGraph checkpoint persistence | Separate @langchain/langgraph-checkpoint-postgres integration, retained |
+
+The private transaction engine is still necessary: PGVectorStore acquires and
+releases clients through PGEngine.fromPool; the library has no public borrowed
+PoolClient constructor with equivalent ownership semantics. VideoQ must use the
+same already-locked client for snapshot validation, DELETE, library insertion and
+COMMIT/ROLLBACK. Its narrowly scoped proxy prevents a library release from returning
+that client before the outer transaction ends; the outer finally releases it.
+This is application transaction composition, unlike the removed generic JSON
+parsing patches. Do not replace it with a fresh pool or permit per-scene commits.
+
+The app continues using existing migrations/schema admission rather than calling
+the library's table initializer against production. Model tables, dimensions,
+precomputed vectors and fingerprints stay unchanged. JSONB/JSON metadata written
+by the app is an object; malformed/non-object metadata now fails explicitly in
+the library rather than being silently rewritten. No existing data is rewritten.
+
+Library verification: 99 unit tests, 21 actual PostgreSQL 17.11/pgvector 0.8.6
+integration tests (including a real text JSON driver parser), and packed ESM/CJS
+vector CRUD/search/filter/index/chat persistence pass. App full regression/build verification and CI are still running; publication
+and registry integrity are verified.
+
+Additional native model boundary checks against registry Cloudflare 0.1.3 confirm HTTP 429 is attempted once and recorded as failed, and both invoke/stream honor a 50 ms synthetic deadline with TimeoutError and an interrupted ledger record. These checks use controlled bindings, not billed inference.

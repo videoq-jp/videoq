@@ -38,57 +38,6 @@ function sceneEmbeddings(env: Bindings, signal?: AbortSignal, costLedger?: Usage
   };
 }
 
-function parseMetadataColumn(rows: Array<Record<string, unknown>>): void {
-  for (const row of rows) {
-    const raw = row.langchain_metadata;
-    if (typeof raw === "string") {
-      try {
-        row.langchain_metadata = JSON.parse(raw);
-      } catch {
-        row.langchain_metadata = {};
-      }
-    }
-  }
-}
-
-/**
- * pg は json 列を既定で自動パースするが、Hyperdrive 経由の Workers 環境では
- * 文字列のまま返ることがある。
- * ライブラリの rowToDocument は metadata オブジェクトへ直接プロパティ代入するため、
- * 文字列のままだと TypeError で落ちる。ここでクエリ結果を正規化してから渡す。
- */
-function withMetadataParsing(pool: pg.Pool): pg.Pool {
-  const rawQuery = pool.query.bind(pool) as (...args: unknown[]) => Promise<pg.QueryResult<Record<string, unknown>>> | void;
-  const rawConnect = pool.connect.bind(pool) as (...args: unknown[]) => Promise<pg.PoolClient> | void;
-  const wrappedClients = new WeakSet<pg.PoolClient>();
-
-  (pool as unknown as { query: unknown }).query = (...args: unknown[]) => {
-    // pg 内部は callback 形式も使う。戻り値が Promise の呼び出しだけを加工する。
-    return rawQuery(...args)?.then((result) => {
-      parseMetadataColumn(result.rows);
-      return result;
-    });
-  };
-
-  (pool as unknown as { connect: unknown }).connect = (...args: unknown[]) => {
-    return rawConnect(...args)?.then((client) => {
-      if (!wrappedClients.has(client)) {
-        wrappedClients.add(client);
-        const rawClientQuery = client.query.bind(client) as (...args: unknown[]) => Promise<pg.QueryResult<Record<string, unknown>>> | void;
-        (client as unknown as { query: unknown }).query = (...queryArgs: unknown[]) => {
-          return rawClientQuery(...queryArgs)?.then((result) => {
-            parseMetadataColumn(result.rows);
-            return result;
-          });
-        };
-      }
-      return client;
-    });
-  };
-
-  return pool;
-}
-
 const text = (v: unknown) => (typeof v === "string" ? v : (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") ? String(v) : "");
 
 /**
@@ -143,10 +92,10 @@ export async function openPostgresEmbeddingSceneSearch(
   const table = resolveVectorTable(env);
   const config = resolveEmbeddingConfig(env);
   const fingerprint = await embeddingFingerprint(config);
-  const pool = withMetadataParsing(new pg.Pool({
+  const pool = new pg.Pool({
     connectionString: databaseConnectionString(env), connectionTimeoutMillis: 10_000, max: 1,
     ...(options.snapshot !== undefined ? { idleTimeoutMillis: 0 } : {}),
-  }));
+  });
   let snapshotUnavailable = false, snapshotConnections = 0;
   pool.on("error", () => { if (options.snapshot !== undefined) snapshotUnavailable = true; });
   pool.on("connect", () => {
