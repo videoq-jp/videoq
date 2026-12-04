@@ -7,6 +7,7 @@ const trpcApi = vi.hoisted(() => ({
   listTags: vi.fn(),
   createTag: vi.fn(),
   deleteTag: vi.fn(),
+  updateTag: vi.fn(),
 }))
 
 import { useTags } from '../useTags'
@@ -26,6 +27,7 @@ describe('useTags', () => {
     })
     globalThis.__setTrpcHandler('tags.create', input => trpcApi.createTag(input))
     globalThis.__setTrpcHandler('tags.delete', input => trpcApi.deleteTag(input))
+    globalThis.__setTrpcHandler('tags.update', input => trpcApi.updateTag(input))
   })
 
   it('should initialize with empty tags array', async () => {
@@ -38,6 +40,17 @@ describe('useTags', () => {
 
     expect(result.current.tags).toEqual([])
     expect(result.current.error).toBeNull()
+  })
+
+  it('renames through the shared API and displays the persisted name', async () => {
+    let saved = tag({ id: 1, name: 'Old', color: 'blue' })
+    trpcApi.listTags.mockImplementation(async () => [saved])
+    trpcApi.updateTag.mockImplementation(async ({ name }) => { saved = { ...saved, name }; return saved })
+    const { result } = renderHook(() => useTags())
+    await waitFor(() => expect(result.current.tags[0]?.name).toBe('Old'))
+    await act(async () => { await result.current.renameTag(1, 'New') })
+    expect(trpcApi.updateTag).toHaveBeenCalledWith({ id: 1, name: 'New' })
+    await waitFor(() => expect(result.current.tags[0]?.name).toBe('New'))
   })
 
   it('should load tags on mount', async () => {

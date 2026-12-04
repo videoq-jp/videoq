@@ -33,6 +33,13 @@ const meta = {
     deleteRequest.mockClear();
     msw.use(trpcHandler([
       trpcQuery('tags.list', () => success({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } })),
+      trpcMutation('tags.update', input => {
+        const tag = rows.find(tag => tag.id === input.id);
+        if (!tag) return failure('Tag not found');
+        const updated = { ...tag, name: input.name ?? tag.name };
+        rows = rows.map(row => row.id === tag.id ? updated : row);
+        return success(updated);
+      }),
       trpcMutation('tags.delete', input => {
         deleteRequest(input); attempts++;
         if (scenario.result === 'pending') return pending();
@@ -66,6 +73,16 @@ async function confirmRow(context: Context, id = tags[0].id) {
 export const List: Story = { async play(context) {
   const dialog = await openList(context);
   for (const tag of tags) await expect(dialog.getByText(tag.name)).toBeVisible();
+} };
+export const Rename: Story = { async play(context) {
+  const dialog = await openList(context);
+  await context.userEvent.click(dialog.getByRole('button', { name: `${i18n.t('tags.management.rename')}: ${tags[0].name}` }));
+  const input = dialog.getByRole('textbox', { name: i18n.t('tags.management.newName') });
+  await context.userEvent.clear(input);
+  await context.userEvent.type(input, 'Renamed fixture');
+  await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('common.actions.save') }));
+  await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent(i18n.t('tags.management.renameSaved')));
+  await expect(dialog.getByText('Renamed fixture')).toBeVisible();
 } };
 export const Empty: Story = {
   parameters: { tagManagement: { tags: [] } satisfies TagScenario },

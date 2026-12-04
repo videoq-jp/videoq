@@ -50,6 +50,18 @@ export function useTags({ enabled = true }: { enabled?: boolean } = {}) {
     }),
   }));
 
+  const updateTagMutation = useMutation(trpc.tags.update.mutationOptions({
+    onSuccess: async (tag) => {
+      await updateTagList(queryClient, tags => tags.map(current => current.id === tag.id ? tag : current).sort(compareTags));
+      await Promise.all([
+        refreshQuery(queryClient, trpc.videos.list.pathFilter()),
+        refreshQuery(queryClient, trpc.videos.get.pathFilter()),
+        refreshQuery(queryClient, trpc.courses.get.pathFilter()),
+      ]);
+    },
+  }));
+  const renameTag = useCallback((id: number, name: string) => updateTagMutation.mutateAsync({ id, name }), [updateTagMutation]);
+
   const deleteTagMutation = useMutation(trpc.tags.delete.mutationOptions({
     onSuccess: async (_result, { id }) => {
       await updateTagList(queryClient, (tags) => tags.filter((tag) => tag.id !== id));
@@ -91,11 +103,13 @@ export function useTags({ enabled = true }: { enabled?: boolean } = {}) {
   const errorSource =
     tagsQuery.error ??
     createTagMutation.error ??
+    updateTagMutation.error ??
     deleteTagMutation.error;
   const error = errorSource instanceof Error ? errorSource.message : null;
   const isLoading =
     tagsQuery.isLoading ||
     createTagMutation.isPending ||
+    updateTagMutation.isPending ||
     deleteTagMutation.isPending;
   // `isLoading` also covers initial loading and tag creation, so it
   // cannot drive a per-tag indicator. `variables` holds the argument passed to
@@ -110,6 +124,8 @@ export function useTags({ enabled = true }: { enabled?: boolean } = {}) {
     deletingTagId,
     error,
     createTag,
+    renameTag,
+    isRenaming: updateTagMutation.isPending,
     deleteTag,
   };
 }

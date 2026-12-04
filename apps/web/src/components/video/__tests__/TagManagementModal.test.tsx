@@ -51,6 +51,7 @@ vi.mock('react-i18next', () => ({
 
 describe('TagManagementModal', () => {
     const mockDeleteTag = vi.fn()
+    const mockRenameTag = vi.fn()
     const mockTags = [
         { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01' },
         { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02' },
@@ -69,6 +70,8 @@ describe('TagManagementModal', () => {
             ; (useTags as any).mockReturnValue({
                 tags: mockTags,
                 deleteTag: mockDeleteTag,
+                renameTag: mockRenameTag,
+                isRenaming: false,
                 deletingTagId: null,
             })
     })
@@ -76,6 +79,29 @@ describe('TagManagementModal', () => {
     it('should render nothing when not open', () => {
         render(<TagManagementModal isOpen={false} onClose={vi.fn()} />)
         expect(screen.queryByText('Tag Management')).not.toBeInTheDocument()
+    })
+
+    it('renames without deleting and explains that all attached videos change', async () => {
+        mockRenameTag.mockResolvedValue({ id: 1, name: 'Updated' })
+        render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
+        expect(screen.getByText(/Renaming a tag updates its name on every video/)).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
+        fireEvent.change(screen.getByRole('textbox', { name: 'New tag name' }), { target: { value: ' Updated ' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() => expect(mockRenameTag).toHaveBeenCalledWith(1, 'Updated'))
+        expect(await screen.findByRole('status')).toHaveTextContent('Tag renamed.')
+        expect(mockDeleteTag).not.toHaveBeenCalled()
+    })
+
+    it('retains the draft on rename failure without claiming success', async () => {
+        mockRenameTag.mockRejectedValue(new Error('conflict'))
+        render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
+        fireEvent.change(screen.getByRole('textbox', { name: 'New tag name' }), { target: { value: 'Taken' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() => expect(mockRenameTag).toHaveBeenCalled())
+        expect(screen.getByRole('textbox', { name: 'New tag name' })).toHaveValue('Taken')
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })
 
     it('should render tags list when open', () => {

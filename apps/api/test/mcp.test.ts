@@ -304,7 +304,7 @@ describe("MCP JSON-RPC", () => {
         "get_course",
         "create_course",
         "add_video_to_course",
-        "list_tags",
+        "list_tags", "create_tag", "update_tag", "add_tags_to_video", "remove_tag_from_video",
         "get_chat_history",
         "get_chat_analytics",
       ].sort(),
@@ -347,7 +347,7 @@ describe("MCP JSON-RPC", () => {
         (tool) =>
           (tool.annotations as { readOnlyHint?: boolean }).readOnlyHint === false,
       ),
-    ).toHaveLength(5);
+    ).toHaveLength(9);
     expect(tools.find((tool) => tool.name === "list_videos")).toMatchObject({
       title: "List videos",
       annotations: {
