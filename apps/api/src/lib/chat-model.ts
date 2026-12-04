@@ -1,4 +1,8 @@
+import { VideoQCloudflareChatModel } from "./cloudflare-chat-model";
+import { WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
 import { VideoSelectionError } from "./video-selection-error";
+import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
+import type { ChatCloudflareWorkersAICallOptions } from "@videoq-jp/langchainjs-cloudflare";
 import { ChatOpenAICompletions } from "@langchain/openai";
 import type OpenAI from "openai";
 import type { Callbacks } from "@langchain/core/callbacks/manager";
@@ -167,7 +171,16 @@ class AnswerChatModel extends ChatOpenAICompletions {
 export function createChatModel(
   env: Bindings,
   opts: { maxTokens?: number; timeoutMs: number; costLedger?: AnswerCostLedger; purpose?: "answer_model" | "skill_generation" | "conversation_summary"; callbacks?: Callbacks },
-): ChatOpenAICompletions {
+): BaseChatModel<ChatCloudflareWorkersAICallOptions> {
+  if (env.LLM_MODEL === WORKERS_AI_LLM_MODEL && !env.LLM_BASE_URL) {
+    if (!env.AI) throw new LlmConfigurationError("Gemma requires the AI binding or LLM_BASE_URL and LLM_API_KEY.");
+    return new VideoQCloudflareChatModel({
+      model: env.LLM_MODEL, binding: {run: (model,input,options) => env.AI!.run(model as typeof WORKERS_AI_LLM_MODEL,input as never,{...options,returnRawResponse:true})},
+      temperature:0, maxTokens:llmMaxTokens(env,opts.maxTokens), maxRetries:0,
+      modelKwargs:llmModelKwargs(env.LLM_MODEL), callbacks:opts.callbacks,
+      tags:opts.purpose === "conversation_summary" ? ["videoq:conversation-summary"] : [],
+    }, {timeoutMs:opts.timeoutMs,separateToolSchema:env.LLM_SEPARATE_TOOL_SCHEMA === "true",costLedger:opts.costLedger,purpose:opts.purpose ?? "answer_model"});
+  }
   const { apiKey, baseURL, fetch: inferenceFetch } = resolveLlmConnection(env);
   const model = env.LLM_MODEL || DEFAULT_LLM_MODEL;
   // useResponsesApi: false でも ChatOpenAI はモデル名で /responses を選ぶ。

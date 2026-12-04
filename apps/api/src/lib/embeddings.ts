@@ -128,7 +128,7 @@ async function embedWithWorkersAi(env: EmbeddingEnv, texts: string[], inputType:
     binding: { run: async (model, input, options) => {
       deadline.throwIfAborted();
       try {
-        const response = await env.AI!.run(model as typeof config.model, input as never, {
+        const response = await env.AI!.run(model, input as never, {
           ...options, returnRawResponse: true, signal: deadline,
         });
         deadline.throwIfAborted();
