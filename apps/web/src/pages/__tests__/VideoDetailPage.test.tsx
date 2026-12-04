@@ -73,6 +73,37 @@ describe('VideoDetailPage', () => {
     globalThis.__setMockLanguage('en')
   })
 
+  it.each([
+    ['YOUTUBE_KEY_MISSING', 'missingKey'], ['YOUTUBE_AUTH_FAILED', 'auth'],
+    ['YOUTUBE_PROVIDER_QUOTA', 'quota'], ['YOUTUBE_CAPTIONS_UNAVAILABLE', 'captions'],
+    ['YOUTUBE_PROVIDER_UNAVAILABLE', 'temporary'], ['legacy error', 'unknown'],
+  ])('explains YouTube failure %s and retries the same video', async (error_message, reason) => {
+    mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message }
+    const retry = vi.fn().mockResolvedValue({ ...mockVideo, source_type: 'youtube', status: 'pending', error_message: '' })
+    globalThis.__setTrpcHandler('videos.retryYoutube', retry)
+    render(<VideoDetailPage />)
+    expect(await screen.findByText(`youtubeRecovery:${reason}`)).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'youtubeRecovery:retry' }))
+    await waitFor(() => expect(retry).toHaveBeenCalledWith({ id: 1 }))
+  })
+
+  it('prevents duplicate retries while pending and allows retry after failure', async () => {
+    mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message: 'YOUTUBE_AUTH_FAILED' }
+    let fail!: (reason: Error) => void
+    const retry = vi.fn().mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject }))
+      .mockResolvedValue({ ...mockVideo, status: 'pending' })
+    globalThis.__setTrpcHandler('videos.retryYoutube', retry)
+    render(<VideoDetailPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'youtubeRecovery:retry' }))
+    await waitFor(() => expect(retry).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: 'youtubeRecovery:retrying' })).toBeDisabled()
+    await act(async () => fail(new Error('private service detail')))
+    expect(await screen.findByText('youtubeRecovery:retryFailed')).toBeInTheDocument()
+    expect(screen.queryByText('private service detail')).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'youtubeRecovery:retry' }))
+    await waitFor(() => expect(retry).toHaveBeenCalledTimes(2))
+  })
+
   it.each(['processing', 'ready', 'error'] as const)('keeps visual %s to a compact badge without pipeline explanations', status => {
     mockUseVideoReturn.video = { ...mockVideo, visual_processing: { status, completed_chunks: 24, total_chunks: 155 } }
     render(<VideoDetailPage />)

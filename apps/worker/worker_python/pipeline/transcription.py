@@ -30,6 +30,8 @@ from worker_python.use_cases.uploaded_transcription import (
     UploadedTranscriptionDependencies, execute_uploaded_transcription,
 )
 
+from worker_python.domain.youtube_failure import YoutubeTranscriptionError
+
 logger = logging.getLogger(__name__)
 
 
@@ -40,11 +42,13 @@ class NoAudioStreamError(RuntimeError):
 NO_AUDIO_MESSAGE = "動画に音声トラックがありません。音声付きの動画をアップロードしてください。"
 
 
-class TranscriptApiError(RuntimeError):
+class TranscriptApiError(YoutubeTranscriptionError):
     """Provider status without response bodies, credentials or video URLs."""
 
     def __init__(self, status: int):
-        super().__init__(f"TranscriptAPI HTTP {status}")
+        code = {401: 'YOUTUBE_AUTH_FAILED', 403: 'YOUTUBE_AUTH_FAILED',
+                402: 'YOUTUBE_PROVIDER_QUOTA', 404: 'YOUTUBE_CAPTIONS_UNAVAILABLE'}.get(status, 'YOUTUBE_PROVIDER_UNAVAILABLE')
+        super().__init__(code, f"TranscriptAPI HTTP {status}", retryable=status in {408, 429} or status >= 500)
         self.status = status
 
 
@@ -357,8 +361,8 @@ def _transcribe_youtube(
 ) -> tuple[str, float]:
     key = (api_key or "").strip()
     if not key:
-        raise RuntimeError(
-            "TranscriptAPI API key is not configured. Set your TranscriptAPI API key in "
+        raise YoutubeTranscriptionError(
+            "YOUTUBE_KEY_MISSING", "TranscriptAPI API key is not configured. Set your TranscriptAPI API key in "
             "Settings before importing YouTube videos."
         )
     transcript = _fetch_youtube_transcript(youtube_video_id, key)
@@ -379,7 +383,7 @@ def _transcribe_youtube(
             f"{text}"
         )
     if not blocks:
-        raise RuntimeError("No transcript available for this YouTube video.")
+        raise YoutubeTranscriptionError("YOUTUBE_CAPTIONS_UNAVAILABLE", "No transcript available for this YouTube video.")
     return "\n\n".join(blocks) + "\n", max_end
 
 
@@ -404,14 +408,17 @@ def _fetch_youtube_transcript(youtube_video_id: str, api_key: str) -> list[dict]
                     delay = _transcript_retry_delay(exc.headers.get("Retry-After"), attempt)
                 # These statuses explicitly mean retry, not unavailable captions.
                 # Bound inline waiting; longer delays use the existing SQS retry.
-                retry = status in {408, 429, 503} and attempt < 2 and delay <= 60
+                retry = (status in {408, 429} or status >= 500) and attempt < 2 and delay <= 60
                 logger.warning("TranscriptAPI failed: operation=%s status=%d attempt=%d retry=%s",
                                endpoint, status, attempt + 1, retry)
                 if not retry:
                     raise TranscriptApiError(status) from None
                 time.sleep(delay)
-            except URLError:
-                raise RuntimeError("TranscriptAPI unreachable") from None
+            except (URLError, TimeoutError, ConnectionError):
+                if attempt < 2:
+                    time.sleep(2 ** attempt)
+                    continue
+                raise YoutubeTranscriptionError("YOUTUBE_PROVIDER_UNAVAILABLE", "TranscriptAPI unreachable", retryable=True) from None
 
     # Discover tracks instead of accepting TranscriptAPI's English-first default.
     # Keep the existing manual-first, then automatic caption selection.
@@ -443,4 +450,4 @@ def _fetch_youtube_transcript(youtube_video_id: str, api_key: str) -> list[dict]
             return transcript
     if last_error:
         raise last_error
-    raise RuntimeError("No transcript available for this YouTube video.")
+    raise YoutubeTranscriptionError("YOUTUBE_CAPTIONS_UNAVAILABLE", "No transcript available for this YouTube video.")

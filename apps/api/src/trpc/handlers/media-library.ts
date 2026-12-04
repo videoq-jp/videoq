@@ -128,6 +128,13 @@ export function mediaLibraryHandlers(
       }
       return result.video;
     },
+    "videos.retryYoutube": async ({ id }) => {
+      const result = await videoService.retryUserYoutubeVideo(c.env, id, userId());
+      if ('notFound' in result) return rpcError('NOT_FOUND', 'Video not found');
+      if ('badState' in result) return rpcError('CONFLICT', 'Only failed YouTube videos can be retried');
+      if (!result.video) return rpcError('NOT_FOUND', 'Video not found');
+      return result.video;
+    },
     "videos.delete": async ({ id }) => {
       const result = await videoService.deleteUserVideo(c.env, id, userId());
       if ("notFound" in result) return rpcError("NOT_FOUND", "Video not found");

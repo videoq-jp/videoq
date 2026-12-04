@@ -56,3 +56,20 @@ def test_segmented_source_hands_off_without_starting_a_second_transcription():
     deps.start_segmented.assert_called_once_with("video")
     deps.begin.assert_not_called()
     deps.transcribe.assert_not_called()
+
+@pytest.mark.parametrize('code,retry', [
+    ('YOUTUBE_KEY_MISSING', False), ('YOUTUBE_AUTH_FAILED', False),
+    ('YOUTUBE_PROVIDER_QUOTA', False), ('YOUTUBE_CAPTIONS_UNAVAILABLE', False),
+    ('YOUTUBE_PROVIDER_UNAVAILABLE', True),
+])
+def test_youtube_failures_keep_safe_reason_and_stop_permanent_retries(code, retry):
+    from worker_python.domain.youtube_failure import YoutubeTranscriptionError
+    deps = dependencies()
+    deps.transcribe.side_effect = YoutubeTranscriptionError(code, 'private provider detail', retryable=retry)
+    deps.finish.return_value = 'error'
+    if retry:
+        with pytest.raises(TranscriptionExecutionFailedError):
+            execute_cloud_transcription(1, deps)
+    else:
+        execute_cloud_transcription(1, deps)
+    deps.finish.assert_called_once_with('video', None, code)

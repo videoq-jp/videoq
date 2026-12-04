@@ -42,5 +42,6 @@ export const videosInputSchemas = {
     description: textValueSchema.optional(),
     transcript: textValueSchema.optional(),
   }),
+  "videos.retryYoutube": z.object({ id }),
   "videos.delete": z.object({ id }),
 };

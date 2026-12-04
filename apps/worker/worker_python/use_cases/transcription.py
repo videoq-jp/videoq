@@ -5,6 +5,7 @@ import logging
 from dataclasses import dataclass
 from typing import Callable, Generic, Protocol, TypeVar
 
+from worker_python.domain.youtube_failure import YoutubeTranscriptionError
 from worker_python.domain.video_processing import transcription_admission, transcription_failure_retry
 from worker_python.domain.video_status import VideoStatus
 
@@ -89,10 +90,10 @@ def execute_transcription(video_id: int, deps: TranscriptionDependencies[Video],
         logger.error("Transcription failed for video %d: %s", video_id, exc)
         failure = exc
 
-    status = deps.finish(video, transcript, str(failure) if failure else "")
+    status = deps.finish(video, transcript, failure.code if isinstance(failure, YoutubeTranscriptionError) else str(failure) if failure else "")
 
     if (
-        transcription_failure_retry(status, failure is not None and not isinstance(failure, ProcessingQuotaExceededError))
+        transcription_failure_retry(status, failure is not None and not isinstance(failure, ProcessingQuotaExceededError) and (not isinstance(failure, YoutubeTranscriptionError) or failure.retryable))
     ):
         raise TranscriptionExecutionFailedError(
             f"Transcription failed for video {video_id}: {failure}"

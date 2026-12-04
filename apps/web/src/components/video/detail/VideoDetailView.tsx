@@ -1,3 +1,4 @@
+import { YoutubeRecovery } from './YoutubeRecovery';
 import { features } from "@/lib/deployment";
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -188,7 +189,9 @@ function VideoMetaPanel({
         </div>
       )}
 
-      {video.error_message && <ErrorMessage message={video.error_message} />}
+      {features.youtube && video.source_type === 'youtube' && video.status === 'error'
+        ? <YoutubeRecovery video={video} />
+        : video.error_message && <ErrorMessage message={video.error_message} />}
 
       {video.description && (
         <div className="border-t border-solid-gray-200 pt-4">

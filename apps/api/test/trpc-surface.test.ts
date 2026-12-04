@@ -69,6 +69,7 @@ const EXPECTED_PROCEDURES = [
   "videos.get",
   "videos.list",
   "videos.requestUpload",
+  "videos.retryYoutube",
   "videos.statusCounts",
   "videos.update",
   "videos.uploadPartUrl",
@@ -119,6 +120,7 @@ describe("tRPC public surface", () => {
     const caller = appRouter.createCaller({ userId: null, assertAdmin: async () => undefined, call });
     await expect(caller.videos.uploadPartUrl({ id: 1, partNumber: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(caller.videos.completeMultipartUpload({ id: 1, parts: [{ partNumber: 1, etag: "a".repeat(32) }] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(caller.videos.retryYoutube({ id: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(caller.videos.abortUpload({ id: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     expect(call).not.toHaveBeenCalled();
   });

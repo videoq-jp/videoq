@@ -1,3 +1,8 @@
+import { getVideoDetail } from '../../repositories/video-repository';
+import { createVideoMutationRepository } from '../../persistence/factory';
+import { processExternalTaskById } from '../../lib/external-tasks';
+import { requireFeature } from '../../lib/deployment';
+
 import { videoUploadService } from "../../integrations/video-upload";
 import { videoManagementService } from "../../integrations/video-management";
 import type { UploadRequest } from "./upload-service";
@@ -14,6 +19,18 @@ export {
   countVideosByStatus as getUserVideoStats,
   getVideoDetail as getUserVideo,
 } from "../../repositories/video-repository";
+
+export async function retryUserYoutubeVideo(env: Bindings, videoId: number, userId: string) {
+  requireFeature(env, 'youtube');
+  const video = await getVideoDetail(env, videoId, userId);
+  if (!video) return { notFound: true } as const;
+  if (video.source_type !== 'youtube' || video.status !== 'error') return { badState: true } as const;
+  const result = await (await createVideoMutationRepository(env)).retryYoutube(videoId, userId);
+  if (!result.accepted) return { badState: true } as const;
+  // The outbox survives a delivery failure and scheduled maintenance retries it.
+  if (result.taskId !== null) await processExternalTaskById(env, result.taskId);
+  return { video: await getVideoDetail(env, videoId, userId) } as const;
+}
 
 export function listUserVideos(
   env: Bindings,

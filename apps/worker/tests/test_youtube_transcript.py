@@ -33,7 +33,7 @@ def test_manual_transcript_http_error_closes_before_automatic_fallback(monkeypat
     assert response.closed
 
 
-@pytest.mark.parametrize("status,attempts", [(401, 1), (402, 1), (404, 1), (408, 3), (429, 3), (503, 3)])
+@pytest.mark.parametrize("status,attempts", [(401, 1), (402, 1), (403, 1), (404, 1), (408, 3), (429, 3), (503, 3)])
 def test_http_errors_close_responses_and_retry_only_documented_statuses(monkeypatch, caplog, status, attempts):
     secret = "private-provider-response-and-token"
     bodies = [BytesIO(secret.encode()) for _ in range(attempts)]
@@ -194,3 +194,25 @@ def test_english_first_within_each_caption_kind(monkeypatch, kind, prefix):
         return BytesIO(b'{"transcript":[{"start":0,"duration":1,"text":"Hello"}]}')
     monkeypatch.setattr(transcription, "urlopen", respond)
     assert transcription._fetch_youtube_transcript("video", "key")[0]["text"] == "Hello"
+
+@pytest.mark.parametrize('status', [500, 502, 504])
+def test_other_server_failures_recover_automatically(monkeypatch, status):
+    error = HTTPError('https://example.invalid', status, 'temporary', {}, BytesIO())
+    http = MagicMock(side_effect=[error, BytesIO(b'{"available_languages":[{"code":"ja","kind":"manual"}]}'),
+        BytesIO(b'{"transcript":[{"start":0,"duration":1,"text":"Recovered"}]}')])
+    monkeypatch.setattr(transcription, 'urlopen', http)
+    monkeypatch.setattr(transcription.time, 'sleep', MagicMock())
+    assert transcription._fetch_youtube_transcript('video', 'key')[0]['text'] == 'Recovered'
+    assert http.call_count == 3
+
+
+def test_network_failure_recovers_with_bounded_backoff(monkeypatch):
+    from urllib.error import URLError
+    http = MagicMock(side_effect=[URLError('private endpoint'), URLError('private endpoint'),
+        BytesIO(b'{"available_languages":[{"code":"ja","kind":"manual"}]}'),
+        BytesIO(b'{"transcript":[{"start":0,"duration":1,"text":"Recovered"}]}')])
+    sleep = MagicMock()
+    monkeypatch.setattr(transcription, 'urlopen', http)
+    monkeypatch.setattr(transcription.time, 'sleep', sleep)
+    assert transcription._fetch_youtube_transcript('video', 'key')[0]['text'] == 'Recovered'
+    assert [call.args[0] for call in sleep.call_args_list] == [1, 2]
