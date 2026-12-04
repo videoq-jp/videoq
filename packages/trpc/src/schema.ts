@@ -6,8 +6,7 @@ export const CHAT_MAX_MESSAGE_CHARS = 16_000;
 export const CHAT_MAX_TOTAL_CHARS = 64_000;
 /** Includes JSON framing and worst-case UTF-8/escaping overhead. */
 export const CHAT_REQUEST_MAX_BYTES = 512 * 1024;
-/** Shared by the HTTP batch client and server transport. */
-export const TRPC_MAX_BATCH_SIZE = 10;
+export { TRPC_MAX_BATCH_SIZE } from './transport-limits';
 
 export { parseResourceId } from './resource-id';
 

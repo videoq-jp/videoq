@@ -75,6 +75,10 @@
     "./text-value": {
       "types": "./src/text-value.ts",
       "default": "./src/text-value.ts"
+    },
+    "./transport-limits": {
+      "types": "./src/transport-limits.ts",
+      "default": "./src/transport-limits.ts"
     }
   },
   "scripts": {
