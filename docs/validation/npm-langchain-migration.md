@@ -60,3 +60,51 @@ schema/tool workflow.
 Roll back by reverting the migration PR and installing its previous lockfile.
 There is no stored-data rewrite in the model integration step. Review the full
 CI, Worker-native tests and edge/on-prem build results before merging.
+
+## D1 / Vectorize (#1902)
+
+`CloudflareVectorize` uses the actual V2 binding directly. The beta binding cast,
+boolean-metadata conversion and metadata ID rewriting bridge are removed. Search
+uses `Document.id` as the physical vector ID; metadata cannot override it.
+
+| API difference | VideoQ choice |
+| --- | --- |
+| Old addVectors always upserts; new default inserts | Set `upsert: true` explicitly with the durable task's existing ID |
+| New mutation methods return IDs/void after acknowledgement | Keep the existing durable delivery tasks and readiness checks; `wait: false` does not imply query visibility |
+| New optional D1 full-text store | Omit D1 configuration and set `includeD1: false`; scene text stays authoritative in the existing D1 tables |
+| New query metadata default is none | Request `returnMetadata: "all"`, `returnValues: false` explicitly |
+| Old search requested 50 candidates; npm 0.1.1 silently caps them at 20 | Require the published fix for [library #11](https://github.com/videoq-jp/langchainjs-cloudflare/issues/11); retain 50 before D1 revalidation |
+| Old store injected an empty text metadata property | New writes omit it; existing extra metadata remains harmless and is never used for authoritative text |
+
+The owner/video filter and its count/normalized-byte partitioning remain unchanged.
+D1 still checks current owner visibility, selected videos, physical vector ID,
+revision, dimension and optional embedding fingerprint. The 768/1536 bindings,
+leased task concurrency, fingerprint gate, idempotent retry/delete handling and
+queryability/completion receipts remain in the application. No vectors are
+regenerated, renamed or re-embedded by this change.
+
+### Checkpoint compatibility decision
+
+Retain VideoQ's request-scoped `D1CheckpointSaver` and the existing checkpoint
+schema. The generic npm saver cannot safely replace it through configuration.
+The integration gap is recorded in [library #14](https://github.com/videoq-jp/langchainjs-cloudflare/issues/14).
+
+| Contract | npm CloudflareD1Saver | Retained VideoQ saver |
+| --- | --- | --- |
+| Schema | prefix + `_checkpoints`/`_writes`, `checkpoint_ns` | conversation tables with `namespace` and cascading conversation FK |
+| Typed serializer storage | base64 TEXT | existing BLOB bytes; no rewrite |
+| Thread/namespace | configurable thread/namespace | fixed request thread and validated namespace |
+| Access | caller-managed | live conversation lease and expiry predicate in each SQL statement |
+| Pending writes | idempotent batches of 50, possibly multiple batches | one receipt-guarded batch, max 128 writes and 1,800,000 encoded bytes |
+| Shared LangGraph protocol | typed serializer, reserved write indexes, task ordering, pre-v4 TASKS restoration | same protocol; existing interrupt/resume fixtures retained |
+
+A pre-call authorization check cannot replace an atomic SQL lease fence. Merely
+changing tablePrefix would neither preserve the existing namespace/BLOB schema
+nor prevent stale workers from writing after a lease change. Conversation owner,
+quota, lifecycle and mutation receipts remain VideoQ responsibilities; do not
+create a parallel generic checkpoint store for existing threads.
+
+No checkpoint data/schema migration is performed. Rollback restores the previous
+code and lockfile, preserving the same scene/vector IDs, checkpoint bytes and
+receipts. Library-level mutation polling is not used to replace the app's
+revision-aware readiness protocol.

@@ -44,6 +44,13 @@ describe("D1 + LangChain Vectorize scene search", () => {
     query.mockResolvedValue({ matches: [match("scene-4")] });
     expect(await repository().search({ queryEmbedding: embedding, userId: "inactive", videoIds: [4], limit: 20 })).toEqual([]);
   });
+  it("keeps all 50 provider candidates before authoritative D1 filtering", async () => {
+    query.mockReset();
+    const candidates = [...Array.from({ length: 49 }, (_, i) => match(`untrusted-${i}`, "r1", 1)), match("scene-1", "r1", 0.5)];
+    query.mockImplementation(async (_vector, options) => ({ matches: candidates.slice(0, options.topK) }));
+    expect((await repository().search({ queryEmbedding: embedding, userId: "owner", videoIds: [1], limit: 20 })).map(hit => hit.videoId)).toEqual([1]);
+    expect(query).toHaveBeenCalledWith(embedding, expect.objectContaining({ topK: 50, returnMetadata: "all", returnValues: false }));
+  });
   it("splits large selections within filter limits and merges cosine scores", async () => {
     query.mockClear();
     query.mockResolvedValue({ matches: [match("scene-3", "r1", 0.8), match("scene-1", "r1", 0.9)] });

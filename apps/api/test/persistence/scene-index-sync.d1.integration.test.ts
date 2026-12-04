@@ -252,7 +252,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(upsert).toHaveBeenCalledTimes(1);
     const vector = [...vectors.values()][0];
     expect(vector.values).toEqual(embedding);
-    expect(vector.metadata).toMatchObject({ user_id: "owner", video_id: 1, scene_id: "scene", revision: "run", vector_id: vector.id, text: "" });
+    expect(vector.metadata).toMatchObject({ user_id: "owner", video_id: 1, scene_id: "scene", revision: "run", vector_id: vector.id });
     expect(JSON.stringify(vector.metadata)).not.toContain("Authoritative D1 content");
     expect(await search()).toMatchObject([{ content: "Authoritative D1 content", videoTitle: "Lesson" }]);
     expect(await fixture.database.prepare("SELECT embedding FROM scene_index_tasks WHERE operation='upsert'").first("embedding")).toBeNull();

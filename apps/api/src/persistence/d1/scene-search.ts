@@ -4,8 +4,7 @@ import { learningVideoAllowed } from '../../domain/media/media-eligibility';
 import { mediaDrizzleLogic } from '../media-eligibility-sql';
 import { sceneVisibilityDrizzleLogic } from '../scene-retrieval-policy-sql';
 import type {D1Database} from "@cloudflare/workers-types";
-import { langchainVectorizeBinding } from "./langchain-vectorize";
-import { CloudflareVectorizeStore } from "@langchain/cloudflare";
+import { CloudflareVectorize } from "@videoq-jp/langchainjs-cloudflare";
 import type { Vectorize, VectorizeVectorMetadataFilter } from "@cloudflare/workers-types";
 import type { EmbeddingsInterface } from "@langchain/core/embeddings";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -53,7 +52,7 @@ export function createD1SceneSearchRepository(
     embedQuery: () => Promise.reject(new Error("Use the shared embedding generator")),
     embedDocuments: () => Promise.reject(new Error("Use the scene index synchronizer")),
   };
-  const store = new CloudflareVectorizeStore(embeddings, { index: langchainVectorizeBinding(index) });
+  const store = new CloudflareVectorize(embeddings, { binding: index });
   return {
     async search({ queryEmbedding, userId, videoIds, limit }) {
       validateSceneSearchLimit(limit);
@@ -73,11 +72,12 @@ export function createD1SceneSearchRepository(
       }
       const candidates = new SceneCandidateRanking();
       for (const filter of selections) {
-        const matches = await store.similaritySearchVectorWithScore(queryEmbedding, 50, filter);
+        const matches = await store.similaritySearchVectorWithScore(queryEmbedding, 50, { filter, returnMetadata: "all", returnValues: false });
         for (const [document, score] of matches) {
           const { scene_id: id, revision } = document.metadata;
           if (typeof id !== "string" || typeof revision !== "string" || !Number.isFinite(score)) continue;
-          const vectorId = typeof document.metadata.vector_id === "string" ? document.metadata.vector_id : undefined;
+          // The library exposes the physical match ID separately from untrusted metadata.
+          const vectorId = document.id;
           candidates.add({ score, revision, sceneId: id, vectorId });
         }
       }
