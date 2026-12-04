@@ -120,3 +120,13 @@ it("explains missing visual preparation without calling the model or leaking sto
   expect(provider).not.toHaveBeenCalled();
   expect(JSON.stringify(result)).not.toContain("private/video.mp4");
 });
+
+it("uses the published native Cloudflare vision model without an OpenAI bridge", async () => {
+  const external=vi.fn();vi.stubGlobal('fetch',external);
+  const run=vi.fn(async()=>Response.json({choices:[{finish_reason:'stop',message:{role:'assistant',content:JSON.stringify({observations:[{frame_index:1,observation:'native image'}]})}}],usage:{prompt_tokens:20,completion_tokens:5,total_tokens:25}}));
+  const complete=vi.fn();const begin=vi.fn(()=>({complete,fail:vi.fn(),interrupt:vi.fn()}));
+  const result=await inspectVideoClip({AI:{run},LLM_MODEL:'@cf/google/gemma-4-26b-a4b-it'} as unknown as Bindings,{id:42,fileKey:'private/video.mp4'},10,70,'Read the equation',new AbortController().signal,undefined,{begin});
+  expect(result).toMatchObject({observations:[{timestamp:10,text:'native image'}]});
+  expect(complete).toHaveBeenCalledWith({prompt_tokens:20,completion_tokens:5,total_tokens:25});
+  expect(run).toHaveBeenCalledOnce();expect(external).not.toHaveBeenCalled();
+});

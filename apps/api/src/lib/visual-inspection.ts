@@ -1,5 +1,8 @@
 import { unpreparedVisualEvidence } from "./visual-availability";
 import OpenAI from "openai";
+import { ChatCloudflareWorkersAI } from "@videoq-jp/langchainjs-cloudflare";
+import { SystemMessage, HumanMessage } from "@langchain/core/messages";
+import { WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
 import { z } from "zod";
 import { readMediaBytes, readMediaRange } from "../integrations/media";
 import type { Bindings } from "../types/bindings";
@@ -82,7 +85,8 @@ export async function inspectVideoClip(
   if ("unavailable" in cache) return cache;
   const frames = cache.frames;
   const detailed = options.mode === "inspect" || options.mode === "focus";
-  const connection = resolveLlmConnection(env);
+  const native = env.LLM_MODEL === WORKERS_AI_LLM_MODEL && !env.LLM_BASE_URL;
+  const connection = native ? undefined : resolveLlmConnection(env);
   const model = env.LLM_MODEL || DEFAULT_LLM_MODEL;
   const reasoningEffort = llmReasoningEffort(env, model);
   // A 1024px high-detail image can use 25,501 tokens on 4o-mini.
@@ -93,10 +97,15 @@ export async function inspectVideoClip(
   let promptTokens = 0;
   let completionTokens = 0;
   const observations: { timestamp: number; text: string }[] = [];
-  const client = new OpenAI({
-    ...connection,
-    maxRetries: 0, timeout: 60_000,
-  });
+  const client = native ? undefined : new OpenAI({ ...connection!, maxRetries: 0, timeout: 60_000 });
+  const vision = native ? new ChatCloudflareWorkersAI({
+    model: WORKERS_AI_LLM_MODEL,
+    binding: {run: (model,input,options) => {
+      if (!env.AI) throw new LlmProviderError("Visual inspection requires the AI binding");
+      return env.AI.run(model as typeof WORKERS_AI_LLM_MODEL,input as never,{...options,returnRawResponse:true});
+    }}, maxRetries:0, callbacks:[],
+    maxTokens:llmMaxTokens(env,2048), modelKwargs:llmModelKwargs(model),
+  }) : undefined;
   for (let offset = 0; offset < frames.length; offset += batchSize) {
     inspectionSignal.throwIfAborted();
     const batch = frames.slice(offset, offset + batchSize);
@@ -112,7 +121,7 @@ export async function inspectVideoClip(
     const call = costLedger?.begin("visual_inspection", model);
     let response: OpenAI.Chat.Completions.ChatCompletion;
     try {
-      response = await client.chat.completions.create({
+      const request: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming = {
       model, ...llmModelKwargs(model), max_completion_tokens: llmMaxTokens(env, 2048),
       ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       messages: [
@@ -129,7 +138,20 @@ export async function inspectVideoClip(
           } } },
         },
       } },
-      }, { signal: inspectionSignal });
+      };
+      if (vision) {
+        // Do not inherit the parent agent callbacks: image observations are tool
+        // evidence, never answer-stream tokens. Validation remains below.
+        const message = await vision.invoke([
+          new SystemMessage(typeof request.messages[0].content === "string" ? request.messages[0].content : ""),
+          new HumanMessage({content:content.map(part=>({...part}))}),
+        ], {signal:inspectionSignal,response_format:request.response_format,callbacks:[]});
+        const usage=message.usage_metadata;
+        response={id:message.id ?? "visual",object:"chat.completion",created:0,model,
+          choices:[{index:0,finish_reason:message.response_metadata.finish_reason as "stop",logprobs:null,
+            message:{role:"assistant",content:message.text,refusal:null}}],
+          usage:usage ? {prompt_tokens:usage.input_tokens,completion_tokens:usage.output_tokens,total_tokens:usage.total_tokens} : undefined};
+      } else response = await client!.chat.completions.create(request, { signal: inspectionSignal });
       call?.complete(response.usage);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") call?.interrupt();

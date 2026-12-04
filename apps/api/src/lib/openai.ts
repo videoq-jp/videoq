@@ -1,5 +1,5 @@
 import { SAFE_JOB_FAILURE, type Failure } from '../domain/operations/job-failure';
-import { workersAiFetch, WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
+import { WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
 import type { Bindings } from "../types/bindings";
 
 /**
@@ -74,10 +74,6 @@ export function llmMaxTokens(env: Pick<Bindings, "LLM_MAX_TOKENS" | "LLM_BASE_UR
 export function resolveLlmConnection(
   env: ConnectionSettings & Pick<Bindings, "LLM_API_KEY" | "LLM_BASE_URL" | "LLM_MODEL" | "LLM_FETCH" | "AI">,
 ): { apiKey: string; baseURL: string; fetch?: typeof fetch } {
-  if (env.LLM_MODEL === WORKERS_AI_LLM_MODEL && !env.LLM_BASE_URL) {
-    if (!env.AI) throw new LlmConfigurationError("Gemma requires the AI binding or LLM_BASE_URL and LLM_API_KEY.");
-    return { apiKey: "workers-ai-binding", baseURL: "https://workers-ai.internal/v1", fetch: workersAiFetch(env.AI) };
-  }
   const baseURL = (env.LLM_BASE_URL || openAiBaseUrl(env)).replace(/\/+$/, "");
   if (isWorkersAi(baseURL) && !env.LLM_API_KEY) {
     throw new LlmConfigurationError("Workers AI requires a dedicated LLM_API_KEY.");

@@ -1,6 +1,6 @@
 import { classifyJobFailure } from '../domain/operations/job-failure';
 import { OpenAIEmbeddings } from "@langchain/openai";
-import { workersAiEmbeddingFetch } from "./workers-ai-embedding-transport";
+import { CloudflareWorkersAIEmbeddings } from "@videoq-jp/langchainjs-cloudflare";
 import {
   LlmConfigurationError,
   LlmProviderError,
@@ -120,17 +120,32 @@ async function embedWithWorkersAi(env: EmbeddingEnv, texts: string[], inputType:
   const call = costLedger?.begin("query_embedding", config.model);
   let usage: unknown;
   let transportError: unknown;
-  const bindingFetch = workersAiEmbeddingFetch(env.AI, config, deadline, value => { usage = value; });
-  const embeddings = new OpenAIEmbeddings({
-    model: config.model, dimensions: embeddingDimensions(config), encodingFormat: "float",
+  // Keep VideoQ's cancellation, strict output contract and cost accounting at
+  // the binding boundary; the npm integration owns batching/model transport.
+  const embeddings = new CloudflareWorkersAIEmbeddings({
+    model: config.model, dimensions: embeddingDimensions(config),
     stripNewLines: false, batchSize: 32, maxConcurrency: 2, maxRetries: 0,
-    timeout: EMBEDDING_TIMEOUT_MS,
-    configuration: {
-      baseURL: "https://workers-ai.invalid/v1", apiKey: "binding", fetch: async (input, init) => {
-        try { return await bindingFetch(input, init); }
-        catch (error) { transportError = error; throw error; }
-      },
-    },
+    binding: { run: async (model, input, options) => {
+      deadline.throwIfAborted();
+      try {
+        const response = await env.AI!.run(model, input as never, {
+          ...options, returnRawResponse: true, signal: deadline,
+        });
+        deadline.throwIfAborted();
+        if (response instanceof Response && response.ok) {
+          const payload: unknown = await response.clone().json();
+          const count = Array.isArray(input.input) ? input.input.length : 1;
+          if (!isRecord(payload) || !Array.isArray(payload.data) || payload.data.length !== count)
+            throw new EmbeddingValidationError("EMBEDDING_OUTPUT_INVALID", config);
+          for (const [index, item] of payload.data.entries()) {
+            if (!isRecord(item) || item.index !== index) throw new EmbeddingValidationError("EMBEDDING_OUTPUT_INVALID", config);
+            validateEmbedding(item.embedding, "EMBEDDING_OUTPUT_INVALID", config);
+          }
+          usage = payload.usage;
+        }
+        return response;
+      } catch (error) { transportError = error; throw error; }
+    } },
   });
   try {
     const inputs = texts.map(text => inputType === "query"
