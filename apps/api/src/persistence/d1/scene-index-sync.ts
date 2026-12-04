@@ -1,7 +1,6 @@
 import { assertEmbeddingFingerprint } from "../../lib/embedding-contract";
 import { synchronizeSceneIndex } from '../../features/maintenance/scene-index-service';
-import { langchainVectorizeBinding } from "./langchain-vectorize";
-import { CloudflareVectorizeStore } from "@langchain/cloudflare";
+import { CloudflareVectorize } from "@videoq-jp/langchainjs-cloudflare";
 import { Document } from "@langchain/core/documents";
 import type { EmbeddingsInterface } from "@langchain/core/embeddings";
 import type { D1Database, Vectorize } from "@cloudflare/workers-types";
@@ -16,7 +15,7 @@ const noEmbeddings: EmbeddingsInterface = {
 
 /** Runtime composition; the workflow sees only leased tasks and vector capabilities. */
 export async function synchronizeD1SceneIndex(database: D1Database, indexes: SceneIndexes, limit = 10, options: { concurrency?: number; fingerprint?: string } = {}) {
-  const stores = new Map<number, CloudflareVectorizeStore>();
+  const stores = new Map<number, CloudflareVectorize>();
   return synchronizeSceneIndex({
     tasks: () => createD1SceneIndexTaskRepository(database),
     indexAvailable: dimensions => Boolean(indexes[dimensions]),
@@ -24,7 +23,7 @@ export async function synchronizeD1SceneIndex(database: D1Database, indexes: Sce
       const binding = indexes[dimensions]!;
       let store = stores.get(dimensions);
       if (!store) {
-        store = new CloudflareVectorizeStore(noEmbeddings, { index: langchainVectorizeBinding(binding) });
+        store = new CloudflareVectorize(noEmbeddings, { binding });
         stores.set(dimensions, store);
       }
       const vectors = store;
@@ -38,9 +37,9 @@ export async function synchronizeD1SceneIndex(database: D1Database, indexes: Sce
           }
           return vectors.addVectors([embedding], [new Document({ pageContent: '', metadata: {
           user_id: task.userId, video_id: task.videoId, scene_id: task.sceneId, revision: task.revision, vector_id: task.vectorId,
-        } })], { ids: [task.vectorId] });
+        } })], { ids: [task.vectorId], upsert: true, wait: false, includeD1: false });
         },
-        remove: vectorId => vectors.delete({ ids: [vectorId] }),
+        remove: vectorId => vectors.delete({ ids: [vectorId], wait: false, includeD1: false }),
         queryable: task => isSceneVectorQueryable(binding, task),
       };
     },
