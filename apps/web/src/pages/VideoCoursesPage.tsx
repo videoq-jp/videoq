@@ -14,13 +14,16 @@ import {
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy,
+  rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from 'react-i18next';
 import type { CourseListItem } from '@videoq/trpc';
-import { Link, useI18nNavigate } from '@/lib/i18n';
-import { AppPageHeader } from '@/components/layout/AppPageHeader';
+import { Link } from '@/lib/i18n';
+import { BrowsePageHeader } from '@/components/browse/BrowsePageHeader';
+import { BrowseGrid } from '@/components/browse/BrowseCard';
+import { BrowseDisclosure } from '@/components/browse/BrowseDisclosure';
+import { BrowseCourseCard } from '@/components/browse/BrowseCourseCard';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { useVideoCourses } from '@/hooks/useVideoCourses';
@@ -31,12 +34,10 @@ import {
 import { VideoCourseCreateModal } from '@/components/video/VideoCourseCreateModal';
 import { Button } from '@/components/ui/button';
 import { UtilityLink } from '@/components/ui/utility-link';
-import { VideoCourseRowView } from '@/components/video/VideoCourseRowView';
+import { VideoCourseCount, VideoCourseMemberBadge } from '@/components/video/VideoCourseRowView';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
-import { MenuList, MenuListItem } from '@/components/ui/menu-list';
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUp,
   GripVertical,
   Plus,
@@ -48,7 +49,6 @@ interface SortableCourseRowProps {
   isLast: boolean;
   canReorder: boolean;
   isSortingDisabled: boolean;
-  onOpen: (courseId: number) => void;
   onMove: (courseId: number, direction: 'up' | 'down') => void;
 }
 
@@ -58,7 +58,6 @@ function SortableCourseRow({
   isLast,
   canReorder,
   isSortingDisabled,
-  onOpen,
   onMove,
 }: SortableCourseRowProps) {
   const { t } = useTranslation();
@@ -73,83 +72,26 @@ function SortableCourseRow({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  return (
-    <MenuListItem
-      ref={setNodeRef}
-      style={style}
-      className={`border-b border-solid-gray-200 ${isDragging ? 'z-50 bg-white' : ''}`}
-    >
-      <VideoCourseRowView
-        name={course.name}
-        description={course.description || t('common.messages.noDescription')}
-        videoCountLabel={t('videos.courses.videoCount', { count: course.video_count })}
-        memberLabel={course.access_role === 'member' ? t('videos.courses.memberBadge') : undefined}
-        open={(content, className) => <button type="button" onClick={() => onOpen(course.id)} className={className}>{content}</button>}
-        dragHandle={canReorder && (
-          <button
-            ref={setActivatorNodeRef}
-            type="button"
-            {...attributes}
-            {...listeners}
-            onClick={(event) => event.stopPropagation()}
-            aria-disabled={isSortingDisabled}
+  return <li ref={setNodeRef} style={style} className={`min-w-0 ${isDragging ? 'z-50 bg-white' : ''}`}>
+    <BrowseCourseCard title={course.name} primaryLink={<Link href={`/videos/courses/${course.id}`} />}
+      description={course.description || t('common.messages.noDescription')}
+      count={<VideoCourseCount label={t('videos.courses.videoCount', { count: course.video_count })} />}
+      member={course.access_role === 'member' ? <VideoCourseMemberBadge label={t('videos.courses.memberBadge')} /> : undefined}
+      actions={canReorder ? <BrowseDisclosure title={t('videos.courses.orderOptions')}>
+        <div className="flex flex-wrap items-center gap-4">
+          <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners}
+            onClick={event => event.stopPropagation()} aria-disabled={isSortingDisabled}
             className="app-focus inline-flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center rounded-4 text-solid-gray-600 cursor-grab active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:text-solid-gray-420"
-            aria-label={t('videos.courses.dragHandle')}
-          >
-            <GripVertical className="h-5 w-5" aria-hidden="true" />
-          </button>
-        )}
-        actions={<>
-          {canReorder && (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onMove(course.id, 'up');
-                    }}
-                    disabled={isFirst || isSortingDisabled}
-                    aria-label={t('videos.courses.moveUp', { name: course.name })}
-                    className="min-w-0 w-8 px-0"
-                  >
-                    <ArrowUp className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onMove(course.id, 'down');
-                    }}
-                    disabled={isLast || isSortingDisabled}
-                    aria-label={t('videos.courses.moveDown', { name: course.name })}
-                    className="min-w-0 w-8 px-0"
-                  >
-                    <ArrowDown className="h-4 w-4" />
-                  </Button>
-                </>
-              )}
-              <Button
-                type="button"
-                variant="solid"
-                size="xs"
-                onClick={() => onOpen(course.id)}
-                aria-label={t('videos.courses.open', { name: course.name })}
-                className="min-w-0 w-8 px-0"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-        </>}
-      />
-    </MenuListItem>
-  );
+            aria-label={t('videos.courses.dragHandle')}><GripVertical className="h-5 w-5" aria-hidden="true" /></button>
+          <Button type="button" variant="outline" size="md" onClick={() => onMove(course.id, 'up')} disabled={isFirst || isSortingDisabled} aria-label={t('videos.courses.moveUp', { name: course.name })}><ArrowUp className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveEarlier')}</Button>
+          <Button type="button" variant="outline" size="md" onClick={() => onMove(course.id, 'down')} disabled={isLast || isSortingDisabled} aria-label={t('videos.courses.moveDown', { name: course.name })}><ArrowDown className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveLater')}</Button>
+        </div>
+      </BrowseDisclosure> : undefined}
+    />
+  </li>;
 }
 
 export default function VideoCoursesPage() {
-  const navigate = useI18nNavigate();
   const {
     courses,
     isLoading,
@@ -219,7 +161,7 @@ export default function VideoCoursesPage() {
 
   return (
     <>
-      <AppPageHeader
+      <BrowsePageHeader
         title={t('videos.courses.title')}
         description={t('videos.courses.subtitle')}
         action={(
@@ -282,9 +224,9 @@ export default function VideoCoursesPage() {
               {visibleCourses.length > 0 ? (
                 <SortableContext
                   items={visibleCourses.map((course) => course.id)}
-                  strategy={verticalListSortingStrategy}
+                  strategy={rectSortingStrategy}
                 >
-                  <MenuList className="border-t border-solid-gray-420">
+                  <BrowseGrid>
                     {visibleCourses.map((course, index) => (
                       <SortableCourseRow
                         key={course.id}
@@ -293,11 +235,10 @@ export default function VideoCoursesPage() {
                         isLast={index === visibleCourses.length - 1}
                         canReorder={canReorder}
                         isSortingDisabled={isSortingDisabled}
-                        onOpen={(courseId) => navigate(`/videos/courses/${courseId}`)}
                         onMove={handleMoveCourse}
                       />
                     ))}
-                  </MenuList>
+                  </BrowseGrid>
                 </SortableContext>
               ) : null}
 
@@ -308,9 +249,9 @@ export default function VideoCoursesPage() {
                   </Heading>
                   <SortableContext
                     items={joinedCourses.map((course) => course.id)}
-                    strategy={verticalListSortingStrategy}
+                    strategy={rectSortingStrategy}
                   >
-                    <MenuList className="border-t border-solid-gray-420">
+                    <BrowseGrid>
                       {joinedCourses.map((course, index) => (
                         <SortableCourseRow
                           key={course.id}
@@ -319,11 +260,10 @@ export default function VideoCoursesPage() {
                           isLast={index === joinedCourses.length - 1}
                           canReorder={false}
                           isSortingDisabled
-                          onOpen={(courseId) => navigate(`/videos/courses/${courseId}`)}
-                          onMove={handleMoveCourse}
+                            onMove={handleMoveCourse}
                         />
                       ))}
-                    </MenuList>
+                    </BrowseGrid>
                   </SortableContext>
                 </section>
               ) : null}

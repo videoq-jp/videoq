@@ -1,7 +1,7 @@
 'use client';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { DndContext, KeyboardSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { SortableContext, sortableKeyboardCoordinates, useSortable, rectSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { CoursePointerSensor } from './course-pointer-replay';
 import { courseKeyboardCancelCode } from './course-keyboard-replay';
@@ -29,7 +29,7 @@ export function CourseDragEngine({ ids, disabled, contextId, registry, onBinding
   return <DndContext id={`${contextId}-sensor`} sensors={sensors} collisionDetection={closestCenter} onDragPending={() => { activeInput.current = 'pointer'; }} onDragAbort={() => { activeInput.current = null; }} onDragStart={({ activatorEvent }) => { activeInput.current = activatorEvent.type === 'keydown' ? 'keyboard' : 'pointer'; }} onDragCancel={() => { activeInput.current = null; }} onDragEnd={({ active, over }) => {
     activeInput.current = null;
     if (over) void onMove(Number(active.id), Number(over.id));
-  }}><SortableContext items={ids} strategy={verticalListSortingStrategy}>
+  }}><SortableContext items={ids} strategy={rectSortingStrategy}>
     {ids.map(id => <SensorRow key={id} id={id} disabled={disabled || ids.length < 2} registry={registry} onBinding={onBinding} />)}
   </SortableContext></DndContext>;
 }

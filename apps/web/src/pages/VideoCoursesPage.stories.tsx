@@ -1,28 +1,41 @@
+import type { CourseListItem } from '@videoq/trpc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
+import { AppPageShell } from '@/components/layout/AppPageShell';
 import VideoCoursesPage from './VideoCoursesPage';
 import { authFixtures } from '../../.storybook/fixtures/auth';
 import { course } from '../../.storybook/fixtures/detail';
-import { success, trpcQuery, trpcMutation } from '../../.storybook/mocks/network';
+import { success, pending, failure, trpcQuery, trpcMutation } from '../../.storybook/mocks/network';
 
 const fixture = [{ ...course, access_role: 'owner' as const, id: 42, name: '線形代数入門' }, { ...course, access_role: 'owner' as const, id: 43, name: '微分積分入門', display_order: 1 }];
-let courses = [...fixture];
+let courses: CourseListItem[] = [...fixture];
+let result: string | undefined;
 const meta = {
   title: 'Pages/Course ordering', component: VideoCoursesPage,
+  render: () => <AppPageShell activePage="courses"><VideoCoursesPage /></AppPageShell>,
   parameters: { pathname: '/videos/courses', api: { auth: authFixtures.user, trpc: [
-    trpcQuery('courses.list', () => success({ data: courses, meta: { total: courses.length, limit: 24, offset: 0 } })),
+    trpcQuery('courses.list', () => result === 'pending' ? pending() : result === 'error' ? failure('Course list unavailable') : success({ data: courses, meta: { total: courses.length, limit: 24, offset: 0 } })),
     trpcMutation('courses.reorder', ({ courseIds }) => {
-      courses = courseIds.map(id => courses.find(course => course.id === id)!);
+      courses = [...courseIds.map(id => courses.find(course => course.id === id)!), ...courses.filter(course => !courseIds.includes(course.id))];
       return success({ courseIds });
     }),
   ] }, a11y: { test: 'error' } },
-  beforeEach() { courses = [...fixture]; },
+  beforeEach({ parameters, globals }) {
+    result = parameters.result;
+    const count = parameters.courseCount ?? 2;
+    courses = Array.from({ length: count }, (_, i) => ({ ...fixture[i % 2], id: 42 + i, display_order: i,
+      name: parameters.longText ? globals.locale === 'en' ? `Course ${i + 1}: Linear algebra and coordinate transformations with worked examples` : `講座${i + 1}：線形代数と座標変換を具体的な計算例から理解する長い講座名` : fixture[i % 2].name,
+      description: parameters.longText ? 'VeryLongCourseDescriptionWithoutSpacesForOverflowChecks'.repeat(3) : fixture[i % 2].description,
+      access_role: parameters.joined && i % 2 ? 'member' as const : 'owner' as const,
+    }));
+  },
 } satisfies Meta<typeof VideoCoursesPage>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const KeyboardReorder: Story = {
   async play({ canvas, userEvent }) {
+    for (const summary of await canvas.findAllByText(i18n.t('videos.courses.orderOptions'))) await userEvent.click(summary);
     const handles = await canvas.findAllByRole('button', { name: i18n.t('videos.courses.dragHandle') });
     await expect(handles).toHaveLength(2);
     await expect(handles[0].getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
@@ -30,7 +43,8 @@ export const KeyboardReorder: Story = {
     handles[0].focus();
     await userEvent.keyboard('{Tab}{Shift>}{Tab}{/Shift}');
     await expect(getComputedStyle(handles[0]).outline).toBe('rgb(0, 0, 0) solid 4px');
-    await userEvent.keyboard(' {ArrowDown} ');
+    const across = handles[1].getBoundingClientRect().left > handles[0].getBoundingClientRect().left;
+    await userEvent.keyboard(across ? ' {ArrowRight} ' : ' {ArrowDown} ');
     await waitFor(() => expect(canvas.getAllByRole('button', { name: i18n.t('videos.courses.dragHandle') })[1]).toBe(handles[0]));
     await waitFor(() => expect(handles[0]).toHaveAttribute('aria-disabled', 'false'));
     await expect(handles[0]).toHaveFocus();
@@ -39,3 +53,9 @@ export const KeyboardReorder: Story = {
 export const Preview: Story = {};
 export const Mobile: Story = { ...KeyboardReorder, globals: { locale: 'ja', viewport: { value: 'mobile', isRotated: false } } };
 export const EnglishMobile: Story = { ...KeyboardReorder, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
+
+export const ManyLongCourses: Story = { parameters: { courseCount: 30, longText: true } };
+export const OwnedAndJoined: Story = { parameters: { courseCount: 6, joined: true } };
+export const NoCourses: Story = { parameters: { courseCount: 0 } };
+export const Loading: Story = { parameters: { result: 'pending' } };
+export const Failed: Story = { parameters: { result: 'error' } };

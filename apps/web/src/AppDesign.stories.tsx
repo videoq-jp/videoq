@@ -57,10 +57,11 @@ const meta = {
     // Canonical tokens must not be replaced by a page or a logged-in shell.
     await expect(bodyStyle.getPropertyValue('--color-key-900').trim()).toBe('#0017c1');
     await expect(bodyStyle.getPropertyValue('--color-solid-gray-800').trim()).toBe('#333333');
-    await waitFor(() => expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(win.innerWidth));
+    await waitFor(() => expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(doc.documentElement.clientWidth));
     const title = canvasElement.querySelector('main h1');
     if (title && !parameters.compactTitle) {
-      await expect(win.getComputedStyle(title).fontSize).toBe(win.innerWidth < 768 ? '28px' : '45px');
+      const expected = parameters.browseTitle ? (win.innerWidth < 768 ? '24px' : '32px') : (win.innerWidth < 768 ? '28px' : '45px');
+      await expect(win.getComputedStyle(title).fontSize).toBe(expected);
     }
     // Values measured on digital.go.jp at 390 / 1024 / 1280px (2026-11-13).
     // Test computed layout and interaction states, including authenticated shells.
@@ -91,11 +92,11 @@ export const Home: Story = { parameters: { pathname: '/' } };
 export const HomeMobile: Story = { ...Home, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const HomeEnglishMobile: Story = { ...Home, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
-export const Library: Story = { parameters: { pathname: '/videos' } };
+export const Library: Story = { parameters: { pathname: '/videos', browseTitle: true } };
 export const LibraryMobile: Story = { ...Library, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const LibraryEnglishMobile: Story = { ...Library, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
-export const Courses: Story = { parameters: { pathname: '/videos/courses' } };
+export const Courses: Story = { parameters: { pathname: '/videos/courses', browseTitle: true } };
 export const CoursesMobile: Story = { ...Courses, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const CoursesEnglishMobile: Story = { ...Courses, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 
@@ -199,7 +200,7 @@ export const NotFoundEnglishMobile: Story = { ...NotFound, globals: { locale: 'e
 
 export const UploadDialog: Story = {
   ...Library,
-  parameters: { pathname: '/videos?upload=true' },
+  parameters: { pathname: '/videos?upload=true', browseTitle: true },
   async play(context) {
     await meta.play(context);
     await expect(await within(context.canvasElement.ownerDocument.body).findByRole('dialog')).toBeVisible();

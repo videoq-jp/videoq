@@ -75,13 +75,11 @@ describe('VideoCoursesPage', () => {
     })
   })
 
-  it('stacks course meta below the title so the name can use the full row width', async () => {
+  it('links the primary title independently of ordering controls', async () => {
     render(<VideoCoursesPage />)
-
-    const title = await screen.findByText('Course 1')
-    const stack = title.closest('div.flex-col')
-    expect(stack).toBeTruthy()
-    expect(stack).toHaveClass('min-w-0', 'flex-1')
+    const title = await screen.findByRole('link', { name: 'Course 1' })
+    expect(title).toHaveAttribute('href', '/videos/courses/1')
+    expect(title.querySelector('button,input')).toBeNull()
   })
 
   it('should display video count for each course', async () => {
@@ -173,7 +171,7 @@ describe('VideoCoursesPage', () => {
     })
   })
 
-  it('should show drag handles without entering reorder mode', async () => {
+  it('keeps owner ordering controls in optional details', async () => {
     render(<VideoCoursesPage />)
 
     await waitFor(() => {
@@ -182,6 +180,7 @@ describe('VideoCoursesPage', () => {
     })
 
     expect(screen.queryByText('videos.courses.reorder')).not.toBeInTheDocument()
+    screen.getAllByText('videos.courses.orderOptions').forEach(summary => fireEvent.click(summary))
     expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2)
   })
 
@@ -193,6 +192,7 @@ describe('VideoCoursesPage', () => {
       expect(screen.getByText('Course 2')).toBeInTheDocument()
     })
 
+    screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))
 
     await waitFor(() => {
@@ -209,8 +209,9 @@ describe('VideoCoursesPage', () => {
     const { result } = renderHook(() => useQueryClient())
     render(<VideoCoursesPage />)
     await screen.findByText('Course 1')
-    const names = () => screen.getAllByRole('button', { name: /^Course [12]/ })
-      .map((button) => button.firstElementChild?.textContent)
+    const names = () => screen.getAllByRole('link', { name: /^Course [12]/ })
+      .map((link) => link.getAttribute('aria-label'))
+    screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))
     await waitFor(() => expect(trpcApi.listCourses).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(screen.getByLabelText('videos.courses.moveDown {"name":"Course 2"}')).toBeEnabled())
@@ -223,10 +224,11 @@ describe('VideoCoursesPage', () => {
     trpcApi.reorderCourses.mockRejectedValueOnce(new Error('Reorder failed'))
     render(<VideoCoursesPage />)
     await screen.findByText('Course 1')
+    screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))
     expect(await screen.findByText('Reorder failed')).toBeInTheDocument()
-    const names = screen.getAllByRole('button', { name: /^Course [12]/ })
-      .map((button) => button.firstElementChild?.textContent)
+    const names = screen.getAllByRole('link', { name: /^Course [12]/ })
+      .map((link) => link.getAttribute('aria-label'))
     expect(names).toEqual(['Course 1', 'Course 2'])
     expect(screen.queryByRole('button', { name: 'videos.courses.retryLoad' })).not.toBeInTheDocument()
     expect(trpcApi.listCourses).toHaveBeenCalledTimes(1)
@@ -254,8 +256,10 @@ describe('VideoCoursesPage', () => {
     expect(await screen.findByText('Teacher Course')).toBeInTheDocument()
     expect(screen.getByText('videos.courses.joinedTitle')).toBeInTheDocument()
     expect(screen.getByText('videos.courses.memberBadge')).toBeInTheDocument()
+    screen.getAllByText('videos.courses.orderOptions').forEach(summary => fireEvent.click(summary))
     expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2)
 
+    screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))
     await waitFor(() => {
       expect(trpcApi.reorderCourses).toHaveBeenCalledWith({ courseIds: [2, 1] })

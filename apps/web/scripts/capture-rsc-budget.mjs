@@ -43,7 +43,7 @@ for (const [name, path] of [['dashboard', '/'], ['dashboard-en', '/en/'], ['vide
     let rows = 0, handles = 0;
     const visit = node => {
       const attrs = Object.fromEntries((node.attrs ?? []).map(attribute => [attribute.name, attribute.value]));
-      if (node.tagName === 'li' && attrs['data-slot'] === 'menu-list-item') rows++;
+      if (Object.hasOwn(attrs, 'data-course-card')) rows++;
       if (node.tagName === 'button' && attrs['aria-roledescription'] === 'sortable') handles++;
       for (const child of node.childNodes ?? []) visit(child);
     };
