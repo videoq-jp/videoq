@@ -40,7 +40,11 @@ remaining manual cooldown/budget, and retains the action after admission errors.
 Permanent provider restrictions need an explanation and a remedy; no guarantee
 of successful recovery or audio-download fallback is implied.
 
-Deployment must include D1/PostgreSQL migrations before the new API or worker. Generation is encoded in the existing job ID, keeping the strict wire payload
+Deployment must include D1/PostgreSQL migrations before the new API or worker.
+Reapply `infra/sql/neon-security.sql` after PostgreSQL migration: API access
+includes the recovery table; workers can read the generation/automatic counters
+and insert/update automatic execution state, but cannot change manual budgets
+or replace generations. Generation is encoded in the existing job ID, keeping the strict wire payload
 and its canonical hash unchanged. Deploy the generation-aware consumers before enabling the new producer when
 possible. Cloud workers still on the old release cannot pass the new API begin
 fence for manual generations and must redeliver until upgraded. For on-prem,
