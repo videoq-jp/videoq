@@ -19,7 +19,7 @@ export interface TranscriptVectorStorage {
 const quote = (identifier: string) => '"' + identifier.replaceAll('"', '""') + '"';
 
 /**
- * PGVectorStore 0.2.x acquires its own client. Restrict its private engine to the
+ * PGVectorStore borrows clients from PGEngine.fromPool. Restrict this private engine to the
  * client's current transaction; library release() must not release our lease.
  * Never expose this engine to code outside the transaction callback.
  */
