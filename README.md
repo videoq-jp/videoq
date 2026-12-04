@@ -268,7 +268,7 @@ VideoQ exposes a remote MCP server at `/api/mcp` (Streamable HTTP via `@hono/mcp
 
 ### Available tools
 
-VideoQ exposes 7 read-only management tools, 5 write management tools, 7 evidence tools. MCP metadata and tests enforce their schemas and access annotations.
+VideoQ exposes 7 read-only management tools, 10 write management tools, 7 evidence tools. MCP metadata and tests enforce their schemas and access annotations.
 
 | Tool | Purpose |
 |---|---|
@@ -278,9 +278,13 @@ VideoQ exposes 7 read-only management tools, 5 write management tools, 7 evidenc
 | `list_courses` / `get_course` | List courses and their member videos |
 | `create_course` | Create a course |
 | `add_video_to_course` | Add an uploaded video to a course |
-| `list_tags` | List tags |
+| `list_tags` / `create_tag` / `update_tag` | List, create, and rename owned tags |
+| `add_tags_to_video` / `remove_tag_from_video` | Attach tags or detach one tag from one video |
+| `delete_tag` | Delete an owned tag globally and detach it from all videos; preserves videos, transcripts, courses, and other tags |
 | `get_chat_history` | Chat history for a course (with feedback) |
 | `get_chat_analytics` | Question counts, period, daily time series, feedback aggregates |
+
+Global tag deletion requires explicit authorization and write permission (`all` API key or OAuth `videoq.write`). `delete_tag({tag_id})` returns `{success: true}`; missing, other-owner, and already deleted tags return `NOT_FOUND`. Use `list_tags` and `get_video` to verify an uncertain result. Use `remove_tag_from_video` to detach a tag from only one video instead.
 
 List tools support `limit` / `offset` pagination. General lists default to 20 and allow at most 100 items; chat history defaults to 10 and allows at most 25. `get_course` paginates member videos separately with `video_limit` / `video_offset`. `get_video` omits the transcript by default; request bounded chunks with `include_transcript`, `transcript_offset`, and `transcript_limit`.
 
