@@ -2,7 +2,7 @@ import { VideoQCloudflareChatModel } from "./cloudflare-chat-model";
 import { WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
 import { VideoSelectionError } from "./video-selection-error";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
-import type { ChatCloudflareWorkersAICallOptions } from "@videoq-jp/langchainjs-cloudflare";
+import { CloudflareAPIError, type ChatCloudflareWorkersAICallOptions } from "@videoq-jp/langchainjs-cloudflare";
 import { ChatOpenAICompletions } from "@langchain/openai";
 import type OpenAI from "openai";
 import type { Callbacks } from "@langchain/core/callbacks/manager";
@@ -209,6 +209,17 @@ function statusOf(error: unknown): number | null {
  *   - それ以外       → LlmProviderError（HTTP 500 でマスク / SSE LLM_PROVIDER_ERROR）
  * AbortError は呼び出し側（クライアント切断）に委ねるのでそのまま投げ直す。
  */
+// Native API errors keep provider diagnostics separate from Error.message.
+// Use only known error fields for classification; do not expose request payloads.
+function cloudflareErrorMessage(value: unknown, depth = 0): string {
+  if (depth > 3 || value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(item => cloudflareErrorMessage(item, depth + 1)).join(" ");
+  if (typeof value !== "object") return "";
+  const fields = value as { message?: unknown; error?: unknown; errors?: unknown };
+  return [fields.message, fields.error, fields.errors].map(item => cloudflareErrorMessage(item, depth + 1)).join(" ");
+}
+
 export function toLlmError(error: unknown): unknown {
   if (error instanceof VideoSelectionError || error instanceof LlmConfigurationError || error instanceof LlmProviderError) {
     return error;
@@ -222,7 +233,9 @@ export function toLlmError(error: unknown): unknown {
     );
   }
   const message = error instanceof Error ? error.message : String(error);
-  if ((status === 400 || status === 422) && /response_format|json_schema|structured.output|strict|tool.*(?:unsupported|not.support)/i.test(message)) {
+  if ((status === 400 || status === 422) && /response_format|json_schema|structured.output|strict|tool.*(?:unsupported|not.support)/i.test(
+    error instanceof CloudflareAPIError ? cloudflareErrorMessage(error.errors) : message
+  )) {
     return new LlmConfigurationError("The configured LLM endpoint/model must support strict json_schema output and tool calling.");
   }
   return new LlmProviderError(

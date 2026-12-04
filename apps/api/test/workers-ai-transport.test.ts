@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WORKERS_AI_LLM_MODEL } from "../src/lib/workers-ai-transport";
 import { AnswerCostLedger } from "../src/lib/answer-cost-ledger";
+import { LlmConfigurationError, LlmProviderError } from "../src/lib/openai";
 import { createChatModel } from "../src/lib/chat-model";
 import { generateReply, streamReply } from "../src/lib/llm";
 import type { Bindings } from "../src/types/bindings";
@@ -79,6 +80,17 @@ describe("Workers AI native transport", () => {
       expect(body.chat_template_kwargs).toEqual({ enable_thinking: false });
       expect(options.returnRawResponse).toBe(true);
     }
+  });
+  it.each([
+    [400, { errors: [{ message: "json_schema unsupported" }] }, LlmConfigurationError],
+    [401, { message: "Unauthorized" }, LlmConfigurationError],
+    [500, { message: "Unavailable" }, LlmProviderError],
+  ] as const)("classifies native HTTP %s failures without retry or fallback", async (status, payload, errorType) => {
+    const run = vi.fn(async () => Response.json(payload, { status }));
+    const ledger = new AnswerCostLedger();
+    await expect(generateReply({ AI: { run }, LLM_MODEL: WORKERS_AI_LLM_MODEL } as Bindings, "S", "Q", ledger)).rejects.toThrow(errorType);
+    expect(run).toHaveBeenCalledOnce();
+    expect(ledger.calls).toMatchObject([{ status: "failed" }]);
   });
   it("cancels native inference without the OpenAI protocol bridge", async () => {
     const controller=new AbortController();
