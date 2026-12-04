@@ -1,8 +1,9 @@
 # Published LangChain integration migration
 
 Tracking: #1900, #1901, #1902, #1903. This record separates source adoption, regression
-verification and deployment. Source migration does not itself deploy production or
-establish broad model-quality performance.
+verification and deployment. Source/fixture results do not establish deployment health
+or broad model-quality performance. The existing main CI/CD remains in force; inspect
+its separate runs for release status.
 
 ## Workers AI (#1901)
 
@@ -25,8 +26,9 @@ chat and visual inspection use `ChatCloudflareWorkersAI`; embeddings use
 The native paths no longer emulate an OpenAI HTTP endpoint. The old embeddings bridge
 and chat fetch bridge are removed. Provider defaults remain the configured Gemma models;
 task prefixes and 768-dimensional EmbeddingGemma output are unchanged. No re-embedding,
-schema/data migration or production deployment is performed by this source change.
-Non-native OpenAI/private endpoint behavior is retained.
+or schema/data migration is required. Local probes do not deploy Workers; normal main
+CI/CD follows its existing protected workflow. Non-native OpenAI/private endpoint
+behavior is retained.
 
 Local verification on 2026-12-05 JST: 124 focused model/embedding/vision tests; API
 typecheck/lint; Node bundle and Worker dry-run builds. Final combined PostgreSQL/Worker
