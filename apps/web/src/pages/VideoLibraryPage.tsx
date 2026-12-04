@@ -16,6 +16,7 @@ import { VideoLibrarySort } from '@/components/video/VideoLibrarySort';
 import { VideoLibraryToolbar, LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels } from '@/components/video/VideoLibraryToolbar';
 import { Plus, Tag } from 'lucide-react';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
+import { LibraryGettingStarted } from '@/components/home/LibraryGettingStarted';
 
 const STATUS_FILTERS = ['all', 'completed', 'processing', 'error'] as const;
 type StatusFilter = (typeof STATUS_FILTERS)[number];
@@ -127,6 +128,7 @@ export default function VideoLibraryPage() {
           <Button
             variant="solid"
             size="md"
+            data-library-action="upload"
             onClick={() => setIsUploadModalOpen(true)}
             disabled={isUploadDisabled}
             className="shrink-0"
@@ -136,6 +138,8 @@ export default function VideoLibraryPage() {
           </Button>
         )}
       />
+
+      <LibraryGettingStarted userId={user?.id} onUpload={() => setIsUploadModalOpen(true)} />
 
       {showToolbar && (
         <>

@@ -43,6 +43,8 @@ async function startDeletion() {
 describe('VideoLibraryPage tag deletion lifecycle', () => {
   beforeEach(() => {
     deleteTag.mockReset()
+    globalThis.__setTrpcHandler('videos.statusCounts', () => ({ total: 0, completed: 0, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 }))
+    globalThis.__setTrpcHandler('courses.list', () => ({ data: [], meta: { total: 0, limit: 1, offset: 0 } }))
     globalThis.__setTrpcHandler('tags.list', () => ({
       data: [{ id: 1, name: 'Tag 1', color: 'red', video_count: 0, created_at: '2023-01-01' }],
       meta: { total: 1, limit: 100, offset: 0 },

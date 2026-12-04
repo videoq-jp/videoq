@@ -25,6 +25,7 @@ const meta = {
     videos.forEach(video => { counts[video.status]++; });
     msw.use(trpcHandler([
       trpcQuery('account.me', () => success(regularUser)),
+      trpcQuery('courses.list', () => success({ data: [], meta: { total: 0, limit: 1, offset: 0 } })),
       trpcQuery('tags.list', () => success({ data: tags, meta: { total: tags.length, limit: 100, offset: 0 } })),
       trpcQuery('videos.statusCounts', () => success(counts)),
       trpcQuery('videos.list', (input = {}) => {

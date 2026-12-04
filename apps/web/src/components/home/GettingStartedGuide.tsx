@@ -6,9 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { GettingStartedGuideView } from './GettingStartedGuideView';
+import { BrowseDisclosure } from '../browse/BrowseDisclosure';
 
 interface GettingStartedGuideProps {
   userId: string;
+  collapsed?: boolean;
   progress: GettingStartedProgress;
   /** The user's own course, once there is one. */
   courseHref: string | null;
@@ -25,7 +27,7 @@ function readDismissed(userId: string): boolean {
   }
 }
 
-export function GettingStartedGuide({ userId, progress, courseHref, onUpload }: GettingStartedGuideProps) {
+export function GettingStartedGuide({ userId, progress, courseHref, onUpload, collapsed = false }: GettingStartedGuideProps) {
   const { t } = useTranslation();
   const [dismissed, setDismissed] = useState(() => readDismissed(userId));
 
@@ -40,6 +42,7 @@ export function GettingStartedGuide({ userId, progress, courseHref, onUpload }: 
       // Storage can be unavailable (private mode); hiding for this visit is enough.
     }
     setDismissed(true);
+    if (collapsed) document.querySelector<HTMLButtonElement>('[data-library-action="upload"]')?.focus();
   };
 
   const renderAction = (key: StepKey) => {
@@ -74,10 +77,11 @@ export function GettingStartedGuide({ userId, progress, courseHref, onUpload }: 
     }
   };
 
-  return <GettingStartedGuideView
+  const content = <GettingStartedGuideView
     title={t('home.gettingStarted.title')} dismissControl={<Button type="button" variant="text" size="sm" onClick={dismiss}>{t('home.gettingStarted.dismiss')}</Button>}
     stepLabel={t('home.gettingStarted.stepLabel')} completedLabel={t('home.gettingStarted.completed')}
     steps={Object.fromEntries(STEP_ORDER.map(key => [key, { title: t(`home.gettingStarted.steps.${key}.title`), description: t(`home.gettingStarted.steps.${key}.description`) }])) as Record<StepKey, { title: string; description: string }>}
     currentKey={currentKey} done={done} isWaiting={isWaiting} waitingContent={<InlineLoading message={t('home.gettingStarted.processing')} />} action={renderAction(currentKey)}
   />;
+  return collapsed ? <div className="mb-6"><BrowseDisclosure title={t('home.gettingStarted.title')}>{content}</BrowseDisclosure></div> : content;
 }

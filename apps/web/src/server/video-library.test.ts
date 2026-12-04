@@ -26,7 +26,7 @@ describe('server video library', () => {
     expect(calls.filter(url => url.pathname === '/api/auth/get-session')).toHaveLength(1);
     const batches = calls.filter(url => url.pathname.startsWith('/api/trpc/'));
     expect(batches).toHaveLength(1);
-    expect(batches[0].pathname.split('/api/trpc/')[1].split(',').sort()).toEqual(['account.me', 'tags.list', 'videos.list', 'videos.statusCounts']);
+    expect(batches[0].pathname.split('/api/trpc/')[1].split(',').sort()).toEqual(['account.me', 'tags.list', 'videos.list']);
     const names = batches[0].pathname.split('/api/trpc/')[1].split(',');
     const input = JSON.parse(batches[0].searchParams.get('input')!)[names.indexOf('videos.list')];
     expect(input).toEqual({ q: '講義', status: 'completed', ordering: 'title_asc', tags: [1, 3], limit: 24, cursor: 0 });

@@ -181,8 +181,10 @@ export const GeneratedKeyCopyRetryEnglishMobile: Story = {
 };
 
 export const UsageCounts: Story = {
-  async play({ canvas, userEvent }) {
-    await userEvent.click(canvas.getByRole('link', { name: i18n.t('home.usage.title') }));
+  async play({ canvas }) {
+    // Keep native fragment navigation out of Vitest's tester iframe. The real
+    // browser check covers the jump; here assert its target and rendered data.
+    await expect(canvas.getByRole('link', { name: i18n.t('home.usage.title') })).toHaveAttribute('href', '#usage');
     const usage = canvas.getByRole('region', { name: i18n.t('home.usage.title') });
     await expect(within(usage).getByText('216')).toBeVisible();
     await expect(within(usage).getByText('30')).toBeVisible();
