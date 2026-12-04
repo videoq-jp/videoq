@@ -73,7 +73,7 @@ uses `Document.id` as the physical vector ID; metadata cannot override it.
 | New mutation methods return IDs/void after acknowledgement | Keep the existing durable delivery tasks and readiness checks; `wait: false` does not imply query visibility |
 | New optional D1 full-text store | Omit D1 configuration and set `includeD1: false`; scene text stays authoritative in the existing D1 tables |
 | New query metadata default is none | Request `returnMetadata: "all"`, `returnValues: false` explicitly |
-| Old search requested 50 candidates; npm 0.1.1 silently caps them at 20 | Require the published fix for [library #11](https://github.com/videoq-jp/langchainjs-cloudflare/issues/11); retain 50 before D1 revalidation |
+| Old search requested 50 candidates; npm 0.1.1 silently caps them at 20 | Registry 0.1.2+ includes [library #11](https://github.com/videoq-jp/langchainjs-cloudflare/issues/11); retain 50 before D1 revalidation |
 | Old store injected an empty text metadata property | New writes omit it; existing extra metadata remains harmless and is never used for authoritative text |
 
 The owner/video filter and its count/normalized-byte partitioning remain unchanged.
@@ -108,3 +108,5 @@ No checkpoint data/schema migration is performed. Rollback restores the previous
 code and lockfile, preserving the same scene/vector IDs, checkpoint bytes and
 receipts. Library-level mutation polling is not used to replace the app's
 revision-aware readiness protocol.
+
+Storage verification: 47 D1 scene search/synchronization tests, 29 retained checkpoint/conversation/interrupt-resume tests, 7 architecture boundary tests, 117 Worker-native tests, API typecheck/lint and edge/Node builds pass. The isolated PostgreSQL Node lifecycle probe also passes startup admission, rebuild/preflight, changed-fingerprint rejection and HTTP health without an AI binding. CI and final combined dependency validation remain required before completion.
