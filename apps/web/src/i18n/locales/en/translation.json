@@ -59,7 +59,7 @@
     },
     "management": {
       "title": "Manage Tags",
-      "description": "Review existing tags and remove tags you no longer need."
+      "description": "Renames apply to all videos. Unselecting only detaches."
     },
     "selector": {
       "label": "Tags",

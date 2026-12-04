@@ -7,9 +7,11 @@ const trpcApi = vi.hoisted(() => ({
   listTags: vi.fn(),
   createTag: vi.fn(),
   deleteTag: vi.fn(),
+  updateTag: vi.fn(),
 }))
 
 import { useTags } from '../useTags'
+import { useRenameTag } from '../useRenameTag'
 
 const tag = (fields: Partial<Tag> & Pick<Tag, 'id' | 'name' | 'color'>): Tag => ({
   created_at: '2023-01-01',
@@ -26,6 +28,7 @@ describe('useTags', () => {
     })
     globalThis.__setTrpcHandler('tags.create', input => trpcApi.createTag(input))
     globalThis.__setTrpcHandler('tags.delete', input => trpcApi.deleteTag(input))
+    globalThis.__setTrpcHandler('tags.update', input => trpcApi.updateTag(input))
   })
 
   it('should initialize with empty tags array', async () => {
@@ -38,6 +41,31 @@ describe('useTags', () => {
 
     expect(result.current.tags).toEqual([])
     expect(result.current.error).toBeNull()
+  })
+
+  it('renames through the shared API and displays the persisted name', async () => {
+    let saved = tag({ id: 1, name: 'Old', color: 'blue' })
+    trpcApi.listTags.mockImplementation(async () => [saved])
+    trpcApi.updateTag.mockImplementation(async ({ name }) => { saved = { ...saved, name }; return saved })
+    const { result } = renderHook(() => ({ ...useTags(), ...useRenameTag() }))
+    await waitFor(() => expect(result.current.tags[0]?.name).toBe('Old'))
+    await act(async () => { await result.current.renameTag(1, 'New') })
+    expect(trpcApi.updateTag).toHaveBeenCalledWith({ id: 1, name: 'New' })
+    await waitFor(() => expect(result.current.tags[0]?.name).toBe('New'))
+  })
+
+  it('preserves the catalog on rename failure and exposes the API error', async () => {
+    const original = tag({ id: 1, name: 'Original', color: 'blue' })
+    trpcApi.listTags.mockResolvedValue([original])
+    trpcApi.updateTag.mockRejectedValue(new Error('Tag name already exists'))
+    const { result } = renderHook(() => ({ catalog: useTags(), rename: useRenameTag() }))
+    await waitFor(() => expect(result.current.catalog.tags).toEqual([original]))
+    await act(async () => {
+      await expect(result.current.rename.renameTag(1, 'Duplicate')).rejects.toThrow('Tag name already exists')
+    })
+    await waitFor(() => expect(result.current.rename.error).toBe('Tag name already exists'))
+    expect(result.current.catalog.tags).toEqual([original])
+    expect(result.current.rename.isRenaming).toBe(false)
   })
 
   it('should load tags on mount', async () => {

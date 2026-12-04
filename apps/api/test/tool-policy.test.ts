@@ -25,11 +25,15 @@ it("requires write authority when a definition is invoked directly, independentl
     confirm_video_upload: { video_id: 1 },
     create_youtube_video: { youtube_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", idempotency_key: "youtube-1", title: "Lecture" },
     create_course: { name: "Course", idempotency_key: "course-1" },
+    create_tag: { name: "Tag" },
+    update_tag: { tag_id: 1, name: "Renamed" },
+    add_tags_to_video: { video_id: 1, tag_ids: [1] },
+    remove_tag_from_video: { video_id: 1, tag_id: 1 },
     add_video_to_course: { course_id: 1, video_id: 1 },
   };
-  expect(definitions).toHaveLength(12);
+  expect(definitions).toHaveLength(16);
   const writes = definitions.filter(tool => tool.access === "write");
-  expect(writes).toHaveLength(5);
+  expect(writes).toHaveLength(9);
   for (const definition of writes) {
     expect([...MANAGEMENT_WRITE_TOOLS].some(name => name === definition.name)).toBe(true);
     await expect(definition.invoke(args[definition.name], { signal: new AbortController().signal }))
