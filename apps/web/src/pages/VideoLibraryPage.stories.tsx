@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import VideoLibraryPage from './VideoLibraryPage';
 import { AppPageShell } from '@/components/layout/AppPageShell';
-import { authFixtures } from '../../.storybook/fixtures/auth';
+import { authFixtures, regularUser } from '../../.storybook/fixtures/auth';
 import { uploadedVideo, youtubeVideo, mediaHandlers } from '../../.storybook/fixtures/videos';
 import { success, failure, pending, trpcHandler, trpcQuery } from '../../.storybook/mocks/network';
 import type { Tag, VideoList } from '@/lib/api';
@@ -24,6 +24,7 @@ const meta = {
     const counts = { total: videos.length, completed: 0, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 };
     videos.forEach(video => { counts[video.status]++; });
     msw.use(trpcHandler([
+      trpcQuery('account.me', () => success(regularUser)),
       trpcQuery('tags.list', () => success({ data: tags, meta: { total: tags.length, limit: 100, offset: 0 } })),
       trpcQuery('videos.statusCounts', () => success(counts)),
       trpcQuery('videos.list', (input = {}) => {
