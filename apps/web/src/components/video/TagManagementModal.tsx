@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import i18n from '@/i18n/config';
 import enTagEditing from '@/i18n/locales/en/tagEditing.json';
 import jaTagEditing from '@/i18n/locales/ja/tagEditing.json';
 import { useEffect, useRef, useState } from 'react';
@@ -101,7 +101,6 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
             {t('tags.management.description', 'Review existing tags and remove tags you no longer need.')}
           </p>
 
-          <p className="mb-4 text-std-16N-170">{t('tagEditing:renameNotice')}</p>
           {renamed && <p role="status">{t('tagEditing:renameSaved')}</p>}
           {/* Outside the scrolling list on purpose: a failure on a tag further
               down would otherwise be reported off screen. */}

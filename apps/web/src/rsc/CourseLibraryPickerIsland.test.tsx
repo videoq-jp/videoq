@@ -14,7 +14,7 @@ vi.mock('../lib/authSession', () => ({ useAuthSession: () => session }));
 vi.mock('../components/auth/AuthProvider', () => ({ AuthProvider: ({ children, initialQueryClient }: { children: ReactNode; initialQueryClient: QueryClient }) => {
   clients(initialQueryClient); return <QueryClientProvider client={initialQueryClient}>{children}</QueryClientProvider>;
 } }));
-vi.mock('../i18n/config', () => ({ default: { get language() { return language.value; }, on: (_: string, callback: () => void) => { listeners.add(callback); }, off: (_: string, callback: () => void) => { listeners.delete(callback); }, changeLanguage: vi.fn().mockResolvedValue(undefined) } }));
+vi.mock('../i18n/config', () => ({ default: { get language() { return language.value; }, addResourceBundle: vi.fn(), on: (_: string, callback: () => void) => { listeners.add(callback); }, off: (_: string, callback: () => void) => { listeners.delete(callback); }, changeLanguage: vi.fn().mockResolvedValue(undefined) } }));
 const video = (id: number): VideoListItem => ({ id, title: `Video ${id}`, description: `Description ${id}`, file: null, uploaded_at: '2026-09-23T00:00:00Z', status: 'completed', source_type: 'uploaded', tags: [] });
 const course: Course = { id: 42, name: 'Course', description: '', display_order: 0, created_at: '2026-09-23T00:00:00Z', video_count: 1, videos: [{ ...video(1), order: 0 }], access_role: 'owner' };
 const read = vi.fn(), list = vi.fn(), add = vi.fn();

@@ -27,7 +27,7 @@ const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefin
     return typeof current === 'string' ? current : undefined
 }
 
-vi.mock('i18next', () => ({ default: { addResourceBundle: vi.fn() } }))
+vi.mock('@/i18n/config', () => ({ default: { addResourceBundle: vi.fn() } }))
 
 // Mock useTags
 vi.mock('@/hooks/useTags', () => ({
@@ -115,7 +115,7 @@ describe('TagManagementModal', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         expect(screen.getByText('Manage Tags')).toBeInTheDocument()
-        expect(screen.getByText('Review existing tags and remove tags you no longer need.')).toBeInTheDocument()
+        expect(screen.getByText('Renames apply to all videos. Unselecting only detaches.')).toBeInTheDocument()
         expect(screen.getByText('Tag 1')).toBeInTheDocument()
         expect(screen.getByText('Tag 2')).toBeInTheDocument()
     })
@@ -126,16 +126,16 @@ describe('TagManagementModal', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         expect(screen.getByText('タグ管理')).toBeInTheDocument()
-        expect(screen.getByText('既存のタグを確認し、不要になったタグを削除できます。')).toBeInTheDocument()
-        expect(screen.queryByText('Review existing tags and remove tags you no longer need.')).not.toBeInTheDocument()
+        expect(screen.getByText('名前変更は全付与先に反映。選択解除はその動画だけです。')).toBeInTheDocument()
+        expect(screen.queryByText('Renames apply to all videos. Unselecting only detaches.')).not.toBeInTheDocument()
     })
 
     it('should define the management description in each locale resource', () => {
         expect(enTranslation.tags.management).toMatchObject({
-            description: 'Review existing tags and remove tags you no longer need.',
+            description: 'Renames apply to all videos. Unselecting only detaches.',
         })
         expect(jaTranslation.tags.management).toMatchObject({
-            description: '既存のタグを確認し、不要になったタグを削除できます。',
+            description: '名前変更は全付与先に反映。選択解除はその動画だけです。',
         })
     })
 

@@ -59,7 +59,7 @@
     },
     "management": {
       "title": "タグ管理",
-      "description": "既存のタグを確認し、不要になったタグを削除できます。"
+      "description": "名前変更は全付与先に反映。選択解除はその動画だけです。"
     },
     "selector": {
       "label": "タグ",
