@@ -95,6 +95,10 @@ ego-browserでもSPAの選択済みfixtureとビルド済みRSCを1440×900で�
 
 変更後のApplication/Design coverage全87件、SPA/RSC build・10経路描画・11経路JS上限が成功した。既存の容量上限は維持する。
 
+ego-browserの1440×900で調整後を実測した。言語ボタンはfont-size/line-height=16/16px、角8px、高さ44px。候補は16px/20.8px、字間normal（0）、padding10px 16px、高さ44px、チェックアイコン24pxだった。横幅scrollWidth/clientWidthは1425/1425。216動画・長文・30タグ、および30講座・長文の代表fixtureを390×844でも確認し、横幅390/390。代表画像4枚を再撮影して目視し、PC2枚を更新した。スマホ2枚は既存画像と同一だった。調整後のメニュー画像は `/tmp/videoq-dads-language-menu-1440.png`。これはSPA fixtureのスタイル確認であり、RSC実画面の再計測・実機読み上げ・200%ネイティブズームを含まない。
+
+通知アイコン名・言語リンク・フォーカス退出・部品の文字／余白補正を統合した3b72f892で、Web全体2,360件（221ファイル）とStorybook全875件（67ファイル）が成功した。最終headのCIと、上記で未完了として残した項目は引き続き確認する。
+
 ### セレクトのOS標準UI
 
 [セレクトの使い方](https://design.digital.go.jp/dads/components/select/usage/)（2026-11-27更新）は、展開した選択肢をOS標準UIにする仕様である。既存Radix部品の存在だけではこの要件を満たさないため、動画一覧の並び替えを共通 `VideoLibrarySortView` のnative selectへ変更した。可視labelと48pxのコントロール、3つのoptionを初期HTMLに含める。RSCの独自リスト遅延読み込み・開閉再生・代替comboboxボタンは削除し、選択変更のURL更新だけを強化する。チャット等で使う共通Selectは変更しない。
