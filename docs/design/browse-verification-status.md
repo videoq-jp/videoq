@@ -19,6 +19,7 @@
 | ad61f339 | SPA／RSC×2画面×日英×7幅の通常56条件、長文・空状態等48条件。[RSC](browse-width-matrix.json)・[SPA](browse-spa-width-matrix.json)・[追加データ条件](browse-data-scenarios.json) | 実pathname・lang・scrollYを照合。横はみ出し・ヘッダー操作の重なりなし。動画カードの状態・タグ432サンプルは16px。長い動画題名の全文には縦スクロールが必要 |
 | c7302c64 | [タグ絞り込み8条件](browse-tag-checkbox-audit.json)。SPA／RSC・日英・320／1440pxでラベルクリック・Space・未送信検索文とURL保持 | 後続の状態／タグ文字サイズ変更とは検証対象を区別する |
 | 3c8dcf6d | [講座再試行6条件](course-retry-focus-audit.json)。日本語1440px・英語390pxで成功・再失敗・待機中のShift+Tabによるフォーカス移動 | 実ブラウザーでは初回取得のポインター再試行を確認。追加ページの再試行は単体テストの証拠。背景タブのセッション再確認は完了を待ち、安全機構を変更していない |
+| aa61fad7 | [axe-core 4.13.0の40条件](browse-final-accessibility-audit.json)。SPA／RSC・日英・320／1440px、通常16・フィルター8・メニュー16条件 | 違反0件。メニュー16条件のcolor-contrast incompleteは保持し、確認済みへ読み替えない。修正前はPCメニュー8条件でlandmark-unique違反があった |
 | d14616d3 | [説明欄のドラッグ拡大と60段落内のキーボード移動](dads-browse-foundations-review.md) | ローカルStorybookの390px。実IME・物理タッチの代替ではない |
 
 実装と公式仕様の対応、その他の以前の操作検証は [基本デザイン照合](dads-browse-foundations-review.md) と [部品照合](dads-browse-review.md) を参照する。
