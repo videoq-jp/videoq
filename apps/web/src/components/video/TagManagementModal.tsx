@@ -192,7 +192,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                     className="flex flex-wrap items-center justify-between gap-3 rounded-8 border border-solid-gray-200 bg-solid-gray-50 p-3"
                   >
                     <div className="flex min-w-0 flex-1 basis-40 items-center gap-2">
-                      <TagBadge tag={tag} size="sm" />
+                      <TagBadge tag={tag} size="sm" className={inline ? 'text-std-16N-170' : undefined} />
                     </div>
 
                     {renameId === tag.id ? (

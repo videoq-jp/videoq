@@ -14,6 +14,8 @@
 
 記録は `/tmp/videoq-integrated-final-{coverage,story,types,lint,build,budget,rsc,node}.log`。Web全体のカバレッジ実行後に型検査・ビルドを実行し、一時的なESLintテスト用ファイルとの競合を避けた。前の全体実行で発生したDesignReviewタイムアウトは、設定を緩めず今回の全体再実行でも成功した。単発成功を原因分析完了とは扱わない。
 
+この統合検査以後、ページ内タグ管理の名前表示を14pxから16N170へ変更した。関連単体22件・タグ管理Storybook30件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算が成功。長い和英の名前を含むスマホStoryで16px／27.2pxと横幅の維持を確認した。記録は `/tmp/videoq-tag-identity-{unit,story,types,lint,build,budget,rsc}.log`。この後続の局所変更を含む全体検査と実RSCの再撮影はまだ行っていない。
+
 ## 以前の統合・個別検証
 
 検証対象のHEADは702c04b9、最後の製品ソース変更は0b4e9531。以下の成功を、異なるコミットでの成功件数の合算で表していない。HTTP検査のナビゲーション名1件は、この検証後に旧名から現在のPrimary navigationへ更新し、26件を再実行した。製品ソースは変更していない。

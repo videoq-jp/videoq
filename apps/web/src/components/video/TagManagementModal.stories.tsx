@@ -330,7 +330,20 @@ export const LongNamesMobile: Story = {
     await expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
   },
 };
-export const InlineLongNamesMobile: Story = { ...LongNamesMobile, args: { inline: true } };
+export const InlineLongNamesMobile: Story = {
+  ...LongNamesMobile,
+  args: { inline: true },
+  async play(context) {
+    await LongNamesMobile.play!(context);
+    const panel = context.canvas.getByRole('region');
+    const labels = panel.querySelectorAll('[data-slot="chip-label"]');
+    await expect(labels).toHaveLength(2);
+    for (const label of labels) {
+      await expect(getComputedStyle(label).fontSize).toBe('16px');
+      await expect(getComputedStyle(label).lineHeight).toBe('27.2px');
+    }
+  },
+};
 export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
   parameters: { tagManagement: { tags: englishTags } satisfies TagScenario },
