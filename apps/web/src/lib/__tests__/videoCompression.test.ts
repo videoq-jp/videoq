@@ -34,6 +34,16 @@ afterEach(() => {
   else Reflect.deleteProperty(navigator, 'storage');
 });
 
+it('does not allocate storage when canceled while loading worker orchestration', async () => {
+  const controller = new AbortController();
+  const promise = compressVideo(new File(['video'], 'source.mkv'), '720p', {
+    signal: controller.signal, maxBytes: 100, onProgress: vi.fn(),
+  });
+  controller.abort();
+  await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+  expect(getDirectoryHandle).not.toHaveBeenCalled();
+});
+
 it('keeps the compressed backing file available until upload cleanup', async () => {
   const source = new File(['original video'], 'source.mkv');
   const progress = vi.fn();
