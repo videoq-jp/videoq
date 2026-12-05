@@ -140,7 +140,7 @@ describe('VideoCoursesPage', () => {
     fireEvent.click(screen.getByText('videos.courses.create'))
 
     const nameInput = screen.getByRole('textbox', { name: 'videos.courses.nameLabel' })
-    expect(nameInput).toHaveAccessibleDescription('videos.courses.namePlaceholder')
+    expect(nameInput).toHaveAccessibleDescription('videos.courses.nameHint {"max":255}')
     fireEvent.change(nameInput, { target: { value: 'New Course' } })
 
     const createSubmitButton = screen.getByText('common.actions.create')
