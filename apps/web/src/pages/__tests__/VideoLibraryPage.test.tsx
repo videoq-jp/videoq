@@ -113,7 +113,7 @@ describe('VideoLibraryPage', () => {
     expect(screen.getByText('videos.list.managingCount {"count":4}')).toBeInTheDocument()
   })
 
-  it('mounts the tag management modal only while it is open', () => {
+  it('mounts the tag management modal only while it is open', async () => {
     mockTags.value = [{ id: 1, name: 'Tag 1', color: 'red', video_count: 0 }]
 
     render(<VideoLibraryPage />)
@@ -125,7 +125,7 @@ describe('VideoLibraryPage', () => {
     fireEvent.click(screen.getByText('videos.list.details'))
     fireEvent.click(screen.getByText('videos.list.manageTags'))
 
-    expect(screen.getByTestId('tag-modal-mounted')).toBeInTheDocument()
+    expect(await screen.findByTestId('tag-modal-mounted')).toBeInTheDocument()
     expect(screen.getByTestId('tag-modal')).toBeInTheDocument()
   })
 

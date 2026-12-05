@@ -34,7 +34,7 @@ function requestClose(method: CloseMethod) {
 async function startDeletion() {
   render(<VideoLibraryPage />)
   fireEvent.click(await screen.findByRole('button', { name: 'videos.list.manageTags' }))
-  fireEvent.click(screen.getByTestId('delete-tag-1'))
+  fireEvent.click(await screen.findByTestId('delete-tag-1'))
   fireEvent.click(screen.getByTestId('confirm-delete-1'))
   await waitFor(() => expect(deleteTag).toHaveBeenCalledWith({ id: 1 }))
   await waitFor(() => expect(screen.getByTestId('confirm-delete-1')).toBeDisabled())

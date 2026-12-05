@@ -1,13 +1,12 @@
 import { useBrowseSearchReset } from '@/components/browse/browse-search-context';
 import { updateLibrarySearch } from '@/lib/update-library-search';
-import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { parseResourceId } from '@videoq/trpc/resource-id';
 import { useVideos, IN_PROGRESS_STATUSES, type VideosOrdering } from '@/hooks/useVideos';
 import { VideoUploadModal } from '@/components/video/VideoUploadModal';
 import { VideoList } from '@/components/video/VideoList';
-import { TagManagementModal } from '@/components/video/TagManagementModal';
 import { BrowseProgress } from '@/components/video/BrowseProgress';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { useAuth } from '@/hooks/useAuth';
@@ -19,6 +18,8 @@ import { VideoLibraryToolbar, LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels 
 import { Plus, Tag } from 'lucide-react';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { LibraryGettingStarted } from '@/components/home/LibraryGettingStarted';
+
+const TagManagementModal = lazy(() => import('@/components/video/TagManagementModal').then(module => ({ default: module.TagManagementModal })));
 
 const STATUS_FILTERS = ['all', 'completed', 'processing', 'error'] as const;
 type StatusFilter = (typeof STATUS_FILTERS)[number];
@@ -155,11 +156,13 @@ export default function VideoLibraryPage() {
           modal's useTags state outlives the close and a failed delete's error
           is still on screen the next time it is opened. */}
       {isTagManagementOpen ? (
+        <Suspense fallback={<BrowseProgress label={t('common.messages.loading')} inline />}>
         <TagManagementModal
         inline
           isOpen={isTagManagementOpen}
           onClose={() => setIsTagManagementOpen(false)}
         />
+        </Suspense>
       ) : null}
 
       <LibraryGettingStarted userId={user?.id} onUpload={() => setIsUploadModalOpen(true)} />
