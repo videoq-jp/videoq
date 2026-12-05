@@ -15,6 +15,9 @@ export async function compressVideo(
 ): Promise<CompressedVideo> {
   options.signal.throwIfAborted();
   if (!supportsVideoCompression()) throw new Error('videos.upload.compression.unsupported');
-  const { compressVideoWithWorker } = await import('./videoCompressionWorker');
+  const { compressVideoWithWorker } = await import('./videoCompressionWorker').catch(cause => {
+    options.signal.throwIfAborted();
+    throw new Error('videos.upload.compression.failed', { cause });
+  });
   return compressVideoWithWorker(file, preset, options);
 }
