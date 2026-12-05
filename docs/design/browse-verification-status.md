@@ -457,3 +457,5 @@ At6a90bd13 (productbede88ca), the first full coverage run reported two CourseVid
 Full Chromium Storybook at the same product source passed67 files/927 tests (`/tmp/videoq-final-usage-story.log`). The related normal SPA build,11 existing JS ceilings and12 corrected usage-retry sequences are recorded above. Native-device/accessibility conditions, final remote HEAD CI, release approval and production verification remain outstanding.
 
 After the coverage rerun finished, full Node26.14 typecheck and full web ESLint also succeeded (`/tmp/videoq-final-usage-{types,lint}.log`).
+
+CI47511600356 at27f82b52 completed successfully, including API ownership negative controls. The later local form-guidance and usage-reveal fixes have their own full frontend regression above and are now prepared for a new remote HEAD; that new CI result must be checked separately.
