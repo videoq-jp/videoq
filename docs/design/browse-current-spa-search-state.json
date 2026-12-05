@@ -1,0 +1,102 @@
+{
+  "source": "51f7c521",
+  "renderer": "normal SPA synthetic API",
+  "results": [
+    {
+      "lang": "en",
+      "width": 1440,
+      "opposite": 390,
+      "applied": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft",
+        "selected": 2
+      },
+      "resized": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft"
+      },
+      "submitted": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+      "reloaded": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+        "draft": "LongLecture",
+        "selected": 2,
+        "status": "true",
+        "ordering": "title_asc"
+      },
+      "cleared": "?source=state-review&ordering=title_asc",
+      "historyRoundTrip": true
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "opposite": 1440,
+      "applied": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft",
+        "selected": 2
+      },
+      "resized": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft"
+      },
+      "submitted": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+      "reloaded": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+        "draft": "LongLecture",
+        "selected": 2,
+        "status": "true",
+        "ordering": "title_asc"
+      },
+      "cleared": "?source=state-review&ordering=title_asc",
+      "historyRoundTrip": true
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "opposite": 390,
+      "applied": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft",
+        "selected": 2
+      },
+      "resized": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft"
+      },
+      "submitted": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+      "reloaded": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+        "draft": "LongLecture",
+        "selected": 2,
+        "status": "true",
+        "ordering": "title_asc"
+      },
+      "cleared": "?source=state-review&ordering=title_asc",
+      "historyRoundTrip": true
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "opposite": 1440,
+      "applied": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft",
+        "selected": 2
+      },
+      "resized": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11",
+        "draft": "Unsubmitted draft"
+      },
+      "submitted": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+      "reloaded": {
+        "search": "?source=state-review&ordering=title_asc&status=completed&tags=2%2C11&q=LongLecture",
+        "draft": "LongLecture",
+        "selected": 2,
+        "status": "true",
+        "ordering": "title_asc"
+      },
+      "cleared": "?source=state-review&ordering=title_asc",
+      "historyRoundTrip": true
+    }
+  ]
+}
