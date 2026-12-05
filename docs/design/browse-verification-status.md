@@ -22,6 +22,7 @@
 | aa61fad7 | [axe-core 4.13.0の40条件](browse-final-accessibility-audit.json)。SPA／RSC・日英・320／1440px、通常16・フィルター8・メニュー16条件 | 違反0件。メニュー16条件のcolor-contrast incompleteは保持し、確認済みへ読み替えない。修正前はPCメニュー8条件でlandmark-unique違反があった |
 | aa61fad7 | [メニューの重なり290件の切り分け](browse-menu-overlap-review.json) | 全対象・祖先の配色／合成指定は開閉で同一。確認点126件は不透明メニュー、164件は完全透明の外側領域の下。静止状態のこの条件で新たなコントラスト不足とは判定しないが、axeのincompleteは保持する |
 | aa61fad7 | [共有チャットの前後比較](browse-chat-boundary-audit.json)。390／1440px、入力・タブ切り替え・画像4枚を照合 | e2dc42b3のDescriptionブランチとの比較であり、純粋なmainビルドとの比較ではない。入力欄・タブの矩形が一致し、入力を保持。実送信のブラウザー操作は行っていない |
+| 0b4e9531 | [RSC追加読込の8条件](browse-rsc-loading-audit.json)。動画／講座・日英・390／1440pxで応答を保留・再開 | 待機中は24件・処理名付き静止インジケーター・statusを保持。再開後48件、既存カードのDOMを保持し進捗は消える。フォーム島の準備状態・実読み上げの代替ではない |
 | d14616d3 | [説明欄のドラッグ拡大と60段落内のキーボード移動](dads-browse-foundations-review.md) | ローカルStorybookの390px。実IME・物理タッチの代替ではない |
 
 実装と公式仕様の対応、その他の以前の操作検証は [基本デザイン照合](dads-browse-foundations-review.md) と [部品照合](dads-browse-review.md) を参照する。

@@ -1,0 +1,176 @@
+{
+  "source": "0b4e9531",
+  "renderer": "built RSC with synthetic 50-row API fixtures",
+  "results": [
+    {
+      "kind": "videos",
+      "width": 390,
+      "pending": {
+        "path": "/videos",
+        "lang": "ja",
+        "cards": 24,
+        "label": "読み込み中...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/videos?source=loading-390"
+      }
+    },
+    {
+      "kind": "videos",
+      "width": 1440,
+      "pending": {
+        "path": "/videos",
+        "lang": "ja",
+        "cards": 24,
+        "label": "読み込み中...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/videos?source=loading-1440"
+      }
+    },
+    {
+      "kind": "courses",
+      "width": 390,
+      "pending": {
+        "path": "/videos/courses",
+        "lang": "ja",
+        "cards": 24,
+        "label": "読み込み中...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/videos/courses?source=loading-390"
+      }
+    },
+    {
+      "kind": "courses",
+      "width": 1440,
+      "pending": {
+        "path": "/videos/courses",
+        "lang": "ja",
+        "cards": 24,
+        "label": "読み込み中...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/videos/courses?source=loading-1440"
+      }
+    },
+    {
+      "kind": "videos",
+      "width": 390,
+      "pending": {
+        "path": "/en/videos",
+        "lang": "en",
+        "cards": 24,
+        "label": "Loading...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/en/videos?source=loading-390"
+      }
+    },
+    {
+      "kind": "videos",
+      "width": 1440,
+      "pending": {
+        "path": "/en/videos",
+        "lang": "en",
+        "cards": 24,
+        "label": "Loading...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/en/videos?source=loading-1440"
+      }
+    },
+    {
+      "kind": "courses",
+      "width": 390,
+      "pending": {
+        "path": "/en/videos/courses",
+        "lang": "en",
+        "cards": 24,
+        "label": "Loading...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/en/videos/courses?source=loading-390"
+      }
+    },
+    {
+      "kind": "courses",
+      "width": 1440,
+      "pending": {
+        "path": "/en/videos/courses",
+        "lang": "en",
+        "cards": 24,
+        "label": "Loading...",
+        "value": null,
+        "live": true,
+        "staticIcon": true,
+        "animation": "none",
+        "firstRetained": true,
+        "overflow": false
+      },
+      "ready": {
+        "cards": 48,
+        "firstRetained": true,
+        "url": "/en/videos/courses?source=loading-1440"
+      }
+    }
+  ],
+  "height": 900,
+  "limitations": "No screen reader or physical-device verification. Router and list state determine readiness independently of media preloading."
+}
