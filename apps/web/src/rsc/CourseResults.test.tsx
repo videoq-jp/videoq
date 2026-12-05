@@ -151,7 +151,12 @@ describe('course history across route unmounts', () => {
     const app = setup(true); let finish!: () => void;
     app.respond(request => { const captured = { ...app.state }; return new Promise(resolve => { finish = () => resolve(app.reply(request, captured)); }); });
     next(); await waitFor(() => expect(finish).toBeTypeOf('function'));
+    const progress = await screen.findByRole('progressbar', { name: 'Loading more' });
+    expect(progress.closest('[role="status"]')).not.toBeNull();
+    expect(progress).not.toHaveAttribute('aria-valuenow');
+    expect(progress.querySelector('[data-indicator="static"]')).toHaveAttribute('aria-hidden', 'true');
     await act(async () => { await app.router.navigate('/elsewhere'); });
+    expect(screen.queryByRole('progressbar', { name: 'Loading more' })).not.toBeInTheDocument();
     await act(async () => { await app.router.navigate(-1); });
     expect(screen.queryByText(/Owner page 2/)).not.toBeInTheDocument();
     await act(async () => { finish(); });

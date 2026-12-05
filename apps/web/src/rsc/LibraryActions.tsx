@@ -2,6 +2,7 @@
 import { Component, Suspense, lazy, createContext, useContext, useState, useSyncExternalStore, useLayoutEffect, useRef, type ReactNode, cloneElement, type ReactElement, type ComponentProps } from 'react';
 import { useRevalidator, useSearchParams } from 'react-router';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
+import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 const Dialogs = lazy(() => import('./LibraryDialogs'));
 const subscribe = () => () => {};
 const browserSnapshot = () => true;
@@ -47,7 +48,7 @@ export function LibraryDialogsProvider({ locale, labels, children, slotted = fal
     if (fromUrl) { const next = new URLSearchParams(search); next.delete('upload'); setSearch(next, { replace: true }); }
     else void revalidate();
   };
-  const panel = active && hydrated ? <DialogFailure label={labels.failure} retry={labels.retry}><Suspense fallback={<p role="status">{labels.loading}</p>}><Dialogs kind={active} locale={locale} onClose={close} /></Suspense></DialogFailure> : null;
+  const panel = active && hydrated ? <DialogFailure label={labels.failure} retry={labels.retry}><Suspense fallback={<BrowseLoadingStatus label={labels.loading} />}><Dialogs kind={active} locale={locale} onClose={close} /></Suspense></DialogFailure> : null;
   return <ActionsContext value={{ open, labels, panel }}><div ref={fallbackTrigger} className="contents">
     {children}
     {!slotted && panel}

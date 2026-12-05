@@ -6,6 +6,7 @@ import { AuthProvider } from '../components/auth/AuthProvider';
 import { VideoCourseCreateModal } from '../components/video/VideoCourseCreateModal';
 import { useCreateVideoCourseMutation } from '../hooks/useVideoCoursesPageData';
 import { createAppQueryClient } from '../lib/queryClient';
+import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 
 const subscribe = (listener: () => void) => { i18n.on('languageChanged', listener); return () => { i18n.off('languageChanged', listener); }; };
 function CreateDialog({ onClose }: { onClose: () => void }) {
@@ -18,6 +19,6 @@ export default function CourseCreateDialog({ locale, loadingLabel, onClose }: { 
   const [client] = useState(createAppQueryClient);
   const language = useSyncExternalStore(subscribe, () => i18n.language, () => locale);
   useEffect(() => { void i18n.changeLanguage(locale); }, [locale]);
-  if (language !== locale) return <p role="status">{loadingLabel}</p>;
+  if (language !== locale) return <BrowseLoadingStatus label={loadingLabel} />;
   return <I18nextProvider i18n={i18n}><AuthProvider initialQueryClient={client}><CreateDialog onClose={onClose} /></AuthProvider></I18nextProvider>;
 }

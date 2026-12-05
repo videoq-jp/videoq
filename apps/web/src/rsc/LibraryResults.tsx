@@ -2,6 +2,7 @@
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { useFetcher, useNavigation } from 'react-router';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
+import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 import { useLibraryHistory, type SavedPage } from './LibraryHistory';
 import type { loader } from './video-library-page-route';
@@ -68,7 +69,7 @@ export function LibraryResults({ children, action, filter, subject, snapshot, fi
       return <LibraryPage key={`${identity}:${page}`} action={action} filter={filter} subject={subject} snapshot={base} page={page} onStatus={onStatus} initial={view.rows[page]} failureLabel={failureLabel} retryLabel={retryLabel} />;
     })}</> })}
     <div ref={sentinel} data-testid="infinite-scroll-sentinel" />
-    {busy && <div className="flex justify-center mt-4"><span role="status" className="text-std-17N-170 text-solid-gray-600">{loadingLabel}</span></div>}
+    {busy && <div className="flex justify-center mt-4"><BrowseLoadingStatus label={loadingLabel} /></div>}
   </>;
 }
 

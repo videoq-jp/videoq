@@ -4,6 +4,7 @@ import { useCourseHistory, type SavedCourseRows } from './LibraryHistory';
 import { preparedElement } from './prepared-element';
 import { useFetcher, useNavigation, useRevalidator } from 'react-router';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
+import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
 import { CourseOrdering } from './CourseOrdering';
 import type { loader } from './course-page-route';
@@ -99,7 +100,7 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
         {rows.joined.length > 0 && <section className={rows.owned.length ? 'mt-10' : ''}>{joinedHeading}{cloneElement(preparedElement<ComponentProps<'ul'>>(list), { children: rows.joined.map(row => cloneElement(preparedElement<ComponentProps<'li'>>(row.content), { key: row.id })) })}</section>}
       </>}
       <div ref={sentinel} data-testid="courses-infinite-scroll-sentinel" />
-      {busy && <div className="flex justify-center mt-4"><span role="status" className="text-std-17N-170 text-solid-gray-600">{loadingLabel}</span></div>}
+      {busy && <div className="flex justify-center mt-4"><BrowseLoadingStatus label={loadingLabel} /></div>}
     </div>
     {pages.slice(0, end).map(({ page }) => <CoursePage key={`${identity}:${page}`} action={action} base={current.base} subject={subject} page={page} report={report} register={register} initial={current.pages[page]?.response} />)}
   </>;

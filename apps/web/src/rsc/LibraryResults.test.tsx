@@ -139,6 +139,10 @@ describe('loaded library pages during root revalidation', () => {
     app.respond((request, captured) => captured.revision === 1 ? new Promise(resolve => { oldSignal = request.signal; release = () => resolve(app.reply(request, captured)); }) : app.reply(request, captured));
     act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
     await waitFor(() => expect(app.pageLoader).toHaveBeenCalledTimes(1));
+    const progress = await screen.findByRole('progressbar', { name: 'Loading more' });
+    expect(progress.closest('[role="status"]')).not.toBeNull();
+    expect(progress).not.toHaveAttribute('aria-valuenow');
+    expect(progress.querySelector('[data-indicator="static"]')).toHaveAttribute('aria-hidden', 'true');
     app.frame.revision = 2;
     let refreshed!: Promise<void>;
     act(() => { refreshed = app.router.revalidate(); });

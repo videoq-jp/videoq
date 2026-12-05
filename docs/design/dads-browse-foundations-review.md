@@ -266,6 +266,8 @@ aa61fad7までの製品ソースをorigin/main（c3b57e4f）と照合した。co
 | 通知の意味 | アップロードの失敗はalert、警告・成功・利用者の中止はstatusとして区別。中止をAPI失敗として表示しない |
 | 部分進捗 | BrowseProgressは装飾として隠した静止砂時計、処理名、必要時の数値を持つ。数値なしで完了率を偽らない。追加Storyでは実Chromiumの46%・accessible name・非アニメーションを確認 |
 | 文字サイズ | ページ内VideoUploadFormFieldsの言語説明・圧縮不可理由・中止・圧縮結果・進捗数値を16N170へ統一。既存ダイアログの14N130の既定値へ変更を波及させない |
-| 残る待機表示 | RSCのLibraryResults／CourseResultsの追加読込、LibraryActions／CourseCreateと各島の初期待機には文字だけのstatusが残る。ライブ通知を保持しながら、静止インジケーターを使う経路へ整理する必要がある |
+| RSCの待機表示 | LibraryResults／CourseResultsの追加読込、LibraryActions／CourseCreateと各島の初期待機をBrowseLoadingStatusへ共通化。従来のstatusの中に、処理名付きの静止進捗を置き、ライブ通知を維持する |
 
 上記の文字サイズ変更は単体18件・VideoUploadFormFields Storybook23件、型検査・対象Lint・SPA／RSCビルド・11経路の既存JS予算・10経路の描画が成功した。通知・進捗の全状態や実読み上げを完了とする記録ではない。
+
+RSCの待機表示変更は関連4ファイル・44単体テストが成功。実際に追加ページの応答を保留する既存テストへ、名前付きの進捗、status内の配置、砂時計の装飾扱い、架空のaria-valuenowがないこと、離脱時に残らないことの検査を加えた。ルート全体の背景再取得と、一覧末尾の追加読込は別の状態であり、追加読込のテストで進捗を検証する。型検査・対象Lint・SPA／RSCビルド・既存JS予算・10経路の描画・Node HTTP／fixture26件も成功した。実ブラウザーでの追加読込と島の準備状態、実読み上げの確認は残る。

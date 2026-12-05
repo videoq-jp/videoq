@@ -3,6 +3,7 @@ import { Component, Suspense, cloneElement, createContext, lazy, useContext, use
 import { preparedElement } from './prepared-element';
 import { useRevalidator } from 'react-router';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
+import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 const Dialog = lazy(() => import('./CourseCreateDialog'));
 class LoadFailure extends Component<{ failureLabel: string; retryLabel: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -23,7 +24,7 @@ export function CourseCreate({ locale, loadingLabel, failureLabel, retryLabel, c
     if (!slotted || document.activeElement === document.body) trigger.current?.focus();
     void revalidate();
   };
-  const panel = open ? <LoadFailure failureLabel={failureLabel} retryLabel={retryLabel}><Suspense fallback={<p role="status">{loadingLabel}</p>}><Dialog locale={locale} loadingLabel={loadingLabel} onClose={close} /></Suspense></LoadFailure> : null;
+  const panel = open ? <LoadFailure failureLabel={failureLabel} retryLabel={retryLabel}><Suspense fallback={<BrowseLoadingStatus label={loadingLabel} />}><Dialog locale={locale} loadingLabel={loadingLabel} onClose={close} /></Suspense></LoadFailure> : null;
   return <CreateContext value={{ panel, open: button => {
     trigger.current = button;
     // The persistent root hides the old owner's content before the lazy island appears.

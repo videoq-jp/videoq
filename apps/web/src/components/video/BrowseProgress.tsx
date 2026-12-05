@@ -15,3 +15,8 @@ export function BrowseProgress({ label, value, children, inline = false }: { lab
     <span>{children ?? label}</span>
   </div>;
 }
+
+/** Preserve polite live updates when a partial-page operation starts or finishes. */
+export function BrowseLoadingStatus({ label }: { label: string }) {
+  return <div role="status"><BrowseProgress inline label={label} /></div>;
+}
