@@ -137,3 +137,7 @@ BrowseWorkspaceは本文をminmax(0,1fr)とmin-w-0で可変にし、左ナビは
 繰り返されるヘッダーと左ナビをキーボードで通過せず本文へ進めるよう、閲覧シェルに限って「本文へ移動」／「Skip to content」を追加。Tab時に表示し、Enterでfocus可能なmainへ移動する。共通AppHeaderViewを使うSPA/RSC両方に渡し、通常のheaderモードには追加しない。client境界はBrowseSkipLinkのみとし、本文への移動で検索・hash・履歴を変更しない。修飾クリックは標準リンク動作へ渡す。
 
 関連単体23件・Storybook23件・型チェック・対象Lintが成功。日英の追加Storyでは最初のTabでリンクが可視となり、Enterでmainへフォーカスし、URLが変わらないことを検査した。実読み上げ・ビルド済みRSCでの操作確認は別途残る。
+
+09309407の追加確認: `/api`をローカルfixtureへ向けたビルド済みRSCをego-browserで操作し、日本語1440×900と英語390×844の動画一覧でリンクからmainへフォーカスできることを確認した。日本語はmain上端116.891px／ヘッダー下端100.891px、英語は88px／72pxで、本文が固定ヘッダーの下へ16px空いて見える。両方ともscrollWidthとclientWidthが一致し、元のURLを維持。英語は`?status=completed#retained`も保持した。
+
+ego-browserの通常focus／Tab操作がbodyへ戻るケースがあったため、同じブラウザーでDOMのfocus状態を調べ、リンクへフォーカス後に対象指定のEnterで実動作を検証した。これを実RSCの「最初のTab」の成功とは扱わない。最初のTabはStorybook Chromiumの証拠と区別する。`/tmp/videoq-rsc-skip-main-en-390.png`を目視し、本文のフォーカス枠と見出しがヘッダーに隠れないことを確認。fixtureのみにアクセスし、実データ操作は行っていない。所有するfixtureサーバーとTaskSpaceは終了した。実読み上げ・実端末・ネイティブズームは引き続き未確認である。
