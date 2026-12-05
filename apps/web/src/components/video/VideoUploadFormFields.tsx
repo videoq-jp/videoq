@@ -133,9 +133,9 @@ export function VideoUploadFormFields({
       {setCompressionPreset && (
         <fieldset className="space-y-2" disabled={!inline && (isUploading || disabled)}>
           <legend className="font-bold">{t('videos.upload.compression.label')}</legend>
-          {inline && isUploading ? <>
+          {inline && (isUploading || !compressionSupported) ? <>
             <p>{t(`videos.upload.compression.presets.${compressionPreset}`)}</p>
-            <SupportText>{t('common.labels.uploadingReadOnly')}</SupportText>
+            {isUploading && <SupportText>{t('common.labels.uploadingReadOnly')}</SupportText>}
           </> : (['1080p', '720p'] as const).map(preset => (
             <label key={preset} className="flex min-h-11 items-center gap-3 text-std-17N-170">
               <input type="radio" name="upload-compression" value={preset}

@@ -70,8 +70,13 @@ export const InlineDescriptionEnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
 };
 export const CompressionUnavailable: Story = { args: { compressionSupported: false }, async play({ canvas, args }) {
-  await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeDisabled();
-  await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeChecked();
+  if (args.inline) {
+    await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+    await expect(canvas.getByText(i18n.t('videos.upload.compression.presets.1080p'))).toBeVisible();
+  } else {
+    await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeDisabled();
+    await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeChecked();
+  }
   const submit = canvas.getByRole('button', { name: i18n.t('videos.upload.compression.submit') });
   if (args.inline) {
     await expect(submit).not.toBeDisabled();
