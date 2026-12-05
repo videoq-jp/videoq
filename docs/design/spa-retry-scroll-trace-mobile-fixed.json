@@ -1,0 +1,3324 @@
+{
+  "source": "73882b1f + pending scroll settling fix",
+  "note": "Read-only event instrumentation; no-anchor trials apply a temporary style only in the local test page to isolate browser scroll anchoring.",
+  "results": [
+    {
+      "mode": "default",
+      "events": [
+        {
+          "type": "wheel",
+          "t": 289,
+          "y": 394,
+          "top": 114.078125,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 393.5185241699219,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 290,
+          "y": 394,
+          "top": 114.078125,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 291,
+          "y": 394,
+          "top": 114.078125,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 327,
+          "y": 1481,
+          "top": -972.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1087.9630126953125,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 328,
+          "y": 1481,
+          "top": -972.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 329,
+          "y": 1481,
+          "top": -972.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 354,
+          "y": 3125,
+          "top": -2616.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1643.5185546875,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 354,
+          "y": 3125,
+          "top": -2616.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 356,
+          "y": 3125,
+          "top": -2616.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 381,
+          "y": 5185,
+          "top": -4676.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2060.185302734375,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 381,
+          "y": 5185,
+          "top": -4676.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 382,
+          "y": 5185,
+          "top": -4676.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 407,
+          "y": 7523,
+          "top": -7014.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2337.962890625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 408,
+          "y": 7523,
+          "top": -7014.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 409,
+          "y": 7523,
+          "top": -7014.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 434,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2476.851806640625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 434,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 439,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 447,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 448,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2476.851806640625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 466,
+          "y": 10681,
+          "top": -10172.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 479,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2337.962890625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 479,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 492,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2060.185302734375,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 505,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1643.5185546875,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 519,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1087.9630126953125,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 532,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 393.5185241699219,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 546,
+          "y": 10797,
+          "top": -10288.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -27.731414794921875,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 546,
+          "y": 10797,
+          "top": -10288.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 559,
+          "y": 10753,
+          "top": -10244.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -71.51786041259766,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 559,
+          "y": 10753,
+          "top": -10244.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 573,
+          "y": 10727,
+          "top": -10218.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -97.78972625732422,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 573,
+          "y": 10727,
+          "top": -10218.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 586,
+          "y": 10718,
+          "top": -10209.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -106.54701232910156,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 586,
+          "y": 10718,
+          "top": -10209.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 594,
+          "y": 10662,
+          "top": -10153.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -97.78972625732422,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 594,
+          "y": 10662,
+          "top": -10153.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 621,
+          "y": 10590,
+          "top": -10081.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -71.51786041259766,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 621,
+          "y": 10590,
+          "top": -10081.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 647,
+          "y": 10562,
+          "top": -10053.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -27.731414794921875,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 647,
+          "y": 10562,
+          "top": -10053.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "pointerdown",
+          "t": 675,
+          "y": 10562,
+          "top": -10053.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "target": "Reload"
+        },
+        {
+          "type": "focusin",
+          "t": 676,
+          "y": 10562,
+          "top": -10053.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "target": "Reload"
+        },
+        {
+          "type": "mutation",
+          "t": 679,
+          "y": 10562,
+          "top": -10053.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "focusin",
+          "t": 802,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true,
+          "target": "results"
+        },
+        {
+          "type": "mutation",
+          "t": 806,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "scroll",
+          "t": 807,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 807,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "mutation",
+          "t": 815,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "mutation",
+          "t": 825,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 825,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "mutation",
+          "t": 827,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 833,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 847,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 861,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 874,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 888,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 900,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 914,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "scrollIntoView-before",
+          "t": 914,
+          "y": 20662,
+          "top": -20153.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true,
+          "target": "results",
+          "args": [
+            {
+              "block": "start",
+              "behavior": "instant"
+            }
+          ]
+        },
+        {
+          "type": "scrollIntoView-after",
+          "t": 914,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true,
+          "target": "results"
+        },
+        {
+          "type": "scroll",
+          "t": 928,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 928,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 941,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 954,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 967,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 981,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 995,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1008,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1021,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1034,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1048,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1061,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1074,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1087,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1101,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1114,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1127,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1141,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1154,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1169,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1179,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1194,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1207,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1221,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1235,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1245,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1259,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1274,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1288,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1301,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1314,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1327,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1341,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1354,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1367,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1382,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1394,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1407,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1421,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1434,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1447,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1461,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1474,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1487,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1501,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1515,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1527,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1541,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1554,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1569,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1580,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1594,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1607,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1622,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1634,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1647,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1661,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1674,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1687,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1701,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1714,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1727,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1741,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1754,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1767,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1781,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1794,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1808,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1820,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1834,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1849,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1861,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1874,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1887,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1901,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1914,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1927,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1941,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1954,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1967,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1981,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1996,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2008,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2022,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2032,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2048,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2063,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2074,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2088,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2103,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2112,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2128,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2142,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2155,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2168,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2181,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2196,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2208,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2222,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2235,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2246,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2261,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2276,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2287,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2300,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2315,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2328,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2341,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2354,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2368,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2381,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2396,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2408,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2421,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2434,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2455,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "final",
+          "t": 2474,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        }
+      ],
+      "top": 160.078125,
+      "scrollY": 348,
+      "headerBottom": 72
+    },
+    {
+      "mode": "default",
+      "events": [
+        {
+          "type": "wheel",
+          "t": 266,
+          "y": 394,
+          "top": 114.078125,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 393.5185241699219,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 267,
+          "y": 394,
+          "top": 114.078125,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 268,
+          "y": 394,
+          "top": 114.078125,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 306,
+          "y": 1481,
+          "top": -972.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1087.9630126953125,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 307,
+          "y": 1481,
+          "top": -972.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 308,
+          "y": 1481,
+          "top": -972.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 333,
+          "y": 3125,
+          "top": -2616.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1643.5185546875,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 333,
+          "y": 3125,
+          "top": -2616.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 335,
+          "y": 3125,
+          "top": -2616.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 360,
+          "y": 5185,
+          "top": -4676.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2060.185302734375,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 360,
+          "y": 5185,
+          "top": -4676.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 362,
+          "y": 5185,
+          "top": -4676.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 386,
+          "y": 7523,
+          "top": -7014.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2337.962890625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 387,
+          "y": 7523,
+          "top": -7014.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 388,
+          "y": 7523,
+          "top": -7014.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 413,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2476.851806640625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 413,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 419,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "mutation",
+          "t": 428,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 429,
+          "y": 10000,
+          "top": -9491.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2476.851806640625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 445,
+          "y": 10681,
+          "top": -10172.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 458,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2337.962890625,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 458,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 471,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 2060.185302734375,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 485,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1643.5185546875,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 498,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 1087.9630126953125,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 510,
+          "y": 10825,
+          "top": -10316.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": 393.5185241699219,
+          "trusted": true
+        },
+        {
+          "type": "wheel",
+          "t": 525,
+          "y": 10797,
+          "top": -10288.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -27.731414794921875,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 525,
+          "y": 10797,
+          "top": -10288.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 538,
+          "y": 10753,
+          "top": -10244.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -71.51786041259766,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 538,
+          "y": 10753,
+          "top": -10244.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 551,
+          "y": 10727,
+          "top": -10218.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -97.78972625732422,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 551,
+          "y": 10727,
+          "top": -10218.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 564,
+          "y": 10718,
+          "top": -10209.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -106.54701232910156,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 564,
+          "y": 10718,
+          "top": -10209.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 572,
+          "y": 10664,
+          "top": -10155.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -97.78972625732422,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 572,
+          "y": 10664,
+          "top": -10155.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 600,
+          "y": 10592,
+          "top": -10083.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -71.51786041259766,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 600,
+          "y": 10592,
+          "top": -10083.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "wheel",
+          "t": 626,
+          "y": 10564,
+          "top": -10055.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "deltaY": -27.731414794921875,
+          "trusted": true
+        },
+        {
+          "type": "scroll",
+          "t": 627,
+          "y": 10564,
+          "top": -10055.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "pointerdown",
+          "t": 654,
+          "y": 10564,
+          "top": -10055.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "target": "Reload"
+        },
+        {
+          "type": "focusin",
+          "t": 655,
+          "y": 10564,
+          "top": -10055.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false,
+          "target": "Reload"
+        },
+        {
+          "type": "mutation",
+          "t": 659,
+          "y": 10564,
+          "top": -10055.921875,
+          "header": 72,
+          "cards": 24,
+          "focused": false
+        },
+        {
+          "type": "focusin",
+          "t": 781,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true,
+          "target": "results"
+        },
+        {
+          "type": "mutation",
+          "t": 785,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "scroll",
+          "t": 786,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 786,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "mutation",
+          "t": 794,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 48,
+          "focused": true
+        },
+        {
+          "type": "mutation",
+          "t": 803,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 804,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "mutation",
+          "t": 806,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 813,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 826,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 840,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 853,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 866,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 880,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 895,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "scrollIntoView-before",
+          "t": 895,
+          "y": 20664,
+          "top": -20155.921875,
+          "header": 72,
+          "cards": 72,
+          "focused": true,
+          "target": "results",
+          "args": [
+            {
+              "block": "start",
+              "behavior": "instant"
+            }
+          ]
+        },
+        {
+          "type": "scrollIntoView-after",
+          "t": 895,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true,
+          "target": "results"
+        },
+        {
+          "type": "scroll",
+          "t": 907,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 907,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 918,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 933,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 948,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 961,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 972,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 986,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1000,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1013,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1026,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1040,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1053,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1066,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1080,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1093,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1107,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1118,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1133,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1146,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1160,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1171,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1186,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1200,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1213,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1228,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1238,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1251,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1266,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1280,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1293,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1306,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1320,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1333,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1346,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1360,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1372,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1386,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1400,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1413,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1426,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1440,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1453,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1466,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1482,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1492,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1506,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1520,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1532,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1545,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1558,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1572,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1587,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1600,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1615,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1627,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1640,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1655,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1666,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1680,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1693,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1706,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1722,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1733,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1747,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1760,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1773,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1786,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1800,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1813,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1826,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1840,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1854,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1865,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1880,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1893,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1906,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1920,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1933,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1946,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1960,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1973,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 1987,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2000,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2013,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2027,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2040,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2053,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2067,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2082,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2094,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2107,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2120,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2134,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2147,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2159,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2174,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2187,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2200,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2214,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2227,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2242,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2252,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2267,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2280,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2294,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2308,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2322,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2334,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2347,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2362,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2372,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2386,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2400,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2414,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "frame",
+          "t": 2427,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        },
+        {
+          "type": "final",
+          "t": 2434,
+          "y": 348,
+          "top": 160.078125,
+          "header": 72,
+          "cards": 72,
+          "focused": true
+        }
+      ],
+      "top": 160.078125,
+      "scrollY": 348,
+      "headerBottom": 72
+    }
+  ]
+}

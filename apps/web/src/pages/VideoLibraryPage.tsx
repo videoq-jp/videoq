@@ -1,3 +1,4 @@
+import { revealAfterScrollSettles } from '@/lib/revealAfterScrollSettles';
 import { useBrowseSearchReset } from '@/components/browse/browse-search-context';
 import { updateLibrarySearch } from '@/lib/update-library-search';
 import { lazy, Suspense, useMemo, useState, useCallback, useEffect, useRef, useLayoutEffect, useId } from 'react';
@@ -98,6 +99,8 @@ export default function VideoLibraryPage() {
   const retryInFlight = useRef(false);
   const retryOutcome = useRef<'success' | 'error' | null>(null);
   const resultsFrame = useRef<HTMLDivElement>(null);
+  const cancelResultReveal = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelResultReveal.current?.(), []);
   const retryButton = useRef<HTMLButtonElement>(null);
   const retryHintId = useId();
   const retryBusy = retrying || isFetching;
@@ -121,8 +124,12 @@ export default function VideoLibraryPage() {
     retryOutcome.current = null;
     if (document.activeElement !== retryButton.current && document.activeElement !== document.body) return;
     if (outcome === 'success') {
-      resultsFrame.current?.focus({ preventScroll: true });
-      resultsFrame.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      const target = resultsFrame.current;
+      cancelResultReveal.current?.();
+      if (target) {
+        target.focus({ preventScroll: true });
+        cancelResultReveal.current = revealAfterScrollSettles(target);
+      }
     } else retryButton.current?.focus();
   }, [retryBusy, error]);
 
