@@ -1,0 +1,91 @@
+{
+  "source": "3c8dcf6d",
+  "renderer": "built RSC; local synthetic data",
+  "scope": "First-page retry by pointer; Shift+Tab moves to create course while pending. Background-tab session verification is allowed to settle before retry.",
+  "results": [
+    {
+      "width": 1440,
+      "outcome": "success",
+      "path": "/videos/courses",
+      "lang": "ja",
+      "focusTag": "DIV",
+      "focusName": "講座",
+      "resultFocused": true,
+      "retryFocused": false,
+      "outsideRetained": false,
+      "cards": 24,
+      "error": false,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "outcome": "failure",
+      "path": "/videos/courses",
+      "lang": "ja",
+      "focusTag": "BUTTON",
+      "focusName": "講座を再読み込み",
+      "resultFocused": false,
+      "retryFocused": true,
+      "outsideRetained": false,
+      "cards": 0,
+      "error": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "outcome": "outside",
+      "path": "/videos/courses",
+      "lang": "ja",
+      "focusTag": "BUTTON",
+      "focusName": "新しい講座を作成",
+      "resultFocused": false,
+      "retryFocused": false,
+      "outsideRetained": true,
+      "cards": 24,
+      "error": false,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "outcome": "success",
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "focusTag": "DIV",
+      "focusName": "Courses",
+      "resultFocused": true,
+      "retryFocused": false,
+      "outsideRetained": false,
+      "cards": 24,
+      "error": false,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "outcome": "failure",
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "focusTag": "BUTTON",
+      "focusName": "Retry loading courses",
+      "resultFocused": false,
+      "retryFocused": true,
+      "outsideRetained": false,
+      "cards": 0,
+      "error": true,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "outcome": "outside",
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "focusTag": "BUTTON",
+      "focusName": "Create course",
+      "resultFocused": false,
+      "retryFocused": false,
+      "outsideRetained": true,
+      "cards": 24,
+      "error": false,
+      "overflow": false
+    }
+  ]
+}
