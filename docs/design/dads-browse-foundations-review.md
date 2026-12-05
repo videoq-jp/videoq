@@ -107,6 +107,14 @@ CSSのz-indexの数値を、そのままDADSの高さレベル番号と見なさ
 
 非モーダルの補正: 背景へフォーカスを移せるメニューに視線遮断の暗いシェードを使わないよう、閲覧シェル内だけ外側クリック領域を透明にした。既存の外側クリック・Esc・起点復帰と、チャット等のheaderモードは維持する。関連Storybook21件は透明背景と境界を含め成功した。
 
+### SPAで残る影の独自指定（a707fe5bでソース再確認）
+
+上の対応表だけでエレベーションの照合完了とはしない。`styles/digital-site.css`の共通`.site-header-dropdown`には `0 .25rem .25rem #00000029` の独自shadowが残る。閲覧用の後続規則はborder・背景・backdrop-filterを変更するが、shadowは上書きしていない。言語メニューの `components/ui/language-selector.tsx` は `shadow-1` を使うため、両方が同じトークンを使うという説明は誤りになる。
+
+次の実画面確認では、閲覧メニューの開閉・ヘッダーとの重なり・影と境界、言語メニューとの同時表示可否を確認し、閲覧に限定したトークン適用の要否を判断する。公開ページとチャットで使う共通規則全体へ変更を広げない。現時点では製品CSSを変更せず、この独自指定を未解決として保持する。
+
+`BrowseFormSurface.tsx`のinline経路はsectionで、非inline経路は既存Dialog。`TagManagementModal.tsx`もinlineだけ `shadow-none` を渡す。sectionに影がないという事実を、Dialogを含めた全呼び出しへ広げない。`app-focus`の黄色いbox-shadowはフォーカス表示であり、浮き上がりのshadowとは区別する。ソースの指定を再確認した記録で、今回新しい描画・強制カラー検査を実施したものではない。
+
 ## 色の計算と背景の補正（2026-12-05）
 
 参照: [カラー概要](https://design.digital.go.jp/dads/foundations/color/)のキー・共通・機能・アクセント・セマンティック各節と、[アクセシビリティ](https://design.digital.go.jp/dads/foundations/color/accessibility/)のコントラスト・ブランド色・前景と背景の指定・色覚多様性を確認。以下はdigital-agency.tokens.jsonのsRGB値から相対輝度を計算した結果であり、画面全ピクセルや全状態の自動監査ではない。
