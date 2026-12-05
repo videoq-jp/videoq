@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { VideoLibrarySearchInput } from './VideoLibrarySearchInput';
 import { VideoLibrarySearchIcon } from './VideoLibrarySearchIcon';
 import { Button } from '@/components/ui/button';
 import { ButtonView } from '@/components/ui/button-view';
@@ -24,14 +25,14 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
             <div className="flex flex-col lg:flex-row gap-6">
               <div className="relative flex-grow">
                 {searchIcon ?? <VideoLibrarySearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />}
-                <Input
+                {onSearchChange ? <VideoLibrarySearchInput value={searchQuery} label={labels['searchPlaceholder']} onSearchChange={onSearchChange} /> : <Input
                   className="pl-12"
                   blockSize="md"
                   aria-label={labels['searchPlaceholder']}
                   name="q"
                   type="search"
-                  {...(onSearchChange ? { value: searchQuery, onChange: (e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value) } : { defaultValue: searchQuery })}
-                />
+                  defaultValue={searchQuery}
+                />}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">

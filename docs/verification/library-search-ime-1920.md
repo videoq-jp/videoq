@@ -33,3 +33,14 @@ CDPによるブラウザのIME compositionを使用して次を確認した。
 5. そのままcompositionを `か` に更新でき、`科学` の確定後に `q=科学` で検索される。
 
 CDP検証後、ログイン不要の合成データ検証画面をユーザーへ引き渡した。ユーザーが実機の日本語IMEで確認し、「先頭の英字が残らないです解決したっぽいです」と報告した。使用ブラウザの種類は未確認。Safari個別の検証と本番へのデプロイは未実施。
+
+## 本番反映前のSPA確認
+
+本番反映時に `/__health/web` が `profile: spa` を返すこと、およびCDがSPAビルドを配信することを確認したため、RSC専用コントローラーに加え、SPAの入力部品にも対応を追加した。
+
+`VideoLibrarySearchInput` がIMEの入力途中の文字列をローカルに保持し、確定後に `onSearchChange` を通知する。静的なRSC検索欄は従来どおり `LibraryControls` が扱う。
+
+- SPA入力部品の3テストと、実際のSPAページでURL更新を検証する回帰テストを追加した。
+- 関連テスト、Web型チェック、変更ファイルのLint、通常のSPA productionビルドが成功。
+- 合成APIとSPA productionビルドをego-browserで検証し、未確定の `k` で1秒待ってもURLが変わらず、`科学` の確定後に `q=科学` へ更新され、英字が残らないことを確認。
+- ユーザーによる実機IME確認は上記のRSC版に対するもの。SPA版はChromiumのCDP compositionで確認した。
