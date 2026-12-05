@@ -205,7 +205,9 @@ it.each([
 it('keeps navigation available after an API failure and allows leaving the page', async () => {
   listVideos.mockRejectedValue(new Error('Network error'));
   renderApp('/videos');
-  await screen.findByText('Network error');
+  const results = await screen.findByRole('region', { name: i18n.t('videos.list.resultsLabel') });
+  await waitFor(() => expect(within(results).getByRole('alert')).toHaveTextContent(i18n.t('videos.list.loadFailed')));
+  expect(within(results).getByRole('alert')).not.toHaveTextContent('Network error');
   const nav = primaryNav();
   const pricing = within(nav).getByRole('link', { name: i18n.t('navigation.pricing') });
   expect(pricing).toHaveAttribute('href', '/pricing');

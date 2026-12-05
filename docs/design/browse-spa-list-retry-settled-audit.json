@@ -1,0 +1,1578 @@
+{
+  "source": "b7452856",
+  "renderer": "Normal SPA build and local synthetic API",
+  "limits": [
+    "No production backend, physical touch, IME, screen reader or native zoom proof.",
+    "Successful next-page retries may load a further page while the sentinel remains visible; require recovered first 48 items and settled focus clearance, not an exact final count of 48."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "動画の件数を取得できませんでした",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.078125,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "動画の件数を取得できませんでした",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 508.078125,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "動画の件数を取得できませんでした",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1880.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "216本の動画を管理中",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 72,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.078125,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "216本の動画を管理中",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -10053.921875,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "216本の動画を管理中",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 48,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1543.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "動画の件数を取得できませんでした",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 218.078125,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "動画の件数を取得できませんでした",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 384.078125,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "動画の件数を取得できませんでした",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1648.734375,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "216本の動画を管理中",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 48,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 218.078125,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "216本の動画を管理中",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -3363.921875,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "216本の動画を管理中",
+        "message": "動画一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 48,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1670.734375,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "The number of videos could not be retrieved",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.078125,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "The number of videos could not be retrieved",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 535.265625,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "The number of videos could not be retrieved",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1880.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "Managing 216 videos",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 72,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.078125,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "Managing 216 videos",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -10056.921875,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "Managing 216 videos",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "cards": 48,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1543.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "The number of videos could not be retrieved",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 218.078125,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "The number of videos could not be retrieved",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 384.078125,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "The number of videos could not be retrieved",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1648.734375,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "Managing 216 videos",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 48,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 218.078125,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "Managing 216 videos",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -3369.921875,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "Managing 216 videos",
+        "message": "The video list could not be retrieved. Please try again.",
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "cards": 48,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 1653.734375,
+        "headerBottom": 100.890625
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "ordering": "title_asc",
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    }
+  ]
+}

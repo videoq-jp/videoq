@@ -824,7 +824,9 @@ export const FailedLibrary: Story = {
   },
   async play({ canvasElement, userEvent }) {
     const canvas = within(canvasElement);
-    await canvas.findByText('動画の取得に失敗しました');
+    const results = await canvas.findByRole('region', { name: i18n.t('videos.list.resultsLabel') });
+    await waitFor(() => expect(within(results).getByRole('alert')).toHaveTextContent(i18n.t('videos.list.loadFailed')));
+    await expect(within(results).getByRole('alert')).not.toHaveTextContent('動画の取得に失敗しました');
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
     await userEvent.click(within(canvas.getByRole('navigation', { name: i18n.t('navigation.primary') })).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
     await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });

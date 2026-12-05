@@ -1,0 +1,342 @@
+{
+  "source": "18d747ca",
+  "renderer": "Normal SPA build; real Worker/WebCodecs/OPFS with local synthetic S3-style API",
+  "input": {
+    "filename": "videoq-cancel-source.mp4",
+    "width": 1280,
+    "height": 720,
+    "frameRate": 30,
+    "duration": 60,
+    "size": 34983174
+  },
+  "limits": [
+    "Local synthetic API, no production persistence.",
+    "Viewport emulation is not physical touch, IME or screen reader proof."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "actual": {
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "baseline": [],
+      "active": {
+        "progress": "2",
+        "opfs": [
+          "4d86c7fe-c890-4430-9991-423df0e0f620.mp4",
+          "4d86c7fe-c890-4430-9991-423df0e0f620.mp4.crswap"
+        ]
+      },
+      "stopped": {
+        "sameNode": true,
+        "file": "videoq-cancel-source.mp4",
+        "title": "Cancel and retry ja 390",
+        "description": "Keep this description\nAfter cancellation",
+        "preset": "720p",
+        "selected": "true",
+        "alerts": 0,
+        "opfs": [],
+        "overflow": false
+      },
+      "canceledTransport": {
+        "mode": "success",
+        "count": 0,
+        "calls": [],
+        "attachments": [],
+        "reservations": [],
+        "confirmations": []
+      },
+      "complete": {
+        "mode": "success",
+        "count": 1,
+        "calls": [
+          {
+            "filename": "videoq-cancel-source-720p.mp4",
+            "type": "video/mp4",
+            "size": 18777075,
+            "reservedSize": 18777075,
+            "ftyp": "ftyp",
+            "sha256": "9d268e6378457d4fc05a4591eeb7e12355f8054e1a77d2f5bc7793588bddfe7f",
+            "title": "Cancel and retry ja 390",
+            "description": "Keep this description\nAfter cancellation",
+            "language": "ja"
+          }
+        ],
+        "attachments": [
+          {
+            "0": {
+              "videoId": 901,
+              "tagIds": [
+                3
+              ]
+            }
+          }
+        ],
+        "reservations": [
+          {
+            "0": {
+              "filename": "videoq-cancel-source-720p.mp4",
+              "contentType": "video/mp4",
+              "fileSize": 18777075,
+              "title": "Cancel and retry ja 390",
+              "description": "Keep this description\nAfter cancellation",
+              "transcriptionLanguage": "ja"
+            }
+          }
+        ],
+        "confirmations": [
+          {
+            "0": {
+              "id": 901
+            }
+          }
+        ]
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "actual": {
+        "path": "/videos",
+        "lang": "ja"
+      },
+      "baseline": [],
+      "active": {
+        "progress": "1",
+        "opfs": [
+          "018f0abf-c700-4dfd-a283-aaebbe86ebd5.mp4",
+          "018f0abf-c700-4dfd-a283-aaebbe86ebd5.mp4.crswap"
+        ]
+      },
+      "stopped": {
+        "sameNode": true,
+        "file": "videoq-cancel-source.mp4",
+        "title": "Cancel and retry ja 1440",
+        "description": "Keep this description\nAfter cancellation",
+        "preset": "720p",
+        "selected": "true",
+        "alerts": 0,
+        "opfs": [],
+        "overflow": false
+      },
+      "canceledTransport": {
+        "mode": "success",
+        "count": 0,
+        "calls": [],
+        "attachments": [],
+        "reservations": [],
+        "confirmations": []
+      },
+      "complete": {
+        "mode": "success",
+        "count": 1,
+        "calls": [
+          {
+            "filename": "videoq-cancel-source-720p.mp4",
+            "type": "video/mp4",
+            "size": 18777075,
+            "reservedSize": 18777075,
+            "ftyp": "ftyp",
+            "sha256": "913119abfa5d0b48b816fffdd893793d93a11cd9c7aaa745c10e6e8486bd0315",
+            "title": "Cancel and retry ja 1440",
+            "description": "Keep this description\nAfter cancellation",
+            "language": "ja"
+          }
+        ],
+        "attachments": [
+          {
+            "0": {
+              "videoId": 901,
+              "tagIds": [
+                3
+              ]
+            }
+          }
+        ],
+        "reservations": [
+          {
+            "0": {
+              "filename": "videoq-cancel-source-720p.mp4",
+              "contentType": "video/mp4",
+              "fileSize": 18777075,
+              "title": "Cancel and retry ja 1440",
+              "description": "Keep this description\nAfter cancellation",
+              "transcriptionLanguage": "ja"
+            }
+          }
+        ],
+        "confirmations": [
+          {
+            "0": {
+              "id": 901
+            }
+          }
+        ]
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "actual": {
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "baseline": [],
+      "active": {
+        "progress": "1",
+        "opfs": [
+          "4da78792-2791-455e-82c8-d038b392fd32.mp4",
+          "4da78792-2791-455e-82c8-d038b392fd32.mp4.crswap"
+        ]
+      },
+      "stopped": {
+        "sameNode": true,
+        "file": "videoq-cancel-source.mp4",
+        "title": "Cancel and retry en 390",
+        "description": "Keep this description\nAfter cancellation",
+        "preset": "720p",
+        "selected": "true",
+        "alerts": 0,
+        "opfs": [],
+        "overflow": false
+      },
+      "canceledTransport": {
+        "mode": "success",
+        "count": 0,
+        "calls": [],
+        "attachments": [],
+        "reservations": [],
+        "confirmations": []
+      },
+      "complete": {
+        "mode": "success",
+        "count": 1,
+        "calls": [
+          {
+            "filename": "videoq-cancel-source-720p.mp4",
+            "type": "video/mp4",
+            "size": 18777075,
+            "reservedSize": 18777075,
+            "ftyp": "ftyp",
+            "sha256": "f249caebb8a1e0930a5a1c4d10269ce06c797529a1c65f773911b15b1a0de453",
+            "title": "Cancel and retry en 390",
+            "description": "Keep this description\nAfter cancellation",
+            "language": "en"
+          }
+        ],
+        "attachments": [
+          {
+            "0": {
+              "videoId": 901,
+              "tagIds": [
+                3
+              ]
+            }
+          }
+        ],
+        "reservations": [
+          {
+            "0": {
+              "filename": "videoq-cancel-source-720p.mp4",
+              "contentType": "video/mp4",
+              "fileSize": 18777075,
+              "title": "Cancel and retry en 390",
+              "description": "Keep this description\nAfter cancellation",
+              "transcriptionLanguage": "en"
+            }
+          }
+        ],
+        "confirmations": [
+          {
+            "0": {
+              "id": 901
+            }
+          }
+        ]
+      }
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "actual": {
+        "path": "/en/videos",
+        "lang": "en"
+      },
+      "baseline": [],
+      "active": {
+        "progress": "1",
+        "opfs": [
+          "4038cd77-730e-4286-afa4-7ad7ecb589a6.mp4",
+          "4038cd77-730e-4286-afa4-7ad7ecb589a6.mp4.crswap"
+        ]
+      },
+      "stopped": {
+        "sameNode": true,
+        "file": "videoq-cancel-source.mp4",
+        "title": "Cancel and retry en 1440",
+        "description": "Keep this description\nAfter cancellation",
+        "preset": "720p",
+        "selected": "true",
+        "alerts": 0,
+        "opfs": [],
+        "overflow": false
+      },
+      "canceledTransport": {
+        "mode": "success",
+        "count": 0,
+        "calls": [],
+        "attachments": [],
+        "reservations": [],
+        "confirmations": []
+      },
+      "complete": {
+        "mode": "success",
+        "count": 1,
+        "calls": [
+          {
+            "filename": "videoq-cancel-source-720p.mp4",
+            "type": "video/mp4",
+            "size": 18777075,
+            "reservedSize": 18777075,
+            "ftyp": "ftyp",
+            "sha256": "3a16f52f1c1483a1d9c27d680372f2f1675f58c8a6b2a40fbd2fbea114d4da03",
+            "title": "Cancel and retry en 1440",
+            "description": "Keep this description\nAfter cancellation",
+            "language": "en"
+          }
+        ],
+        "attachments": [
+          {
+            "0": {
+              "videoId": 901,
+              "tagIds": [
+                3
+              ]
+            }
+          }
+        ],
+        "reservations": [
+          {
+            "0": {
+              "filename": "videoq-cancel-source-720p.mp4",
+              "contentType": "video/mp4",
+              "fileSize": 18777075,
+              "title": "Cancel and retry en 1440",
+              "description": "Keep this description\nAfter cancellation",
+              "transcriptionLanguage": "en"
+            }
+          }
+        ],
+        "confirmations": [
+          {
+            "0": {
+              "id": 901
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
