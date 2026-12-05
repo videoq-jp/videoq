@@ -1,0 +1,1435 @@
+{
+  "source": "398780c2",
+  "renderer": "Normal SPA build and local synthetic API",
+  "limits": [
+    "No production backend, physical touch, IME, screen reader or native zoom proof.",
+    "The local API returned 30 synthetic courses; next-page recovery was 24 to 30 cards.",
+    "The suite uses configured 390/1440px widths, and is not native zoom or a physical device."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 290.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 631.5,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -12384.625,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 635.5,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 176.1875,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 219.1875,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 621.234375,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 176.1875,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -3905.8125,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "ライブラリの動画を講座にまとめて、管理・共有できます",
+        "message": "講座一覧を取得できませんでした。もう一度お試しください。",
+        "path": "/videos/courses",
+        "lang": "ja"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "再取得中は再試行できません。完了するまでお待ちください。",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 630.234375,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 290.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 631.5,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 160.375,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -12383.625,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 635.5,
+        "headerBottom": 72
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "success",
+      "before": {
+        "cards": 0,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 219.1875,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "fail",
+      "before": {
+        "cards": 0,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 0,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 219.1875,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "initial",
+      "outcome": "outside",
+      "before": {
+        "cards": 0,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 0,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 621.234375,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 0,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "success",
+      "before": {
+        "cards": 24,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": true,
+        "retryFocused": false,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": 176.1875,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "fail",
+      "before": {
+        "cards": 24,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 24,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": true,
+        "outsideFocused": false,
+        "queryKept": true,
+        "overflow": false,
+        "top": -3911.8125,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "next",
+      "outcome": "outside",
+      "before": {
+        "cards": 24,
+        "subtitle": "Group library videos into a course to manage and share them",
+        "message": "The course list could not be retrieved. Please try again.",
+        "path": "/en/videos/courses",
+        "lang": "en"
+      },
+      "pending": {
+        "sameButton": true,
+        "disabled": false,
+        "aria": "true",
+        "focused": true,
+        "description": "Retry is unavailable while data is being refreshed. Please wait until it finishes.",
+        "cards": 24,
+        "firstRetained": true
+      },
+      "after": {
+        "cards": 30,
+        "firstRetained": true,
+        "resultsFocused": false,
+        "retryFocused": false,
+        "outsideFocused": true,
+        "draft": "Keep draft while results recover",
+        "queryKept": true,
+        "overflow": false,
+        "top": 626.234375,
+        "headerBottom": 80
+      },
+      "requests": [
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "fail",
+          "settled": true,
+          "outcome": "fail"
+        },
+        {
+          "inputs": [
+            {
+              "limit": 24,
+              "cursor": 24,
+              "direction": "forward"
+            }
+          ],
+          "mode": "hold",
+          "settled": true,
+          "outcome": "success"
+        }
+      ]
+    }
+  ]
+}

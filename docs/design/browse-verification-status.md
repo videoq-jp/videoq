@@ -6,6 +6,19 @@
 
 ## 最新のローカル検証
 
+398780c2までの製品変更を、指定Node26.14.0で統合検査した。
+
+| 検査 | 最新の結果 |
+| --- | --- |
+| 単体・カバレッジ | 228ファイル・2,392件成功。Statements93.69%、Branches88.01%、Functions91.45%、Lines96.49%。除外・しきい値を維持 |
+| Storybook | 67ファイル・921件成功。既定タイムアウトとa11y設定を維持 |
+| 型・全体Lint・通常SPAビルド | 全成功。単体終了後に実行し、一時TSファイルとの競合を避けた |
+| JS予算 | 指定版のNodeで11経路すべて既存上限内。dashboard／video-library407,730bytes、admin423,158bytes。150,000bytes目標は未達 |
+
+ログは `/tmp/videoq-spa-courses-final-{coverage,story,types,lint,build,budget}.log`。このローカル成功をリモートCIや本番配信の結果とはしない。
+
+### 8b584a7aまでの部分検証
+
 8b584a7aで、CIのJS容量失敗へ対応した。指定Node26.14.0で関連単体35件・Storybook112件、型検査・通常SPAビルド・既存11経路のJS予算が成功し、対象Lintも成功。全体2,385件・921件は下記21075c67までの履歴であり、この追加変更の全体実行結果へは読み替えない。
 
 ### 21075c67までの全体検証
@@ -300,3 +313,15 @@ bccb58f3で、圧縮起動moduleのimport失敗を既存の日英の圧縮失敗
 指定Node26.14で関連単体18件・Storybook10件、型・対象Lint・SPAビルド・既存11経路のJS予算が成功。dashboard／video-library407,662bytes、admin423,126bytesで上限内、150,000bytes目標は未達。ログは `/tmp/videoq-course-drag-a11y-{unit,story-fixed,types,lint,build,budget}.log`。以前の全体2,385件・921件へ合算しない。
 
 [アイコンの使用箇所別記録](dads-browse-icon-inventory.md)と通常SPAの8条件を追加した。実読み上げ・物理タッチ・ネイティブズームと全状態の色確認は未完了。Task205と専用fixtureは終了。リモート0a204f6cのCI47506002272はFrontend Buildを含む確認済みジョブが成功し、APIとImage securityが実行中、失敗0件だった。今回の後続変更のCIではない。
+
+### 講座一覧の取得失敗・再試行とカード保持
+
+398780c2で、講座一覧の再試行をフォーカス可能なaria-disabledにし、待機理由・busy状態・即時の重複拒否を追加した。初回／追加ページ／バックグラウンド再取得はuseVideoCoursesの既存の選択を維持する。APIの診断メッセージは利用者向けの日英案内へ置き換え、並べ替え保存のエラーとは別に表示する。待機中のエラー案内・ボタンと既存カードを保持し、成功後は名前付き結果region、再失敗は同じボタンへ復帰、一覧外へ移った入力のフォーカスを奪わない。成功後の表示位置は既存の慣性待ち処理を利用する。
+
+初回・追加ページの成功／再失敗／外側入力、既存カードDOM、バックグラウンド再取得の要求cursorを含む関連単体30件、Storybook78件、指定Node26.14の型検査・対象Lint・SPAビルドと既存11経路JS予算が成功。dashboard／video-library407,730bytes、admin423,158bytes。150,000bytes目標は未達。ログは `/tmp/videoq-course-retry-{unit-final,story-final,types-final,lint-final,build-final,budget-final}.log`。全体テストはこのあと別途確認し、部分件数を足して全体成功にしない。
+
+[通常SPAの日英×390／1440px×初回／追加ページ×成功／再失敗／外側入力の24条件](browse-spa-course-retry-audit.json)が成功した。初回0→24件、追加ページ24→30件、待機中のEnter／Space／clickで要求増加なし、同じボタン・先頭カードDOM・URLとlang、再失敗後と外側入力のフォーカス、復旧regionの安定時の非重複を確認した。[英語390pxの再失敗](spa-course-retry-failed-en-390.png)と[追加ページ復旧後](spa-course-retry-success-en-390.png)を保存・目視した。
+
+最初の検証は講座名と説明の両方がtype=textだったため、一覧外入力の指定が曖昧で停止した。必須の講座名だけを指定して再開した。またPCの追加ページ失敗では、一覧の上に置いた再試行ボタンが固定ヘッダーの下へ隠れ、pointerがheaderに当たった。既存カードの後ろ、失敗した続きの位置へ案内と再試行を配置し、同じ24条件をすべて再実行した。操作を強制したりCSSでヘッダーを隠したりはしていない。
+
+Task206と専用fixtureは終了した。合成APIの結果であり、本番の講座や並び順・物理タッチ・実読み上げ・ネイティブズームの証明にはしない。
