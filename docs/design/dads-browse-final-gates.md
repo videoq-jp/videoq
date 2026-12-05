@@ -67,8 +67,8 @@
 
 | 残件 | 必要な証拠 |
 | --- | --- |
-| 自動・ローカルで進める項目 | 最終フォームの全該当DADS節と使用箇所・状態・上書きの対応（入力欄の対応表を追加、他の部品・全状態は継続）、最終変更を含む表示・認証／所有権／キャッシュ／履歴・チャット境界の統合照合、実RSCの実ファイル変換・失敗後再試行は4条件で確認済み。大容量・キャンセル・本番ストレージは未確認 |
+| 自動・ローカルで進める項目 | 最終フォームの全該当DADS節と使用箇所・状態・上書きの対応（入力欄の対応表を追加、他の部品・全状態は継続）、最終変更を含む表示・認証／所有権／キャッシュ／履歴・チャット境界の統合照合、実RSCの実ファイル変換・失敗後再試行は4条件で確認済み。実変換の早期中止と同じファイルでの再試行も4条件で確認済み。大容量・容量不足・decoder停止・本番ストレージは未確認 |
 | 実環境での入力・可読性 | ブラウザーUIで倍率を確認したネイティブ200%、実IMEの変換、物理タッチ・実読み上げ、実端末のセーフエリアとソフトウェアキーボード。viewport・AX・axeで代替しない |
 | CI・リリース | 最新HEADの必要CI、本番反映の承認、配信されたコミットの照合と配信後の確認 |
 
-証拠の所在: [講座作成](browse-rsc-course-form-audit.json)、[タグ名変更](browse-rsc-tag-form-audit.json)、[YouTube登録フォーム](browse-rsc-upload-form-audit.json)、[実ファイル変換・再試行](browse-rsc-file-form-audit.json)。これらはフロントエンドのローカルfixture検証であり、本番データの変更・永続化・実YouTubeの取得完了を示すものではない。
+証拠の所在: [講座作成](browse-rsc-course-form-audit.json)、[タグ名変更](browse-rsc-tag-form-audit.json)、[YouTube登録フォーム](browse-rsc-upload-form-audit.json)、[実ファイル変換・再試行](browse-rsc-file-form-audit.json)、[実変換の中止・再試行](browse-rsc-compression-cancel-audit.json)。これらはフロントエンドのローカルfixture検証であり、本番データの変更・永続化・実YouTubeの取得完了を示すものではない。
