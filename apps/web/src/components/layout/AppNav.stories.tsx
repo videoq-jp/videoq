@@ -96,6 +96,7 @@ export const BrowseMenuBoundary: Story = {
     await userEvent.click(trigger);
     const panel = menuPanel(canvasElement, trigger);
     const style = getComputedStyle(panel);
+    await expect(style.backgroundColor).toBe('rgb(255, 255, 255)');
     const backdrop = canvasElement.querySelector('.site-header-backdrop');
     if (!backdrop) throw new Error('Dismiss area is missing');
     await expect(getComputedStyle(backdrop).backgroundColor).toBe('rgba(0, 0, 0, 0)');
