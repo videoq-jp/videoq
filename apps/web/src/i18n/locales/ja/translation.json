@@ -539,6 +539,7 @@
       "descriptionLabel": "説明",
       "descriptionPlaceholder": "説明（任意）",
       "createError": "講座の作成に失敗しました",
+      "createRetryError": "講座を作成できませんでした。入力内容は保持されています。時間をおいてもう一度お試しください。",
       "empty": "講座がありません",
       "dragHandle": "ドラッグして並べ替え",
       "dragRole": "並べ替え可能な講座",

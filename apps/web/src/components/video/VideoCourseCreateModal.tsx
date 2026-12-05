@@ -71,7 +71,8 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
       await onCreate(name.trim(), description.trim());
       handleClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t('videos.courses.createError');
+      const msg = inline ? t('videos.courses.createRetryError')
+        : err instanceof Error ? err.message : t('videos.courses.createError');
       setFormError(msg);
     } finally {
       setIsCreating(false);

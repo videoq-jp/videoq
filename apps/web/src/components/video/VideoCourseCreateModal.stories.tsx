@@ -265,3 +265,31 @@ export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
   play: async context => { await fillForm(context, englishCourseForm); },
 };
+
+export const InlineFailureThenRetry: Story = {
+  args: { inline: true, onCreate: fn() },
+  beforeEach: ({ args }) => {
+    mocked(args.onCreate).mockRejectedValueOnce(new Error('private database diagnostic')).mockResolvedValue(undefined);
+  },
+  play: async context => {
+    await meta.play(context);
+    const region = within(context.canvas.getByRole('region'));
+    const name = region.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
+    const description = region.getByLabelText(i18n.t('videos.courses.descriptionLabel'), { exact: false });
+    await context.userEvent.type(name, courseForm.name);
+    await context.userEvent.type(description, courseForm.description);
+    await context.userEvent.click(region.getByRole('button', { name: i18n.t('common.actions.create') }));
+    const alert = await region.findByRole('alert');
+    await expect(alert).toHaveTextContent(i18n.t('videos.courses.createRetryError'));
+    await expect(alert).not.toHaveTextContent('private database diagnostic');
+    await expect(name).toHaveValue(courseForm.name);
+    await expect(description).toHaveValue(courseForm.description);
+    await context.userEvent.click(region.getByRole('button', { name: i18n.t('common.actions.create') }));
+    await waitFor(() => expect(context.canvas.queryByRole('region')).not.toBeInTheDocument());
+    await expect(context.args.onCreate).toHaveBeenCalledTimes(2);
+  },
+};
+export const InlineFailureThenRetryEnglish: Story = {
+  ...InlineFailureThenRetry,
+  globals: { locale: 'en' },
+};

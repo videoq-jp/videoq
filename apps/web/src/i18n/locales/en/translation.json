@@ -541,6 +541,7 @@
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Optional description",
       "createError": "Failed to create course",
+      "createRetryError": "Could not create the course. Your entries have been kept. Wait a moment and try again.",
       "empty": "No courses yet",
       "dragHandle": "Drag to reorder",
       "dragRole": "Sortable course",
