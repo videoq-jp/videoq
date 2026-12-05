@@ -55,6 +55,20 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
 export const Filled: Story = { args: { title: '線形代数 第3回：回転行列', description: '座標変換の基本と回転行列の具体例を解説する講義です。' } };
+export const InlineDescription: Story = {
+  args: { inline: true },
+  async play({ canvas, userEvent }) {
+    const input = canvas.getByRole('textbox', { name: new RegExp(i18n.t('videos.upload.descriptionLabel')) });
+    await expect(getComputedStyle(input).resize).toBe('vertical');
+    await expect(input).toHaveAttribute('rows', '4');
+    await userEvent.type(input, 'First paragraph{Enter}Second paragraph');
+    await expect(input).toHaveValue('First paragraph\nSecond paragraph');
+  },
+};
+export const InlineDescriptionEnglishMobile: Story = {
+  ...InlineDescription,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
 export const CompressionUnavailable: Story = { args: { compressionSupported: false }, async play({ canvas }) {
   await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeDisabled();
   await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeChecked();

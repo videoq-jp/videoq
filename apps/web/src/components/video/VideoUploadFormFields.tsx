@@ -163,7 +163,8 @@ export function VideoUploadFormFields({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           disabled={isUploading || disabled}
-          className="min-h-[100px] resize-none"
+          rows={inline ? 4 : undefined}
+          className={inline ? 'min-h-[100px] resize-y' : 'min-h-[100px] resize-none'}
         />
       </div>
 

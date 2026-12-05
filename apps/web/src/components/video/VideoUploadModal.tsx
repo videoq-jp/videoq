@@ -276,7 +276,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           onChange={(e) => setDescription(e.target.value)}
                           disabled={isUploading}
                           rows={4}
-                          className="resize-none"
+                          className={inline ? 'resize-y' : 'resize-none'}
                         />
                       </div>
                     </div>
