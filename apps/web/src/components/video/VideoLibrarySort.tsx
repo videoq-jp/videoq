@@ -1,20 +1,11 @@
-import { useLayoutEffect, useRef } from 'react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { LibraryOrdering } from '@/lib/video-library-parameters';
-export type LibrarySortLabels = { uploadedDesc: string; uploadedAsc: string; titleAsc: string };
+import { VideoLibrarySortView, type LibrarySortLabels } from './VideoLibrarySortView';
+import { LIBRARY_ORDERINGS, type LibraryOrdering } from '@/lib/video-library-parameters';
 
-export function VideoLibrarySort({ value, onChange, labels, defaultOpen, restoreFocus = false }: {
+export function VideoLibrarySort({ value, onChange, labels }: {
   value: LibraryOrdering; onChange: (value: LibraryOrdering) => void; labels: LibrarySortLabels;
-  defaultOpen?: boolean; restoreFocus?: boolean;
 }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => { if (restoreFocus && !defaultOpen) trigger.current?.focus(); }, [restoreFocus, defaultOpen]);
-  return <Select value={value} onValueChange={onChange} defaultOpen={defaultOpen} name="ordering">
-    <SelectTrigger ref={trigger} id="videos-sort" blockSize="md" className="min-w-[min(100%,12rem)]"><SelectValue /></SelectTrigger>
-    <SelectContent>
-      <SelectItem value="uploaded_at_desc">{labels.uploadedDesc}</SelectItem>
-      <SelectItem value="uploaded_at_asc">{labels.uploadedAsc}</SelectItem>
-      <SelectItem value="title_asc">{labels.titleAsc}</SelectItem>
-    </SelectContent>
-  </Select>;
+  return <VideoLibrarySortView labels={labels} value={value} onChange={event => {
+    const ordering = LIBRARY_ORDERINGS.find(item => item === event.currentTarget.value);
+    if (ordering) onChange(ordering);
+  }} />;
 }

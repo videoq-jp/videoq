@@ -132,19 +132,27 @@ test('public documents do not require authentication or renderer API requests', 
 });
 
 test('a presented session selects the private root without making anonymous roots private', async () => {
+  const redirect = await fetch(origin + '/', { redirect: 'manual', headers: { Cookie: 'better-auth.session_token=member' } });
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get('location'), '/videos');
+  assert.equal(redirect.headers.get('cache-control'), 'private, no-store');
+  await redirect.body?.cancel();
   const response = await fetch(origin + '/', { headers: { Cookie: 'better-auth.session_token=member' } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   const html = await response.text();
-  assert.match(html, /<h1[^>]*>計測ユーザーさん<\/h1>/);
+  assert.match(html, /<h1[^>]*>ホーム<\/h1>/);
+  assert.equal(new URL(response.url).pathname, '/videos');
   assert.match(html, /<title>ホーム \| VideoQ<\/title>/);
   assert.ok(html.includes('計測用の講義動画'));
   assert.doesNotMatch(html, /performance@example\.test|must-not-be-serialized|\/assets\/LegacyApp-/);
   for (const path of ['/_.rsc', '/en/_.rsc']) {
     const flight = await fetch(origin + path, { headers: { Cookie: 'better-auth.session_token=member' } });
-    assert.equal(flight.status, 200, path);
+    assert.equal(flight.status, 202, path);
     assert.match(flight.headers.get('content-type'), /^text\/x-component/);
-    await flight.body.cancel();
+    const payload = await flight.text();
+    assert.match(payload, /"type":"redirect"/);
+    assert.ok(payload.includes(path.startsWith('/en/') ? '/en/videos' : '/videos'));
   }
 });
 
@@ -202,15 +210,17 @@ test('rejects mutation requests without executing the renderer', async () => {
 
 
 test('server library documents contain results, filters and one persistent application frame', async () => {
-  for (const [path, title] of [['/videos', '動画一覧 | VideoQ'], ['/en/videos', 'Library | VideoQ']]) {
+  for (const [path, title] of [['/videos', 'ホーム | VideoQ'], ['/en/videos', 'Home | VideoQ']]) {
     const response = await fetch(origin + path, { headers: { Cookie: 'session=member' } });
     const html = await response.text();
     assert.equal(response.status, 200);
     assert.ok(html.includes(`<title>${title}</title>`));
     assert.match(html, /計測用の講義動画/);
     assert.match(html, /name="q"/);
-    assert.match(html, /id="videos-sort"/);
-    assert.match(html, /role="combobox"/);
+    const sort = html.match(/<select\b[^>]*id="videos-sort"[^>]*>[\s\S]*?<\/select>/)?.[0];
+    assert.ok(sort, 'The native sort control must already be in the server document');
+    assert.match(sort, /name="ordering"/);
+    for (const ordering of ['uploaded_at_desc', 'uploaded_at_asc', 'title_asc']) assert.ok(sort.includes(`value="${ordering}"`));
     assert.match(html, /fonts\.googleapis\.com\/css2\?family=Noto\+Sans\+JP/);
     assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
     assert.doesNotMatch(html, /\/assets\/LegacyApp-/);
@@ -219,7 +229,7 @@ test('server library documents contain results, filters and one persistent appli
   const html = await missing.text();
   assert.equal(missing.status, 200);
   assert.match(html, /No videos match these conditions/);
-  assert.match(html, /<ul(?=[^>]*hidden)(?=[^>]*border-t)[^>]*>/, 'empty results keep the controller mounted to clear remembered pages');
+  assert.match(html, /<ul(?=[^>]*hidden)(?=[^>]*grid)[^>]*>/, 'empty results keep the controller mounted to clear remembered pages');
   assert.doesNotMatch(html, /href="\/en\/videos\/7"/);
 });
 
@@ -241,7 +251,7 @@ test('a library query failure retains navigation and one main landmark without u
   assert.match(flight.headers.get('content-type'), /^text\/x-component/);
   assert.match(flight.headers.get('cache-control'), /no-store/);
   const root = JSON.parse(payload.split('\n').find(line => line.startsWith('0:')).slice(2));
-  assert.equal(root.loaderData['video-library-en'].title, 'Library | VideoQ');
+  assert.equal(root.loaderData['video-library-en'].title, 'Home | VideoQ');
   assert.ok(root.matches.some(match => match.id === 'video-library-en'));
   assert.match(payload, /lecture/);
   assert.doesNotMatch(payload, /private upstream list failure/);
