@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums.",
+  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums. Issue #1929 adds 100 bytes to guide-index and video-library regression ceilings for the shared bilingual storage-provider disclosure; target budgets remain unchanged.",
   "routes": [
     {
       "name": "landing-ja",
@@ -41,7 +41,7 @@
       "path": "/guides",
       "html": "guides.html",
       "source": "/src/pages/GuideIndexPage.tsx",
-      "regressionLimitGzipBytes": 416000,
+      "regressionLimitGzipBytes": 416100,
       "targetGzipBytes": 10000,
       "forbiddenModules": [],
       "targetForbiddenModules": [
@@ -147,7 +147,7 @@
       "path": "/videos",
       "html": "app-shell.html",
       "source": "/src/pages/VideoLibraryPage.tsx",
-      "regressionLimitGzipBytes": 438000,
+      "regressionLimitGzipBytes": 438100,
       "targetGzipBytes": 150000,
       "forbiddenModules": [],
       "targetForbiddenModules": [
