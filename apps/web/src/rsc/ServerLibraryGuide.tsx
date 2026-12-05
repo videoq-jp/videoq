@@ -20,7 +20,7 @@ export async function ServerLibraryGuide({ userId }: { userId: string }) {
   catch (error) {
     if (!(error instanceof Response) || error.status !== 503) throw error;
     return <div className="mb-6"><BrowseDisclosure title={t('home.gettingStarted.title')}>
-      <MessageAlert type="error" message={t('common.messages.connectionFailed')} />
+      <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />
       <ServerButtonLink className="mt-4" variant="outline" reloadDocument to={localizedPath('/videos', scope.locale) + new URL(scope.request.url).search}>{t('settings.retry')}</ServerButtonLink>
     </BrowseDisclosure></div>;
   }

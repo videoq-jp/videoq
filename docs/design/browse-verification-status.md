@@ -95,6 +95,16 @@ f6e46542の通常RSCビルドで、合成した60秒・1280×720・30fpsのMP4�
 
 最初の検証スクリプトは変換中の一時ファイルがmp4だけと仮定し、crswapも存在したため失敗した。許容する新規名をUUID.mp4とそのcrswapに限定して修正し、処理後の完全な一覧復帰の検査は維持した。製品コードの変更は不要だった。この結果は検証用APIでの早期中止に限り、本番ストレージ・大容量・容量不足・停止したdecoderの5秒タイムアウト・実機入力の証拠ではない。
 
+### 認証・所有者・キャッシュ境界の再照合
+
+8ac1865e（製品ソースf6e46542）で、SessionBoundary・動画／講座ページ取得・LibraryResults／CourseResults・cacheInvalidationの単体6ファイル89件と、dashboard・video-library・library-guideのサーバー単体3ファイル23件を再実行し成功した。前者は所有者変更・期限切れ・BFCache／別タブ通知・応答順序の逆転・再試行・一覧の追加取得・キャッシュ更新を、後者は認証済みホームの転送、一覧の認証先行、所有講座だけの履歴取得を対象とする。既存の全体成功へ件数を加算しない。
+
+同じ通常RSCビルドのNode HTTP26件も成功。実HTTPで認証失敗時の閉鎖、並行リクエストの認証・言語分離、HTML／Flightのprivate,no-store、ロケール・戻り先、ページングFlightの分離、共有アクセスの分離を確認する。APIは合成fixtureであり、本番APIの認可・実ブラウザーの全履歴遷移の証明ではない。ログは `/tmp/videoq-final-browse-boundary-{unit,http}.log` と `/tmp/videoq-final-browse-server-unit.log`。
+
+差分比較の基準はローカルorigin/mainのc3b57e4fであり、最新mainとの比較完了とは扱わない。この基準との比較ではSessionBoundary・cacheInvalidation・components/chat本体に差分なし。追加したガイドデータはリクエスト単位のRPCを使用し、共有のアカウントキャッシュを追加していない。SPAのviewerはBrowseSearchProviderより前にreturnし、RSCの共通閲覧シェルは `/`・`/videos`・`/videos/courses` に限定される。設定・チャット全体の最終操作検証をこの部分確認で置き換えない。
+
+この照合中、ServerLibraryGuideの取得失敗バナーにiconLabel指定がなく、英語でもアイコン名が日本語になる不備を発見した。実サーバー翻訳とHTML描画を使う日英テストで英語だけ失敗することを確認してから、同じ翻訳の通知種別を渡すよう修正した。関連3ファイル9テスト、全体型検査と対象Lintが成功。新しいテストは再試行リンクの言語・クエリ保持と上流詳細の非表示も検査する。この局所修正後の全体実行・RSC再ビルド・HTTP再実行・実読み上げはまだ行っていない。
+
 ## CI・公開
 
 a95bf701のCI 47493864480とCodeQL 47493864414は成功。入力・処理中制御の追加修正はそれ以後のため、最終HEADのCI成功へ読み替えない。ローカルe2b21cbeの全体成功もリモートCIとは区別する。
