@@ -131,6 +131,7 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 .site-header-browse .site-header-toggle { max-width: 100%; text-wrap: wrap; }
 .site-header-browse .site-header-toggle > span:not(.site-header-toggle-icon):lang(ja) { min-width: 0; }
 .site-header-browse .site-header-dropdown { border: 1px solid var(--color-solid-gray-420); }
+.site-header-browse .site-header-backdrop { background: transparent; }
 @media (forced-colors: active) {
   .site-header-browse .site-header-dropdown { border-color: CanvasText; }
 }
