@@ -21,7 +21,7 @@ export function BrowseCard({ title, primaryLink, image, metadata, status, action
       children: <>
         <div data-browse-image className="aspect-video overflow-hidden rounded-t-8 bg-solid-gray-100 [&>img]:h-full [&>img]:w-full [&>img]:object-cover">{image}</div>
         <div className="min-w-0 space-y-2 p-4">
-          <Heading className="break-words text-std-17B-170 text-blue-1000 underline underline-offset-[0.1875rem] group-hover:decoration-[0.1875rem] [overflow-wrap:anywhere]">{title}</Heading>
+          <Heading className="break-words text-std-17B-170 text-blue-1000 group-visited:text-magenta-900 underline underline-offset-[0.1875rem] group-hover:decoration-[0.1875rem] [overflow-wrap:anywhere]">{title}</Heading>
           {status && <div className="text-std-16N-170">{status}</div>}
           {metadata && <div className="break-words text-std-16N-170 text-solid-gray-700 [overflow-wrap:anywhere]">{metadata}</div>}
         </div>
