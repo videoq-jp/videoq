@@ -1,0 +1,1183 @@
+{
+  "source": "386e2319",
+  "renderer": "normal SPA synthetic API",
+  "scenario": "216 long videos, 30 long courses, 30 tags",
+  "results": [
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 305,
+        "width": 305,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 182.1875,
+        "width": 158.1875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 565.078125,
+        "bottom": 708.515625,
+        "left": 25,
+        "right": 280,
+        "width": 255,
+        "height": 143.4375
+      },
+      "firstTitle": {
+        "top": 724.515625,
+        "bottom": 955.640625,
+        "left": 41,
+        "right": 264,
+        "width": 223,
+        "height": 231.125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 345,
+        "width": 345,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 182.1875,
+        "width": 158.1875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 509.078125,
+        "bottom": 675.015625,
+        "left": 25,
+        "right": 320,
+        "width": 295,
+        "height": 165.9375
+      },
+      "firstTitle": {
+        "top": 691.015625,
+        "bottom": 893.25,
+        "left": 41,
+        "right": 304,
+        "width": 263,
+        "height": 202.234375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 375,
+        "width": 375,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 182.1875,
+        "width": 158.1875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 509.078125,
+        "bottom": 691.890625,
+        "left": 25,
+        "right": 350,
+        "width": 325,
+        "height": 182.8125
+      },
+      "firstTitle": {
+        "top": 707.890625,
+        "bottom": 881.234375,
+        "left": 41,
+        "right": 334,
+        "width": 293,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 415,
+        "width": 415,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 182.1875,
+        "width": 158.1875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 509.078125,
+        "bottom": 714.390625,
+        "left": 25,
+        "right": 390,
+        "width": 365,
+        "height": 205.3125
+      },
+      "firstTitle": {
+        "top": 730.390625,
+        "bottom": 874.84375,
+        "left": 41,
+        "right": 374,
+        "width": 333,
+        "height": 144.453125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 753,
+        "width": 753,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 152,
+        "left": 24,
+        "right": 182.1875,
+        "width": 158.1875,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 457.078125,
+        "bottom": 644.671875,
+        "left": 25,
+        "right": 358.5,
+        "width": 333.5,
+        "height": 187.59375
+      },
+      "firstTitle": {
+        "top": 660.671875,
+        "bottom": 834.015625,
+        "left": 41,
+        "right": 342.5,
+        "width": 301.5,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "header": {
+        "top": 0,
+        "bottom": 100.890625,
+        "left": 0,
+        "right": 1265,
+        "width": 1265,
+        "height": 100.890625
+      },
+      "heading": {
+        "top": 132.890625,
+        "bottom": 180.890625,
+        "left": 280,
+        "right": 438.1875,
+        "width": 158.1875,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 385.078125,
+        "bottom": 551.375,
+        "left": 281,
+        "right": 576.65625,
+        "width": 295.65625,
+        "height": 166.296875
+      },
+      "firstTitle": {
+        "top": 567.375,
+        "bottom": 769.609375,
+        "left": 297,
+        "right": 560.65625,
+        "width": 263.65625,
+        "height": 202.234375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "header": {
+        "top": 0,
+        "bottom": 100.890625,
+        "left": 0,
+        "right": 1425,
+        "width": 1425,
+        "height": 100.890625
+      },
+      "heading": {
+        "top": 132.890625,
+        "bottom": 180.890625,
+        "left": 280,
+        "right": 438.1875,
+        "width": 158.1875,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 385.078125,
+        "bottom": 581.390625,
+        "left": 281,
+        "right": 630,
+        "width": 349,
+        "height": 196.3125
+      },
+      "firstTitle": {
+        "top": 597.390625,
+        "bottom": 770.734375,
+        "left": 297,
+        "right": 614,
+        "width": 317,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 305,
+        "width": 305,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 281,
+        "width": 257,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 434.8125,
+        "left": 25,
+        "right": 280,
+        "width": 255,
+        "height": 143.4375
+      },
+      "firstTitle": {
+        "top": 450.8125,
+        "bottom": 624.15625,
+        "left": 41,
+        "right": 264,
+        "width": 223,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 345,
+        "width": 345,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 321,
+        "width": 297,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 457.3125,
+        "left": 25,
+        "right": 320,
+        "width": 295,
+        "height": 165.9375
+      },
+      "firstTitle": {
+        "top": 473.3125,
+        "bottom": 617.765625,
+        "left": 41,
+        "right": 304,
+        "width": 263,
+        "height": 144.453125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 375,
+        "width": 375,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 351,
+        "width": 327,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 474.1875,
+        "left": 25,
+        "right": 350,
+        "width": 325,
+        "height": 182.8125
+      },
+      "firstTitle": {
+        "top": 490.1875,
+        "bottom": 605.75,
+        "left": 41,
+        "right": 334,
+        "width": 293,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 415,
+        "width": 415,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 391,
+        "width": 367,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 496.6875,
+        "left": 25,
+        "right": 390,
+        "width": 365,
+        "height": 205.3125
+      },
+      "firstTitle": {
+        "top": 512.6875,
+        "bottom": 628.25,
+        "left": 41,
+        "right": 374,
+        "width": 333,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 753,
+        "width": 753,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 152,
+        "left": 24,
+        "right": 447.53125,
+        "width": 423.53125,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 212.1875,
+        "bottom": 399.78125,
+        "left": 25,
+        "right": 358.5,
+        "width": 333.5,
+        "height": 187.59375
+      },
+      "firstTitle": {
+        "top": 415.78125,
+        "bottom": 531.34375,
+        "left": 41,
+        "right": 342.5,
+        "width": 301.5,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "header": {
+        "top": 0,
+        "bottom": 80,
+        "left": 0,
+        "right": 1265,
+        "width": 1265,
+        "height": 80
+      },
+      "heading": {
+        "top": 112,
+        "bottom": 160,
+        "left": 280,
+        "right": 703.53125,
+        "width": 423.53125,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 220.1875,
+        "bottom": 386.484375,
+        "left": 281,
+        "right": 576.65625,
+        "width": 295.65625,
+        "height": 166.296875
+      },
+      "firstTitle": {
+        "top": 402.484375,
+        "bottom": 546.9375,
+        "left": 297,
+        "right": 560.65625,
+        "width": 263.65625,
+        "height": 144.453125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "header": {
+        "top": 0,
+        "bottom": 80,
+        "left": 0,
+        "right": 1425,
+        "width": 1425,
+        "height": 80
+      },
+      "heading": {
+        "top": 112,
+        "bottom": 160,
+        "left": 280,
+        "right": 703.53125,
+        "width": 423.53125,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 220.1875,
+        "bottom": 416.5,
+        "left": 281,
+        "right": 630,
+        "width": 349,
+        "height": 196.3125
+      },
+      "firstTitle": {
+        "top": 432.5,
+        "bottom": 548.0625,
+        "left": 297,
+        "right": 614,
+        "width": 317,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 305,
+        "width": 305,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 185.46875,
+        "width": 161.46875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 565.078125,
+        "bottom": 708.515625,
+        "left": 25,
+        "right": 280,
+        "width": 255,
+        "height": 143.4375
+      },
+      "firstTitle": {
+        "top": 724.515625,
+        "bottom": 955.640625,
+        "left": 41,
+        "right": 264,
+        "width": 223,
+        "height": 231.125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 345,
+        "width": 345,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 185.46875,
+        "width": 161.46875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 509.078125,
+        "bottom": 675.015625,
+        "left": 25,
+        "right": 320,
+        "width": 295,
+        "height": 165.9375
+      },
+      "firstTitle": {
+        "top": 691.015625,
+        "bottom": 893.25,
+        "left": 41,
+        "right": 304,
+        "width": 263,
+        "height": 202.234375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 375,
+        "width": 375,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 185.46875,
+        "width": 161.46875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 509.078125,
+        "bottom": 691.890625,
+        "left": 25,
+        "right": 350,
+        "width": 325,
+        "height": 182.8125
+      },
+      "firstTitle": {
+        "top": 707.890625,
+        "bottom": 881.234375,
+        "left": 41,
+        "right": 334,
+        "width": 293,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 415,
+        "width": 415,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 185.46875,
+        "width": 161.46875,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 445.078125,
+        "bottom": 650.390625,
+        "left": 25,
+        "right": 390,
+        "width": 365,
+        "height": 205.3125
+      },
+      "firstTitle": {
+        "top": 666.390625,
+        "bottom": 810.84375,
+        "left": 41,
+        "right": 374,
+        "width": 333,
+        "height": 144.453125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 753,
+        "width": 753,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 152,
+        "left": 24,
+        "right": 185.46875,
+        "width": 161.46875,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 457.078125,
+        "bottom": 644.671875,
+        "left": 25,
+        "right": 358.5,
+        "width": 333.5,
+        "height": 187.59375
+      },
+      "firstTitle": {
+        "top": 660.671875,
+        "bottom": 834.015625,
+        "left": 41,
+        "right": 342.5,
+        "width": 301.5,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "header": {
+        "top": 0,
+        "bottom": 100.890625,
+        "left": 0,
+        "right": 1265,
+        "width": 1265,
+        "height": 100.890625
+      },
+      "heading": {
+        "top": 132.890625,
+        "bottom": 180.890625,
+        "left": 280,
+        "right": 441.46875,
+        "width": 161.46875,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 385.078125,
+        "bottom": 551.375,
+        "left": 281,
+        "right": 576.65625,
+        "width": 295.65625,
+        "height": 166.296875
+      },
+      "firstTitle": {
+        "top": 567.375,
+        "bottom": 769.609375,
+        "left": 297,
+        "right": 560.65625,
+        "width": 263.65625,
+        "height": 202.234375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "header": {
+        "top": 0,
+        "bottom": 100.890625,
+        "left": 0,
+        "right": 1425,
+        "width": 1425,
+        "height": 100.890625
+      },
+      "heading": {
+        "top": 132.890625,
+        "bottom": 180.890625,
+        "left": 280,
+        "right": 441.46875,
+        "width": 161.46875,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 385.078125,
+        "bottom": 581.390625,
+        "left": 281,
+        "right": 630,
+        "width": 349,
+        "height": 196.3125
+      },
+      "firstTitle": {
+        "top": 597.390625,
+        "bottom": 770.734375,
+        "left": 297,
+        "right": 614,
+        "width": 317,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 305,
+        "width": 305,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 281,
+        "width": 257,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 318.5625,
+        "bottom": 462,
+        "left": 25,
+        "right": 280,
+        "width": 255,
+        "height": 143.4375
+      },
+      "firstTitle": {
+        "top": 478,
+        "bottom": 651.34375,
+        "left": 41,
+        "right": 264,
+        "width": 223,
+        "height": 173.34375
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 345,
+        "width": 345,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 321,
+        "width": 297,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 457.3125,
+        "left": 25,
+        "right": 320,
+        "width": 295,
+        "height": 165.9375
+      },
+      "firstTitle": {
+        "top": 473.3125,
+        "bottom": 617.765625,
+        "left": 41,
+        "right": 304,
+        "width": 263,
+        "height": 144.453125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 375,
+        "width": 375,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 351,
+        "width": 327,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 474.1875,
+        "left": 25,
+        "right": 350,
+        "width": 325,
+        "height": 182.8125
+      },
+      "firstTitle": {
+        "top": 490.1875,
+        "bottom": 605.75,
+        "left": 41,
+        "right": 334,
+        "width": 293,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 415,
+        "width": 415,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 140,
+        "left": 24,
+        "right": 391,
+        "width": 367,
+        "height": 36
+      },
+      "firstImage": {
+        "top": 291.375,
+        "bottom": 496.6875,
+        "left": 25,
+        "right": 390,
+        "width": 365,
+        "height": 205.3125
+      },
+      "firstTitle": {
+        "top": 512.6875,
+        "bottom": 628.25,
+        "left": 41,
+        "right": 374,
+        "width": 333,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "header": {
+        "top": 0,
+        "bottom": 72,
+        "left": 0,
+        "right": 753,
+        "width": 753,
+        "height": 72
+      },
+      "heading": {
+        "top": 104,
+        "bottom": 152,
+        "left": 24,
+        "right": 495.15625,
+        "width": 471.15625,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 212.1875,
+        "bottom": 399.78125,
+        "left": 25,
+        "right": 358.5,
+        "width": 333.5,
+        "height": 187.59375
+      },
+      "firstTitle": {
+        "top": 415.78125,
+        "bottom": 531.34375,
+        "left": 41,
+        "right": 342.5,
+        "width": 301.5,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "header": {
+        "top": 0,
+        "bottom": 80,
+        "left": 0,
+        "right": 1265,
+        "width": 1265,
+        "height": 80
+      },
+      "heading": {
+        "top": 112,
+        "bottom": 160,
+        "left": 280,
+        "right": 751.15625,
+        "width": 471.15625,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 220.1875,
+        "bottom": 386.484375,
+        "left": 281,
+        "right": 576.65625,
+        "width": 295.65625,
+        "height": 166.296875
+      },
+      "firstTitle": {
+        "top": 402.484375,
+        "bottom": 546.9375,
+        "left": 297,
+        "right": 560.65625,
+        "width": 263.65625,
+        "height": 144.453125
+      },
+      "cards": 24,
+      "overlaps": []
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "header": {
+        "top": 0,
+        "bottom": 80,
+        "left": 0,
+        "right": 1425,
+        "width": 1425,
+        "height": 80
+      },
+      "heading": {
+        "top": 112,
+        "bottom": 160,
+        "left": 280,
+        "right": 751.15625,
+        "width": 471.15625,
+        "height": 48
+      },
+      "firstImage": {
+        "top": 220.1875,
+        "bottom": 416.5,
+        "left": 281,
+        "right": 630,
+        "width": 349,
+        "height": 196.3125
+      },
+      "firstTitle": {
+        "top": 432.5,
+        "bottom": 548.0625,
+        "left": 297,
+        "right": 614,
+        "width": 317,
+        "height": 115.5625
+      },
+      "cards": 24,
+      "overlaps": []
+    }
+  ]
+}
