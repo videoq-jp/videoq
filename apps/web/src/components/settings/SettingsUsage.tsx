@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
@@ -15,6 +15,8 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const { t } = useTranslation();
   const loadingIndicator = <BrowseProgress inline label={t('common.messages.loading')} />;
   const [retrying, setRetrying] = useState(false);
+  const usageRegion = useRef<HTMLElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
   const statistics = useQuery(trpc.videos.statusCounts.queryOptions(undefined, { enabled: !!user, staleTime: 30_000 }));
   const courses = useQuery(trpc.courses.list.queryOptions({ limit: 1 }, { enabled: !!user }));
   const account: Partial<User> = user ?? {};
@@ -27,19 +29,26 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const counts = statistics.data;
   const failed = statistics.isError || courses.isError;
   const busy = retrying || statistics.isFetching || courses.isFetching;
-  return <section id="usage" aria-label={t('home.usage.title')} className="scroll-mt-28">
+  return <section ref={usageRegion} id="usage" tabIndex={-1} aria-label={t('home.usage.title')} className="app-focus scroll-mt-28">
     {!loading && !user ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} /> : <>
       <DashboardUsage title={t('home.usage.title')} description={t('home.usage.description')} items={usage}
         unlimitedLabel={t('quota.usage.unlimited')} loading={loading ? loadingIndicator : undefined}
         notice={user?.is_over_quota ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('quota.errors.overQuota')} /> : undefined} />
       {failed || retrying ? <div className="space-y-4">
         <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />
-        <Button variant="outline" disabled={busy} aria-busy={busy}
+        <Button ref={retryButton} variant="outline" disabled={busy} aria-busy={busy}
           onClick={() => {
             if (busy) return;
             setRetrying(true);
             void Promise.all([statistics.refetch({ cancelRefetch: false }), courses.refetch({ cancelRefetch: false })])
-              .then(() => setRetrying(false), () => setRetrying(false));
+              .then(results => {
+                const restoreFocus = results.every(result => result.isSuccess)
+                  && (document.activeElement === retryButton.current || document.activeElement === document.body);
+                setRetrying(false);
+                if (restoreFocus) requestAnimationFrame(() => {
+                  if (document.activeElement === document.body) usageRegion.current?.focus();
+                });
+              }, () => setRetrying(false));
           }}>{t(busy ? 'common.messages.loading' : 'settings.retry')}</Button>
       </div> : <DashboardStats title={t('home.stats.summaryTitle')} items={[
         { label: t('home.stats.totalVideos'), value: loading || statistics.isPending ? loadingIndicator : counts?.total },

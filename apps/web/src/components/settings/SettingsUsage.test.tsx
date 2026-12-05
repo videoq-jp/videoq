@@ -33,12 +33,27 @@ describe('SettingsUsage', () => {
     render(<SettingsUsage loading={false} user={regularUser} />);
     expect(await screen.findByText('common.messages.connectionFailed')).toBeInTheDocument();
     expect(screen.queryByText('home.stats.totalVideos')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'settings.retry' }));
+    const retry = screen.getByRole('button', { name: 'settings.retry' });
+    retry.focus();
+    fireEvent.click(retry);
     const pending = await screen.findByRole('button', { name: 'common.messages.loading' });
     expect(pending).toBeDisabled();
     expect(pending).toHaveAttribute('aria-busy', 'true');
     await act(async () => { finish(result); });
     await waitFor(() => expect(value('home.stats.totalVideos')).toHaveTextContent('216'));
+    await waitFor(() => expect(screen.getByRole('region', { name: 'home.usage.title' })).toHaveFocus());
+  });
+  it('preserves focus outside the usage area when a retry succeeds', async () => {
+    let finish!: (value: typeof statistics) => void;
+    globalThis.__setTrpcHandler('videos.statusCounts', vi.fn().mockRejectedValueOnce(new Error('unavailable'))
+      .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; })));
+    render(<><button>Outside</button><SettingsUsage loading={false} user={regularUser} /></>);
+    fireEvent.click(await screen.findByRole('button', { name: 'settings.retry' }));
+    await screen.findByRole('button', { name: 'common.messages.loading' });
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    await act(async () => { finish(statistics); });
+    await waitFor(() => expect(value('home.stats.totalVideos')).toHaveTextContent('216'));
+    expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
   });
   it('waits for the account before requesting private usage aggregates', () => {
     const counts = vi.fn(); globalThis.__setTrpcHandler('videos.statusCounts', counts);
