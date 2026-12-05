@@ -264,3 +264,15 @@ b7452856の通常SPAで、[日英×390／1440px×初回／追加ページ×成�
 [実ファイルの失敗／再送4条件](browse-spa-lazy-compression-audit.json)で、通常SPAの初期表示では遅延module要求0件、圧縮後は1件を確認した。日英390／1440pxで実Worker・WebCodecs・OPFSを使い、PUT500の案内・入力とFileList保持・同じファイルの明示再送・OPFS掃除を確認した。入力は2秒の小さいWebMであり、大容量や容量削減、本番永続化の証明にはしない。
 
 遅延読込後も、[60秒ファイルの中止／再送4条件](browse-spa-lazy-compression-cancel-audit.json)が成功した。実圧縮1〜2%で中止し、予約・PUT・確定0件、OPFS掃除・元FileListと文面・品質・タグ保持を確認。そのまま再送すると各要求1件で受理された。[英語390pxの中止後](spa-lazy-compression-canceled-en-390.png)を目視した。Task202と専用fixtureは終了した。実機・本番永続化の結果にはしない。
+
+### 遅延moduleの読み込み失敗と同じファイルでの復旧
+
+bccb58f3で、圧縮起動moduleのimport失敗を既存の日英の圧縮失敗案内へ対応付け、診断エラーはcauseに保持した。読み込み待ちに中止された場合はAbortErrorを優先し、中止を通信エラーへ読み替えない。Workerの処理中エラーの意味や既存の上限・中止処理は変更していない。
+
+関連単体41件、型検査・対象Lint・通常SPAビルドと11経路の既存JS予算が成功。dashboard／video-library416,768bytes、admin421,693bytes。150,000bytesの目標は未達。ログは `/tmp/videoq-compression-load-failure-{unit,types,lint,build,budget}.log`。この追加分を含む全体カバレッジ・Storybookの再実行結果はなく、上の2,385件・921件の全体成功と区別する。
+
+[通常SPAの日英390／1440pxの4条件](browse-spa-module-failure-audit.json)で、遅延moduleだけHTTP503にした。各文書のResourceTimingが503、表示は翻訳済み案内、同じFileオブジェクトと入力DOM・タイトル・説明を保持し、予約・PUTは0件、OPFSは処理前と一致した。moduleを正常へ戻し、ファイルを選び直さず明示再送すると実Worker／WebCodecsで変換し、各条件でPUT1件・確定1件が成功した。[英語390pxの案内](spa-module-failure-en-390.png)を目視した。
+
+最初は検証用サーバーのmodule要求数を1件完全一致で求め、4条件目で停止した。modulepreload等を含む集計値は1〜2件となるため、現在文書のResourceTimingによる503確認と、実アップロードの0→1件を根拠に4条件を再実行した。要求数の集計を利用者の二重送信と混同しない。実機のオフライン・本番保存の証拠へ拡張しない。Task203と専用fixtureは終了した。
+
+リモート21075c67のCI47505077615は実行中で、今回のローカル変更のCIではない。正常な実行を再起動せず、後続の変更をまとめて送信してから新しいHEADを検査する。

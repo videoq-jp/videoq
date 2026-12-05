@@ -1,0 +1,139 @@
+{
+  "source": "bccb58f3",
+  "renderer": "Normal SPA with synthetic HTTP503 only for deferred module",
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "failed": {
+        "loadRequests": [
+          {
+            "url": "http://127.0.0.1:63979/assets/videoCompressionWorker-BhOT1qEA.js",
+            "type": "script",
+            "bytes": 300,
+            "responseStatus": 503
+          }
+        ],
+        "message": "動画の圧縮に失敗しました。もう一度お試しください。",
+        "sameNode": true,
+        "sameFile": true,
+        "title": "Keep module failure draft",
+        "description": "Description survives module loading failure",
+        "path": "/videos",
+        "lang": "ja",
+        "opfs": []
+      },
+      "firstRequests": {
+        "moduleMode": "fail",
+        "moduleRequests": 1
+      },
+      "retryRequests": {
+        "moduleMode": "success",
+        "moduleRequests": 1
+      },
+      "uploads": 1,
+      "confirmations": 1
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "failed": {
+        "loadRequests": [
+          {
+            "url": "http://127.0.0.1:63979/assets/videoCompressionWorker-BhOT1qEA.js",
+            "type": "script",
+            "bytes": 300,
+            "responseStatus": 503
+          }
+        ],
+        "message": "動画の圧縮に失敗しました。もう一度お試しください。",
+        "sameNode": true,
+        "sameFile": true,
+        "title": "Keep module failure draft",
+        "description": "Description survives module loading failure",
+        "path": "/videos",
+        "lang": "ja",
+        "opfs": []
+      },
+      "firstRequests": {
+        "moduleMode": "fail",
+        "moduleRequests": 2
+      },
+      "retryRequests": {
+        "moduleMode": "success",
+        "moduleRequests": 1
+      },
+      "uploads": 1,
+      "confirmations": 1
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "failed": {
+        "loadRequests": [
+          {
+            "url": "http://127.0.0.1:63979/assets/videoCompressionWorker-BhOT1qEA.js",
+            "type": "script",
+            "bytes": 300,
+            "responseStatus": 503
+          }
+        ],
+        "message": "Video compression failed. Please try again.",
+        "sameNode": true,
+        "sameFile": true,
+        "title": "Keep module failure draft",
+        "description": "Description survives module loading failure",
+        "path": "/en/videos",
+        "lang": "en",
+        "opfs": []
+      },
+      "firstRequests": {
+        "moduleMode": "fail",
+        "moduleRequests": 2
+      },
+      "retryRequests": {
+        "moduleMode": "success",
+        "moduleRequests": 1
+      },
+      "uploads": 1,
+      "confirmations": 1
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "failed": {
+        "loadRequests": [
+          {
+            "url": "http://127.0.0.1:63979/assets/videoCompressionWorker-BhOT1qEA.js",
+            "type": "script",
+            "bytes": 300,
+            "responseStatus": 503
+          }
+        ],
+        "message": "Video compression failed. Please try again.",
+        "sameNode": true,
+        "sameFile": true,
+        "title": "Keep module failure draft",
+        "description": "Description survives module loading failure",
+        "path": "/en/videos",
+        "lang": "en",
+        "opfs": []
+      },
+      "firstRequests": {
+        "moduleMode": "fail",
+        "moduleRequests": 1
+      },
+      "retryRequests": {
+        "moduleMode": "success",
+        "moduleRequests": 2
+      },
+      "uploads": 1,
+      "confirmations": 1
+    }
+  ],
+  "limits": [
+    "Local synthetic API and module HTTP503, not production persistence or offline device evidence.",
+    "Server module counters are aggregate and may include preload requests; use each document ResourceTiming responseStatus503 as the failure evidence.",
+    "No physical touch, native zoom, IME or screen reader verification."
+  ]
+}
