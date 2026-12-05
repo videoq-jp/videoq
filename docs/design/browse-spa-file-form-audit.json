@@ -1,0 +1,587 @@
+{
+  "source": "c25ae363",
+  "renderer": "Normal SPA build; real Chromium worker/WebCodecs/OPFS conversion; local synthetic S3-style reservation, signed PUT and confirmation API",
+  "input": {
+    "name": "preview.webm",
+    "codec": "vp9",
+    "width": 320,
+    "height": 180,
+    "frameRate": 12,
+    "duration": 2,
+    "size": 1931
+  },
+  "limits": [
+    "No real storage service, backend persistence or transcription verified.",
+    "Small video only; not large-file, quota, cancellation, real IME, touch or screen reader proof.",
+    "Local synthetic API only; no production storage, persistence or transcription proof.",
+    "No audio track, quota exhaustion, stalled decoder, physical touch, real IME, screen reader or native zoom proof."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "height": 900,
+      "baseline": [],
+      "pending": {
+        "originalNode": true,
+        "fileName": "preview.webm",
+        "fileSize": 1931,
+        "fileHidden": true,
+        "fileText": "動画ファイルpreview.webmアップロードの処理中のため変更できません。内容の選択とコピーはできます。",
+        "fields": [
+          {
+            "id": "title",
+            "value": "Local file ja 390",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          },
+          {
+            "id": "description",
+            "value": "Retained file description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          }
+        ],
+        "quality": "アップロード画質容量優先：720p・最大30fpsアップロードの処理中のため変更できません。内容の選択とコピーはできます。",
+        "buttons": [
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          }
+        ],
+        "opfs": [
+          "094f3859-df15-4ec9-8379-e94c43c2c704.mp4"
+        ],
+        "tags": "タグアップロードの処理中のため変更できません。内容の選択とコピーはできます。Research",
+        "checkboxes": 0,
+        "overflow": false
+      },
+      "failed": {
+        "sameNode": true,
+        "file": "preview.webm",
+        "visible": true,
+        "title": "Local file ja 390",
+        "description": "Retained file description\nSecond line",
+        "quality": "720p",
+        "language": "ja",
+        "selected": "true",
+        "message": "Upload failed with status 500",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "fa86e7ce4974516e7800642e0bbef55546c86c64abb57f208f0cd0c9d1b53ebb",
+          "title": "Local file ja 390",
+          "description": "Retained file description\nSecond line",
+          "language": "ja"
+        },
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "d6e5184cccbcee8bbc9f66e2a38d62c612ee5bea20491df211f77fe28b08e166",
+          "title": "Local file ja 390",
+          "description": "Retained file description\nSecond line",
+          "language": "ja"
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "reservations": [
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file ja 390",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "ja"
+          }
+        },
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file ja 390",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "ja"
+          }
+        }
+      ],
+      "confirmations": [
+        {
+          "0": {
+            "id": 901
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/videos",
+        "lang": "ja",
+        "search": "?source=final-file-390",
+        "opfs": [],
+        "overflow": false
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "height": 900,
+      "baseline": [],
+      "pending": {
+        "originalNode": true,
+        "fileName": "preview.webm",
+        "fileSize": 1931,
+        "fileHidden": true,
+        "fileText": "動画ファイルpreview.webmアップロードの処理中のため変更できません。内容の選択とコピーはできます。",
+        "fields": [
+          {
+            "id": "title",
+            "value": "Local file ja 1440",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          },
+          {
+            "id": "description",
+            "value": "Retained file description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          }
+        ],
+        "quality": "アップロード画質容量優先：720p・最大30fpsアップロードの処理中のため変更できません。内容の選択とコピーはできます。",
+        "buttons": [
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          }
+        ],
+        "opfs": [
+          "3d048b2b-9554-4a97-a3c2-7515f7027187.mp4"
+        ],
+        "tags": "タグアップロードの処理中のため変更できません。内容の選択とコピーはできます。Research",
+        "checkboxes": 0,
+        "overflow": false
+      },
+      "failed": {
+        "sameNode": true,
+        "file": "preview.webm",
+        "visible": true,
+        "title": "Local file ja 1440",
+        "description": "Retained file description\nSecond line",
+        "quality": "720p",
+        "language": "ja",
+        "selected": "true",
+        "message": "Upload failed with status 500",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "b8cb0eb7c3bf0ad5789fa1adc32ce04510a20ef86dabde5b1e1915a731412739",
+          "title": "Local file ja 1440",
+          "description": "Retained file description\nSecond line",
+          "language": "ja"
+        },
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "f20d120c675b2118ddaa2ff04e3a97c990bec91fb0451495616062d8991aaf7f",
+          "title": "Local file ja 1440",
+          "description": "Retained file description\nSecond line",
+          "language": "ja"
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "reservations": [
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file ja 1440",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "ja"
+          }
+        },
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file ja 1440",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "ja"
+          }
+        }
+      ],
+      "confirmations": [
+        {
+          "0": {
+            "id": 901
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/videos",
+        "lang": "ja",
+        "search": "?source=final-file-1440",
+        "opfs": [],
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "height": 900,
+      "baseline": [],
+      "pending": {
+        "originalNode": true,
+        "fileName": "preview.webm",
+        "fileSize": 1931,
+        "fileHidden": true,
+        "fileText": "Video filepreview.webmThese values cannot be edited while the upload is being processed. You can still select and copy them.",
+        "fields": [
+          {
+            "id": "title",
+            "value": "Local file en 390",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          },
+          {
+            "id": "description",
+            "value": "Retained file description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          }
+        ],
+        "quality": "Upload qualitySmaller file: up to 720p / 30fpsThese values cannot be edited while the upload is being processed. You can still select and copy them.",
+        "buttons": [
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          }
+        ],
+        "opfs": [
+          "a0a35e6b-b5fd-4c5b-b9d0-de14216298c2.mp4"
+        ],
+        "tags": "TagsThese values cannot be edited while the upload is being processed. You can still select and copy them.Research",
+        "checkboxes": 0,
+        "overflow": false
+      },
+      "failed": {
+        "sameNode": true,
+        "file": "preview.webm",
+        "visible": true,
+        "title": "Local file en 390",
+        "description": "Retained file description\nSecond line",
+        "quality": "720p",
+        "language": "en",
+        "selected": "true",
+        "message": "Upload failed with status 500",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "c2327fd38a06adceac04fea1025df8f6ff3ae8319a91cff02761d105cb7bbf77",
+          "title": "Local file en 390",
+          "description": "Retained file description\nSecond line",
+          "language": "en"
+        },
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "fe654739de2e745ea4fcfdd3c12d434d848e7d180fad142d92797b153505625e",
+          "title": "Local file en 390",
+          "description": "Retained file description\nSecond line",
+          "language": "en"
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "reservations": [
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file en 390",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "en"
+          }
+        },
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file en 390",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "en"
+          }
+        }
+      ],
+      "confirmations": [
+        {
+          "0": {
+            "id": 901
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/en/videos",
+        "lang": "en",
+        "search": "?source=final-file-390",
+        "opfs": [],
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "baseline": [],
+      "pending": {
+        "originalNode": true,
+        "fileName": "preview.webm",
+        "fileSize": 1931,
+        "fileHidden": true,
+        "fileText": "Video filepreview.webmThese values cannot be edited while the upload is being processed. You can still select and copy them.",
+        "fields": [
+          {
+            "id": "title",
+            "value": "Local file en 1440",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          },
+          {
+            "id": "description",
+            "value": "Retained file description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed"
+          }
+        ],
+        "quality": "Upload qualitySmaller file: up to 720p / 30fpsThese values cannot be edited while the upload is being processed. You can still select and copy them.",
+        "buttons": [
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          },
+          {
+            "aria": "true",
+            "disabled": false
+          }
+        ],
+        "opfs": [
+          "8762d90e-7798-428a-9f84-a8cb5b0efc0f.mp4"
+        ],
+        "tags": "TagsThese values cannot be edited while the upload is being processed. You can still select and copy them.Research",
+        "checkboxes": 0,
+        "overflow": false
+      },
+      "failed": {
+        "sameNode": true,
+        "file": "preview.webm",
+        "visible": true,
+        "title": "Local file en 1440",
+        "description": "Retained file description\nSecond line",
+        "quality": "720p",
+        "language": "en",
+        "selected": "true",
+        "message": "Upload failed with status 500",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "122636110a297bb2b2e933818e428e3c6ba88f387e34483241bc9ef74bb1563a",
+          "title": "Local file en 1440",
+          "description": "Retained file description\nSecond line",
+          "language": "en"
+        },
+        {
+          "filename": "preview-720p.mp4",
+          "type": "video/mp4",
+          "size": 6241,
+          "reservedSize": 6241,
+          "ftyp": "ftyp",
+          "sha256": "c9b380a11f1f0048fc444d137b80595f1086dde17ef0d3979f5bcc2b1cc42b94",
+          "title": "Local file en 1440",
+          "description": "Retained file description\nSecond line",
+          "language": "en"
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "reservations": [
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file en 1440",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "en"
+          }
+        },
+        {
+          "0": {
+            "filename": "preview-720p.mp4",
+            "contentType": "video/mp4",
+            "fileSize": 6241,
+            "title": "Local file en 1440",
+            "description": "Retained file description\nSecond line",
+            "transcriptionLanguage": "en"
+          }
+        }
+      ],
+      "confirmations": [
+        {
+          "0": {
+            "id": 901
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/en/videos",
+        "lang": "en",
+        "search": "?source=final-file-1440",
+        "opfs": [],
+        "overflow": false
+      }
+    }
+  ],
+  "receivedMediaProbe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 320,
+        "height": 180,
+        "r_frame_rate": "12/1",
+        "duration": "2.000000",
+        "nb_frames": "24"
+      }
+    ],
+    "format": {
+      "duration": "2.000000",
+      "size": "6241"
+    }
+  }
+}
