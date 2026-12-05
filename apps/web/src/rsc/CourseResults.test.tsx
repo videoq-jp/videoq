@@ -26,7 +26,7 @@ function setup(history = false) {
     const location = useLocation();
     return <CourseResults subject={data.subject} snapshot={`snapshot-${data.revision}`} action={`${location.pathname}/_page`} locale="en"
       first={{ owned: data.unavailable ? [] : [row(1, `First ${data.subject} r${data.revision}`)], joined: [] }} hasNext={data.hasNext} unavailable={data.unavailable}
-      list={<ul />} joinedHeading={<h2>Joined</h2>} empty={<p>Empty</p>} failure={<p role="alert">Unavailable</p>} retry={<button>Retry</button>} loadingLabel="Loading more" />;
+      list={<ul />} joinedHeading={<h2>Joined</h2>} empty={<p>Empty</p>} failure={<p role="alert">Unavailable</p>} retry={<button>Retry</button>} loadingLabel="Loading more" resultsLabel="Courses" />;
   }
   const routes = [{ id: 'frame', path: '/courses', loader: frame, element: <Frame /> }, { path: '/courses/_page', loader: pageLoader, shouldRevalidate }, { path: '/en/courses', loader: frame, element: <Frame /> }, { path: '/en/courses/_page', loader: pageLoader, shouldRevalidate }, { path: '/elsewhere', element: <p>Another screen</p> }];
   function Owner() { const data = useLoaderData<{ subject: string }>(); return <LibraryHistory subject={data.subject}><Outlet /></LibraryHistory>; }
@@ -38,6 +38,37 @@ function setup(history = false) {
 }
 function next() { act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver)); }
 describe('prepared course page integration', () => {
+  it('restores focus after first-page recovery and keeps it on retry after another failure', async () => {
+    const app = setup();
+    app.state.unavailable = true; app.state.revision = 2;
+    await act(async () => { await app.router.revalidate(); });
+    let retry = screen.getByRole('button', { name: 'Retry' });
+    retry.focus();
+    app.state.unavailable = false;
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Courses' })).toHaveFocus());
+    app.state.fail = true; next();
+    retry = await screen.findByRole('button', { name: 'Retry' }); retry.focus(); fireEvent.click(retry);
+    await waitFor(() => expect(retry).not.toBeDisabled());
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(retry).toHaveFocus();
+  });
+  it.each([false, true])('restores focus after a retry unless the user moved elsewhere: %s', async moved => {
+    const app = setup(); app.state.fail = true; next();
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    let finish!: () => void;
+    app.state.fail = false;
+    app.respond(request => new Promise(resolve => { finish = () => resolve(app.reply(request)); }));
+    retry.focus(); fireEvent.click(retry);
+    await waitFor(() => expect(finish).toBeTypeOf('function'));
+    const outside = document.createElement('button'); outside.textContent = 'Outside'; document.body.append(outside);
+    try {
+      if (moved) outside.focus();
+      await act(async () => { finish(); });
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument());
+      expect(moved ? outside : screen.getByRole('region', { name: 'Courses' })).toHaveFocus();
+    } finally { outside.remove(); }
+  });
   it('appends owned and joined rows to their separate lists and stops at the end', async () => {
     const app = setup(); next();
     expect(await screen.findByText('Owner page 2 member r1')).toBeVisible();

@@ -29,7 +29,7 @@ export async function ServerCourseList() {
         joinedHeading={<Heading size="20" className="mb-3"><HeadingTitle level="h2">{t('videos.courses.joinedTitle')}</HeadingTitle></Heading>}
         failure={<ErrorMessage iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />}
         retry={<ButtonView type="button" variant="outline" size="sm" className="mt-3">{t('videos.courses.retryLoad')}</ButtonView>}
-        loadingLabel={t('videos.courses.loadingMore')}
+        loadingLabel={t('videos.courses.loadingMore')} resultsLabel={t('videos.courses.title')}
         empty={model.courses.length === 0 && !model.unavailable ? <div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">
           <Heading size="20" hasChip className="mb-2"><HeadingTitle level="h2">{t('videos.courses.empty')}</HeadingTitle></Heading>
           <p className="max-w-2xl text-std-17N-170 text-solid-gray-700">{t('videos.courses.emptyDescription')}</p>

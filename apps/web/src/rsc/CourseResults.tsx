@@ -12,9 +12,9 @@ type Page = { busy: boolean; failed: boolean; more: boolean; response?: Rows };
 type View = { identity: string; base: string; snapshot: string; first: Rows; count: number; pages: Record<number, Page> };
 const through = (pages: View['pages'], last: number) => Object.fromEntries(Object.entries(pages).filter(([page]) => Number(page) <= last));
 
-export function CourseResults({ subject, snapshot, action, locale, first, hasNext, unavailable, list, joinedHeading, empty, failure, retry, loadingLabel }: {
+export function CourseResults({ subject, snapshot, action, locale, first, hasNext, unavailable, list, joinedHeading, empty, failure, retry, loadingLabel, resultsLabel }: {
   subject: string; snapshot: string; action: string; locale: 'ja' | 'en'; first: Rows; hasNext: boolean; unavailable: boolean;
-  list: ReactElement<ComponentProps<'ul'>>; joinedHeading: ReactNode; empty: ReactNode; failure: ReactNode; retry: ReactElement<ComponentProps<'button'>>; loadingLabel: string;
+  list: ReactElement<ComponentProps<'ul'>>; joinedHeading: ReactNode; empty: ReactNode; failure: ReactNode; retry: ReactElement<ComponentProps<'button'>>; loadingLabel: string; resultsLabel: string;
 }) {
   const identity = JSON.stringify([subject, action]);
   const history = useCourseHistory(subject);
@@ -72,9 +72,28 @@ export function CourseResults({ subject, snapshot, action, locale, first, hasNex
     return Promise.resolve();
   }, []);
   const sentinel = useInfiniteScroll({ hasNextPage: more, isFetching: busy || navigation.state !== 'idle' || revalidation !== 'idle', isFetchNextPageError: !!failedPage || unavailable, fetchNextPage: next });
+  const resultsFrame = useRef<HTMLDivElement>(null);
+  const retryRegion = useRef<HTMLDivElement>(null);
+  const retryOrigin = useRef<Element | null>(null);
+  const retryPending = useRef(false);
+  useLayoutEffect(() => {
+    if (!retryOrigin.current) return;
+    if (busy || revalidation !== 'idle') { retryPending.current = true; return; }
+    if (!retryPending.current) return;
+    if (document.activeElement === retryOrigin.current || document.activeElement === document.body) {
+      if (unavailable || failedPage) retryRegion.current?.querySelector<HTMLButtonElement>('button')?.focus();
+      else resultsFrame.current?.focus();
+    }
+    retryOrigin.current = null;
+    retryPending.current = false;
+  }, [unavailable, failedPage, busy, revalidation]);
   return <>
-    {(unavailable || failedPage) && <div className="mb-6">{failure}<RetryControl disabled={busy || revalidation !== 'idle'} onClick={() => { if (unavailable) void revalidate(); else if (failedPage) retries.current.get(failedPage.page)?.(); }}>{retry}</RetryControl></div>}
-    <div data-results-frame className="min-h-96">
+    {(unavailable || failedPage) && <div ref={retryRegion} className="mb-6">{failure}<RetryControl disabled={busy || revalidation !== 'idle'} onClick={() => {
+      retryOrigin.current = retryRegion.current?.contains(document.activeElement) ? document.activeElement : null;
+      retryPending.current = false;
+      if (unavailable) void revalidate(); else if (failedPage) retries.current.get(failedPage.page)?.();
+    }}>{retry}</RetryControl></div>}
+    <div ref={resultsFrame} data-results-frame role="region" aria-label={resultsLabel} tabIndex={-1} className="app-focus min-h-96">
       {!rows.owned.length && !rows.joined.length ? !unavailable && empty : <>
         {rows.owned.length > 0 && <CourseOrdering key={identity} rows={rows.owned} locale={locale} list={list} failure={failure} retry={retry} />}
         {rows.joined.length > 0 && <section className={rows.owned.length ? 'mt-10' : ''}>{joinedHeading}{cloneElement(preparedElement<ComponentProps<'ul'>>(list), { children: rows.joined.map(row => cloneElement(preparedElement<ComponentProps<'li'>>(row.content), { key: row.id })) })}</section>}
