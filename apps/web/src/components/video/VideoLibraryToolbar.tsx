@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { VideoLibrarySearchInput } from './VideoLibrarySearchInput';
 import { VideoLibrarySearchIcon } from './VideoLibrarySearchIcon';
 import { Button } from '@/components/ui/button';
 import { ButtonView } from '@/components/ui/button-view';
@@ -18,40 +19,14 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
   onSearchChange?: (value: string) => void;
   onStatusChange?: (value: StatusFilter) => void; onTagToggle?: (id: number) => void;
 }) {
+  const searchInputProps = { className: 'pl-12', blockSize: 'md' as const, 'aria-label': labels.searchPlaceholder, name: 'q', type: 'search' };
   const StatusButton = onStatusChange ? Button : ButtonView;
-  const [composition, setComposition] = useState<string | null>(null);
   return (
           <section className="mb-10 pt-6">
             <div className="flex flex-col lg:flex-row gap-6">
               <div className="relative flex-grow">
                 {searchIcon ?? <VideoLibrarySearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />}
-                <Input
-                  className="pl-12"
-                  blockSize="md"
-                  aria-label={labels['searchPlaceholder']}
-                  name="q"
-                  type="search"
-                  {...(onSearchChange ? {
-                    // Keep the IME draft separate from URL/query updates. A result
-                    // refresh or history change must not replace an active composition.
-                    value: composition ?? searchQuery,
-                    onCompositionStart: (event: React.CompositionEvent<HTMLInputElement>) => {
-                      setComposition(event.currentTarget.value);
-                    },
-                    onCompositionEnd: (event: React.CompositionEvent<HTMLInputElement>) => {
-                      setComposition(null);
-                      if (event.currentTarget.value !== searchQuery) onSearchChange(event.currentTarget.value);
-                    },
-                    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
-                      const value = event.currentTarget.value;
-                      if (composition !== null || (event.nativeEvent as InputEvent).isComposing) {
-                        setComposition(value);
-                      } else if (value !== searchQuery) {
-                        onSearchChange(value);
-                      }
-                    },
-                  } : { defaultValue: searchQuery })}
-                />
+                {onSearchChange ? <VideoLibrarySearchInput {...searchInputProps} value={searchQuery} onSearchChange={onSearchChange} /> : <Input {...searchInputProps} defaultValue={searchQuery} />}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">

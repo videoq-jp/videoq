@@ -101,6 +101,24 @@ describe('VideoLibraryPage', () => {
     globalThis.__setMockLanguage('en')
   })
 
+  it('keeps Japanese composition out of the search URL until confirmation', () => {
+    const view = render(<VideoLibraryPage />)
+    const input = screen.getByRole('searchbox')
+    const setSearchParams = globalThis.__getMockSetSearchParams()
+    fireEvent.compositionStart(input)
+    fireEvent.change(input, { target: { value: 'k' } })
+    expect(input).toHaveValue('k')
+    expect(setSearchParams).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: '科学' } })
+    fireEvent.compositionEnd(input)
+    expect(setSearchParams).toHaveBeenCalled()
+    const next = setSearchParams.mock.calls.at(-1)?.[0] as URLSearchParams
+    expect(next.get('q')).toBe('科学')
+    globalThis.__setMockSearchParams(next.toString())
+    view.rerender(<VideoLibraryPage />)
+    expect(input).toHaveValue('科学')
+  })
+
   it('should render page title', () => {
     render(<VideoLibraryPage />)
 

@@ -103,3 +103,18 @@ The first CI run exposed the library dependency budget at 438,006 gzip bytes
 state/ref pair. The final targeted suite passed (22 tests), production build
 passed, and `npm run check:javascript --workspace @videoq/web` passed all regression
 budgets (video-library 436,889 gzip bytes). Budget limits were not increased.
+
+### Integration with the concurrent search fix
+
+During CI, main merged #1921 (the independent #1920 IME fix). The merge retains
+main's `VideoLibrarySearchInput` and its component/page tests; this branch's
+intermediate toolbar implementation and duplicate test were dropped. The inert
+client-boundary directive from the shared input was removed for the SPA-only
+source. RSC LibraryControls and its tests stay deleted. The earlier budget and
+browser observations above describe the pre-merge verification; the final merged
+source is validated again below. Physical IME evidence from the concurrent work
+is retained in `docs/verification/library-search-ime-1920.md` as upstream evidence.
+
+Final merged-source results: upstream search-input, library page and menu suites
+passed (28 tests); full web typecheck and lint passed; production build and all
+JavaScript regression budgets passed (video-library 436,925 / 438,000 gzip bytes).
