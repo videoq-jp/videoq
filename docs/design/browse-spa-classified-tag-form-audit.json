@@ -1,0 +1,698 @@
+{
+  "source": "713f5e72",
+  "renderer": "Normal SPA build, local synthetic tags.update responses held, failed, then retried",
+  "limits": [
+    "No production writes or real backend persistence verified.",
+    "No real IME, touch or screen reader verification."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "failureMode": "fail",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊50文字以内で入力してください。2文字減らしてください。",
+        "live": false,
+        "lang": "ja",
+        "path": "/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag ja 390",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "50文字以内で入力してください。 保存中のため変更できません。内容の選択とコピーはできます。",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag ja 390",
+        "message": "タグ名を変更できませんでした。入力内容は保持されています。時間をおいてもう一度保存してください。",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 390"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 390"
+          }
+        }
+      ],
+      "complete": {
+        "text": "タグ管理名前変更は全付与先に反映。選択解除はその動画だけです。タグ名を変更しました。Science名前を変更削除ZZ local tag ja 390名前を変更削除閉じる",
+        "focus": "名前を変更: ZZ local tag ja 390",
+        "status": "タグ名を変更しました。",
+        "path": "/videos",
+        "search": "?source=final-tags-390",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "failureMode": "conflict",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊50文字以内で入力してください。2文字減らしてください。",
+        "live": false,
+        "lang": "ja",
+        "path": "/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag ja 390",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "50文字以内で入力してください。 保存中のため変更できません。内容の選択とコピーはできます。",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag ja 390",
+        "message": "このタグ名は既に使われています。別の名前に変更して保存してください。",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 390"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 390 corrected"
+          }
+        }
+      ],
+      "complete": {
+        "text": "タグ管理名前変更は全付与先に反映。選択解除はその動画だけです。タグ名を変更しました。Science名前を変更削除ZZ local tag ja 390 corrected名前を変更削除閉じる",
+        "focus": "名前を変更: ZZ local tag ja 390 corrected",
+        "status": "タグ名を変更しました。",
+        "path": "/videos",
+        "search": "?source=final-tags-390",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "failureMode": "fail",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊50文字以内で入力してください。2文字減らしてください。",
+        "live": false,
+        "lang": "ja",
+        "path": "/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag ja 1440",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "50文字以内で入力してください。 保存中のため変更できません。内容の選択とコピーはできます。",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag ja 1440",
+        "message": "タグ名を変更できませんでした。入力内容は保持されています。時間をおいてもう一度保存してください。",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 1440"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 1440"
+          }
+        }
+      ],
+      "complete": {
+        "text": "タグ管理名前変更は全付与先に反映。選択解除はその動画だけです。タグ名を変更しました。Science名前を変更削除ZZ local tag ja 1440名前を変更削除閉じる",
+        "focus": "名前を変更: ZZ local tag ja 1440",
+        "status": "タグ名を変更しました。",
+        "path": "/videos",
+        "search": "?source=final-tags-1440",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "failureMode": "conflict",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊50文字以内で入力してください。2文字減らしてください。",
+        "live": false,
+        "lang": "ja",
+        "path": "/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag ja 1440",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "50文字以内で入力してください。 保存中のため変更できません。内容の選択とコピーはできます。",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag ja 1440",
+        "message": "このタグ名は既に使われています。別の名前に変更して保存してください。",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 1440"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag ja 1440 corrected"
+          }
+        }
+      ],
+      "complete": {
+        "text": "タグ管理名前変更は全付与先に反映。選択解除はその動画だけです。タグ名を変更しました。Science名前を変更削除ZZ local tag ja 1440 corrected名前を変更削除閉じる",
+        "focus": "名前を変更: ZZ local tag ja 1440 corrected",
+        "status": "タグ名を変更しました。",
+        "path": "/videos",
+        "search": "?source=final-tags-1440",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "failureMode": "fail",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊Enter no more than 50 characters. Remove 2 characters.",
+        "live": false,
+        "lang": "en",
+        "path": "/en/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag en 390",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "Enter up to 50 characters. These values cannot be edited while saving. You can still select and copy them.",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag en 390",
+        "message": "Could not rename the tag. Your entry has been kept. Wait a moment and save again.",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 390"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 390"
+          }
+        }
+      ],
+      "complete": {
+        "text": "Manage TagsRenames apply to all videos. Unselecting only detaches.Tag renamed.ScienceRenameDeleteZZ local tag en 390RenameDeleteClose",
+        "focus": "Rename: ZZ local tag en 390",
+        "status": "Tag renamed.",
+        "path": "/en/videos",
+        "search": "?source=final-tags-390",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "failureMode": "conflict",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊Enter no more than 50 characters. Remove 2 characters.",
+        "live": false,
+        "lang": "en",
+        "path": "/en/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag en 390",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "Enter up to 50 characters. These values cannot be edited while saving. You can still select and copy them.",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag en 390",
+        "message": "This tag name is already in use. Choose a different name and save again.",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 390"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 390 corrected"
+          }
+        }
+      ],
+      "complete": {
+        "text": "Manage TagsRenames apply to all videos. Unselecting only detaches.Tag renamed.ScienceRenameDeleteZZ local tag en 390 correctedRenameDeleteClose",
+        "focus": "Rename: ZZ local tag en 390 corrected",
+        "status": "Tag renamed.",
+        "path": "/en/videos",
+        "search": "?source=final-tags-390",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "failureMode": "fail",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊Enter no more than 50 characters. Remove 2 characters.",
+        "live": false,
+        "lang": "en",
+        "path": "/en/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag en 1440",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "Enter up to 50 characters. These values cannot be edited while saving. You can still select and copy them.",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag en 1440",
+        "message": "Could not rename the tag. Your entry has been kept. Wait a moment and save again.",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 1440"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 1440"
+          }
+        }
+      ],
+      "complete": {
+        "text": "Manage TagsRenames apply to all videos. Unselecting only detaches.Tag renamed.ScienceRenameDeleteZZ local tag en 1440RenameDeleteClose",
+        "focus": "Rename: ZZ local tag en 1440",
+        "status": "Tag renamed.",
+        "path": "/en/videos",
+        "search": "?source=final-tags-1440",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "failureMode": "conflict",
+      "height": 900,
+      "invalid": {
+        "length": 52,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊Enter no more than 50 characters. Remove 2 characters.",
+        "live": false,
+        "lang": "en",
+        "path": "/en/videos",
+        "overflow": false
+      },
+      "pending": {
+        "value": "ZZ local tag en 1440",
+        "readOnly": true,
+        "disabled": false,
+        "border": "dashed",
+        "description": "Enter up to 50 characters. These values cannot be edited while saving. You can still select and copy them.",
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "value": "ZZ local tag en 1440",
+        "message": "This tag name is already in use. Choose a different name and save again.",
+        "saveDisabled": null,
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 1440"
+          }
+        },
+        {
+          "0": {
+            "id": 3,
+            "name": "ZZ local tag en 1440 corrected"
+          }
+        }
+      ],
+      "complete": {
+        "text": "Manage TagsRenames apply to all videos. Unselecting only detaches.Tag renamed.ScienceRenameDeleteZZ local tag en 1440 correctedRenameDeleteClose",
+        "focus": "Rename: ZZ local tag en 1440 corrected",
+        "status": "Tag renamed.",
+        "path": "/en/videos",
+        "search": "?source=final-tags-1440",
+        "overflow": false
+      }
+    }
+  ]
+}
