@@ -299,3 +299,11 @@ aa61fad7までの製品ソースをorigin/main（c3b57e4f）と照合した。co
 RSCの待機表示変更は関連4ファイル・44単体テストが成功。実際に追加ページの応答を保留する既存テストへ、名前付きの進捗、status内の配置、砂時計の装飾扱い、架空のaria-valuenowがないこと、離脱時に残らないことの検査を加えた。ルート全体の背景再取得と、一覧末尾の追加読込は別の状態であり、追加読込のテストで進捗を検証する。型検査・対象Lint・SPA／RSCビルド・既存JS予算・10経路の描画・Node HTTP／fixture26件も成功した。実ブラウザーでの追加読込と島の準備状態、実読み上げの確認は残る。
 
 0b4e9531の実RSC追加読込確認: 動画／講座×日英×390／1440px（高さ900px）の8条件で、匿名50件fixtureの追加ページ応答を保留した。24カードを保持して、処理名・静止砂時計・status内のprogressbarが表示され、aria-valuenowは未指定だった。応答を再開すると48件へ増え、最初のカードのDOMを保持し、待機表示が消えた。実pathname・langが一致し、横はみ出しなし。[観測値](browse-rsc-loading-audit.json)、[動画390px](images/rsc-loading-videos-390.png)、[講座1440px](images/rsc-loading-courses-1440.png)を記録し目視した。準備完了の判定はルーターと一覧の状態に限定し、独立した動画メディアの先読み完了とは混同しない。所有するfixtureサーバーとTaskSpaceは終了した。フォーム島の準備状態と実読み上げは別途残る。
+
+### SPA browse menu shadow correction
+
+The browse-only dropdown rule now uses `var(--shadow-1)`. The shared default for public pages and chat is unchanged. AppNav Storybook: 23 tests passed under Node 26.14.0 (`/tmp/videoq-menu-elevation-story.log`).
+
+The actual Chromium Storybook component was reopened at 390 and 1440 CSS px. Both observations show the two-layer token shadow, white background, 1px border, menu top aligned to header bottom (72/80px), no horizontal overflow, and focus returned to the trigger after Escape. See [measurements](browse-menu-elevation-audit.json) and the [390px image](browse-menu-elevation-390.png), which was inspected directly. Task210 was finished. The first URL used an incorrect story ID; the registered ID was retrieved before navigating again. The story itself closes its menu, so measurement followed a fresh open after play completed.
+
+This is Japanese, normal-color Storybook evidence at two widths. Final SPA, English, forced colors, simultaneous language-menu display, and physical-device coverage remain separate requirements.
