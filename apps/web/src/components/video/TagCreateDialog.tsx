@@ -138,13 +138,13 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
               <legend className="text-std-16B-170">{t('tags.create.colorLabel')}</legend>
               <p id={`${colorGroupId}-hint`} className="text-std-16N-170">{t('tags.create.colorHint')}</p>
               {isCreating && <p id={`${colorGroupId}-busy`} className="text-std-16N-170">{t('tags.create.colorBusy')}</p>}
-              <div className="flex flex-wrap gap-x-6 gap-y-1">
+              {isCreating ? <p>{t(`tags.colors.${color}`)}</p> : <div className="flex flex-wrap gap-x-6 gap-y-1">
                 {TAG_CHIP_COLORS.map((paletteColor) => <label key={paletteColor} className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 py-2 text-std-16N-170">
                   <input type="radio" name={colorGroupId} value={paletteColor} checked={color === paletteColor} onChange={() => setColor(paletteColor)} disabled={isCreating} aria-describedby={`${colorGroupId}-hint${isCreating ? ` ${colorGroupId}-busy` : ''}`} className="app-radio app-focus shrink-0" />
                   <span aria-hidden="true" className="size-4 shrink-0 rounded-full" style={{ backgroundColor: `var(--color-${paletteColor === 'gray' ? 'solid-gray-600' : `${paletteColor}-700`})` }} />
                   {t(`tags.colors.${paletteColor}`)}
                 </label>)}
-              </div>
+              </div>}
             </fieldset> : <div className="flex flex-col gap-2">
               <Label>{t('tags.create.colorLabel')}</Label>
               <div className="flex flex-wrap gap-2">

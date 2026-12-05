@@ -26,6 +26,8 @@
 
 ページ内アップロードのテキスト入力も処理中readonlyへ変更した。関連単体33件・Storybook58件（ファイル／YouTubeの処理中2件追加）、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-upload-readonly-{unit,story,types,lint,build,budget,rsc,node}.log`。実Chromiumで理由・フォーカス・値保持・点線境界・Enterで追加送信しないことを検証。ファイル入力、言語・品質・色・タグの選択、操作ボタンと実機・実読み上げの確認は残る。
 
+処理中の言語・品質・タグ作成の色は、選択済みの値と理由を本文で示す構成へ変更した。関連単体33件・Storybook75件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-processing-choices-unit-final.log`、`/tmp/videoq-processing-choices-story-fixed.log` と `/tmp/videoq-processing-choices-{types,lint,build,budget,rsc,node}.log`。最初のStorybookでは新しい言語regionにより名前なしregion取得が曖昧になったため、アップロードフォームの名前を指定して検証した。言語の処理後の選択UI復帰も単体で確認。ファイル入力・タグ選択・操作ボタンと実機の残件は維持する。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

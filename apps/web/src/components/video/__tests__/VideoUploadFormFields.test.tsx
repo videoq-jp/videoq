@@ -36,6 +36,12 @@ describe('VideoUploadFormFields', () => {
     expect(change).toHaveBeenLastCalledWith('auto')
     rerender(<VideoUploadFormFields {...defaultProps} transcriptionLanguage="en" setTranscriptionLanguage={change} isUploading />)
     expect(screen.getByRole('combobox')).toBeDisabled()
+    rerender(<VideoUploadFormFields {...defaultProps} inline transcriptionLanguage="en" setTranscriptionLanguage={change} isUploading />)
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'videos.upload.languageLabel' })).toHaveTextContent('English')
+    rerender(<VideoUploadFormFields {...defaultProps} inline transcriptionLanguage="en" setTranscriptionLanguage={change} />)
+    expect(screen.getByRole('combobox')).toBeEnabled()
+    expect(screen.getByRole('combobox')).toHaveValue('en')
   })
 
   it('should render form fields', () => {

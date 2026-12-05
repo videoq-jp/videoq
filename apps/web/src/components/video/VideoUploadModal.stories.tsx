@@ -337,7 +337,7 @@ export const YoutubeImporting: Story = {
   },
 };
 async function assertInlineMetadataReadOnly(context: Context) {
-  const panel = within(context.canvas.getByRole('region'));
+  const panel = within(context.canvas.getByRole('region', { name: i18n.t('videos.upload.title') }));
   await waitFor(() => expect(uploadRequest).toHaveBeenCalledTimes(1));
   for (const field of panel.getAllByRole<HTMLInputElement | HTMLTextAreaElement>('textbox')) {
     const value = field.value;

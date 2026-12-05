@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { VideoUploadFormFields } from './VideoUploadFormFields';
 
@@ -120,7 +120,7 @@ export const EnglishMobile: Story = {
 export const InlineProgressEnglishMobile: Story = {
   ...EnglishMobile,
   args: { ...EnglishMobile.args, inline: true, compressedSizes: { before: 1024 ** 3, after: 512 * 1024 ** 2 } },
-  async play({ canvas, canvasElement }) {
+  async play({ canvas }) {
     const progress = canvas.getByRole('progressbar', { name: i18n.t('videos.upload.compression.compressing') });
     await expect(progress).toHaveAttribute('aria-valuenow', '46');
     await expect(progress).toHaveTextContent('46%');
@@ -129,7 +129,13 @@ export const InlineProgressEnglishMobile: Story = {
     const icon = progress.querySelector('[data-indicator="static"]')!;
     await expect(icon).toHaveAttribute('aria-hidden', 'true');
     await expect(getComputedStyle(icon).animationName).toBe('none');
-    await expect(getComputedStyle(canvasElement.querySelector('#transcription-language-help')!).fontSize).toBe('16px');
+    const language = within(canvas.getByRole('region', { name: i18n.t('videos.upload.languageLabel') }));
+    await expect(language.getByText('English', { exact: true })).toBeVisible();
+    await expect(canvas.queryByRole('combobox')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('radio')).not.toBeInTheDocument();
+    const quality = within(canvas.getByRole('group', { name: i18n.t('videos.upload.compression.label') }));
+    await expect(quality.getByText(i18n.t('videos.upload.compression.presets.720p'))).toBeVisible();
+    for (const reason of canvas.getAllByText(i18n.t('common.labels.uploadingReadOnly'))) await expect(getComputedStyle(reason).fontSize).toBe('16px');
     for (const status of canvas.getAllByRole('status')) await expect(getComputedStyle(status).fontSize).toBe('16px');
   },
 };

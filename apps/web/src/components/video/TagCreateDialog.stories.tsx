@@ -295,6 +295,8 @@ export const InlineCreating: Story = {
     await expect(pending).toBeDisabled();
     await expect(pending).toHaveAttribute('aria-busy', 'true');
     await expect(pending.querySelector('[data-indicator="static"]')!.getAnimations({ subtree: true })).toHaveLength(0);
+    await expect(panel.queryByRole('radio')).not.toBeInTheDocument();
+    await expect(panel.getByText(i18n.t(`tags.colors.${DEFAULT_TAG_CHIP_COLOR}`), { exact: true })).toBeVisible();
     const input = panel.getByRole<HTMLInputElement>('textbox');
     await expect(input).toBeEnabled();
     await expect(input).toHaveAttribute('readonly');

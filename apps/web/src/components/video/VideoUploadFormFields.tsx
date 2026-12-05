@@ -97,7 +97,11 @@ export function VideoUploadFormFields({
         {inline && fieldErrors.file && <p id="upload-file-error" className="text-std-16N-170 text-error-1">＊{fieldErrors.file}</p>}
       </div>
 
-      {setTranscriptionLanguage && (
+      {setTranscriptionLanguage && (inline && isUploading ? <section aria-labelledby="transcription-language-label" className="space-y-2">
+        <p id="transcription-language-label" className="font-bold">{t('videos.upload.languageLabel')}</p>
+        <p>{transcriptionLanguage === 'auto' ? t('videos.upload.languageAuto') : TRANSCRIPTION_LANGUAGES[transcriptionLanguage]}</p>
+        <SupportText>{t('common.labels.uploadingReadOnly')}</SupportText>
+      </section> : (
         <div className="flex flex-col gap-2">
           <Label htmlFor="transcription-language">{t('videos.upload.languageLabel')}</Label>
           <select id="transcription-language" name="transcription_language" value={transcriptionLanguage}
@@ -114,16 +118,19 @@ export function VideoUploadFormFields({
           </select>
           <p id="transcription-language-help" className={supportingTextClass}>{t('videos.upload.languageHelp')}</p>
         </div>
-      )}
+      ))}
 
       {setCompressionPreset && (
-        <fieldset className="space-y-2" disabled={isUploading || disabled}>
+        <fieldset className="space-y-2" disabled={!inline && (isUploading || disabled)}>
           <legend className="font-bold">{t('videos.upload.compression.label')}</legend>
-          {(['1080p', '720p'] as const).map(preset => (
+          {inline && isUploading ? <>
+            <p>{t(`videos.upload.compression.presets.${compressionPreset}`)}</p>
+            <SupportText>{t('common.labels.uploadingReadOnly')}</SupportText>
+          </> : (['1080p', '720p'] as const).map(preset => (
             <label key={preset} className="flex min-h-11 items-center gap-3 text-std-17N-170">
               <input type="radio" name="upload-compression" value={preset}
                 checked={compressionPreset === preset}
-                disabled={!compressionSupported}
+                disabled={!compressionSupported || disabled}
                 onChange={() => setCompressionPreset(preset)} className="app-radio app-focus" />
               <span>{t(`videos.upload.compression.presets.${preset}`)}</span>
             </label>
