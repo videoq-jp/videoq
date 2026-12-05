@@ -133,7 +133,7 @@ export default function VideoLibraryPage() {
         description={t(hasFilters ? 'videos.list.filteredCount' : 'videos.list.managingCount', { count: totalCount })}
         action={(
           <Button
-            variant="solid"
+            variant="outline"
             size="md"
             data-library-action="upload"
             onClick={() => setIsUploadModalOpen(true)}

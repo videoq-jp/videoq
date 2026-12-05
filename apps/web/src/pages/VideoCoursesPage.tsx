@@ -177,7 +177,7 @@ export default function VideoCoursesPage() {
         action={(
           <Button
             type="button"
-            variant="solid"
+            variant="outline"
             size="md"
             onClick={() => setIsModalOpen(true)}
             data-course-action="create"

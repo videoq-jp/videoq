@@ -29,7 +29,7 @@ export async function ServerLibraryGuide({ userId }: { userId: string }) {
   if (!current) return null;
   const href = (path: string) => localizedPath(path, scope.locale);
   const course = href(ownedCourse ? `/videos/courses/${ownedCourse.id}` : '/videos/courses');
-  const action = <ServerButtonLink variant={current === 'transcribe' ? 'outline' : 'solid'} to={current === 'upload' ? href('/videos') + '?upload=true' : current === 'transcribe' ? href('/videos') : course}>
+  const action = <ServerButtonLink variant="outline" to={current === 'upload' ? href('/videos') + '?upload=true' : current === 'transcribe' ? href('/videos') : course}>
     {t(current === 'course' && ownedCourse ? 'home.gettingStarted.steps.course.addVideosAction' : `home.gettingStarted.steps.${current}.action`)}
   </ServerButtonLink>;
   return <DashboardGuide focusReturnSelector='[data-library-action="upload"]' userId={userId} dismissLabel={t('home.gettingStarted.dismiss')}><div className="mb-6"><BrowseDisclosure title={t('home.gettingStarted.title')}>

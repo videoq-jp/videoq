@@ -49,7 +49,7 @@ export function GettingStartedGuide({ userId, progress, courseHref, onUpload, co
     switch (key) {
       case 'upload':
         return (
-          <Button type="button" variant="solid" size="md" onClick={onUpload}>
+          <Button type="button" variant={collapsed ? "outline" : "solid"} size="md" onClick={onUpload}>
             {t('home.gettingStarted.steps.upload.action')}
           </Button>
         );
@@ -62,7 +62,7 @@ export function GettingStartedGuide({ userId, progress, courseHref, onUpload, co
       case 'course':
         // An empty course already exists: send the user there to add videos.
         return (
-          <Button asChild variant="solid" size="md">
+          <Button asChild variant={collapsed ? "outline" : "solid"} size="md">
             <Link href={courseHref ?? '/videos/courses'}>
               {t(courseHref ? 'home.gettingStarted.steps.course.addVideosAction' : 'home.gettingStarted.steps.course.action')}
             </Link>
@@ -70,7 +70,7 @@ export function GettingStartedGuide({ userId, progress, courseHref, onUpload, co
         );
       case 'ask':
         return (
-          <Button asChild variant="solid" size="md">
+          <Button asChild variant={collapsed ? "outline" : "solid"} size="md">
             <Link href={courseHref ?? '/videos/courses'}>{t('home.gettingStarted.steps.ask.action')}</Link>
           </Button>
         );
