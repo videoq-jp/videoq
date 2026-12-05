@@ -407,7 +407,7 @@
       "managingCount": "Managing {{count}} videos",
       "filteredCount": "{{count}} matching videos",
       "activeFilters": "Active conditions",
-      "details": "Status and tag filters",
+      "details": "Sort, status and tags",
       "moreTags": "{{count}} more (open video details)",
       "noVideos": "No videos yet",
       "noVideosHint": "Upload a video, then add it to a course.",

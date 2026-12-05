@@ -405,7 +405,7 @@
       "managingCount": "{{count}}本の動画を管理中",
       "filteredCount": "絞り込み結果 {{count}}件",
       "activeFilters": "適用中の条件",
-      "details": "状態・タグの詳細条件",
+      "details": "並び順・状態・タグ",
       "moreTags": "ほか{{count}}件（動画の詳細で確認）",
       "noVideos": "動画がありません",
       "noVideosHint": "動画を登録して、講座に追加しましょう。",

@@ -23,19 +23,15 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
   const StatusButton = onStatusChange ? Button : ButtonView;
   return (
           <section className="mb-6 min-w-0">
-            <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap lg:items-end">
               <LibrarySearchForm label={labels.searchPlaceholder} submitLabel={labels.searchSubmit} value={searchQuery} hiddenFields={hiddenFields} icon={searchIcon} onSubmit={onSearchSubmit} />
-              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:flex-nowrap">
-                <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">
-                  {labels['sortLabel']}
-                </Label>
-                {sortControl}
-              </div>
-            </div>
 
             {(searchQuery !== '' || statusFilter !== 'all' || selectedTagIds.length > 0) && <p className="mt-4 text-std-16N-170">{labels.activeFilters}: {Number(searchQuery !== '') + Number(statusFilter !== 'all') + selectedTagIds.length}</p>}
             <div className="mt-4">
             <BrowseDisclosure title={labels.details}>
+            <div className="mb-4 flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:flex-nowrap">
+              <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">{labels.sortLabel}</Label>
+              {sortControl}
+            </div>
 
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex min-w-0 flex-wrap items-center gap-4">

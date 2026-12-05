@@ -21,6 +21,10 @@ describe('existing library toolbar with Server data', () => {
   it('uses a native sort, preserves other URL conditions, and restores its DOM and value through history', async () => {
     const router = createMemoryRouter([{ path: '/videos', element: <Controls /> }], { initialEntries: ['/videos?q=lecture&tags=2&status=completed&page=3&source=link'] });
     render(<RouterProvider router={router} />);
+    const panel = screen.getByText('details').closest('details')!;
+    expect(panel).not.toHaveAttribute('open');
+    fireEvent.click(screen.getByText('details'));
+    expect(panel).toHaveAttribute('open');
     const select = screen.getByRole('combobox', { name: 'sortLabel' });
     expect(select.tagName).toBe('SELECT');
     expect(select).toHaveValue('uploaded_at_desc');

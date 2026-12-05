@@ -163,3 +163,11 @@ e18b65fdの差分を、実際のmerge-base `c1240b1ca481782c324c989c6f59aa6fa3b6
 | 共通フォーム | TagCreateDialog・TagSelector・説明Textareaの閲覧画面向け変更はinline／browse opt-in。既存呼び出しの既定値は維持する |
 
 この差分検査は、実端末のチャット操作や最終headの全幅画像比較に代わる証拠ではない。以前のe2dc42b3との390px／1440pxのfixture比較も、merge-baseとの直接比較とは区別したまま記録する。
+
+## 初期表示と28条件の確認
+
+cd829638後のビルド済みRSCを、動画ホーム／講座一覧×日英×320・360・390・430・768・1280・1440pxで確認した。最初の計測では320×844の動画ホームで題名下端が864.594pxとなり、初期表示から外れた。並び順を状態・タグと同じnative details内へまとめ、開閉の名前を「並び順・状態・タグ」／「Sort, status and tags」に変更した。PC／スマホで同じDOMと同じ選択値を使い、重複selectは追加しない。
+
+修正後の28条件では、scrollWidthとclientWidthが一致し、本文・24カード・動画検索へ到達できた。先頭カード題名下端も全条件で画面内。320pxの動画ホームは753.406pxへ改善した。並び順は閉じている間は不可視で、開けば操作できる。可視判定はnative checkVisibilityを使い、閉じたdetails内でもgetBoundingClientRectに寸法が返ることと区別した。観測値は[幅別記録](browse-width-matrix.json)、代表4画像は共通設計の画像を更新した。すべてローカルの50件fixtureであり、216件・長文・実端末の確認と混同しない。
+
+英語320pxで詳細を開いてタイトル順へ変更し、status・tags・sourceのURL条件、未送信の検索文が保持されることを確認。戻るではuploaded_at_desc、進むではtitle_ascが復元された。URLだけの変更直後ではなく、selectの値が更新されるまで待って観測した。関連単体29件が成功。fixtureサーバーとTaskSpaceは終了した。
