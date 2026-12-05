@@ -47,9 +47,10 @@ const meta = {
     ]));
     return cleanup;
   },
-  async play({ canvas, userEvent }) {
-    if (!canvas.queryByRole('dialog')) await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.upload.title') }));
-    const dialog = within(await canvas.findByRole('dialog', { name: i18n.t('videos.upload.title') }));
+  async play({ canvas, userEvent, args }) {
+    const role = args.inline ? 'region' : 'dialog';
+    if (!canvas.queryByRole(role)) await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.upload.title') }));
+    const dialog = within(await canvas.findByRole(role, { name: i18n.t('videos.upload.title') }));
     await expect(dialog.getByRole('heading')).toHaveFocus();
     await dialog.findByRole('button', { name: (i18n.language === 'en' ? /線形代数|Linear algebra/ : '線形代数') });
   },
@@ -102,6 +103,62 @@ export const Initial: Story = { async play(context) {
   await meta.play(context);
   await expect(within(context.canvas.getByRole('dialog')).getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false })).toHaveValue('');
 } };
+export const InlineYoutubeValidation: Story = {
+  args: { inline: true },
+  parameters: { uploadModal: { result: 'pending' } satisfies ModalScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.modes.youtube') }));
+    const url = panel.getByLabelText(i18n.t('videos.upload.youtubeUrlLabel'), { exact: false });
+    const title = panel.getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false, selector: 'input' });
+    const submit = panel.getByRole('button', { name: i18n.t('videos.upload.upload') });
+    await expect(url).toHaveAccessibleDescription(i18n.t('videos.upload.youtubeUrlHint'));
+    await expect(title).toHaveAccessibleDescription(i18n.t('videos.upload.titleHint', { max: 255 }));
+    await context.userEvent.click(submit);
+    await expect(url).toHaveFocus();
+    await expect(url).toHaveAttribute('aria-invalid', 'true');
+    await expect(title).toHaveAttribute('aria-invalid', 'true');
+    await expect(panel.getAllByRole('alert')).toHaveLength(2);
+    await expect(uploadRequest).not.toHaveBeenCalled();
+    await context.userEvent.type(url, 'missing-scheme');
+    await context.userEvent.type(title, 'Draft title');
+    await context.userEvent.click(submit);
+    await expect(panel.getByRole('alert')).toHaveTextContent(i18n.t('videos.upload.validation.urlFormat'));
+    await expect(title).not.toHaveAttribute('aria-invalid', 'true');
+    await context.userEvent.clear(url);
+    await context.userEvent.type(url, youtubeUrl);
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await context.userEvent.click(submit);
+    await waitFor(() => expect(uploadRequest).toHaveBeenCalledTimes(1));
+    await expect(title).toHaveValue('Draft title');
+  },
+};
+export const InlineYoutubeValidationEnglishMobile: Story = {
+  ...InlineYoutubeValidation,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
+export const InlineFileValidation: Story = {
+  args: { inline: true },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    const file = panel.getByLabelText<HTMLInputElement>(i18n.t('videos.upload.fieldLabels.file'), { exact: false, selector: 'input' });
+    const title = panel.getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false, selector: 'input' });
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.compression.submit') }));
+    await expect(file).toHaveFocus();
+    await expect(panel.getAllByRole('alert')).toHaveLength(2);
+    await expect(uploadRequest).not.toHaveBeenCalled();
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['fixture'], fileName, { type: 'video/mp4' }));
+    file.files = transfer.files;
+    file.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor(() => expect(title).toHaveValue('線形代数の講義'));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await expect(file).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(title).toHaveAttribute('maxlength', '255');
+  },
+};
 export const FileSelected: Story = { async play(context) {
   const dialog = await fillFile(context);
   await expect(dialog.getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false })).toHaveValue('線形代数の講義');

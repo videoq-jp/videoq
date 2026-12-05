@@ -222,7 +222,7 @@ export const InlineUploadCancel: Story = {
     await context.userEvent.click(trigger);
     const panel = await canvas.findByRole('region', { name: i18n.t('videos.upload.title') });
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
-    const input = within(panel).getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false });
+    const input = within(panel).getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false });
     await context.userEvent.type(input, 'Draft lecture');
     const brand = canvas.getByRole('link', { name: 'VideoQ' });
     brand.focus();

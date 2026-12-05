@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RequirementBadge } from '@/components/ui/requirement-badge';
 import { Textarea } from '@/components/ui/textarea';
+import { SupportText } from '@/components/ui/support-text';
+import { MAX_VIDEO_TITLE_LENGTH } from '@videoq/domain/video-upload';
 import { VideoUploadFormFields } from './VideoUploadFormFields';
 import { VideoUploadButton } from './VideoUploadButton';
 import { useTags } from '@/hooks/useTags';
@@ -72,7 +74,14 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
   const { t } = useTranslation();
   const { tags, createTag } = useTags({ enabled: isOpen });
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const noticeRef = useRef<HTMLDivElement>(null);
+  const clearTitleErrors = () => {
+    setFieldErrors(current => {
+      if (!current.title && !current['youtube-title']) return current;
+      const next = { ...current }; delete next.title; delete next['youtube-title']; return next;
+    });
+  };
 
   useEffect(() => {
     if (isOpen && (error || warning || success)) {
@@ -104,6 +113,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
     if (!isUploading) {
       dialog.dialogProps.ref.current?.close();
       reset();
+      setFieldErrors({});
       setIsCreateDialogOpen(false);
       onClose();
     }
@@ -132,6 +142,22 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
 
           <form
             className="flex min-h-0 flex-col gap-4"
+            onInvalid={inline ? event => {
+              event.preventDefault();
+              const input = event.target;
+              if (!(input instanceof HTMLInputElement)) return;
+              const key = input.id === 'file' ? 'noFile' : input.id === 'youtube_url' ? input.validity.valueMissing ? 'noYoutubeUrl' : 'urlFormat' : 'noTitle';
+              setFieldErrors(current => ({ ...current, [input.id]: t(`videos.upload.validation.${key}`) }));
+              event.currentTarget.querySelector<HTMLInputElement>(':invalid')?.focus();
+            } : undefined}
+            onChangeCapture={inline ? event => {
+              const input = event.target;
+              if (!(input instanceof HTMLInputElement)) return;
+              if (input.id && input.validity?.valid) setFieldErrors(current => {
+                if (!current[input.id]) return current;
+                const next = { ...current }; delete next[input.id]; return next;
+              });
+            } : undefined}
             onSubmit={(e) => {
               // The hook has already exposed mutation errors through `error`.
               void handleSubmit(e).catch(() => undefined);
@@ -172,6 +198,8 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
 
                   {sourceMode === 'file' ? (
                     <VideoUploadFormFields
+                      inline={inline}
+                      fieldErrors={fieldErrors}
                       transcriptionLanguage={transcriptionLanguage}
                       setTranscriptionLanguage={setTranscriptionLanguage}
                       title={title}
@@ -189,7 +217,10 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                       success={success}
                       setTitle={setTitle}
                       setDescription={setDescription}
-                      handleFileChange={handleFileChange}
+                      handleFileChange={event => {
+                        handleFileChange(event);
+                        if (inline && event.target.files?.length) clearTitleErrors();
+                      }}
                       hideButtons={true}
                       hideNotices
                     />
@@ -198,8 +229,9 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                       <div className="flex flex-col gap-2">
                         <Label htmlFor="youtube_url">
                           {t('videos.upload.youtubeUrlLabel')}
-                          <RequirementBadge>{t('common.labels.required')}</RequirementBadge>
+                          <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
                         </Label>
+                        {inline && <SupportText id="youtube-url-hint">{t('videos.upload.youtubeUrlHint')}</SupportText>}
                         <Input
                           id="youtube_url"
                           type="url"
@@ -208,13 +240,17 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           disabled={isUploading}
                           blockSize="md"
                           required
+                          isError={inline && !!fieldErrors.youtube_url}
+                          aria-describedby={inline ? `youtube-url-hint${fieldErrors.youtube_url ? ' youtube-url-error' : ''}` : undefined}
                         />
+                        {inline && fieldErrors.youtube_url && <p id="youtube-url-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors.youtube_url}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
                         <Label htmlFor="youtube-title">
-                          {t('videos.upload.titleLabel')}
-                          <RequirementBadge>{t('common.labels.required')}</RequirementBadge>
+                          {t(inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel')}
+                          <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
                         </Label>
+                        {inline && <SupportText id="youtube-title-hint">{t('videos.upload.titleHint', { max: MAX_VIDEO_TITLE_LENGTH })}</SupportText>}
                         <Input
                           id="youtube-title"
                           type="text"
@@ -223,12 +259,16 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           disabled={isUploading}
                           blockSize="md"
                           required
+                          maxLength={inline ? MAX_VIDEO_TITLE_LENGTH : undefined}
+                          isError={inline && !!fieldErrors['youtube-title']}
+                          aria-describedby={inline ? `youtube-title-hint${fieldErrors['youtube-title'] ? ' youtube-title-error' : ''}` : undefined}
                         />
+                        {inline && fieldErrors['youtube-title'] && <p id="youtube-title-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors['youtube-title']}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
                         <Label htmlFor="youtube-description">
                           {t('videos.upload.descriptionLabel')}
-                          <RequirementBadge isOptional>{t('common.labels.optional')}</RequirementBadge>
+                          <RequirementBadge isOptional>{inline && '※'}{t('common.labels.optional')}</RequirementBadge>
                         </Label>
                         <Textarea
                           id="youtube-description"

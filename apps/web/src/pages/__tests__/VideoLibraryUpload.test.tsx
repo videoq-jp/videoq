@@ -64,7 +64,7 @@ describe('video library uploads', () => {
       const dialog = screen.getByRole('region', { name: 'videos.upload.title' })
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       if (source === 'file') {
-        fireEvent.change(within(dialog).getByLabelText(/videos.upload.fileLabel/), {
+        fireEvent.change(within(dialog).getByLabelText(/videos.upload.fieldLabels.file/), {
           target: { files: [new File(['video'], 'New video.mp4', { type: 'video/mp4' })] },
         })
       } else {
@@ -72,7 +72,7 @@ describe('video library uploads', () => {
         fireEvent.change(within(dialog).getByLabelText(/videos.upload.youtubeUrlLabel/), {
           target: { value: 'https://www.youtube.com/watch?v=abcdef12345' },
         })
-        fireEvent.change(within(dialog).getByLabelText(/videos.upload.titleLabel/), {
+        fireEvent.change(within(dialog).getByLabelText(/videos.upload.fieldLabels.title/), {
           target: { value: video.title },
         })
       }

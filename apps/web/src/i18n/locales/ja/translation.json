@@ -422,6 +422,10 @@
       "titleLabel": "タイトル *",
       "descriptionLabel": "説明",
       "youtubeUrlLabel": "YouTube URL",
+      "fieldLabels": { "file": "動画ファイル", "title": "タイトル" },
+      "fileHint": "対応するファイルの拡張子：{{formats}}",
+      "titleHint": "{{max}}文字以内で入力してください。",
+      "youtubeUrlHint": "https:// から始まるYouTube動画のURLを入力してください。",
       "modes": {
         "file": "ファイルアップロード",
         "youtube": "YouTube URL登録"
@@ -433,6 +437,7 @@
       "validation": {
         "noFile": "ファイルを選択してください",
         "noYoutubeUrl": "YouTube URLを入力してください",
+        "urlFormat": "https:// を含む完全なURLを入力してください。",
         "noTitle": "タイトルを入力してください",
         "invalidFileType": "対応している動画ファイルを選択してください",
         "fileTooLarge": "選択したファイルはアップロード上限（{{max_size_mb}} MB）を超えています",

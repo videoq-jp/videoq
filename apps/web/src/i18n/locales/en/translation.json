@@ -424,6 +424,10 @@
       "titleLabel": "Title *",
       "descriptionLabel": "Description",
       "youtubeUrlLabel": "YouTube URL",
+      "fieldLabels": { "file": "Video file", "title": "Title" },
+      "fileHint": "Supported file extensions: {{formats}}",
+      "titleHint": "Enter up to {{max}} characters.",
+      "youtubeUrlHint": "Enter the complete YouTube video URL, including https://.",
       "modes": {
         "file": "File Upload",
         "youtube": "YouTube URL"
@@ -435,6 +439,7 @@
       "validation": {
         "noFile": "Please select a file",
         "noYoutubeUrl": "Please enter a YouTube URL",
+        "urlFormat": "Enter a complete URL, including https://.",
         "noTitle": "Please enter a title",
         "invalidFileType": "Please select a supported video file",
         "fileTooLarge": "The selected file exceeds the upload size limit ({{max_size_mb}} MB)",

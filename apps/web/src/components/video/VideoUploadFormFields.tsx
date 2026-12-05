@@ -2,17 +2,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RequirementBadge } from '@/components/ui/requirement-badge';
+import { SupportText } from '@/components/ui/support-text';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { Button } from '@/components/ui/button';
 import { BrowseProgress } from './BrowseProgress';
 import { VideoUploadButton } from './VideoUploadButton';
 import { useTranslation } from 'react-i18next';
-import { VIDEO_UPLOAD_TYPES, TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '@videoq/domain/video-upload';
+import { VIDEO_UPLOAD_TYPES, TRANSCRIPTION_LANGUAGES, MAX_VIDEO_TITLE_LENGTH, type TranscriptionLanguage } from '@videoq/domain/video-upload';
 import type { CompressionPreset } from '@/lib/videoCompression';
 
 const acceptedVideoTypes = Object.keys(VIDEO_UPLOAD_TYPES).join(',');
 
 interface VideoUploadFormFieldsProps {
+  inline?: boolean;
+  fieldErrors?: Record<string, string>;
   transcriptionLanguage?: TranscriptionLanguage | 'auto';
   setTranscriptionLanguage?: (language: TranscriptionLanguage | 'auto') => void;
   title: string;
@@ -41,6 +44,8 @@ interface VideoUploadFormFieldsProps {
 }
 
 export function VideoUploadFormFields({
+  inline = false,
+  fieldErrors = {},
   transcriptionLanguage = 'auto',
   setTranscriptionLanguage,
   title,
@@ -74,9 +79,10 @@ export function VideoUploadFormFields({
     <>
       <div className="flex flex-col gap-2">
         <Label htmlFor="file">
-          {t('videos.upload.fileLabel')}
-          <RequirementBadge>{t('common.labels.required')}</RequirementBadge>
+          {t(inline ? 'videos.upload.fieldLabels.file' : 'videos.upload.fileLabel')}
+          <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
         </Label>
+        {inline && <SupportText id="upload-file-hint">{t('videos.upload.fileHint', { formats: acceptedVideoTypes.replaceAll(',', ', ') })}</SupportText>}
         <Input
           id="file"
           type="file"
@@ -84,7 +90,10 @@ export function VideoUploadFormFields({
           onChange={handleFileChange}
           disabled={isUploading || disabled}
           required
+          isError={inline && !!fieldErrors.file}
+          aria-describedby={inline ? `upload-file-hint${fieldErrors.file ? ' upload-file-error' : ''}` : undefined}
         />
+        {inline && fieldErrors.file && <p id="upload-file-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors.file}</p>}
       </div>
 
       {setTranscriptionLanguage && (
@@ -126,9 +135,10 @@ export function VideoUploadFormFields({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="title">
-          {t('videos.upload.titleLabel')}
-          <RequirementBadge>{t('common.labels.required')}</RequirementBadge>
+          {t(inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel')}
+          <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
         </Label>
+        {inline && <SupportText id="upload-title-hint">{t('videos.upload.titleHint', { max: MAX_VIDEO_TITLE_LENGTH })}</SupportText>}
         <Input
           id="title"
           type="text"
@@ -136,13 +146,17 @@ export function VideoUploadFormFields({
           onChange={(e) => setTitle(e.target.value)}
           disabled={isUploading || disabled}
           required
+          maxLength={inline ? MAX_VIDEO_TITLE_LENGTH : undefined}
+          isError={inline && !!fieldErrors.title}
+          aria-describedby={inline ? `upload-title-hint${fieldErrors.title ? ' upload-title-error' : ''}` : undefined}
         />
+        {inline && fieldErrors.title && <p id="upload-title-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors.title}</p>}
       </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="description">
           {t('videos.upload.descriptionLabel')}
-          <RequirementBadge isOptional>{t('common.labels.optional')}</RequirementBadge>
+          <RequirementBadge isOptional>{inline && '※'}{t('common.labels.optional')}</RequirementBadge>
         </Label>
         <Textarea
           id="description"
