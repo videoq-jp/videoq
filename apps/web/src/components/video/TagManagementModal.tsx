@@ -20,6 +20,8 @@ import {
 import { useTags } from '@/hooks/useTags';
 import { useRenameTag } from '@/hooks/useRenameTag';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { SupportText } from '@/components/ui/support-text';
 import { TagBadge } from '@/components/video/TagBadge';
 
 // Keep editor-only copy out of the public-page translation bundle.
@@ -40,6 +42,8 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const tagsError = error ?? renameError;
   const [renameId, setRenameId] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
+  const [nameError, setNameError] = useState(false);
+  const renameInput = useRef<HTMLInputElement>(null);
   const [renamed, setRenamed] = useState(false);
   const busy = isRenaming || deletingTagId !== null;
   const isDeleting = deletingTagId !== null;
@@ -75,8 +79,11 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   }, [deleteConfirmId, dialog.headingProps.ref]);
 
   useEffect(() => {
-    if (tagsError && !isDeleting) errorRef.current?.focus();
-  }, [tagsError, isDeleting]);
+    if (tagsError && !isDeleting) {
+      if (inline) errorRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+      else errorRef.current?.focus();
+    }
+  }, [tagsError, isDeleting, inline]);
 
   const handleDelete = async (id: number) => {
     try {
@@ -108,7 +115,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
               down would otherwise be reported off screen. */}
           {tagsError ? (
             <div ref={errorRef} tabIndex={-1} className="mb-4 focus-visible:outline-4 focus-visible:outline-black focus-visible:outline-offset-2">
-              <ErrorMessage message={tagsError} />
+              <ErrorMessage message={tagsError} iconLabel={inline ? t('common.notificationTypes.error') : undefined} />
             </div>
           ) : null}
 
@@ -131,18 +138,30 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                     {renameId === tag.id ? (
                       <form className="flex flex-wrap items-center gap-2" onSubmit={event => {
                         event.preventDefault();
-                        if (busy || !newName.trim()) return;
+                        if (busy) return;
+                        if (!newName.trim()) {
+                          if (inline) { setNameError(true); renameInput.current?.focus(); }
+                          return;
+                        }
+                        setNameError(false);
                         setRenamed(false);
                         void renameTag(tag.id, newName.trim()).then(() => {
                           setRenameId(null);
                           setRenamed(true);
                         }).catch(() => { /* useTags exposes the mutation error above. */ });
                       }}>
-                        <Input aria-label={t('tags.create.nameLabel')} value={newName} maxLength={50} disabled={busy} onChange={event => setNewName(event.target.value)} />
-                        <Button type="submit" size="sm" disabled={busy || !newName.trim()}>{t('common.actions.save')}</Button>
+                        <div className={inline ? 'min-w-0 basis-full space-y-2' : 'contents'}>
+                          {inline && <>
+                            <Label htmlFor={`rename-tag-${tag.id}`}>{t('tags.create.nameLabel')}<span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span></Label>
+                            <SupportText id={`rename-tag-${tag.id}-hint`}>{t('tags.create.nameHint')}</SupportText>
+                          </>}
+                          <Input id={`rename-tag-${tag.id}`} ref={renameInput} aria-label={inline ? undefined : t('tags.create.nameLabel')} aria-required={inline ? true : undefined} isError={inline && nameError} aria-describedby={inline ? `rename-tag-${tag.id}-hint${nameError ? ` rename-tag-${tag.id}-error` : ''}` : undefined} value={newName} maxLength={50} disabled={busy} onChange={event => { setNewName(event.target.value); if (event.target.value.trim()) setNameError(false); }} />
+                          {inline && nameError && <p id={`rename-tag-${tag.id}-error`} role="alert" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
+                        </div>
+                        <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
                         <Button type="button" variant="text" size="sm" disabled={busy} onClick={() => setRenameId(null)}>{t('common.actions.cancel')}</Button>
                       </form>
-                    ) : <Button variant="text" size="sm" disabled={busy || deleteConfirmId !== null} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
+                    ) : <Button variant="text" size="sm" disabled={busy || deleteConfirmId !== null} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
                     {deleteConfirmId === tag.id ? (
                       <div className="ml-auto flex shrink-0 items-center gap-2">
                         <Button

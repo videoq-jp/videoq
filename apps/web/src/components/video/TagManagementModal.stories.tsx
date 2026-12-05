@@ -8,8 +8,9 @@ import { tags, englishTags, longTag, manyTags } from '../../../.storybook/fixtur
 import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../.storybook/mocks/network';
 import { TagManagementModal } from './TagManagementModal';
 
-interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry' }
+interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry'; renameRetry?: boolean }
 const deleteRequest = fn();
+const renameRequest = fn();
 const deleteError = 'タグを削除できませんでした / Failed to delete tag';
 
 function TagManagementExample(args: ComponentProps<typeof TagManagementModal>) {
@@ -30,10 +31,14 @@ const meta = {
     const scenario: TagScenario = parameters.tagManagement ?? {};
     let rows = structuredClone(scenario.tags ?? tags);
     let attempts = 0;
+    let renameAttempts = 0;
     deleteRequest.mockClear();
+    renameRequest.mockClear();
     msw.use(trpcHandler([
       trpcQuery('tags.list', () => success({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } })),
       trpcMutation('tags.update', input => {
+        renameRequest(input);
+        if (scenario.renameRetry && ++renameAttempts === 1) return failure('Rename failed');
         const tag = rows.find(tag => tag.id === input.id);
         if (!tag) return failure('Tag not found');
         const updated = { ...tag, name: input.name ?? tag.name };
@@ -49,9 +54,10 @@ const meta = {
       }),
     ]));
   },
-  async play({ canvas, userEvent }) {
-    if (!canvas.queryByRole('dialog')) await userEvent.click(canvas.getByRole('button', { name: i18n.t('tags.management.title') }));
-    await expect(within(await canvas.findByRole('dialog')).getByRole('heading')).toHaveFocus();
+  async play({ canvas, userEvent, args }) {
+    const role = args.inline ? 'region' : 'dialog';
+    if (!canvas.queryByRole(role)) await userEvent.click(canvas.getByRole('button', { name: i18n.t('tags.management.title') }));
+    await expect(within(await canvas.findByRole(role)).getByRole('heading')).toHaveFocus();
   },
 } satisfies Meta<typeof TagManagementModal>;
 export default meta;
@@ -84,6 +90,45 @@ export const Rename: Story = { async play(context) {
   await waitFor(() => expect(dialog.getByRole('status')).toHaveTextContent(i18n.t('tagEditing:renameSaved')));
   await expect(dialog.getByText('Renamed fixture')).toBeVisible();
 } };
+export const InlineRenameValidationAndRetry: Story = {
+  args: { inline: true },
+  parameters: { tagManagement: { renameRetry: true } satisfies TagScenario },
+  async play(context) {
+    await meta.play(context);
+    await expect(context.canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    const panel = within(context.canvas.getByRole('region'));
+    await panel.findByText(tags[0].name);
+    await context.userEvent.click(panel.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[0].name}` }));
+    const input = panel.getByRole('textbox', { name: i18n.t('tags.create.nameLabel') });
+    const save = panel.getByRole('button', { name: i18n.t('common.actions.save') });
+    await expect(input).toHaveAttribute('aria-required', 'true');
+    await expect(input).toHaveAccessibleDescription(i18n.t('tags.create.nameHint'));
+    await context.userEvent.clear(input);
+    await context.userEvent.type(input, '   ');
+    await expect(save).toBeEnabled();
+    await context.userEvent.click(save);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(panel.getByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));
+    await expect(renameRequest).not.toHaveBeenCalled();
+    await context.userEvent.clear(input);
+    await context.userEvent.type(input, '  Renamed fixture  ');
+    await context.userEvent.click(save);
+    await expect(await panel.findByRole('alert')).toHaveTextContent('Rename failed');
+    await expect(input).toHaveValue('  Renamed fixture  ');
+    await expect(panel.getByRole('img', { name: i18n.t('common.notificationTypes.error') })).toBeVisible();
+    await context.userEvent.click(save);
+    await waitFor(() => expect(panel.queryByRole('textbox')).not.toBeInTheDocument());
+    await expect(panel.getByRole('status')).toHaveTextContent(i18n.t('tagEditing:renameSaved'));
+    await expect(panel.getByText('Renamed fixture')).toBeVisible();
+    await expect(renameRequest).toHaveBeenCalledTimes(2);
+    await expect(renameRequest).toHaveBeenLastCalledWith({ id: tags[0].id, name: 'Renamed fixture' });
+  },
+};
+export const InlineRenameValidationAndRetryEnglishMobile: Story = {
+  ...InlineRenameValidationAndRetry,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
 export const Empty: Story = {
   parameters: { tagManagement: { tags: [] } satisfies TagScenario },
   async play(context) {
