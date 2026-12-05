@@ -58,3 +58,17 @@ ego-browserの実ChromiumでLinkHistory Storyの別文書リンクをクリッ�
 [公式の使い方](https://design.digital.go.jp/dads/components/textarea/usage/)のパーツ・設計原則・入力フィールドの大きさ・文字数制限を確認した。アップロードの説明は任意入力で、作成経路の文字数上限は設定されていない。MCP等の別経路の上限をここへ持ち込んだり、根拠のない上限カウンターを追加したりしない。文字数以外のtextValueFailure検証は維持する。講座の説明は既存の単一行Inputであり、このTextareaのカウンター条件とは区別する。
 
 ページ内のファイル／YouTubeアップロード説明欄を縦方向に拡大可能とし、初期4行、横方向の画面内制約を保つ。共通Textareaや既存ダイアログの既定値は変更しない。単体18件・関連Storybook54件・型チェック・対象Lintが成功。追加Storyでは和文画面と英語スマホ幅で、ブラウザーのresize: verticalとrows=4、複数行入力の保持を確認した。実際のドラッグや、キーボードだけで長い説明全体を読む操作の最終確認は残る。
+
+## 角と高さの対応付け（2026-12-05）
+
+参照: [角の形状](https://design.digital.go.jp/dads/foundations/corner-shapes/)の全3節、[エレベーション](https://design.digital.go.jp/dads/foundations/elevation/)の表現・高低差・固有の高さ・オーバーレイ・基準・シェード、および[アクセシビリティ](https://design.digital.go.jp/dads/foundations/elevation/accessibility/)の全3節を確認した。角は全要素を同じ値にする条件ではなく、部品ごとの定義と一貫性を照合する。影は境界のコントラストを代替しない。
+
+| 使用箇所 | 現在のコードと残件 |
+| --- | --- |
+| BrowseCard | 外形と主リンクrounded-8、画像は上2角rounded-t-8。影を付けずborder-solid-gray-600で境界を示す。hoverでも高さを変えない |
+| ページ内フォーム | BrowseFormSurfaceは通常のsectionで、独自の影・シェードなし。各入力はInput/Textareaのrounded-8と境界線。ラジオと色見本の円形は役割を分ける |
+| 言語メニュー | LanguageSelectorMenuのrounded-8・border-solid-gray-420・shadow-1を保持。親ヘッダーとの重なりは最終画面確認も必要 |
+| 閲覧シェルの開閉メニュー | AppNavのsite-header-dropdownは半透明白と影、上辺のみborder。背景のbg-black/20と非モーダル操作の関係、強制カラー時の全周境界をさらに照合する必要がある。全準拠とは判定しない |
+| ダークモード | この変更に新しいダーク配色を導入していない。既存ライトの見た目をダーク対応済みとは扱わない |
+
+CSSのz-indexの数値を、そのままDADSの高さレベル番号と見なさない。公開ページとチャットで共有するヘッダーCSSの変更は、閲覧シェルに限定できるかを先に確認する。
