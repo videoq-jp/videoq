@@ -1,0 +1,1071 @@
+{
+  "source": "4433d1c9",
+  "renderer": "normal SPA synthetic API",
+  "tags": 0,
+  "results": [
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 0,
+      "emptyHeadings": [
+        "はじめかた",
+        "動画がまだありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 0,
+      "emptyHeadings": [
+        "講座がありません"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 0,
+      "emptyHeadings": [
+        "Getting started",
+        "No videos yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "empty",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 0,
+      "emptyHeadings": [
+        "No courses yet"
+      ],
+      "firstTitle": null,
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 724.515625,
+        "bottom": 753.40625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 691.015625,
+        "bottom": 719.90625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 707.890625,
+        "bottom": 736.78125
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 730.390625,
+        "bottom": 759.28125
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 660.671875,
+        "bottom": 689.5625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 567.375,
+        "bottom": 596.265625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 1,
+      "emptyHeadings": [
+        "はじめかた",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 597.390625,
+        "bottom": 626.28125
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 450.8125,
+        "bottom": 624.15625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 473.3125,
+        "bottom": 617.765625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 490.1875,
+        "bottom": 605.75
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 512.6875,
+        "bottom": 628.25
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 415.78125,
+        "bottom": 531.34375
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 402.484375,
+        "bottom": 546.9375
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "ja",
+      "path": "/videos/courses",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 432.5,
+        "bottom": 548.0625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 724.515625,
+        "bottom": 753.40625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 691.015625,
+        "bottom": 719.90625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 707.890625,
+        "bottom": 736.78125
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 666.390625,
+        "bottom": 695.28125
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 660.671875,
+        "bottom": 689.5625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 567.375,
+        "bottom": 596.265625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 100.890625,
+      "headingTop": 132.890625,
+      "cards": 1,
+      "emptyHeadings": [
+        "Getting started",
+        "計測用の講義動画 01"
+      ],
+      "firstTitle": {
+        "top": 597.390625,
+        "bottom": 626.28125
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 320,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 305,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 478,
+        "bottom": 651.34375
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 360,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 345,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 473.3125,
+        "bottom": 617.765625
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 375,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 490.1875,
+        "bottom": 605.75
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 430,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 415,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 512.6875,
+        "bottom": 628.25
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 768,
+      "height": 844,
+      "scrollY": 0,
+      "documentWidth": 753,
+      "headerBottom": 72,
+      "headingTop": 104,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 415.78125,
+        "bottom": 531.34375
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 1280,
+      "height": 800,
+      "scrollY": 0,
+      "documentWidth": 1265,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 402.484375,
+        "bottom": 546.9375
+      },
+      "progress": false
+    },
+    {
+      "scenario": "single",
+      "lang": "en",
+      "path": "/en/videos/courses",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "documentWidth": 1425,
+      "headerBottom": 80,
+      "headingTop": 112,
+      "cards": 1,
+      "emptyHeadings": [
+        "Course 1: 線形代数と座標変換を具体的な計算例で理解する Long course title 線形代数と座標変換を具体的な計算例で理解する Long course title "
+      ],
+      "firstTitle": {
+        "top": 432.5,
+        "bottom": 548.0625
+      },
+      "progress": false
+    }
+  ]
+}
