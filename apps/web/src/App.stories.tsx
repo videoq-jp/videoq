@@ -764,16 +764,18 @@ export const CoursesRetry: Story = {
   beforeEach() { failCourseList = true; courseListRequests = 0; },
   async play({ canvasElement, userEvent }) {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Course list unavailable')).toBeVisible();
+    await expect(await canvas.findByText(i18n.t('videos.courses.loadFailed'))).toBeVisible();
+    await expect(canvas.queryByText('Course list unavailable')).not.toBeInTheDocument();
     await expect(canvas.queryByText(i18n.t('videos.courses.empty'))).not.toBeInTheDocument();
     const retry = canvas.getByRole('button', { name: i18n.t('videos.courses.retryLoad') });
     retry.focus();
     failCourseList = false;
     await userEvent.keyboard('{Enter}');
     await expect(await canvas.findByText(course.name)).toBeVisible();
-    await expect(canvas.queryByText('Course list unavailable')).not.toBeInTheDocument();
+    await expect(canvas.queryByText(i18n.t('videos.courses.loadFailed'))).not.toBeInTheDocument();
     await expect(retry).not.toBeInTheDocument();
     await expect(courseListRequests).toBe(2);
+    await waitFor(() => expect(canvas.getByRole('region', { name: i18n.t('videos.courses.resultsLabel') })).toHaveFocus());
     const main = canvas.getByRole('main');
     await expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
   },

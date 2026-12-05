@@ -562,6 +562,8 @@
       "publicShare": "Public link enabled",
       "noPublicShare": "No public link",
       "memberBadge": "Member",
+      "resultsLabel": "Course results",
+      "loadFailed": "The course list could not be retrieved. Please try again.",
       "retryLoad": "Retry loading courses",
       "loadingMore": "Loading...",
       "videoCount_one": "{{count}} video",

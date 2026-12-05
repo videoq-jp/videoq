@@ -1,6 +1,8 @@
 import { useCourseMoveFocus } from '@/hooks/useCourseMoveFocus';
 import { partitionCourseAccess, loadedCourseOrder } from '@/application/course-editing';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { revealAfterScrollSettles } from '@/lib/revealAfterScrollSettles';
+import { SupportText } from '@/components/ui/support-text';
 import { courseOrderNotice } from '@/lib/course-order-notice';
 import {
   DndContext,
@@ -112,6 +114,44 @@ export default function VideoCoursesPage() {
     retry,
     sentinelRef,
   } = useVideoCourses();
+  const [retrying, setRetrying] = useState(false);
+  const retryInFlight = useRef(false);
+  const retryOutcome = useRef<'success' | 'error' | null>(null);
+  const resultsFrame = useRef<HTMLDivElement>(null);
+  const cancelResultReveal = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelResultReveal.current?.(), []);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const retryHintId = useId();
+  const retryBusy = retrying || isFetching;
+  const retryResults = async () => {
+    if (retryInFlight.current || isFetching) return;
+    retryInFlight.current = true;
+    setRetrying(true);
+    try {
+      const result = await retry();
+      retryOutcome.current = result && typeof result === 'object' && 'isSuccess' in result && result.isSuccess === true ? 'success' : 'error';
+    } catch {
+      retryOutcome.current = 'error';
+    } finally {
+      retryInFlight.current = false;
+      setRetrying(false);
+    }
+  };
+  useLayoutEffect(() => {
+    const outcome = retryOutcome.current;
+    if (retryBusy || !outcome || (outcome === 'success' && loadError) || (outcome === 'error' && !loadError)) return;
+    retryOutcome.current = null;
+    if (document.activeElement !== retryButton.current && document.activeElement !== document.body) return;
+    if (outcome === 'success') {
+      const target = resultsFrame.current;
+      cancelResultReveal.current?.();
+      if (target) {
+        target.focus({ preventScroll: true });
+        cancelResultReveal.current = revealAfterScrollSettles(target);
+      }
+    } else retryButton.current?.focus();
+  }, [retryBusy, loadError]);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [orderedCourseIds, setOrderedCourseIds] = useState<number[] | null>(null);
   const { t } = useTranslation();
@@ -222,23 +262,15 @@ export default function VideoCoursesPage() {
       />
 
       <div className="w-full">
-        {(loadError || reorderError) && (
-          <div className="mb-6">
-            <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={loadError || reorderError} />
-            {loadError && (
-              <Button type="button" variant="outline" size="sm" onClick={() => { void retry(); }} disabled={isFetching} aria-busy={isFetching} className="mt-3">
-                {t('videos.courses.retryLoad')}
-              </Button>
-            )}
-          </div>
-        )}
+        {reorderError && <div className="mb-6"><ErrorMessage iconLabel={t('common.notificationTypes.error')} message={reorderError} /></div>}
 
-        <div data-results-frame className="min-h-96">
-        {isLoading ? (
+        <div ref={resultsFrame} data-results-frame role="region" aria-label={t('videos.courses.resultsLabel')} tabIndex={-1} className="app-focus min-h-96 scroll-mt-[calc(var(--app-header-offset,5rem)+1rem)]">
+
+        {isLoading && courses.length === 0 && !retrying ? (
           <div className="flex min-h-96 items-center justify-center">
             <BrowseProgress label={t('common.messages.loading')} />
           </div>
-        ) : courses.length === 0 ? !loadError && (
+        ) : courses.length === 0 ? !loadError && !retrying && (
           <div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">
             <Heading size="20" hasChip className="mb-2">
               <HeadingTitle level="h2">{t('videos.courses.empty')}</HeadingTitle>
@@ -321,6 +353,13 @@ export default function VideoCoursesPage() {
             )}
           </>
         )}
+        {(loadError || retrying) && <div className="mt-6 space-y-4">
+          <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={t('videos.courses.loadFailed')} />
+          {retryBusy && <SupportText id={retryHintId}>{t('common.labels.retryUnavailable')}</SupportText>}
+          <Button ref={retryButton} className="scroll-mt-[calc(var(--app-header-offset,5rem)+1rem)]" type="button" variant="outline" aria-disabled={retryBusy || undefined} aria-busy={retryBusy} aria-describedby={retryBusy ? retryHintId : undefined} onClick={() => { void retryResults(); }}>
+            {t(retryBusy ? 'common.messages.loading' : 'videos.courses.retryLoad')}
+          </Button>
+        </div>}
         </div>
       </div>
 
