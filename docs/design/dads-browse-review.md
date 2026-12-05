@@ -70,6 +70,14 @@
 
 関連単体75件が成功。Application/Design coverageはページ内regionの表示・dialog不在・背景へのフォーカス移動・下書き保持・キャンセル後の起点復帰を含む89件が成功した。これはSPAの実Chromium検証である。SPA/RSC build・Node HTTP24件・10経路描画・11経路JS上限も成功しているが、NodeのHTTP検証は遅延フォームの操作を代替しない。新しいRSCフォームの実ブラウザー操作、入力エラー／再試行／多言語・狭い幅の表示、URL直入時の閉じた後のフォーカスと既存モーダル呼び出しの回帰を引き続き確認する。全面準拠・公開完了とは扱わない。
 
+ビルド済みNode RSC＋合成APIをego-browserで操作した。アップロードは390×844でmodal/inertとも0、入力した下書きを保ったままブランドへフォーカスでき、キャンセル後はアップロード操作へ戻った。講座作成は日本語390pxと英語320pxで空欄エラー・aria-invalid・名前欄へのフォーカス、横幅390/390・320/320を確認。画像 `/tmp/videoq-inline-course-validation-ja-390.png` と `/tmp/videoq-inline-course-validation-en-320.png` を目視した。
+
+初回の遅延読み込み後に講座作成を閉じるとフォーカスがbodyへ落ちるケースを実画面で発見した。開いた時の要素がbodyまたはすでに置き換わっている場合は、現在のページの明示的な作成操作を復帰先にする。直接URLから開くアップロードにも同じfallbackを設定した。修正を再ビルドしたRSCで、キャンセル後のBUTTON/Create courseを確認した。ユーザーが別の操作へ移った場合はfallbackを実行しない。
+
+SPAの390pxでは、アップロードの下書きを保持したままページ内でタグ作成を開き、閉じると新規タグ作成へ戻った。URL直入のアップロードを閉じた後もアップロード操作に復帰した。画像 `/tmp/videoq-inline-tag-create-390.png` を目視。RSCのタグ管理は320pxでmodal=0・横幅320/320、名前変更の入力を確認し、閉じるとタグ管理操作へ復帰した。画像 `/tmp/videoq-inline-tags-320.png` を目視。タグの削除・保存は実行していない。実サーバーでの登録成功／保存失敗の再試行、全対象の実機入力・読み上げと新表示での全体回帰は引き続き未完了である。
+
+フォーカス修正の回帰は、直接開いた場合・起点DOMが置き換わった場合・完了前に別の操作へフォーカスを移した場合を含む関連10件で確認した。Application/Design coverage89件、型・変更箇所Lint、通常設定のSPA/RSC build・10経路描画・11経路JS上限も成功。検証サーバーは停止し、検証専用API設定を通常ビルドへ戻した。
+
 ### ランゲージセレクター
 
 [概要](https://design.digital.go.jp/dads/components/language-selector/)と[使い方](https://design.digital.go.jp/dads/components/language-selector/usage/)（ともに2026-11-27更新）の全見出しを照合した。

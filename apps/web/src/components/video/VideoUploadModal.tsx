@@ -122,7 +122,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
 
   return (
     <>
-      <BrowseFormSurface inline={inline} dialog={dialog} scroll="inner" width="min(36rem, 92vw)">
+      <BrowseFormSurface inline={inline} dialog={dialog} scroll="inner" width="min(36rem, 92vw)" returnFocusSelector="[data-library-action=upload]">
         <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
           <DialogHeader>
             <DialogHeading {...dialog.headingProps}>

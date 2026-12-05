@@ -80,7 +80,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
   if (!isOpen) return null;
 
   return (
-    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)">
+    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)" returnFocusSelector="[data-course-action=create]">
       <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
         <DialogHeader>
           <DialogHeading {...dialog.headingProps}>

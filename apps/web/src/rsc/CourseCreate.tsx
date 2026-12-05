@@ -37,6 +37,6 @@ export function CourseCreate({ locale, loadingLabel, failureLabel, retryLabel, c
 export function CourseCreateButton({ children }: { children: ReactElement<ComponentProps<'button'>> }) {
   const controls = useContext(CreateContext);
   if (!controls) throw new Error('Missing course create controls');
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { onClick: event => controls.open(event.currentTarget) });
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { 'data-course-action': 'create', onClick: event => controls.open(event.currentTarget) } as ComponentProps<'button'>);
 }
 export function CourseFormSlot() { return useContext(CreateContext)?.panel ?? null; }

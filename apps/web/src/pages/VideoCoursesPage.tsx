@@ -180,6 +180,7 @@ export default function VideoCoursesPage() {
             variant="solid"
             size="md"
             onClick={() => setIsModalOpen(true)}
+            data-course-action="create"
             className="shrink-0"
           >
             <Plus className="w-4 h-4 mr-2" />
