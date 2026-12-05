@@ -39,11 +39,11 @@ it('validates, cancels, and retries a page tag form without losing the selected 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   expect(name()).toHaveValue('')
   fireEvent.change(name(), { target: { value: '  Work  ' } })
-  fireEvent.click(screen.getByRole('button', { name: /green/ }))
+  fireEvent.click(screen.getByRole('radio', { name: /green/ }))
   submit()
   expect(await screen.findByRole('alert')).toHaveTextContent('tags.create.failed')
   expect(name()).toHaveValue('  Work  ')
-  expect(screen.getByRole('button', { name: /green/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('radio', { name: /green/ })).toBeChecked()
   submit()
   await waitFor(() => expect(screen.queryByRole('region')).not.toBeInTheDocument())
   expect(create).toHaveBeenCalledTimes(2)
@@ -52,7 +52,7 @@ it('validates, cancels, and retries a page tag form without losing the selected 
   expect(opener).toHaveFocus()
   openForm()
   expect(name()).toHaveValue('')
-  expect(screen.getByRole('button', { pressed: true })).toHaveTextContent(DEFAULT_TAG_CHIP_COLOR)
+  expect(screen.getByRole('radio', { checked: true })).toHaveAttribute('value', DEFAULT_TAG_CHIP_COLOR)
 })
 
 it('preserves explicit creation in the default dialog for existing callers', async () => {

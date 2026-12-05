@@ -74,6 +74,7 @@
       "loadFailed": "Tags could not be loaded.",
       "retry": "Reload tags"
     },
+    "colors": { "gray": "Gray", "blue": "Blue", "light-blue": "Light blue", "cyan": "Cyan", "green": "Green", "lime": "Lime", "yellow": "Yellow", "orange": "Orange", "red": "Red", "magenta": "Magenta", "purple": "Purple" },
     "create": {
       "title": "Create New Tag",
       "description": "Create a new tag to organize your videos.",
@@ -81,6 +82,8 @@
       "nameHint": "Enter up to 50 characters.",
       "nameRequired": "Enter a tag name.",
       "colorLabel": "Tag Color",
+      "colorHint": "Choose one color. Blue is selected by default.",
+      "colorBusy": "Wait until creation finishes before changing the color.",
       "preview": "Preview",
       "previewPlaceholder": "Tag preview",
       "failed": "Could not create the tag. Check your input and try again."

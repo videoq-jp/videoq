@@ -77,7 +77,7 @@ export const InlineEnterCreate: Story = {
     const panel = within(context.canvas.getByRole('region'));
     const name = panel.getByRole('textbox', { name: i18n.t('tags.create.nameLabel') });
     for (const color of TAG_CHIP_COLORS) {
-      const bounds = panel.getByRole('button', { name: colorLabel(color) }).getBoundingClientRect();
+      const bounds = panel.getByRole('radio', { name: i18n.t(`tags.colors.${color}`) }).closest('label')!.getBoundingClientRect();
       await expect(bounds.width).toBeGreaterThanOrEqual(44);
       await expect(bounds.height).toBeGreaterThanOrEqual(44);
     }
@@ -243,7 +243,13 @@ export const InlineValidationAndRetry: Story = {
     await context.userEvent.clear(input);
     await context.userEvent.type(input, `  ${tags[0].name}  `);
     await expect(input).not.toHaveAttribute('aria-invalid', 'true');
-    await context.userEvent.click(panel.getByRole('button', { name: colorLabel('green') }));
+    const blue = panel.getByRole('radio', { name: i18n.t('tags.colors.blue') });
+    await context.userEvent.click(blue);
+    await context.userEvent.keyboard('{ArrowRight}');
+    await expect(panel.getByRole('radio', { checked: true })).not.toBe(blue);
+    await expect(panel.getAllByRole('radio', { checked: true })).toHaveLength(1);
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+    await context.userEvent.click(panel.getByRole('radio', { name: i18n.t('tags.colors.green') }));
     await context.userEvent.click(create);
     await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('tags.create.failed'));
     await waitFor(async () => {
@@ -252,7 +258,7 @@ export const InlineValidationAndRetry: Story = {
       await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
     });
     await expect(input).toHaveValue(`  ${tags[0].name}  `);
-    await expect(panel.getByRole('button', { name: colorLabel('green') })).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.getByRole('radio', { name: i18n.t('tags.colors.green') })).toBeChecked();
     await expect(context.args.onCreate).toHaveBeenLastCalledWith(tags[0].name, 'green');
     await context.userEvent.click(create);
     await waitFor(() => expect(context.canvas.queryByRole('region', { name: i18n.t('tags.create.title') })).not.toBeInTheDocument());

@@ -74,6 +74,7 @@
       "loadFailed": "タグを読み込めませんでした。",
       "retry": "タグを再取得"
     },
+    "colors": { "gray": "グレー", "blue": "青", "light-blue": "ライトブルー", "cyan": "シアン", "green": "緑", "lime": "ライム", "yellow": "黄", "orange": "オレンジ", "red": "赤", "magenta": "マゼンタ", "purple": "紫" },
     "create": {
       "title": "新規タグ作成",
       "description": "動画を整理するための新しいタグを作成します。",
@@ -81,6 +82,8 @@
       "nameHint": "50文字以内で入力してください。",
       "nameRequired": "タグ名を入力してください。",
       "colorLabel": "タグの色",
+      "colorHint": "色を1つ選んでください。初期値は青です。",
+      "colorBusy": "作成が終わるまで色の変更をお待ちください。",
       "preview": "プレビュー",
       "previewPlaceholder": "タグプレビュー",
       "failed": "タグを作成できませんでした。入力内容を確認して、もう一度お試しください。"
