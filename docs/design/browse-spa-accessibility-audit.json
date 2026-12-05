@@ -1,0 +1,85 @@
+{
+  "capturedAt": "2026-12-05",
+  "source": "e13703c776f86b3971da19c56a94c80797de0aaf",
+  "renderer": "built SPA with local synthetic API",
+  "engine": "axe-core 4.13.0",
+  "results": [
+    {
+      "route": "/videos",
+      "width": 320,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/videos",
+      "width": 1440,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/videos/courses",
+      "width": 320,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/videos/courses",
+      "width": 1440,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 1440,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos/courses",
+      "width": 320,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos/courses",
+      "width": 1440,
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "interactions": [
+    {
+      "state": "sorted",
+      "query": "?status=completed&tags=2&source=link&ordering=title_asc",
+      "sort": "title_asc",
+      "draft": "unsent SPA draft"
+    },
+    {
+      "state": "back",
+      "query": "?status=completed&tags=2&source=link",
+      "sort": "uploaded_at_desc",
+      "draft": "unsent SPA draft"
+    },
+    {
+      "state": "forward",
+      "query": "?status=completed&tags=2&source=link&ordering=title_asc",
+      "sort": "title_asc",
+      "draft": "unsent SPA draft"
+    },
+    {
+      "state": "skip",
+      "unchanged": true,
+      "focused": true
+    }
+  ],
+  "limitations": [
+    "Automated checks are not proof of complete DADS compliance",
+    "Physical devices, real screen reader and native zoom remain unverified"
+  ]
+}

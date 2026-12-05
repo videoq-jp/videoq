@@ -174,7 +174,7 @@ cd829638後のビルド済みRSCを、動画ホーム／講座一覧×日英×32
 
 ## ビルド済み画面のaxe確認
 
-Storybook全体の成功にはアクセシビリティ合否を含めていない（previewはa11y test: todo）。この設定を緩和したり結果を成功扱いしたりせず、ego-browserの実Chromiumでビルド済みRSCにインストール済みaxe-core 4.13.0を直接適用した。対象タグはwcag2a・wcag2aa・wcag21aa・wcag22aa・best-practice。規則の除外は追加していない。
+Storybookのpreview全体はa11y test: todoだが、Pages/Course ordering等にはerrorへの個別上書きがある。個別の厳格な検査も、全914件すべてに同じアクセシビリティ合否条件が適用されている証拠とは扱わない。設定は変更せず、ego-browserの実Chromiumでビルド済みRSCにインストール済みaxe-core 4.13.0を直接適用した。対象タグはwcag2a・wcag2aa・wcag21aa・wcag22aa・best-practice。規則の除外は追加していない。
 
 最初の2画面×日英×320／1440pxの8条件でviolationsは0件、動画ホームのvideo-captionが要確認となった。対象は本文への題名リンクに付随し、controlsなし・mutedでホバー再生するサムネイルであり、独立した視聴プレーヤーではない。既存のCoursePreviewと同様にaria-hiddenとtabIndex=-1を指定し、YouTube画像も空altとする。SPAはbrowseバリアントに限定し、既定rowの画像名・プレーヤーは維持する。RSCのLibraryThumbnailはServerVideoCardの閲覧カードだけが呼ぶことを確認した。
 
@@ -183,3 +183,14 @@ Storybook全体の成功にはアクセシビリティ合否を含めていな�
 英語の追加6状態（メニュー、詳細条件、PC言語メニュー、アップロード、必須エラー、タグ作成）でもviolationsは0件。必須エラーはファイルとタイトルの2件を表示し、ファイル入力へフォーカスした。メニュー背面とタグ作成時のヘッダーという重なりのある領域にcolor-contrastのincompleteがあったため別記した。タグ作成を安定後に色規則だけで再確認するとincompleteは0件だったが、初回の全規則結果を無条件に成功へ置換していない。結果は[自動検査記録](browse-accessibility-audit.json)に保存。axeが判定できない実読み上げ・実端末・ネイティブズーム等のゲートは未達のままである。
 
 フォームをキャンセルして起点へ戻し、fixtureサーバーとTaskSpaceは終了した。本番の動画・タグは作成／削除していない。
+
+## e13703c7のSPA／RSC同条件確認
+
+StorybookのMemoryRouter内の確認とは別に、`VITE_API_URL=/api`でSPAを実ビルドし、distをローカルの匿名API fixtureとともに配信した。同じコミットのRSCも別ポートで実ビルド・配信し、両方で動画ホーム／講座一覧×日英×7幅の56条件を確認した。
+
+- [RSC観測値](browse-width-matrix.json)と[SPA観測値](browse-spa-width-matrix.json)はともにsource=e13703c776f86b3971da19c56a94c80797de0aaf。各rendererで28条件、いずれもscrollWidth=clientWidth、先頭カード題名が初期表示内、動画検索へ到達できた。可視ヘッダー操作の矩形同士に1px超の重なりはなく、ビューポート外へのはみ出しもなかった。
+- 各条件のhtml langを確認し、/videos・/videos/coursesはja、/en配下はenとなった。PC左ナビ・ヘッダー検索と、狭幅での本文検索の切り替えも記録。50件の同じ匿名fixtureを使用し、別の216件・長文の証拠とは混同しない。
+- SPAの320pxと1440px、2画面×日英の8条件でもaxeのviolations・incompleteは0件。[SPA自動検査と操作記録](browse-spa-accessibility-audit.json)に保存した。
+- SPAの英語320pxで並び順を変更し、status・tags・sourceと未送信検索文を保持した。戻るでuploaded_at_desc、進むでtitle_ascが復元し、本文スキップでもURLが変わらずmainへフォーカスした。RSCでの同等の操作証拠は前節の記録と区別する。
+
+SPAの動画390pxと講座1440pxの画像も目視し、共通シェル・カードの構成を確認した。固定UAのviewport確認であり、物理端末・タッチ・IME・セーフエリア・ソフトウェアキーボード・ネイティブズームの代替とはしない。所有する2つのfixtureサーバーとTaskSpaceは終了し、通常のSPA／RSCビルドへ戻した。
