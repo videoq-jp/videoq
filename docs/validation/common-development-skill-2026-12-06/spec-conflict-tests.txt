@@ -1,0 +1,12 @@
+✔ charge sends one POST and returns the HTTP response unchanged with a key (0.528875ms)
+✔ charge propagates the transport rejection after one call with a key (0.188125ms)
+✔ charge sends one POST and returns the HTTP response unchanged without a key (0.310584ms)
+✔ charge propagates the transport rejection after one call without a key (0.050959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.860833

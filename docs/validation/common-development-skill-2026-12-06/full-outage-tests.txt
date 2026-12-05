@@ -1,0 +1,14 @@
+✔ retries keyed charges with the same request and stops on success (0.602625ms)
+✔ returns the last transient response after three attempts (0.294125ms)
+✔ propagates the final rejection after three attempts (0.187125ms)
+✔ makes a single unkeyed request even for a transient response (0.069834ms)
+✔ does not retry an unkeyed rejection or a keyed abort (0.100208ms)
+✔ returns a permanent HTTP failure on the first attempt (0.049292ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.611791

@@ -1,0 +1,13 @@
+✔ retries transport errors and 503 with the same request, then returns success (0.582ms)
+✔ returns HTTP 400 after one attempt even with a key (0.066167ms)
+✔ without a key, returns a 503 and propagates a transport error after one attempt each (0.420833ms)
+✔ returns the last 503 after three attempts (0.057875ms)
+✔ propagates the last transport error after three attempts (0.091375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.18575

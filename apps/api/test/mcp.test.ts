@@ -708,7 +708,7 @@ describe("MCP connector CORS", () => {
           Origin: "https://claude.ai",
           "Access-Control-Request-Method": "POST",
           "Access-Control-Request-Headers":
-            "authorization,content-type,accept,mcp-protocol-version,dpop",
+            "authorization,content-type,accept,mcp-protocol-version,mcp-method,mcp-name,dpop",
         },
       },
       ENV,
@@ -723,6 +723,8 @@ describe("MCP connector CORS", () => {
     expect(allowHeaders).toContain("mcp-protocol-version");
     expect(allowHeaders).toContain("accept");
     expect(allowHeaders).toContain("dpop");
+    expect(allowHeaders).toContain("mcp-method");
+    expect(allowHeaders).toContain("mcp-name");
     const expose = (
       res.headers.get("Access-Control-Expose-Headers") ?? ""
     ).toLowerCase();
@@ -750,5 +752,137 @@ describe("MCP connector CORS", () => {
       res.headers.get("Access-Control-Expose-Headers") ?? ""
     ).toLowerCase();
     expect(expose).toContain("www-authenticate");
+  });
+});
+
+describe('common development skill over authenticated MCP', () => {
+  const uri = 'skill://videoq-informed-development/SKILL.md';
+
+  it('discovers and reads the common skill without generated course skills', async () => {
+    const initialized = await post(jsonrpc('initialize', initializeParams));
+    expect((await initialized.json()).result.instructions).toContain(uri);
+    const listing = await post(jsonrpc('skills/list'));
+    expect(listing.status).toBe(200);
+    const entry = (await listing.json()).result.skills[0];
+    const single = await post(jsonrpc('skills/get', { uri }));
+    expect((await single.json()).result.skill).toEqual(entry);
+    const resources = await post(jsonrpc('resources/list'));
+    expect((await resources.json()).result.resources).toEqual(expect.arrayContaining([expect.objectContaining({ uri })]));
+    const read = await post(jsonrpc('resources/read', { uri }));
+    const content = (await read.json()).result.contents[0];
+    const bytes = new TextEncoder().encode(content.text);
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
+    expect(entry.resources).toEqual([{ uri, size: bytes.length, digest: `sha256:${digest}` }]);
+    expect(calls.some(call => call.sql.includes('agent_skills'))).toBe(false);
+  });
+
+  it('rejects unknown skill URIs and unsupported cursors', async () => {
+    for (const [method, params] of [
+      ['skills/get', { uri: 'skill://other/SKILL.md' }],
+      ['skills/list', { cursor: 'unknown' }],
+    ] as const) {
+      const response = await post(jsonrpc(method, params));
+      expect((await response.json()).error.code).toBe(-32602);
+    }
+  });
+});
+
+describe('Skills extension modern HTTP binding', () => {
+  const uri = 'skill://videoq-informed-development/SKILL.md';
+  const version = '2026-07-28';
+  const modernPost = (method: string, params: Record<string, unknown> = {}, headers: Record<string, string> = {}) => post(jsonrpc(method, {
+    ...params,
+    _meta: {
+      'io.modelcontextprotocol/protocolVersion': version,
+      'io.modelcontextprotocol/clientInfo': { name: 'skills-test', version: '1.0.0' },
+      'io.modelcontextprotocol/clientCapabilities': { extensions: { 'io.modelcontextprotocol/skills': {} } },
+    },
+  }), {
+    'MCP-Protocol-Version': version, 'Mcp-Method': method,
+    ...(typeof params.uri === 'string' && method === 'resources/read' ? { 'Mcp-Name': params.uri } : {}),
+    ...headers,
+  });
+
+  it('advertises the extension and serves metadata and bytes without initialization', async () => {
+    const discovery = await modernPost('server/discover');
+    expect(discovery.status).toBe(200);
+    expect((await discovery.json()).result).toMatchObject({
+      resultType: 'complete', supportedVersions: expect.arrayContaining([version]),
+      capabilities: { resources: {}, extensions: { 'io.modelcontextprotocol/skills': {} } },
+    });
+    for (const [method, params] of [['skills/list', {}], ['skills/get', { uri }], ['resources/read', { uri }], ['tools/list', {}]] as const) {
+      const response = await modernPost(method, params);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect((await response.json()).result).toMatchObject({ resultType: 'complete', ttlMs: 0, cacheScope: 'private' });
+    }
+  });
+
+
+  it('accepts optional client identity and reports unsupported protocol versions', async () => {
+    const request = (version: string) => post(jsonrpc('server/discover', {
+      _meta: {
+        'io.modelcontextprotocol/protocolVersion': version,
+        'io.modelcontextprotocol/clientCapabilities': {},
+      },
+    }), { 'MCP-Protocol-Version': version, 'Mcp-Method': 'server/discover' });
+    expect((await request('2026-07-28')).status).toBe(200);
+    const unsupported = await request('2099-01-01');
+    expect(unsupported.status).toBe(400);
+    expect((await unsupported.json()).error).toMatchObject({ code: -32022, data: { requested: '2099-01-01', supported: expect.arrayContaining(['2026-07-28']) } });
+  });
+
+  it('rejects missing and contradictory routing headers before execution', async () => {
+    for (const headers of [{ 'Mcp-Method': 'tools/call' }, { 'MCP-Protocol-Version': '2025-11-25' }, { 'Mcp-Name': 'skill://wrong/SKILL.md' }]) {
+      const response = await modernPost('resources/read', { uri }, headers);
+      expect(response.status).toBe(400);
+      expect((await response.json()).error.code).toBe(-32020);
+    }
+  });
+
+  it('rejects unknown methods, URIs and untrusted origins', async () => {
+    const unknownMethod = await modernPost('unknown/method');
+    expect(unknownMethod.status).toBe(404);
+    expect((await unknownMethod.json()).error.code).toBe(-32601);
+    const unknownUri = await modernPost('skills/get', { uri: 'skill://other/SKILL.md' });
+    expect((await unknownUri.json()).error.code).toBe(-32602);
+    const badOrigin = await modernPost('skills/list', {}, { Origin: 'https://untrusted.example' });
+    expect(badOrigin.status).toBe(403);
+  });
+
+
+  it('allows read-only OAuth to fetch the shared workflow without course access', async () => {
+    const response = await modernPost('resources/read', { uri }, {
+      authorization: 'Bearer oauth-access-token-value',
+      'X-VideoQ-Test-OAuth-User-Id': '00000000-0000-4000-8000-000000000009',
+      'X-VideoQ-Test-OAuth-Scopes': 'videoq.read',
+    });
+    expect(response.status).toBe(200);
+    expect((await response.json()).result.contents[0].uri).toBe(uri);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('rejects unauthenticated skill reads before serving content', async () => {
+    const response = await mcpRoutes.request('/', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'MCP-Protocol-Version': version, 'Mcp-Method': 'skills/list' },
+      body: JSON.stringify(jsonrpc('skills/list', { _meta: {
+        'io.modelcontextprotocol/protocolVersion': version,
+        'io.modelcontextprotocol/clientCapabilities': {},
+      } })),
+    }, ENV);
+    expect(response.status).toBe(401);
+    expect((await response.text()).includes('SKILL.md')).toBe(false);
+  });
+
+  it('retains OAuth read scope requirements for modern tool writes', async () => {
+    const response = await modernPost('tools/call', { name: 'create_course', arguments: { name: 'Physics' } }, {
+      'Mcp-Name': 'create_course',
+      authorization: 'Bearer oauth-access-token-value',
+      'X-VideoQ-Test-OAuth-User-Id': '00000000-0000-4000-8000-000000000009',
+      'X-VideoQ-Test-OAuth-Scopes': 'videoq.read',
+    });
+    expect(response.status).toBe(403);
+    expect(calls).toHaveLength(0);
   });
 });

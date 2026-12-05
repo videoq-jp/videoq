@@ -79,3 +79,8 @@ codex exec --ephemeral --skip-git-repo-check --sandbox read-only --json \
 外部の検索・画像確認は、1ツール呼び出しにつき講座所有者のAI利用枠を消費します。メタ情報と字幕だけの取得はAI枠を消費しません。Codexのモデル利用量は別です。VideoQのチャットとはモデル、指示、起動時間が異なるため、応答時間やトークン数だけでエージェント基盤の優劣を判断しないでください。
 
 一時的な検証が終わったら、VideoQの設定から検証用キーを失効させ、ターミナルで`unset VIDEOQ_API_KEY`を実行してください。接続設定も不要になった場合は、`mcp_servers.videoq`のテーブルを削除します。
+
+
+## 実装中の知識参照
+
+同じMCP接続から共通の開発Skillも配布します。探索・発動タイミング・互換性については[開発Skillガイド](videoq-development-skill.md)を参照してください。

@@ -4,6 +4,7 @@ import type { ToolDefinition, ToolExecution, ToolValue } from "../../tools/defin
 import { registerTools } from "../../tools/mcp";
 import { enforceThrottles } from "../../lib/rate-limit";
 import { createExternalEvidenceTools } from "./evidence-tools";
+import { COMMON_SKILL_INSTRUCTIONS, registerCommonSkill } from "./common-skill";
 
 async function runTool(
   definition: ToolDefinition,
@@ -52,7 +53,8 @@ async function runTool(
 
 /** Assemble the request-scoped catalog. Definitions enforce the actor’s authority at execution. */
 export function createVideoqMcpServer(ctx: ToolActorContext): McpServer {
-  const server = new McpServer({ name: "videoq-api", version: "0.3.0" });
+  const server = new McpServer({ name: "videoq-api", version: "0.3.0" }, { instructions: COMMON_SKILL_INSTRUCTIONS });
+  registerCommonSkill(server);
   const management = createManagementTools(ctx).map(definition => ({
     ...definition,
     invoke: (input: unknown, execution: ToolExecution) => runTool(definition, input, execution, ctx),
