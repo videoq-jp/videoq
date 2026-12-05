@@ -410,6 +410,8 @@
         "error": "エラー"
       },
       "manageTags": "タグ管理",
+      "countLoading": "動画の件数を確認しています…",
+      "countUnavailable": "動画の件数を取得できませんでした",
       "managingCount": "{{count}}本の動画を管理中",
       "filteredCount": "絞り込み結果 {{count}}件",
       "activeFilters": "適用中の条件",

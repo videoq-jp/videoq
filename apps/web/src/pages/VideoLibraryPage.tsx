@@ -130,7 +130,7 @@ export default function VideoLibraryPage() {
     <>
       <BrowsePageHeader
         title={t('videos.list.title')}
-        description={t(hasFilters ? 'videos.list.filteredCount' : 'videos.list.managingCount', { count: totalCount })}
+        description={userLoading || isLoading ? t('videos.list.countLoading') : error && videos.length === 0 ? t('videos.list.countUnavailable') : t(hasFilters ? 'videos.list.filteredCount' : 'videos.list.managingCount', { count: totalCount })}
         action={(
           <Button
             variant="outline"

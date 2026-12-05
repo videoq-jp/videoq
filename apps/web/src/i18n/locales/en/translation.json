@@ -412,6 +412,8 @@
         "error": "Error"
       },
       "manageTags": "Manage tags",
+      "countLoading": "Checking the number of videos…",
+      "countUnavailable": "The number of videos could not be retrieved",
       "managingCount": "Managing {{count}} videos",
       "filteredCount": "{{count}} matching videos",
       "activeFilters": "Active conditions",

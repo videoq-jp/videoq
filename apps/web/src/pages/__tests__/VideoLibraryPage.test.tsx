@@ -113,6 +113,20 @@ describe('VideoLibraryPage', () => {
     expect(screen.getByText('videos.list.managingCount {"count":4}')).toBeInTheDocument()
   })
 
+  it.each([
+    { isLoading: true, error: null, expected: 'videos.list.countLoading' },
+    { isLoading: false, error: 'unavailable', expected: 'videos.list.countUnavailable' },
+  ])('does not present an unknown count as zero: $expected', ({ isLoading, error, expected }) => {
+    mockUseVideos.mockImplementation(() => ({
+      videos: [], isLoading, error, isFetchingNextPage: false, totalCount: 0, sentinelRef: vi.fn(),
+    }))
+    render(<VideoLibraryPage />)
+    const headingGroup = screen.getByRole('heading', { name: 'videos.list.title' }).closest('hgroup')!
+    expect(within(headingGroup).getByText(expected)).toBeInTheDocument()
+    expect(screen.queryByText('videos.list.managingCount {"count":0}')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'videos.list.emptyTitle' })).not.toBeInTheDocument()
+  })
+
   it('mounts the tag management modal only while it is open', async () => {
     mockTags.value = [{ id: 1, name: 'Tag 1', color: 'red', video_count: 0 }]
 
