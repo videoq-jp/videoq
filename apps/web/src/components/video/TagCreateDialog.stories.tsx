@@ -70,6 +70,24 @@ export const NameAndColorPreview: Story = {
     await expect(dialog.getByRole('button', { name: colorLabel(DEFAULT_TAG_CHIP_COLOR) })).toHaveAttribute('aria-pressed', 'false');
   },
 };
+export const InlineEnterCreate: Story = {
+  args: { inline: true, onCreate: fn().mockResolvedValue(undefined) },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    const name = panel.getByRole('textbox', { name: i18n.t('tags.create.nameLabel') });
+    await context.userEvent.click(name);
+    await context.userEvent.keyboard('{Enter}');
+    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+    await context.userEvent.type(name, `  ${tags[0].name}  `);
+    await context.userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(context.canvas.queryByRole('region')).not.toBeInTheDocument());
+    await expect(context.args.onCreate).toHaveBeenCalledTimes(1);
+    await expect(context.args.onCreate).toHaveBeenCalledWith(tags[0].name, DEFAULT_TAG_CHIP_COLOR);
+    await expect(context.canvas.getByRole('button', { name: i18n.t('tags.create.title') })).toHaveFocus();
+  },
+};
 export const MaxLengthMobile: Story = {
   globals: { locale: 'ja', viewport: { value: 'mobile', isRotated: false } },
   play: async context => {

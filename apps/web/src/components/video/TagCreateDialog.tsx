@@ -93,7 +93,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
   if (!isOpen) return null;
 
   return (
-    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)">
+    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)" onSubmit={inline ? event => { event.preventDefault(); void handleCreate(); } : undefined}>
       <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
         <DialogHeader>
           <DialogHeading {...dialog.headingProps}>
@@ -179,7 +179,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
             <Button type="button" variant="outline" onClick={handleClose} disabled={isCreating}>
               {t('common.actions.cancel')}
             </Button>
-            <Button type="button" onClick={() => { void handleCreate(); }} disabled={isCreating || (!inline && !name.trim())} aria-busy={inline ? isCreating : undefined}>
+            <Button type={inline ? 'submit' : 'button'} onClick={inline ? undefined : () => { void handleCreate(); }} disabled={isCreating || (!inline && !name.trim())} aria-busy={inline ? isCreating : undefined}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
                   {inline ? <BrowseProgressIcon className="mr-2" /> : <InlineSpinner className="mr-2" />}

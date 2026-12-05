@@ -159,6 +159,25 @@ export const InlineFileValidation: Story = {
     await expect(title).toHaveAttribute('maxlength', '255');
   },
 };
+export const InlineTagEnterDoesNotUpload: Story = {
+  args: { inline: true },
+  async play(context) {
+    await meta.play(context);
+    const upload = within(context.canvas.getByRole('region', { name: i18n.t('videos.upload.title') }));
+    const title = upload.getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false, selector: 'input' });
+    await context.userEvent.type(title, 'Preserved video draft');
+    await context.userEvent.click(upload.getByRole('button', { name: `+ ${i18n.t('tags.selector.createNew')}` }));
+    const tag = within(await context.canvas.findByRole('region', { name: i18n.t('tags.create.title') }));
+    await context.userEvent.type(tag.getByRole('textbox'), createTagName);
+    await context.userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(context.canvas.queryByRole('region', { name: i18n.t('tags.create.title') })).not.toBeInTheDocument());
+    await expect(createTagRequest).toHaveBeenCalledTimes(1);
+    await expect(createTagRequest).toHaveBeenCalledWith(expect.objectContaining({ name: createTagName }));
+    await expect(uploadRequest).not.toHaveBeenCalled();
+    await expect(title).toHaveValue('Preserved video draft');
+    await expect(upload.getByRole('button', { name: `+ ${i18n.t('tags.selector.createNew')}` })).toHaveFocus();
+  },
+};
 export const FileSelected: Story = { async play(context) {
   const dialog = await fillFile(context);
   await expect(dialog.getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false })).toHaveValue('線形代数の講義');

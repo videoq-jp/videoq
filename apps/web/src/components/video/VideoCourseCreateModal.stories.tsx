@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button';
 import { courseForm, createCourseError, englishCourseForm, longCourseForm } from '../../../.storybook/fixtures/createDialogs';
 import { VideoCourseCreateModal } from './VideoCourseCreateModal';
 
-function CourseCreateExample({ isOpen, onClose, onCreate }: ComponentProps<typeof VideoCourseCreateModal>) {
+function CourseCreateExample({ isOpen, onClose, onCreate, inline }: ComponentProps<typeof VideoCourseCreateModal>) {
   const [open, setOpen] = useState(isOpen);
   const { t } = useTranslation();
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>{t('videos.courses.createTitle')}</Button>
-      <VideoCourseCreateModal isOpen={open} onCreate={onCreate} onClose={() => { onClose(); setOpen(false); }} />
+      <VideoCourseCreateModal inline={inline} isOpen={open} onCreate={onCreate} onClose={() => { onClose(); setOpen(false); }} />
     </>
   );
 }
@@ -27,11 +27,12 @@ const meta = {
   parameters: {
     docs: { description: { component: 'ボタンから実際の作成フォームを開いて入力します。onCreateは成功・保留・失敗のモックで、APIへの接続はありません。Creatingは処理を保留し、CreateFailedはエラー表示を保持します。閉じた後はボタンで再表示できます。' } },
   },
-  play: async ({ canvas, userEvent }) => {
-    if (!canvas.queryByRole('dialog')) {
+  play: async ({ canvas, userEvent, args }) => {
+    const role = args.inline ? 'region' : 'dialog';
+    if (!canvas.queryByRole(role)) {
       await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.courses.createTitle') }));
     }
-    const dialog = within(await canvas.findByRole('dialog', { name: i18n.t('videos.courses.createTitle') }));
+    const dialog = within(await canvas.findByRole(role, { name: i18n.t('videos.courses.createTitle') }));
     await expect(dialog.getByRole('heading')).toHaveFocus();
   },
 } satisfies Meta<typeof CourseCreateExample>;
@@ -76,6 +77,25 @@ export const RequiredName: Story = {
   },
 };
 export const Filled: Story = { play: async context => { await fillForm(context); } };
+export const InlineEnterCreate: Story = {
+  args: { inline: true, onCreate: fn().mockResolvedValue(undefined) },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    const name = panel.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
+    await context.userEvent.click(name);
+    await context.userEvent.keyboard('{Enter}');
+    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('videos.courses.nameRequired'));
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+    await context.userEvent.type(name, `  ${courseForm.name}  `);
+    await context.userEvent.type(panel.getByLabelText(i18n.t('videos.courses.descriptionLabel'), { exact: false }), `  ${courseForm.description}  `);
+    await context.userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(context.canvas.queryByRole('region')).not.toBeInTheDocument());
+    await expect(context.args.onCreate).toHaveBeenCalledTimes(1);
+    await expect(context.args.onCreate).toHaveBeenCalledWith(courseForm.name, courseForm.description);
+    await expect(context.canvas.getByRole('button', { name: i18n.t('videos.courses.createTitle') })).toHaveFocus();
+  },
+};
 export const DescriptionOptional: Story = {
   play: async context => {
     const dialog = await fillForm(context, { ...courseForm, description: '' });

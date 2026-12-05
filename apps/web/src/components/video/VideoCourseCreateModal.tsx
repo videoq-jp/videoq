@@ -81,7 +81,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
   if (!isOpen) return null;
 
   return (
-    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)" returnFocusSelector="[data-course-action=create]">
+    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)" returnFocusSelector="[data-course-action=create]" onSubmit={inline ? event => { event.preventDefault(); void handleCreate(); } : undefined}>
       <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
         <DialogHeader>
           <DialogHeading {...dialog.headingProps}>
@@ -150,7 +150,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
             <Button type="button" variant="outline" onClick={handleClose} disabled={isCreating}>
               {t('common.actions.cancel')}
             </Button>
-            <Button onClick={() => { void handleCreate(); }} disabled={isCreating} aria-busy={isCreating}>
+            <Button type={inline ? 'submit' : 'button'} onClick={inline ? undefined : () => { void handleCreate(); }} disabled={isCreating} aria-busy={isCreating}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
                   <BrowseProgressIcon className="mr-2" />
