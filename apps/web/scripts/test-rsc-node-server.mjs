@@ -289,7 +289,7 @@ test('a library query failure retains navigation and one main landmark without u
   assert.match(html, /name="q"/);
   assert.match(html, /data-library-status="completed"/);
   assert.match(html, /data-library-action="upload"/);
-  assert.match(html, /aria-label="All menus"/);
+  assert.match(html, /<nav[^>]*aria-label="Primary navigation"/);
   assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
   assert.doesNotMatch(html, /private upstream list failure/);
   const flight = await fetch(origin + '/en/videos.rsc?q=lecture&status=completed', { headers: { Cookie: 'session=library-unavailable' } });
