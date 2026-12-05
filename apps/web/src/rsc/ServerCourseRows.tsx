@@ -9,7 +9,7 @@ import { BrowseCourseCard } from '../components/browse/BrowseCourseCard';
 import { ApplicationLink } from './ApplicationLink';
 import { ButtonView } from '../components/ui/button-view';
 import { localizedPath } from '../lib/seo';
-import { CourseDragHandle, CourseMoveButton, type PreparedCourseRow } from './CourseOrdering';
+import { CourseDragHandle, CourseMoveButton, CourseOrderNotice, type PreparedCourseRow } from './CourseOrdering';
 
 /** Presentation stays on the server; only IDs and prepared elements cross the boundary. */
 export function serverCourseRows(courses: CourseListItem[], locale: 'ja' | 'en', t: TFunction): { owned: PreparedCourseRow[]; joined: PreparedCourseRow[] } {
@@ -40,6 +40,7 @@ export function serverCourseRows(courses: CourseListItem[], locale: 'ja' | 'en',
             <CourseMoveButton direction="up" label={t('videos.courses.moveUp', { name: course.name })}>{moveButtons.up}</CourseMoveButton>
             <CourseMoveButton direction="down" label={t('videos.courses.moveDown', { name: course.name })}>{moveButtons.down}</CourseMoveButton>
           </div>
+          <CourseOrderNotice labels={{ first: t('videos.courses.orderFirst'), last: t('videos.courses.orderLast'), saving: t('videos.courses.orderSaving') }}><p className="mt-2 text-std-16N-170 text-solid-gray-700" /></CourseOrderNotice>
         </BrowseDisclosure> : undefined}
       />
     </li> };

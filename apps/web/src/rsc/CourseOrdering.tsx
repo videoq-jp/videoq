@@ -7,10 +7,11 @@ import { COURSE_DRAG_INSTRUCTIONS } from './course-drag-instructions';
 import { courseDragRegistry, type CourseDragBinding, type CourseDragRegistry } from './course-drag-contract';
 import { preparedElement } from './prepared-element';
 import { useCourseOrder } from './useCourseOrder';
+import { courseOrderNotice, type CourseOrderNoticeLabels } from '../lib/course-order-notice';
 export type PreparedCourseRow = { id: number; content: JSX.Element };
 type Order = ReturnType<typeof useCourseOrder> & { registry: CourseDragRegistry; contextId: string; bindings: ReadonlyMap<number, CourseDragBinding>; deferred: ReturnType<typeof deferredCourseDrag>; loading: boolean };
 const OrderContext = createContext<Order | null>(null);
-const RowContext = createContext<{ id: number } | null>(null);
+const RowContext = createContext<{ id: number; noticeId: string } | null>(null);
 function useOrder() { const order = useContext(OrderContext); if (!order) throw new Error('Missing course ordering'); return order; }
 function useRow() { const row = useContext(RowContext); if (!row) throw new Error('Missing sortable course row'); return row; }
 
@@ -48,11 +49,12 @@ export function CourseOrdering({ rows, locale, list, failure, retry }: {
   </OrderContext>;
 }
 function SortableRow({ id, children }: { id: number; children: ReactElement<ComponentProps<'li'>> }) {
+  const noticeId = useId();
   const element = preparedElement<ComponentProps<'li'>>(children);
   const order = useOrder();
   const attach = useCallback((node: HTMLLIElement | null) => order.registry.attachRow(id, node), [order.registry, id]);
   const binding = order.bindings.get(id);
-  return <RowContext value={{ id }}>{cloneElement(element, {
+  return <RowContext value={{ id, noticeId }}>{cloneElement(element, {
     ref: attach,
     style: { ...element.props.style, ...(binding?.style ?? { opacity: 1 }) },
     className: `${element.props.className ?? ''}${binding?.dragging ? ' z-50 bg-white' : ''}`,
@@ -60,11 +62,11 @@ function SortableRow({ id, children }: { id: number; children: ReactElement<Comp
 }
 
 export function CourseDragHandle({ children }: { children: ReactElement<ComponentProps<'button'>> }) {
-  const order = useOrder(), { id } = useRow();
+  const order = useOrder(), { id, noticeId } = useRow();
   const attach = useCallback((node: HTMLButtonElement | null) => order.registry.attachHandle(id, node), [order.registry, id]);
   const binding = order.bindings.get(id);
   if (order.ids.length < 2) return null;
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ref: attach, role: 'button', tabIndex: 0, 'aria-roledescription': 'sortable', ...binding?.attributes, 'aria-describedby': order.contextId,
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ref: attach, role: 'button', tabIndex: 0, 'aria-roledescription': 'sortable', ...binding?.attributes, 'aria-describedby': order.contextId + (order.pending ? ` ${noticeId}` : ''),
     'aria-disabled': order.pending, 'aria-busy': order.loading, onClick: event => event.stopPropagation(),
     onFocus: () => order.deferred.warmup(), onPointerEnter: () => order.deferred.warmup(),
     onPointerDown: event => {
@@ -80,16 +82,24 @@ export function CourseDragHandle({ children }: { children: ReactElement<Componen
   });
 }
 export function CourseMoveButton({ direction, label, children }: { direction: 'up' | 'down'; label?: string; children: ReactElement<ComponentProps<'button'>> }) {
-  const order = useOrder(), { id } = useRow();
+  const order = useOrder(), { id, noticeId } = useRow();
   const rememberFocus = useCourseMoveFocus();
   if (order.ids.length < 2) return null;
   const index = order.ids.indexOf(id), target = index + (direction === 'up' ? -1 : 1);
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ...(label ? { 'aria-label': label } : {}), 'aria-disabled': order.pending || target < 0 || target >= order.ids.length, onClick: event => {
+  const blocked = order.pending || target < 0 || target >= order.ids.length;
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ...(label ? { 'aria-label': label } : {}), 'aria-disabled': blocked, 'aria-describedby': blocked ? noticeId : undefined, onClick: event => {
     event.stopPropagation();
     if (order.pending || target < 0 || target >= order.ids.length) { event.preventDefault(); return; }
     rememberFocus(event.currentTarget); const targetId = order.ids[target];
     if (targetId !== undefined) void order.move(id, targetId);
   } });
+}
+export function CourseOrderNotice({ labels, children }: { labels: CourseOrderNoticeLabels; children: ReactElement<ComponentProps<'p'>> }) {
+  const order = useOrder(), { id, noticeId } = useRow();
+  if (order.ids.length < 2) return null;
+  const index = order.ids.indexOf(id);
+  const message = courseOrderNotice(index === 0, index === order.ids.length - 1, order.pending, labels);
+  return cloneElement(preparedElement<ComponentProps<'p'>>(children), { id: noticeId, hidden: !message, children: message });
 }
 export function CourseOpenButton({ to, label, children }: { to: string; label?: string; children: ReactElement<ComponentProps<'button'>> }) {
   const navigate = useNavigate();

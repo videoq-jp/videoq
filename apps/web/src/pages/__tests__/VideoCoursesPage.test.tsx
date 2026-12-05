@@ -182,6 +182,8 @@ describe('VideoCoursesPage', () => {
     expect(screen.queryByText('videos.courses.reorder')).not.toBeInTheDocument()
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => fireEvent.click(summary))
     expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2)
+    expect(screen.getByLabelText('videos.courses.moveUp {"name":"Course 1"}')).toHaveAccessibleDescription('videos.courses.orderFirst')
+    expect(screen.getByLabelText('videos.courses.moveDown {"name":"Course 2"}')).toHaveAccessibleDescription('videos.courses.orderLast')
   })
 
   it('should save reordered course order immediately', async () => {
@@ -223,12 +225,17 @@ describe('VideoCoursesPage', () => {
   })
 
   it('restores the displayed order after a failed save without showing a list retry', async () => {
-    trpcApi.reorderCourses.mockRejectedValueOnce(new Error('Reorder failed'))
+    let fail!: (error: Error) => void
+    trpcApi.reorderCourses.mockImplementationOnce(() => new Promise((_, reject) => { fail = reject }))
     render(<VideoCoursesPage />)
     await screen.findByText('Course 1')
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))
+    await waitFor(() => expect(trpcApi.reorderCourses).toHaveBeenCalled())
+    expect(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}')).toHaveAccessibleDescription('videos.courses.orderSaving')
+    await act(async () => { fail(new Error('Reorder failed')) })
     expect(await screen.findByText('Reorder failed')).toBeInTheDocument()
+    expect(screen.getByLabelText('videos.courses.moveUp {"name":"Course 1"}')).toHaveAccessibleDescription('videos.courses.orderFirst')
     const names = screen.getAllByRole('link', { name: /^Course [12]/ })
       .map((link) => link.getAttribute('aria-label'))
     expect(names).toEqual(['Course 1', 'Course 2'])

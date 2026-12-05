@@ -30,7 +30,7 @@ export function DashboardUsage({ title, description, items, unlimitedLabel, load
   return <section className="mb-16 md:mb-24"><SectionHeading>{title}</SectionHeading><p className="mb-4 text-std-17N-170 text-solid-gray-700">{description}</p>
     <dl className="border-t border-solid-gray-420">{items.map(({ label, value, limit, unit }) => <div key={label} className="flex flex-col gap-1 border-b border-solid-gray-200 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
       <dt className="text-std-17N-170 text-solid-gray-700">{label}</dt><dd className="inline-flex min-h-8 flex-wrap items-baseline text-std-17B-170 text-solid-gray-800">
-        {loading ?? <>{value}{unit ? <span className="ml-1 font-normal text-solid-gray-700">{unit}</span> : null}<span className="mx-2 text-solid-gray-420">/</span>{limit ?? unlimitedLabel}{unit && limit !== null ? <span className="ml-1 font-normal text-solid-gray-700">{unit}</span> : null}</>}
+        {loading ?? <>{value}{unit ? <span className="ml-1 font-normal text-solid-gray-700">{unit}</span> : null}<span className="mx-2 text-solid-gray-600">/</span>{limit ?? unlimitedLabel}{unit && limit !== null ? <span className="ml-1 font-normal text-solid-gray-700">{unit}</span> : null}</>}
       </dd>
     </div>)}</dl>
     {notice && <div className="mt-4">{notice}</div>}{upgrade && <div className="mt-4">{upgrade}</div>}

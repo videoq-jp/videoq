@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SettingsUsage } from './SettingsUsage';
 import { regularUser } from '../../../.storybook/fixtures/auth';
 
@@ -27,12 +27,17 @@ describe('SettingsUsage', () => {
   });
   it.each(['videos.statusCounts', 'courses.list'] as const)('shows a retriable %s error instead of a false zero count', async path => {
     const result = path === 'videos.statusCounts' ? statistics : { data: [], meta: { total: 30, limit: 1, offset: 0 } };
-    const counts = vi.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValue(result);
+    let finish!: (value: typeof result) => void;
+    const counts = vi.fn().mockRejectedValueOnce(new Error('unavailable')).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     globalThis.__setTrpcHandler(path, counts);
     render(<SettingsUsage loading={false} user={regularUser} />);
     expect(await screen.findByText('common.messages.connectionFailed')).toBeInTheDocument();
     expect(screen.queryByText('home.stats.totalVideos')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'settings.retry' }));
+    const pending = await screen.findByRole('button', { name: 'common.messages.loading' });
+    expect(pending).toBeDisabled();
+    expect(pending).toHaveAttribute('aria-busy', 'true');
+    await act(async () => { finish(result); });
     await waitFor(() => expect(value('home.stats.totalVideos')).toHaveTextContent('216'));
   });
   it('waits for the account before requesting private usage aggregates', () => {

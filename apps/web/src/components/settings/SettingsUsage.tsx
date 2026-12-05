@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
@@ -12,6 +13,7 @@ const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFi
 /** Uses account-wide counts, independently of any video-list filter or pagination. */
 export function SettingsUsage({ user, loading }: { user: User | null; loading: boolean }) {
   const { t } = useTranslation();
+  const [retrying, setRetrying] = useState(false);
   const statistics = useQuery(trpc.videos.statusCounts.queryOptions(undefined, { enabled: !!user, staleTime: 30_000 }));
   const courses = useQuery(trpc.courses.list.queryOptions({ limit: 1 }, { enabled: !!user }));
   const account: Partial<User> = user ?? {};
@@ -23,15 +25,21 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   ];
   const counts = statistics.data;
   const failed = statistics.isError || courses.isError;
+  const busy = retrying || statistics.isFetching || courses.isFetching;
   return <section id="usage" aria-label={t('home.usage.title')} className="scroll-mt-28">
     {!loading && !user ? <MessageAlert type="error" message={t('common.messages.connectionFailed')} /> : <>
       <DashboardUsage title={t('home.usage.title')} description={t('home.usage.description')} items={usage}
         unlimitedLabel={t('quota.usage.unlimited')} loading={loading ? <InlineLoading /> : undefined}
         notice={user?.is_over_quota ? <MessageAlert type="error" message={t('quota.errors.overQuota')} /> : undefined} />
-      {failed ? <div className="space-y-4">
+      {failed || retrying ? <div className="space-y-4">
         <MessageAlert type="error" message={t('common.messages.connectionFailed')} />
-        <Button variant="outline" disabled={statistics.isFetching || courses.isFetching}
-          onClick={() => { void statistics.refetch({ cancelRefetch: false }); void courses.refetch({ cancelRefetch: false }); }}>{t('settings.retry')}</Button>
+        <Button variant="outline" disabled={busy} aria-busy={busy}
+          onClick={() => {
+            if (busy) return;
+            setRetrying(true);
+            void Promise.all([statistics.refetch({ cancelRefetch: false }), courses.refetch({ cancelRefetch: false })])
+              .then(() => setRetrying(false), () => setRetrying(false));
+          }}>{t(busy ? 'common.messages.loading' : 'settings.retry')}</Button>
       </div> : <DashboardStats title={t('home.stats.summaryTitle')} items={[
         { label: t('home.stats.totalVideos'), value: loading || statistics.isPending ? <InlineLoading /> : counts?.total },
         { label: t('home.stats.analysisCompleted'), value: loading || statistics.isPending ? <InlineLoading /> : counts?.completed },

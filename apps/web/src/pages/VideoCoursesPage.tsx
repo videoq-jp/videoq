@@ -1,6 +1,7 @@
 import { useCourseMoveFocus } from '@/hooks/useCourseMoveFocus';
 import { partitionCourseAccess, loadedCourseOrder } from '@/application/course-editing';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { courseOrderNotice } from '@/lib/course-order-notice';
 import {
   DndContext,
   KeyboardSensor,
@@ -62,7 +63,11 @@ function SortableCourseRow({
   onMove,
 }: SortableCourseRowProps) {
   const rememberFocus = useCourseMoveFocus();
+  const noticeId = useId();
   const { t } = useTranslation();
+  const notice = courseOrderNotice(isFirst, isLast, isSortingDisabled, {
+    first: t('videos.courses.orderFirst'), last: t('videos.courses.orderLast'), saving: t('videos.courses.orderSaving'),
+  });
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: course.id,
     disabled: isSortingDisabled,
@@ -83,12 +88,13 @@ function SortableCourseRow({
       actions={canReorder ? <BrowseDisclosure title={t('videos.courses.orderOptions')}>
         <div className="flex flex-wrap items-center gap-4">
           <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners}
-            onClick={event => event.stopPropagation()} aria-disabled={isSortingDisabled}
+            onClick={event => event.stopPropagation()} aria-disabled={isSortingDisabled} aria-describedby={isSortingDisabled ? noticeId : undefined}
             className="app-focus inline-flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center rounded-4 text-solid-gray-600 cursor-grab active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:text-solid-gray-420"
             aria-label={t('videos.courses.dragHandle')}><GripVertical className="h-5 w-5" aria-hidden="true" /></button>
-          <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'up'); }} aria-disabled={isFirst || isSortingDisabled} aria-label={t('videos.courses.moveUp', { name: course.name })}><ArrowUp className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveEarlier')}</Button>
-          <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'down'); }} aria-disabled={isLast || isSortingDisabled} aria-label={t('videos.courses.moveDown', { name: course.name })}><ArrowDown className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveLater')}</Button>
+          <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'up'); }} aria-disabled={isFirst || isSortingDisabled} aria-describedby={isFirst || isSortingDisabled ? noticeId : undefined} aria-label={t('videos.courses.moveUp', { name: course.name })}><ArrowUp className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveEarlier')}</Button>
+          <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'down'); }} aria-disabled={isLast || isSortingDisabled} aria-describedby={isLast || isSortingDisabled ? noticeId : undefined} aria-label={t('videos.courses.moveDown', { name: course.name })}><ArrowDown className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveLater')}</Button>
         </div>
+        {notice && <p id={noticeId} className="mt-2 text-std-16N-170 text-solid-gray-700">{notice}</p>}
       </BrowseDisclosure> : undefined}
     />
   </li>;
