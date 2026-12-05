@@ -201,6 +201,17 @@ export const InlineRenameValidationAndRetry: Story = {
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(renameRequest).not.toHaveBeenCalled();
     await context.userEvent.clear(input);
+    const overlong = 'あ'.repeat(52);
+    await context.userEvent.paste(overlong);
+    await expect(input).toHaveValue(overlong);
+    await expect(input).not.toHaveAttribute('maxlength');
+    const region = context.canvas.getByRole('region');
+    await expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
+    await context.userEvent.click(save);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveAccessibleDescription(expect.stringContaining(i18n.t('tags.create.nameTooLong', { max: 50, excess: 2 })));
+    await expect(renameRequest).not.toHaveBeenCalled();
+    await context.userEvent.clear(input);
     await context.userEvent.type(input, '  Renamed fixture  ');
     await context.userEvent.click(save);
     await expect(await panel.findByRole('alert')).toHaveTextContent('Rename failed');

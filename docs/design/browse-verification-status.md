@@ -18,6 +18,8 @@
 
 さらに、ページ内フォームの項目エラー7箇所を静的な説明に変更し、入力との関連付けを維持した。関連単体72件・Storybook118件、型検査・全体Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-static-field-errors-all-unit-fixed.log`、`/tmp/videoq-static-field-errors-all-story-final.log`、`/tmp/videoq-static-field-errors-all-{types,lint}.log`、`/tmp/videoq-static-field-errors-{build,budget,rsc,node}.log`。初回のテスト更新では実在しない翻訳キーと旧alert期待値が残っていたため、実装のキーと説明の関連付けへ訂正して再実行した。実読み上げ、maxlength・disabledを含む全入力仕様への対応完了とは扱わない。
 
+ページ内タグ作成・名前変更はmaxlengthで切り捨てず、保存時に50文字上限と超過文字数を説明する方式へ変更した。関連単体21件、Storybook47件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-tag-length-{unit,types,lint,build,budget,rsc,node}.log` と `/tmp/videoq-tag-length-story-final.log`。52文字の貼り付け保持・未送信・説明・訂正後保存を検証。動画タイトル・講座名・処理中disabledと実IMEは引き続き未達である。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

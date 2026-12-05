@@ -86,6 +86,17 @@ export const InlineEnterCreate: Story = {
     await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('tags.create.nameRequired')));
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(context.args.onCreate).not.toHaveBeenCalled();
+    const overlong = 'あ'.repeat(52);
+    await context.userEvent.paste(overlong);
+    await expect(name).toHaveValue(overlong);
+    await expect(name).not.toHaveAttribute('maxlength');
+    const region = context.canvas.getByRole('region');
+    await expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
+    await context.userEvent.keyboard('{Enter}');
+    await expect(name).toHaveFocus();
+    await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('tags.create.nameTooLong', { max: 50, excess: 2 })));
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+    await context.userEvent.clear(name);
     await context.userEvent.type(name, `  ${tags[0].name}  `);
     await context.userEvent.keyboard('{Enter}');
     await waitFor(() => expect(context.canvas.queryByRole('region')).not.toBeInTheDocument());

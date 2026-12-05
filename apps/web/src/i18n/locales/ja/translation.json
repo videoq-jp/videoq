@@ -81,6 +81,7 @@
       "nameLabel": "タグ名",
       "nameHint": "50文字以内で入力してください。",
       "nameRequired": "タグ名を入力してください。",
+      "nameTooLong": "{{max}}文字以内で入力してください。{{excess}}文字減らしてください。",
       "colorLabel": "タグの色",
       "colorHint": "色を1つ選んでください。初期値は青です。",
       "colorBusy": "作成が終わるまで色の変更をお待ちください。",

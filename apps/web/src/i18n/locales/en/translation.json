@@ -81,6 +81,7 @@
       "nameLabel": "Tag Name",
       "nameHint": "Enter up to 50 characters.",
       "nameRequired": "Enter a tag name.",
+      "nameTooLong": "Enter no more than {{max}} characters. Remove {{excess}} characters.",
       "colorLabel": "Tag Color",
       "colorHint": "Choose one color. Blue is selected by default.",
       "colorBusy": "Wait until creation finishes before changing the color.",

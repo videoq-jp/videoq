@@ -70,7 +70,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
   const handleCreate = async () => {
     if (isCreating) return;
     setCreateError(false);
-    if (!name.trim()) {
+    if (!name.trim() || (inline && name.trim().length > 50)) {
       if (inline) { setNameError(true); nameInput.current?.focus(); }
       return;
     }
@@ -120,15 +120,15 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
                 ref={nameInput}
                 type="text"
                 value={name}
-                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setNameError(false); }}
+                onChange={(e) => { setName(e.target.value); if (e.target.value.trim() && e.target.value.trim().length <= 50) setNameError(false); }}
                 aria-required={inline ? true : undefined}
                 isError={inline && nameError}
                 aria-describedby={inline ? `tag-name-hint${nameError ? ' tag-name-error' : ''}` : undefined}
                 disabled={isCreating}
-                maxLength={50}
+                maxLength={inline ? undefined : 50}
                 blockSize="md"
               />
-              {inline && nameError && <p id="tag-name-error" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
+              {inline && nameError && <p id="tag-name-error" className="text-std-16N-170 text-error-1">＊{name.trim().length > 50 ? t('tags.create.nameTooLong', { max: 50, excess: name.trim().length - 50 }) : t('tags.create.nameRequired')}</p>}
             </div>
 
             {inline ? <fieldset className="min-w-0">
