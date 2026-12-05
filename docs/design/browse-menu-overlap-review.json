@@ -1,0 +1,2113 @@
+{
+  "source": "aa61fad7",
+  "results": [
+    {
+      "renderer": "SPA",
+      "route": "/videos",
+      "width": 320,
+      "path": "/videos",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "label[for=\"videos-query\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "#videos-query",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".library-main-search > form > .items-start.flex-wrap.gap-2 > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/videos",
+      "width": 1440,
+      "path": "/videos",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item[data-current=\"\"][aria-current=\"page\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"courses\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .text-green-800.items-baseline.border-green-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/videos/courses",
+      "width": 320,
+      "path": "/videos/courses",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/videos/courses",
+      "width": 1440,
+      "path": "/videos/courses",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[data-current=\"\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(2) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(3) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos",
+      "width": 320,
+      "path": "/en/videos",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "label[for=\"videos-query\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "#videos-query",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".library-main-search > form > .items-start.flex-wrap.gap-2 > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos",
+      "width": 1440,
+      "path": "/en/videos",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item[data-current=\"\"][aria-current=\"page\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"courses\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .text-green-800.items-baseline.border-green-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos/courses",
+      "width": 320,
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos/courses",
+      "width": 1440,
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[data-current=\"\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(2) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .text-std-16N-170.text-solid-gray-700.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(3) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/videos",
+      "width": 320,
+      "path": "/videos",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "label[for=\"videos-query\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "#videos-query",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".library-main-search > form > .items-start.flex-wrap.gap-2 > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/videos",
+      "width": 1440,
+      "path": "/videos",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "a[data-current=\"\"][aria-current=\"page\"][href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"courses\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .text-green-800.items-baseline.border-green-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/videos/courses",
+      "width": 320,
+      "path": "/videos/courses",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/videos/courses",
+      "width": 1440,
+      "path": "/videos/courses",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[data-current=\"\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(2) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(3) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/en/videos",
+      "width": 320,
+      "path": "/en/videos",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "label[for=\"videos-query\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "#videos-query",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".library-main-search > form > .items-start.flex-wrap.gap-2 > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/en/videos",
+      "width": 1440,
+      "path": "/en/videos",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "a[data-current=\"\"][aria-current=\"page\"][href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"courses\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "header > .min-w-0 > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 02\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .text-green-800.items-baseline.border-green-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .py-\\[calc\\(3\\/16\\*1rem\\)\\].px-\\[calc\\(7\\/16\\*1rem\\)\\].bg-green-50",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1) > time",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"計測用の講義動画 03\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/en/videos/courses",
+      "width": 320,
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "RSC",
+      "route": "/en/videos/courses",
+      "width": 1440,
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[data-current=\"\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6 > .min-w-0 > .text-std-16N-170.mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".border-4",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 1\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 2\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(2) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 3\"] > .space-y-2.p-4.min-w-0 > .break-words.text-std-16N-170.text-solid-gray-700 > .gap-2.mt-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(3) > article > .border-t.border-solid-gray-600[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 4\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 5\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[aria-label=\"Course 6\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    }
+  ]
+}

@@ -236,3 +236,11 @@ CourseResultsの17テスト成功。追加3ケースで初回取得の復旧、�
 3ed78bf0の実SPA／RSCでaxe-core 4.13.0の5タグを使い、日英・320／1440pxの通常16・フィルター8・メニュー16条件を検査した。PCメニュー8条件では、開いたメニューと左ナビが同じ名前のためlandmark-unique違反となった。通常・フィルターでは違反はなかった。
 
 aa61fad7で閲覧の左ナビだけを「主要ナビゲーション／Primary navigation」に変更し、開くメニューの「すべてのメニュー／All menus」と区別した。共通ヘッダー・チャットの既定ラベルは変更していない。同じ40条件を再検査して違反0件。通常とフィルターの24条件ではincompleteも0件、メニュー16条件にはcolor-contrastのincompleteがあり、重なりの自動判定不能箇所を削除せず保持した。[修正前後の記録](browse-final-accessibility-audit.json)を参照する。実URL・langを照合し、同じ匿名50件fixtureを使用した。型検査・対象Lint・SPA／RSC実ビルドが成功。実読み上げと全状態の準拠判定を代用しない。
+
+### コントラスト保留の切り分け
+
+同じaa61fad7のSPA／RSCで16条件・290件を追跡した。すべての理由は「別要素との重なりによって背景色を判断できない」であり、メニュー内の文字を指すものではなかった。各対象とhtmlまでの祖先について、開閉前後のcolor・background-color・opacity・filter・backdrop-filter・mix-blend-modeを比較し、290件すべて変化なし。表示範囲内の矩形の中央をelementFromPointで確認すると、126件は不透明なメニュー、164件は透明な外側クリック領域の下だった。これは中央点の確認であり、126件の要素全体が完全に隠れると判定したものではない。
+
+全16条件で外側クリック領域はrgba(0,0,0,0)・opacity=1・filter/backdrop-filter=none・mix-blend-mode=normal、メニューは白・opacity=1・filter/backdrop-filter=none・normalだった。透明領域は下の配色を変えず、メニューで覆われた部分は不透明な白で隠れる。閉じた状態の自動検査と、開いたメニュー自体の自動検査の結果と合わせ、この290件を新しいコントラスト不足とは判定しない。axeのincompleteを削除したり、0件へ書き換えたりはしない。
+
+[対象別記録](browse-menu-overlap-review.json)、[320px](images/menu-overlap-320.png)、[1440px](images/menu-overlap-1440.png)を保存し、画像も目視した。静止状態のこの16条件に限る確認であり、全ホバー・強制カラー・ズーム・実端末の結果へ拡張しない。通常ビルドへの復元と、所有するfixtureサーバー・TaskSpaceの終了を行った。
