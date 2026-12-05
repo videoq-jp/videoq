@@ -149,3 +149,17 @@ ego-browserの通常focus／Tab操作がbodyへ戻るケースがあったため
 本文スキップは6件の単体検証を追加し、通常操作での本文フォーカス・スクロール要求、Ctrl／Meta／Shift／Altの標準動作、移動先未マウント時のhrefフォールバックを確認した。jsdomにはscrollIntoViewがないため当該テストの要素だけをstubし、実スクロールは前述のChromium証拠と区別する。
 
 修正後の全単体2378件（226ファイル）が成功し、行カバレッジ96.32%。同じ実装の全Storybook913件（67ファイル）も成功した。ローカルの行カバレッジは、1900e315の正式CodeCov変更行98.03%（基準96.02%、成功）とは別指標・別headである。全体テストと並行した型チェック／ビルドがテスト用一時TSXを拾ったため、以後は単体→型チェック→Lint→ビルドの順に実行する。一時ファイルを削除したり、型検査の対象を除外したりして回避していない。
+
+## チャットへ適用しない境界の再確認
+
+e18b65fdの差分を、実際のmerge-base `c1240b1ca481782c324c989c6f59aa6fa3b6b4bc` と比較した。`components/chat`、`components/video/qa`、`components/video/detail`、`components/video/course-detail`、`useCourseViewerLayout.ts`、`rsc/CourseViewer.tsx`、`rsc/ServerCourseDetail.tsx`、`rsc/ServerSharedCourseView.tsx`、`index.css`、`digital-agency.css`に差分はなかった。
+
+| 適用境界 | 確認したコード |
+| --- | --- |
+| SPA | App.tsxの/videos・/videos/coursesだけvariant=browse。/videos/:id・/videos/courses/:idはvariant=viewerを維持し、AppPageShellはviewerでは子をそのまま返す |
+| RSC | ServerAppShellはpathが/videosまたは/videos/coursesに完全一致した場合だけbrowse。講座詳細・共有講座のrouteはそれぞれ既存のServerCourseDetail・ServerSharedCourseViewを返す |
+| 共通ヘッダー | AppHeaderViewのskipはbrowseとskipLabelがある場合だけ表示。言語フォーカス退出の動作もAppNavではsidebarモードに限定する |
+| CSS | digital-site.cssの追加はsite-header-browse、browse-search-shell、新規の検索フォーム用クラスが対象。既存のチャット・viewer用の共通規則を置換していない |
+| 共通フォーム | TagCreateDialog・TagSelector・説明Textareaの閲覧画面向け変更はinline／browse opt-in。既存呼び出しの既定値は維持する |
+
+この差分検査は、実端末のチャット操作や最終headの全幅画像比較に代わる証拠ではない。以前のe2dc42b3との390px／1440pxのfixture比較も、merge-baseとの直接比較とは区別したまま記録する。
