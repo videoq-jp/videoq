@@ -72,7 +72,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
     reset,
   } = useVideoUpload();
   const { t } = useTranslation();
-  const { tags, createTag } = useTags({ enabled: isOpen });
+  const { tags, createTag, isLoading: tagsLoading, loadError: tagsLoadError, refetch: refetchTags } = useTags({ enabled: isOpen });
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -283,6 +283,8 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                   )}
 
                   <TagSelector
+                    browse={inline}
+                    catalog={inline ? { loading: tagsLoading, error: tagsLoadError, retry: async () => (await refetchTags()).isSuccess } : undefined}
                     tags={tags}
                     selectedTagIds={tagIds}
                     onToggle={handleTagToggle}

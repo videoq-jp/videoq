@@ -1,0 +1,28 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { TagSelector } from '../TagSelector'
+
+it('preserves an outside focus target and selected tags when reloading finishes', async () => {
+  let finish!: (success: boolean) => void
+  const retry = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve }))
+  const onToggle = vi.fn()
+  const tags = [{ id: 1, name: 'Selected tag', color: 'blue', video_count: 1, created_at: '2026-12-05' }]
+  const view = (error: string | null) => <>
+    <button type="button">Other form action</button>
+    <TagSelector browse tags={tags} selectedTagIds={[1]} onToggle={onToggle} catalog={{ loading: false, error, retry }} />
+  </>
+  const { rerender } = render(view('Catalog unavailable'))
+  const reload = screen.getByRole('button', { name: 'tags.selector.retry' })
+  reload.focus()
+  fireEvent.click(reload)
+  expect(retry).toHaveBeenCalledTimes(1)
+  const outside = screen.getByRole('button', { name: 'Other form action' })
+  outside.focus()
+  await act(async () => {
+    rerender(view(null))
+    finish(true)
+  })
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'tags.selector.retry' })).not.toBeInTheDocument())
+  expect(outside).toHaveFocus()
+  expect(screen.getByRole('button', { name: 'Selected tag' })).toHaveAttribute('aria-pressed', 'true')
+  expect(onToggle).not.toHaveBeenCalled()
+})

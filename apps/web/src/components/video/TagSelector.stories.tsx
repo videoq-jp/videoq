@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { englishTags, longTag, manyTags, tags } from '../../../.storybook/fixtures/tags';
 import { TagSelector } from './TagSelector';
@@ -78,4 +78,33 @@ export const CreateNew: Story = {
 export const EnglishMobile: Story = {
   args: { tags: englishTags, selectedTagIds: [1, 2] },
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
+export const BrowseShortAndLongNamesMobile: Story = {
+  args: { browse: true, tags: [...tags, longTag, { ...tags[0], id: 9000, name: 'x' }] },
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  async play({ canvas, canvasElement, args }) {
+    for (const tag of args.tags) {
+      const bounds = canvas.getByRole('button', { name: tag.name }).getBoundingClientRect();
+      await expect(bounds.width).toBeGreaterThanOrEqual(44);
+      await expect(bounds.height).toBeGreaterThanOrEqual(44);
+    }
+    const root = canvasElement.ownerDocument.documentElement;
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+  },
+};
+export const BrowseDisabled: Story = { ...Disabled, args: { ...Disabled.args, browse: true } };
+export const BrowseCachedCatalogFailure: Story = {
+  args: { browse: true, selectedTagIds: [tags[0].id], catalog: { loading: false, error: 'Tag catalog unavailable', retry: fn().mockResolvedValue(false) } },
+  async play({ canvas, userEvent, args }) {
+    const selected = canvas.getByRole('button', { name: tags[0].name });
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('alert')).toHaveTextContent('Tag catalog unavailable');
+    const retry = canvas.getByRole('button', { name: i18n.t('tags.selector.retry') });
+    await userEvent.click(retry);
+    await waitFor(() => expect(retry).toHaveAttribute('aria-busy', 'false'));
+    await expect(args.catalog!.retry).toHaveBeenCalledTimes(1);
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await expect(retry).toHaveFocus();
+    await expect(args.onToggle).not.toHaveBeenCalled();
+  },
 };

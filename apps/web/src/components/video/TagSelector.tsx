@@ -5,6 +5,9 @@ import { ChipLabel } from '@/components/ui/chip-label';
 import { Label } from '@/components/ui/label';
 import { resolveTagChipColor } from '@/lib/tagColors';
 import { cn } from '@/lib/digital-agency/cn';
+import { useId, useRef, useState } from 'react';
+import { BrowseProgress } from './BrowseProgress';
+import { ErrorMessage } from '@/components/auth/ErrorMessage';
 
 interface TagSelectorProps {
   tags: Tag[];
@@ -12,6 +15,8 @@ interface TagSelectorProps {
   onToggle: (tagId: number) => void;
   onCreateNew?: () => void;
   disabled?: boolean;
+  browse?: boolean;
+  catalog?: { loading: boolean; error: string | null; retry: () => Promise<boolean> };
 }
 
 export function TagSelector({
@@ -20,13 +25,31 @@ export function TagSelector({
   onToggle,
   onCreateNew,
   disabled = false,
+  browse = false,
+  catalog,
 }: TagSelectorProps) {
   const { t } = useTranslation();
+  const labelId = useId();
+  const pendingId = useId();
+  const group = useRef<HTMLDivElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const [retrying, setRetrying] = useState(false);
+  const pending = !!catalog?.loading || retrying;
+  const retry = async () => {
+    if (!catalog || pending) return;
+    setRetrying(true);
+    try {
+      const succeeded = await catalog.retry();
+      if (succeeded && (document.activeElement === retryButton.current || document.activeElement === document.body)) group.current?.focus();
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   return (
-    <div className="space-y-1.5">
+    <div ref={group} role={browse ? 'group' : undefined} aria-labelledby={browse ? labelId : undefined} tabIndex={browse ? -1 : undefined} className={cn('space-y-1.5', browse && 'app-focus')}>
       <div className="flex items-center justify-between gap-3">
-        <Label size="sm" className="text-solid-gray-700">
+        <Label id={browse ? labelId : undefined} size="sm" className="text-solid-gray-700">
           {t('tags.selector.label')}
         </Label>
         {onCreateNew && (
@@ -36,13 +59,17 @@ export function TagSelector({
             size="xs"
             onClick={onCreateNew}
             disabled={disabled}
-            className="min-w-0 px-1"
+            className={browse ? 'min-h-11' : 'min-w-0 px-1'}
           >
             + {t('tags.selector.createNew')}
           </Button>
         )}
       </div>
-      <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-2">
+      {catalog?.error && <ErrorMessage title={t('tags.selector.loadFailed')} message={catalog.error} iconLabel={t('common.notificationTypes.error')} />}
+      {pending && <div id={pendingId}><BrowseProgress inline label={t('tags.selector.loading')} /></div>}
+      {(catalog?.error || retrying) && <Button ref={retryButton} type="button" variant="outline" aria-disabled={pending} aria-busy={pending}
+        aria-describedby={pending ? pendingId : undefined} onClick={() => { void retry(); }}>{t('tags.selector.retry')}</Button>}
+      {(tags.length > 0 || !(pending || catalog?.error)) && <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-2">
         {tags.length === 0 ? (
           <p className="text-std-17N-170 text-solid-gray-600">{t('tags.selector.noTags')}</p>
         ) : (
@@ -56,6 +83,7 @@ export function TagSelector({
                 disabled={disabled}
                 className={cn(
                   'rounded-8 transition-opacity focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:ring-2 focus-visible:ring-yellow-300',
+                  browse && 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center',
                   isSelected ? (disabled ? 'ring-2 ring-solid-gray-300 ring-offset-2' : 'ring-2 ring-key-900 ring-offset-2') : (disabled ? '' : 'hover:bg-solid-gray-50'),
                   disabled ? 'cursor-not-allowed' : 'cursor-pointer',
                 )}
@@ -64,7 +92,7 @@ export function TagSelector({
                 <ChipLabel
                   variant={isSelected ? 'filled-1' : 'outlined'}
                   color={resolveTagChipColor(tag.color)}
-                  className={cn('min-h-0 text-oln-14N-100', disabled && 'border-solid-gray-300 bg-solid-gray-50 text-solid-gray-420 forced-colors:border-[GrayText] forced-colors:text-[GrayText]')}
+                  className={cn('min-h-0 text-oln-14N-100', browse && 'max-w-full whitespace-normal', disabled && 'border-solid-gray-300 bg-solid-gray-50 text-solid-gray-420 forced-colors:border-[GrayText] forced-colors:text-[GrayText]')}
                 >
                   {tag.name}
                 </ChipLabel>
@@ -72,7 +100,7 @@ export function TagSelector({
             );
           })
         )}
-      </div>
+      </div>}
     </div>
   );
 }

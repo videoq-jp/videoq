@@ -69,7 +69,10 @@
     "selector": {
       "label": "タグ",
       "createNew": "新規タグ作成",
-      "noTags": "利用可能なタグがありません"
+      "noTags": "利用可能なタグがありません",
+      "loading": "タグを読み込んでいます…",
+      "loadFailed": "タグを読み込めませんでした。",
+      "retry": "タグを再取得"
     },
     "create": {
       "title": "新規タグ作成",

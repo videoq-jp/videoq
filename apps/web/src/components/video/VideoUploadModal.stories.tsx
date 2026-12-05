@@ -9,8 +9,9 @@ import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from 
 import { installUploadFixture, uploadError, uploadRequest, type UploadScenario } from '../../../.storybook/mocks/videoUpload';
 import { VideoUploadModal } from './VideoUploadModal';
 
-interface ModalScenario extends UploadScenario { tags?: typeof tags; tagResult?: 'pending' | 'retry' }
+interface ModalScenario extends UploadScenario { tags?: typeof tags; tagResult?: 'pending' | 'retry'; catalogResult?: 'pending' | 'retry' }
 const createTagRequest = fn();
+const tagCatalogRequest = fn();
 const fileName = '線形代数の講義.mp4';
 const youtubeUrl = 'https://www.youtube.com/watch?v=storybook01';
 const createTagName = '演習資料';
@@ -33,9 +34,16 @@ const meta = {
     const cleanup = installUploadFixture(scenario);
     let rows = structuredClone(scenario.tags ?? tags);
     let attempts = 0;
+    let catalogAttempts = 0;
     createTagRequest.mockClear();
+    tagCatalogRequest.mockClear();
     msw.use(trpcHandler([
-      trpcQuery('tags.list', () => success({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } })),
+      trpcQuery('tags.list', () => {
+        tagCatalogRequest(); catalogAttempts++;
+        if (scenario.catalogResult === 'pending') return pending();
+        if (scenario.catalogResult === 'retry' && catalogAttempts === 1) return failure('Tag catalog unavailable');
+        return success({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } });
+      }),
       trpcMutation('tags.create', input => {
         createTagRequest(input); attempts++;
         if (scenario.tagResult === 'pending') return pending();
@@ -47,12 +55,12 @@ const meta = {
     ]));
     return cleanup;
   },
-  async play({ canvas, userEvent, args }) {
+  async play({ canvas, userEvent, args, parameters }) {
     const role = args.inline ? 'region' : 'dialog';
     if (!canvas.queryByRole(role)) await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.upload.title') }));
     const dialog = within(await canvas.findByRole(role, { name: i18n.t('videos.upload.title') }));
     await expect(dialog.getByRole('heading')).toHaveFocus();
-    await dialog.findByRole('button', { name: (i18n.language === 'en' ? /線形代数|Linear algebra/ : '線形代数') });
+    if (!parameters.uploadModal?.catalogResult) await dialog.findByRole('button', { name: (i18n.language === 'en' ? /線形代数|Linear algebra/ : '線形代数') });
   },
 } satisfies Meta<typeof VideoUploadModal>;
 export default meta;
@@ -177,6 +185,42 @@ export const InlineTagEnterDoesNotUpload: Story = {
     await expect(title).toHaveValue('Preserved video draft');
     await expect(upload.getByRole('button', { name: `+ ${i18n.t('tags.selector.createNew')}` })).toHaveFocus();
   },
+};
+export const InlineTagCatalogLoading: Story = {
+  args: { inline: true },
+  parameters: { uploadModal: { catalogResult: 'pending' } satisfies ModalScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    await expect(await panel.findByRole('progressbar', { name: i18n.t('tags.selector.loading') })).toBeVisible();
+    await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
+    const title = panel.getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false, selector: 'input' });
+    await context.userEvent.type(title, 'Draft retained while tags load');
+    await expect(title).toHaveValue('Draft retained while tags load');
+    await expect(uploadRequest).not.toHaveBeenCalled();
+  },
+};
+export const InlineTagCatalogFailureRetry: Story = {
+  args: { inline: true },
+  parameters: { uploadModal: { catalogResult: 'retry' } satisfies ModalScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    const title = panel.getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false, selector: 'input' });
+    await context.userEvent.type(title, 'Draft retained on tag retry');
+    await expect(await panel.findByRole('alert')).toHaveTextContent('Tag catalog unavailable');
+    await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('tags.selector.retry') }));
+    await expect(await panel.findByRole('button', { name: tags[0].name })).toBeVisible();
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await expect(title).toHaveValue('Draft retained on tag retry');
+    await expect(tagCatalogRequest).toHaveBeenCalledTimes(2);
+    await expect(uploadRequest).not.toHaveBeenCalled();
+  },
+};
+export const InlineTagCatalogFailureRetryEnglishMobile: Story = {
+  ...InlineTagCatalogFailureRetry,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
 };
 export const FileSelected: Story = { async play(context) {
   const dialog = await fillFile(context);

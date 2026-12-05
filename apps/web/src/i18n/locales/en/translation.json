@@ -69,7 +69,10 @@
     "selector": {
       "label": "Tags",
       "createNew": "Create new tag",
-      "noTags": "No available tags"
+      "noTags": "No available tags",
+      "loading": "Loading tags…",
+      "loadFailed": "Tags could not be loaded.",
+      "retry": "Reload tags"
     },
     "create": {
       "title": "Create New Tag",
