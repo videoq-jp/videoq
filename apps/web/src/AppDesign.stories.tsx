@@ -245,7 +245,7 @@ export const CreateCourseDialog: Story = {
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
     const name = within(dialog).getAllByRole('textbox')[0];
     await expect(name).toHaveAccessibleDescription(i18n.t('videos.courses.nameHint', { max: 255 }));
-    await expect(name).toHaveAttribute('maxlength', '255');
+    await expect(name).not.toHaveAttribute('maxlength');
     const hint = within(dialog).getByText(i18n.t('videos.courses.nameHint', { max: 255 }));
     await expect(hint.getBoundingClientRect().bottom).toBeLessThanOrEqual(name.getBoundingClientRect().top);
   },

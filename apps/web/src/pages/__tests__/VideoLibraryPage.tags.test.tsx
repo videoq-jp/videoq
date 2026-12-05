@@ -37,7 +37,7 @@ async function startDeletion() {
   fireEvent.click(await screen.findByTestId('delete-tag-1'))
   fireEvent.click(screen.getByTestId('confirm-delete-1'))
   await waitFor(() => expect(deleteTag).toHaveBeenCalledWith({ id: 1 }))
-  await waitFor(() => expect(screen.getByTestId('confirm-delete-1')).toBeDisabled())
+  await waitFor(() => expect(screen.getByTestId('confirm-delete-1')).toHaveAttribute('aria-disabled', 'true'))
 }
 
 describe('VideoLibraryPage tag deletion lifecycle', () => {
@@ -62,7 +62,7 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
       try {
         await startDeletion()
         const modal = screen.getByRole('region', { name: 'tags.management.title' })
-        expect.soft(screen.getByRole('button', { name: 'common.actions.close' })).toBeDisabled()
+        expect.soft(screen.getByRole('button', { name: 'common.actions.close' })).toHaveAttribute('aria-disabled', 'true')
 
         requestClose(closeMethod)
         expect.soft(modal).toBeInTheDocument()
@@ -72,7 +72,9 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent('Failed to delete tag')
         expect(deleteTag).toHaveBeenCalledTimes(1)
         expect(screen.getByTestId('confirm-delete-1')).not.toBeDisabled()
+        expect(screen.getByTestId('confirm-delete-1')).not.toHaveAttribute('aria-disabled', 'true')
         expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toBeDisabled()
+        expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toHaveAttribute('aria-disabled', 'true')
 
         requestClose(closeMethod)
         if (closeMethod === 'Escape') {
@@ -85,6 +87,7 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
         expect(screen.getByRole('region', { name: 'tags.management.title' })).toBeInTheDocument()
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(screen.getByTestId('delete-tag-1')).not.toBeDisabled()
+        expect(screen.getByTestId('delete-tag-1')).not.toHaveAttribute('aria-disabled', 'true')
         expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
       } finally {
         log.mockRestore()
@@ -103,6 +106,7 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
     await waitFor(() => expect(within(modal).queryByText('Tag 1')).not.toBeInTheDocument())
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toHaveAttribute('aria-disabled', 'true')
 
     requestClose('close button')
     expect(modal).not.toBeInTheDocument()
