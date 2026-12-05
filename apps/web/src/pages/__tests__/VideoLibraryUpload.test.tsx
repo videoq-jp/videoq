@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { apiClient } from '@/lib/api'
 import { useAuthSession } from '@/lib/authSession'
 import VideoLibraryPage from '../VideoLibraryPage'
@@ -69,15 +69,25 @@ describe('video library uploads', () => {
         })
       } else {
         fireEvent.click(within(dialog).getByRole('button', { name: 'videos.upload.modes.youtube' }))
-        fireEvent.change(within(dialog).getByLabelText(/videos.upload.youtubeUrlLabel/), {
-          target: { value: 'https://www.youtube.com/watch?v=abcdef12345' },
-        })
-        fireEvent.change(within(dialog).getByLabelText(/videos.upload.fieldLabels.title/), {
-          target: { value: video.title },
-        })
+        const url = within(dialog).getByLabelText(/videos.upload.youtubeUrlLabel/)
+        const title = within(dialog).getByLabelText(/videos.upload.fieldLabels.title/)
+        const form = url.closest('form')!
+        act(() => form.requestSubmit())
+        expect(within(dialog).getAllByRole('alert')).toHaveLength(2)
+        expect(url).toHaveFocus()
+        expect(upload).not.toHaveBeenCalled()
+        fireEvent.change(title, { target: { value: video.title } })
+        fireEvent.change(url, { target: { value: 'missing-scheme' } })
+        act(() => form.requestSubmit())
+        expect(within(dialog).getByRole('alert')).toHaveTextContent('videos.upload.validation.urlFormat')
+        expect(upload).not.toHaveBeenCalled()
+        fireEvent.change(url, { target: { value: 'https://www.youtube.com/watch?v=abcdef12345' } })
+        expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
+        expect(title).toHaveValue(video.title)
       }
       const submit = within(dialog).getByRole('button', { name: source === 'file' ? 'videos.upload.compression.submit' : 'videos.upload.upload' })
-      fireEvent.submit(submit.closest('form')!)
+      if (source === 'youtube') act(() => submit.closest('form')!.requestSubmit())
+      else fireEvent.submit(submit.closest('form')!)
       await screen.findByText('videos.upload.success')
       await screen.findByText(video.title)
       await waitFor(() => expect(submit).toBeEnabled())

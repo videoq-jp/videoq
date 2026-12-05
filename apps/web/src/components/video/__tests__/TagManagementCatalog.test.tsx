@@ -33,3 +33,29 @@ it('reloads a failed catalog without stealing focus from another page action', a
     log.mockRestore()
   }
 })
+
+it('returns to the renamed tag after the real cache reorders the catalog', async () => {
+  let rows = [
+    { id: 1, name: 'Zeta', color: 'blue', video_count: 0, created_at: '2026-12-05' },
+    { id: 2, name: 'Middle', color: 'green', video_count: 0, created_at: '2026-12-05' },
+  ]
+  const rename = vi.fn().mockImplementation(({ id, name }: { id: number; name: string }) => {
+    const updated = { ...rows.find(tag => tag.id === id)!, name }
+    rows = rows.map(tag => tag.id === id ? updated : tag)
+    return updated
+  })
+  globalThis.__setTrpcHandler('tags.list', () => ({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } }))
+  globalThis.__setTrpcHandler('tags.update', input => rename(input))
+  render(<TagManagementModal inline isOpen onClose={vi.fn()} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'tagEditing:rename: Zeta' }))
+  const input = screen.getByRole('textbox', { name: 'tags.create.nameLabel' })
+  expect(input).toHaveFocus()
+  fireEvent.change(input, { target: { value: '  Alpha  ' } })
+  fireEvent.submit(input.closest('form')!)
+  const renamed = await screen.findByRole('button', { name: 'tagEditing:rename: Alpha' })
+  await waitFor(() => expect(renamed).toHaveFocus())
+  expect(screen.getAllByRole('button', { name: /tagEditing:rename:/ }).map(button => button.getAttribute('aria-label')))
+    .toEqual(['tagEditing:rename: Alpha', 'tagEditing:rename: Middle'])
+  expect(rename).toHaveBeenCalledTimes(1)
+  expect(rename).toHaveBeenCalledWith({ id: 1, name: 'Alpha' })
+})

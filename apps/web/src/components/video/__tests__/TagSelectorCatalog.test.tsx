@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { TagSelector } from '../TagSelector'
+import { useState } from 'react'
 
 it('preserves an outside focus target and selected tags when reloading finishes', async () => {
   let finish!: (success: boolean) => void
@@ -25,4 +26,25 @@ it('preserves an outside focus target and selected tags when reloading finishes'
   expect(outside).toHaveFocus()
   expect(screen.getByRole('checkbox', { name: 'Selected tag' })).toBeChecked()
   expect(onToggle).not.toHaveBeenCalled()
+})
+
+it('keeps a controlled tag selection in sync with its checkbox', () => {
+  const toggle = vi.fn()
+  function Fixture() {
+    const [selected, setSelected] = useState<number[]>([])
+    return <TagSelector browse tags={[{ id: 1, name: 'Choice', color: 'blue', created_at: '2026-12-05' }]} selectedTagIds={selected}
+      onToggle={id => {
+        toggle(id)
+        setSelected(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])
+      }} />
+  }
+  render(<Fixture />)
+  const checkbox = screen.getByRole('checkbox', { name: 'Choice' })
+  fireEvent.click(checkbox)
+  expect(checkbox).toBeChecked()
+  fireEvent.click(checkbox)
+  expect(checkbox).not.toBeChecked()
+  expect(toggle).toHaveBeenCalledTimes(2)
+  expect(toggle).toHaveBeenNthCalledWith(1, 1)
+  expect(toggle).toHaveBeenNthCalledWith(2, 1)
 })
