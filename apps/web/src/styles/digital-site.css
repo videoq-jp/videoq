@@ -130,3 +130,7 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 .site-header-browse .site-header-nav { min-width: 0; max-width: 100%; flex-wrap: wrap; }
 .site-header-browse .site-header-toggle { max-width: 100%; text-wrap: wrap; }
 .site-header-browse .site-header-toggle > span:not(.site-header-toggle-icon):lang(ja) { min-width: 0; }
+/* The visible label may be compact; the actual target still meets 44 CSS px. */
+.site-header-browse .site-header-item,
+.site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"] { min-height: 2.75rem; }
+.site-header-browse .site-header-dropdown-link { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }

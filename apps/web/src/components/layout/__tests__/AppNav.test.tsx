@@ -26,6 +26,17 @@ function getPrimaryNav() {
 }
 
 describe('AppNav - disclosure focus and pending actions', () => {
+  it('closes the browse overlay when focus moves to page content without taking focus back', () => {
+    render(<><AppNav navigationMode="sidebar" /><button>Continue browsing</button></>)
+    const trigger = screen.getByRole('button', { name: 'navigation.menu' })
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const outside = screen.getByRole('button', { name: 'Continue browsing' })
+    act(() => outside.focus())
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(outside).toHaveFocus()
+  })
+
   it('returns focus to the menu trigger on Escape and backdrop dismissal', () => {
     render(<AppNav />)
     const trigger = screen.getByRole('button', { name: 'navigation.menu' })

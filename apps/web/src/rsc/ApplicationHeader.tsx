@@ -29,8 +29,12 @@ export function ApplicationHeader({ localeHrefs, children }: { localeHrefs: Reco
       buttons.current[open.menu ? 'menu' : 'language']?.focus();
     };
     const pointer = (event: MouseEvent) => { if (!languageRoot.current?.contains(event.target as Node)) setOpen(current => ({ ...current, language: false })); };
-    document.addEventListener('keydown', key); document.addEventListener('mousedown', pointer);
-    return () => { document.removeEventListener('keydown', key); document.removeEventListener('mousedown', pointer); };
+    const focus = (event: FocusEvent) => {
+      const header = root.current?.querySelector('header.site-header-browse');
+      if (open.menu && header && !header.contains(event.target as Node)) setOpen(current => ({ ...current, menu: false }));
+    };
+    document.addEventListener('keydown', key); document.addEventListener('mousedown', pointer); document.addEventListener('focusin', focus);
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('mousedown', pointer); document.removeEventListener('focusin', focus); };
   }, [open.language, open.menu]);
   useEffect(() => {
     const element = root.current?.querySelector('header');

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { ServerAppShell } from './ServerAppShell';
 import type { TFunction } from 'i18next';
@@ -7,13 +7,21 @@ vi.unmock('react-router');
 function mount() {
   const dictionary: Record<string, string> = { 'navigation.menu': 'Menu', 'navigation.closeMenu': 'Close menu', 'navigation.logout': 'Logout', 'navigation.videoLibrary': 'Library' };
   const t = ((key: string) => dictionary[key] ?? key) as TFunction;
-  const header = <ServerAppShell locale="en" path="/videos" search="?q=lecture" t={t} admin={false}><p>Contents</p></ServerAppShell>;
+  const header = <ServerAppShell locale="en" path="/videos" search="?q=lecture" t={t} admin={false}><p>Contents</p><button>Continue browsing</button></ServerAppShell>;
 
   const router = createMemoryRouter([{ path: '*', element: header }], { initialEntries: ['/en/videos?q=lecture#results'] });
   render(<RouterProvider router={router} />); return router;
 }
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe('server application masthead controls', () => {
+  it('closes the browse overlay when focus moves into the page and preserves that focus', () => {
+    mount(); const menu = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(menu); expect(menu).toHaveAttribute('aria-expanded', 'true');
+    const outside = screen.getByRole('button', { name: 'Continue browsing' });
+    act(() => outside.focus());
+    expect(menu).toHaveAttribute('aria-expanded', 'false'); expect(outside).toHaveFocus();
+  });
+
   it('retains the original menu, outside dismissal, Escape and focus return', () => {
     mount(); const menu = screen.getByRole('button', { name: 'Menu' });
     fireEvent.click(menu); expect(menu).toHaveAttribute('aria-expanded', 'true');

@@ -139,9 +139,16 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
         menuButtonRef.current?.focus();
       }
     };
+    const onFocusIn = (event: FocusEvent) => {
+      if (navigationMode === 'sidebar' && !headerRef.current?.contains(event.target as Node)) setIsMenuOpen(false);
+    };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isMenuOpen]);
+    document.addEventListener('focusin', onFocusIn);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('focusin', onFocusIn);
+    };
+  }, [isMenuOpen, navigationMode]);
 
   useEffect(() => {
     const header = headerRef.current;
