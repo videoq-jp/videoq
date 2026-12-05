@@ -75,6 +75,8 @@
       "title": "Create New Tag",
       "description": "Create a new tag to organize your videos.",
       "nameLabel": "Tag Name",
+      "nameHint": "Enter up to 50 characters.",
+      "nameRequired": "Enter a tag name.",
       "colorLabel": "Tag Color",
       "preview": "Preview",
       "previewPlaceholder": "Tag preview",

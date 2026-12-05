@@ -9,13 +9,13 @@ import { englishTags, longTag, tags } from '../../../.storybook/fixtures/tags';
 import { createTagError } from '../../../.storybook/fixtures/createDialogs';
 import { TagCreateDialog } from './TagCreateDialog';
 
-function TagCreateExample({ isOpen, onClose, onCreate }: ComponentProps<typeof TagCreateDialog>) {
+function TagCreateExample({ isOpen, onClose, onCreate, inline }: ComponentProps<typeof TagCreateDialog>) {
   const [open, setOpen] = useState(isOpen);
   const { t } = useTranslation();
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>{t('tags.create.title')}</Button>
-      <TagCreateDialog isOpen={open} onCreate={onCreate} onClose={() => { onClose(); setOpen(false); }} />
+      <TagCreateDialog inline={inline} isOpen={open} onCreate={onCreate} onClose={() => { onClose(); setOpen(false); }} />
     </>
   );
 }
@@ -29,11 +29,12 @@ const meta = {
   parameters: {
     docs: { description: { component: '実際のダイアログをボタンで開きます。作成はモックの成功・保留・失敗を使い、APIに接続しません。Creatingは保留状態を維持するため、ストーリーの再実行で初期化してください。失敗時は共通エラーバナーを表示し、入力を保持して再試行できます。' } },
   },
-  play: async ({ canvas, userEvent }) => {
-    if (!canvas.queryByRole('dialog')) {
+  play: async ({ canvas, userEvent, args }) => {
+    const role = args.inline ? 'region' : 'dialog';
+    if (!canvas.queryByRole(role)) {
       await userEvent.click(canvas.getByRole('button', { name: i18n.t('tags.create.title') }));
     }
-    const dialog = within(await canvas.findByRole('dialog', { name: i18n.t('tags.create.title') }));
+    const dialog = within(await canvas.findByRole(role, { name: i18n.t('tags.create.title') }));
     await expect(dialog.getByRole('heading')).toHaveFocus();
   },
 } satisfies Meta<typeof TagCreateExample>;
@@ -197,3 +198,60 @@ export const Failure: Story = {
   },
 };
 export const FailureMobile: Story = { ...Failure, globals: { locale: 'ja', viewport: { value: 'mobile', isRotated: false } } };
+
+export const InlineValidationAndRetry: Story = {
+  args: { inline: true, onCreate: fn() },
+  beforeEach: ({ args }) => { mocked(args.onCreate).mockRejectedValueOnce(new Error(createTagError)).mockResolvedValue(undefined); },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region', { name: i18n.t('tags.create.title') }));
+    const input = panel.getByRole('textbox', { name: i18n.t('tags.create.nameLabel') });
+    const create = panel.getByRole('button', { name: i18n.t('common.actions.create') });
+    await expect(context.canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    await expect(create).toBeEnabled();
+    await expect(input).toHaveAttribute('aria-required', 'true');
+    await expect(input).toHaveAccessibleDescription(i18n.t('tags.create.nameHint'));
+    await context.userEvent.type(input, '   ');
+    await context.userEvent.click(create);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(panel.getByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+    await context.userEvent.clear(input);
+    await context.userEvent.type(input, `  ${tags[0].name}  `);
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+    await context.userEvent.click(panel.getByRole('button', { name: colorLabel('green') }));
+    await context.userEvent.click(create);
+    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('tags.create.failed'));
+    await waitFor(async () => {
+      const bounds = panel.getByRole('alert').getBoundingClientRect();
+      await expect(bounds.top).toBeGreaterThanOrEqual(0);
+      await expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+    });
+    await expect(input).toHaveValue(`  ${tags[0].name}  `);
+    await expect(panel.getByRole('button', { name: colorLabel('green') })).toHaveAttribute('aria-pressed', 'true');
+    await expect(context.args.onCreate).toHaveBeenLastCalledWith(tags[0].name, 'green');
+    await context.userEvent.click(create);
+    await waitFor(() => expect(context.canvas.queryByRole('region', { name: i18n.t('tags.create.title') })).not.toBeInTheDocument());
+    await expect(context.args.onCreate).toHaveBeenCalledTimes(2);
+    await expect(context.canvas.getByRole('button', { name: i18n.t('tags.create.title') })).toHaveFocus();
+  },
+};
+export const InlineValidationAndRetryEnglishMobile: Story = {
+  ...InlineValidationAndRetry,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
+export const InlineCreating: Story = {
+  args: { inline: true, onCreate: fn() },
+  beforeEach: ({ args }) => { mocked(args.onCreate).mockImplementation(() => new Promise(() => {})); },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region', { name: i18n.t('tags.create.title') }));
+    await context.userEvent.type(panel.getByRole('textbox'), tags[0].name);
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.create') }));
+    const pending = panel.getByRole('button', { name: i18n.t('common.actions.creating') });
+    await expect(pending).toBeDisabled();
+    await expect(pending).toHaveAttribute('aria-busy', 'true');
+    await expect(pending.querySelector('[data-indicator="static"]')!.getAnimations({ subtree: true })).toHaveLength(0);
+  },
+};

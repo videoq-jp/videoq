@@ -1,6 +1,6 @@
 import { BrowseFormSurface } from './BrowseFormSurface';
 import { BrowseProgressIcon } from './BrowseProgress';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { MessageAlert } from '@/components/common/MessageAlert';
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SupportText } from '@/components/ui/support-text';
 import {
   DEFAULT_TAG_CHIP_COLOR,
   TAG_CHIP_COLORS,
@@ -36,12 +37,19 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
   const [color, setColor] = useState<TagChipColor>(DEFAULT_TAG_CHIP_COLOR);
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const errorNotice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (inline && createError) errorNotice.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+  }, [inline, createError]);
 
   const handleClose = () => {
     if (!isCreating) {
       // Restore native dialog focus before the parent can unmount it.
       dialog.dialogProps.ref.current?.close();
       setCreateError(false);
+      setNameError(false);
       setName('');
       setColor(DEFAULT_TAG_CHIP_COLOR);
       onClose();
@@ -59,9 +67,14 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
   });
 
   const handleCreate = async () => {
-    if (!name.trim()) return;
-
+    if (isCreating) return;
     setCreateError(false);
+    if (!name.trim()) {
+      if (inline) { setNameError(true); nameInput.current?.focus(); }
+      return;
+    }
+    setNameError(false);
+
     setIsCreating(true);
     try {
       await onCreate(name.trim(), color);
@@ -93,20 +106,28 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
             {t('tags.create.description')}
           </p>
 
-          {createError && <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} className="mb-4" message={t('tags.create.failed')} />}
+          {createError && <div ref={errorNotice}><MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} className="mb-4" message={t('tags.create.failed')} /></div>}
 
           <div className="space-y-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="tag-name">{t('tags.create.nameLabel')}</Label>
+              <Label htmlFor="tag-name">{t('tags.create.nameLabel')}
+                {inline && <span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span>}
+              </Label>
+              {inline && <SupportText id="tag-name-hint">{t('tags.create.nameHint')}</SupportText>}
               <Input
                 id="tag-name"
+                ref={nameInput}
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setNameError(false); }}
+                aria-required={inline ? true : undefined}
+                isError={inline && nameError}
+                aria-describedby={inline ? `tag-name-hint${nameError ? ' tag-name-error' : ''}` : undefined}
                 disabled={isCreating}
                 maxLength={50}
                 blockSize="md"
               />
+              {inline && nameError && <p id="tag-name-error" role="alert" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
             </div>
 
             <div className="flex flex-col gap-2">
@@ -158,7 +179,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
             <Button type="button" variant="outline" onClick={handleClose} disabled={isCreating}>
               {t('common.actions.cancel')}
             </Button>
-            <Button type="button" onClick={() => { void handleCreate(); }} disabled={!name.trim() || isCreating}>
+            <Button type="button" onClick={() => { void handleCreate(); }} disabled={isCreating || (!inline && !name.trim())} aria-busy={inline ? isCreating : undefined}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
                   {inline ? <BrowseProgressIcon className="mr-2" /> : <InlineSpinner className="mr-2" />}

@@ -75,6 +75,8 @@
       "title": "新規タグ作成",
       "description": "動画を整理するための新しいタグを作成します。",
       "nameLabel": "タグ名",
+      "nameHint": "50文字以内で入力してください。",
+      "nameRequired": "タグ名を入力してください。",
       "colorLabel": "タグの色",
       "preview": "プレビュー",
       "previewPlaceholder": "タグプレビュー",
