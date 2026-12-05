@@ -68,7 +68,11 @@ type Context = Parameters<NonNullable<Story['play']>>[0];
 async function openList(context: Context, id = tags[0].id) {
   await meta.play(context);
   const dialog = within(context.canvas.getByRole(context.args.inline ? 'region' : 'dialog'));
-  await dialog.findByTestId(`delete-tag-${id}`);
+  const remove = await dialog.findByTestId(`delete-tag-${id}`);
+  if (context.args.inline) {
+    await expect(remove.getBoundingClientRect().width).toBeGreaterThanOrEqual(80);
+    await expect(remove.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  }
   return dialog;
 }
 async function confirmRow(context: Context, id = tags[0].id) {
@@ -210,11 +214,12 @@ export const LongNamesMobile: Story = {
   async play(context) {
     const dialog = await openList(context, longTag.id);
     await context.userEvent.click(dialog.getByTestId(`delete-tag-${longTag.id}`));
-    const content = context.canvas.getByRole('dialog').querySelector('[data-slot="dialog-content"]')!;
+    const content = context.canvas.getByRole(context.args.inline ? 'region' : 'dialog').querySelector('[data-slot="dialog-content"]')!;
     await expect(dialog.getByTestId(`confirm-delete-${longTag.id}`).getBoundingClientRect().right).toBeLessThanOrEqual(content.getBoundingClientRect().right);
     await expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
   },
 };
+export const InlineLongNamesMobile: Story = { ...LongNamesMobile, args: { inline: true } };
 export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
   parameters: { tagManagement: { tags: englishTags } satisfies TagScenario },

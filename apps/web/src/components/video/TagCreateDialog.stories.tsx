@@ -76,6 +76,11 @@ export const InlineEnterCreate: Story = {
     await meta.play(context);
     const panel = within(context.canvas.getByRole('region'));
     const name = panel.getByRole('textbox', { name: i18n.t('tags.create.nameLabel') });
+    for (const color of TAG_CHIP_COLORS) {
+      const bounds = panel.getByRole('button', { name: colorLabel(color) }).getBoundingClientRect();
+      await expect(bounds.width).toBeGreaterThanOrEqual(44);
+      await expect(bounds.height).toBeGreaterThanOrEqual(44);
+    }
     await context.userEvent.click(name);
     await context.userEvent.keyboard('{Enter}');
     await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));

@@ -230,7 +230,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                         }}
                         variant="text"
                         size="sm"
-                        className="min-w-9 px-2 text-solid-gray-600 hover:text-error-1"
+                        className={inline ? 'min-h-11 text-solid-gray-600 hover:text-error-1' : 'min-w-9 px-2 text-solid-gray-600 hover:text-error-1'}
                         onClick={() => setDeleteConfirmId(tag.id)}
                         disabled={busy || renameId !== null}
                         aria-describedby={hintFor(busy || renameId !== null)}
@@ -238,6 +238,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                         aria-label={`${t('common.actions.delete', 'Delete')}: ${tag.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
+                        {inline && t('common.actions.delete', 'Delete')}
                       </Button>
                     )}
                   </div>
