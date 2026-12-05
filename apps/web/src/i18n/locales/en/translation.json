@@ -5,6 +5,11 @@
   },
   "common": {
     "notProvided": "Not provided",
+    "notificationTypes": {
+      "error": "Error",
+      "success": "Success",
+      "warning": "Warning"
+    },
     "actions": {
       "backToHome": "Back to home",
       "backToList": "Back to list",

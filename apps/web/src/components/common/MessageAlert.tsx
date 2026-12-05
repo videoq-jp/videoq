@@ -9,6 +9,7 @@ interface MessageAlertProps {
   type: 'error' | 'success' | 'warning';
   role?: 'alert' | 'status';
   className?: string;
+  iconLabel?: string;
 }
 
 const typeMap: Record<MessageAlertProps['type'], NotificationBannerType> = {
@@ -20,7 +21,7 @@ const typeMap: Record<MessageAlertProps['type'], NotificationBannerType> = {
 // Immutable empty body is shared across Server-prepared alert variants.
 const emptyBody = <NotificationBannerBody />;
 
-export function MessageAlert({ message, type, role = 'alert', className }: MessageAlertProps) {
+export function MessageAlert({ message, type, role = 'alert', className, iconLabel }: MessageAlertProps) {
   return (
     <NotificationBanner
       bannerStyle="standard"
@@ -28,6 +29,7 @@ export function MessageAlert({ message, type, role = 'alert', className }: Messa
       title={message}
       role={role}
       className={className}
+      iconLabel={iconLabel}
     >
       {emptyBody}
     </NotificationBanner>

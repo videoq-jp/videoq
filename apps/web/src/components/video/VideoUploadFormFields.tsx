@@ -155,9 +155,9 @@ export function VideoUploadFormFields({
 
       {!hideNotices && (error === 'videos.upload.compression.canceled'
         ? <p role="status" className="text-dns-14N-130 text-solid-gray-700">{t(error)}</p>
-        : error && <MessageAlert type="error" message={t(error, { defaultValue: error, ...errorParams })} />)}
-      {!hideNotices && warning && <MessageAlert type="warning" role="status" message={t(warning, { defaultValue: warning })} />}
-      {!hideNotices && success && <MessageAlert type="success" role="status" message={t('videos.upload.success')} />}
+        : error && <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t(error, { defaultValue: error, ...errorParams })} />)}
+      {!hideNotices && warning && <MessageAlert type="warning" iconLabel={t('common.notificationTypes.warning')} role="status" message={t(warning, { defaultValue: warning })} />}
+      {!hideNotices && success && <MessageAlert type="success" iconLabel={t('common.notificationTypes.success')} role="status" message={t('videos.upload.success')} />}
       {compressedSizes && <p role="status" className="text-dns-14N-130 text-solid-gray-700">
         {t(compressedSizes.after < compressedSizes.before ? 'videos.upload.compression.saved' : 'videos.upload.compression.sizes', {
           before: (compressedSizes.before / 1024 ** 3).toFixed(2),

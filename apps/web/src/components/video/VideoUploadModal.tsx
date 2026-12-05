@@ -146,9 +146,9 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                   {(error || warning || success) && <div ref={noticeRef} className="scroll-my-2 space-y-4">
                     {error === 'videos.upload.compression.canceled'
                       ? <p role="status" className="text-std-16N-170 text-solid-gray-700">{t(error)}</p>
-                      : error && <MessageAlert type="error" message={t(error, { defaultValue: error, ...errorParams })} />}
-                    {warning && <MessageAlert type="warning" role="status" message={t(warning, { defaultValue: warning })} />}
-                    {success && <MessageAlert type="success" role="status" message={t('videos.upload.success')} />}
+                      : error && <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t(error, { defaultValue: error, ...errorParams })} />}
+                    {warning && <MessageAlert type="warning" iconLabel={t('common.notificationTypes.warning')} role="status" message={t(warning, { defaultValue: warning })} />}
+                    {success && <MessageAlert type="success" iconLabel={t('common.notificationTypes.success')} role="status" message={t('videos.upload.success')} />}
                   </div>}
                   <div className="flex border-b border-solid-gray-420">
                     {(['file', ...(features.youtube ? ['youtube'] as const : [])] as const).map((mode) => (

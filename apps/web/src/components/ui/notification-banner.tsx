@@ -132,6 +132,7 @@ type NotificationBannerProps = Omit<React.ComponentPropsWithoutRef<"div">, "titl
   type: NotificationBannerType
   title: React.ReactNode
   headingLevel?: NotificationBannerHeadingLevel
+  iconLabel?: string
 }
 
 const NotificationBanner = React.forwardRef<
@@ -139,7 +140,7 @@ const NotificationBanner = React.forwardRef<
   NotificationBannerProps
 >(
   (
-    { className, children, bannerStyle, type, title, headingLevel, ...props },
+    { className, children, bannerStyle, type, title, headingLevel, iconLabel, ...props },
     ref
   ) => {
     const Tag = headingLevel ?? "div"
@@ -165,6 +166,7 @@ const NotificationBanner = React.forwardRef<
           <NotificationBannerIcon
             className="justify-self-center mt-[calc(3/16*1rem)] size-7 max-w-none max-h-none desktop:size-11 desktop:-my-1"
             type={type}
+            {...(iconLabel === undefined ? {} : { 'aria-label': iconLabel })}
           />
           <span className="pt-[calc(3/16*1rem)] text-std-17B-170 text-solid-gray-900 desktop:text-std-20B-150 desktop:pt-0.5">
             {title}

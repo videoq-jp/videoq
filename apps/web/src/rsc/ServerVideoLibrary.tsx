@@ -36,7 +36,7 @@ export async function ServerVideoLibrary() {
       <ServerLibraryControls query={query} tags={tags} inputValue={new URL(scope.request.url).searchParams.get('q') ?? ''} t={t} />
     </>}
     <div data-results-frame className="min-h-96">
-      {model.listUnavailable ? <ErrorMessage message={t('common.messages.connectionFailed')} /> : empty ? <section className="py-10">
+      {model.listUnavailable ? <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} /> : empty ? <section className="py-10">
         <Heading size="20" hasChip className="mb-3"><HeadingTitle level="h2">{t('videos.list.emptyTitle')}</HeadingTitle></Heading>
         <p className="max-w-2xl text-std-17N-170 text-solid-gray-700">{t('videos.list.emptyDescription')}</p>
         <p className="mt-1 text-std-17N-170 text-solid-gray-700">{t('videos.list.emptyFormats')}</p>

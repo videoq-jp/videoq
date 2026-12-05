@@ -243,6 +243,11 @@ export const UploadFailedMobile: Story = {
 export const UploadFailedEnglishMobile: Story = {
   ...UploadFailedMobile,
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+  async play(context) {
+    await UploadFailedMobile.play!(context);
+    const notice = within(context.canvas.getByRole('dialog')).getByRole('alert');
+    await expect(within(notice).getByRole('img', { name: /^Error$/ })).toBeVisible();
+  },
 };
 export const FailureThenRetry: Story = {
   parameters: { uploadModal: { result: 'retry' } satisfies ModalScenario },

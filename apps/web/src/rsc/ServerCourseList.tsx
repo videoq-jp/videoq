@@ -26,7 +26,7 @@ export async function ServerCourseList() {
       <CourseResults subject={session.user.id} snapshot={scope.requestId} action={localizedPath('/videos/courses/_page', scope.locale)} locale={scope.locale}
         first={rows} hasNext={model.hasNext} unavailable={model.unavailable} list={<BrowseGrid />}
         joinedHeading={<Heading size="20" className="mb-3"><HeadingTitle level="h2">{t('videos.courses.joinedTitle')}</HeadingTitle></Heading>}
-        failure={<ErrorMessage message={t('common.messages.connectionFailed')} />}
+        failure={<ErrorMessage iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />}
         retry={<ButtonView type="button" variant="outline" size="sm" className="mt-3">{t('videos.courses.retryLoad')}</ButtonView>}
         loadingLabel={t('videos.courses.loadingMore')}
         empty={model.courses.length === 0 && !model.unavailable ? <div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">

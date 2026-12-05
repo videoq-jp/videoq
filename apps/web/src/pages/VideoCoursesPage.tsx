@@ -191,7 +191,7 @@ export default function VideoCoursesPage() {
       <div className="w-full">
         {(loadError || reorderError) && (
           <div className="mb-6">
-            <ErrorMessage message={loadError || reorderError} />
+            <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={loadError || reorderError} />
             {loadError && (
               <Button type="button" variant="outline" size="sm" onClick={() => { void retry(); }} disabled={isFetching} aria-busy={isFetching} className="mt-3">
                 {t('videos.courses.retryLoad')}

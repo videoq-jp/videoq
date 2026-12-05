@@ -16,6 +16,13 @@ describe('ErrorMessage', () => {
     expect(container.firstChild).toBeNull()
   })
 
+  it('preserves the heading and explanation while localizing the icon', () => {
+    render(<ErrorMessage message="Please try again" title="Could not load videos" iconLabel="Error" />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Error')
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load videos')
+    expect(screen.getByRole('alert')).toHaveTextContent('Please try again')
+  })
+
   it('should not render when message is empty string', () => {
     const { container } = render(<ErrorMessage message="" />)
 

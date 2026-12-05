@@ -91,7 +91,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate }: TagCreateDialogPr
             {t('tags.create.description')}
           </p>
 
-          {createError && <MessageAlert type="error" className="mb-4" message={t('tags.create.failed')} />}
+          {createError && <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} className="mb-4" message={t('tags.create.failed')} />}
 
           <div className="space-y-4">
             <div className="flex flex-col gap-2">

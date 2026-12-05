@@ -168,7 +168,7 @@ export default function VideoLibraryPage() {
           <BrowseProgress label={t('common.messages.loading')} />
         </div>
       ) : error ? (
-        <ErrorMessage message={error} />
+        <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={error} />
       ) : isLibraryEmpty ? (
         <section className="py-10">
           <Heading size="20" hasChip className="mb-3">

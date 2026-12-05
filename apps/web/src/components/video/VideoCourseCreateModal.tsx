@@ -94,7 +94,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
 
           <div className="space-y-4">
             {formError && (
-              <MessageAlert type="error" message={formError} />
+              <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={formError} />
             )}
 
             <div className="space-y-1.5">

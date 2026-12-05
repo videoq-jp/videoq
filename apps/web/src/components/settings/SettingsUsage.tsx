@@ -28,12 +28,12 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const failed = statistics.isError || courses.isError;
   const busy = retrying || statistics.isFetching || courses.isFetching;
   return <section id="usage" aria-label={t('home.usage.title')} className="scroll-mt-28">
-    {!loading && !user ? <MessageAlert type="error" message={t('common.messages.connectionFailed')} /> : <>
+    {!loading && !user ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} /> : <>
       <DashboardUsage title={t('home.usage.title')} description={t('home.usage.description')} items={usage}
         unlimitedLabel={t('quota.usage.unlimited')} loading={loading ? loadingIndicator : undefined}
-        notice={user?.is_over_quota ? <MessageAlert type="error" message={t('quota.errors.overQuota')} /> : undefined} />
+        notice={user?.is_over_quota ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('quota.errors.overQuota')} /> : undefined} />
       {failed || retrying ? <div className="space-y-4">
-        <MessageAlert type="error" message={t('common.messages.connectionFailed')} />
+        <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />
         <Button variant="outline" disabled={busy} aria-busy={busy}
           onClick={() => {
             if (busy) return;

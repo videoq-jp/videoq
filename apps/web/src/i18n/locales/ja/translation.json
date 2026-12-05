@@ -5,6 +5,11 @@
   },
   "common": {
     "notProvided": "設定されていません",
+    "notificationTypes": {
+      "error": "エラー",
+      "success": "成功",
+      "warning": "警告"
+    },
     "actions": {
       "backToHome": "ホームに戻る",
       "backToList": "一覧に戻る",

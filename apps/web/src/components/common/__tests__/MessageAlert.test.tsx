@@ -7,6 +7,14 @@ describe('MessageAlert', () => {
 
     expect(screen.getByText('Error occurred')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveAttribute('data-type', 'error')
+    expect(screen.getByRole('img')).toHaveAccessibleName('エラー')
+  })
+
+  it.each(['error', 'success', 'warning'] as const)('accepts a localized %s icon label without changing its message', type => {
+    render(<MessageAlert message="Notice content" type={type} iconLabel="Localized notification" role="status" />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Localized notification')
+    expect(screen.getByRole('status')).toHaveTextContent('Notice content')
+    expect(screen.getByRole('status')).not.toHaveAttribute('iconLabel')
   })
 
   it('should render success message', () => {
