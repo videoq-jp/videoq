@@ -1,0 +1,240 @@
+{
+  "source": "8296dd04",
+  "renderer": "Live Storybook with real browser pointer and keyboard events",
+  "limits": [
+    "Computed styles do not reveal native visited status.",
+    "No physical touch, native zoom or screen reader proof."
+  ],
+  "results": [
+    {
+      "width": 320,
+      "states": {
+        "normal": {
+          "title": {
+            "x": 49,
+            "y": 191.875,
+            "width": 222,
+            "height": 57.78125
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 254,
+            "height": 303.03125
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "active": false,
+          "focusVisible": false,
+          "outline": "oklab(0.668925 0.00320122 0.136672 / 0.5) none 3px",
+          "overflow": false
+        },
+        "hover": {
+          "title": {
+            "x": 49,
+            "y": 191.875,
+            "width": 222,
+            "height": 57.78125
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 254,
+            "height": 303.03125
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "3px",
+          "background": "rgba(0, 0, 0, 0)",
+          "active": false,
+          "focusVisible": false,
+          "outline": "oklab(0.668925 0.00320122 0.136672 / 0.5) none 3px",
+          "overflow": false
+        },
+        "active": {
+          "title": {
+            "x": 49,
+            "y": 191.875,
+            "width": 222,
+            "height": 57.78125
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 254,
+            "height": 303.03125
+          },
+          "color": "rgb(199, 71, 0)",
+          "underline": "underline",
+          "thickness": "1px",
+          "background": "rgba(0, 0, 0, 0)",
+          "active": true,
+          "focusVisible": false,
+          "outline": "oklab(0.668925 0.00320122 0.136672 / 0.5) none 3px",
+          "overflow": false
+        },
+        "focus": {
+          "title": {
+            "x": 49,
+            "y": 191.875,
+            "width": 222,
+            "height": 57.78125
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 254,
+            "height": 303.03125
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "auto",
+          "background": "rgb(255, 212, 61)",
+          "active": false,
+          "focusVisible": true,
+          "outline": "rgb(0, 0, 0) solid 4px",
+          "overflow": false
+        },
+        "keyboardActive": {
+          "title": {
+            "x": 49,
+            "y": 191.875,
+            "width": 222,
+            "height": 57.78125
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 254,
+            "height": 303.03125
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "auto",
+          "background": "rgb(255, 212, 61)",
+          "active": false,
+          "focusVisible": true,
+          "outline": "rgb(0, 0, 0) solid 4px",
+          "overflow": false
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "states": {
+        "normal": {
+          "title": {
+            "x": 49,
+            "y": 317.875,
+            "width": 446,
+            "height": 28.890625
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 478,
+            "height": 400.140625
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "auto",
+          "background": "rgba(0, 0, 0, 0)",
+          "active": false,
+          "focusVisible": false,
+          "outline": "oklab(0.668925 0.00320122 0.136672 / 0.5) none 3px",
+          "overflow": false
+        },
+        "hover": {
+          "title": {
+            "x": 49,
+            "y": 317.875,
+            "width": 446,
+            "height": 28.890625
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 478,
+            "height": 400.140625
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "3px",
+          "background": "rgba(0, 0, 0, 0)",
+          "active": false,
+          "focusVisible": false,
+          "outline": "oklab(0.668925 0.00320122 0.136672 / 0.5) none 3px",
+          "overflow": false
+        },
+        "active": {
+          "title": {
+            "x": 49,
+            "y": 317.875,
+            "width": 446,
+            "height": 28.890625
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 478,
+            "height": 400.140625
+          },
+          "color": "rgb(199, 71, 0)",
+          "underline": "underline",
+          "thickness": "1px",
+          "background": "rgba(0, 0, 0, 0)",
+          "active": true,
+          "focusVisible": false,
+          "outline": "oklab(0.668925 0.00320122 0.136672 / 0.5) none 3px",
+          "overflow": false
+        },
+        "focus": {
+          "title": {
+            "x": 49,
+            "y": 317.875,
+            "width": 446,
+            "height": 28.890625
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 478,
+            "height": 400.140625
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "auto",
+          "background": "rgb(255, 212, 61)",
+          "active": false,
+          "focusVisible": true,
+          "outline": "rgb(0, 0, 0) solid 4px",
+          "overflow": false
+        },
+        "keyboardActive": {
+          "title": {
+            "x": 49,
+            "y": 317.875,
+            "width": 446,
+            "height": 28.890625
+          },
+          "link": {
+            "x": 33,
+            "y": 33,
+            "width": 478,
+            "height": 400.140625
+          },
+          "color": "rgb(0, 17, 143)",
+          "underline": "underline",
+          "thickness": "auto",
+          "background": "rgb(255, 212, 61)",
+          "active": false,
+          "focusVisible": true,
+          "outline": "rgb(0, 0, 0) solid 4px",
+          "overflow": false
+        }
+      }
+    }
+  ]
+}

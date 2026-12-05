@@ -1,0 +1,373 @@
+{
+  "source": "8296dd04",
+  "renderer": "Live Storybook",
+  "method": "Read actual rectangles and CSS; compare non-overlapping footprints expanded to at least 24px. Does not replace WCAG exception review or physical device testing.",
+  "results": [
+    {
+      "kind": "grid",
+      "width": 320,
+      "overflow": false,
+      "rowGap": "34px",
+      "columnGap": "34px",
+      "padding": {
+        "top": "16px",
+        "right": "16px",
+        "bottom": "16px",
+        "left": "16px"
+      },
+      "cards": 6,
+      "first": {
+        "x": 33,
+        "y": 33,
+        "width": 239,
+        "height": 294.59375
+      }
+    },
+    {
+      "kind": "settings",
+      "width": 320,
+      "lang": "en",
+      "overflow": false,
+      "items": [
+        {
+          "text": "Usage",
+          "href": "#usage",
+          "rect": {
+            "x": 24,
+            "y": 234,
+            "width": 47.9375,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Account",
+          "href": "#account",
+          "rect": {
+            "x": 95.9375,
+            "y": 234,
+            "width": 62.21875,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Plan and billing",
+          "href": "#billing",
+          "rect": {
+            "x": 24,
+            "y": 258,
+            "width": 114.40625,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "YouTube imports",
+          "href": "#youtube",
+          "rect": {
+            "x": 24,
+            "y": 282,
+            "width": 125.96875,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Integrations",
+          "href": "#integrations",
+          "rect": {
+            "x": 173.96875,
+            "y": 282,
+            "width": 90.15625,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Home",
+          "href": "/en/",
+          "rect": {
+            "x": 22,
+            "y": 3727.375,
+            "width": 48.421875,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Pricing",
+          "href": "/en/pricing",
+          "rect": {
+            "x": 22,
+            "y": 3770.5625,
+            "width": 56.265625,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Guides",
+          "href": "/en/guides",
+          "rect": {
+            "x": 22,
+            "y": 3813.75,
+            "width": 56.625,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Terms of Service",
+          "href": "/en/terms",
+          "rect": {
+            "x": 22,
+            "y": 3856.9375,
+            "width": 130.859375,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Privacy Policy",
+          "href": "/en/privacy",
+          "rect": {
+            "x": 22,
+            "y": 3900.125,
+            "width": 108.671875,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Refund and Cancellation Policy",
+          "href": "/en/refund",
+          "rect": {
+            "x": 22,
+            "y": 3943.3125,
+            "width": 237.578125,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Legal notice (Japan)",
+          "href": "/en/legal",
+          "rect": {
+            "x": 22,
+            "y": 3986.5,
+            "width": 157.859375,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Sign in",
+          "href": "/en/login",
+          "rect": {
+            "x": 22,
+            "y": 4029.6875,
+            "width": 55.078125,
+            "height": 18
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Create account",
+          "href": "/en/signup",
+          "rect": {
+            "x": 22,
+            "y": 4072.875,
+            "width": 119.40625,
+            "height": 18
+          },
+          "decoration": "underline"
+        }
+      ],
+      "overlaps": []
+    },
+    {
+      "kind": "grid",
+      "width": 1440,
+      "overflow": false,
+      "rowGap": "34px",
+      "columnGap": "34px",
+      "padding": {
+        "top": "16px",
+        "right": "16px",
+        "bottom": "16px",
+        "left": "16px"
+      },
+      "cards": 6,
+      "first": {
+        "x": 33,
+        "y": 33,
+        "width": 312.75,
+        "height": 307.1875
+      }
+    },
+    {
+      "kind": "settings",
+      "width": 1440,
+      "lang": "en",
+      "overflow": false,
+      "items": [
+        {
+          "text": "Usage",
+          "href": "#usage",
+          "rect": {
+            "x": 117.5,
+            "y": 311,
+            "width": 47.9375,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Account",
+          "href": "#account",
+          "rect": {
+            "x": 189.4375,
+            "y": 311,
+            "width": 62.21875,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Plan and billing",
+          "href": "#billing",
+          "rect": {
+            "x": 275.65625,
+            "y": 311,
+            "width": 114.40625,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "YouTube imports",
+          "href": "#youtube",
+          "rect": {
+            "x": 414.0625,
+            "y": 311,
+            "width": 125.96875,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Integrations",
+          "href": "#integrations",
+          "rect": {
+            "x": 564.03125,
+            "y": 311,
+            "width": 90.15625,
+            "height": 16
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Home",
+          "href": "/en/",
+          "rect": {
+            "x": 616.65625,
+            "y": 3047.734375,
+            "width": 43.375,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Pricing",
+          "href": "/en/pricing",
+          "rect": {
+            "x": 616.65625,
+            "y": 3077.734375,
+            "width": 50.59375,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Guides",
+          "href": "/en/guides",
+          "rect": {
+            "x": 616.65625,
+            "y": 3107.734375,
+            "width": 50.796875,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Terms of Service",
+          "href": "/en/terms",
+          "rect": {
+            "x": 616.65625,
+            "y": 3137.734375,
+            "width": 116.96875,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Privacy Policy",
+          "href": "/en/privacy",
+          "rect": {
+            "x": 616.65625,
+            "y": 3167.734375,
+            "width": 97.3125,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Refund and Cancellation Policy",
+          "href": "/en/refund",
+          "rect": {
+            "x": 822.328125,
+            "y": 3047.734375,
+            "width": 165.84375,
+            "height": 31
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Legal notice (Japan)",
+          "href": "/en/legal",
+          "rect": {
+            "x": 822.328125,
+            "y": 3091.734375,
+            "width": 141.078125,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Sign in",
+          "href": "/en/login",
+          "rect": {
+            "x": 822.328125,
+            "y": 3121.734375,
+            "width": 49.5625,
+            "height": 17
+          },
+          "decoration": "underline"
+        },
+        {
+          "text": "Create account",
+          "href": "/en/signup",
+          "rect": {
+            "x": 822.328125,
+            "y": 3151.734375,
+            "width": 106.703125,
+            "height": 17
+          },
+          "decoration": "underline"
+        }
+      ],
+      "overlaps": []
+    }
+  ]
+}
