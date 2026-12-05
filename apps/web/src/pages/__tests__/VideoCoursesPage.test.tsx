@@ -186,7 +186,7 @@ describe('VideoCoursesPage', () => {
 
     expect(screen.queryByText('videos.courses.reorder')).not.toBeInTheDocument()
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => fireEvent.click(summary))
-    expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'videos.courses.dragHandle' })).toHaveLength(2)
     expect(screen.getByLabelText('videos.courses.moveUp {"name":"Course 1"}')).toHaveAccessibleDescription('videos.courses.orderFirst')
     expect(screen.getByLabelText('videos.courses.moveDown {"name":"Course 2"}')).toHaveAccessibleDescription('videos.courses.orderLast')
   })
@@ -271,7 +271,7 @@ describe('VideoCoursesPage', () => {
     expect(screen.getByText('videos.courses.joinedTitle')).toBeInTheDocument()
     expect(screen.getByText('videos.courses.memberBadge')).toBeInTheDocument()
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => fireEvent.click(summary))
-    expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'videos.courses.dragHandle' })).toHaveLength(2)
 
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))

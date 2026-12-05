@@ -37,18 +37,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const KeyboardReorder: Story = {
-  async play({ canvas, userEvent }) {
+  async play({ canvas, canvasElement, userEvent }) {
     for (const summary of await canvas.findAllByText(i18n.t('videos.courses.orderOptions'))) await userEvent.click(summary);
     const handles = await canvas.findAllByRole('button', { name: i18n.t('videos.courses.dragHandle') });
     await expect(handles).toHaveLength(2);
+    await expect(handles[0]).toHaveTextContent(i18n.t('videos.courses.dragHandle'));
+    await expect(handles[0]).toHaveAccessibleDescription(i18n.t('videos.courses.dragInstructions'));
     await expect(handles[0].getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
     await expect(handles[0].getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await expect(handles[0]).toHaveAttribute('aria-roledescription', i18n.t('videos.courses.dragRole'));
+    const live = () => canvasElement.ownerDocument.querySelector('[role="status"][aria-live="assertive"]');
     handles[0].focus();
     await userEvent.keyboard('{Tab}{Shift>}{Tab}{/Shift}');
     await expect(getComputedStyle(handles[0]).outline).toBe('rgb(0, 0, 0) solid 4px');
+    await userEvent.keyboard(' ');
+    await waitFor(() => expect(handles[0]).toHaveAttribute('aria-pressed', 'true'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(live()).toHaveTextContent(i18n.t('videos.courses.dragCanceled', { name: fixture[0].name })));
+    await expect(canvas.getAllByRole('button', { name: i18n.t('videos.courses.dragHandle') })[0]).toBe(handles[0]);
     const across = handles[1].getBoundingClientRect().left > handles[0].getBoundingClientRect().left;
     await userEvent.keyboard(' ');
     await waitFor(() => expect(handles[0]).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(live()).toHaveTextContent(i18n.t('videos.courses.dragStarted', { name: fixture[0].name })));
     await userEvent.keyboard(across ? '{ArrowRight}' : '{ArrowDown}');
     // Wait for the keyboard sensor's measured movement before dropping.
     await waitFor(async () => {
@@ -58,6 +68,7 @@ export const KeyboardReorder: Story = {
     await userEvent.keyboard(' ');
     await waitFor(() => expect(canvas.getAllByRole('button', { name: i18n.t('videos.courses.dragHandle') })[1]).toBe(handles[0]));
     await waitFor(() => expect(handles[0]).toHaveAttribute('aria-disabled', 'false'));
+    await waitFor(() => expect(live()).toHaveTextContent(i18n.t('videos.courses.dragDropped', { name: fixture[0].name })));
     await expect(handles[0]).toHaveFocus();
   },
 };

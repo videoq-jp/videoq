@@ -10,6 +10,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type Announcements,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -71,6 +72,7 @@ function SortableCourseRow({
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: course.id,
     disabled: isSortingDisabled,
+    attributes: { roleDescription: t('videos.courses.dragRole') },
   });
 
   const style = {
@@ -88,9 +90,9 @@ function SortableCourseRow({
       actions={canReorder ? <BrowseDisclosure title={t('videos.courses.orderOptions')}>
         <div className="flex flex-wrap items-center gap-4">
           <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners}
-            onClick={event => event.stopPropagation()} aria-disabled={isSortingDisabled} aria-describedby={isSortingDisabled ? noticeId : undefined}
-            className="app-focus inline-flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center rounded-4 text-solid-gray-600 cursor-grab active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:text-solid-gray-420"
-            aria-label={t('videos.courses.dragHandle')}><GripVertical className="h-5 w-5" aria-hidden="true" /></button>
+            onClick={event => event.stopPropagation()} aria-disabled={isSortingDisabled} aria-describedby={isSortingDisabled ? noticeId : attributes['aria-describedby']}
+            className="app-focus inline-flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center gap-2 rounded-4 px-3 py-2 text-std-16N-170 text-solid-gray-600 cursor-grab active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:text-solid-gray-420"
+            ><GripVertical className="h-5 w-5 shrink-0" aria-hidden="true" />{t('videos.courses.dragHandle')}</button>
           <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'up'); }} aria-disabled={isFirst || isSortingDisabled} aria-describedby={isFirst || isSortingDisabled ? noticeId : undefined} aria-label={t('videos.courses.moveUp', { name: course.name })}><ArrowUp className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveEarlier')}</Button>
           <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'down'); }} aria-disabled={isLast || isSortingDisabled} aria-describedby={isLast || isSortingDisabled ? noticeId : undefined} aria-label={t('videos.courses.moveDown', { name: course.name })}><ArrowDown className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveLater')}</Button>
         </div>
@@ -136,6 +138,29 @@ export default function VideoCoursesPage() {
     : null;
   const canReorder = visibleCourses.length > 1;
   const isSortingDisabled = !canReorder || reorderCoursesMutation.isPending;
+
+  const dragAnnouncements = useMemo<Announcements>(() => {
+    const name = (id: string | number) => visibleCourses.find(course => course.id === id)?.name;
+    return {
+      onDragStart: ({ active }) => {
+        const title = name(active.id);
+        return title ? t('videos.courses.dragStarted', { name: title }) : undefined;
+      },
+      onDragOver: ({ active, over }) => {
+        if (over?.id === active.id) return undefined;
+        const title = name(active.id), target = over && name(over.id);
+        return title ? t(target ? 'videos.courses.dragOver' : 'videos.courses.dragOutside', { name: title, target }) : undefined;
+      },
+      onDragEnd: ({ active, over }) => {
+        const title = name(active.id);
+        return title ? t(over ? 'videos.courses.dragDropped' : 'videos.courses.dragCanceled', { name: title }) : undefined;
+      },
+      onDragCancel: ({ active }) => {
+        const title = name(active.id);
+        return title ? t('videos.courses.dragCanceled', { name: title }) : undefined;
+      },
+    };
+  }, [t, visibleCourses]);
 
   const applyCourseOrder = (nextCourses: CourseListItem[]) => {
     const previousIds = orderedCourseIds;
@@ -238,7 +263,7 @@ export default function VideoCoursesPage() {
           </div>
         ) : (
           <>
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <DndContext accessibility={{ screenReaderInstructions: { draggable: t('videos.courses.dragInstructions') }, announcements: dragAnnouncements }} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               {visibleCourses.length > 0 ? (
                 <SortableContext
                   items={visibleCourses.map((course) => course.id)}
