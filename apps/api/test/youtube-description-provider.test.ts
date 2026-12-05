@@ -9,7 +9,7 @@ it('uses the fixed provider origin, validated identity, private header and bound
   expect(url).toBeInstanceOf(URL);
   expect((url as URL).href).toBe('https://transcriptapi.com/api/v2/youtube/video/metadata?video_url=abcdefghijk');
   expect((url as URL).href).not.toContain('private-canary');
-  expect(options).toMatchObject({ headers: { Authorization: 'Bearer private-canary' }, redirect: 'error', signal: expect.any(AbortSignal) });
+  expect(options).toMatchObject({ headers: { Authorization: 'Bearer private-canary' }, redirect: 'manual', signal: expect.any(AbortSignal) });
 });
 it('refuses invalid identities before sending a request', async () => {
   const fetcher = vi.fn<typeof fetch>();

@@ -9,7 +9,7 @@ export async function fetchYoutubeDescription(videoId: string, key: string, fetc
   if (!validDescriptionVideoId(videoId)) throw new YoutubeDescriptionImportError('INVALID_ID');
   const url = new URL('https://transcriptapi.com/api/v2/youtube/video/metadata');
   url.searchParams.set('video_url', videoId);
-  const response = await fetcher(url, { headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(10_000) });
+  const response = await fetcher(url, { headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
     await response.body?.cancel();
     throw new YoutubeDescriptionImportError(`HTTP_${response.status}`);
