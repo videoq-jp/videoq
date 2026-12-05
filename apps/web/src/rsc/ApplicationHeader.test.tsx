@@ -14,6 +14,18 @@ function mount() {
 }
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe('server application masthead controls', () => {
+  it('closes browse language choices on focus exit while preserving the new focus', () => {
+    mount();
+    const trigger = screen.getByRole('button', { name: 'Language' });
+    fireEvent.click(trigger);
+    act(() => screen.getByRole('link', { name: '日本語' }).focus());
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const outside = screen.getByRole('button', { name: 'Continue browsing' });
+    act(() => outside.focus());
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(outside).toHaveFocus();
+  });
+
   it('closes the browse overlay when focus moves into the page and preserves that focus', () => {
     mount(); const menu = screen.getByRole('button', { name: 'Menu' });
     fireEvent.click(menu); expect(menu).toHaveAttribute('aria-expanded', 'true');

@@ -26,6 +26,18 @@ function getPrimaryNav() {
 }
 
 describe('AppNav - disclosure focus and pending actions', () => {
+  it('closes browse language choices on focus exit without moving focus back', () => {
+    render(<><AppNav navigationMode="sidebar" /><button>Continue browsing</button></>);
+    const trigger = screen.getByRole('button', { name: 'Language' });
+    fireEvent.click(trigger);
+    act(() => screen.getByRole('link', { name: '日本語' }).focus());
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const outside = screen.getByRole('button', { name: 'Continue browsing' });
+    act(() => outside.focus());
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(outside).toHaveFocus();
+  });
+
   it('keeps browse filters in native language links and lets modified clicks use their destination', () => {
     globalThis.__setMockPathname('/videos');
     globalThis.__setMockSearchParams('?q=lecture&tags=2&ordering=title_asc');

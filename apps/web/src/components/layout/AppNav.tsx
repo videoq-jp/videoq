@@ -125,13 +125,18 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
         langButtonRef.current?.focus();
       }
     };
+    const onFocusIn = (event: FocusEvent) => {
+      if (navigationMode === 'sidebar' && !langRootRef.current?.contains(event.target as Node)) setIsLangOpen(false);
+    };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('focusin', onFocusIn);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('focusin', onFocusIn);
     };
-  }, [isLangOpen]);
+  }, [isLangOpen, navigationMode]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
