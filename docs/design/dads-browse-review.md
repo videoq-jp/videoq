@@ -351,3 +351,11 @@ Enter送信と削除ターゲットの修正を統合した611c1bbfで、Web全�
 設定の利用状況の再試行にも、処理中のnative disabledが残っていた。フォーカスできるaria-disabled・具体的な可視理由・describedbyへ変更し、Buttonの標準click拒否とbusy guardを併用する。成功時の利用状況regionへの復帰と、待機中に外へ移ったフォーカスを奪わない処理は維持する。タグ等の旧検証で設定も対応済みとは扱わない。
 
 この見出し・再試行修正後は関連単体46件・Storybook102件、Web型検査・対象Lintが成功した。全体テスト・通常ビルド・実読み上げは後続の確認として残す。
+
+### Current SPA input-contract clarification (53da2feb)
+
+The historical table above mentions RSC components; those entries remain historical, not deployed SPA proof. Current SPA entry points are `VideoUploadFormFields`/`VideoUploadModal`, `VideoCourseCreateModal`, `TagCreateDialog`, and `TagManagementModal` in inline mode.
+
+The current shared API contracts were traced directly through `packages/trpc/src/inputs/videos.ts`, `inputs/courses.ts`, and `text-value.ts`. Both video upload/YouTube creation and course creation use `textValueSchema` for descriptions. This schema rejects NUL but does not impose a length limit or trim free text. Thus an arbitrary description character limit/counter must not be added as a purported existing requirement. Title and course-name normalization are separate contracts. The pending YouTube Description feature PR is not treated as already merged into this design branch.
+
+Current inline upload description uses an optional visible label, four rows, vertical resize, readonly during submission, and the busy-description reference. These are source observations; they do not prove all invalid-content/error scenarios, native readonly interaction, real input methods, or accessibility conformance. SPA submission-error/retry checks for course creation, tag renaming and YouTube registration remain required where only historical RSC evidence exists. The previously recorded real-file SPA retry/cancel evidence has a different scope and does not replace them.
