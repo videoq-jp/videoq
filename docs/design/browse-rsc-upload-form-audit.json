@@ -1,0 +1,463 @@
+{
+  "source": "71a724d0",
+  "verifiedHead": "27f69b42",
+  "renderer": "Normal RSC build, synthetic videos.createYoutube and memberships.addTags API responses",
+  "limits": [
+    "No real YouTube download, persistence, transcription or production write verified.",
+    "No file upload or compression, real IME, touch or screen reader verification."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "height": 900,
+      "invalid": {
+        "length": 260,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊255文字以内で入力してください。5文字減らしてください。",
+        "live": false,
+        "lang": "ja",
+        "path": "/videos",
+        "overflow": false
+      },
+      "pending": {
+        "fields": [
+          {
+            "id": "youtube_url",
+            "value": "https://www.youtube.com/watch?v=abcdef12345",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "https:// から始まるYouTube動画のURLを入力してください。 アップロードの処理中のため変更できません。内容の選択とコピーはできます。"
+          },
+          {
+            "id": "youtube-title",
+            "value": "Local video ja 390",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "255文字以内で入力してください。 アップロードの処理中のため変更できません。内容の選択とコピーはできます。"
+          },
+          {
+            "id": "youtube-description",
+            "value": "Retained description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "アップロードの処理中のため変更できません。内容の選択とコピーはできます。"
+          }
+        ],
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "tags": "タグアップロードの処理中のため変更できません。内容の選択とコピーはできます。Research",
+        "checkboxes": 0,
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "values": [
+          "https://www.youtube.com/watch?v=abcdef12345",
+          "Local video ja 390",
+          "Retained description\nSecond line"
+        ],
+        "message": "Local YouTube registration failed",
+        "submitDisabled": null,
+        "selected": "true",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video ja 390",
+            "description": "Retained description\nSecond line"
+          }
+        },
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video ja 390",
+            "description": "Retained description\nSecond line"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/videos",
+        "search": "?source=final-upload-390",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "height": 900,
+      "invalid": {
+        "length": 260,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊255文字以内で入力してください。5文字減らしてください。",
+        "live": false,
+        "lang": "ja",
+        "path": "/videos",
+        "overflow": false
+      },
+      "pending": {
+        "fields": [
+          {
+            "id": "youtube_url",
+            "value": "https://www.youtube.com/watch?v=abcdef12345",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "https:// から始まるYouTube動画のURLを入力してください。 アップロードの処理中のため変更できません。内容の選択とコピーはできます。"
+          },
+          {
+            "id": "youtube-title",
+            "value": "Local video ja 1440",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "255文字以内で入力してください。 アップロードの処理中のため変更できません。内容の選択とコピーはできます。"
+          },
+          {
+            "id": "youtube-description",
+            "value": "Retained description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "アップロードの処理中のため変更できません。内容の選択とコピーはできます。"
+          }
+        ],
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "tags": "タグアップロードの処理中のため変更できません。内容の選択とコピーはできます。Research",
+        "checkboxes": 0,
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "values": [
+          "https://www.youtube.com/watch?v=abcdef12345",
+          "Local video ja 1440",
+          "Retained description\nSecond line"
+        ],
+        "message": "Local YouTube registration failed",
+        "submitDisabled": null,
+        "selected": "true",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video ja 1440",
+            "description": "Retained description\nSecond line"
+          }
+        },
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video ja 1440",
+            "description": "Retained description\nSecond line"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/videos",
+        "search": "?source=final-upload-1440",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "height": 900,
+      "invalid": {
+        "length": 260,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊Enter no more than 255 characters. Remove 5 characters.",
+        "live": false,
+        "lang": "en",
+        "path": "/en/videos",
+        "overflow": false
+      },
+      "pending": {
+        "fields": [
+          {
+            "id": "youtube_url",
+            "value": "https://www.youtube.com/watch?v=abcdef12345",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "Enter the complete YouTube video URL, including https://. These values cannot be edited while the upload is being processed. You can still select and copy them."
+          },
+          {
+            "id": "youtube-title",
+            "value": "Local video en 390",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "Enter up to 255 characters. These values cannot be edited while the upload is being processed. You can still select and copy them."
+          },
+          {
+            "id": "youtube-description",
+            "value": "Retained description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "These values cannot be edited while the upload is being processed. You can still select and copy them."
+          }
+        ],
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "tags": "TagsThese values cannot be edited while the upload is being processed. You can still select and copy them.Research",
+        "checkboxes": 0,
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "values": [
+          "https://www.youtube.com/watch?v=abcdef12345",
+          "Local video en 390",
+          "Retained description\nSecond line"
+        ],
+        "message": "Local YouTube registration failed",
+        "submitDisabled": null,
+        "selected": "true",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video en 390",
+            "description": "Retained description\nSecond line"
+          }
+        },
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video en 390",
+            "description": "Retained description\nSecond line"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/en/videos",
+        "search": "?source=final-upload-390",
+        "overflow": false
+      }
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "invalid": {
+        "length": 260,
+        "maxlength": null,
+        "invalid": "true",
+        "focus": true,
+        "message": "＊Enter no more than 255 characters. Remove 5 characters.",
+        "live": false,
+        "lang": "en",
+        "path": "/en/videos",
+        "overflow": false
+      },
+      "pending": {
+        "fields": [
+          {
+            "id": "youtube_url",
+            "value": "https://www.youtube.com/watch?v=abcdef12345",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "Enter the complete YouTube video URL, including https://. These values cannot be edited while the upload is being processed. You can still select and copy them."
+          },
+          {
+            "id": "youtube-title",
+            "value": "Local video en 1440",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "Enter up to 255 characters. These values cannot be edited while the upload is being processed. You can still select and copy them."
+          },
+          {
+            "id": "youtube-description",
+            "value": "Retained description\nSecond line",
+            "readOnly": true,
+            "disabled": false,
+            "border": "dashed",
+            "description": "These values cannot be edited while the upload is being processed. You can still select and copy them."
+          }
+        ],
+        "buttons": [
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          },
+          {
+            "disabled": false,
+            "aria": "true",
+            "described": true
+          }
+        ],
+        "tags": "TagsThese values cannot be edited while the upload is being processed. You can still select and copy them.Research",
+        "checkboxes": 0,
+        "dialog": false,
+        "overflow": false
+      },
+      "failed": {
+        "values": [
+          "https://www.youtube.com/watch?v=abcdef12345",
+          "Local video en 1440",
+          "Retained description\nSecond line"
+        ],
+        "message": "Local YouTube registration failed",
+        "submitDisabled": null,
+        "selected": "true",
+        "overflow": false
+      },
+      "calls": [
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video en 1440",
+            "description": "Retained description\nSecond line"
+          }
+        },
+        {
+          "0": {
+            "youtubeUrl": "https://www.youtube.com/watch?v=abcdef12345",
+            "title": "Local video en 1440",
+            "description": "Retained description\nSecond line"
+          }
+        }
+      ],
+      "attachments": [
+        {
+          "0": {
+            "videoId": 901,
+            "tagIds": [
+              3
+            ]
+          }
+        }
+      ],
+      "complete": {
+        "formClosed": true,
+        "path": "/en/videos",
+        "search": "?source=final-upload-1440",
+        "overflow": false
+      }
+    }
+  ]
+}
