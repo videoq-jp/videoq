@@ -6,6 +6,7 @@ import { QueryObserver, useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
 import { trackLandingEvent } from '@/lib/landingAnalytics'
 import { compressVideo } from '@/lib/videoCompression'
+import { ApiError } from '@/lib/api-error'
 
 vi.mock('@/lib/videoCompression', () => ({ compressVideo: vi.fn(), supportsVideoCompression: () => true }))
 
@@ -171,7 +172,7 @@ describe('useVideoUpload', () => {
     const source = new File(['original'], 'game.mkv', { type: 'video/matroska' })
     const dispose = vi.fn(async () => {})
     vi.mocked(compressVideo).mockResolvedValue({ file: new File(['small'], 'game.mp4', { type: 'video/mp4' }), dispose })
-    vi.mocked(apiClient.uploadVideo).mockRejectedValue(new Error('network failed'))
+    vi.mocked(apiClient.uploadVideo).mockRejectedValue(new ApiError('network failed', 'UPLOAD_TRANSFER_FAILED'))
     const { result } = renderHook(() => useVideoUpload())
     act(() => {
       result.current.handleFileChange({ target: { files: [source] } } as unknown as React.ChangeEvent<HTMLInputElement>)
@@ -181,6 +182,9 @@ describe('useVideoUpload', () => {
       await expect(result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent)).rejects.toThrow('network failed')
     })
     expect(dispose).toHaveBeenCalledTimes(1)
+    expect(result.current.error).toBe('videos.upload.transferFailed')
+    expect(result.current.selectedFileName).toBe('game.mkv')
+    expect(result.current.title).toBe('game')
     act(() => result.current.setCompressionPreset('720p'))
     vi.mocked(apiClient.uploadVideo).mockResolvedValue({ id: 1 } as never)
     await act(() => result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent))

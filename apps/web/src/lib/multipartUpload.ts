@@ -1,9 +1,10 @@
+import { ApiError } from './api-error';
 import {isValidUploadPartEtag} from '@videoq/domain/video-upload';
 import { executeMultipartUpload, type UploadedPart } from '../application/multipart-upload';
 
-class PartUploadError extends Error {
+class PartUploadError extends ApiError {
   readonly retryable: boolean;
-  constructor(message: string, retryable: boolean) { super(message); this.retryable = retryable; }
+  constructor(message: string, retryable: boolean) { super(message, 'UPLOAD_TRANSFER_FAILED'); this.retryable = retryable; }
 }
 
 export function uploadPart(

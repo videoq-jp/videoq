@@ -84,6 +84,23 @@ function rawJson(data: unknown, init: ResponseInit = {}): Response {
   });
 }
 
+describe('presigned transfer errors', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it.each([['load', 403], ['load', 500], ['error', 0], ['abort', 0]] as const)('identifies %s (%s) without losing diagnostics', async (event, status) => {
+    class FailedTransfer extends EventTarget {
+      upload = new EventTarget();
+      status = status;
+      open() {}
+      setRequestHeader() {}
+      send() { queueMicrotask(() => this.dispatchEvent(new Event(event))); }
+    }
+    vi.stubGlobal('XMLHttpRequest', FailedTransfer);
+    const client = createApiClient({ baseUrl: BASE_URL });
+    await expect(client.uploadToPresignedUrl('https://objects.example.test/upload', new File(['data'], 'video.mp4'), 'video/mp4'))
+      .rejects.toMatchObject({ name: 'ApiError', code: 'UPLOAD_TRANSFER_FAILED', ...(event === 'load' ? { details: { status } } : {}) });
+  });
+});
+
 describe('presigned upload content types', () => {
   afterEach(() => {
     vi.unstubAllEnvs();

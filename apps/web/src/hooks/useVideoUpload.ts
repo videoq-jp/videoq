@@ -107,6 +107,9 @@ export function useVideoUpload(): UseVideoUploadReturn {
       } else if (apiError?.code === 'STORAGE_LIMIT_EXCEEDED') {
         setError('videos.upload.validation.storageLimitExceeded');
         setErrorParams({});
+      } else if (apiError?.code === 'UPLOAD_TRANSFER_FAILED') {
+        setError('videos.upload.transferFailed');
+        setErrorParams({});
       } else {
         setError(err instanceof Error ? err.message : String(err));
         setErrorParams({});

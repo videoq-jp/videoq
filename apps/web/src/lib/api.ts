@@ -384,12 +384,12 @@ export class ApiClient {
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve();
         } else {
-          reject(new Error(`Upload failed with status ${xhr.status}`));
+          reject(new ApiError(`Upload failed with status ${xhr.status}`, 'UPLOAD_TRANSFER_FAILED', undefined, { status: xhr.status }));
         }
       });
 
-      xhr.addEventListener('error', () => reject(new Error('Upload failed')));
-      xhr.addEventListener('abort', () => reject(new Error('Upload aborted')));
+      xhr.addEventListener('error', () => reject(new ApiError('Upload failed', 'UPLOAD_TRANSFER_FAILED')));
+      xhr.addEventListener('abort', () => reject(new ApiError('Upload aborted', 'UPLOAD_TRANSFER_FAILED')));
 
       xhr.send(file);
     });
