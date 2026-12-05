@@ -4,6 +4,19 @@
 
 ## 最新のローカル検証
 
+検証対象HEADは0272bc17。タグ管理の文字サイズ修正と、初回ガイド取得失敗のアイコン名修正を含めて再実行した。
+
+| 検査 | 結果・範囲 |
+| --- | --- |
+| Web全体・カバレッジ | 228ファイル・2,387テスト成功。レポーター表示はLines 96.20%、Statements 93.50%、Branches 87.70%、Functions 91.18%。除外・しきい値は変更していない |
+| Storybook全体 | 67ファイル・921テスト成功。a11yの既定todo・一部errorは変更せず、実機や全DADS仕様の代わりにしない |
+| 型・Lint・ビルド・予算 | Web型検査、全体Lint、通常SPA／RSCビルドと11経路の既存JS予算が成功。video-libraryは415,774 bytes、adminは421,151 bytes。150,000 bytesの目標は未達 |
+| HTTP | 修正後のRSCビルドでNode HTTP／fixture26件成功。10経路の独立描画は今回再実行していない |
+
+ログは `/tmp/videoq-final-027-{coverage,story,types,lint,build,budget}.log` と `/tmp/videoq-guide-error-{rsc,http}.log`。全体カバレッジ終了後に型検査・Lint・SPAビルドを実行し、検査用一時ファイルの競合を避けた。リモート27f69b42のCI結果とは区別し、このローカル成功だけで公開しない。
+
+### 直前の統合検査
+
 検証対象HEADはe2b21cbe、最後の製品ソース変更は71a724d0。前回失敗した全体実行の成功件数を合算せず、修正後に全体を再実行した。
 
 | 検査 | 結果・範囲 |
@@ -14,7 +27,7 @@
 
 記録は `/tmp/videoq-integrated-final-{coverage,story,types,lint,build,budget,rsc,node}.log`。Web全体のカバレッジ実行後に型検査・ビルドを実行し、一時的なESLintテスト用ファイルとの競合を避けた。前の全体実行で発生したDesignReviewタイムアウトは、設定を緩めず今回の全体再実行でも成功した。単発成功を原因分析完了とは扱わない。
 
-この統合検査以後、ページ内タグ管理の名前表示を14pxから16N170へ変更した。関連単体22件・タグ管理Storybook30件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算が成功。長い和英の名前を含むスマホStoryで16px／27.2pxと横幅の維持を確認した。記録は `/tmp/videoq-tag-identity-{unit,story,types,lint,build,budget,rsc}.log`。この後続の局所変更を含む全体検査と実RSCの再撮影はまだ行っていない。
+この統合検査以後、ページ内タグ管理の名前表示を14pxから16N170へ変更した。関連単体22件・タグ管理Storybook30件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算が成功。長い和英の名前を含むスマホStoryで16px／27.2pxと横幅の維持を確認した。記録は `/tmp/videoq-tag-identity-{unit,story,types,lint,build,budget,rsc}.log`。この後続の局所変更を含む全体検査は冒頭0272bc17で完了した。タグ管理の実RSC再撮影はまだ行っていない。
 
 ## 以前の統合・個別検証
 
@@ -101,9 +114,9 @@ f6e46542の通常RSCビルドで、合成した60秒・1280×720・30fpsのMP4�
 
 同じ通常RSCビルドのNode HTTP26件も成功。実HTTPで認証失敗時の閉鎖、並行リクエストの認証・言語分離、HTML／Flightのprivate,no-store、ロケール・戻り先、ページングFlightの分離、共有アクセスの分離を確認する。APIは合成fixtureであり、本番APIの認可・実ブラウザーの全履歴遷移の証明ではない。ログは `/tmp/videoq-final-browse-boundary-{unit,http}.log` と `/tmp/videoq-final-browse-server-unit.log`。
 
-差分比較の基準はローカルorigin/mainのc3b57e4fであり、最新mainとの比較完了とは扱わない。この基準との比較ではSessionBoundary・cacheInvalidation・components/chat本体に差分なし。追加したガイドデータはリクエスト単位のRPCを使用し、共有のアカウントキャッシュを追加していない。SPAのviewerはBrowseSearchProviderより前にreturnし、RSCの共通閲覧シェルは `/`・`/videos`・`/videos/courses` に限定される。設定・チャット全体の最終操作検証をこの部分確認で置き換えない。
+差分比較の基準はローカルorigin/mainのc3b57e4fであり、最新mainとの比較完了とは扱わない。この基準との比較ではSessionBoundary・cacheInvalidation・components/chat本体に差分なし。追加したガイドデータはリクエスト単位のRPCを使用し、共有のアカウントキャッシュを追加していない。SPAのviewerはBrowseSearchProviderより前にreturnし、RSCの共通閲覧シェルは `/`・`/videos`・`/videos/courses` に限定される。設定・チャット全体の最終操作検証をこの部分確認で置き換えない。 その後origin/mainを取得し、最新6f92b0d1までの追加差分は#1919のワークフローだけで、apps/webに変更がないことも確認した。最新mainを実ビルドしてブラウザー比較したという意味ではない。
 
-この照合中、ServerLibraryGuideの取得失敗バナーにiconLabel指定がなく、英語でもアイコン名が日本語になる不備を発見した。実サーバー翻訳とHTML描画を使う日英テストで英語だけ失敗することを確認してから、同じ翻訳の通知種別を渡すよう修正した。関連3ファイル9テスト、全体型検査と対象Lintが成功。新しいテストは再試行リンクの言語・クエリ保持と上流詳細の非表示も検査する。この局所修正後の全体実行・RSC再ビルド・HTTP再実行・実読み上げはまだ行っていない。
+この照合中、ServerLibraryGuideの取得失敗バナーにiconLabel指定がなく、英語でもアイコン名が日本語になる不備を発見した。実サーバー翻訳とHTML描画を使う日英テストで英語だけ失敗することを確認してから、同じ翻訳の通知種別を渡すよう修正した。関連3ファイル9テスト、全体型検査と対象Lintが成功。新しいテストは再試行リンクの言語・クエリ保持と上流詳細の非表示も検査する。この局所修正後、通常RSCを再ビルドし、Node HTTP26件も再実行して成功した（`/tmp/videoq-guide-error-{rsc,http}.log`）。全体検査も冒頭0272bc17で成功したが、実読み上げは未確認。
 
 ## CI・公開
 
