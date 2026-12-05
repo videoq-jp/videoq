@@ -94,6 +94,16 @@ ego-browserのStorybookで1440×900と390×844の表示を確認。3項目の選
 
 講座作成のStorybook14件とページ単体18件が成功。SPA/RSC build、10経路実描画、11経路JS上限も成功。ego-browserで日本語390×844と英語320×640を確認し、入力エラー・参照ID・訂正時の解除・Escで元の作成ボタンへ戻る動作を確認した。scrollWidth/clientWidthは390/390、320/320。画像 `/tmp/videoq-course-create-validation-390.png`、`/tmp/videoq-course-create-validation-en-320.png` を目視した。これは実機のソフトウェアキーボードや読み上げソフトの検証ではない。
 
+### 通知・進捗の照合
+
+[ノティフィケーションバナーの使い方](https://design.digital.go.jp/dads/components/notification-banner/usage/)（2026-11-27更新）のタイプ・必須パーツ・リンク／アクション・配置・コントラストを照合した。`MessageAlert` と `ErrorMessageView` は標準スタイルのアイコン＋タイトルを使い、任意の本文を別枠に置く。成功・失敗・警告の種別は呼び出し側で区別する。今回の一覧・作成・アップロードの通知はリンク・閉じる操作を持たないため、バナー全体へのリンク化や非表示の永続化は適用外。settings usageの再取得はバナーの外にある補助操作である。
+
+これは通知の全条件を満たす証拠ではない。アップロード結果がモーダル内部のスクロール下方に出る場合の認知、英語時も日本語になる共通アイコン名、成功／警告のライブ通知の優先度、全セマンティック色の実測は追加確認が必要。共有部品の一括変更でチャット表示を変えない。
+
+[プログレスインジケーター概要](https://design.digital.go.jp/dads/components/progress-indicator/)（2026-09-09更新）は、全画面の待機と部分処理を区別し、部分処理では静止砂時計を指定する。独立した使い方ページは公開されていないため、存在しないusageの要件を参照しない。動画・講座一覧、講座作成ボタン、アップロードボタン／進捗を `BrowseProgress` / `BrowseProgressIcon` へ変更した。砂時計は装飾扱いで、処理の名前と既知の進捗率をテキストとprogressbar属性で保持する。不明な進捗率はaria-valuenowを持たない。共通LoadingSpinner・InlineSpinnerやチャットは変更しない。
+
+関連unit56件・Storybook41件、型・変更箇所Lint、SPA/RSC build・10経路描画・11経路JS上限が成功。これは新しい砂時計の実ブラウザー表示・静止確認の代用ではない。設定usageのInlineLoading、講座詳細／共有／参加者／動画追加の部分処理には共通の回転表示が残り、適用範囲を確認して対応する。スケルトンを追加していない。
+
 この表で基本デザイン・全適用部品を網羅したとは扱わない。Input、Select、Button、Language selector、Modal、Notification、Progress、見出し、色・フォーカス・余白・画像と設定usage部品の全仕様を、現在の実装箇所と対応付ける作業が残る。チャット維持の根拠、認証・URL・API権限の証拠は [共通設計](youtube-home-dads.md) に記録する。
 
 各Issueは未完了のまま維持する。特に実読み上げ、ネイティブ200%ズーム、実端末入力を、AXスナップショット・文字拡大・viewport縮小だけで成功としない。

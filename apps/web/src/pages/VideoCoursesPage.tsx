@@ -26,7 +26,7 @@ import { BrowsePageHeader } from '@/components/browse/BrowsePageHeader';
 import { BrowseGrid } from '@/components/browse/BrowseCard';
 import { BrowseDisclosure } from '@/components/browse/BrowseDisclosure';
 import { BrowseCourseCard } from '@/components/browse/BrowseCourseCard';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { BrowseProgress } from '@/components/video/BrowseProgress';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { useVideoCourses } from '@/hooks/useVideoCourses';
 import {
@@ -203,7 +203,7 @@ export default function VideoCoursesPage() {
         <div data-results-frame className="min-h-96">
         {isLoading ? (
           <div className="flex min-h-96 items-center justify-center">
-            <LoadingSpinner />
+            <BrowseProgress label={t('common.messages.loading')} />
           </div>
         ) : courses.length === 0 ? !loadError && (
           <div className="flex flex-col items-start justify-center border-t border-solid-gray-420 py-12">

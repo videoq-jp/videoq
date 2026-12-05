@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { InlineSpinner } from '@/components/common/InlineSpinner';
+import { BrowseProgressIcon } from './BrowseProgress';
 import { useTranslation } from 'react-i18next';
 
 interface VideoUploadButtonProps {
@@ -34,7 +34,7 @@ export function VideoUploadButton({
     >
       {isUploading ? (
         <span className={fullWidth ? "flex items-center" : "flex items-center justify-center"}>
-          <InlineSpinner className="mr-2" />
+          <BrowseProgressIcon className="mr-2" />
           {isCompressing ? t('videos.upload.compression.compressingWithProgress', { percent: Math.round(progress) }) : progress > 0
             ? t('videos.upload.uploadingWithProgress', { percent: Math.round(progress) })
             : t('videos.upload.uploading')}

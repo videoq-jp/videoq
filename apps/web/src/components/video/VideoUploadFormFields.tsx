@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { RequirementBadge } from '@/components/ui/requirement-badge';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { Button } from '@/components/ui/button';
-import { ProgressIndicator, ProgressIndicatorLinear } from '@/components/ui/progress-indicator';
+import { BrowseProgress } from './BrowseProgress';
 import { VideoUploadButton } from './VideoUploadButton';
 import { useTranslation } from 'react-i18next';
 import { VIDEO_UPLOAD_TYPES, TRANSCRIPTION_LANGUAGES, type TranscriptionLanguage } from '@videoq/domain/video-upload';
@@ -165,10 +165,9 @@ export function VideoUploadFormFields({
       </p>}
 
       {isUploading && (percent > 0 || isCompressing) && (
-        <ProgressIndicator type="stacked" value={percent} aria-label={t(isCompressing ? 'videos.upload.compression.compressing' : 'videos.upload.uploading')}>
-          <ProgressIndicatorLinear />
+        <BrowseProgress value={percent} label={t(isCompressing ? 'videos.upload.compression.compressing' : 'videos.upload.uploading')}>
           <span className="text-dns-14N-130 text-solid-gray-700">{isCompressing ? `${t('videos.upload.compression.compressing')} ${percent}%` : `${percent}%`}</span>
-        </ProgressIndicator>
+        </BrowseProgress>
       )}
 
       {!hideButtons && (

@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SupportText } from '@/components/ui/support-text';
 import { Button } from '@/components/ui/button';
-import { InlineSpinner } from '@/components/common/InlineSpinner';
+import { BrowseProgressIcon } from './BrowseProgress';
 import {
   Dialog,
   DialogActions,
@@ -148,7 +148,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
             <Button onClick={() => { void handleCreate(); }} disabled={isCreating} aria-busy={isCreating}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
-                  <InlineSpinner className="mr-2" />
+                  <BrowseProgressIcon className="mr-2" />
                   {t('common.actions.creating')}
                 </span>
               ) : (

@@ -8,7 +8,7 @@ import { useVideos, IN_PROGRESS_STATUSES, type VideosOrdering } from '@/hooks/us
 import { VideoUploadModal } from '@/components/video/VideoUploadModal';
 import { VideoList } from '@/components/video/VideoList';
 import { TagManagementModal } from '@/components/video/TagManagementModal';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { BrowseProgress } from '@/components/video/BrowseProgress';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { useAuth } from '@/hooks/useAuth';
 import { useTags } from '@/hooks/useTags';
@@ -165,7 +165,7 @@ export default function VideoLibraryPage() {
       <div data-results-frame className="min-h-96">
       {isLoading ? (
         <div className="flex min-h-96 items-center justify-center">
-          <LoadingSpinner />
+          <BrowseProgress label={t('common.messages.loading')} />
         </div>
       ) : error ? (
         <ErrorMessage message={error} />
