@@ -1,3 +1,5 @@
+import { useBrowseSearchReset } from '@/components/browse/browse-search-context';
+import { updateLibrarySearch } from '@/lib/update-library-search';
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +51,7 @@ function toApiStatusFilter(statusFilter: StatusFilter): string | undefined {
 
 export default function VideoLibraryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const browseSearch = useBrowseSearchReset();
   const selectedTagIds = useMemo(
     () => parseTagIds(searchParams.get('tags')),
     [searchParams],
@@ -65,15 +68,7 @@ export default function VideoLibraryPage() {
 
   const updateSearchParams = useCallback(
     (updates: Record<string, string | null>, replace = false) => {
-      const next = new URLSearchParams(searchParams);
-      next.delete('page');
-      Object.entries(updates).forEach(([key, value]) => {
-        if (value === null || value === '') {
-          next.delete(key);
-          return;
-        }
-        next.set(key, value);
-      });
+      const next = updateLibrarySearch(searchParams, updates);
       setSearchParams(next, { replace, preventScrollReset: true });
     },
     [searchParams, setSearchParams],
@@ -118,6 +113,7 @@ export default function VideoLibraryPage() {
   };
 
   const clearFilters = () => {
+    browseSearch?.();
     const input = toolbarRoot.current?.querySelector<HTMLInputElement>('input[name=q]'); if (input) input.value = '';
     updateSearchParams({ q: null, status: null, tags: null });
   };

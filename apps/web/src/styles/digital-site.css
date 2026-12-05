@@ -134,3 +134,14 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 .site-header-browse .site-header-item,
 .site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"] { min-height: 2.75rem; }
 .site-header-browse .site-header-dropdown-link { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+
+/* Container rems follow the reader's text size, so an enlarged header can fall back to main search. */
+.browse-search-shell { container-name: browse-search; container-type: inline-size; }
+.site-header-search { display: none; min-width: 0; }
+@container browse-search (min-width: 64rem) {
+  .site-header-search { display: block; flex: 1 1 24rem; max-width: 40rem; margin-inline: 1.5rem; padding-block: .5rem; }
+  .library-main-search { display: none; }
+}
+
+/* Inline-size containment changes fixed containing blocks; anchor the browse backdrop to the sticky header. */
+.browse-search-shell .site-header-backdrop { position: absolute; top: 100%; bottom: auto; height: max(0px, calc(100dvh - var(--app-header-offset,5rem))); }

@@ -47,7 +47,15 @@ export const KeyboardReorder: Story = {
     await userEvent.keyboard('{Tab}{Shift>}{Tab}{/Shift}');
     await expect(getComputedStyle(handles[0]).outline).toBe('rgb(0, 0, 0) solid 4px');
     const across = handles[1].getBoundingClientRect().left > handles[0].getBoundingClientRect().left;
-    await userEvent.keyboard(across ? ' {ArrowRight} ' : ' {ArrowDown} ');
+    await userEvent.keyboard(' ');
+    await waitFor(() => expect(handles[0]).toHaveAttribute('aria-pressed', 'true'));
+    await userEvent.keyboard(across ? '{ArrowRight}' : '{ArrowDown}');
+    // Wait for the keyboard sensor's measured movement before dropping.
+    await waitFor(async () => {
+      const movement = new DOMMatrix(getComputedStyle(handles[1].closest('li')!).transform);
+      await expect(Math.abs(movement.m41) + Math.abs(movement.m42)).toBeGreaterThan(1);
+    });
+    await userEvent.keyboard(' ');
     await waitFor(() => expect(canvas.getAllByRole('button', { name: i18n.t('videos.courses.dragHandle') })[1]).toBe(handles[0]));
     await waitFor(() => expect(handles[0]).toHaveAttribute('aria-disabled', 'false'));
     await expect(handles[0]).toHaveFocus();

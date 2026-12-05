@@ -1,3 +1,5 @@
+import { BrowseSearchProvider } from '../components/browse/BrowseSearch';
+import { LibrarySearchForm } from '../components/video/LibrarySearchForm';
 import { MenuListItem, menuListItemVariants } from '../components/ui/menu-list';
 import { BrowseWorkspace, BrowseNavigationList } from '../components/browse/BrowseWorkspace';
 import type { ReactNode } from 'react';
@@ -20,17 +22,20 @@ import '../index.css';
 
 const localeLabels = { en: 'English', ja: '日本語' };
 const locales = ['en', 'ja'] as const;
-export function ServerAppShell({ locale, t, admin, path, search = '', children }: {
-  locale: 'ja' | 'en'; t: TFunction; admin: boolean; path: string; search?: string; children: ReactNode;
+export function ServerAppShell({ locale, t, admin, path, search = '', rawSearch = search, children }: {
+  locale: 'ja' | 'en'; t: TFunction; admin: boolean; path: string; search?: string; rawSearch?: string; children: ReactNode;
 }) {
   const browse = path === '/videos' || path === '/videos/courses';
   const href = (value: string) => localizedPath(value, locale);
   const nav = [['/videos', 'home'], ['/videos/courses', 'coursesNav'], ...(features.billing ? [['/pricing', 'pricing']] : []), ['/settings', 'settings'], ...(admin ? [['/admin', 'admin']] : [])];
   const footerLinks = [['/', 'navigation.home'], ...(features.marketing ? [['/pricing', 'navigation.pricing'], ['/guides', 'navigation.guides'], ['/terms', 'legal.terms.title'], ['/privacy', 'legal.privacy.title'], ['/refund', 'legal.refund.title'], ['/legal', 'legal.scta.shortTitle']] : []), ['/login', 'auth.login.submit'], ...(features.publicSignup ? [['/signup', 'auth.signup.submit']] : [])];
   const logout = (className: string) => <LogoutButton login={href('/login')} label={t('navigation.logout')} failureLabel={t('navigation.logoutFailed')} className={className} />;
-  return <div className="flex min-h-screen flex-col bg-background text-solid-gray-800">
-    <ApplicationHeader localeHrefs={{ ja: localizedPath(path, 'ja') + search, en: localizedPath(path, 'en') + search }}>
+  const parameters = new URLSearchParams(rawSearch);
+  const shell = <div className={`flex min-h-screen flex-col bg-background text-solid-gray-800${browse ? ' browse-search-shell' : ''}`}>
+    <ApplicationHeader browse={browse} localeHrefs={{ ja: localizedPath(path, 'ja') + search, en: localizedPath(path, 'en') + search }}>
       <AppHeaderView browse={browse}
+        search={path === '/videos' ? <LibrarySearchForm placement="header" label={t('videos.list.searchPlaceholder')} submitLabel={t('videos.list.searchSubmit')}
+          value={parameters.get('q') ?? ''} hiddenFields={[...parameters].filter(([key]) => key !== 'q' && key !== 'page')} /> : undefined}
         brand={<ApplicationLink to={href('/videos')} className="site-header-logo text-std-20B-150"><BrandLogo /></ApplicationLink>}
         navigation={browse ? undefined : <nav className="site-header-desktop" aria-label={t('navigation.menu')}><ul className="site-header-menu">{nav.map(([target, label]) => <li key={target} className="shrink-0"><ApplicationLink to={href(target)} className="site-header-item" aria-current={target === path ? 'page' : undefined}>{t(`navigation.${label}`)}</ApplicationLink></li>)}</ul></nav>}
         language={<HeaderLanguageRoot><LanguageSelector>
@@ -57,4 +62,5 @@ export function ServerAppShell({ locale, t, admin, path, search = '', children }
     </MenuListItem>)}</BrowseNavigationList>}>{children}</BrowseWorkspace> : <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}>{children}</main>}
     <AppFooterView tagline={t('layout.authBranding.tagline')} links={<>{footerLinks.map(([target, key]) => <li key={target}><UtilityLink asChild>{features.marketing && target !== '/' && target !== '/login' && target !== '/signup' ? <a href={href(target)}>{t(key)}</a> : <ApplicationLink to={href(target)}>{t(key)}</ApplicationLink>}</UtilityLink></li>)}</>} />
   </div>;
+  return <BrowseSearchProvider>{shell}</BrowseSearchProvider>;
 }

@@ -22,6 +22,12 @@ describe('server application masthead controls', () => {
     expect(menu).toHaveAttribute('aria-expanded', 'false'); expect(outside).toHaveFocus();
   });
 
+  it('dismisses the browse menu when a header search changes only the query', async () => {
+    const router = mount(); const menu = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(menu); expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await act(() => router.navigate('/en/videos?q=changed'));
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+  });
   it('retains the original menu, outside dismissal, Escape and focus return', () => {
     mount(); const menu = screen.getByRole('button', { name: 'Menu' });
     fireEvent.click(menu); expect(menu).toHaveAttribute('aria-expanded', 'true');

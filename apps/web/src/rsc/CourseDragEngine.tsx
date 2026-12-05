@@ -14,7 +14,7 @@ export function CourseDragEngine({ ids, disabled, contextId, registry, onBinding
 }) {
   const activeInput = useRef<'pointer' | 'keyboard' | null>(null);
   const pointerOptions = useMemo(() => ({ activationConstraint: { distance: COURSE_POINTER_ACTIVATION_DISTANCE }, registry, advance: advancePointer }), [registry, advancePointer]);
-  const keyboardOptions = useMemo(() => ({ coordinateGetter: sortableKeyboardCoordinates, keyboardCodes: {
+  const keyboardOptions = useMemo(() => ({ coordinateGetter: sortableKeyboardCoordinates, scrollBehavior: 'auto' as const, keyboardCodes: {
     start: ['Space', 'Enter'], end: ['Space', 'Enter'], cancel: ['Escape', courseKeyboardCancelCode(contextId)],
   } }), [contextId]);
   useLayoutEffect(() => {

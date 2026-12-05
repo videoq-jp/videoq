@@ -13,11 +13,12 @@ const HeaderContext = createContext<HeaderState | null>(null);
 function useHeader() { const header = useContext(HeaderContext); if (!header) throw new Error('Missing header controls'); return header; }
 
 /** Controls Server-rendered masthead elements without shipping its UI/style factories. */
-export function ApplicationHeader({ localeHrefs, children }: { localeHrefs: Record<'ja' | 'en', string>; children: ReactNode }) {
+export function ApplicationHeader({ localeHrefs, children, browse = false }: { browse?: boolean; localeHrefs: Record<'ja' | 'en', string>; children: ReactNode }) {
   const location = useLocation(), navigate = useNavigate();
   const [open, setOpen] = useState({ menu: false, language: false });
-  const [pathname, setPathname] = useState(location.pathname);
-  if (pathname !== location.pathname) { setPathname(location.pathname); setOpen({ menu: false, language: false }); }
+  const menuLocation = location.pathname + (browse ? location.search : '');
+  const [pathname, setPathname] = useState(menuLocation);
+  if (pathname !== menuLocation) { setPathname(menuLocation); setOpen({ menu: false, language: false }); }
   const languageId = useId(), menuId = useId();
   const root = useRef<HTMLDivElement>(null), languageRoot = useRef<HTMLDivElement>(null);
   const buttons = useRef<Partial<Record<Kind, HTMLButtonElement | null>>>({});
@@ -69,7 +70,7 @@ export function HeaderPanel({ kind, children }: { kind: Kind; children: ReactEle
 }
 export function HeaderBackdrop({ label }: { label: string }) {
   const header = useHeader();
-  return header.open.menu ? <button type="button" tabIndex={-1} className="fixed top-[var(--app-header-offset,5rem)] inset-x-0 bottom-0 z-40 cursor-default bg-black/20" aria-label={label} onClick={() => header.close('menu')} /> : null;
+  return header.open.menu ? <button type="button" tabIndex={-1} className="site-header-backdrop fixed top-[var(--app-header-offset,5rem)] inset-x-0 bottom-0 z-40 cursor-default bg-black/20" aria-label={label} onClick={() => header.close('menu')} /> : null;
 }
 export function HeaderLocaleItem({ locale, children }: { locale: 'ja' | 'en'; children: ReactElement<ComponentProps<'li'>> }) {
   const header = useHeader();

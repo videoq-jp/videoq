@@ -1,3 +1,4 @@
+import { LibrarySearchForm } from '../video/LibrarySearchForm';
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { features } from "@/lib/deployment";
 import { useEffect, useId, useRef, useState } from 'react';
@@ -63,9 +64,10 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
   const toast = useToast();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [menuPathname, setMenuPathname] = useState(location.pathname);
-  if (menuPathname !== location.pathname) {
-    setMenuPathname(location.pathname);
+  const menuLocation = location.pathname + (navigationMode === 'sidebar' ? location.search : '');
+  const [menuPathname, setMenuPathname] = useState(menuLocation);
+  if (menuPathname !== menuLocation) {
+    setMenuPathname(menuLocation);
     setIsMenuOpen(false);
   }
   const langMenuId = useId();
@@ -207,6 +209,9 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
 
   return (
     <AppHeaderView headerRef={headerRef} browse={navigationMode === 'sidebar'}
+      search={navigationMode === 'sidebar' && activePage === 'videoLibrary' ? <LibrarySearchForm placement="header"
+        label={t('videos.list.searchPlaceholder')} submitLabel={t('videos.list.searchSubmit')} value={new URLSearchParams(location.search).get('q') ?? ''}
+        hiddenFields={[...new URLSearchParams(location.search)].filter(([key]) => key !== 'q' && key !== 'page')} /> : undefined}
       brand={(
             <Link
               href={isAuthenticated ? '/videos' : '/'}
@@ -325,7 +330,7 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
             <button
               type="button"
               tabIndex={-1}
-              className="fixed top-[var(--app-header-offset,5rem)] inset-x-0 bottom-0 z-40 cursor-default bg-black/20"
+              className="site-header-backdrop fixed top-[var(--app-header-offset,5rem)] inset-x-0 bottom-0 z-40 cursor-default bg-black/20"
               aria-label={t('navigation.closeMenu')}
               onClick={() => { closeMenu(); menuButtonRef.current?.focus(); }}
             />

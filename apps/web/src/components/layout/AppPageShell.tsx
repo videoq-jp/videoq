@@ -1,3 +1,4 @@
+import { BrowseSearchProvider } from '../browse/BrowseSearch';
 import { BrowseWorkspace } from '../browse/BrowseWorkspace';
 import { BrowseNavigation } from '../browse/BrowseNavigation';
 import type { ReactNode } from 'react';
@@ -24,13 +25,14 @@ export function AppPageShell({
     ? 'flex w-full flex-1 flex-col'
     : `mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${contentClassName}`;
 
-  return (
+  const shell = (
     <div
-      className={`flex min-h-screen flex-col text-solid-gray-800 ${variant === 'standard' || variant === 'browse' ? 'bg-background' : 'bg-solid-gray-50'}`}
+      className={`flex min-h-screen flex-col text-solid-gray-800 ${variant === 'standard' || variant === 'browse' ? 'bg-background' : 'bg-solid-gray-50'}${variant === 'browse' ? ' browse-search-shell' : ''}`}
     >
       <AppNav activePage={activePage} navigationMode={variant === 'browse' ? 'sidebar' : 'header'} />
       {variant === 'browse' ? <BrowseWorkspace navigation={<BrowseNavigation activePage={activePage} />}>{children}</BrowseWorkspace> : <main className={mainClassName}>{children}</main>}
       {(variant === 'standard' || variant === 'browse') && <AppFooter />}
     </div>
   );
+  return <BrowseSearchProvider>{shell}</BrowseSearchProvider>;
 }
