@@ -1,5 +1,5 @@
 import { MessageAlert } from '@/components/common/MessageAlert';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SupportText } from '@/components/ui/support-text';
@@ -25,10 +25,12 @@ interface VideoCourseCreateModalProps {
 export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCourseCreateModalProps) {
   const { t } = useTranslation();
   const nameId = useId();
+  const nameInput = useRef<HTMLInputElement>(null);
   const descriptionId = useId();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
   const handleClose = () => {
@@ -38,6 +40,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
       setName('');
       setDescription('');
       setFormError(null);
+      setNameError(false);
       onClose();
     }
   };
@@ -53,11 +56,14 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
   });
 
   const handleCreate = async () => {
+    if (isCreating) return;
+    setFormError(null);
     if (!name.trim()) {
-      setFormError(t('validation.required'));
+      setNameError(true);
+      nameInput.current?.focus();
       return;
     }
-    setFormError(null);
+    setNameError(false);
     setIsCreating(true);
     try {
       await onCreate(name.trim(), description.trim());
@@ -94,25 +100,30 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
             <div className="space-y-1.5">
               <Label htmlFor={nameId} className="text-std-17B-170 text-solid-gray-700">
                 {t('videos.courses.nameLabel')}
+                <span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span>
               </Label>
               <Input
                 id={nameId}
+                ref={nameInput}
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
-                aria-describedby={nameId + "-hint"}
+                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setNameError(false); }}
+                aria-required="true"
+                isError={nameError}
+                aria-describedby={`${nameId}-hint${nameError ? ` ${nameId}-error` : ''}`}
                 disabled={isCreating}
                 autoFocus
                 className="w-full"
               />
               <SupportText id={nameId + '-hint'}>{t('videos.courses.namePlaceholder')}</SupportText>
+              {nameError && <p id={nameId + '-error'} role="alert" className="text-std-16N-170 text-error-1">＊{t('videos.courses.nameRequired')}</p>}
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor={descriptionId} className="text-std-17B-170 text-solid-gray-700">
                 {t('videos.courses.descriptionLabel')}
                 <span className="ml-1 normal-case font-normal text-solid-gray-600">
-                  {t('videos.courses.optional')}
+                  ※{t('common.labels.optional')}
                 </span>
               </Label>
               <Input
@@ -134,7 +145,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
             <Button type="button" variant="outline" onClick={handleClose} disabled={isCreating}>
               {t('common.actions.cancel')}
             </Button>
-            <Button onClick={() => { void handleCreate(); }} disabled={!name.trim() || isCreating}>
+            <Button onClick={() => { void handleCreate(); }} disabled={isCreating} aria-busy={isCreating}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
                   <InlineSpinner className="mr-2" />

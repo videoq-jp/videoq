@@ -499,6 +499,7 @@
       "create": "Create course",
       "createTitle": "Create course",
       "nameLabel": "Course name",
+      "nameRequired": "Enter a course name.",
       "namePlaceholder": "Course name",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Optional description",

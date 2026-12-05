@@ -55,7 +55,24 @@ export const Initial: Story = {
     const dialog = within(context.canvas.getByRole('dialog'));
     await expect(dialog.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') })).toHaveValue('');
     await expect(dialog.getByLabelText(i18n.t('videos.courses.descriptionLabel'), { exact: false })).toHaveValue('');
-    await expect(dialog.getByRole('button', { name: i18n.t('common.actions.create') })).toBeDisabled();
+    await expect(dialog.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') })).toHaveAttribute('aria-required', 'true');
+    const create = dialog.getByRole('button', { name: i18n.t('common.actions.create') });
+    await expect(create).toBeEnabled();
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+  },
+};
+export const RequiredName: Story = {
+  play: async context => {
+    await Initial.play!(context);
+    const dialog = within(context.canvas.getByRole('dialog'));
+    const create = dialog.getByRole('button', { name: i18n.t('common.actions.create') });
+    await context.userEvent.click(create);
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(i18n.t('videos.courses.nameRequired'));
+    const name = dialog.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
+    await expect(name).toHaveFocus();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.courses.nameRequired')));
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
   },
 };
 export const Filled: Story = { play: async context => { await fillForm(context); } };
@@ -74,8 +91,24 @@ export const LongFieldsMobile: Story = {
 export const WhitespaceName: Story = {
   play: async context => {
     const dialog = await fillForm(context, { ...courseForm, name: '   ' });
-    await expect(dialog.getByRole('button', { name: i18n.t('common.actions.create') })).toBeDisabled();
+    await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('common.actions.create') }));
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(i18n.t('videos.courses.nameRequired'));
+    const name = dialog.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
+    await expect(name).toHaveFocus();
     await expect(context.args.onCreate).not.toHaveBeenCalled();
+  },
+};
+export const CorrectNameAfterValidation: Story = {
+  play: async context => {
+    await WhitespaceName.play!(context);
+    const dialog = within(context.canvas.getByRole('dialog'));
+    const name = dialog.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
+    await context.userEvent.type(name, courseForm.name);
+    await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+    await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('common.actions.create') }));
+    await expect(context.args.onCreate).toHaveBeenCalledWith(courseForm.name, courseForm.description);
+    await waitFor(() => expect(context.canvas.queryByRole('dialog')).not.toBeInTheDocument());
   },
 };
 export const KeyboardCreate: Story = {
