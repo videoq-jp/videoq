@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
@@ -17,6 +17,7 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const [retrying, setRetrying] = useState(false);
   const usageRegion = useRef<HTMLElement>(null);
   const retryButton = useRef<HTMLButtonElement>(null);
+  const restoreAfterRetry = useRef(false);
   const statistics = useQuery(trpc.videos.statusCounts.queryOptions(undefined, { enabled: !!user, staleTime: 30_000 }));
   const courses = useQuery(trpc.courses.list.queryOptions({ limit: 1 }, { enabled: !!user }));
   const account: Partial<User> = user ?? {};
@@ -29,6 +30,11 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const counts = statistics.data;
   const failed = statistics.isError || courses.isError;
   const busy = retrying || statistics.isFetching || courses.isFetching;
+  useLayoutEffect(() => {
+    if (busy || failed || !restoreAfterRetry.current) return;
+    restoreAfterRetry.current = false;
+    if (document.activeElement === document.body || document.activeElement === retryButton.current) usageRegion.current?.focus();
+  }, [busy, failed]);
   return <section ref={usageRegion} id="usage" tabIndex={-1} aria-label={t('home.usage.title')} className="app-focus scroll-mt-28">
     {!loading && !user ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} /> : <>
       <DashboardUsage title={t('home.usage.title')} description={t('home.usage.description')} items={usage}
@@ -42,12 +48,9 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
             setRetrying(true);
             void Promise.all([statistics.refetch({ cancelRefetch: false }), courses.refetch({ cancelRefetch: false })])
               .then(results => {
-                const restoreFocus = results.every(result => result.isSuccess)
+                restoreAfterRetry.current = results.every(result => result.isSuccess)
                   && (document.activeElement === retryButton.current || document.activeElement === document.body);
                 setRetrying(false);
-                if (restoreFocus) requestAnimationFrame(() => {
-                  if (document.activeElement === document.body) usageRegion.current?.focus();
-                });
               }, () => setRetrying(false));
           }}>{t(busy ? 'common.messages.loading' : 'settings.retry')}</Button>
       </div> : <DashboardStats title={t('home.stats.summaryTitle')} items={[
