@@ -124,3 +124,9 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 
 .site-header-toggle [data-public-menu-label]:lang(ja) { min-width: 7.125rem; }
 [data-public-header] [hidden] { display: none !important; }
+
+/* Only list screens opt in: let enlarged labels wrap without changing viewers/chat. */
+.site-header-browse .site-header-content { height: auto; min-height: var(--site-header-height); flex-wrap: wrap; row-gap: .5rem; }
+.site-header-browse .site-header-nav { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.site-header-browse .site-header-toggle { max-width: 100%; text-wrap: wrap; }
+.site-header-browse .site-header-toggle > span:not(.site-header-toggle-icon):lang(ja) { min-width: 0; }

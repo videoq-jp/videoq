@@ -30,7 +30,7 @@ export function ServerAppShell({ locale, t, admin, path, search = '', children }
   const logout = (className: string) => <LogoutButton login={href('/login')} label={t('navigation.logout')} failureLabel={t('navigation.logoutFailed')} className={className} />;
   return <div className="flex min-h-screen flex-col bg-background text-solid-gray-800">
     <ApplicationHeader localeHrefs={{ ja: localizedPath(path, 'ja') + search, en: localizedPath(path, 'en') + search }}>
-      <AppHeaderView
+      <AppHeaderView browse={browse}
         brand={<ApplicationLink to={href('/videos')} className="site-header-logo text-std-20B-150"><BrandLogo /></ApplicationLink>}
         navigation={browse ? undefined : <nav className="site-header-desktop" aria-label={t('navigation.menu')}><ul className="site-header-menu">{nav.map(([target, label]) => <li key={target} className="shrink-0"><ApplicationLink to={href(target)} className="site-header-item" aria-current={target === path ? 'page' : undefined}>{t(`navigation.${label}`)}</ApplicationLink></li>)}</ul></nav>}
         language={<HeaderLanguageRoot><LanguageSelector>

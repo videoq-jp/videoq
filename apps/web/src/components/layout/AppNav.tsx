@@ -199,7 +199,7 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
   });
 
   return (
-    <AppHeaderView headerRef={headerRef}
+    <AppHeaderView headerRef={headerRef} browse={navigationMode === 'sidebar'}
       brand={(
             <Link
               href={isAuthenticated ? '/videos' : '/'}
