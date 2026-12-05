@@ -1,4 +1,7 @@
 {
   "rename": "Rename",
-  "renameSaved": "Tag renamed."
+  "renameSaved": "Tag renamed.",
+  "waitForUpdate": "Please wait for the tag update to finish.",
+  "finishRename": "Save or cancel the current name change to use the other actions.",
+  "finishDelete": "Delete the selected tag or cancel to change a tag name."
 }

@@ -3,7 +3,7 @@ import { BrowseProgressIcon } from './BrowseProgress';
 import i18n from '@/i18n/config';
 import enTagEditing from '@/i18n/locales/en/tagEditing.json';
 import jaTagEditing from '@/i18n/locales/ja/tagEditing.json';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,11 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const [newName, setNewName] = useState('');
   const [nameError, setNameError] = useState(false);
   const renameInput = useRef<HTMLInputElement>(null);
+  const renameForm = useRef<HTMLFormElement>(null);
+  const renameButtons = useRef(new Map<number, HTMLButtonElement>());
+  const previousRenameId = useRef<number | null>(null);
+  const restoreRenameFocus = useRef(false);
+  const stateHintId = useId();
   const [renamed, setRenamed] = useState(false);
   const busy = isRenaming || deletingTagId !== null;
   const isDeleting = deletingTagId !== null;
@@ -52,6 +57,23 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const previousConfirmId = useRef<number | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const stateHint = inline ? busy ? t('tagEditing:waitForUpdate') : renameId !== null ? t('tagEditing:finishRename') : deleteConfirmId !== null ? t('tagEditing:finishDelete') : null : null;
+  const hintFor = (disabled: boolean) => disabled && stateHint ? stateHintId : undefined;
+  const finishRename = () => {
+    const active = document.activeElement;
+    restoreRenameFocus.current = inline && (active === document.body || !!renameForm.current?.contains(active));
+    setRenameId(null);
+  };
+
+  useLayoutEffect(() => {
+    if (!inline) return;
+    if (renameId !== null) renameInput.current?.focus();
+    else if (previousRenameId.current !== null && restoreRenameFocus.current) {
+      renameButtons.current.get(previousRenameId.current)?.focus();
+    }
+    previousRenameId.current = renameId;
+    restoreRenameFocus.current = false;
+  }, [inline, renameId]);
 
   const dialog = useDialog({
     open: isOpen && !inline,
@@ -119,6 +141,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
             </div>
           ) : null}
 
+          {stateHint && <SupportText id={stateHintId} className="mb-4">{stateHint}</SupportText>}
           <div className="max-h-[60vh] space-y-4 overflow-y-auto py-2">
             {tags.length === 0 ? (
               <div className="py-8 text-center text-std-17N-170 text-solid-gray-600">
@@ -136,7 +159,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                     </div>
 
                     {renameId === tag.id ? (
-                      <form className="flex flex-wrap items-center gap-2" onSubmit={event => {
+                      <form ref={renameForm} className="flex flex-wrap items-center gap-2" onSubmit={event => {
                         event.preventDefault();
                         if (busy) return;
                         if (!newName.trim()) {
@@ -146,7 +169,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                         setNameError(false);
                         setRenamed(false);
                         void renameTag(tag.id, newName.trim()).then(() => {
-                          setRenameId(null);
+                          finishRename();
                           setRenamed(true);
                         }).catch(() => { /* useTags exposes the mutation error above. */ });
                       }}>
@@ -158,10 +181,10 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           <Input id={`rename-tag-${tag.id}`} ref={renameInput} aria-label={inline ? undefined : t('tags.create.nameLabel')} aria-required={inline ? true : undefined} isError={inline && nameError} aria-describedby={inline ? `rename-tag-${tag.id}-hint${nameError ? ` rename-tag-${tag.id}-error` : ''}` : undefined} value={newName} maxLength={50} disabled={busy} onChange={event => { setNewName(event.target.value); if (event.target.value.trim()) setNameError(false); }} />
                           {inline && nameError && <p id={`rename-tag-${tag.id}-error`} role="alert" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
                         </div>
-                        <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
-                        <Button type="button" variant="text" size="sm" disabled={busy} onClick={() => setRenameId(null)}>{t('common.actions.cancel')}</Button>
+                        <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-describedby={hintFor(busy)} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
+                        <Button type="button" variant="text" size="sm" disabled={busy} aria-describedby={hintFor(busy)} onClick={finishRename}>{t('common.actions.cancel')}</Button>
                       </form>
-                    ) : <Button variant="text" size="sm" disabled={busy || deleteConfirmId !== null} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
+                    ) : <Button ref={node => { if (node) renameButtons.current.set(tag.id, node); else renameButtons.current.delete(tag.id); }} variant="text" size="sm" disabled={busy || deleteConfirmId !== null || (inline && renameId !== null)} aria-describedby={hintFor(busy || deleteConfirmId !== null || renameId !== null)} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
                     {deleteConfirmId === tag.id ? (
                       <div className="ml-auto flex shrink-0 items-center gap-2">
                         <Button
@@ -170,6 +193,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           className="whitespace-nowrap bg-error-1 hover:bg-red-1000 active:bg-red-1200"
                           onClick={() => { void handleDelete(tag.id); }}
                           disabled={busy || renameId !== null}
+                          aria-describedby={hintFor(busy || renameId !== null)}
                           aria-busy={deletingTagId === tag.id}
                           data-testid={`confirm-delete-${tag.id}`}
                         >
@@ -183,6 +207,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           className="whitespace-nowrap"
                           onClick={() => setDeleteConfirmId(null)}
                           disabled={busy || renameId !== null}
+                          aria-describedby={hintFor(busy || renameId !== null)}
                           data-testid={`cancel-delete-${tag.id}`}
                         >
                           {t('common.actions.cancel', 'Cancel')}
@@ -199,6 +224,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                         className="min-w-9 px-2 text-solid-gray-600 hover:text-error-1"
                         onClick={() => setDeleteConfirmId(tag.id)}
                         disabled={busy || renameId !== null}
+                        aria-describedby={hintFor(busy || renameId !== null)}
                         data-testid={`delete-tag-${tag.id}`}
                         aria-label={`${t('common.actions.delete', 'Delete')}: ${tag.name}`}
                       >
@@ -214,7 +240,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
 
         <DialogActions>
           <div className="flex justify-end gap-3">
-            <Button variant="outline" {...dialog.closeButtonProps} disabled={busy || renameId !== null}>
+            <Button variant="outline" {...dialog.closeButtonProps} disabled={busy || renameId !== null} aria-describedby={hintFor(busy || renameId !== null)}>
               {t('common.actions.close', 'Close')}
             </Button>
           </div>
