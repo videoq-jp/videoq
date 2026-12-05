@@ -32,7 +32,8 @@
       "optional": "任意",
       "readOnly": "編集不可",
       "uploadingReadOnly": "アップロードの処理中のため変更できません。内容の選択とコピーはできます。",
-      "savingReadOnly": "保存中のため変更できません。内容の選択とコピーはできます。"
+      "savingReadOnly": "保存中のため変更できません。内容の選択とコピーはできます。",
+      "retryUnavailable": "再取得中は再試行できません。完了するまでお待ちください。"
     },
     "status": {
       "uploading": "アップロード中",

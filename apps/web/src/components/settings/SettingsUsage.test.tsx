@@ -37,7 +37,13 @@ describe('SettingsUsage', () => {
     retry.focus();
     fireEvent.click(retry);
     const pending = await screen.findByRole('button', { name: 'common.messages.loading' });
-    expect(pending).toBeDisabled();
+    expect(pending).not.toBeDisabled();
+    expect(pending).toHaveAttribute('aria-disabled', 'true');
+    expect(pending).toHaveAccessibleDescription('common.labels.retryUnavailable');
+    pending.focus();
+    expect(pending).toHaveFocus();
+    pending.click();
+    expect(counts).toHaveBeenCalledTimes(2);
     expect(pending).toHaveAttribute('aria-busy', 'true');
     await act(async () => { finish(result); });
     await waitFor(() => expect(value('home.stats.totalVideos')).toHaveTextContent('216'));

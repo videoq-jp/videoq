@@ -32,7 +32,8 @@
       "optional": "Optional",
       "readOnly": "Read only",
       "uploadingReadOnly": "These values cannot be edited while the upload is being processed. You can still select and copy them.",
-      "savingReadOnly": "These values cannot be edited while saving. You can still select and copy them."
+      "savingReadOnly": "These values cannot be edited while saving. You can still select and copy them.",
+      "retryUnavailable": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
     },
     "status": {
       "uploading": "Uploading",

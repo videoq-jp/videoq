@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
@@ -7,6 +7,7 @@ import { DashboardStats, DashboardUsage } from '../home/DashboardSections';
 import { MessageAlert } from '../common/MessageAlert';
 import { BrowseProgress } from '../video/BrowseProgress';
 import { Button } from '../ui/button';
+import { SupportText } from '../ui/support-text';
 
 const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFixed((value ?? 0) >= 10 * 1024 ** 3 ? 0 : 1);
 
@@ -15,6 +16,7 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const { t } = useTranslation();
   const loadingIndicator = <BrowseProgress inline label={t('common.messages.loading')} />;
   const [retrying, setRetrying] = useState(false);
+  const retryHintId = useId();
   const usageRegion = useRef<HTMLElement>(null);
   const retryButton = useRef<HTMLButtonElement>(null);
   const restoreAfterRetry = useRef(false);
@@ -42,7 +44,8 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
         notice={user?.is_over_quota ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('quota.errors.overQuota')} /> : undefined} />
       {failed || retrying ? <div className="space-y-4">
         <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />
-        <Button ref={retryButton} variant="outline" disabled={busy} aria-busy={busy}
+        {busy && <SupportText id={retryHintId}>{t('common.labels.retryUnavailable')}</SupportText>}
+        <Button ref={retryButton} variant="outline" aria-disabled={busy} aria-describedby={busy ? retryHintId : undefined} aria-busy={busy}
           onClick={() => {
             if (busy) return;
             setRetrying(true);
