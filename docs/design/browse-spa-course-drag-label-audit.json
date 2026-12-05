@@ -1,0 +1,211 @@
+{
+  "source": "9b9ef923",
+  "renderer": "Normal SPA and synthetic course API",
+  "limits": [
+    "Viewport emulation is not physical touch or native zoom.",
+    "DOM description and live-region tests are not real screen reader verification.",
+    "No production course order was changed."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 320,
+      "path": "/videos/courses",
+      "overflow": false,
+      "label": "ドラッグして並べ替え",
+      "instructions": "スペースキーで講座をつかみ、矢印キーで移動します。もう一度スペースキーを押すと放し、Escapeキーで中止します。前へ・後へのボタンでも並び替えられます。",
+      "role": "並べ替え可能な講座",
+      "rect": {
+        "left": 41,
+        "right": 255.734375,
+        "width": 214.734375,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "path": "/videos/courses",
+      "overflow": false,
+      "label": "ドラッグして並べ替え",
+      "instructions": "スペースキーで講座をつかみ、矢印キーで移動します。もう一度スペースキーを押すと放し、Escapeキーで中止します。前へ・後へのボタンでも並び替えられます。",
+      "role": "並べ替え可能な講座",
+      "rect": {
+        "left": 41,
+        "right": 255.734375,
+        "width": 214.734375,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "ja",
+      "width": 768,
+      "path": "/videos/courses",
+      "overflow": false,
+      "label": "ドラッグして並べ替え",
+      "instructions": "スペースキーで講座をつかみ、矢印キーで移動します。もう一度スペースキーを押すと放し、Escapeキーで中止します。前へ・後へのボタンでも並び替えられます。",
+      "role": "並べ替え可能な講座",
+      "rect": {
+        "left": 41,
+        "right": 255.734375,
+        "width": 214.734375,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "path": "/videos/courses",
+      "overflow": false,
+      "label": "ドラッグして並べ替え",
+      "instructions": "スペースキーで講座をつかみ、矢印キーで移動します。もう一度スペースキーを押すと放し、Escapeキーで中止します。前へ・後へのボタンでも並び替えられます。",
+      "role": "並べ替え可能な講座",
+      "rect": {
+        "left": 297,
+        "right": 511.734375,
+        "width": 214.734375,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "path": "/en/videos/courses",
+      "overflow": false,
+      "label": "Drag to reorder",
+      "instructions": "Press Space to pick up a course, then use the arrow keys to move it. Press Space again to drop it, or Escape to cancel. You can also use the Earlier and Later buttons.",
+      "role": "Sortable course",
+      "rect": {
+        "left": 41,
+        "right": 210.671875,
+        "width": 169.671875,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "path": "/en/videos/courses",
+      "overflow": false,
+      "label": "Drag to reorder",
+      "instructions": "Press Space to pick up a course, then use the arrow keys to move it. Press Space again to drop it, or Escape to cancel. You can also use the Earlier and Later buttons.",
+      "role": "Sortable course",
+      "rect": {
+        "left": 41,
+        "right": 210.671875,
+        "width": 169.671875,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "path": "/en/videos/courses",
+      "overflow": false,
+      "label": "Drag to reorder",
+      "instructions": "Press Space to pick up a course, then use the arrow keys to move it. Press Space again to drop it, or Escape to cancel. You can also use the Earlier and Later buttons.",
+      "role": "Sortable course",
+      "rect": {
+        "left": 41,
+        "right": 210.671875,
+        "width": 169.671875,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "path": "/en/videos/courses",
+      "overflow": false,
+      "label": "Drag to reorder",
+      "instructions": "Press Space to pick up a course, then use the arrow keys to move it. Press Space again to drop it, or Escape to cancel. You can also use the Earlier and Later buttons.",
+      "role": "Sortable course",
+      "rect": {
+        "left": 297,
+        "right": 466.671875,
+        "width": 169.671875,
+        "height": 44
+      },
+      "icon": {
+        "width": 20,
+        "height": 20,
+        "hidden": "true",
+        "color": "rgb(102, 102, 102)"
+      },
+      "font": "16px",
+      "outline": "rgb(0, 0, 0) solid 4px",
+      "focused": true,
+      "background": "rgb(255, 255, 255)"
+    }
+  ]
+}

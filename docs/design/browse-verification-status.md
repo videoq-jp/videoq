@@ -292,3 +292,11 @@ bccb58f3で、圧縮起動moduleのimport失敗を既存の日英の圧縮失敗
 指定Node26.14の関連単体35件・Storybook112件、型検査・SPAビルド・11経路予算、対象Lintが成功。通常起動／URL起動、最初の表示前は未マウント、閉じる・再表示後も同じインスタンス、既存の送信・再試行を確認した。最初のLintはeffect内の同期state更新を検出したため、初回表示の状態だけを条件付きで記憶する形に直した。Lint抑制は追加していない。ログは `/tmp/videoq-upload-lazy-node2614-{unit,story-final,types,build,budget}.log` と `/tmp/videoq-upload-lazy-lint-final.log`。
 
 [通常SPAの日英390／1440pxの4条件](browse-spa-lazy-upload-audit.json)では初期表示の登録フォームmodule要求0件、起動後1件を確認した。実変換・PUT500・元FileListと文面保持・明示再送・OPFS掃除も成功。[英語390pxの失敗後](spa-lazy-upload-failure-en-390.png)を目視した。Task204と専用fixtureは終了した。実機・本番保存の証拠へは拡張しない。
+
+### 講座ドラッグの可視ラベルと日英の操作案内
+
+9b9ef923で、ドラッグのGripアイコンに可視ラベルを併記し、上書きされていたDndKitの操作説明IDをactive時に維持した。説明・役割の補足と、開始／移動／範囲外／ドロップ／中止の通知を日英化。ドロップをサーバー保存成功とは案内しない。自身の上という開始直後の無変化は通知を増やさない。
+
+指定Node26.14で関連単体18件・Storybook10件、型・対象Lint・SPAビルド・既存11経路のJS予算が成功。dashboard／video-library407,662bytes、admin423,126bytesで上限内、150,000bytes目標は未達。ログは `/tmp/videoq-course-drag-a11y-{unit,story-fixed,types,lint,build,budget}.log`。以前の全体2,385件・921件へ合算しない。
+
+[アイコンの使用箇所別記録](dads-browse-icon-inventory.md)と通常SPAの8条件を追加した。実読み上げ・物理タッチ・ネイティブズームと全状態の色確認は未完了。Task205と専用fixtureは終了。リモート0a204f6cのCI47506002272はFrontend Buildを含む確認済みジョブが成功し、APIとImage securityが実行中、失敗0件だった。今回の後続変更のCIではない。
