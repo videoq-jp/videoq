@@ -128,7 +128,15 @@ a5a01a97でページ内アップロードの操作群を共通化した。DOMは
 
 通常RSCを再ビルドし、日英×320／390／1440px×アップロード／講座作成の12条件を確認した。各ボタンは幅96px以上・高さ48px以上で、横はみ出しなし。アップロードは狭幅で送信が上、PCで右となり、講座作成は今回の条件では横並びを維持した。実pathnameとhtmlのlang属性を照合し、[前後の観測値](browse-rsc-action-layout-audit.json)と[英語320pxの修正後](rsc-upload-actions-en-320.png)を保存した。修正前の8条件ではhtml langを記録できていなかったため、修正後の言語確認へ読み替えない。
 
-関連Storybook59件、Web型検査、対象Lint、通常RSCビルドが成功。処理中のTab順は送信→キャンセルへ更新し、全制限ボタンのEnter／Space／click拒否は維持した。初回テストの一時的な100%ラベル指定はfixtureの進捗に一致せず失敗したため、フォームのsubmitボタンを対象に訂正して再実行した。ログは `/tmp/videoq-action-layout-{story-final,types,lint,rsc}.log`。この後続変更の全体検査・SPA再ビルド・実機操作は未確認である。以前の実RSCファイル／YouTube処理中記録のTab順は修正前の証拠として区別する。
+関連Storybook59件、Web型検査、対象Lint、通常RSCビルドが成功。処理中のTab順は送信→キャンセルへ更新し、全制限ボタンのEnter／Space／click拒否は維持した。初回テストの一時的な100%ラベル指定はfixtureの進捗に一致せず失敗したため、フォームのsubmitボタンを対象に訂正して再実行した。ログは `/tmp/videoq-action-layout-{story-final,types,lint,rsc}.log`。この後続変更の全体検査・実機操作は未確認である。SPAの追加確認は次段を参照する。以前の実RSCファイル／YouTube処理中記録のTab順は修正前の証拠として区別する。
+
+### 同じ製品ソースのSPA配置確認
+
+a5a01a97の通常SPAビルド・11経路の既存JS予算と、同じ製品ソースのRSC HTTP26件が成功した。video-libraryは415,894 bytesで既存438,000 bytes以内、150,000 bytesの目標は未達。ログは `/tmp/videoq-action-layout-{build,budget,http}.log`。
+
+SPAも日英×320／390／1440px×アップロード／講座作成の12条件を確認した。[観測値](browse-spa-action-layout-audit.json)は実pathnameとlang属性が一致し、横はみ出しなし。ボタンのラベル・幅・高さ・配色・下線・typeを同じ条件のRSC記録と照合し、12条件すべて一致した。アップロードは狭幅で送信→キャンセル、PCで送信が右、講座は2操作の横並びを維持する。[英語320px](spa-upload-actions-en-320.png)を目視し、英語の送信名を1行で確認した。ページ全体の縦位置が一致するという判定ではない。
+
+検証APIは匿名の合成fixtureであり、本番送信・全状態・実端末・読み上げの証拠ではない。専用ブラウザーとサーバーは終了した。最新の配置変更を含む全体テスト・最終CI・全適用仕様の照合・実機確認・リリースは継続する。
 
 ## CI・公開
 
