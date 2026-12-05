@@ -74,6 +74,7 @@ export function VideoUploadFormFields({
 }: VideoUploadFormFieldsProps) {
   const { t } = useTranslation();
   const percent = Math.round(progress);
+  const supportingTextClass = inline ? 'text-std-16N-170 text-solid-gray-700' : 'text-dns-14N-130 text-solid-gray-700';
 
   return (
     <>
@@ -111,7 +112,7 @@ export function VideoUploadFormFields({
             {Object.entries(TRANSCRIPTION_LANGUAGES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             <option value="auto">{t('videos.upload.languageAuto')}</option>
           </select>
-          <p id="transcription-language-help" className="text-dns-14N-130 text-solid-gray-700">{t('videos.upload.languageHelp')}</p>
+          <p id="transcription-language-help" className={supportingTextClass}>{t('videos.upload.languageHelp')}</p>
         </div>
       )}
 
@@ -127,7 +128,7 @@ export function VideoUploadFormFields({
               <span>{t(`videos.upload.compression.presets.${preset}`)}</span>
             </label>
           ))}
-          {!compressionSupported && <p className="text-dns-14N-130 text-solid-gray-700">
+          {!compressionSupported && <p className={supportingTextClass}>
             {t('videos.upload.compression.unsupported')}
           </p>}
         </fieldset>
@@ -169,11 +170,11 @@ export function VideoUploadFormFields({
       </div>
 
       {!hideNotices && (error === 'videos.upload.compression.canceled'
-        ? <p role="status" className="text-dns-14N-130 text-solid-gray-700">{t(error)}</p>
+        ? <p role="status" className={supportingTextClass}>{t(error)}</p>
         : error && <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t(error, { defaultValue: error, ...errorParams })} />)}
       {!hideNotices && warning && <MessageAlert type="warning" iconLabel={t('common.notificationTypes.warning')} role="status" message={t(warning, { defaultValue: warning })} />}
       {!hideNotices && success && <MessageAlert type="success" iconLabel={t('common.notificationTypes.success')} role="status" message={t('videos.upload.success')} />}
-      {compressedSizes && <p role="status" className="text-dns-14N-130 text-solid-gray-700">
+      {compressedSizes && <p role="status" className={supportingTextClass}>
         {t(compressedSizes.after < compressedSizes.before ? 'videos.upload.compression.saved' : 'videos.upload.compression.sizes', {
           before: (compressedSizes.before / 1024 ** 3).toFixed(2),
           after: (compressedSizes.after / 1024 ** 3).toFixed(2),
@@ -183,7 +184,7 @@ export function VideoUploadFormFields({
 
       {isUploading && (percent > 0 || isCompressing) && (
         <BrowseProgress value={percent} label={t(isCompressing ? 'videos.upload.compression.compressing' : 'videos.upload.uploading')}>
-          <span className="text-dns-14N-130 text-solid-gray-700">{isCompressing ? `${t('videos.upload.compression.compressing')} ${percent}%` : `${percent}%`}</span>
+          <span className={supportingTextClass}>{isCompressing ? `${t('videos.upload.compression.compressing')} ${percent}%` : `${percent}%`}</span>
         </BrowseProgress>
       )}
 

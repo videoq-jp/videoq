@@ -117,6 +117,33 @@ export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
 };
 
+export const InlineProgressEnglishMobile: Story = {
+  ...EnglishMobile,
+  args: { ...EnglishMobile.args, inline: true, compressedSizes: { before: 1024 ** 3, after: 512 * 1024 ** 2 } },
+  async play({ canvas, canvasElement }) {
+    const progress = canvas.getByRole('progressbar', { name: i18n.t('videos.upload.compression.compressing') });
+    await expect(progress).toHaveAttribute('aria-valuenow', '46');
+    await expect(progress).toHaveTextContent('46%');
+    const value = canvas.getByText(`${i18n.t('videos.upload.compression.compressing')} 46%`);
+    await expect(getComputedStyle(value).fontSize).toBe('16px');
+    const icon = progress.querySelector('[data-indicator="static"]')!;
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(getComputedStyle(icon).animationName).toBe('none');
+    await expect(getComputedStyle(canvasElement.querySelector('#transcription-language-help')!).fontSize).toBe('16px');
+    for (const status of canvas.getAllByRole('status')) await expect(getComputedStyle(status).fontSize).toBe('16px');
+  },
+};
+
+export const InlineCompressionUnavailable: Story = {
+  args: { inline: true, compressionSupported: false },
+  async play(context) {
+    await CompressionUnavailable.play!(context);
+    const reason = context.canvas.getByText(i18n.t('videos.upload.compression.unsupported'));
+    await expect(getComputedStyle(reason).fontSize).toBe('16px');
+    await expect(reason).toBeVisible();
+  },
+};
+
 export const SelectAudioLanguage: Story = {
   async play({ canvas, userEvent }) {
     const language = canvas.getByRole('combobox', { name: i18n.t('videos.upload.languageLabel') });

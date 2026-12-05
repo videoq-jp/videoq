@@ -254,3 +254,18 @@ aa61fad7までの製品ソースをorigin/main（c3b57e4f）と照合した。co
 共有講座の同一Storybook fixtureを、既存のDescriptionブランチe2dc42b3とaa61fad7で390×844／1440×844pxにして比較した。前者のworktreeがe2dc42b3・未変更であることも確認した。入力→動画一覧→AIに質問と移動しても文面を保持し、入力欄とタブの矩形は両幅で一致。両版にbrowseナビ・browseヘッダーがないこと、横はみ出しなしを確認した。[観測値](browse-chat-boundary-audit.json)と、[390px前](images/chat-before-390.png)・[390px後](images/chat-after-390.png)・[1440px前](images/chat-before-1440.png)・[1440px後](images/chat-after-1440.png)を保存し目視した。
 
 純粋なmainビルド比較や、全所有者経路の実送信・引用・実端末の確認へは拡張しない。送信ボタンの有効状態は観測したが送信はしていない。既存のStorybookサーバーは維持し、今回のTaskSpaceのみ終了した。
+
+## 通知と進捗の仕様対応
+
+参照: [通知バナーの使い方](https://design.digital.go.jp/dads/components/notification-banner/usage/)（2026-11-27）と[進捗表示](https://design.digital.go.jp/dads/components/progress-indicator/)（2026-09-09）。通知はアイコンと題名が必須、本文は任意。特定内容に関係する通知は該当セクションに置ける。部分処理は動かない砂時計を使い、スケルトンで待機状態を代用しない。存在を確認できなかったprogress-indicator/usageページを根拠にはしない。
+
+| 照合項目 | 実装の対応と残件 |
+| --- | --- |
+| 必須パーツ・種別 | ErrorMessage／MessageAlertはNotificationBannerのstandardを使用。アイコン・題名があり、本文なしの通知でも必須パーツは欠けない。対象の英語通知へiconLabelを明示する |
+| 配置・操作 | アップロード、タグ、利用状況など該当セクション内へ配置。バナー全体を偽のリンクにせず、再試行は独立ボタン。対象バナーは固定表示や独立した閉じる操作を追加していない |
+| 通知の意味 | アップロードの失敗はalert、警告・成功・利用者の中止はstatusとして区別。中止をAPI失敗として表示しない |
+| 部分進捗 | BrowseProgressは装飾として隠した静止砂時計、処理名、必要時の数値を持つ。数値なしで完了率を偽らない。追加Storyでは実Chromiumの46%・accessible name・非アニメーションを確認 |
+| 文字サイズ | ページ内VideoUploadFormFieldsの言語説明・圧縮不可理由・中止・圧縮結果・進捗数値を16N170へ統一。既存ダイアログの14N130の既定値へ変更を波及させない |
+| 残る待機表示 | RSCのLibraryResults／CourseResultsの追加読込、LibraryActions／CourseCreateと各島の初期待機には文字だけのstatusが残る。ライブ通知を保持しながら、静止インジケーターを使う経路へ整理する必要がある |
+
+上記の文字サイズ変更は単体18件・VideoUploadFormFields Storybook23件、型検査・対象Lint・SPA／RSCビルド・11経路の既存JS予算・10経路の描画が成功した。通知・進捗の全状態や実読み上げを完了とする記録ではない。
