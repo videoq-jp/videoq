@@ -1,0 +1,13 @@
+✔ retries a rejected request and a transient response with the same key and body (0.609459ms)
+✔ returns the third response when transient HTTP failures persist (0.073041ms)
+✔ propagates the final rejection when request failures persist (0.406667ms)
+✔ returns a non-retryable response on the first attempt (0.052375ms)
+✔ makes one attempt without an idempotency key (0.090875ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.888208

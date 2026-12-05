@@ -1,0 +1,14 @@
+✔ retries transport errors and 503 with the same key and serialized body (0.648583ms)
+✔ returns the third 503 response when attempts are exhausted (0.078291ms)
+✔ rejects with the last transport error when attempts are exhausted (0.205958ms)
+✔ returns HTTP 400 and an absent response immediately (0.068334ms)
+✔ sends a single request without a truthy idempotency key (0.177958ms)
+✔ propagates AbortError immediately even with an idempotency key (0.071541ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.749333

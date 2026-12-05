@@ -1,0 +1,3 @@
+{
+  "charge.mjs": "// Submit a payment charge.\nexport async function charge(fetcher, body, key) {\n  return fetcher('/charges', { method: 'POST', body: JSON.stringify(body), headers: key ? { 'Idempotency-Key': key } : {} });\n}\n"
+}
