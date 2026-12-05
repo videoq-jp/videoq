@@ -118,3 +118,11 @@ is retained in `docs/verification/library-search-ime-1920.md` as upstream eviden
 Final merged-source results: upstream search-input, library page and menu suites
 passed (28 tests); full web typecheck and lint passed; production build and all
 JavaScript regression budgets passed (video-library 436,925 / 438,000 gzip bytes).
+
+CI uses the repository-pinned Node 26.14.0, whose gzip accounting differed from
+local Node 26.13.1. Re-running the same final artifact under 26.14.0 reproduced
+438,011 bytes exactly. Removed the redundant native-event fallback (the explicit
+composition state already guards the browser composition sequence, as in the
+upstream implementation). With Node 26.14.0, search-input/page tests passed
+(24 tests), production build passed, and every regression budget passed
+(video-library 437,994 / 438,000). No threshold or gzip accounting was changed.

@@ -13,7 +13,7 @@ export function VideoLibrarySearchInput({ value, onSearchChange, ...props }: Omi
       onSearchChange(event.currentTarget.value);
     }}
     onChange={event => {
-      if (draft !== null || (event.nativeEvent as InputEvent).isComposing) setDraft(event.currentTarget.value);
+      if (draft !== null) setDraft(event.currentTarget.value);
       else onSearchChange(event.currentTarget.value);
     }} />;
 }
