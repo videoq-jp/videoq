@@ -95,3 +95,11 @@ source and build, rather than relying on the historical reports above:
 - `git diff --check`: passed.
 
 No new deployment or live asset deletion was performed. The production observation above establishes that the active release already uses SPA; retained rollback assets may remain as inert operational history and are not inputs to the current source/build.
+
+### CI budget follow-up
+
+The first CI run exposed the library dependency budget at 438,006 gzip bytes
+(limit 438,000). The IME draft now uses one nullable state instead of a redundant
+state/ref pair. The final targeted suite passed (22 tests), production build
+passed, and `npm run check:javascript --workspace @videoq/web` passed all regression
+budgets (video-library 436,889 gzip bytes). Budget limits were not increased.
