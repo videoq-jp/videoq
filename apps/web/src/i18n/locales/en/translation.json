@@ -512,6 +512,8 @@
       "moveUp": "Move {{name}} earlier",
       "moveDown": "Move {{name}} later",
       "joinedTitle": "Courses you've joined",
+      "publicShare": "Public link enabled",
+      "noPublicShare": "No public link",
       "memberBadge": "Member",
       "retryLoad": "Retry loading courses",
       "loadingMore": "Loading...",

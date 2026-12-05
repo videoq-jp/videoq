@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { ArrowDown, ArrowUp, GripVertical } from '../components/video/CourseIcons';
 import { partitionCourseAccess } from '../application/course-editing';
-import { VideoCourseCount, VideoCourseMemberBadge } from '../components/video/VideoCourseRowView';
+import { VideoCourseCount, VideoCourseMemberBadge, VideoCourseSharingBadge } from '../components/video/VideoCourseRowView';
 import { BrowseDisclosure } from '../components/browse/BrowseDisclosure';
 import { BrowseCourseCard } from '../components/browse/BrowseCourseCard';
 import { ApplicationLink } from './ApplicationLink';
@@ -32,6 +32,7 @@ export function serverCourseRows(courses: CourseListItem[], locale: 'ja' | 'en',
     const to = localizedPath(`/videos/courses/${course.id}`, locale);
     return { id: course.id, content: <li className="min-w-0">
       <BrowseCourseCard preview={course.preview_video} title={course.name} primaryLink={<ApplicationLink to={to} />} description={course.description || t('common.messages.noDescription')}
+        sharing={typeof course.sharing_enabled === 'boolean' ? <VideoCourseSharingBadge label={t(course.sharing_enabled ? 'videos.courses.publicShare' : 'videos.courses.noPublicShare')} /> : undefined}
         count={countBadge(course.video_count)} member={owned ? undefined : memberBadge}
         actions={owned && ownedCourses.length > 1 ? <BrowseDisclosure title={t('videos.courses.orderOptions')}>
           <div className="flex flex-wrap items-center gap-4">

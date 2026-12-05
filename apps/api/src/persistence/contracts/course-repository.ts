@@ -9,6 +9,7 @@ export type CourseListItem = {
   created_at: string;
   video_count: number;
   access_role: "owner" | "member";
+  sharing_enabled?: boolean;
   preview_video?: Pick<VideoListItem, "id" | "file" | "source_type" | "youtube_video_id"> | null;
 };
 
@@ -45,7 +46,7 @@ export type CourseReadOptions = {
 
 
 export type CourseInfoOptions={videoIds?:readonly number[];videoLimit:number;videoOffset:number;courseDescriptionLimit:number;videoDescriptionLimit:number};
-export type CourseListReadOptions = { includePreview?: boolean };
+export type CourseListReadOptions = { includePreview?: boolean; includeSharing?: boolean };
 export interface CourseRepository {
   getInfo(courseId:number,ownerUserId:string,options:CourseInfoOptions):Promise<CourseInfo|null>;
   getDetail(courseId:number,userId:string,options?:CourseReadOptions):Promise<CourseDetail|null>;

@@ -539,6 +539,7 @@ export function createD1CourseRepository(
             video_count: count,
             access_role: role,
             preview_video: options.includePreview ? preview : sql<null>`null`,
+            sharing_enabled: options.includeSharing ? sql<number>`case when ${videoCourses.shareSlug} is not null and ${videoCourses.shareSlug} <> '' then 1 else 0 end` : sql<null>`null`,
           })
           .from(videoCourses)
           .where(where)
@@ -556,10 +557,11 @@ export function createD1CourseRepository(
       ]);
       return {
         count: totals[0].count,
-        results: await Promise.all(rows.map(async ({ preview_video, ...row }) => ({
+        results: await Promise.all(rows.map(async ({ preview_video, sharing_enabled, ...row }) => ({
           ...row,
           created_at: toUtcIso(row.created_at),
           ...(options.includePreview ? { preview_video: await mapCoursePreview(env, preview_video) } : {}),
+          ...(options.includeSharing ? { sharing_enabled: Boolean(sharing_enabled) } : {}),
         }))),
       };
     },

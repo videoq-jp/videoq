@@ -510,6 +510,8 @@
       "moveUp": "{{name}}を前へ移動",
       "moveDown": "{{name}}を後へ移動",
       "joinedTitle": "参加中の講座",
+      "publicShare": "公開リンクあり",
+      "noPublicShare": "公開リンクなし",
       "memberBadge": "参加メンバー",
       "retryLoad": "講座を再読み込み",
       "loadingMore": "読み込み中...",

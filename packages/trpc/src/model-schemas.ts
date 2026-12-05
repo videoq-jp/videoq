@@ -134,6 +134,7 @@ export const courseListItemSchema = z.object({
   video_count: z.number(),
   access_role: z.enum(["owner", "member"]),
   preview_video: coursePreviewVideoSchema.nullable().optional(),
+  sharing_enabled: z.boolean().optional(),
 });
 
 export const courseSchema = courseListItemSchema.extend({

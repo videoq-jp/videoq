@@ -59,7 +59,7 @@ export function fixtureProcedure(name, input = {}, { origin = 'http://127.0.0.1:
       .filter(video => !input.q || video.title.includes(input.q)).filter(video => !input.status || input.status.split(',').includes(video.status)), input);
     case 'videos.statusCounts': return { total: uploaded ? 2 : 1, completed: uploaded ? 2 : 1, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 };
     case 'videos.get': return fixtureVideo;
-    case 'courses.list': return fixturePage([{ ...fixtureCourse, preview_video: { id: fixtureVideo.id, file: fixtureVideo.file, source_type: fixtureVideo.source_type, youtube_video_id: null } }], input);
+    case 'courses.list': return fixturePage([{ ...fixtureCourse, sharing_enabled: Boolean(fixtureCourse.share_slug), preview_video: { id: fixtureVideo.id, file: fixtureVideo.file, source_type: fixtureVideo.source_type, youtube_video_id: null } }], input);
     case 'courses.get': return fixtureCourse;
     case 'courses.shared': return { ...fixtureCourse, access_role: 'public' };
     case 'tags.list': return fixturePage([], input);

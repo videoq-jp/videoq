@@ -99,6 +99,7 @@ export function createMemoryCourseRepository(options: { now: () => Date; seed?: 
         const { id, name, description, display_order, created_at, video_count } = detail(row, 'owner');
         const first = [...row.course.videos].sort((a, b) => a.order - b.order || a.id - b.id)[0];
         return { id, name, description, display_order, created_at, video_count,
+          ...(options.includeSharing ? { sharing_enabled: Boolean(row.course.share_slug) } : {}),
           ...(options.includePreview ? { preview_video: first ? { id: first.id, file: first.file, source_type: first.source_type, youtube_video_id: first.youtube_video_id } : null } : {}),
           access_role: row.ownerId === user ? 'owner' : 'member' };
       }) };

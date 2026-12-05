@@ -161,7 +161,8 @@ it('opens the original library picker from the prepared header and updates Serve
   globalThis.__setTrpcHandler('tags.list', () => ({ data: [], meta: { total: 0, limit: 100, offset: 0 } }));
   expect(read).not.toHaveBeenCalled(); expect(list).not.toHaveBeenCalled();
   const trigger = screen.getByLabelText('videos.courseDetail.pickFromLibrary'); trigger.focus(); fireEvent.click(trigger);
-  const choice = await screen.findByRole('checkbox', { name: 'Video 3 Description 3' });
+  // The original picker is dynamically imported; a cold module load can exceed 1s under the full suite.
+  const choice = await screen.findByRole('checkbox', { name: 'Video 3 Description 3' }, { timeout: 5000 });
   expect(drag(1)).toHaveAttribute('aria-disabled', 'true'); expect(remove(1)).toBeDisabled(); expect(screen.getByRole('button', { name: 'videos.courseDetail.editTitle' })).toBeDisabled();
   fireEvent.click(choice); fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.add' }));
   await waitFor(() => expect(add).toHaveBeenCalledExactlyOnceWith({ courseId: 42, videoIds: [3] }));

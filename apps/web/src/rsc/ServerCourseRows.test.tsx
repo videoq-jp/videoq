@@ -29,12 +29,22 @@ describe('shared server course row presentation', () => {
   });
 
   it('passes authorized list preview metadata to the shared card without losing the count', () => {
-    const rows = serverCourseRows([{ ...courses[1], preview_video: { id: 7, source_type: 'youtube', youtube_video_id: 'abcdefghijk', file: null } }], 'en', t);
+    const rows = serverCourseRows([{ ...courses[1], sharing_enabled: true, preview_video: { id: 7, source_type: 'youtube', youtube_video_id: 'abcdefghijk', file: null } }], 'en', t);
     const router = createMemoryRouter([{ path: '/', element: <ul>{rows.joined.map(row => cloneElement(row.content, { key: row.id }))}</ul> }]);
     const { container } = render(<RouterProvider router={router} />);
     expect(container.querySelector('img')).toHaveAttribute('src', 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg');
     expect(screen.getByText('videos.courses.videoCount 4')).toBeVisible();
+    expect(screen.getByText('videos.courses.publicShare')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Joined course' })).toHaveAttribute('href', '/en/videos/courses/2');
+  });
+
+  it.each([true, false, undefined])('distinguishes sharing state from unavailable metadata: %s', state => {
+    const rows = serverCourseRows([{ ...courses[1], sharing_enabled: state }], 'ja', t);
+    const router = createMemoryRouter([{ path: '/', element: <ul>{rows.joined.map(row => cloneElement(row.content, { key: row.id }))}</ul> }]);
+    render(<RouterProvider router={router} />);
+    if (state === undefined) expect(screen.queryByText(/videos.courses.(publicShare|noPublicShare)/)).not.toBeInTheDocument();
+    else expect(screen.getByText(state ? 'videos.courses.publicShare' : 'videos.courses.noPublicShare')).toBeVisible();
+    expect(screen.getByText('videos.courses.memberBadge')).toBeVisible();
   });
 
   it.each(['ja', 'en'] as const)('retains row content and sorting only for owners: %s', async locale => {

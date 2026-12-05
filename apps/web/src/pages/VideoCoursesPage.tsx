@@ -35,7 +35,7 @@ import {
 import { VideoCourseCreateModal } from '@/components/video/VideoCourseCreateModal';
 import { Button } from '@/components/ui/button';
 import { UtilityLink } from '@/components/ui/utility-link';
-import { VideoCourseCount, VideoCourseMemberBadge } from '@/components/video/VideoCourseRowView';
+import { VideoCourseCount, VideoCourseMemberBadge, VideoCourseSharingBadge } from '@/components/video/VideoCourseRowView';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import {
   ArrowDown,
@@ -78,6 +78,7 @@ function SortableCourseRow({
     <BrowseCourseCard preview={course.preview_video} title={course.name} primaryLink={<Link href={`/videos/courses/${course.id}`} />}
       description={course.description || t('common.messages.noDescription')}
       count={<VideoCourseCount label={t('videos.courses.videoCount', { count: course.video_count })} />}
+      sharing={typeof course.sharing_enabled === 'boolean' ? <VideoCourseSharingBadge label={t(course.sharing_enabled ? 'videos.courses.publicShare' : 'videos.courses.noPublicShare')} /> : undefined}
       member={course.access_role === 'member' ? <VideoCourseMemberBadge label={t('videos.courses.memberBadge')} /> : undefined}
       actions={canReorder ? <BrowseDisclosure title={t('videos.courses.orderOptions')}>
         <div className="flex flex-wrap items-center gap-4">

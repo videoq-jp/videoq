@@ -48,6 +48,19 @@ export function courseContract(name:string,setup:()=>Promise<Fixture>){
       expect(await f.repository.listPage('owner',2,20)).toEqual({count:3,results:[]});
       const page=await f.repository.listPage('learner',1,0);expect(page).toMatchObject({count:1,results:[{id:10,access_role:'member'}]});
     });
+    it('exposes sharing state only when requested without exposing the public slug',async()=>{
+      const enabled=()=>f.repository.listPage('owner',20,0,{includeSharing:true});
+      await f.repository.clearShareSlug(10,'owner');
+      expect((await enabled()).results.find(c=>c.id===10)).toMatchObject({sharing_enabled:false});
+      await f.repository.setShareSlug(10,'owner','public-course');
+      const visible=(await enabled()).results.find(c=>c.id===10)!;
+      expect(visible.sharing_enabled).toBe(true);expect(visible).not.toHaveProperty('share_slug');
+      const member=(await createCourseService(f.repository).listCourses('learner',20,0)).results.find(c=>c.id===10)!;
+      expect(member.sharing_enabled).toBe(true);expect(member).not.toHaveProperty('share_slug');
+      expect((await f.repository.listPage('owner',20,0)).results.find(c=>c.id===10)).not.toHaveProperty('sharing_enabled');
+      await f.repository.clearShareSlug(10,'owner');
+      expect((await enabled()).results.find(c=>c.id===10)?.sharing_enabled).toBe(false);
+    });
     it('returns the first ordered preview only when requested and preserves native authority',async()=>{
       expect((await f.repository.listPage('owner',20,0)).results.every(c=>c.preview_video===undefined)).toBe(true);
       const owned=await f.repository.listPage('owner',20,0,{includePreview:true});

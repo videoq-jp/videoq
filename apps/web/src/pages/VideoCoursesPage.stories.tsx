@@ -28,6 +28,7 @@ const meta = {
     courses = Array.from({ length: count }, (_, i) => ({ ...fixture[i % 2], id: 42 + i, display_order: i,
       name: parameters.longText ? globals.locale === 'en' ? `Course ${i + 1}: Linear algebra and coordinate transformations with worked examples` : `講座${i + 1}：線形代数と座標変換を具体的な計算例から理解する長い講座名` : fixture[i % 2].name,
       description: parameters.longText ? 'VeryLongCourseDescriptionWithoutSpacesForOverflowChecks'.repeat(3) : fixture[i % 2].description,
+      sharing_enabled: i % 3 === 0,
       preview_video: parameters.emptyPreview ? null : { id: i + 1, file: i % 2 ? uploadedVideo.file ?? null : null, source_type: i % 2 ? 'uploaded' as const : 'youtube' as const, youtube_video_id: i % 2 ? null : youtubeVideo.youtube_video_id ?? null },
       access_role: parameters.joined && i % 2 ? 'member' as const : 'owner' as const,
     }));

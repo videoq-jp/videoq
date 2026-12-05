@@ -28,3 +28,7 @@ export function VideoCourseCount({ label }: { label: string }) {
 export function VideoCourseMemberBadge({ label }: { label: string }) {
   return <ChipLabel variant="filled-1" color="gray" className="min-h-0 shrink-0 text-oln-14N-100">{label}</ChipLabel>;
 }
+
+export function VideoCourseSharingBadge({ label }: { label: string }) {
+  return <ChipLabel variant="outlined" color="gray" className="min-h-0 text-oln-14N-100">{label}</ChipLabel>;
+}

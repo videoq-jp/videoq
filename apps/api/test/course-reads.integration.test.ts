@@ -251,15 +251,19 @@ describeWithPostgres("course reads on PostgreSQL", () => {
   it('adds preview metadata in the same two list queries and leaves compact reads without files', async () => {
     const resolveFileUrl = vi.spyOn(media, 'resolveFileUrl');
     const query = vi.spyOn(pg.Client.prototype, 'query');
-    const list = await listCoursesPage(env, 'owner', 10, 0, { includePreview: true });
+    const list = await listCoursesPage(env, 'owner', 10, 0, { includePreview: true, includeSharing: true });
     expect(query).toHaveBeenCalledTimes(2);
     expect(list.results.find(course => course.id === 10)?.preview_video).toMatchObject({ id: 1, file: '/api/media/videos/example.mp4' });
     expect(list.results.find(course => course.id === 30)?.preview_video).toBeNull();
+    expect(list.results.find(course => course.id === 10)?.sharing_enabled).toBe(true);
+    expect(list.results.find(course => course.id === 30)?.sharing_enabled).toBe(false);
+    expect(list.results.every(course => !Object.hasOwn(course, 'share_slug'))).toBe(true);
     expect(resolveFileUrl).toHaveBeenCalledTimes(1);
     query.mockClear(); resolveFileUrl.mockClear();
     const compact = await listCoursesPage(env, 'member', 10, 0);
     expect(query).toHaveBeenCalledTimes(2);
     expect(compact.results[0]).not.toHaveProperty('preview_video');
+    expect(compact.results[0]).not.toHaveProperty('sharing_enabled');
     expect(resolveFileUrl).not.toHaveBeenCalled();
   });
 

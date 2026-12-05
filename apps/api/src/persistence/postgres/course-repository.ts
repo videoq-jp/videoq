@@ -609,6 +609,7 @@ export async function listCoursesPage(
         created_at: videoCourses.createdAt,
         video_count: courseVideoCount,
         preview_video: options.includePreview ? coursePreview : sql<null>`null`,
+        sharing_enabled: options.includeSharing ? sql<boolean>`${videoCourses.shareSlug} is not null and ${videoCourses.shareSlug} <> ''` : sql<null>`null`,
         access_role: courseAuthenticatedRole(
           sql`${videoCourses.userId} = ${userId}`,
           courseDrizzleRoleChoice,
@@ -637,6 +638,7 @@ export async function listCoursesPage(
       video_count: r.video_count,
       access_role: r.access_role,
       ...(options.includePreview ? { preview_video: await mapCoursePreview(env, r.preview_video) } : {}),
+      ...(options.includeSharing ? { sharing_enabled: Boolean(r.sharing_enabled) } : {}),
     })));
     return { count, results };
   });
