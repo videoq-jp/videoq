@@ -60,7 +60,7 @@ const meta = {
     if (!canvas.queryByRole(role)) await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.upload.title') }));
     const dialog = within(await canvas.findByRole(role, { name: i18n.t('videos.upload.title') }));
     await expect(dialog.getByRole('heading')).toHaveFocus();
-    if (!parameters.uploadModal?.catalogResult) await dialog.findByRole('button', { name: (i18n.language === 'en' ? /線形代数|Linear algebra/ : '線形代数') });
+    if (!parameters.uploadModal?.catalogResult) await dialog.findByRole(args.inline ? 'checkbox' : 'button', { name: (i18n.language === 'en' ? /線形代数|Linear algebra/ : '線形代数') });
   },
 } satisfies Meta<typeof VideoUploadModal>;
 export default meta;
@@ -211,7 +211,12 @@ export const InlineTagCatalogFailureRetry: Story = {
     await expect(await panel.findByRole('alert')).toHaveTextContent('Tag catalog unavailable');
     await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('tags.selector.retry') }));
-    await expect(await panel.findByRole('button', { name: tags[0].name })).toBeVisible();
+    const checkbox = await panel.findByRole('checkbox', { name: tags[0].name });
+    await expect(checkbox).toBeVisible();
+    await context.userEvent.click(checkbox);
+    await expect(checkbox).toBeChecked();
+    await context.userEvent.keyboard(' ');
+    await expect(checkbox).not.toBeChecked();
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(title).toHaveValue('Draft retained on tag retry');
     await expect(tagCatalogRequest).toHaveBeenCalledTimes(2);

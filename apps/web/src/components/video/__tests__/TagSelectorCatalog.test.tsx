@@ -23,6 +23,6 @@ it('preserves an outside focus target and selected tags when reloading finishes'
   })
   await waitFor(() => expect(screen.queryByRole('button', { name: 'tags.selector.retry' })).not.toBeInTheDocument())
   expect(outside).toHaveFocus()
-  expect(screen.getByRole('button', { name: 'Selected tag' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('checkbox', { name: 'Selected tag' })).toBeChecked()
   expect(onToggle).not.toHaveBeenCalled()
 })

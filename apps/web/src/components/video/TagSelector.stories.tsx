@@ -84,26 +84,53 @@ export const BrowseShortAndLongNamesMobile: Story = {
   globals: { viewport: { value: 'mobile', isRotated: false } },
   async play({ canvas, canvasElement, args }) {
     for (const tag of args.tags) {
-      const bounds = canvas.getByRole('button', { name: tag.name }).getBoundingClientRect();
+      const checkbox = canvas.getByRole('checkbox', { name: tag.name });
+      const bounds = checkbox.getBoundingClientRect();
       await expect(bounds.width).toBeGreaterThanOrEqual(44);
       await expect(bounds.height).toBeGreaterThanOrEqual(44);
+      const label = canvas.getByText(tag.name).closest('label')!;
+      await expect(getComputedStyle(label).fontSize).toBe('16px');
+      await expect(getComputedStyle(label).lineHeight).toBe('27.2px');
     }
     const root = canvasElement.ownerDocument.documentElement;
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
   },
 };
-export const BrowseDisabled: Story = { ...Disabled, args: { ...Disabled.args, browse: true } };
+export const BrowseDisabled: Story = {
+  args: { ...Disabled.args, browse: true },
+  async play({ canvas, args }) {
+    for (const checkbox of canvas.getAllByRole('checkbox')) await expect(checkbox).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: `+ ${i18n.t('tags.selector.createNew')}` })).toBeDisabled();
+    await expect(args.onToggle).not.toHaveBeenCalled();
+  },
+};
+export const BrowseKeyboardSelection: Story = {
+  args: { browse: true },
+  async play({ canvas, userEvent, args }) {
+    const first = canvas.getByRole('checkbox', { name: tags[0].name });
+    await userEvent.click(first);
+    await expect(first).toBeChecked();
+    await userEvent.keyboard(' ');
+    await expect(first).not.toBeChecked();
+    await userEvent.tab();
+    const second = canvas.getByRole('checkbox', { name: tags[1].name });
+    await expect(second).toHaveFocus();
+    await userEvent.keyboard(' ');
+    await expect(second).toBeChecked();
+    await expect(args.onToggle).toHaveBeenLastCalledWith(tags[1].id);
+  },
+};
 export const BrowseCachedCatalogFailure: Story = {
   args: { browse: true, selectedTagIds: [tags[0].id], catalog: { loading: false, error: 'Tag catalog unavailable', retry: fn().mockResolvedValue(false) } },
   async play({ canvas, userEvent, args }) {
-    const selected = canvas.getByRole('button', { name: tags[0].name });
-    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    const selected = canvas.getByRole('checkbox', { name: tags[0].name });
+    await expect(selected).toBeChecked();
     await expect(canvas.getByRole('alert')).toHaveTextContent('Tag catalog unavailable');
     const retry = canvas.getByRole('button', { name: i18n.t('tags.selector.retry') });
     await userEvent.click(retry);
     await waitFor(() => expect(retry).toHaveAttribute('aria-busy', 'false'));
     await expect(args.catalog!.retry).toHaveBeenCalledTimes(1);
-    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await expect(selected).toBeChecked();
     await expect(retry).toHaveFocus();
     await expect(args.onToggle).not.toHaveBeenCalled();
   },

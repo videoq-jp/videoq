@@ -8,6 +8,7 @@ import { cn } from '@/lib/digital-agency/cn';
 import { useId, useRef, useState } from 'react';
 import { BrowseProgress } from './BrowseProgress';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface TagSelectorProps {
   tags: Tag[];
@@ -69,12 +70,23 @@ export function TagSelector({
       {pending && <div id={pendingId}><BrowseProgress inline label={t('tags.selector.loading')} /></div>}
       {(catalog?.error || retrying) && <Button ref={retryButton} type="button" variant="outline" aria-disabled={pending} aria-busy={pending}
         aria-describedby={pending ? pendingId : undefined} onClick={() => { void retry(); }}>{t('tags.selector.retry')}</Button>}
-      {(tags.length > 0 || !(pending || catalog?.error)) && <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-2">
+      {(tags.length > 0 || !(pending || catalog?.error)) && <div className={cn('flex flex-wrap gap-2 overflow-y-auto rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-2', browse ? 'max-h-64' : 'max-h-40')}>
         {tags.length === 0 ? (
           <p className="text-std-17N-170 text-solid-gray-600">{t('tags.selector.noTags')}</p>
         ) : (
           tags.map((tag) => {
             const isSelected = selectedTagIds.includes(tag.id);
+            if (browse) {
+              const id = `${labelId}-tag-${tag.id}`;
+              const color = resolveTagChipColor(tag.color);
+              return <div key={tag.id} className="flex min-h-11 min-w-0 max-w-full items-start gap-2">
+                <Checkbox id={id} size="lg" checked={isSelected} disabled={disabled} onCheckedChange={() => { if (!disabled) onToggle(tag.id); }} />
+                <label htmlFor={id} className={cn('flex min-h-11 min-w-0 items-center gap-2 text-std-16N-170 [overflow-wrap:anywhere]', disabled ? 'text-solid-gray-600' : 'cursor-pointer text-solid-gray-800')}>
+                  <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-solid-gray-600" style={{ backgroundColor: `var(--color-${color === 'gray' ? 'solid-gray-600' : `${color}-700`})` }} />
+                  <span className="min-w-0">{tag.name}</span>
+                </label>
+              </div>;
+            }
             return (
               <button
                 key={tag.id}
@@ -83,7 +95,6 @@ export function TagSelector({
                 disabled={disabled}
                 className={cn(
                   'rounded-8 transition-opacity focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:ring-2 focus-visible:ring-yellow-300',
-                  browse && 'inline-flex min-h-11 min-w-11 max-w-full items-center justify-center',
                   isSelected ? (disabled ? 'ring-2 ring-solid-gray-300 ring-offset-2' : 'ring-2 ring-key-900 ring-offset-2') : (disabled ? '' : 'hover:bg-solid-gray-50'),
                   disabled ? 'cursor-not-allowed' : 'cursor-pointer',
                 )}
@@ -92,7 +103,7 @@ export function TagSelector({
                 <ChipLabel
                   variant={isSelected ? 'filled-1' : 'outlined'}
                   color={resolveTagChipColor(tag.color)}
-                  className={cn('min-h-0 text-oln-14N-100', browse && 'max-w-full whitespace-normal', disabled && 'border-solid-gray-300 bg-solid-gray-50 text-solid-gray-420 forced-colors:border-[GrayText] forced-colors:text-[GrayText]')}
+                  className={cn('min-h-0 text-oln-14N-100', disabled && 'border-solid-gray-300 bg-solid-gray-50 text-solid-gray-420 forced-colors:border-[GrayText] forced-colors:text-[GrayText]')}
                 >
                   {tag.name}
                 </ChipLabel>
