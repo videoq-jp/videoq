@@ -13,7 +13,7 @@ export function ServerVideoRows({ videos, locale, t }: { videos: VideoListItem[]
   const previewPlaceholder = <VideoPlaceholder />, missingPlaceholder = <MissingVideoPlaceholder />;
   return <>{videos.map(video => {
     const status = getVideoDisplayStatus(video);
-    if (!statuses.has(status)) statuses.set(status, <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} />);
+    if (!statuses.has(status)) statuses.set(status, <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} className="text-std-16N-170" />);
     const tags = video.tags ?? [];
     const groupKey = JSON.stringify([tags.slice(0, 2).map(tag => [tag.id, tag.name, tag.color]), tags.length]);
     if (!tagGroups.has(groupKey)) tagGroups.set(groupKey, <BrowseVideoTags tags={tags} moreLabel={t('videos.list.moreTags', { count: tags.length - 2 })} />);

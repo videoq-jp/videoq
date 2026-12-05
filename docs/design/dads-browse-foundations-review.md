@@ -18,6 +18,10 @@
 
 コードの追跡補足（d14616d3）: `Label size="sm"`は16B170であり14pxではない。`BrowseVideoTags`から`TagBadgeView size="sm"`への経路は14N100で、最大2件を補足分類として表示し、残数と詳細画面への到達を別に示す。`StatusBadgeWithIcon`内部も14N100であり、BrowseCard親の16N170を上書きする。状態表示の14pxに領域制約の根拠を付けるか、閲覧カードに限って基本サイズへ揃えるかは未解決である。既存の行表示`VideoCardView`の日付14N130と、閲覧カードの16N170の日付を混同しない。
 
+上記への修正: 閲覧カードの状態名・表示タグ名を16N170へ揃えた。状態部品は任意classNameで指定し、SPA、RSCの直接表示、RSCの状態ラベル再利用の3経路に適用する。タグは閲覧用BrowseVideoTagsだけで指定する。既存の行表示・共通ChipLabel・TagBadgeViewの既定値は維持した。親の継承だけに頼らず、Storybookの閲覧カードで状態1件・タグ2件の実computed font-sizeとline-heightを確認する。
+
+関連単体15件・VideoCard Storybook15件、型検査・対象Lint・SPA／RSCビルド・11経路の既存JS予算・10経路の描画・Node HTTP／fixture26件が成功した。Chromiumで状態1件・タグ2件すべて16px／27.2pxを確認し、ホバー再生と装飾プレビューの既存検査も維持した。この変更後の全幅・実端末確認は別途必要である。
+
 ## タグ部品の使い分け
 
 参照: [チップラベル](https://design.digital.go.jp/dads/components/chip-label/)（2026-11-27更新）、[チップタグ](https://design.digital.go.jp/dads/components/chip-tag/)（2026-09-09更新）、[チェックボックスの使い方](https://design.digital.go.jp/dads/components/checkbox/usage/)（2026-11-27更新）。チップラベルは分類・状態の表示用であり、選択・入力値の一覧とは用途を分ける。独立したchip-label/usageページは確認できず、存在する概要ページを根拠にした。

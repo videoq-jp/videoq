@@ -92,13 +92,19 @@ export const HoverPreview: Story = {
   },
 };
 export const BrowseHoverPreview: Story = {
-  args: { variant: 'browse' },
+  args: { variant: 'browse', video: { ...uploadedVideo, tags: manyTags.slice(0, 2) } },
   async play(context) {
     await HoverPreview.play!(context);
     const video = context.canvasElement.querySelector('video')!;
     await expect(video).toHaveAttribute('aria-hidden', 'true');
     await expect(video.tabIndex).toBe(-1);
     await expect(context.canvas.getByRole('link', { name: context.args.video.title })).toBeVisible();
+    const labels = context.canvasElement.querySelectorAll('[data-browse-card] [data-slot="chip-label"]');
+    await expect(labels).toHaveLength(3);
+    for (const label of labels) {
+      await expect(getComputedStyle(label).fontSize).toBe('16px');
+      await expect(getComputedStyle(label).lineHeight).toBe('27.2px');
+    }
   },
 };
 export const EnglishMobile: Story = {

@@ -121,7 +121,7 @@ export function VideoCard({ video, showLink = true, className = '', onClick, var
     return <BrowseCard kind="video" title={video.title}
       primaryLink={<Link href={`/videos/${video.id}`} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} />}
       image={<VideoThumbnail video={video} videoRef={videoRef} decorative />}
-      status={<StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} />}
+      status={<StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} className="text-std-16N-170" />}
       metadata={<BrowseVideoMetadata date={formatDate(video.uploaded_at, 'full', i18n.language)} tags={tags} moreLabel={t('videos.list.moreTags', { count: tags.length - 2 })} />}
     />;
   }

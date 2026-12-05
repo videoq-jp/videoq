@@ -27,6 +27,6 @@ export function ServerVideoCard({ video, locale, t, presentation }: { video: Vid
   const status = getVideoDisplayStatus(video);
   return <BrowseCard kind="video" title={video.title} primaryLink={<ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} />} image={thumbnail}
     metadata={<BrowseVideoMetadata date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />} tags={video.tags} tagContent={presentation?.tagContent} moreLabel={t('videos.list.moreTags', { count: (video.tags?.length ?? 0) - 2 })} />}
-    status={presentation?.statusContent ?? <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} />}
+    status={presentation?.statusContent ?? <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} className="text-std-16N-170" />}
   />;
 }

@@ -25,12 +25,12 @@ function StatusIcon({ status }: { status: string }) {
   );
 }
 
-export function StatusBadgeWithIcon({ status, label }: { status: string; label: string }) {
+export function StatusBadgeWithIcon({ status, label, className }: { status: string; label: string; className?: string }) {
   return (
     <ChipLabel
       variant="filled-1"
       color={getStatusChipColor(status)}
-      className="inline-flex min-h-0 items-center text-oln-14N-100"
+      className={cn('inline-flex min-h-0 items-center text-oln-14N-100', className)}
     >
       <StatusIcon status={status} />
       {label}
