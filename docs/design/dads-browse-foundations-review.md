@@ -59,6 +59,8 @@ ego-browserの実ChromiumでLinkHistory Storyの別文書リンクをクリッ�
 
 ページ内のファイル／YouTubeアップロード説明欄を縦方向に拡大可能とし、初期4行、横方向の画面内制約を保つ。共通Textareaや既存ダイアログの既定値は変更しない。単体18件・関連Storybook54件・型チェック・対象Lintが成功。追加Storyでは和文画面と英語スマホ幅で、ブラウザーのresize: verticalとrows=4、複数行入力の保持を確認した。実際のドラッグや、キーボードだけで長い説明全体を読む操作の最終確認は残る。
 
+追加確認（d14616d3、2026-12-05）: ローカルStorybookのInlineDescriptionをego-browser実Chromiumの390×844pxで表示し、60段落・1,310文字の和文を入力した。Command＋下矢印でselectionEnd=1,310、Command＋上矢印でselectionStart=0・scrollTop=0となり、末尾へ戻った後のTabで送信ボタンへ移れた。右下のサイズ変更ハンドルを実際のポインター操作で65px下へドラッグし、高さ142.75→207px、横幅343pxの維持、全文保持、横はみ出しなしを観測した。[拡大後の説明欄](images/description-resized-390.png)では末尾の第60段落を目視した。送信やファイル選択は行っていない。この追加確認で上記のドラッグ・長文内キーボード移動の残件を補うが、物理タッチ・実IME・読み上げの証拠にはしない。
+
 ## 角と高さの対応付け（2026-12-05）
 
 参照: [角の形状](https://design.digital.go.jp/dads/foundations/corner-shapes/)の全3節、[エレベーション](https://design.digital.go.jp/dads/foundations/elevation/)の表現・高低差・固有の高さ・オーバーレイ・基準・シェード、および[アクセシビリティ](https://design.digital.go.jp/dads/foundations/elevation/accessibility/)の全3節を確認した。角は全要素を同じ値にする条件ではなく、部品ごとの定義と一貫性を照合する。影は境界のコントラストを代替しない。
