@@ -107,6 +107,10 @@ export const SearchApiKeyChanges: Story = {
   async play({ canvas, canvasElement, userEvent }) {
     const label = (key: string) => i18n.t(`settings.searchApiKey.${key}`);
     const input = await canvas.findByLabelText(label('apiKeyLabel'));
+    const provider = canvas.getByRole('link', { name: `TranscriptAPI ${i18n.t('common.opensInNewTab')}` });
+    await expect(provider).toHaveAttribute('target', '_blank');
+    await expect(provider).toHaveAttribute('rel', 'noreferrer');
+    await expect(within(provider).getByRole('img', { name: i18n.t('common.opensInNewTab') })).toBeVisible();
     await userEvent.type(input, '  fixture-search-key  ');
     await userEvent.click(canvas.getByRole('button', { name: label('show') }));
     await expect(input).toHaveAttribute('type', 'text');

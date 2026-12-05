@@ -230,6 +230,8 @@ export default function SettingsPage() {
                   {t('settings.searchApiKey.getApiKeyMessage')}{' '}
                   <DaLink
                     href="https://transcriptapi.com/"
+                    icon={{ 'aria-label': t('common.opensInNewTab') }}
+                    aria-label={`TranscriptAPI ${t('common.opensInNewTab')}`}
                     target="_blank"
                     rel="noreferrer"
                   >

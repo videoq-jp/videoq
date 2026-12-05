@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
 import { failure, restPost, success } from '../../../.storybook/mocks/network';
 import { authFixture, regularUser } from '../../../.storybook/fixtures/auth';
+import i18n from '@/i18n/config';
 import { MoodleConnectionSection } from './MoodleConnectionSection';
 
 const endpoint = '/api/teaching/connections';
@@ -21,7 +22,10 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {
   async play({ canvasElement }) {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByRole('link')).toBeVisible();
+    const link = await canvas.findByRole('link', { name: `${i18n.t('settings.moodle.setupGuide')} ${i18n.t('common.opensInNewTab')}` });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(within(link).getByRole('img', { name: i18n.t('common.opensInNewTab') })).toBeVisible();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },

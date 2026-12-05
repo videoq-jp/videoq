@@ -4,6 +4,7 @@
     "description": "For course creators and instructors. Upload lectures and invite selected students by email. VideoQ answers questions from your course videos and links to the supporting moments. Start with one lecture for free."
   },
   "common": {
+    "opensInNewTab": "Opens in a new tab",
     "notProvided": "Not provided",
     "notificationTypes": {
       "error": "Error",

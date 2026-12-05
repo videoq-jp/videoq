@@ -54,7 +54,7 @@ export function MoodleConnectionSection({ embedded = false, headingLevel = 'h2',
     finally { setDisconnectPending(false); setDisconnectTarget(null); }
   }
   const target = connections.find(connection => connection.id === disconnectTarget);
-  const setupGuide = <DesignLink icon={{}} href="https://github.com/videoq-jp/videoq-moodle#installation" target="_blank" rel="noopener noreferrer">{t('settings.moodle.setupGuide')}</DesignLink>;
+  const setupGuide = <DesignLink aria-label={`${t('settings.moodle.setupGuide')} ${t('common.opensInNewTab')}`} icon={{ 'aria-label': t('common.opensInNewTab') }} href="https://github.com/videoq-jp/videoq-moodle#installation" target="_blank" rel="noopener noreferrer">{t('settings.moodle.setupGuide')}</DesignLink>;
   return (
     <section id="moodle" aria-label={embedded ? t('settings.moodle.title') : undefined} aria-labelledby={embedded ? undefined : 'moodle-heading'} className={embedded ? 'mb-3 scroll-mt-24' : 'scroll-mt-24 pt-6'}>
       {!embedded && <Heading size="20" className="mb-2"><HeadingTitle id="moodle-heading" level={headingLevel}>{t('settings.moodle.title')}</HeadingTitle></Heading>}
