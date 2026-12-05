@@ -1,0 +1,74 @@
+{
+  "source": "6a9ee430",
+  "renderer": "normal SPA synthetic API",
+  "results": [
+    {
+      "a": {
+        "menu": false,
+        "language": true
+      },
+      "b": {
+        "menu": true,
+        "language": false
+      },
+      "firstFocus": "Language",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1280,
+      "overflow": false,
+      "focus": "すべてのメニュー",
+      "draft": "Unsubmitted 検索文"
+    },
+    {
+      "a": {
+        "menu": false,
+        "language": true
+      },
+      "b": {
+        "menu": true,
+        "language": false
+      },
+      "firstFocus": "Language",
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1440,
+      "overflow": false,
+      "focus": "すべてのメニュー",
+      "draft": "Unsubmitted 検索文"
+    },
+    {
+      "a": {
+        "menu": false,
+        "language": true
+      },
+      "b": {
+        "menu": true,
+        "language": false
+      },
+      "firstFocus": "Language",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1280,
+      "overflow": false,
+      "focus": "All menus",
+      "draft": "Unsubmitted 検索文"
+    },
+    {
+      "a": {
+        "menu": false,
+        "language": true
+      },
+      "b": {
+        "menu": true,
+        "language": false
+      },
+      "firstFocus": "Language",
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1440,
+      "overflow": false,
+      "focus": "All menus",
+      "draft": "Unsubmitted 検索文"
+    }
+  ]
+}
