@@ -26,7 +26,7 @@ function NavigationExample(args: ComponentProps<typeof AppNav>) {
   return (
     <>
       {!isLogin && <AppNav {...args} />}
-      <main className="min-h-[640px] bg-solid-gray-50 p-6 lg:p-8">
+      <main id={args.navigationMode === 'sidebar' ? 'browse-main' : undefined} tabIndex={-1} className="min-h-[640px] bg-solid-gray-50 p-6 lg:p-8">
         <h1 className="mb-4 text-std-28B-150">{isLogin ? (en ? 'Sign in' : 'ログイン') : (en ? 'Learning workspace' : '学習ワークスペース')}</h1>
         <output aria-label="Current route" className="break-all text-solid-gray-600">{location.pathname}{location.search}{location.hash}</output>
       </main>
@@ -87,6 +87,24 @@ export const Administrator: Story = {
   },
 };
 export const ActiveCourses: Story = { args: { activePage: 'courses' }, parameters: { pathname: '/videos/courses' } };
+export const BrowseSkipLink: Story = {
+  args: { navigationMode: 'sidebar' },
+  async play({ canvasElement, userEvent }) {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const skip = canvas.getByRole('link', { name: /本文へ移動|Skip to content/ });
+    await expect(skip).toHaveFocus();
+    await expect(skip).toBeVisible();
+    const originalUrl = window.location.href;
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(canvas.getByRole('main')).toHaveFocus());
+    await expect(window.location.href).toBe(originalUrl);
+  },
+};
+export const BrowseSkipLinkEnglishMobile: Story = {
+  ...BrowseSkipLink,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
 export const BrowseMenuBoundary: Story = {
   args: { navigationMode: 'sidebar' },
   globals: { viewport: { value: 'mobile', isRotated: false } },

@@ -213,7 +213,7 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
   });
 
   return (
-    <AppHeaderView headerRef={headerRef} browse={navigationMode === 'sidebar'}
+    <AppHeaderView headerRef={headerRef} browse={navigationMode === 'sidebar'} skipLabel={t('navigation.skipToContent')}
       search={navigationMode === 'sidebar' && activePage === 'videoLibrary' ? <LibrarySearchForm placement="header"
         label={t('videos.list.searchPlaceholder')} submitLabel={t('videos.list.searchSubmit')} value={new URLSearchParams(location.search).get('q') ?? ''}
         hiddenFields={[...new URLSearchParams(location.search)].filter(([key]) => key !== 'q' && key !== 'page')} /> : undefined}

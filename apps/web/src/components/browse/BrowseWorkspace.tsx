@@ -7,7 +7,7 @@ export function BrowseWorkspace({ navigation, children }: { navigation: ReactNod
     <aside className="hidden min-w-0 lg:block">
       <div className="sticky top-[calc(var(--app-header-offset,5rem)+2rem)] max-h-[calc(100dvh-var(--app-header-offset,5rem)-4rem)] overflow-y-auto overscroll-contain p-2">{navigation}</div>
     </aside>
-    <main className="min-w-0 pb-24">{children}</main>
+    <main id="browse-main" tabIndex={-1} className="app-focus min-w-0 scroll-mt-4 pb-24">{children}</main>
   </div>;
 }
 

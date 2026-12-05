@@ -33,7 +33,7 @@ export function ServerAppShell({ locale, t, admin, path, search = '', rawSearch 
   const parameters = new URLSearchParams(rawSearch);
   const shell = <div className={`flex min-h-screen flex-col bg-background text-solid-gray-800${browse ? ' browse-search-shell' : ''}`}>
     <ApplicationHeader browse={browse} localeHrefs={{ ja: localizedPath(path, 'ja') + search, en: localizedPath(path, 'en') + search }}>
-      <AppHeaderView browse={browse}
+      <AppHeaderView browse={browse} skipLabel={t('navigation.skipToContent')}
         search={path === '/videos' ? <LibrarySearchForm placement="header" label={t('videos.list.searchPlaceholder')} submitLabel={t('videos.list.searchSubmit')}
           value={parameters.get('q') ?? ''} hiddenFields={[...parameters].filter(([key]) => key !== 'q' && key !== 'page')} /> : undefined}
         brand={<ApplicationLink to={href('/videos')} className="site-header-logo text-std-20B-150"><BrandLogo /></ApplicationLink>}

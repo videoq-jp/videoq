@@ -90,6 +90,7 @@
     }
   },
   "navigation": {
+    "skipToContent": "本文へ移動",
     "home": "ホーム",
     "videoLibrary": "ライブラリ",
     "coursesNav": "講座",

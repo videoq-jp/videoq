@@ -90,6 +90,7 @@
     }
   },
   "navigation": {
+    "skipToContent": "Skip to content",
     "home": "Home",
     "videoLibrary": "Library",
     "coursesNav": "Courses",

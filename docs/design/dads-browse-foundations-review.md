@@ -125,3 +125,15 @@ button-styles.tsのactiveも同じ相対輝度式で照合した。主ボタン�
 | 設定利用量 | 定義リストの各行上下16px、スマホはラベルと値を縦並びにして4px間隔、PCは24px間隔で横に配置。数字の位置合わせに空白文字を足さない |
 
 これは名前・コードと間隔の照合であり、全幅のポインター領域非重複や実読み上げを済ませた証拠ではない。初回ガイド取得エラーの通知アイコンには他の通知と同じcommon.notificationTypes.errorを渡し、英語画面に日本語の既定名が残らないよう補正した。
+
+## レイアウトと本文への移動（2026-12-05）
+
+[レイアウト概要](https://design.digital.go.jp/dads/foundations/layout/)のグリッド・ブレークポイント・列構成の全節と、[アクセシビリティ](https://design.digital.go.jp/dads/foundations/layout/accessibility/)の可変レイアウト・論理順序を確認。768pxは公式の設定例であり、すべてのコンテナを一律768pxで切り替える義務とは解釈しない。
+
+BrowseWorkspaceは本文をminmax(0,1fr)とmin-w-0で可変にし、左ナビはlg以上で表示する。狭幅でも共通ヘッダーのメニューから同じ画面へ移動できる。カードはauto-fillで列数を減らし、データの並び順をDOM順として保つ。コースの並び替えは配列の順序を更新し、CSSのorderだけで見た目を交換しない。overflow-hiddenは画像のクロップに限定し、本文の横スクロールを隠して解決したとはしない。
+
+固定領域はAppNavのResizeObserverで実ヘッダー高をCSS変数へ反映し、htmlのscroll-paddingと左ナビのtop／max-heightに用いる。ページ内フォームはscroll-marginとscrollIntoViewを使う。このコード確認を、ソフトウェアキーボード・実セーフエリア・ネイティブ200%の成功へ拡張しない。
+
+繰り返されるヘッダーと左ナビをキーボードで通過せず本文へ進めるよう、閲覧シェルに限って「本文へ移動」／「Skip to content」を追加。Tab時に表示し、Enterでfocus可能なmainへ移動する。共通AppHeaderViewを使うSPA/RSC両方に渡し、通常のheaderモードには追加しない。client境界はBrowseSkipLinkのみとし、本文への移動で検索・hash・履歴を変更しない。修飾クリックは標準リンク動作へ渡す。
+
+関連単体23件・Storybook23件・型チェック・対象Lintが成功。日英の追加Storyでは最初のTabでリンクが可視となり、Enterでmainへフォーカスし、URLが変わらないことを検査した。実読み上げ・ビルド済みRSCでの操作確認は別途残る。
