@@ -191,7 +191,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
 
         <DialogActions>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={handleClose} disabled={!inline && isCreating} aria-disabled={inline && isCreating || undefined} aria-describedby={inline && isCreating ? 'tag-name-busy' : undefined}>
+            <Button type="button" variant={inline ? "text" : "outline"} onClick={handleClose} disabled={!inline && isCreating} aria-disabled={inline && isCreating || undefined} aria-describedby={inline && isCreating ? 'tag-name-busy' : undefined}>
               {t('common.actions.cancel')}
             </Button>
             <Button type={inline ? 'submit' : 'button'} onClick={inline ? undefined : () => { void handleCreate(); }} disabled={!inline && (isCreating || !name.trim())} aria-disabled={inline && isCreating || undefined} aria-describedby={inline && isCreating ? 'tag-name-busy' : undefined} aria-busy={inline ? isCreating : undefined}>

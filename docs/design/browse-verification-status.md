@@ -15,6 +15,8 @@
 
 ログは `/tmp/videoq-final-027-{coverage,story,types,lint,build,budget}.log` と `/tmp/videoq-guide-error-{rsc,http}.log`。全体カバレッジ終了後に型検査・Lint・SPAビルドを実行し、検査用一時ファイルの競合を避けた。リモート27f69b42のCI結果とは区別し、このローカル成功だけで公開しない。
 
+ページ内フォーム4経路のキャンセル表示をtextへ揃える後続修正は、関連Storybook92件・型検査・対象Lintが成功。これは上表の全体検査後の変更であり、ボタンの優先度・配置の残件は[照合記録](dads-browse-review.md)に残す。
+
 ### 直前の統合検査
 
 検証対象HEADはe2b21cbe、最後の製品ソース変更は71a724d0。前回失敗した全体実行の成功件数を合算せず、修正後に全体を再実行した。

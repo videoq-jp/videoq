@@ -118,6 +118,22 @@
 
 実ビルドの証拠は[講座作成](browse-rsc-course-form-audit.json)、[タグ名変更](browse-rsc-tag-form-audit.json)、[YouTube登録](browse-rsc-upload-form-audit.json)、[実ファイル変換・再試行](browse-rsc-file-form-audit.json)。各4条件はJA／EN×390／1440pxで、入力保持・処理中・失敗・訂正後の再試行を対象とする。タグ作成のブラウザー操作はStorybookの証拠であり、この4つの実RSC記録へ足して全フォームの実RSC確認済みとはしない。実IME、コピー／貼付のOS統合、長文readonlyの実端末、実読み上げ、全幅・全状態の組合せは引き続き残る。 この照合後にアップロード項目・タグ管理・フォーム配置・実アップロードフックの単体4ファイル73件を再実行して成功した。最終全体テストや実機操作の証拠には拡張しない。
 
+### ボタンの仕様対応と残件（41431b8f以後）
+
+2026-12-05に公式[使い方](https://design.digital.go.jp/dads/components/button/usage/)と[アクセシビリティ](https://design.digital.go.jp/dads/components/button/accessibility/)を再確認した。対象は閲覧シェルとページ内フォーム。共通buttonの使用だけで全適合とはしない。
+
+| 公式節 | 現在の使用・証拠と残件 |
+| --- | --- |
+| サイズ・幅・ターゲット | `button-styles.ts`はlg/md/sm/xsの最小寸法と可変幅を定義。タグ操作は44px領域を個別確認。全操作の疑似要素を含む非重複と長いラベルは最終画面で照合が残る |
+| 重要度・形状 | 保存・送信はsolid、再取得等はoutline、ページ内のキャンセル／圧縮中止はtextへ統一。タグ名変更・削除確認のcancelは既にtext。複数フォームと起動ボタンを同時表示した際のprimaryの競合は残件として追う |
+| 配置・順序 | 現状の2操作群はDOMでcancel→submit、画面でも左→右。3種類の操作群は追加していない。狭幅で折り返す場合の縦積み順と意味順・フォーカス順の最終照合は未完了 |
+| 無効化 | ページ内の応答待ちはフォーカス可能なaria-disabledと可視理由を使用。共通Buttonの標準click拒否とフォーム／フックのin-flight guardを併用。必須未入力でも送信操作へ到達して訂正案内を出す |
+| コントラスト・色以外の区別 | solid／outline／下線付きtextで形を分ける。基本デザイン記録の通常／hover／activeの配色を参照。全独自上書き・強制カラー・ズームは別途残る |
+| 名前・遷移 | タグ削除は可視ラベルと対象名。圧縮中止は状態に応じた可視ラベル。画面遷移には原則リンクを使用し、全アイコン単独操作の名前は他のシェル部品も含めて最終照合する |
+| キー・処理中・中止 | 実RSCのファイル／YouTube／講座／タグ記録でTab・Enter・Spaceと制限中の標準活性化を検査。実変換の中止・再試行も4条件で成功。実読み上げや全組合せの証拠には広げない |
+
+今回、TagCreateDialog・VideoCourseCreateModal・VideoUploadModal・VideoUploadFormFieldsのinline cancelのvariantだけをtextへ変更した。処理中の拒否・理由参照、圧縮中止、元FileList、各下書きの保持は既存経路を使う。関連4ファイルのStorybook92件、Web型検査、対象Lintが成功。0272bc17の全体2,387件／921件はこのスタイル修正前の結果であり、この変更を含む全体実行として報告しない。
+
 ### フォームのページ内表示（モーダル仕様との重要な差分）
 
 [モーダルダイアログ概要](https://design.digital.go.jp/dads/components/modal-dialog/)（2026-11-27更新）の注意点は、フォームをモーダル内へ入れずページ上に直接表示するよう指定している。これまでのアップロード・講座作成・タグ作成・タグ管理のモーダル表示は、この条件を満たしていなかった。入力サイズやフォーカスの個別確認だけで配置も準拠と扱わない。

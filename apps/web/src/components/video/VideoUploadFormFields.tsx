@@ -217,7 +217,7 @@ export function VideoUploadFormFields({
           <div className="flex gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant={inline ? "text" : "outline"}
               onClick={onCancel}
               disabled={disabled || (!inline && isUploading)}
               aria-disabled={inline && isUploading || undefined}

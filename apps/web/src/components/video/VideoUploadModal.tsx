@@ -318,7 +318,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
             <DialogActions>
               {inline && (isUploading || (sourceMode === 'file' && !compressionSupported)) && <SupportText id={actionHintId}>{t(isUploading ? 'common.labels.uploadingReadOnly' : 'videos.upload.compression.unsupported')}</SupportText>}
               <div className="flex flex-wrap justify-end gap-3">
-                <Button type="button" variant="outline" onClick={isCompressing ? cancelCompression : handleClose} disabled={!inline && isUploading && !isCompressing} aria-disabled={inline && isUploading && !isCompressing || undefined} aria-describedby={inline && isUploading && !isCompressing ? actionHintId : undefined}>
+                <Button type="button" variant={inline ? "text" : "outline"} onClick={isCompressing ? cancelCompression : handleClose} disabled={!inline && isUploading && !isCompressing} aria-disabled={inline && isUploading && !isCompressing || undefined} aria-describedby={inline && isUploading && !isCompressing ? actionHintId : undefined}>
                   {t(isCompressing ? 'videos.upload.compression.cancel' : 'common.actions.cancel')}
                 </Button>
                 <VideoUploadButton inline={inline} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing}
