@@ -19,20 +19,14 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
   onSearchChange?: (value: string) => void;
   onStatusChange?: (value: StatusFilter) => void; onTagToggle?: (id: number) => void;
 }) {
+  const searchInputProps = { className: 'pl-12', blockSize: 'md' as const, 'aria-label': labels.searchPlaceholder, name: 'q', type: 'search' };
   const StatusButton = onStatusChange ? Button : ButtonView;
   return (
           <section className="mb-10 pt-6">
             <div className="flex flex-col lg:flex-row gap-6">
               <div className="relative flex-grow">
                 {searchIcon ?? <VideoLibrarySearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />}
-                {onSearchChange ? <VideoLibrarySearchInput value={searchQuery} label={labels['searchPlaceholder']} onSearchChange={onSearchChange} /> : <Input
-                  className="pl-12"
-                  blockSize="md"
-                  aria-label={labels['searchPlaceholder']}
-                  name="q"
-                  type="search"
-                  defaultValue={searchQuery}
-                />}
+                {onSearchChange ? <VideoLibrarySearchInput {...searchInputProps} value={searchQuery} onSearchChange={onSearchChange} /> : <Input {...searchInputProps} defaultValue={searchQuery} />}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">
