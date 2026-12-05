@@ -21,7 +21,7 @@ export function ServerVideoCard({ video, locale, t, presentation }: { video: Vid
   const api = new URL(API_URL, scope.runtime.publicOrigin ?? scope.request.url);
   const mediaUrl = (file: string) => /^https?:\/\//.test(file) ? file : file.startsWith('/') ? `${api.origin}${file}` : `${api.origin}${api.pathname.replace(/\/$/, '')}/${file}`;
   const thumbnail = features.youtube && video.source_type === 'youtube' && video.youtube_video_id
-    ? <div className="relative h-full w-full overflow-hidden bg-solid-gray-100"><img src={`https://img.youtube.com/vi/${encodeURIComponent(video.youtube_video_id)}/hqdefault.jpg`} alt={video.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></div>
+    ? <div className="relative h-full w-full overflow-hidden bg-solid-gray-100"><img src={`https://img.youtube.com/vi/${encodeURIComponent(video.youtube_video_id)}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></div>
     : video.file ? <LibraryThumbnail src={mediaUrl(video.file)}>{presentation?.previewPlaceholder ?? <VideoPlaceholder />}</LibraryThumbnail>
       : <div className="relative h-full w-full overflow-hidden bg-solid-gray-100">{presentation?.missingPlaceholder ?? <MissingVideoPlaceholder />}</div>;
   const status = getVideoDisplayStatus(video);

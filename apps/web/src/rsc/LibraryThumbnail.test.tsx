@@ -18,6 +18,7 @@ describe('library video previews', () => {
     expect(container.querySelector('video')).toBeNull();
     act(() => { update([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver); });
     const video = container.querySelector('video')!;
+    expect(video).toHaveAttribute('aria-hidden', 'true'); expect(video.tabIndex).toBe(-1);
     expect(video.getAttribute('src')).toBe('/api/videos/7/file'); expect(video.preload).toBe('metadata');
     fireEvent.mouseEnter(container.firstElementChild!); expect(play).toHaveBeenCalledTimes(1);
     video.currentTime = 2; fireEvent.mouseLeave(container.firstElementChild!);

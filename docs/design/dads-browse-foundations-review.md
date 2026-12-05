@@ -171,3 +171,15 @@ cd829638後のビルド済みRSCを、動画ホーム／講座一覧×日英×32
 修正後の28条件では、scrollWidthとclientWidthが一致し、本文・24カード・動画検索へ到達できた。先頭カード題名下端も全条件で画面内。320pxの動画ホームは753.406pxへ改善した。並び順は閉じている間は不可視で、開けば操作できる。可視判定はnative checkVisibilityを使い、閉じたdetails内でもgetBoundingClientRectに寸法が返ることと区別した。観測値は[幅別記録](browse-width-matrix.json)、代表4画像は共通設計の画像を更新した。すべてローカルの50件fixtureであり、216件・長文・実端末の確認と混同しない。
 
 英語320pxで詳細を開いてタイトル順へ変更し、status・tags・sourceのURL条件、未送信の検索文が保持されることを確認。戻るではuploaded_at_desc、進むではtitle_ascが復元された。URLだけの変更直後ではなく、selectの値が更新されるまで待って観測した。関連単体29件が成功。fixtureサーバーとTaskSpaceは終了した。
+
+## ビルド済み画面のaxe確認
+
+Storybook全体の成功にはアクセシビリティ合否を含めていない（previewはa11y test: todo）。この設定を緩和したり結果を成功扱いしたりせず、ego-browserの実Chromiumでビルド済みRSCにインストール済みaxe-core 4.13.0を直接適用した。対象タグはwcag2a・wcag2aa・wcag21aa・wcag22aa・best-practice。規則の除外は追加していない。
+
+最初の2画面×日英×320／1440pxの8条件でviolationsは0件、動画ホームのvideo-captionが要確認となった。対象は本文への題名リンクに付随し、controlsなし・mutedでホバー再生するサムネイルであり、独立した視聴プレーヤーではない。既存のCoursePreviewと同様にaria-hiddenとtabIndex=-1を指定し、YouTube画像も空altとする。SPAはbrowseバリアントに限定し、既定rowの画像名・プレーヤーは維持する。RSCのLibraryThumbnailはServerVideoCardの閲覧カードだけが呼ぶことを確認した。
+
+修正後の8条件はviolations・incompleteとも0件。実際にマウントされた動画にもaria-hidden=true・tabIndex=-1・muted=true・controls=falseを確認した。単体14件・VideoCardのStorybook15件が成功し、追加Storyではホバー再生・停止・題名リンクを維持することも検証した。
+
+英語の追加6状態（メニュー、詳細条件、PC言語メニュー、アップロード、必須エラー、タグ作成）でもviolationsは0件。必須エラーはファイルとタイトルの2件を表示し、ファイル入力へフォーカスした。メニュー背面とタグ作成時のヘッダーという重なりのある領域にcolor-contrastのincompleteがあったため別記した。タグ作成を安定後に色規則だけで再確認するとincompleteは0件だったが、初回の全規則結果を無条件に成功へ置換していない。結果は[自動検査記録](browse-accessibility-audit.json)に保存。axeが判定できない実読み上げ・実端末・ネイティブズーム等のゲートは未達のままである。
+
+フォームをキャンセルして起点へ戻し、fixtureサーバーとTaskSpaceは終了した。本番の動画・タグは作成／削除していない。

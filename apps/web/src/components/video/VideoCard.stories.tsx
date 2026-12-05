@@ -91,6 +91,16 @@ export const HoverPreview: Story = {
     await expect(video.currentTime).toBe(0);
   },
 };
+export const BrowseHoverPreview: Story = {
+  args: { variant: 'browse' },
+  async play(context) {
+    await HoverPreview.play!(context);
+    const video = context.canvasElement.querySelector('video')!;
+    await expect(video).toHaveAttribute('aria-hidden', 'true');
+    await expect(video.tabIndex).toBe(-1);
+    await expect(context.canvas.getByRole('link', { name: context.args.video.title })).toBeVisible();
+  },
+};
 export const EnglishMobile: Story = {
   args: { video: englishVideo },
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },

@@ -1,0 +1,234 @@
+{
+  "capturedAt": "2026-12-05",
+  "sourceBase": "52f80b0c",
+  "changes": [
+    "Decorative browse thumbnails hidden from accessibility tree; legacy row cards unchanged"
+  ],
+  "engine": "axe-core 4.13.0",
+  "renderer": "built RSC; local synthetic API",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "initialReview": [
+    {
+      "route": "/videos",
+      "width": 320,
+      "incomplete": [
+        {
+          "id": "video-caption",
+          "nodes": 12
+        }
+      ]
+    },
+    {
+      "route": "/videos",
+      "width": 1440,
+      "incomplete": [
+        {
+          "id": "video-caption",
+          "nodes": 6
+        }
+      ]
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "incomplete": [
+        {
+          "id": "video-caption",
+          "nodes": 6
+        }
+      ]
+    },
+    {
+      "route": "/en/videos",
+      "width": 1440,
+      "incomplete": [
+        {
+          "id": "video-caption",
+          "nodes": 6
+        }
+      ]
+    }
+  ],
+  "closedScreens": [
+    {
+      "route": "/videos",
+      "width": 320,
+      "version": "4.13.0",
+      "passes": 44,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/videos",
+      "width": 1440,
+      "version": "4.13.0",
+      "passes": 44,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/videos/courses",
+      "width": 320,
+      "version": "4.13.0",
+      "passes": 38,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/videos/courses",
+      "width": 1440,
+      "version": "4.13.0",
+      "passes": 38,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "version": "4.13.0",
+      "passes": 44,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 1440,
+      "version": "4.13.0",
+      "passes": 44,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos/courses",
+      "width": 320,
+      "version": "4.13.0",
+      "passes": 38,
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos/courses",
+      "width": 1440,
+      "version": "4.13.0",
+      "passes": 38,
+      "violations": [],
+      "incomplete": []
+    }
+  ],
+  "openStates": [
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "state": "upload form",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "state": "upload validation errors",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "state": "mobile menu",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "header > .min-w-0 > p"
+            ],
+            [
+              "button[data-library-action=\"upload\"]"
+            ],
+            [
+              ".mb-6 > details > summary"
+            ],
+            [
+              "label[for=\"videos-query\"]"
+            ],
+            [
+              "#videos-query"
+            ],
+            [
+              ".library-main-search > form > .items-start.gap-2.flex-wrap > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]"
+            ],
+            [
+              ".mt-4 > details > summary"
+            ],
+            [
+              "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\]"
+            ],
+            [
+              "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .bg-green-50.text-green-900.\\[\\&_svg\\]\\:text-green-800"
+            ],
+            [
+              "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.text-std-16N-170 > div:nth-child(1) > time"
+            ],
+            [
+              "a[aria-label=\"計測用の講義動画 01\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.text-std-16N-170 > .mt-2.gap-2.flex-wrap > .border-blue-700.text-blue-700[data-color=\"blue\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "state": "expanded filters",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 1440,
+      "state": "desktop language menu",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/en/videos",
+      "width": 320,
+      "state": "inline tag creation",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              ".site-header-logo > span"
+            ],
+            [
+              ".touch-manipulation > span:nth-child(2)"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "followUp": {
+    "state": "inline tag creation",
+    "rules": [
+      "color-contrast"
+    ],
+    "incomplete": []
+  },
+  "limitations": [
+    "Automated rule checks are not proof of complete DADS compliance",
+    "Open-state overlap findings remain distinct from closed-screen results",
+    "Real screen reader, physical touch/IME, safe areas, software keyboard and native zoom are unverified"
+  ]
+}

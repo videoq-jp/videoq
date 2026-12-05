@@ -19,6 +19,6 @@ export function LibraryThumbnail({ src, children }: { src: string; children: Rea
     return () => { row.removeEventListener('mouseenter', enter); row.removeEventListener('mouseleave', leave); };
   }, []);
   return <div ref={target} className="relative h-full w-full overflow-hidden bg-solid-gray-100">
-    {visible ? <video ref={video} src={src} muted playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" /> : children}
+    {visible ? <video ref={video} src={src} muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" /> : children}
   </div>;
 }

@@ -58,9 +58,11 @@ function getYoutubeThumbnailUrl(videoId?: string | null): string | null {
 function VideoThumbnail({
   video,
   videoRef,
+  decorative = false,
 }: {
   video: VideoListType | VideoInCourse;
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  decorative?: boolean;
 }) {
   const { ref: thumbRef, isInView } = useInView('200px');
 
@@ -73,7 +75,7 @@ function VideoThumbnail({
         <img
           className="absolute inset-0 h-full w-full object-cover"
           src={youtubeThumb}
-          alt={video.title}
+          alt={decorative ? '' : video.title}
           loading="lazy"
         />
       ) : video.file ? (
@@ -84,6 +86,8 @@ function VideoThumbnail({
             muted
             playsInline
             preload="metadata"
+            aria-hidden={decorative || undefined}
+            tabIndex={decorative ? -1 : undefined}
             src={apiClient.getVideoUrl(video.file)}
           />
         ) : (
@@ -116,7 +120,7 @@ export function VideoCard({ video, showLink = true, className = '', onClick, var
     const status = getVideoDisplayStatus(video);
     return <BrowseCard kind="video" title={video.title}
       primaryLink={<Link href={`/videos/${video.id}`} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} />}
-      image={<VideoThumbnail video={video} videoRef={videoRef} />}
+      image={<VideoThumbnail video={video} videoRef={videoRef} decorative />}
       status={<StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} />}
       metadata={<BrowseVideoMetadata date={formatDate(video.uploaded_at, 'full', i18n.language)} tags={tags} moreLabel={t('videos.list.moreTags', { count: tags.length - 2 })} />}
     />;
