@@ -53,7 +53,7 @@ export function VideoPlaceholder() {
   );
 }
 
-/** Identical row presentation for the client application and Server Components. */
+/** Shared video row presentation. */
 export function VideoCardView({ title, thumbnail, date, tags, tagContent, status, statusLabel, statusContent, className, ...props }: Omit<ComponentProps<'div'>, 'title'> & {
   title: string; thumbnail: ReactNode; date: ReactNode; tags?: ReactNode; tagContent?: ReactNode; status: string; statusLabel: string; statusContent?: ReactNode;
 }) {

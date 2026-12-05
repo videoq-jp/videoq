@@ -13,7 +13,7 @@ export default defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/App.tsx', 'src/entry-public-document.tsx', 'src/server/pricing-document.ssr.tsx', 'src/components/layout/**', '**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
+    ignores: ['src/App.tsx', 'src/entry-public-document.tsx', 'src/components/layout/**', '**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
@@ -35,14 +35,6 @@ export default defineConfig([
         { selector: 'TSImportType', message: 'Use explicit application contracts.' },
         { selector: 'CallExpression[callee.name="require"]', message: 'Application workflows cannot load external implementations.' },
       ],
-    },
-  },
-  {
-    files: ['src/rsc/**/*.{ts,tsx}', 'src/server/**/*.{ts,tsx}'],
-    rules: {
-      // Route loaders use thrown Responses as React Router's HTTP control flow.
-      '@typescript-eslint/only-throw-error': ['error', { allow: [{ from: 'lib', name: 'Response' }] }],
-      'react-refresh/only-export-components': 'off',
     },
   },
   {

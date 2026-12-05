@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Identical viewer masthead presentation for client and Server Components. */
+/** Shared viewer masthead presentation. */
 export function ViewerHeaderView({ title, brand, children }: { title: string; brand: ReactNode; children?: ReactNode }) {
   return (
     <header className="flex h-[var(--site-header-height)] shrink-0 items-center gap-x-2 border-b border-border bg-white px-4 text-solid-gray-800 sm:gap-x-4 sm:px-6">

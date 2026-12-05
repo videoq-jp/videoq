@@ -1,3 +1,5 @@
+> Historical evidence: this report describes the retired server-component experiment at the revisions recorded below. It is not a current setup, test, deployment or acceptance procedure. See [the SPA architecture](../architecture/browser-javascript.md) and [the removal report](rsc-removal-2026-12-05.md).
+
 # Course detail Server preparation
 
 Source `8569a996c83b09f6c17def9cfdbbb9145faa3509` is based on course list source `b319fd35`. It prepares the next migration; the detail route still uses its existing client page. No detail-screen migration, reduced initial JS or browser fidelity is claimed yet.

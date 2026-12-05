@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { VideoLibrarySearchIcon } from './VideoLibrarySearchIcon';
 import { Button } from '@/components/ui/button';
 import { ButtonView } from '@/components/ui/button-view';
@@ -19,6 +19,8 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
   onStatusChange?: (value: StatusFilter) => void; onTagToggle?: (id: number) => void;
 }) {
   const StatusButton = onStatusChange ? Button : ButtonView;
+  const composing = useRef(false);
+  const [composition, setComposition] = useState<string | null>(null);
   return (
           <section className="mb-10 pt-6">
             <div className="flex flex-col lg:flex-row gap-6">
@@ -30,7 +32,28 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
                   aria-label={labels['searchPlaceholder']}
                   name="q"
                   type="search"
-                  {...(onSearchChange ? { value: searchQuery, onChange: (e: React.ChangeEvent<HTMLInputElement>) => onSearchChange(e.target.value) } : { defaultValue: searchQuery })}
+                  {...(onSearchChange ? {
+                    // Keep the IME draft separate from URL/query updates. A result
+                    // refresh or history change must not replace an active composition.
+                    value: composition ?? searchQuery,
+                    onCompositionStart: (event: React.CompositionEvent<HTMLInputElement>) => {
+                      composing.current = true;
+                      setComposition(event.currentTarget.value);
+                    },
+                    onCompositionEnd: (event: React.CompositionEvent<HTMLInputElement>) => {
+                      composing.current = false;
+                      setComposition(null);
+                      if (event.currentTarget.value !== searchQuery) onSearchChange(event.currentTarget.value);
+                    },
+                    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+                      const value = event.currentTarget.value;
+                      if (composing.current || (event.nativeEvent as InputEvent).isComposing) {
+                        setComposition(value);
+                      } else if (value !== searchQuery) {
+                        onSearchChange(value);
+                      }
+                    },
+                  } : { defaultValue: searchQuery })}
                 />
               </div>
               <div className="flex items-center gap-2 shrink-0">

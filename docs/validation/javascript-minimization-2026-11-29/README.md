@@ -1,6 +1,8 @@
+> Historical measurements of the revisions recorded here. Removed runtime commands require that historical source; they are not current verification instructions.
+
 # JavaScript migration baseline
 
-Related: #1817, #1816. Architecture and reproduction commands: [browser-javascript.md](../../architecture/browser-javascript.md).
+Related: #1817, #1816. Historical architecture and reproduction commands: [the archived decision](../browser-javascript-decision-2026-11-29.md). Current architecture: [browser-javascript.md](../../architecture/browser-javascript.md).
 
 The fixture matrix contains **54 samples and 78 verified interactions**, using production browser assets and a local, deterministic synthetic API. Nine scenarios each have three cold/warm pairs. Warm visits are explicitly primed. No real accounts, AI inference, billing or storage services are called.
 
