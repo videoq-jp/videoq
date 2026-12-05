@@ -2793,7 +2793,7 @@
   },
   "releaseKernelAffectedFileReview": {
     "file": "kernel-20261205-review.json",
-    "sha256": "575ce4883649897d067d8c98414727cbe063c1f83d85085ef53fd40c88debea4",
+    "sha256": "74480b1c6f811db239a5e9637e7a555a90281eb0dea6245c4668d6a066aaf101",
     "count": 42
   }
 }
