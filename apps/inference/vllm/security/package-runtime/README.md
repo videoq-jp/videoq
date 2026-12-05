@@ -1,5 +1,45 @@
 # vLLM package runtime candidate inputs
 
+## Prepared-model serving path (local boundary checks only)
+
+The model controller now has an optional two-phase path for the GPU acceptance
+machine. Provision the three pinned snapshots with the reviewed provisioner
+outside the serving container first. In that setup environment, stage their
+complete byte inventory:
+
+```sh
+python3 .github/scripts/vllm-model-smoke.py --profile /stage/baseline.json \
+  --stage-model-inventory /stage/model-inventory.json
+```
+
+This command only reads already prepared `/models` snapshots and writes a new
+inventory; it performs no download or inference. It validates the provisioner
+markers, exact file lists, regular model files and their SHA256 values. It rejects
+symlinks and unsafe paths. The marker/byte inventory does not authenticate a
+remote model by itself: retain the pinned provisioner's acquisition evidence.
+
+Bind those same snapshots and the inventory read-only for both baseline and
+candidate. Start the controller inside the separately verified GPU container as
+UID/GID10001, with a read-only rootfs, empty capabilities, no-new-privileges and
+seccomp filtering. Give only its scratch/report locations appropriate writable
+mounts. Use `--prepared-model-inventory /stage/model-inventory.json` together
+with the existing `--profile`, `--node`, `--client`, `--fixture`, and `--report`
+arguments. The controller checks `/proc/self/status` and actual Linux mount
+flags, including nested model-cache mounts and all model files, before serving.
+It rehashes the staged bytes, requires all three roles and inherits the verified
+identity for its subprocesses. It never downloads, chmods or tries to set groups
+in this mode. Root, writable caches, changed bytes and incomplete role selections
+fail before an engine is started; empty role sets no longer report success.
+
+All 54 local unit controls passed on Python3.12, using synthetic model bytes and
+process/mount fixtures, not a GPU or a real constrained container. The outer
+GPU container/staging orchestration, candidate signature/OCI binding, hardware,
+strict CLI and all three real-model runs are still unexecuted. The GPU plan
+keeps `executableHarnessProfile=false`; no paid resource or adoption PR was
+created. CPU run `47540954249` qualifies its exact earlier source `3b6ffd80`
+only and does not validate this new controller. Default setup behavior remains
+available, but it cannot supply this prepared path's read-only process evidence.
+
 ## Current primary-source refresh (2026-12-06)
 
 CPU-only run `47537500292`, source `52f46680`, failed its primary-source

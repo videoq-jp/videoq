@@ -237,7 +237,7 @@
     "charts/videoq-inference/templates/storage.yaml": "a1ade873755e8e8d8d2dcd45cc147e263d3cf4eeff18f022281e408bc38943b2",
     "charts/videoq-inference/templates/vllm-audio.yaml": "7a29f1875b6933c2faef957b2e4328d22b5aca38f5d52a7904df7810afd7ad6b",
     "charts/videoq-inference/templates/whisper.yaml": "2e201755780211eff49b31f17a6b3ab18ed1e08e45bf8f70474b1760983f7f10",
-    ".github/scripts/vllm-model-smoke.py": "5a0c07ef81249ddc274a120ef638d2f8dde9df453294642782fd0673682653ed",
+    ".github/scripts/vllm-model-smoke.py": "c6898d9f8f3cdd3bbc40fa0cd79b4fdedeea31802070fac69f122f6c6730fee6",
     ".github/scripts/vllm-client-smoke.ts": "308385e3f5c28f07208a27ee448e374620d948f852894f18098e74ed784f8898",
     "apps/inference/whisper/provision.py": "eaa366e26e5f2f13006a400dc9b109e718956d8382cc63fb6c506198d0bacf7e",
     "charts/videoq-inference/files/vllm-audio-wheels.json": "d3cac735065eacc6822abfd3bd6ced9f86d280017beb81bdedd1d7b888fbccc0"
@@ -258,11 +258,12 @@
       "Choose available native AMD64 NVIDIA hardware/driver compatible with the image; record GPU/driver/CUDA identity and costs before any paid start",
       "Stage exact provisioner, client bundle, Node executable, worker source, fixed model snapshots, audio overlay and public fixture",
       "Compare baseline and candidate using identical pinned inputs and model arguments; change only host binding to loopback",
-      "Retain engine logs/responses, failures and cleanup evidence; do not count setup/GPU errors as successful negative controls"
+      "Retain engine logs/responses, failures and cleanup evidence; do not count setup/GPU errors as successful negative controls",
+      "After separate model provisioning, stage a full model inventory, bind the identical snapshots and inventory read-only for baseline/candidate, and use --prepared-model-inventory. Require actual process/mount checks, all three roles and real inference; unit fixtures are not GPU evidence."
     ],
     "existingLimitations": [
       "Controller report image field alone does not prove the parent container identity; require OCI binding externally",
-      "Existing controller provisions models as root then starts serving as UID10001; runner must enforce serving model-cache immutability and rootfs constraints",
+      "The default controller still provisions/chmods as root. The optional prepared-model path validates UID10001, empty capabilities, no-new-privileges, seccomp and actual read-only rootfs/model mounts, but its outer GPU container and OCI bindings remain unexecuted.",
       "Sequential hardware test does not prove shared-GPU admission, performance budgets, full customer journey or host-kernel remediation"
     ]
   }
