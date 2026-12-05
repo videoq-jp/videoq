@@ -193,11 +193,13 @@ describe('VideoCoursesPage', () => {
     })
 
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => { if (!summary.closest('details')?.open) fireEvent.click(summary) })
+    screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}').focus()
     fireEvent.click(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}'))
 
     await waitFor(() => {
       expect(trpcApi.reorderCourses).toHaveBeenCalledWith({ courseIds: [2, 1] })
     })
+    expect(screen.getByLabelText('videos.courses.moveDown {"name":"Course 1"}')).toHaveFocus()
     expect(mockNavigate).not.toHaveBeenCalled()
   })
 

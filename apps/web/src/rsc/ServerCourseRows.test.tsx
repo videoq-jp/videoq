@@ -47,8 +47,8 @@ describe('shared server course row presentation', () => {
     expect(screen.getByText('videos.courses.videoCount 3')).toBeVisible();
     screen.getAllByText('videos.courses.orderOptions').forEach(summary => fireEvent.click(summary));
     expect(screen.getAllByLabelText('videos.courses.dragHandle')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'videos.courses.moveUp First owned' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'videos.courses.moveDown Second owned' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'videos.courses.moveUp First owned' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'videos.courses.moveDown Second owned' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('link', { name: 'Second owned' })).toBeVisible();
     const joined = screen.getByRole('list', { name: 'Joined' });
     expect(within(joined).queryByLabelText('videos.courses.dragHandle')).not.toBeInTheDocument();

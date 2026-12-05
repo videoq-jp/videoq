@@ -17,7 +17,7 @@ function setup(ids = [1, 2]) {
 describe('prepared course sorting controls', () => {
   it('keeps boundary buttons disabled and drag handles immediately available', () => {
     setup();
-    expect(screen.getByLabelText('Up 1')).toBeDisabled(); expect(screen.getByLabelText('Down 2')).toBeDisabled();
+    expect(screen.getByLabelText('Up 1')).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByLabelText('Down 2')).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByLabelText('Drag 1')).toHaveAttribute('aria-roledescription', 'sortable');
     expect(screen.getByLabelText('Drag 1')).toHaveAttribute('aria-disabled', 'false');
     expect(screen.getByRole('list', { name: 'Owned' })).toHaveClass('original-list');
@@ -37,11 +37,15 @@ describe('prepared course sorting controls', () => {
     reorder.mockClear(); let fail!: (reason: Error) => void;
     reorder.mockImplementationOnce(() => new Promise<void>((_, reject) => { fail = reject; }));
     const { loader } = setup();
+    screen.getByLabelText('Down 1').focus();
     fireEvent.click(screen.getByLabelText('Down 1'));
     await waitFor(() => expect(reorder).toHaveBeenCalledTimes(1));
     expect(within(screen.getByRole('list', { name: 'Owned' })).getAllByRole('listitem').map(row => row.dataset.testid)).toEqual(['row-2', 'row-1']);
-    expect(screen.getByLabelText('Down 2')).toBeDisabled(); expect(screen.getByLabelText('Drag 1')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByLabelText('Down 2')).toHaveAttribute('aria-disabled', 'true'); expect(screen.getByLabelText('Drag 1')).toHaveAttribute('aria-disabled', 'true');
     expect(reorder.mock.calls[0][0]).toEqual([2, 1]);
+    expect(screen.getByLabelText('Down 1')).toHaveFocus();
+    fireEvent.click(screen.getByLabelText('Down 1'));
+    expect(reorder).toHaveBeenCalledTimes(1);
     await act(async () => { fail(new Error('Unavailable')); });
     expect(await screen.findByRole('alert')).toHaveTextContent('Save failed');
     expect(within(screen.getByRole('list', { name: 'Owned' })).getAllByRole('listitem').map(row => row.dataset.testid)).toEqual(['row-1', 'row-2']);

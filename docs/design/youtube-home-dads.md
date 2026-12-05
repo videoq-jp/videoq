@@ -278,3 +278,15 @@ SPA/RSC共通カードでYouTubeの遅延画像と、表示領域付近だけ読
 画像 `/tmp/videoq-chat-before-390.png`、`/tmp/videoq-chat-after-390.png`、`/tmp/videoq-chat-before-1440.png`、`/tmp/videoq-chat-after-1440.png` を目視比較した。本文・入力・送信・パネル配置は同じ。画像差分はタブ／ヘッダー付近にあり、タブ切替の描画時点が異なるためピクセル完全一致とは主張しない。最初のCourseMember比較はStorybook自身のplay関数の入力と競合したため証拠に採用せず、自動入力のないSharedCourseで手操作を行った。
 
 送信・ストリーミング・引用操作や所有者経路の全挙動まで、この表示比較だけで確認済みとはしない。既存単体・Storybookの結果と併せて最終監査する。
+
+### 講座長文・30件の幅別確認
+
+Storybook ManyLongCoursesを320/360/390/430/768/1280/1440pxで確認。列数は順に1/1/1/1/2/3/3。全幅でscrollWidthはclientWidth以下、カード30件、リンク内のbutton/inputは0。320pxで開いた並び順のドラッグ操作は44×44px、前後ボタンは96×48px。後へ操作で先頭講座42→43を確認。ただし操作後にフォーカスが外れる問題を観測したため、継続操作の受け入れ条件は未達として修正する。
+
+画像は /tmp/videoq-course-long-320.png、/tmp/videoq-course-long-768.png、/tmp/videoq-course-long-1440.png。観測値は /tmp/videoq-course-width-matrix.json。これはCSS viewportの検証であり、ネイティブ200%ズームの証拠ではない。
+
+### 並び替え後のフォーカス修正
+
+移動ボタンの無効状態をaria-disabledで公開し、無効中のクリック／Enterによる再送信はハンドラーで拒否する。ネイティブdisabledでフォーカスを失うことを防ぎ、DOM移動でbodyへ外れた場合だけ同じ講座の同じ操作へ戻す。移動で操作が画面外になった場合は中央へスクロールし、Tab・Esc・他の場所へのポインター操作を始めた後はフォーカスを奪わない。SPA/RSCで同じフックを共用し、API権限や並び順保存は変更しない。
+
+Web全体2,339件、追加フック4件、SPA/RSCの操作関連27件が成功。型確認・SPA/RSC build、10経路の実描画と11経路JS上限も成功。320×568pxのego-browserでEnterによる移動後、同じ後へボタンがフォーカスされ、top296/bottom344pxで可視領域内に入ることを確認した。画像 /tmp/videoq-course-focus-fixed-320.png。初回全体テストは既存2件がネイティブdisabledを期待して失敗したため、aria-disabledの意味と無効中の再送拒否を検査するよう修正し、再実行を成功させた。

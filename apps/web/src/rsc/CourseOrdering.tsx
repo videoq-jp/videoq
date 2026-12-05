@@ -1,4 +1,5 @@
 'use client';
+import { useCourseMoveFocus } from '../hooks/useCourseMoveFocus';
 import { Children, cloneElement, createContext, useContext, useId, useCallback, useState, useLayoutEffect, useEffect, type ComponentProps, type JSX, type ReactElement, type ReactNode } from 'react';
 import { useNavigate, useRevalidator } from 'react-router';
 import { deferredCourseDrag, type DeferredCourseDragState } from './deferred-course-drag';
@@ -80,10 +81,13 @@ export function CourseDragHandle({ children }: { children: ReactElement<Componen
 }
 export function CourseMoveButton({ direction, label, children }: { direction: 'up' | 'down'; label?: string; children: ReactElement<ComponentProps<'button'>> }) {
   const order = useOrder(), { id } = useRow();
+  const rememberFocus = useCourseMoveFocus();
   if (order.ids.length < 2) return null;
   const index = order.ids.indexOf(id), target = index + (direction === 'up' ? -1 : 1);
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ...(label ? { 'aria-label': label } : {}), disabled: order.pending || target < 0 || target >= order.ids.length, onClick: event => {
-    event.stopPropagation(); const targetId = order.ids[target];
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { ...(label ? { 'aria-label': label } : {}), 'aria-disabled': order.pending || target < 0 || target >= order.ids.length, onClick: event => {
+    event.stopPropagation();
+    if (order.pending || target < 0 || target >= order.ids.length) { event.preventDefault(); return; }
+    rememberFocus(event.currentTarget); const targetId = order.ids[target];
     if (targetId !== undefined) void order.move(id, targetId);
   } });
 }

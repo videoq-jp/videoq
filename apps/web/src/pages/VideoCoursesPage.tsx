@@ -1,3 +1,4 @@
+import { useCourseMoveFocus } from '@/hooks/useCourseMoveFocus';
 import { partitionCourseAccess, loadedCourseOrder } from '@/application/course-editing';
 import { useMemo, useState } from 'react';
 import {
@@ -60,6 +61,7 @@ function SortableCourseRow({
   isSortingDisabled,
   onMove,
 }: SortableCourseRowProps) {
+  const rememberFocus = useCourseMoveFocus();
   const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: course.id,
@@ -83,8 +85,8 @@ function SortableCourseRow({
             onClick={event => event.stopPropagation()} aria-disabled={isSortingDisabled}
             className="app-focus inline-flex min-h-11 min-w-11 shrink-0 touch-none items-center justify-center rounded-4 text-solid-gray-600 cursor-grab active:cursor-grabbing aria-disabled:cursor-wait aria-disabled:text-solid-gray-420"
             aria-label={t('videos.courses.dragHandle')}><GripVertical className="h-5 w-5" aria-hidden="true" /></button>
-          <Button type="button" variant="outline" size="md" onClick={() => onMove(course.id, 'up')} disabled={isFirst || isSortingDisabled} aria-label={t('videos.courses.moveUp', { name: course.name })}><ArrowUp className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveEarlier')}</Button>
-          <Button type="button" variant="outline" size="md" onClick={() => onMove(course.id, 'down')} disabled={isLast || isSortingDisabled} aria-label={t('videos.courses.moveDown', { name: course.name })}><ArrowDown className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveLater')}</Button>
+          <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'up'); }} aria-disabled={isFirst || isSortingDisabled} aria-label={t('videos.courses.moveUp', { name: course.name })}><ArrowUp className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveEarlier')}</Button>
+          <Button type="button" variant="outline" size="md" onClick={event => { rememberFocus(event.currentTarget); onMove(course.id, 'down'); }} aria-disabled={isLast || isSortingDisabled} aria-label={t('videos.courses.moveDown', { name: course.name })}><ArrowDown className="h-4 w-4" aria-hidden="true" />{t('videos.courses.moveLater')}</Button>
         </div>
       </BrowseDisclosure> : undefined}
     />
