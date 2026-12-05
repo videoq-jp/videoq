@@ -30,6 +30,8 @@
 
 処理中のファイル名・タグ選択も本文表示へ変更した。実フックを含む単体68件・Storybook72件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-pending-selection-unit-verified.log`、`/tmp/videoq-pending-selection-story-final.log`、`/tmp/videoq-pending-selection-types-final.log` と `/tmp/videoq-pending-selection-{lint,build,budget,rsc,node}.log`。追加した元ファイル名の公開プロパティに合わせてフックの戻り型とfixtureも更新した。元ファイル入力は非表示でDOMとFileListを保持し、処理後の再試行を妨げない。タグ未選択と選択した名前の取得不能を区別し、処理後は保持したIDで選択UIへ戻る。操作ボタン・実機・読み上げの残件は維持する。
 
+タグ作成・管理・講座作成のページ内操作ボタンは、制限時もTab順を保ち理由を参照できるaria-disabledへ変更した。関連単体39件・Storybook63件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-focusable-actions-{unit,types,lint,build,budget,rsc,node}.log` と `/tmp/videoq-focusable-actions-story-fixed.log`。作成のTab順、管理の入力→保存のTab移動と全制限ボタンのフォーカス・tabIndex、Enter／Space／button.click()で追加実行しないことを確認。最初の管理Storyは編集中の行が先頭と仮定していたため、実際の行順序に合わせて検証した。アップロードの操作ボタンと実機・読み上げは残る。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

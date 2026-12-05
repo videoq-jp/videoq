@@ -292,7 +292,7 @@ export const InlineCreating: Story = {
     await context.userEvent.type(panel.getByRole('textbox'), tags[0].name);
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.create') }));
     const pending = panel.getByRole('button', { name: i18n.t('common.actions.creating') });
-    await expect(pending).toBeDisabled();
+    await expect(pending).toHaveAttribute('aria-disabled', 'true');
     await expect(pending).toHaveAttribute('aria-busy', 'true');
     await expect(pending.querySelector('[data-indicator="static"]')!.getAnimations({ subtree: true })).toHaveLength(0);
     await expect(panel.queryByRole('radio')).not.toBeInTheDocument();
@@ -306,6 +306,16 @@ export const InlineCreating: Story = {
     await context.userEvent.keyboard('changed{Enter}');
     await expect(input).toHaveValue(tags[0].name);
     await expect(getComputedStyle(input).borderStyle).toBe('dashed');
+    for (const button of panel.getAllByRole<HTMLButtonElement>('button')) {
+      await context.userEvent.tab();
+      await expect(button).toHaveFocus();
+      await expect(button).not.toBeDisabled();
+      await expect(button).toHaveAttribute('aria-disabled', 'true');
+      await expect(button).toHaveAccessibleDescription(i18n.t('common.labels.savingReadOnly'));
+      button.click();
+      await context.userEvent.keyboard('{Enter} ');
+    }
     await expect(context.args.onCreate).toHaveBeenCalledTimes(1);
+    await expect(context.args.onClose).not.toHaveBeenCalled();
   },
 };

@@ -66,6 +66,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const errorRef = useRef<HTMLDivElement>(null);
   const stateHint = inline ? busy ? t('tagEditing:waitForUpdate') : renameId !== null ? t('tagEditing:finishRename') : deleteConfirmId !== null ? t('tagEditing:finishDelete') : null : null;
   const hintFor = (disabled: boolean) => disabled && stateHint ? stateHintId : undefined;
+  const buttonAvailability = (unavailable: boolean) => ({ disabled: !inline && unavailable, 'aria-disabled': inline && unavailable || undefined });
   const finishRename = () => {
     const active = document.activeElement;
     restoreRenameFocus.current = inline && (active === document.body || !!renameForm.current?.contains(active));
@@ -218,10 +219,10 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           <Input id={`rename-tag-${tag.id}`} ref={renameInput} aria-label={inline ? undefined : t('tags.create.nameLabel')} aria-required={inline ? true : undefined} isError={inline && nameError} aria-describedby={inline ? `rename-tag-${tag.id}-hint${nameError ? ` rename-tag-${tag.id}-error` : ''}${busy ? ` rename-tag-${tag.id}-busy` : ''}` : undefined} value={newName} maxLength={inline ? undefined : 50} disabled={!inline && busy} readOnly={inline && busy} onChange={event => { setNewName(event.target.value); if (event.target.value.trim() && event.target.value.trim().length <= 50) setNameError(false); }} />
                           {inline && nameError && <p id={`rename-tag-${tag.id}-error`} className="text-std-16N-170 text-error-1">＊{newName.trim().length > 50 ? t('tags.create.nameTooLong', { max: 50, excess: newName.trim().length - 50 }) : t('tags.create.nameRequired')}</p>}
                         </div>
-                        <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-describedby={hintFor(busy)} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
-                        <Button type="button" variant="text" size="sm" disabled={busy} aria-describedby={hintFor(busy)} onClick={finishRename}>{t('common.actions.cancel')}</Button>
+                        <Button type="submit" size="sm" {...buttonAvailability(busy || (!inline && !newName.trim()))} aria-describedby={hintFor(busy)} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
+                        <Button type="button" variant="text" size="sm" {...buttonAvailability(busy)} aria-describedby={hintFor(busy)} onClick={finishRename}>{t('common.actions.cancel')}</Button>
                       </form>
-                    ) : <Button ref={node => { if (node) renameButtons.current.set(tag.id, node); else renameButtons.current.delete(tag.id); }} variant="text" size="sm" disabled={busy || deleteConfirmId !== null || (inline && renameId !== null)} aria-describedby={hintFor(busy || deleteConfirmId !== null || renameId !== null)} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { resetRenameError(); setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
+                    ) : <Button ref={node => { if (node) renameButtons.current.set(tag.id, node); else renameButtons.current.delete(tag.id); }} variant="text" size="sm" {...buttonAvailability(busy || deleteConfirmId !== null || (inline && renameId !== null))} aria-describedby={hintFor(busy || deleteConfirmId !== null || renameId !== null)} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { resetRenameError(); setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
                     {deleteConfirmId === tag.id ? (
                       <div ref={deleteConfirmation} className="ml-auto flex shrink-0 items-center gap-2">
                         <Button
@@ -229,7 +230,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           size="sm"
                           className="whitespace-nowrap bg-error-1 hover:bg-red-1000 active:bg-red-1200"
                           onClick={() => { void handleDelete(tag.id); }}
-                          disabled={busy || renameId !== null}
+                          {...buttonAvailability(busy || renameId !== null)}
                           aria-describedby={hintFor(busy || renameId !== null)}
                           aria-busy={deletingTagId === tag.id}
                           data-testid={`confirm-delete-${tag.id}`}
@@ -243,7 +244,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           size="sm"
                           className="whitespace-nowrap"
                           onClick={finishDelete}
-                          disabled={busy || renameId !== null}
+                          {...buttonAvailability(busy || renameId !== null)}
                           aria-describedby={hintFor(busy || renameId !== null)}
                           data-testid={`cancel-delete-${tag.id}`}
                         >
@@ -260,7 +261,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                         size="sm"
                         className={inline ? 'min-h-11 text-solid-gray-600 hover:text-error-1' : 'min-w-9 px-2 text-solid-gray-600 hover:text-error-1'}
                         onClick={() => setDeleteConfirmId(tag.id)}
-                        disabled={busy || renameId !== null}
+                        {...buttonAvailability(busy || renameId !== null)}
                         aria-describedby={hintFor(busy || renameId !== null)}
                         data-testid={`delete-tag-${tag.id}`}
                         aria-label={`${t('common.actions.delete', 'Delete')}: ${tag.name}`}
@@ -278,7 +279,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
 
         <DialogActions>
           <div className="flex justify-end gap-3">
-            <Button variant="outline" {...dialog.closeButtonProps} disabled={busy || renameId !== null} aria-describedby={hintFor(busy || renameId !== null)}>
+            <Button variant="outline" {...dialog.closeButtonProps} {...buttonAvailability(busy || renameId !== null)} aria-describedby={hintFor(busy || renameId !== null)}>
               {t('common.actions.close', 'Close')}
             </Button>
           </div>

@@ -186,7 +186,7 @@ export const InlineRenameValidationAndRetry: Story = {
     await expect(input).toHaveFocus();
     await expect(panel.getByRole('button', { name: i18n.t('common.actions.close') })).toHaveAccessibleDescription(i18n.t('tagEditing:finishRename'));
     const otherRename = panel.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[1].name}` });
-    await expect(otherRename).toBeDisabled();
+    await expect(otherRename).toHaveAttribute('aria-disabled', 'true');
     await expect(otherRename).toHaveAccessibleDescription(i18n.t('tagEditing:finishRename'));
     const save = panel.getByRole('button', { name: i18n.t('common.actions.save') });
     await expect(input).toHaveAttribute('aria-required', 'true');
@@ -256,7 +256,8 @@ export const InlineRenameSaving: Story = {
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.save') }));
     await waitFor(() => expect(renameRequest).toHaveBeenCalledTimes(1));
     for (const button of panel.getAllByRole('button')) {
-      await expect(button).toBeDisabled();
+      await expect(button).not.toBeDisabled();
+      await expect(button).toHaveAttribute('aria-disabled', 'true');
       await expect(button).toHaveAccessibleDescription(i18n.t('tagEditing:waitForUpdate'));
     }
     await expect(panel.getByRole('textbox')).toHaveValue(tags[0].name);
@@ -268,7 +269,17 @@ export const InlineRenameSaving: Story = {
     await expect(input).toHaveFocus();
     await context.userEvent.keyboard('changed{Enter}');
     await expect(input).toHaveValue(tags[0].name);
+    await context.userEvent.tab();
+    await expect(panel.getByRole('button', { name: i18n.t('common.actions.save') })).toHaveFocus();
+    for (const button of panel.getAllByRole<HTMLButtonElement>('button')) {
+      await expect(button.tabIndex).toBe(0);
+      button.focus();
+      await expect(button).toHaveFocus();
+      button.click();
+      await context.userEvent.keyboard('{Enter} ');
+    }
     await expect(renameRequest).toHaveBeenCalledTimes(1);
+    await expect(context.args.onClose).not.toHaveBeenCalled();
   },
 };
 export const InlineRenameFailureThenCancel: Story = {

@@ -151,10 +151,10 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
 
         <DialogActions>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={handleClose} disabled={isCreating}>
+            <Button type="button" variant="outline" onClick={handleClose} disabled={!inline && isCreating} aria-disabled={inline && isCreating || undefined} aria-describedby={inline && isCreating ? `${nameId}-busy` : undefined}>
               {t('common.actions.cancel')}
             </Button>
-            <Button type={inline ? 'submit' : 'button'} onClick={inline ? undefined : () => { void handleCreate(); }} disabled={isCreating} aria-busy={isCreating}>
+            <Button type={inline ? 'submit' : 'button'} onClick={inline ? undefined : () => { void handleCreate(); }} disabled={!inline && isCreating} aria-disabled={inline && isCreating || undefined} aria-describedby={inline && isCreating ? `${nameId}-busy` : undefined} aria-busy={isCreating}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
                   <BrowseProgressIcon className="mr-2" />

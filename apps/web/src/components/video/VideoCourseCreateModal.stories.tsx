@@ -98,7 +98,17 @@ export const InlineCreating: Story = {
     }
     await expect(name).toHaveValue(courseForm.name);
     await expect(description).toHaveValue(courseForm.description);
+    for (const button of panel.getAllByRole<HTMLButtonElement>('button')) {
+      await context.userEvent.tab();
+      await expect(button).toHaveFocus();
+      await expect(button).not.toBeDisabled();
+      await expect(button).toHaveAttribute('aria-disabled', 'true');
+      await expect(button).toHaveAccessibleDescription(i18n.t('common.labels.savingReadOnly'));
+      button.click();
+      await context.userEvent.keyboard('{Enter} ');
+    }
     await expect(context.args.onCreate).toHaveBeenCalledTimes(1);
+    await expect(context.args.onClose).not.toHaveBeenCalled();
   },
 };
 export const InlineEnterCreate: Story = {
