@@ -796,6 +796,10 @@ jobs:
             --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --entrypoint python videoq-worker-lambda-amd64 /opt/videoq-runtime/ffmpeg/verify_lambda_ffmpeg.py \
             > worker-lambda-amd64-media.json
+          docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --entrypoint python videoq-worker-lambda-amd64 /opt/videoq-runtime/sqlite/verify_lambda_sqlite.py --verify \
+            > worker-lambda-amd64-sqlite.json
       - name: Retain native AMD64 evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -804,6 +808,7 @@ jobs:
           path: |
             worker-development-backport-proof.json
             worker-lambda-amd64-media.json
+            worker-lambda-amd64-sqlite.json
             apps/worker/security/cpython-hashlib/manifest.json
           if-no-files-found: error
           retention-days: 90
