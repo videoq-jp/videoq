@@ -214,7 +214,18 @@ def cache_arguments(component, cache_directory):
     return arguments + ['--cache-to', f'type=local,dest={target},mode=max']
 
 
-def inspect_exported_cache(cache_directory, components=COMPONENTS):
+def official_openssl():
+    """Only the reviewed exact signed-package graph retires compiler receipts."""
+    for component in ('api', 'web'):
+        text = Path(f'apps/{component}/Dockerfile').read_text()
+        if "'libssl3=3.5.10-r0' 'libcrypto3=3.5.10-r0'" not in text:
+            return False
+        if any(token in text for token in ('abuild-keygen', 'COPY --from=openssl-security ', 'apk add --no-network')):
+            return False
+    return True
+
+
+def inspect_exported_cache(cache_directory, components=COMPONENTS, require_signer=True):
     """Inspect every exported blob without extracting or printing file contents."""
     inventory = {}
     for component in components:
@@ -242,7 +253,7 @@ def inspect_exported_cache(cache_directory, components=COMPONENTS):
                             raise ValueError('Unexpected cache metadata')
                 except (ValueError, UnicodeError):
                     raise ValueError('Unrecognized cache blob') from None
-        if not layers or (component in ('api', 'web') and not public_key):
+        if not layers or (require_signer and component in ('api', 'web') and not public_key):
             raise ValueError('Exported cache lacks required image layers or public package key')
         inventory[component] = {'layers': layers, 'bytes': size, 'publicPackageKey': public_key, 'privateSignerEntries': 0}
     return inventory
@@ -320,9 +331,13 @@ def compiler_reference(source, epoch):
     return None
 
 
-def verify_cross_commit(output, cache_directory, source, epoch):
+def verify_cross_commit(output, cache_directory, source, epoch, official_packages=False):
     """Finite compiler-only reuse/identity and real changed-input rejection."""
     output.mkdir()
+    if official_packages:
+        report = {'status': 'not-applicable', 'reason': 'Official signed OpenSSL packages replace the local compiler; no compiler reuse is claimed'}
+        (output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+        return report
     reference = compiler_reference(source, epoch)
     if reference is None:
         return {'status': 'not-applicable', 'reason': 'No different-epoch ancestor with identical compiler projection in bounded history'}
@@ -393,7 +408,7 @@ def verify_cross_commit(output, cache_directory, source, epoch):
     return report
 
 
-def verify_imported_images(output, cache_directory, expected, source_epoch=None):
+def verify_imported_images(output, cache_directory, expected, source_epoch=None, official_packages=False):
     """A same-host fresh-builder import, separate from normal validation timings."""
     builder = 'videoq-cache-proof-' + uuid.uuid4().hex
     output.mkdir()
@@ -410,7 +425,12 @@ def verify_imported_images(output, cache_directory, expected, source_epoch=None)
             if row['exitCode'] or row['imageId'] != expected[component]:
                 raise ValueError('Imported build changed the tested image identity or failed')
             text = (output / f'{component}.log').read_text()
-            compiler_vertex(text, component)
+            if official_packages and component in ('api', 'web'):
+                # Final image identity must still match exactly. There is no local
+                # OpenSSL compiler to prove cached; do not fabricate that receipt.
+                row['opensslSource'] = 'official-signed-packages'
+            else:
+                compiler_vertex(text, component)
         return {'kind': 'same-host fresh-builder import; not a cache-service hit or general wall-time benchmark', 'components': rows}
     finally:
         if created:
@@ -534,16 +554,18 @@ def main():
     if args.cache_directory and not report['failedBuilds']:
         verification_started = time.monotonic()
         try:
-            report['cacheInventory'] = inspect_exported_cache(args.cache_directory)
+            official_packages = official_openssl()
+            report['opensslSource'] = 'official-signed-packages' if official_packages else 'local-backport-compiler'
+            report['cacheInventory'] = inspect_exported_cache(args.cache_directory, require_signer=not official_packages)
             (args.output / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
             verify = args.verify_cache_import or (args.verify_cache_import_on_change and comparison_changed())
             report['comparisonPolicy'] = {'requestedAlways': args.verify_cache_import,
                 'requestedOnChange': args.verify_cache_import_on_change, 'executed': verify}
             if verify:
                 report['importVerification'] = verify_imported_images(args.output / 'import-proof', args.cache_directory,
-                    {row['component']: row['imageId'] for row in report['runs'][-1]['components']}, report['sourceDateEpoch'])
+                    {row['component']: row['imageId'] for row in report['runs'][-1]['components']}, report['sourceDateEpoch'], official_packages=official_packages)
                 report['crossCommitVerification'] = verify_cross_commit(args.output / 'cross-commit-proof', args.cache_directory,
-                    report['source'], report['sourceDateEpoch'])
+                    report['source'], report['sourceDateEpoch'], official_packages=official_packages)
         except Exception:
             report['cacheVerificationFailed'] = True
             raise

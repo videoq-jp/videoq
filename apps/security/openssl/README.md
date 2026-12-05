@@ -1,6 +1,27 @@
-# Temporary OpenSSL security backports
+# Historical OpenSSL security backports
 
-The API and web runtime images build OpenSSL **3.5.9-r100** locally because
+API and web now install Alpine's signed **3.5.10-r0** `libssl3` and
+`libcrypto3` packages directly from edge/main. The package is available for
+[x86_64](https://pkgs.alpinelinux.org/package/edge/main/x86_64/openssl) and
+[aarch64](https://pkgs.alpinelinux.org/package/edge/main/aarch64/openssl), from
+aports commit `50ad5d792191f346db948d0ca6614c561e3d3b4b`.
+[OpenSSL 3.5.10](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10)
+incorporates the fixes below. Dockerfiles pin both exact package versions and
+use APK's standard repository signature verification.
+
+The API/web scanner policies no longer consume either old OpenSSL VEX file or
+its expired assessment. Strict HIGH/CRITICAL gating and raw evidence remain
+enabled. These sources and statements are retained only to explain previous
+artifacts; they are not current image build inputs. The cache-import check
+continues to require identical final image IDs and audits all exported blobs
+for private signer material. It records the obsolete cross-commit OpenSSL
+compiler experiment as not applicable, rather than claiming compiler reuse.
+The manual paired compiler benchmark and its invalidation scripts are historical
+tools for the old graph and must not be used as evidence for the official graph.
+
+The following describes the former local package:
+
+The API and web runtime images built OpenSSL **3.5.9-r100** locally because
 Alpine's published 3.5.9-r1 does not yet contain the five additional fixes below.
 This is a VideoQ package revision, not an Alpine release. Replace this build with
 an official package once it contains all of these fixes.
