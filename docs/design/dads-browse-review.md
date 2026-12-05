@@ -100,6 +100,24 @@
 
 実Chromiumではメタデータの説明欄→キャンセル→送信のTab順、制限理由、Enter／Space／button.click()で追加送信・方式変更・閉じる処理が発生しないことを確認。ページ内圧縮中止後のタイトル保持も追加Storyで確認した。単体ではフォームを実際に配置して、制限中の送信ボタンがTabで到達でき、クリック・Enter・Spaceでsubmitを起こさないことを検査する。これは実機・実読み上げを代替するものではない。
 
+### 最終フォームの入力仕様対応（056a25fa）
+
+2026-12-05に公式の[インプットテキストの使い方](https://design.digital.go.jp/dads/components/input-text/usage/)・[アクセシビリティ](https://design.digital.go.jp/dads/components/input-text/accessibility/)・[テキストエリアの使い方](https://design.digital.go.jp/dads/components/textarea/usage/)を再確認した。上の追加対応は時系列の記録であり、現在のページ内表示の対応を次にまとめる。共通UIや従来モーダル全体への適合判定ではない。
+
+| 項目・状態 | 現在のコード | 根拠・範囲 |
+| --- | --- | --- |
+| タグ作成・名前変更 | `TagCreateDialog`、`TagManagementModal` | 可視Label・必須・事前50文字案内。trim後のUTF-16長を保存時に検証し、超過も全文保持。readonly時は名前・理由・点線境界。失敗後の訂正と再送を維持 |
+| 講座の名前・説明 | `VideoCourseCreateModal`、RSC `CourseCreateDialog` | 名前は必須・255文字案内・保存時検証、説明は任意の単一行入力。各説明とエラーをdescribedbyで参照。保存時だけreadonlyへ切り替える |
+| 動画タイトル・YouTube URL | `VideoUploadFormFields`、`VideoUploadModal` | タイトル255文字・完全なURLの事前説明。required／URL形式とフックのYouTubeホスト検証を併用。送信前の超過・必須・形式エラーは静的に表示し最初の欄へフォーカス |
+| 動画説明 | 同上、共通 `Textarea` | 任意、4行、縦拡張可・横幅制約。作成契約に文字数上限がないため、根拠のない上限とカウンターを足さない。処理中はreadonly・理由・点線境界 |
+| パーツ・寸法・配置 | 共通 `Input`／`Textarea`、上記各フォーム | Labelとのid対応、説明は入力前、エラーは入力後。Inputは既定56px、タグ作成は48px。タイトル・URL・説明は自由長のため利用可能な横幅を使う。穴埋め文章・分割メール入力は対象にない |
+| プレースホルダー・貼付・最大長 | 共通部品の型と上記各呼出し | placeholderを受け付けない型。ページ内の上記テキスト欄にmaxlengthやコピー／貼付を止めるハンドラーはない。従来モーダルのタグmaxLengthを今回の対象に混同しない |
+| 入力変化と送信 | 各onChange、フォームのonSubmit、`useVideoUpload` | テキスト変更で画面遷移・送信しない。タグ色・品質選択だけでも送信しない。ファイル選択時の題名補完はフォーカスを移さない。trimは明示的送信時に適用し、入力中の文字種を制限しない |
+| readonlyの適用判断 | 同上 | 明示的な保存・送信から応答までの一時状態に限定。ファイル・選択値は本文へ切替え、FileListはDOM保持。確認画面には使わない。長いreadonly値の実機操作・実読み上げの懸念は未解決のため、これだけで完全準拠としない |
+| 項目エラーと通信通知 | 各field error、`MessageAlert` | 項目エラーにalert／liveを付けず、invalid・説明参照・フォーカスで示す。通信失敗バナーと成功statusは別の意味として維持 |
+
+実ビルドの証拠は[講座作成](browse-rsc-course-form-audit.json)、[タグ名変更](browse-rsc-tag-form-audit.json)、[YouTube登録](browse-rsc-upload-form-audit.json)、[実ファイル変換・再試行](browse-rsc-file-form-audit.json)。各4条件はJA／EN×390／1440pxで、入力保持・処理中・失敗・訂正後の再試行を対象とする。タグ作成のブラウザー操作はStorybookの証拠であり、この4つの実RSC記録へ足して全フォームの実RSC確認済みとはしない。実IME、コピー／貼付のOS統合、長文readonlyの実端末、実読み上げ、全幅・全状態の組合せは引き続き残る。 この照合後にアップロード項目・タグ管理・フォーム配置・実アップロードフックの単体4ファイル73件を再実行して成功した。最終全体テストや実機操作の証拠には拡張しない。
+
 ### フォームのページ内表示（モーダル仕様との重要な差分）
 
 [モーダルダイアログ概要](https://design.digital.go.jp/dads/components/modal-dialog/)（2026-11-27更新）の注意点は、フォームをモーダル内へ入れずページ上に直接表示するよう指定している。これまでのアップロード・講座作成・タグ作成・タグ管理のモーダル表示は、この条件を満たしていなかった。入力サイズやフォーカスの個別確認だけで配置も準拠と扱わない。
