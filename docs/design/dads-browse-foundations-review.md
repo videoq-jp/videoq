@@ -244,3 +244,13 @@ aa61fad7で閲覧の左ナビだけを「主要ナビゲーション／Primary n
 全16条件で外側クリック領域はrgba(0,0,0,0)・opacity=1・filter/backdrop-filter=none・mix-blend-mode=normal、メニューは白・opacity=1・filter/backdrop-filter=none・normalだった。透明領域は下の配色を変えず、メニューで覆われた部分は不透明な白で隠れる。閉じた状態の自動検査と、開いたメニュー自体の自動検査の結果と合わせ、この290件を新しいコントラスト不足とは判定しない。axeのincompleteを削除したり、0件へ書き換えたりはしない。
 
 [対象別記録](browse-menu-overlap-review.json)、[320px](images/menu-overlap-320.png)、[1440px](images/menu-overlap-1440.png)を保存し、画像も目視した。静止状態のこの16条件に限る確認であり、全ホバー・強制カラー・ズーム・実端末の結果へ拡張しない。通常ビルドへの復元と、所有するfixtureサーバー・TaskSpaceの終了を行った。
+
+## 最新差分でのチャット維持
+
+aa61fad7までの製品ソースをorigin/main（c3b57e4f）と照合した。components/chat、useChat系hooks、CourseChat／SharedCourseChat本体に差分はない。VideoDetailPage・VideoCourseDetailPageの差分はparseResourceIdのimport先整理のみ。SPAのviewerはAppPageShellでBrowseSearchProviderより前にreturnし、RSCのapplication-routeは `/`・`/videos`・`/videos/courses` 以外を対象外とする。追加した共通サイトCSSはbrowse用セレクター内で、ヘッダー検索用の追加クラスもviewerへ渡さない。
+
+関連20ファイル・322単体テストが成功。詳細画面、送信・ストリーム制御・履歴・会話・フィードバック・所有者境界・RSCのチャット遅延読込を含む。これは2,382件の全体成功へ足す件数ではなく、今回の差分照合に対応する部分集合の再実行である。
+
+共有講座の同一Storybook fixtureを、既存のDescriptionブランチe2dc42b3とaa61fad7で390×844／1440×844pxにして比較した。前者のworktreeがe2dc42b3・未変更であることも確認した。入力→動画一覧→AIに質問と移動しても文面を保持し、入力欄とタブの矩形は両幅で一致。両版にbrowseナビ・browseヘッダーがないこと、横はみ出しなしを確認した。[観測値](browse-chat-boundary-audit.json)と、[390px前](images/chat-before-390.png)・[390px後](images/chat-after-390.png)・[1440px前](images/chat-before-1440.png)・[1440px後](images/chat-after-1440.png)を保存し目視した。
+
+純粋なmainビルド比較や、全所有者経路の実送信・引用・実端末の確認へは拡張しない。送信ボタンの有効状態は観測したが送信はしていない。既存のStorybookサーバーは維持し、今回のTaskSpaceのみ終了した。

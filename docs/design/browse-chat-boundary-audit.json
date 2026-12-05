@@ -1,0 +1,111 @@
+{
+  "before": "e2dc42b32cfc56bc2ff11d43f8474411ad3a8a09",
+  "after": "aa61fad7",
+  "limitation": "Description branch baseline, not a pure main build. No sending; draft and geometry comparison only.",
+  "rows": [
+    {
+      "version": "before",
+      "width": 390,
+      "lang": "ja",
+      "draft": "説明の要点を整理してください（入力保持の確認）",
+      "client": 390,
+      "scroll": 390,
+      "input": {
+        "x": 12,
+        "y": 776,
+        "width": 366,
+        "height": 56
+      },
+      "tabs": {
+        "x": 0,
+        "y": 125,
+        "width": 390,
+        "height": 49
+      },
+      "browseNavigation": false,
+      "browseHeader": false,
+      "sendEnabled": true
+    },
+    {
+      "version": "before",
+      "width": 1440,
+      "lang": "ja",
+      "draft": "説明の要点を整理してください（入力保持の確認）",
+      "client": 1440,
+      "scroll": 1425,
+      "input": {
+        "x": 1014.5,
+        "y": 772,
+        "width": 394.5,
+        "height": 56
+      },
+      "tabs": {
+        "x": 0,
+        "y": 694.65625,
+        "width": 982.5,
+        "height": 49
+      },
+      "browseNavigation": false,
+      "browseHeader": false,
+      "sendEnabled": true
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "lang": "ja",
+      "draft": "説明の要点を整理してください（入力保持の確認）",
+      "client": 390,
+      "scroll": 390,
+      "input": {
+        "x": 12,
+        "y": 776,
+        "width": 366,
+        "height": 56
+      },
+      "tabs": {
+        "x": 0,
+        "y": 125,
+        "width": 390,
+        "height": 49
+      },
+      "browseNavigation": false,
+      "browseHeader": false,
+      "sendEnabled": true
+    },
+    {
+      "version": "after",
+      "width": 1440,
+      "lang": "ja",
+      "draft": "説明の要点を整理してください（入力保持の確認）",
+      "client": 1440,
+      "scroll": 1425,
+      "input": {
+        "x": 1014.5,
+        "y": 772,
+        "width": 394.5,
+        "height": 56
+      },
+      "tabs": {
+        "x": 0,
+        "y": 694.65625,
+        "width": 982.5,
+        "height": 49
+      },
+      "browseNavigation": false,
+      "browseHeader": false,
+      "sendEnabled": true
+    }
+  ],
+  "comparisons": [
+    {
+      "width": 390,
+      "inputEqual": true,
+      "tabsEqual": true
+    },
+    {
+      "width": 1440,
+      "inputEqual": true,
+      "tabsEqual": true
+    }
+  ]
+}
