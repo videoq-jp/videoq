@@ -1,3 +1,5 @@
+> Historical evidence: this report describes the retired server-component experiment at the revisions recorded below. It is not a current setup, test, deployment or acceptance procedure. See [the SPA architecture](../architecture/browser-javascript.md) and [the removal report](rsc-removal-2026-12-05.md).
+
 # 共有コースのServer移行
 
 **最新状態（1abe6f67）**: 日英の共有メイン経路はServer Viewerへ接続済み。以下の前段の「LegacyApp／メイン未接続」は当時の状態で、末尾のメイン接続節が更新する。最終JS目標と実ブラウザー・BFCache・実性能等の受け入れは未完了。

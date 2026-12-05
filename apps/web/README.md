@@ -19,27 +19,21 @@ npm test --workspace @videoq/web
 npm run build --workspace @videoq/web
 ```
 
-## HTML-first public pages
+## Public pages and deployment
 
-Production landing, guides and legal documents are rendered at build time by
-`entry-public-document.tsx`; they load only `public-document.ts` and do not
-hydrate the application. Pricing uses the same native document shell, but reads
-the live API catalog/session/account per request and renders through the SSR
-environment. Month/year selections are ordinary links. Billing forms POST to
-`/pricing/checkout` or `/pricing/portal` (also `/en/...`), validate same Origin
-and form inputs, and call the existing authorized tRPC mutations. Responses
-are private/no-store; only validated Stripe checkout/portal destinations are
-redirected to. On-premises editions continue to disable marketing/billing.
+The standard build creates the Vite SPA and prerenders localized public pages
+through `entry-prerender.tsx`. The browser entry hydrates a prerendered root or
+mounts the application shell. Pricing and billing use the existing API from the
+application; no request-time web renderer is required.
 
-When running the Node renderer behind TLS termination in a SaaS configuration,
-set `VIDEOQ_PUBLIC_ORIGIN` to the exact external origin, such as
-`https://videoq.example.com` (without a trailing slash). This is the trusted CSRF
-origin; forwarded headers are not trusted to choose it. Without this option,
-request origin is used. Cloudflare uses the incoming public request origin.
-Keep native document links for entry into these public pages so the application
-runtime is unloaded. `test:rsc` and `test:rsc:worker` exercise their HTTP contracts.
-The known local workerd pre-header disconnect TODO is recorded separately from
-passing request-cancellation checks.
+Cloudflare uses `worker/index.ts` to serve `dist`, select the shell, and rewrite
+SEO metadata. The on-premises image serves `dist` through nginx. Its gateway
+routes `/api`, `/health`, and `/ready` to the API service. On-premises editions
+disable marketing and billing pages at build time.
+
+See [the browser architecture](../../docs/architecture/browser-javascript.md)
+for rendering boundaries and [the removal report](../../docs/validation/rsc-removal-2026-12-05.md)
+for the retired implementation's historical evidence.
 
 ## Routing and layouts
 

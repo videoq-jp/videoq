@@ -83,7 +83,7 @@ test('rejects missing literal references, bare imports and symbolic asset URL', 
 test('route.module requires exact pinned review and resolves declared module URLs', async (t) => {
   const f = await fixture(t, { 'assets/router-abcdefgh.js': 'export const load = (route) => import(route.module);' });
   await assert.rejects(retainAssets(f.config), /symbolic/);
-  f.input.symbolicImports = { 'assets/router-abcdefgh.js': [{ expression: 'route.module', mode: 'rsc-payload-route-cache', moduleUrls: [] }] };
+  f.input.symbolicImports = { 'assets/router-abcdefgh.js': [{ expression: 'route.module', mode: 'browser-router-no-framework-manifest', moduleUrls: [] }] };
   await retainAssets(f.config);
   f.config.output = join(f.directory, 'second');
   f.input.symbolicImports['assets/router-abcdefgh.js'][0].moduleUrls = ['./missing-abcdefgh.js'];
@@ -172,16 +172,10 @@ test('interpolated import template remains unknown; literal template is accepted
   const f = await fixture(t, { 'assets/entry-abcdefgh.js': 'import(`./${name}.js`)' });
   await assert.rejects(retainAssets(f.config), /symbolic/);
 });
-test('source-map callback is classified without copying maps or allowing changed endpoint', async (t) => {
-  const code = 'function sourceMap(filename,environment){const url=new URL(`/__vite_rsc_findSourceMapURL`,import.meta.url);url.searchParams.set("filename",filename);url.searchParams.set("environmentName",environment);return url.toString()}export const options={findSourceMapURL:sourceMap};';
-  for (const path of ['/__vite_rsc_findSourceMapURL', '/private.map']) {
-    const text = code.replace('/__vite_rsc_findSourceMapURL', path);
-    const f = await fixture(t, { 'assets/entry-abcdefgh.js': text });
-    const fn = parse(text, { ecmaVersion: 'latest', sourceType: 'module' }).body[0];
-    f.input.nonAssetCallbacks = [{ file: 'assets/entry-abcdefgh.js', fileSha256: hash(text), binding: 'sourceMap', kind: 'rsc-source-map-url', sha256: hash(text.slice(fn.start, fn.end)) }];
-    if (path.endsWith('.map')) await assert.rejects(retainAssets(f.config), /non-asset URL/);
-    else { const result = await retainAssets(f.config); assert.equal(result.files.length, 1); assert.equal(result.references.length, 0); }
-  }
+test('rejects unsupported non-asset callback attestations', async (t) => {
+  const f = await fixture(t);
+  f.input.nonAssetCallbacks = [{}];
+  await assert.rejects(retainAssets(f.config), /unsupported non-asset callbacks/);
 });
 test('build installation preserves current bytes, rejects collision/symlink and output tamper', async (t) => {
   const f = await fixture(t); const retained = await retainAssets(f.config);

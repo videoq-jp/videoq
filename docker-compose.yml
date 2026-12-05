@@ -287,7 +287,7 @@ services:
       - videoq-network
     restart: unless-stopped
 
-  # Edge: / → nginx static / Node RSC, /api → Hono
+  # Edge: / → nginx SPA/static assets, /api → Hono
   gateway:
     image: caddy:2-alpine
     container_name: videoq-gateway

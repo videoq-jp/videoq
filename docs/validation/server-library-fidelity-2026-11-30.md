@@ -1,3 +1,5 @@
+> Historical evidence: this report describes the retired server-component experiment at the revisions recorded below. It is not a current setup, test, deployment or acceptance procedure. See [the SPA architecture](../architecture/browser-javascript.md) and [the removal report](rsc-removal-2026-12-05.md).
+
 # Server library and dashboard: preserve the existing interface
 
 Status: draft implementation, not acceptance of #1820 or the overall migration. Final browser verification remains outstanding.

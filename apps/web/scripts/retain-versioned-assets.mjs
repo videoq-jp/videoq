@@ -175,25 +175,7 @@ function reviewedURLs(own, input) {
     });
     if (urls !== 1) fail('changed preload URL count');
   }
-  for (const contract of input.nonAssetCallbacks ?? []) {
-    const mod = moduleFor(contract), variable = mod.scope.set.get(contract.binding);
-    const fn = variable?.defs.find((def) => def.type === 'FunctionName')?.node;
-    pinnedSlice(mod, fn, contract.sha256);
-    if (fn.type !== 'FunctionDeclaration' || contract.kind !== 'rsc-source-map-url') fail('invalid non-asset callback');
-    for (const ref of variable.references) {
-      const parent = mod.parents.get(ref.identifier);
-      if (ref.isWrite() || parent?.type !== 'Property' || parent.value !== ref.identifier || parent.key.name !== 'findSourceMapURL') fail('non-asset callback escape');
-    }
-    let urls = 0;
-    walk(fn, (node) => {
-      if (node.type === 'NewExpression' && node.callee.name === 'URL') {
-        if (node.arguments.length !== 2 || staticString(node.arguments[0]) !== '/__vite_rsc_findSourceMapURL' || slice(mod, node.arguments[1]) !== 'import.meta.url') fail('changed non-asset URL');
-        allowed.get(mod.file).set(node.start, []); urls++;
-      }
-      if (node.type === 'ImportExpression' || node.type === 'CallExpression' && ['fetch', 'callServer'].includes(node.callee.name)) fail('non-asset callback side effect');
-    });
-    if (urls !== 1) fail('changed non-asset URL count');
-  }
+  if (input.nonAssetCallbacks?.length) fail('unsupported non-asset callbacks');
   return allowed;
 }
 function references(name, bytes, declarations = [], approvedURLs = new Map()) {
@@ -231,7 +213,7 @@ function references(name, bytes, declarations = [], approvedURLs = new Map()) {
   if (symbolic.length !== declarations.length) fail('unreviewed symbolic import');
   symbolic.forEach(({ node, expression }, index) => {
     const approved = declarations[index];
-    if (approved.expression !== expression || !['browser-router-no-framework-manifest', 'rsc-payload-route-cache'].includes(approved.mode) ||
+    if (approved.expression !== expression || approved.mode !== 'browser-router-no-framework-manifest' ||
         node.type !== 'MemberExpression' || node.computed || node.object.type !== 'Identifier' || node.property.name !== 'module' ||
         !Array.isArray(approved.moduleUrls)) fail('invalid route.module contract');
     literals.push(...approved.moduleUrls);
@@ -318,7 +300,7 @@ export async function retainAssets(config) {
   });
   const report = { schema: 1, kind: 'public-hash-assets-only', contractSha256: digest(JSON.stringify(contracts)), artifacts: projected,
     files: entries.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 })), references: refs,
-    releaseAcceptance: 'requires final bridge/RSC/recovery bundle verification and independent skew acceptance' };
+    releaseAcceptance: 'requires final bundle verification and independent skew acceptance' };
   // Validation finishes before output creation. Existing output is never reused.
   await mkdir(output, { mode: 0o700 });
   for (const entry of entries) {

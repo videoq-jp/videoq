@@ -95,7 +95,7 @@ export async function measureJavascript(page, { baseUrl, path = '/', repetitions
     return { schemaVersion: 1, conditions: { navigationTimeoutMs, viewport: '390x844 @1', cpuSlowdown: 4,
       network: { latencyMs: 150, downloadBytesPerSecond: 200000, uploadBytesPerSecond: 93750 },
       cache: 'cold = cache disabled; warm = cache enabled unmeasured priming navigation followed by measured navigation; no profile-wide cache/storage clear. Optional fixture reset removes only synthetic conversation selections on the fixture origin.',
-      scope: 'Local lab navigation + optional labeled interactions, after explicit readiness. Resource Timing includes HTML/CSS/JS and fetch (including RSC); timing is not production CWV. Last observed LCP candidate and Event Timing are not final field LCP/INP. CDP ScriptDuration/compile are not isolated hydration measurements. Operation elapsed includes automation overhead. Synthetic server process CPU includes overlapping requests and is not real API CPU.',
+      scope: 'Local lab navigation + optional labeled interactions, after explicit readiness. Resource Timing includes HTML/CSS/JS and fetch; timing is not production CWV. Last observed LCP candidate and Event Timing are not final field LCP/INP. CDP ScriptDuration/compile are not isolated hydration measurements. Operation elapsed includes automation overhead. Synthetic server process CPU includes overlapping requests and is not real API CPU.',
     }, runs };
   } finally {
     await page.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier });

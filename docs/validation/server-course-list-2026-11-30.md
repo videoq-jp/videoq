@@ -1,3 +1,5 @@
+> Historical evidence: this report describes the retired server-component experiment at the revisions recorded below. It is not a current setup, test, deployment or acceptance procedure. See [the SPA architecture](../architecture/browser-javascript.md) and [the removal report](rsc-removal-2026-12-05.md).
+
 # Server course list integration
 
 Status: draft. Source `3df7dd10` connects Japanese and English course lists and isolated page resources to the RSC renderer. This is not completion of #1820 or the overall migration.
