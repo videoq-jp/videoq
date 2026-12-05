@@ -46,6 +46,20 @@ describe('VideoUploadFormFields', () => {
     expect(screen.getByLabelText(/videos.upload.descriptionLabel/)).toBeInTheDocument()
   })
 
+  it('associates inline field errors without interrupting live announcements', () => {
+    render(<VideoUploadFormFields {...defaultProps} inline fieldErrors={{ file: 'Choose a video file', title: 'Enter a title' }} />)
+    const file = screen.getByLabelText(/videos.upload.fieldLabels.file/)
+    const title = screen.getByLabelText(/videos.upload.fieldLabels.title/)
+    expect(file).toHaveAttribute('aria-invalid', 'true')
+    expect(title).toHaveAttribute('aria-invalid', 'true')
+    expect(file).toHaveAccessibleDescription(expect.stringContaining('Choose a video file'))
+    expect(title).toHaveAccessibleDescription(expect.stringContaining('Enter a title'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    for (const message of ['Choose a video file', 'Enter a title']) {
+      expect(screen.getByText(message, { exact: false }).closest('[aria-live], [role="alert"], [role="status"]')).toBeNull()
+    }
+  })
+
   it('should call setTitle when title changes', () => {
     render(<VideoUploadFormFields {...defaultProps} />)
     

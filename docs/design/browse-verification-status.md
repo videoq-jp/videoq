@@ -16,6 +16,8 @@
 
 この全体検査後、動画カードの代替画像アイコンを閲覧画面だけ濃い色へ変更した。関連単体18件・VideoCard Storybook16件（1件追加）・型検査・対象Lint・通常SPA／RSCビルド・11経路の既存JS予算・Node HTTP26件が成功。ログは `/tmp/videoq-icon-contrast-{unit,story,types,lint,build,budget,rsc,node}.log`。この後続変更を含む全体Storybook917件の再実行はまだしていない。配色の根拠と適用境界は[基本デザイン照合](dads-browse-foundations-review.md)に記録した。
 
+さらに、ページ内フォームの項目エラー7箇所を静的な説明に変更し、入力との関連付けを維持した。関連単体72件・Storybook118件、型検査・全体Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-static-field-errors-all-unit-fixed.log`、`/tmp/videoq-static-field-errors-all-story-final.log`、`/tmp/videoq-static-field-errors-all-{types,lint}.log`、`/tmp/videoq-static-field-errors-{build,budget,rsc,node}.log`。初回のテスト更新では実在しない翻訳キーと旧alert期待値が残っていたため、実装のキーと説明の関連付けへ訂正して再実行した。実読み上げ、maxlength・disabledを含む全入力仕様への対応完了とは扱わない。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

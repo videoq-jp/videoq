@@ -85,7 +85,8 @@ export const InlineEnterCreate: Story = {
     const name = panel.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
     await context.userEvent.click(name);
     await context.userEvent.keyboard('{Enter}');
-    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('videos.courses.nameRequired'));
+    await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.courses.nameRequired')));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(context.args.onCreate).not.toHaveBeenCalled();
     await context.userEvent.type(name, `  ${courseForm.name}  `);
     await context.userEvent.type(panel.getByLabelText(i18n.t('videos.courses.descriptionLabel'), { exact: false }), `  ${courseForm.description}  `);

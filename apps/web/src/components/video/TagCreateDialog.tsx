@@ -128,7 +128,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
                 maxLength={50}
                 blockSize="md"
               />
-              {inline && nameError && <p id="tag-name-error" role="alert" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
+              {inline && nameError && <p id="tag-name-error" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
             </div>
 
             {inline ? <fieldset className="min-w-0">

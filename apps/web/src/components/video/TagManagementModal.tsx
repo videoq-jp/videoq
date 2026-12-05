@@ -215,7 +215,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                             <SupportText id={`rename-tag-${tag.id}-hint`}>{t('tags.create.nameHint')}</SupportText>
                           </>}
                           <Input id={`rename-tag-${tag.id}`} ref={renameInput} aria-label={inline ? undefined : t('tags.create.nameLabel')} aria-required={inline ? true : undefined} isError={inline && nameError} aria-describedby={inline ? `rename-tag-${tag.id}-hint${nameError ? ` rename-tag-${tag.id}-error` : ''}` : undefined} value={newName} maxLength={50} disabled={busy} onChange={event => { setNewName(event.target.value); if (event.target.value.trim()) setNameError(false); }} />
-                          {inline && nameError && <p id={`rename-tag-${tag.id}-error`} role="alert" className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
+                          {inline && nameError && <p id={`rename-tag-${tag.id}-error`} className="text-std-16N-170 text-error-1">＊{t('tags.create.nameRequired')}</p>}
                         </div>
                         <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-describedby={hintFor(busy)} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
                         <Button type="button" variant="text" size="sm" disabled={busy} aria-describedby={hintFor(busy)} onClick={finishRename}>{t('common.actions.cancel')}</Button>

@@ -127,12 +127,14 @@ export const InlineYoutubeValidation: Story = {
     await expect(url).toHaveFocus();
     await expect(url).toHaveAttribute('aria-invalid', 'true');
     await expect(title).toHaveAttribute('aria-invalid', 'true');
-    await expect(panel.getAllByRole('alert')).toHaveLength(2);
+    await expect(url).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.noYoutubeUrl')));
+    await expect(title).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.noTitle')));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(uploadRequest).not.toHaveBeenCalled();
     await context.userEvent.type(url, 'missing-scheme');
     await context.userEvent.type(title, 'Draft title');
     await context.userEvent.click(submit);
-    await expect(panel.getByRole('alert')).toHaveTextContent(i18n.t('videos.upload.validation.urlFormat'));
+    await expect(url).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.urlFormat')));
     await expect(title).not.toHaveAttribute('aria-invalid', 'true');
     await context.userEvent.clear(url);
     await context.userEvent.type(url, youtubeUrl);
@@ -155,7 +157,9 @@ export const InlineFileValidation: Story = {
     const title = panel.getByLabelText(i18n.t('videos.upload.fieldLabels.title'), { exact: false, selector: 'input' });
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.compression.submit') }));
     await expect(file).toHaveFocus();
-    await expect(panel.getAllByRole('alert')).toHaveLength(2);
+    await expect(file).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.noFile')));
+    await expect(title).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.noTitle')));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(uploadRequest).not.toHaveBeenCalled();
     const transfer = new DataTransfer();
     transfer.items.add(new File(['fixture'], fileName, { type: 'video/mp4' }));

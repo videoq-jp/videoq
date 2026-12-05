@@ -94,7 +94,7 @@ export function VideoUploadFormFields({
           isError={inline && !!fieldErrors.file}
           aria-describedby={inline ? `upload-file-hint${fieldErrors.file ? ' upload-file-error' : ''}` : undefined}
         />
-        {inline && fieldErrors.file && <p id="upload-file-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors.file}</p>}
+        {inline && fieldErrors.file && <p id="upload-file-error" className="text-std-16N-170 text-error-1">＊{fieldErrors.file}</p>}
       </div>
 
       {setTranscriptionLanguage && (
@@ -151,7 +151,7 @@ export function VideoUploadFormFields({
           isError={inline && !!fieldErrors.title}
           aria-describedby={inline ? `upload-title-hint${fieldErrors.title ? ' upload-title-error' : ''}` : undefined}
         />
-        {inline && fieldErrors.title && <p id="upload-title-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors.title}</p>}
+        {inline && fieldErrors.title && <p id="upload-title-error" className="text-std-16N-170 text-error-1">＊{fieldErrors.title}</p>}
       </div>
 
       <div className="flex flex-col gap-2">

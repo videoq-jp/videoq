@@ -120,7 +120,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 maxLength={inline ? MAX_COURSE_NAME_LENGTH : undefined}
               />
               {!inline && <SupportText id={nameId + '-hint'}>{t('videos.courses.namePlaceholder')}</SupportText>}
-              {nameError && <p id={nameId + '-error'} role="alert" className="text-std-16N-170 text-error-1">＊{t('videos.courses.nameRequired')}</p>}
+              {nameError && <p id={nameId + '-error'} role={inline ? undefined : 'alert'} className="text-std-16N-170 text-error-1">＊{t('videos.courses.nameRequired')}</p>}
             </div>
 
             <div className="space-y-1.5">

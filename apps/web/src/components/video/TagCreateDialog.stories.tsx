@@ -83,7 +83,8 @@ export const InlineEnterCreate: Story = {
     }
     await context.userEvent.click(name);
     await context.userEvent.keyboard('{Enter}');
-    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));
+    await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('tags.create.nameRequired')));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(context.args.onCreate).not.toHaveBeenCalled();
     await context.userEvent.type(name, `  ${tags[0].name}  `);
     await context.userEvent.keyboard('{Enter}');
@@ -238,7 +239,8 @@ export const InlineValidationAndRetry: Story = {
     await context.userEvent.click(create);
     await expect(input).toHaveFocus();
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(panel.getByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));
+    await expect(input).toHaveAccessibleDescription(expect.stringContaining(i18n.t('tags.create.nameRequired')));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(context.args.onCreate).not.toHaveBeenCalled();
     await context.userEvent.clear(input);
     await context.userEvent.type(input, `  ${tags[0].name}  `);

@@ -243,7 +243,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           isError={inline && !!fieldErrors.youtube_url}
                           aria-describedby={inline ? `youtube-url-hint${fieldErrors.youtube_url ? ' youtube-url-error' : ''}` : undefined}
                         />
-                        {inline && fieldErrors.youtube_url && <p id="youtube-url-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors.youtube_url}</p>}
+                        {inline && fieldErrors.youtube_url && <p id="youtube-url-error" className="text-std-16N-170 text-error-1">＊{fieldErrors.youtube_url}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
                         <Label htmlFor="youtube-title">
@@ -263,7 +263,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           isError={inline && !!fieldErrors['youtube-title']}
                           aria-describedby={inline ? `youtube-title-hint${fieldErrors['youtube-title'] ? ' youtube-title-error' : ''}` : undefined}
                         />
-                        {inline && fieldErrors['youtube-title'] && <p id="youtube-title-error" role="alert" className="text-std-16N-170 text-error-1">＊{fieldErrors['youtube-title']}</p>}
+                        {inline && fieldErrors['youtube-title'] && <p id="youtube-title-error" className="text-std-16N-170 text-error-1">＊{fieldErrors['youtube-title']}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
                         <Label htmlFor="youtube-description">

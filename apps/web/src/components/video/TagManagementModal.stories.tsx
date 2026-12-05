@@ -197,7 +197,8 @@ export const InlineRenameValidationAndRetry: Story = {
     await context.userEvent.click(save);
     await expect(input).toHaveFocus();
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(panel.getByRole('alert')).toHaveTextContent(i18n.t('tags.create.nameRequired'));
+    await expect(input).toHaveAccessibleDescription(expect.stringContaining(i18n.t('tags.create.nameRequired')));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(renameRequest).not.toHaveBeenCalled();
     await context.userEvent.clear(input);
     await context.userEvent.type(input, '  Renamed fixture  ');
