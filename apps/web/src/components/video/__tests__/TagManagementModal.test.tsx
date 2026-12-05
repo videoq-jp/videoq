@@ -111,6 +111,21 @@ describe('TagManagementModal', () => {
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })
 
+    it('keeps focus outside the page form when a pending rename completes', async () => {
+        let finish!: (value: { id: number; name: string }) => void
+        mockRenameTag.mockReturnValue(new Promise(resolve => { finish = resolve }))
+        render(<><button type="button">Other page action</button><TagManagementModal inline isOpen={true} onClose={vi.fn()} /></>)
+        fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
+        fireEvent.change(screen.getByRole('textbox', { name: 'Tag Name' }), { target: { value: 'Updated' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        const outside = screen.getByRole('button', { name: 'Other page action' })
+        outside.focus()
+        finish({ id: 1, name: 'Updated' })
+        expect(await screen.findByRole('status')).toHaveTextContent('Tag renamed.')
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+        expect(outside).toHaveFocus()
+    })
+
     it('should render tags list when open', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
