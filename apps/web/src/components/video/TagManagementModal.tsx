@@ -1,5 +1,5 @@
 import { BrowseFormSurface } from './BrowseFormSurface';
-import { BrowseProgressIcon } from './BrowseProgress';
+import { BrowseProgress, BrowseProgressIcon } from './BrowseProgress';
 import i18n from '@/i18n/config';
 import enTagEditing from '@/i18n/locales/en/tagEditing.json';
 import jaTagEditing from '@/i18n/locales/ja/tagEditing.json';
@@ -37,7 +37,7 @@ interface TagManagementModalProps {
 export function TagManagementModal({ isOpen, onClose, inline = false }: TagManagementModalProps) {
   const { t } = useTranslation();
   // Not `error`: handleDelete's catch clause would shadow it.
-  const { tags, deleteTag, deletingTagId, error } = useTags({ enabled: isOpen });
+  const { tags, deleteTag, deletingTagId, error, isLoading, isFetching, loadError, refetch } = useTags({ enabled: isOpen });
   const { renameTag, isRenaming, error: renameError, resetError: resetRenameError } = useRenameTag();
   const tagsError = error ?? renameError;
   const [renameId, setRenameId] = useState<number | null>(null);
@@ -49,6 +49,11 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const previousRenameId = useRef<number | null>(null);
   const restoreRenameFocus = useRef(false);
   const stateHintId = useId();
+  const catalogHintId = useId();
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const [retryingCatalog, setRetryingCatalog] = useState(false);
+  const showCatalogRetry = inline && (!!loadError || retryingCatalog);
+  const catalogPending = isFetching || retryingCatalog;
   const [renamed, setRenamed] = useState(false);
   const busy = isRenaming || deletingTagId !== null;
   const isDeleting = deletingTagId !== null;
@@ -124,6 +129,18 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
       console.error('Failed to delete tag:', error);
     }
   };
+  const retryCatalog = async () => {
+    if (catalogPending) return;
+    setRetryingCatalog(true);
+    try {
+      const result = await refetch();
+      if (result.isSuccess && (document.activeElement === retryButton.current || document.activeElement === document.body)) {
+        dialog.headingProps.ref.current?.focus();
+      }
+    } finally {
+      setRetryingCatalog(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -150,9 +167,19 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
             </div>
           ) : null}
 
+          {showCatalogRetry && <div className="mb-4 space-y-2">
+            <Button ref={retryButton} type="button" variant="outline" aria-disabled={catalogPending} aria-busy={catalogPending}
+              aria-describedby={catalogPending ? catalogHintId : undefined} onClick={() => { void retryCatalog(); }}>
+              {t('tagEditing:retryCatalog')}
+            </Button>
+            {catalogPending && <div id={catalogHintId}><BrowseProgress inline label={t('tagEditing:loadingCatalog')} /></div>}
+          </div>}
+
           {stateHint && <SupportText id={stateHintId} className="mb-4">{stateHint}</SupportText>}
           <div className="max-h-[60vh] space-y-4 overflow-y-auto py-2">
-            {tags.length === 0 ? (
+            {inline && isLoading && tags.length === 0 ? (
+              !showCatalogRetry && <BrowseProgress label={t('tagEditing:loadingCatalog')} />
+            ) : tags.length === 0 ? inline && loadError ? null : (
               <div className="py-8 text-center text-std-17N-170 text-solid-gray-600">
                 {t('tags.selector.noTags', 'No tags available')}
               </div>

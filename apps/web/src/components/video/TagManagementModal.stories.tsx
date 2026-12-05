@@ -8,9 +8,10 @@ import { tags, englishTags, longTag, manyTags } from '../../../.storybook/fixtur
 import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../.storybook/mocks/network';
 import { TagManagementModal } from './TagManagementModal';
 
-interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry'; renameRetry?: boolean; renamePending?: boolean }
+interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry'; renameRetry?: boolean; renamePending?: boolean; listResult?: 'pending' | 'error' | 'retry' | 'retry-pending' }
 const deleteRequest = fn();
 const renameRequest = fn();
+const listRequest = fn();
 const deleteError = 'タグを削除できませんでした / Failed to delete tag';
 
 function TagManagementExample(args: ComponentProps<typeof TagManagementModal>) {
@@ -32,10 +33,17 @@ const meta = {
     let rows = structuredClone(scenario.tags ?? tags);
     let attempts = 0;
     let renameAttempts = 0;
+    let listAttempts = 0;
     deleteRequest.mockClear();
     renameRequest.mockClear();
+    listRequest.mockClear();
     msw.use(trpcHandler([
-      trpcQuery('tags.list', () => success({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } })),
+      trpcQuery('tags.list', () => {
+        listRequest(); listAttempts++;
+        if (scenario.listResult === 'pending' || (scenario.listResult === 'retry-pending' && listAttempts > 1)) return pending();
+        if (scenario.listResult === 'error' || ((scenario.listResult === 'retry' || scenario.listResult === 'retry-pending') && listAttempts === 1)) return failure('Tag catalog unavailable');
+        return success({ data: rows, meta: { total: rows.length, limit: 100, offset: 0 } });
+      }),
       trpcMutation('tags.update', input => {
         renameRequest(input);
         if (scenario.renamePending) return pending();
@@ -85,6 +93,76 @@ export const List: Story = { async play(context) {
   const dialog = await openList(context);
   for (const tag of tags) await expect(dialog.getByText(tag.name)).toBeVisible();
 } };
+export const InlineCatalogLoading: Story = {
+  args: { inline: true },
+  parameters: { tagManagement: { listResult: 'pending' } satisfies TagScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    const progress = await panel.findByRole('progressbar', { name: i18n.t('tagEditing:loadingCatalog') });
+    await expect(progress).not.toHaveAttribute('aria-valuenow');
+    await expect(progress.getAnimations({ subtree: true })).toHaveLength(0);
+    await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
+    await expect(panel.getByRole('button', { name: i18n.t('common.actions.close') })).toBeEnabled();
+  },
+};
+export const InlineCatalogFailureRetry: Story = {
+  args: { inline: true },
+  parameters: { tagManagement: { listResult: 'retry' } satisfies TagScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    await expect(await panel.findByRole('alert')).toHaveTextContent('Tag catalog unavailable');
+    await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('tagEditing:retryCatalog') }));
+    await expect(await panel.findByText(tags[0].name)).toBeVisible();
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await expect(panel.getByRole('heading')).toHaveFocus();
+    await expect(listRequest).toHaveBeenCalledTimes(2);
+    await expect(deleteRequest).not.toHaveBeenCalled();
+    await expect(renameRequest).not.toHaveBeenCalled();
+  },
+};
+export const InlineCatalogFailureRetryEnglishMobile: Story = {
+  ...InlineCatalogFailureRetry,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
+export const InlineCatalogRetryPending: Story = {
+  args: { inline: true },
+  parameters: { tagManagement: { listResult: 'retry-pending' } satisfies TagScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    await panel.findByRole('alert');
+    const retry = panel.getByRole('button', { name: i18n.t('tagEditing:retryCatalog') });
+    await context.userEvent.click(retry);
+    const progress = await panel.findByRole('progressbar', { name: i18n.t('tagEditing:loadingCatalog') });
+    await expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await expect(retry).toHaveAttribute('aria-busy', 'true');
+    await expect(retry).toHaveAccessibleDescription(i18n.t('tagEditing:loadingCatalog'));
+    await expect(retry).toHaveFocus();
+    await expect(progress.getAnimations({ subtree: true })).toHaveLength(0);
+    await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
+    await context.userEvent.keyboard('{Enter}');
+    await expect(listRequest).toHaveBeenCalledTimes(2);
+  },
+};
+export const InlineCatalogRetryFailed: Story = {
+  args: { inline: true },
+  parameters: { tagManagement: { listResult: 'error' } satisfies TagScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    await panel.findByRole('alert');
+    const retry = panel.getByRole('button', { name: i18n.t('tagEditing:retryCatalog') });
+    await context.userEvent.click(retry);
+    await waitFor(() => expect(listRequest).toHaveBeenCalledTimes(2));
+    await expect(await panel.findByRole('alert')).toHaveTextContent('Tag catalog unavailable');
+    await expect(retry).toHaveAttribute('aria-disabled', 'false');
+    await expect(retry).toHaveFocus();
+    await expect(panel.queryByText(i18n.t('tags.selector.noTags'))).not.toBeInTheDocument();
+  },
+};
 export const Rename: Story = { async play(context) {
   const dialog = await openList(context);
   await context.userEvent.click(dialog.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[0].name}` }));
@@ -196,9 +274,10 @@ export const Empty: Story = {
   parameters: { tagManagement: { tags: [] } satisfies TagScenario },
   async play(context) {
     await meta.play(context);
-    await expect(await within(context.canvas.getByRole('dialog')).findByText(i18n.t('tags.selector.noTags'))).toBeVisible();
+    await expect(await within(context.canvas.getByRole(context.args.inline ? 'region' : 'dialog')).findByText(i18n.t('tags.selector.noTags'))).toBeVisible();
   },
 };
+export const InlineEmpty: Story = { ...Empty, args: { inline: true } };
 export const ManyTags: Story = {
   parameters: { tagManagement: { tags: manyTags } satisfies TagScenario },
   async play(context) {

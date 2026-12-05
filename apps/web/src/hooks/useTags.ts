@@ -107,6 +107,9 @@ export function useTags({ enabled = true }: { enabled?: boolean } = {}) {
   return {
     tags: tagsQuery.data ?? [],
     isLoading,
+    isFetching: tagsQuery.isFetching,
+    loadError: tagsQuery.error instanceof Error ? tagsQuery.error.message : null,
+    refetch: tagsQuery.refetch,
     deletingTagId,
     error,
     createTag,
