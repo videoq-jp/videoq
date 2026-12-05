@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react'
 import VideoLibraryPage from '../VideoLibraryPage'
 
 const mockVideos = [
@@ -125,6 +125,55 @@ describe('VideoLibraryPage', () => {
     expect(within(headingGroup).getByText(expected)).toBeInTheDocument()
     expect(screen.queryByText('videos.list.managingCount {"count":0}')).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'videos.list.emptyTitle' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { page: false, succeeds: true, leave: false },
+    { page: false, succeeds: false, leave: false },
+    { page: false, succeeds: true, leave: true },
+    { page: true, succeeds: true, leave: false },
+    { page: true, succeeds: false, leave: false },
+  ])('retries failed results without duplicate requests or stolen focus: %j', async ({ page, succeeds, leave }) => {
+    let finish!: (result: { isSuccess: boolean }) => void
+    const pending = new Promise<{ isSuccess: boolean }>(resolve => { finish = resolve })
+    const refetch = vi.fn(() => pending)
+    const fetchNextPage = vi.fn(() => pending)
+    const state = { videos: page ? mockVideos : [], isLoading: false, error: 'private upstream details' as string | null,
+      isFetching: false, isFetchNextPageError: page, isFetchingNextPage: false,
+      totalCount: page ? 30 : 0, sentinelRef: vi.fn(), refetch, fetchNextPage }
+    mockUseVideos.mockImplementation(() => state)
+    globalThis.__setMockSearchParams('q=kept&tags=2&ordering=title_asc')
+    const view = () => <><button>Outside results</button><VideoLibraryPage /></>
+    const root = render(view())
+    const results = within(screen.getByRole('region', { name: 'videos.list.resultsLabel' }))
+    const firstCard = screen.queryAllByTestId('video-card')[0]
+    expect(screen.queryByText('private upstream details')).not.toBeInTheDocument()
+    const retry = results.getByRole('button', { name: 'settings.retry' })
+    retry.focus()
+    fireEvent.click(retry)
+    fireEvent.click(retry)
+    const busy = await results.findByRole('button', { name: 'common.messages.loading' })
+    expect(busy).toBe(retry)
+    expect(busy).not.toBeDisabled()
+    expect(busy).toHaveAttribute('aria-disabled', 'true')
+    expect(busy).toHaveAccessibleDescription('common.labels.retryUnavailable')
+    expect(page ? fetchNextPage : refetch).toHaveBeenCalledTimes(1)
+    expect(page ? refetch : fetchNextPage).not.toHaveBeenCalled()
+    state.error = null
+    state.isLoading = !page
+    root.rerender(view())
+    expect(results.getByRole('button', { name: 'common.messages.loading' })).toBe(retry)
+    expect(screen.queryByRole('heading', { name: 'videos.list.noMatch' })).not.toBeInTheDocument()
+    if (leave) screen.getByRole('button', { name: 'Outside results' }).focus()
+    state.error = succeeds ? null : 'still unavailable'
+    state.isLoading = false
+    if (succeeds) state.videos = mockVideos
+    await act(async () => { finish({ isSuccess: succeeds }); await pending; root.rerender(view()) })
+    if (leave) expect(screen.getByRole('button', { name: 'Outside results' })).toHaveFocus()
+    else if (succeeds) await waitFor(() => expect(screen.getByRole('region', { name: 'videos.list.resultsLabel' })).toHaveFocus())
+    else await waitFor(() => expect(results.getByRole('button', { name: 'settings.retry' })).toHaveFocus())
+    if (page) expect(screen.getAllByTestId('video-card')[0]).toBe(firstCard)
+    expect(globalThis.__getMockSetSearchParams()).not.toHaveBeenCalled()
   })
 
   it('mounts the tag management modal only while it is open', async () => {

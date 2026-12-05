@@ -412,6 +412,8 @@
         "error": "Error"
       },
       "manageTags": "Manage tags",
+      "resultsLabel": "Video results",
+      "loadFailed": "The video list could not be retrieved. Please try again.",
       "countLoading": "Checking the number of videos…",
       "countUnavailable": "The number of videos could not be retrieved",
       "managingCount": "Managing {{count}} videos",

@@ -1,6 +1,6 @@
 import { useBrowseSearchReset } from '@/components/browse/browse-search-context';
 import { updateLibrarySearch } from '@/lib/update-library-search';
-import { lazy, Suspense, useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useMemo, useState, useCallback, useEffect, useRef, useLayoutEffect, useId } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { parseResourceId } from '@videoq/trpc/resource-id';
@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useTags } from '@/hooks/useTags';
 import { BrowsePageHeader } from '@/components/browse/BrowsePageHeader';
 import { Button } from '@/components/ui/button';
+import { SupportText } from '@/components/ui/support-text';
 import { VideoLibrarySort } from '@/components/video/VideoLibrarySort';
 import { VideoLibraryToolbar, LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels } from '@/components/video/VideoLibraryToolbar';
 import { Plus, Tag } from 'lucide-react';
@@ -80,6 +81,10 @@ export default function VideoLibraryPage() {
     isLoading,
     error,
     isFetchingNextPage,
+    isFetching,
+    isFetchNextPageError,
+    fetchNextPage,
+    refetch,
     totalCount,
     sentinelRef,
   } = useVideos({
@@ -88,6 +93,38 @@ export default function VideoLibraryPage() {
     status: apiStatusFilter,
     ordering: sortOrder,
   });
+
+  const [retrying, setRetrying] = useState(false);
+  const retryInFlight = useRef(false);
+  const retryOutcome = useRef<'success' | 'error' | null>(null);
+  const resultsFrame = useRef<HTMLDivElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const retryHintId = useId();
+  const retryBusy = retrying || isFetching;
+  const retryResults = async () => {
+    if (retryInFlight.current || isFetching) return;
+    retryInFlight.current = true;
+    setRetrying(true);
+    try {
+      const result = await (isFetchNextPageError ? fetchNextPage() : refetch());
+      retryOutcome.current = result && typeof result === 'object' && 'isSuccess' in result && result.isSuccess === true ? 'success' : 'error';
+    } catch {
+      retryOutcome.current = 'error';
+    } finally {
+      retryInFlight.current = false;
+      setRetrying(false);
+    }
+  };
+  useLayoutEffect(() => {
+    const outcome = retryOutcome.current;
+    if (retryBusy || !outcome || (outcome === 'success' && error) || (outcome === 'error' && !error)) return;
+    retryOutcome.current = null;
+    if (document.activeElement !== retryButton.current && document.activeElement !== document.body) return;
+    if (outcome === 'success') {
+      resultsFrame.current?.focus({ preventScroll: true });
+      resultsFrame.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    } else retryButton.current?.focus();
+  }, [retryBusy, error]);
 
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isTagManagementOpen, setIsTagManagementOpen] = useState(false);
@@ -182,13 +219,22 @@ export default function VideoLibraryPage() {
         </>
       )}
 
-      <div data-results-frame className="min-h-96">
-      {isLoading ? (
+      <div ref={resultsFrame} data-results-frame role="region" aria-label={t('videos.list.resultsLabel')} tabIndex={-1} className="app-focus min-h-96 scroll-mt-[calc(var(--app-header-offset,5rem)+1rem)]">
+      {isLoading && !retrying ? (
         <div className="flex min-h-96 items-center justify-center">
           <BrowseProgress label={t('common.messages.loading')} />
         </div>
-      ) : error ? (
-        <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={error} />
+      ) : error || retrying ? (
+        <>
+          {videos.length > 0 && <VideoList videos={videos} />}
+          <div className="mt-4 space-y-4">
+            <ErrorMessage iconLabel={t('common.notificationTypes.error')} message={t('videos.list.loadFailed')} />
+            {retryBusy && <SupportText id={retryHintId}>{t('common.labels.retryUnavailable')}</SupportText>}
+            <Button ref={retryButton} type="button" variant="outline" aria-disabled={retryBusy || undefined} aria-busy={retryBusy} aria-describedby={retryBusy ? retryHintId : undefined} onClick={() => { void retryResults(); }}>
+              {t(retryBusy ? 'common.messages.loading' : 'settings.retry')}
+            </Button>
+          </div>
+        </>
       ) : isLibraryEmpty ? (
         <section className="py-10">
           <Heading size="20" hasChip className="mb-3">
