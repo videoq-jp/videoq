@@ -1,3 +1,4 @@
+import { YOUTUBE_AUTOMATIC_ATTEMPT_LIMIT, youtubeRecoveryJobId } from '../../domain/media/youtube-retry-policy';
 import { and, eq, exists, inArray, isNull, isNotNull, sql } from "drizzle-orm";
 import { createD1Connection } from "../../db/d1/connection";
 import {
@@ -7,6 +8,7 @@ import {
 } from "../../db/d1/query-builders";
 import {
   videos,
+  videoYoutubeRecovery as recovery,
   users,
   videoIndexVersions as versions,
   videoTranscriptionRuns as runs,
@@ -26,7 +28,7 @@ import {
 } from "../../domain/media/transcription-policy";
 import { transcriptionDrizzleLogic as logic } from "../transcription-policy-sql";
 import { buildJobMessage } from "../../lib/job-message";
-import type { WorkerTranscriptionRepository } from "../contracts/worker-transcription";
+import type { WorkerTranscriptionRepository, TranscriptionSnapshot } from "../contracts/worker-transcription";
 import {
   enqueueCurrentSceneDeletes,
   enqueueStagedSceneDeletes,
@@ -42,6 +44,7 @@ export function createD1WorkerTranscriptionRepository(
         .from(receipts)
         .where(eq(receipts.token, token)),
     );
+  const sameGeneration = (input: TranscriptionSnapshot) => sql`coalesce((${db.select({ generation: recovery.generation }).from(recovery).where(eq(recovery.videoId, input.videoId))}), '') = ${input.retryGeneration ?? ''}`;
   return {
     async readSource(videoId) {
       const result = await db.batch([
@@ -70,6 +73,9 @@ export function createD1WorkerTranscriptionRepository(
             sourceType: videos.sourceType,
             youtubeVideoId: videos.youtubeVideoId,
             transcriptionLanguage: videos.transcriptionLanguage,
+            retryGeneration: sql<string | null>`nullif(${recovery.generation}, '')`,
+            automaticAttempts: sql<number>`coalesce(${recovery.automaticAttempts}, 0)`,
+            automaticRetryPending: sql<boolean>`coalesce(${recovery.automaticRetryPending}, 0)`.mapWith(Boolean),
             searchapiKeyEncrypted: sql<
               string | null
             >`CASE WHEN ${videos.sourceType}='youtube' THEN ${users.searchapiApiKeyEncrypted} ELSE NULL END`,
@@ -77,39 +83,32 @@ export function createD1WorkerTranscriptionRepository(
           .from(videos)
           .innerJoin(users, eq(users.id, videos.userId))
           .innerJoin(versions, eq(versions.videoId, videos.id))
+          .leftJoin(recovery, eq(recovery.videoId, videos.id))
           .where(eq(videos.id, videoId)),
       ]);
       return result[1][0] ?? null;
     },
     async begin(input, expectedStatus) {
       validateTranscriptionBegin(expectedStatus);
-      return (
-        (
-          await db
-            .update(videos)
-            .set({ status: "processing", errorMessage: "" })
-            .where(
-              and(
-                eq(videos.id, input.videoId),
-                eq(videos.userId, input.userId),
-                eq(videos.file, input.fileKey),
-                eq(videos.status, expectedStatus),
-                exists(
-                  db
-                    .select({ id: versions.videoId })
-                    .from(versions)
-                    .where(
-                      and(
-                        eq(versions.videoId, videos.id),
-                        eq(versions.revision, input.sourceRevision),
-                      ),
-                    ),
-                ),
-              ),
-            )
-            .returning({ id: videos.id })
-        ).length > 0
-      );
+      const token = crypto.randomUUID();
+      const result = await runD1Batch<{ id: number }>(database, [
+        db.insert(receipts).select(db.select(insertSelectFields(receipts, {
+          token: sql`${token}`, kind: sql`'transcription_begin'`, resourceId: videos.id,
+        })).from(videos).where(and(
+          eq(videos.id, input.videoId), eq(videos.userId, input.userId), eq(videos.file, input.fileKey),
+          eq(videos.status, expectedStatus), sameGeneration(input),
+          sql`(${videos.sourceType} <> 'youtube' OR coalesce((${db.select({ attempts: recovery.automaticAttempts }).from(recovery).where(eq(recovery.videoId, input.videoId))}), 0) < ${YOUTUBE_AUTOMATIC_ATTEMPT_LIMIT})`,
+          exists(db.select({ id: versions.videoId }).from(versions).where(and(eq(versions.videoId, videos.id), eq(versions.revision, input.sourceRevision)))),
+        ))),
+        db.update(videos).set({ status: 'processing', errorMessage: '' }).where(and(eq(videos.id, input.videoId), receipt(token))),
+        db.insert(recovery).select(db.select(insertSelectFields(recovery, {
+          videoId: receipts.resourceId, generation: sql`${input.retryGeneration ?? ''}`, automaticAttempts: sql`1`,
+        })).from(receipts).where(and(eq(receipts.token, token), exists(db.select({ id: videos.id }).from(videos).where(and(eq(videos.id, input.videoId), eq(videos.sourceType, 'youtube')))))))
+          .onConflictDoUpdate({ target: recovery.videoId, set: { automaticAttempts: sql`${recovery.automaticAttempts} + 1`, automaticRetryPending: false } }),
+        db.select({ id: receipts.resourceId }).from(receipts).where(eq(receipts.token, token)),
+        db.delete(receipts).where(eq(receipts.token, token)),
+      ]);
+      return result[3].results.length > 0;
     },
     async finish(input, transcript, errorCode, runId) {
       validateTranscriptionFinish(transcript, errorCode);
@@ -170,7 +169,7 @@ export function createD1WorkerTranscriptionRepository(
       ).saveTranscript;
       const message = buildJobMessage("index_video_transcript", {
         video_id: input.videoId,
-      });
+      }, input.retryGeneration ? youtubeRecoveryJobId(input.retryGeneration, crypto.randomUUID()) : undefined);
       const result = await runD1Batch<{ status: string }>(database, [
         db.insert(receipts).select(
           db
@@ -190,6 +189,7 @@ export function createD1WorkerTranscriptionRepository(
                 eq(videos.userId, input.userId),
                 eq(videos.file, input.fileKey),
                 allowed,
+                sameGeneration(input),
               ),
             ),
         ),
@@ -266,6 +266,10 @@ export function createD1WorkerTranscriptionRepository(
           .update(runs)
           .set({ completedAt: sql`strftime('%Y-%m-%dT%H:%M:%fZ','now')` })
           .where(and(eq(runs.runId, sql`${runId ?? null}`), receipt(token))),
+        db.update(recovery).set({ automaticRetryPending: sql`CASE WHEN ${completion.status}='error'
+          AND ${errorCode ?? ''} IN ('YOUTUBE_PROVIDER_UNAVAILABLE', 'TRANSCRIPTION_FAILED')
+          AND ${recovery.automaticAttempts} < ${YOUTUBE_AUTOMATIC_ATTEMPT_LIMIT} THEN 1 ELSE 0 END` })
+          .where(and(eq(recovery.videoId, input.videoId), receipt(token))),
         db
           .delete(receipts)
           .where(inArray(receipts.token, [token, token + ":saved"])),

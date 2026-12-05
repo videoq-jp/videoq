@@ -154,7 +154,7 @@ workerInternalRoutes.post("/processing/reserve", async c => {
 });
 
 
-const transcriptionSnapshot = sourceRequest.extend({ userId, sourceRevision: sourceRevisionToken, fileKey: z.string().max(4096) }).strict();
+const transcriptionSnapshot = sourceRequest.extend({ userId, sourceRevision: sourceRevisionToken, fileKey: z.string().max(4096), retryGeneration: z.string().uuid().nullable().optional() }).strict();
 const transcriptionBegin = transcriptionSnapshot.extend({ expectedStatus: z.enum(["pending", "error", "processing"]) }).strict();
 const transcriptionFinish = transcriptionSnapshot.extend({ transcript: z.string().max(1_800_000).nullable(),
   errorCode: z.enum(TRANSCRIPTION_FAILURES).nullable(),
@@ -185,7 +185,11 @@ workerInternalRoutes.post("/transcription/:action", async c => {
     (parsed.data.transcript !== null && new TextEncoder().encode(parsed.data.transcript).length > 1_800_000)) return c.json({ error: "INVALID_REQUEST" }, 400);
   if (c.env.TASK_SCHEDULER) await armMaintenance(c.env, Date.now() + 1000);
   const repo = await createWorkerTranscriptionRepository(c.env);
-  return c.json({ status: await repo.finish(parsed.data, parsed.data.transcript, parsed.data.errorCode) });
+  const status = await repo.finish(parsed.data, parsed.data.transcript, parsed.data.errorCode);
+  const source = await repo.readSource(parsed.data.videoId);
+  const sameGeneration = (source?.retryGeneration ?? null) === (parsed.data.retryGeneration ?? null);
+  return c.json({ status, automaticRetryPending: source?.sourceType === 'youtube'
+    ? sameGeneration && source.automaticRetryPending === true : source !== null });
 });
 
 

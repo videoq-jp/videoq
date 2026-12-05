@@ -40,3 +40,33 @@ it('rolls back the pending transition when durable outbox insertion fails', asyn
     expect(await fixture.database.prepare('SELECT count(*) AS n FROM mutation_receipts').first<number>('n')).toBe(0);
   } finally { await fixture.dispose(); }
 });
+
+it('persists a generation per admission, enforces cooldown/daily limits, and resets only after the rolling window', async () => {
+  const fixture = await createD1Fixture();
+  try {
+    await fixture.database.prepare(`INSERT INTO users(id,username,email,is_over_quota,used_ai_answers,used_processing_seconds,used_storage_bytes) VALUES ('owner','owner','owner@example.test',0,0,0,0)`).run();
+    await fixture.database.prepare(`INSERT INTO videos(id,user_id,file,title,description,uploaded_at,transcript,status,error_message,source_type,source_url,youtube_video_id) VALUES (1,'owner','','Title','','2026-12-05','saved','error','YOUTUBE_AUTH_FAILED','youtube','','abcdefghijk')`).run();
+    const start = Date.parse('2026-12-05T00:00:00Z');
+    let now = start;
+    const repo = createD1VideoMutationRepository(fixture.database, undefined, undefined, () => now);
+    const generations: string[] = [];
+    for (let count = 1; count <= 5; count++) {
+      expect((await repo.retryYoutube(1, 'owner')).accepted).toBe(true);
+      const state = await fixture.database.prepare('SELECT generation,manual_attempts,automatic_attempts,automatic_retry_pending FROM video_youtube_recovery WHERE video_id=1').first<{ generation: string; manual_attempts: number }>();
+      expect(state).toMatchObject({ manual_attempts: count, automatic_attempts: 0, automatic_retry_pending: 0 });
+      generations.push(state!.generation);
+      expect(await fixture.database.prepare('SELECT revision FROM video_index_versions WHERE video_id=1').first<string>('revision')).toBe(state!.generation);
+      await fixture.database.prepare("UPDATE videos SET status='error' WHERE id=1").run();
+      expect(await repo.retryYoutube(1, 'owner')).toEqual({ accepted: false, taskId: null, retryAfterSeconds: count === 5 ? 86_160 : 60 });
+      now += 60_000;
+    }
+    expect(new Set(generations).size).toBe(5);
+    expect(await repo.retryYoutube(1, 'owner')).toEqual({ accepted: false, taskId: null, retryAfterSeconds: 86_100 });
+    expect(await fixture.database.prepare('SELECT count(*) AS n FROM external_tasks').first<number>('n')).toBe(5);
+    now = start + 86_400_000;
+    expect((await repo.retryYoutube(1, 'owner')).accepted).toBe(true);
+    expect(await fixture.database.prepare('SELECT manual_attempts FROM video_youtube_recovery WHERE video_id=1').first<number>('manual_attempts')).toBe(5);
+    const payloads = await fixture.database.prepare('SELECT payload FROM external_tasks').all<{ payload: string }>();
+    expect(payloads.results.every(p => JSON.parse(p.payload).message.job_id.startsWith('yt-retry:'))).toBe(true);
+  } finally { await fixture.dispose(); }
+});

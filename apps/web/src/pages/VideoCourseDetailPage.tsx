@@ -2,7 +2,7 @@ import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { parseResourceId } from '@videoq/trpc/schema';
+import { parseResourceId } from '@videoq/trpc/resource-id';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { useI18nNavigate } from '@/lib/i18n';

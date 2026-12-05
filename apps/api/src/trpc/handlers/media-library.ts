@@ -131,6 +131,7 @@ export function mediaLibraryHandlers(
     "videos.retryYoutube": async ({ id }) => {
       const result = await videoService.retryUserYoutubeVideo(c.env, id, userId());
       if ('notFound' in result) return rpcError('NOT_FOUND', 'Video not found');
+      if ('rateLimited' in result) return rpcError('TOO_MANY_REQUESTS', `Retry available in ${result.rateLimited} seconds`, { retryAfterSeconds: result.rateLimited });
       if ('badState' in result) return rpcError('CONFLICT', 'Only failed YouTube videos can be retried');
       if (!result.video) return rpcError('NOT_FOUND', 'Video not found');
       return result.video;

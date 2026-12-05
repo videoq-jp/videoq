@@ -171,8 +171,8 @@ describe("signed scene ingestion with D1", () => {
     expect(source).not.toHaveProperty("transcript");
     const snapshot = { videoId: 3, userId: "owner", fileKey: "three.mp4", sourceRevision: source.sourceRevision };
     expect(await request("begin", { ...snapshot, expectedStatus: "pending" })).toEqual({ accepted: true });
-    expect(await request("finish", { ...snapshot, transcript: "Generated", errorCode: null })).toEqual({ status: "indexing" });
-    expect(await request("finish", { ...snapshot, transcript: "Duplicate", errorCode: null })).toEqual({ status: "indexing" });
+    expect(await request("finish", { ...snapshot, transcript: "Generated", errorCode: null })).toEqual({ status: "indexing", automaticRetryPending: true });
+    expect(await request("finish", { ...snapshot, transcript: "Duplicate", errorCode: null })).toEqual({ status: "indexing", automaticRetryPending: true });
     expect(await fixture.database.prepare("SELECT transcript FROM videos WHERE id=3").first("transcript")).toBe("Generated");
   });
 

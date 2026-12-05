@@ -19,7 +19,7 @@ const meta = {
   render: () => <Example />,
   parameters: { api: { auth: authFixtures.user } },
   beforeEach({ msw, parameters }) {
-    let current = { ...video, error_message: parameters.reason ?? video.error_message };
+    let current = { ...video, error_message: parameters.reason ?? video.error_message, youtube_recovery: parameters.recovery };
     msw.use(trpcHandler([
       trpcQuery('videos.get', () => success(current)),
       trpcMutation('videos.retryYoutube', () => {
@@ -39,3 +39,10 @@ export const NoCaptions: Story = { parameters: { reason: 'YOUTUBE_CAPTIONS_UNAVA
 export const TemporaryFailure: Story = { parameters: { reason: 'YOUTUBE_PROVIDER_UNAVAILABLE' } };
 export const RetryPending: Story = { parameters: { result: 'pending' } };
 export const RetryFailed: Story = { parameters: { result: 'error' } };
+
+const recovery = { automatic_retry_pending: false, automatic_attempts: 5, manual_attempts_remaining: 4, manual_retry_available_at: null };
+export const AutomaticRetryPending: Story = { parameters: { reason: 'YOUTUBE_PROVIDER_UNAVAILABLE', recovery: { ...recovery, automatic_retry_pending: true, automatic_attempts: 2 } } };
+export const AutomaticRetryStopped: Story = { parameters: { reason: 'YOUTUBE_PROVIDER_UNAVAILABLE', recovery } };
+export const Cooldown: Story = { parameters: { recovery: { ...recovery, manual_retry_available_at: Date.now() + 60_000 } } };
+export const DailyLimit: Story = { parameters: { recovery: { ...recovery, manual_attempts_remaining: 0, manual_retry_available_at: Date.now() + 86_400_000 } } };
+export const ImportsDisabled: Story = { parameters: { reason: 'YOUTUBE_DISABLED', recovery } };

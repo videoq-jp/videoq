@@ -2,7 +2,7 @@ import { createTRPCClient, httpBatchLink, splitLink, type TRPCClientError, type 
 import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query'
 import { observable } from '@trpc/server/observable'
 import type { AppRouter } from '@videoq/trpc'
-import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema'
+import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/transport-limits'
 import { API_URL } from '@/lib/apiConfig'
 import i18n from '@/i18n/config'
 import { appQueryClient } from './queryClient'

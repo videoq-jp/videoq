@@ -1,0 +1,1 @@
+ALTER TABLE `video_youtube_recovery` ADD `manual_attempt_times` text DEFAULT '[]' NOT NULL;

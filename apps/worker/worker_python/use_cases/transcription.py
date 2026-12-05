@@ -39,6 +39,7 @@ class TranscriptionDependencies(Generic[Video]):
     handoff: Callable[[int, str], None]
     start_segmented: Callable[[Video], None]
     segmented_enabled: bool
+    automatic_retry_allowed: Callable[[], bool] | None = None
 
 
 def execute_transcription(video_id: int, deps: TranscriptionDependencies[Video], *, job_id: str | None = None) -> None:
@@ -71,7 +72,7 @@ def execute_transcription(video_id: int, deps: TranscriptionDependencies[Video],
     transcript: str | None = None
     failure: Exception | None = None
     try:
-        if not already_processing:
+        if not already_processing or video.source_type == "youtube":
             if not deps.begin(video):
                 raise TranscriptionExecutionFailedError(
                     f"Video {video_id} could not transition {video.status} → {VideoStatus.PROCESSING.value}"
@@ -90,10 +91,14 @@ def execute_transcription(video_id: int, deps: TranscriptionDependencies[Video],
         logger.error("Transcription failed for video %d: %s", video_id, exc)
         failure = exc
 
-    status = deps.finish(video, transcript, failure.code if isinstance(failure, YoutubeTranscriptionError) else str(failure) if failure else "")
+    error_code = failure.code if isinstance(failure, YoutubeTranscriptionError) else str(failure) if failure else ""
+    if failure and video.source_type == "youtube" and not isinstance(failure, YoutubeTranscriptionError):
+        error_code = "PROCESSING_QUOTA_EXCEEDED" if isinstance(failure, ProcessingQuotaExceededError) else "TRANSCRIPTION_FAILED"
+    status = deps.finish(video, transcript, error_code)
+    allowed = deps.automatic_retry_allowed() if deps.automatic_retry_allowed else True
 
     if (
-        transcription_failure_retry(status, failure is not None and not isinstance(failure, ProcessingQuotaExceededError) and (not isinstance(failure, YoutubeTranscriptionError) or failure.retryable))
+        transcription_failure_retry(status, allowed and failure is not None and not isinstance(failure, ProcessingQuotaExceededError) and (not isinstance(failure, YoutubeTranscriptionError) or failure.retryable))
     ):
         raise TranscriptionExecutionFailedError(
             f"Transcription failed for video {video_id}: {failure}"
