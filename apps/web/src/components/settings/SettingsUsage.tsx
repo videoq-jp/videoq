@@ -5,7 +5,7 @@ import type { User } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
 import { DashboardStats, DashboardUsage } from '../home/DashboardSections';
 import { MessageAlert } from '../common/MessageAlert';
-import { InlineLoading } from '../common/InlineLoading';
+import { BrowseProgress } from '../video/BrowseProgress';
 import { Button } from '../ui/button';
 
 const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFixed((value ?? 0) >= 10 * 1024 ** 3 ? 0 : 1);
@@ -13,6 +13,7 @@ const gb = (value: number | null | undefined) => ((value ?? 0) / 1024 ** 3).toFi
 /** Uses account-wide counts, independently of any video-list filter or pagination. */
 export function SettingsUsage({ user, loading }: { user: User | null; loading: boolean }) {
   const { t } = useTranslation();
+  const loadingIndicator = <BrowseProgress inline label={t('common.messages.loading')} />;
   const [retrying, setRetrying] = useState(false);
   const statistics = useQuery(trpc.videos.statusCounts.queryOptions(undefined, { enabled: !!user, staleTime: 30_000 }));
   const courses = useQuery(trpc.courses.list.queryOptions({ limit: 1 }, { enabled: !!user }));
@@ -29,7 +30,7 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   return <section id="usage" aria-label={t('home.usage.title')} className="scroll-mt-28">
     {!loading && !user ? <MessageAlert type="error" message={t('common.messages.connectionFailed')} /> : <>
       <DashboardUsage title={t('home.usage.title')} description={t('home.usage.description')} items={usage}
-        unlimitedLabel={t('quota.usage.unlimited')} loading={loading ? <InlineLoading /> : undefined}
+        unlimitedLabel={t('quota.usage.unlimited')} loading={loading ? loadingIndicator : undefined}
         notice={user?.is_over_quota ? <MessageAlert type="error" message={t('quota.errors.overQuota')} /> : undefined} />
       {failed || retrying ? <div className="space-y-4">
         <MessageAlert type="error" message={t('common.messages.connectionFailed')} />
@@ -41,10 +42,10 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
               .then(() => setRetrying(false), () => setRetrying(false));
           }}>{t(busy ? 'common.messages.loading' : 'settings.retry')}</Button>
       </div> : <DashboardStats title={t('home.stats.summaryTitle')} items={[
-        { label: t('home.stats.totalVideos'), value: loading || statistics.isPending ? <InlineLoading /> : counts?.total },
-        { label: t('home.stats.analysisCompleted'), value: loading || statistics.isPending ? <InlineLoading /> : counts?.completed },
-        { label: t('home.stats.processing'), value: loading || statistics.isPending ? <InlineLoading /> : (counts ? counts.pending + counts.processing + counts.indexing + counts.uploading : undefined) },
-        { label: t('home.stats.courses'), value: loading || courses.isPending ? <InlineLoading /> : courses.data?.meta.total },
+        { label: t('home.stats.totalVideos'), value: loading || statistics.isPending ? loadingIndicator : counts?.total },
+        { label: t('home.stats.analysisCompleted'), value: loading || statistics.isPending ? loadingIndicator : counts?.completed },
+        { label: t('home.stats.processing'), value: loading || statistics.isPending ? loadingIndicator : (counts ? counts.pending + counts.processing + counts.indexing + counts.uploading : undefined) },
+        { label: t('home.stats.courses'), value: loading || courses.isPending ? loadingIndicator : courses.data?.meta.total },
       ]} />}
     </>}
   </section>;

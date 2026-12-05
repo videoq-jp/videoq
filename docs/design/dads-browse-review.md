@@ -102,7 +102,9 @@ ego-browserのStorybookで1440×900と390×844の表示を確認。3項目の選
 
 [プログレスインジケーター概要](https://design.digital.go.jp/dads/components/progress-indicator/)（2026-09-09更新）は、全画面の待機と部分処理を区別し、部分処理では静止砂時計を指定する。独立した使い方ページは公開されていないため、存在しないusageの要件を参照しない。動画・講座一覧、講座作成ボタン、アップロードボタン／進捗を `BrowseProgress` / `BrowseProgressIcon` へ変更した。砂時計は装飾扱いで、処理の名前と既知の進捗率をテキストとprogressbar属性で保持する。不明な進捗率はaria-valuenowを持たない。共通LoadingSpinner・InlineSpinnerやチャットは変更しない。
 
-関連unit56件・Storybook41件、型・変更箇所Lint、SPA/RSC build・10経路描画・11経路JS上限が成功。これは新しい砂時計の実ブラウザー表示・静止確認の代用ではない。設定usageのInlineLoading、講座詳細／共有／参加者／動画追加の部分処理には共通の回転表示が残り、適用範囲を確認して対応する。スケルトンを追加していない。
+関連unit56件・Storybook41件、型・変更箇所Lint、SPA/RSC build・10経路描画・11経路JS上限が成功。設定usageも同じ静止表示のinlineレイアウトへ変更し、単体4件・Storybook13件が成功。新しいUsageLoadingのstoryは、アカウント取得後も動画／講座件数が待機中である場合の4表示を検査し、既知でない数値を出さないことと各表示のアニメーション0件を確認する。
+
+ego-browserの390×844で圧縮中36%のprogressbarと2つの砂時計、設定usageの4つの読み込み表示を確認。圧縮中表示はaria-valuenow=36、件数取得中はaria-valuenowなしで、対象内のgetAnimations({subtree:true})はいずれも0件。scrollWidth/clientWidthは390/390。画像 `/tmp/videoq-static-upload-390.png` と `/tmp/videoq-static-settings-390.png` を目視した。前者はフォーム単体fixture、後者は設定ページfixtureであり、実機・読み上げ検証とは区別する。講座詳細／共有／参加者／動画追加の部分処理には共通の回転表示が残り、適用範囲を確認して対応する。スケルトンを追加していない。
 
 この表で基本デザイン・全適用部品を網羅したとは扱わない。Input、Select、Button、Language selector、Modal、Notification、Progress、見出し、色・フォーカス・余白・画像と設定usage部品の全仕様を、現在の実装箇所と対応付ける作業が残る。チャット維持の根拠、認証・URL・API権限の証拠は [共通設計](youtube-home-dads.md) に記録する。
 

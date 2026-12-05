@@ -7,7 +7,7 @@ import { AppPageShell } from '@/components/layout/AppPageShell';
 import { authFixture, regularUser } from '../../.storybook/fixtures/auth';
 import { integrationApiKeys } from '../../.storybook/fixtures/api';
 import { consents } from '../../.storybook/fixtures/connectedApps';
-import { failure, restPost, success, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { failure, pending, restPost, success, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
 
 const keyListRequest = fn();
 const api = {
@@ -189,5 +189,24 @@ export const UsageCounts: Story = {
     await expect(await within(usage).findByText('216')).toBeVisible();
     await expect(await within(usage).findByText('30')).toBeVisible();
     await expect(within(usage).getByText(i18n.t('quota.usage.monthlyUpload'))).toBeVisible();
+  },
+};
+
+export const UsageLoading: Story = {
+  parameters: { api: { ...api, trpc: [
+    ...api.trpc.filter(handler => !['videos.statusCounts', 'courses.list'].includes(handler.path)),
+    trpcQuery('videos.statusCounts', () => pending()),
+    trpcQuery('courses.list', () => pending()),
+  ] } },
+  async play(context) {
+    await meta.play(context);
+    const { canvas } = context;
+    const usage = canvas.getByRole('region', { name: i18n.t('home.usage.title') });
+    const indicators = await within(usage).findAllByRole('progressbar', { name: i18n.t('common.messages.loading') });
+    await expect(indicators).toHaveLength(4);
+    for (const indicator of indicators) {
+      await expect(indicator).not.toHaveAttribute('aria-valuenow');
+      await expect(indicator.getAnimations({ subtree: true })).toHaveLength(0);
+    }
   },
 };
