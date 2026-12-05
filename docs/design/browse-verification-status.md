@@ -333,3 +333,11 @@ Task206と専用fixtureは終了した。合成APIの結果であり、本番の
 [公式節・使用箇所・状態の記録](dads-browse-link-spacing-review.md)へ、実ブラウザーの2幅のhover／pointer押下／focus、別文書への訪問と履歴で戻った前後の画像、2幅×grid／settingsの余白・リンク領域4条件を保存した。全領域の合格や実端末の証明とはしない。
 
 関連単体49件・Storybook23件、指定Node26.14の型・対象Lint・SPAビルド・11経路JS予算が成功。dashboard／video-library407,782bytes、admin423,178bytes。150,000bytes目標は未達。ログは `/tmp/videoq-link-states-{unit-final,story-final,types-final,lint-final,build,budget}.log`。現在の後続変更を含む全体検査・CIは別途確認する。Task208を終了し、常設Storybookは維持した。
+
+### 文字間隔と書体置換の追加確認
+
+製品ソース581eb762の通常SPAで、[日英2幅5状態の20条件](browse-spa-typography-audit.json)を、通常／行高・段落間・字間・単語間の変更／serif置換の3設定で確認した。横はみ出し、ヘッダーの操作の重なり、対象のhidden／clipはみ出しなし。可視main操作の全配列と入力値、カード数を保持した。h1のCSS weightは700で、実描画faceもnative DevTools APIから記録した。[照合と検査範囲](dads-browse-typography-review.md)を参照する。全WCAG、ネイティブズーム、実機や実読み上げの完了とはしない。
+
+0a204f6cのCI47506002272は全成功。保存済みの変更を581eb762へまとめて送信し、PR本文も更新した。新しいCI47508970171はフロントのテスト・Storybook・型／Lint・ビルド・カバレッジが成功、APIとImage securityが実行中で失敗0件だった。Frontend Buildの実ログでもdashboard／video-library407,782bytes、admin423,178bytesを確認し、指定Node26.14でのローカル計測と一致した。150,000bytes目標は未達である。
+
+追加で新しいCIの完了済みジョブログを確認し、単体テスト228ファイル・2,392件、Storybook67ファイル・921件の全成功を確認した。CodeQL47508970271も成功。CI全体はAPIとImage securityの実行中であり、全成功や本番反映の完了とはしていない。

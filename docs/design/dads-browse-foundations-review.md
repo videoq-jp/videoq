@@ -6,6 +6,8 @@
 
 ## 文字
 
+581eb762で[書体・トークン・利用者による変更の追加照合](dads-browse-typography-review.md)を行った。日英2幅5状態の20条件で、3設定の表示・入力保持・h1の実描画faceを確認した。CSSによる間隔とserifの置換を、ネイティブ200%や実機設定変更の代用にしない。以下は以前の修正履歴である。
+
 参照: [タイポグラフィ概要](https://design.digital.go.jp/dads/foundations/typography/)と[アクセシビリティ](https://design.digital.go.jp/dads/foundations/typography/accessibility/)（2026-08-05更新）。書体・太さ・大きさ・行高・トークン構成・5種類のスタイル・その他の書式・装飾と、閲覧者による変更・イタリック・テキスト表示の各節を読んだ。UIの基本は16px以上であり、14pxは制約のある補足用として扱う。文字変更・拡大と実機確認は別のゲートである。
 
 | 使用箇所 | コードと検証 | 判定の範囲 |

@@ -1,0 +1,5552 @@
+{
+  "source": "581eb762",
+  "renderer": "Normal SPA; synthetic local API",
+  "limits": [
+    "CSS text-spacing and serif substitution only; not native browser zoom or physical device settings.",
+    "No screen reader, physical touch, production persistence or submission verified.",
+    "Clipping scan covers visible headings, labels, legends and buttons with hidden/clip overflow; it is not a complete WCAG evaluator."
+  ],
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "library",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 27,
+              "sha256": "326b4ca9d2e854f2684d353589d904c9e6875402576e5eeea2501ece7999517f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "Draft typography"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 27,
+              "sha256": "326b4ca9d2e854f2684d353589d904c9e6875402576e5eeea2501ece7999517f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "Draft typography"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 27,
+              "sha256": "326b4ca9d2e854f2684d353589d904c9e6875402576e5eeea2501ece7999517f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "Draft typography"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "courses",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "f5b1ef6a61bb0565de933e1eaf2c0a97edbf93fa30b4864003b9796a1b2cbe20",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "f5b1ef6a61bb0565de933e1eaf2c0a97edbf93fa30b4864003b9796a1b2cbe20",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "f5b1ef6a61bb0565de933e1eaf2c0a97edbf93fa30b4864003b9796a1b2cbe20",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "settings",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/settings",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "設定",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "28px",
+              "lineHeight": "42px",
+              "letterSpacing": "0.28px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "6dedf1a4ccef87715d10932d87c8fead31a09dc21f8aa16d1c76cdda747e281f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/settings",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "設定",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "28px",
+              "lineHeight": "42px",
+              "letterSpacing": "3.36px",
+              "wordSpacing": "4.48px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "34px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "6dedf1a4ccef87715d10932d87c8fead31a09dc21f8aa16d1c76cdda747e281f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/settings",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "設定",
+              "font": "serif",
+              "weight": "700",
+              "size": "28px",
+              "lineHeight": "42px",
+              "letterSpacing": "0.28px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "6dedf1a4ccef87715d10932d87c8fead31a09dc21f8aa16d1c76cdda747e281f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "upload",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 98,
+              "sha256": "f8363cbf6dcf58a65e4484aecf1c903640e94f2edf43c3e210292701725fb8e4",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 98,
+              "sha256": "f8363cbf6dcf58a65e4484aecf1c903640e94f2edf43c3e210292701725fb8e4",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 98,
+              "sha256": "f8363cbf6dcf58a65e4484aecf1c903640e94f2edf43c3e210292701725fb8e4",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "kind": "course-form",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "11419ff77de042473623107991713b1673f05388c8628603cffb5c230f98bb0f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "11419ff77de042473623107991713b1673f05388c8628603cffb5c230f98bb0f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "11419ff77de042473623107991713b1673f05388c8628603cffb5c230f98bb0f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "library",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "ee74f92efc2ca570c4e72cf24c694a3afee386489f2a8595ec3e022b58b594a1",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 97.5
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "ee74f92efc2ca570c4e72cf24c694a3afee386489f2a8595ec3e022b58b594a1",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "ee74f92efc2ca570c4e72cf24c694a3afee386489f2a8595ec3e022b58b594a1",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "courses",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "f5b1ef6a61bb0565de933e1eaf2c0a97edbf93fa30b4864003b9796a1b2cbe20",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "f5b1ef6a61bb0565de933e1eaf2c0a97edbf93fa30b4864003b9796a1b2cbe20",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "f5b1ef6a61bb0565de933e1eaf2c0a97edbf93fa30b4864003b9796a1b2cbe20",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "settings",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/settings",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "設定",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "45px",
+              "lineHeight": "63px",
+              "letterSpacing": "0.45px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "6dedf1a4ccef87715d10932d87c8fead31a09dc21f8aa16d1c76cdda747e281f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/settings",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "設定",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "45px",
+              "lineHeight": "67.5px",
+              "letterSpacing": "5.4px",
+              "wordSpacing": "7.2px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "34px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "6dedf1a4ccef87715d10932d87c8fead31a09dc21f8aa16d1c76cdda747e281f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/settings",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "設定",
+              "font": "serif",
+              "weight": "700",
+              "size": "45px",
+              "lineHeight": "63px",
+              "letterSpacing": "0.45px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "6dedf1a4ccef87715d10932d87c8fead31a09dc21f8aa16d1c76cdda747e281f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "upload",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 96,
+              "sha256": "373f5987d67dcec6c7ea7d0d4e48542dc0e1b2de7932bc00e04fd04503a66e20",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 97.5
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 96,
+              "sha256": "373f5987d67dcec6c7ea7d0d4e48542dc0e1b2de7932bc00e04fd04503a66e20",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 3
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/videos",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "ホーム",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 96,
+              "sha256": "373f5987d67dcec6c7ea7d0d4e48542dc0e1b2de7932bc00e04fd04503a66e20",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "kind": "course-form",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "11419ff77de042473623107991713b1673f05388c8628603cffb5c230f98bb0f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "11419ff77de042473623107991713b1673f05388c8628603cffb5c230f98bb0f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 2
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/videos/courses",
+            "lang": "ja",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "講座",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "11419ff77de042473623107991713b1673f05388c8628603cffb5c230f98bb0f",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "library",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 27,
+              "sha256": "418da6065805db3b61b376f69367b16792c948d5825c03e09bb8a6a63771d96a",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "Draft typography"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 27,
+              "sha256": "418da6065805db3b61b376f69367b16792c948d5825c03e09bb8a6a63771d96a",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "Draft typography"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 27,
+              "sha256": "418da6065805db3b61b376f69367b16792c948d5825c03e09bb8a6a63771d96a",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "Draft typography"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "courses",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "766b64381bb71a208163e0bf4cde990e81fdc1be1d69c6198f9cbe52b5cc0689",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "766b64381bb71a208163e0bf4cde990e81fdc1be1d69c6198f9cbe52b5cc0689",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "766b64381bb71a208163e0bf4cde990e81fdc1be1d69c6198f9cbe52b5cc0689",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "settings",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/en/settings",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Settings",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "28px",
+              "lineHeight": "42px",
+              "letterSpacing": "0.28px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "ceb163584b14eac53ce101085883d34ab8c03a2c3222ee139208ff83219a236e",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/en/settings",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Settings",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "28px",
+              "lineHeight": "42px",
+              "letterSpacing": "3.36px",
+              "wordSpacing": "4.48px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "34px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "ceb163584b14eac53ce101085883d34ab8c03a2c3222ee139208ff83219a236e",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/en/settings",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Settings",
+              "font": "serif",
+              "weight": "700",
+              "size": "28px",
+              "lineHeight": "42px",
+              "letterSpacing": "0.28px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "ceb163584b14eac53ce101085883d34ab8c03a2c3222ee139208ff83219a236e",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "upload",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 98,
+              "sha256": "9058be3d669eb505f01b1aa54f0a2d44a70482e9079ad283871bbaf02f6734a1",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 98,
+              "sha256": "9058be3d669eb505f01b1aa54f0a2d44a70482e9079ad283871bbaf02f6734a1",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 98,
+              "sha256": "9058be3d669eb505f01b1aa54f0a2d44a70482e9079ad283871bbaf02f6734a1",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "kind": "course-form",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "40a6c18c1ef9d91ab945bc15b5dd59c081062e8a3c4e7b87975e10544494113d",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "2.88px",
+              "wordSpacing": "3.84px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "40a6c18c1ef9d91ab945bc15b5dd59c081062e8a3c4e7b87975e10544494113d",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 390,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 375,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 375,
+              "height": 72
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "serif",
+              "weight": "700",
+              "size": "24px",
+              "lineHeight": "36px",
+              "letterSpacing": "0.48px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "40a6c18c1ef9d91ab945bc15b5dd59c081062e8a3c4e7b87975e10544494113d",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "library",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "6be04e35f3eb08c75aec2007e38685f95cacc8ee1068df8d16b7dece8ddd3c70",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 97.5
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "6be04e35f3eb08c75aec2007e38685f95cacc8ee1068df8d16b7dece8ddd3c70",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "6be04e35f3eb08c75aec2007e38685f95cacc8ee1068df8d16b7dece8ddd3c70",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "courses",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "766b64381bb71a208163e0bf4cde990e81fdc1be1d69c6198f9cbe52b5cc0689",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "766b64381bb71a208163e0bf4cde990e81fdc1be1d69c6198f9cbe52b5cc0689",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 25,
+              "sha256": "766b64381bb71a208163e0bf4cde990e81fdc1be1d69c6198f9cbe52b5cc0689",
+              "inputs": []
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "settings",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/en/settings",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Settings",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "45px",
+              "lineHeight": "63px",
+              "letterSpacing": "0.45px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "ceb163584b14eac53ce101085883d34ab8c03a2c3222ee139208ff83219a236e",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/en/settings",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Settings",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "45px",
+              "lineHeight": "67.5px",
+              "letterSpacing": "5.4px",
+              "wordSpacing": "7.2px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "34px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "ceb163584b14eac53ce101085883d34ab8c03a2c3222ee139208ff83219a236e",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 8
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/en/settings",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Settings",
+              "font": "serif",
+              "weight": "700",
+              "size": "45px",
+              "lineHeight": "63px",
+              "letterSpacing": "0.45px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "16px",
+              "fontSize": "17px"
+            },
+            "cards": 0,
+            "controls": {
+              "count": 14,
+              "sha256": "ceb163584b14eac53ce101085883d34ab8c03a2c3222ee139208ff83219a236e",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "upload",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 96,
+              "sha256": "df2688112d52259458428dc627d98a075430e13983ff80b5b42f98475867cefa",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 97.5
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 96,
+              "sha256": "df2688112d52259458428dc627d98a075430e13983ff80b5b42f98475867cefa",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 4
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 100.890625
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Home",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 96,
+              "sha256": "df2688112d52259458428dc627d98a075430e13983ff80b5b42f98475867cefa",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "1080p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "720p"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "TEXTAREA",
+                  "name": "保持する説明\nSecond paragraph",
+                  "value": "保持する説明\nSecond paragraph"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "on"
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "kind": "course-form",
+      "modes": [
+        {
+          "mode": "baseline",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "40a6c18c1ef9d91ab945bc15b5dd59c081062e8a3c4e7b87975e10544494113d",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "spacing",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "\"Noto Sans JP\", -apple-system, \"system-ui\", \"Segoe UI\", \"Hiragino Kaku Gothic ProN\", \"BIZ UDPGothic\", meiryo, sans-serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "3.84px",
+              "wordSpacing": "5.12px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "32px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "40a6c18c1ef9d91ab945bc15b5dd59c081062e8a3c4e7b87975e10544494113d",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Noto Sans JP Thin",
+              "postScriptName": "NotoSansJP-Thin_Bold",
+              "isCustomFont": true,
+              "glyphCount": 7
+            }
+          ]
+        },
+        {
+          "mode": "serif",
+          "observed": {
+            "width": 1440,
+            "path": "/en/videos/courses",
+            "lang": "en",
+            "overflow": false,
+            "documentWidth": 1425,
+            "header": {
+              "x": 0,
+              "y": 0,
+              "width": 1425,
+              "height": 80
+            },
+            "headerOverlap": [],
+            "clipped": [],
+            "heading": {
+              "text": "Courses",
+              "font": "serif",
+              "weight": "700",
+              "size": "32px",
+              "lineHeight": "48px",
+              "letterSpacing": "0.32px",
+              "wordSpacing": "0px"
+            },
+            "fontFaces": [
+              "Noto Sans JP / 400",
+              "Noto Sans JP / 700",
+              "Noto Sans JP / 800",
+              "Noto Sans Mono / 400"
+            ],
+            "paragraph": {
+              "marginBottom": "0px",
+              "fontSize": "16px"
+            },
+            "cards": 24,
+            "controls": {
+              "count": 29,
+              "sha256": "40a6c18c1ef9d91ab945bc15b5dd59c081062e8a3c4e7b87975e10544494113d",
+              "inputs": [
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": "保持する Typography draft"
+                },
+                {
+                  "tag": "INPUT",
+                  "name": "",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "fonts": [
+            {
+              "familyName": "Hiragino Mincho ProN",
+              "postScriptName": "HiraMinProN-W6",
+              "isCustomFont": false,
+              "glyphCount": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "controlsMethod": "For each case, compare all visible main controls (element tag, public name and non-password value) byte-for-byte between modes; publish their count, SHA256 and input drafts instead of repeating all synthetic card titles."
+}
