@@ -36,6 +36,7 @@ interface VideoUploadFormFieldsProps {
   onCancel?: () => void;
   cancelButtonClassName?: string;
   hideButtons?: boolean;
+  hideNotices?: boolean;
   renderButtons?: () => React.ReactNode;
 }
 
@@ -63,6 +64,7 @@ export function VideoUploadFormFields({
   onCancel,
   cancelButtonClassName,
   hideButtons = false,
+  hideNotices = false,
   renderButtons,
 }: VideoUploadFormFieldsProps) {
   const { t } = useTranslation();
@@ -151,11 +153,11 @@ export function VideoUploadFormFields({
         />
       </div>
 
-      {error === 'videos.upload.compression.canceled'
+      {!hideNotices && (error === 'videos.upload.compression.canceled'
         ? <p role="status" className="text-dns-14N-130 text-solid-gray-700">{t(error)}</p>
-        : error && <MessageAlert type="error" message={t(error, { defaultValue: error, ...errorParams })} />}
-      {warning && <MessageAlert type="warning" message={t(warning, { defaultValue: warning })} />}
-      {success && <MessageAlert type="success" message={t('videos.upload.success')} />}
+        : error && <MessageAlert type="error" message={t(error, { defaultValue: error, ...errorParams })} />)}
+      {!hideNotices && warning && <MessageAlert type="warning" role="status" message={t(warning, { defaultValue: warning })} />}
+      {!hideNotices && success && <MessageAlert type="success" role="status" message={t('videos.upload.success')} />}
       {compressedSizes && <p role="status" className="text-dns-14N-130 text-solid-gray-700">
         {t(compressedSizes.after < compressedSizes.before ? 'videos.upload.compression.saved' : 'videos.upload.compression.sizes', {
           before: (compressedSizes.before / 1024 ** 3).toFixed(2),

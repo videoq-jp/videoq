@@ -1,5 +1,5 @@
 import { features } from "@/lib/deployment";
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
 import { Button } from '@/components/ui/button';
@@ -71,6 +71,13 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
   const { t } = useTranslation();
   const { tags, createTag } = useTags({ enabled: isOpen });
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen && (error || warning || success)) {
+      noticeRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [isOpen, error, warning, success]);
 
   const handleTagToggle = useCallback((tagId: number) => {
     setTagIds((prev: number[]) =>
@@ -136,6 +143,13 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                 </p>
 
                 <div className="space-y-4">
+                  {(error || warning || success) && <div ref={noticeRef} className="scroll-my-2 space-y-4">
+                    {error === 'videos.upload.compression.canceled'
+                      ? <p role="status" className="text-std-16N-170 text-solid-gray-700">{t(error)}</p>
+                      : error && <MessageAlert type="error" message={t(error, { defaultValue: error, ...errorParams })} />}
+                    {warning && <MessageAlert type="warning" role="status" message={t(warning, { defaultValue: warning })} />}
+                    {success && <MessageAlert type="success" role="status" message={t('videos.upload.success')} />}
+                  </div>}
                   <div className="flex border-b border-solid-gray-420">
                     {(['file', ...(features.youtube ? ['youtube'] as const : [])] as const).map((mode) => (
                       <button
@@ -176,6 +190,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                       setDescription={setDescription}
                       handleFileChange={handleFileChange}
                       hideButtons={true}
+                      hideNotices
                     />
                   ) : (
                     <div className="space-y-4">
@@ -223,19 +238,6 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                           className="resize-none"
                         />
                       </div>
-                      {error && (
-                        <MessageAlert
-                          type="error"
-                          message={t(error, { defaultValue: error, ...errorParams })}
-                        />
-                      )}
-                      {warning && (
-                        <MessageAlert
-                          type="warning"
-                          message={t(warning, { defaultValue: warning })}
-                        />
-                      )}
-                      {success && <MessageAlert type="success" message={t('videos.upload.success')} />}
                     </div>
                   )}
 

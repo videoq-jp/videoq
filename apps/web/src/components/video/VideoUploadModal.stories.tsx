@@ -222,6 +222,28 @@ export const UploadFailed: Story = {
     await expect(dialog.queryByText(i18n.t('videos.upload.success'))).not.toBeInTheDocument();
   },
 };
+export const UploadFailedMobile: Story = {
+  ...UploadFailed,
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  async play(context) {
+    await UploadFailed.play!(context);
+    const dialog = context.canvas.getByRole('dialog');
+    const notice = within(dialog).getByRole('alert');
+    const scrollArea = dialog.querySelector('[data-slot="dialog-scroll-area"]')!;
+    await waitFor(async () => {
+      const bounds = notice.getBoundingClientRect();
+      const visible = scrollArea.getBoundingClientRect();
+      // Native scroll offsets are pixel-rounded; DOM bounds retain fractions.
+      await expect(bounds.top).toBeGreaterThanOrEqual(Math.floor(visible.top));
+      await expect(bounds.bottom).toBeLessThanOrEqual(Math.ceil(visible.bottom));
+    });
+    await expect(within(dialog).getAllByText(uploadError)).toHaveLength(1);
+  },
+};
+export const UploadFailedEnglishMobile: Story = {
+  ...UploadFailedMobile,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
 export const FailureThenRetry: Story = {
   parameters: { uploadModal: { result: 'retry' } satisfies ModalScenario },
   async play(context) {
