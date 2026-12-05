@@ -1,0 +1,250 @@
+{
+  "source": "0b4e9531",
+  "renderer": "Normal RSC build; synthetic 50-row local fixture; lazy form module responses paused and released",
+  "limits": [
+    "Locale readiness after module load is not separately delayed.",
+    "No real screen reader, IME, touch, or production data operation."
+  ],
+  "results": [
+    {
+      "kind": "upload",
+      "width": 390,
+      "height": 900,
+      "pending": {
+        "path": "/videos",
+        "lang": "ja",
+        "label": "読み込み中",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "ja",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/videos?source=island-390",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "upload",
+      "width": 1440,
+      "height": 900,
+      "pending": {
+        "path": "/videos",
+        "lang": "ja",
+        "label": "読み込み中",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "ja",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/videos?source=island-1440",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "course",
+      "width": 390,
+      "height": 900,
+      "pending": {
+        "path": "/videos/courses",
+        "lang": "ja",
+        "label": "読み込み中",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "ja",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/videos/courses?source=island-390",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "course",
+      "width": 1440,
+      "height": 900,
+      "pending": {
+        "path": "/videos/courses",
+        "lang": "ja",
+        "label": "読み込み中",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "ja",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/videos/courses?source=island-1440",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "upload",
+      "width": 390,
+      "height": 900,
+      "pending": {
+        "path": "/en/videos",
+        "lang": "en",
+        "label": "Loading",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "en",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/en/videos?source=island-390",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "upload",
+      "width": 1440,
+      "height": 900,
+      "pending": {
+        "path": "/en/videos",
+        "lang": "en",
+        "label": "Loading",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "en",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/en/videos?source=island-1440",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "course",
+      "width": 390,
+      "height": 900,
+      "pending": {
+        "path": "/en/videos/courses",
+        "lang": "en",
+        "label": "Loading",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "en",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/en/videos/courses?source=island-390",
+        "overflow": false
+      }
+    },
+    {
+      "kind": "course",
+      "width": 1440,
+      "height": 900,
+      "pending": {
+        "path": "/en/videos/courses",
+        "lang": "en",
+        "label": "Loading",
+        "value": null,
+        "status": true,
+        "staticIcon": true,
+        "animation": "none",
+        "cards": 24,
+        "retained": true,
+        "overflow": false,
+        "dialog": false
+      },
+      "held": {
+        "assetHold": true,
+        "pending": 1
+      },
+      "ready": {
+        "lang": "en",
+        "form": true,
+        "retained": true,
+        "dialog": false,
+        "url": "/en/videos/courses?source=island-1440",
+        "overflow": false
+      }
+    }
+  ]
+}
