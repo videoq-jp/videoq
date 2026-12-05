@@ -182,7 +182,7 @@ export default function VideoLibraryPage() {
           <p className="mt-1 text-std-17N-170 text-solid-gray-700">{t('videos.list.emptyFormats')}</p>
           <Button
             type="button"
-            variant="solid"
+            variant="outline"
             size="md"
             onClick={() => setIsUploadModalOpen(true)}
             disabled={isUploadDisabled}

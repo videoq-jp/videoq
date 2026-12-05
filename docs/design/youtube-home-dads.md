@@ -302,3 +302,9 @@ Web全体2,339件、追加フック4件、SPA/RSCの操作関連27件が成功�
 2026-12-05にDADS v2.18.3のボタン使い方（2026-11-27）、タイポグラフィとカラーのアクセシビリティ（2026-08-05）を確認した。公式: https://design.digital.go.jp/dads/components/button/usage/ 、https://design.digital.go.jp/dads/foundations/typography/accessibility/ 、https://design.digital.go.jp/dads/foundations/color/accessibility/ 。ボタンは44 CSS px以上のターゲット領域、mdは最小96×48px。本文の行送りと文字変更への対応、サイズによらない文字4.5:1、非テキスト3:1を確認基準とする。
 
 タグ条件ボタンはチップ本体の寸法に依存していたため、外側の押下領域にmin-h-11を明示した。共通toolbarを使うSPA/RSCへ同じ変更が適用される。ego-browserの320px・30タグで全30ボタンが高さ44px以上（長文1件は78px）、横はみ出しなし、動画24カード保持を確認。画像 /tmp/videoq-tag-target-320.png。関連23テスト成功。全DADSのすべての適用仕様やネイティブズームの確認済みとはしない。
+
+### 操作の視覚的な優先度
+
+DADSボタン使い方の主操作を原則1つとする基準に従い、動画登録・講座作成を一覧ヘッダーの主操作として保持し、検索と空状態の重複する登録／作成入口をoutlineにした。状態フィルターの選択表示はaria-pressedを持つ既存の選択状態として保持した。SPA/RSCの表示を同じ優先度に揃え、ダイアログへの入口は消していない。
+
+関連45件、型・lint、SPA/RSC build、10経路実描画・11経路JS上限に成功。ego-browserで390pxの動画空状態・講座空状態に主操作が1つずつ、補助入口が白背景、検索も白背景であり、横はみ出しがないことを確認。画像 /tmp/videoq-primary-empty-video-390.png、/tmp/videoq-primary-empty-course-390.png、/tmp/videoq-primary-home-390.png。

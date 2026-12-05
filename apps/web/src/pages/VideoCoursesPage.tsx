@@ -208,7 +208,7 @@ export default function VideoCoursesPage() {
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <Button
                 type="button"
-                variant="solid"
+                variant="outline"
                 size="md"
                 onClick={() => setIsModalOpen(true)}
               >

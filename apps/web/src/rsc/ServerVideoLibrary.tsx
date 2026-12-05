@@ -40,7 +40,7 @@ export async function ServerVideoLibrary() {
         <Heading size="20" hasChip className="mb-3"><HeadingTitle level="h2">{t('videos.list.emptyTitle')}</HeadingTitle></Heading>
         <p className="max-w-2xl text-std-17N-170 text-solid-gray-700">{t('videos.list.emptyDescription')}</p>
         <p className="mt-1 text-std-17N-170 text-solid-gray-700">{t('videos.list.emptyFormats')}</p>
-        <ServerLibraryAction kind="upload" label={t('videos.list.uploadButton')} className="mt-6" />
+        <ServerLibraryAction kind="upload" label={t('videos.list.uploadButton')} className="mt-6" secondary />
       </section>
         : videos.data.length === 0 ? <section className="py-10">
           <Heading size="20" hasChip className="mb-3"><HeadingTitle level="h2">{t('videos.list.noMatch')}</HeadingTitle></Heading>

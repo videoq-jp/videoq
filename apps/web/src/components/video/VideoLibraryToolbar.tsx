@@ -31,7 +31,7 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
                 <Label htmlFor="videos-query" className="mb-2 block">{labels.searchPlaceholder}</Label>
                 <div className="flex min-w-0 items-start gap-2">
                   <Input id="videos-query" className="min-w-0 flex-1" blockSize="md" name="q" type="search" defaultValue={searchQuery} />
-                  <StatusButton type="submit" size="md" className="shrink-0">
+                  <StatusButton type="submit" variant="outline" size="md" className="shrink-0">
                     {searchIcon ?? <VideoLibrarySearchIcon className="mr-2 h-5 w-5" />}{labels.searchSubmit}
                   </StatusButton>
                 </div>
