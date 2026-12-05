@@ -1,0 +1,602 @@
+{
+  "source": "a9fa6148",
+  "renderer": "normal SPA synthetic API, statusCounts/course-list hold/fail/success",
+  "results": [
+    {
+      "lang": "ja",
+      "width": 390,
+      "outcome": "success",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "サーバーから正常な応答を受け取れませんでした。少し待ってから、もう一度お試しください。"
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "再取得中は再試行できません。完了するまでお待ちください。"
+      },
+      "final": {
+        "focus": "usage",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "ja",
+        "path": "/settings",
+        "top": -30,
+        "headerBottom": 72
+      },
+      "anchor": {
+        "top": 184,
+        "headerBottom": 72
+      },
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "outcome": "fail",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "サーバーから正常な応答を受け取れませんでした。少し待ってから、もう一度お試しください。"
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "再取得中は再試行できません。完了するまでお待ちください。"
+      },
+      "final": {
+        "focus": "retry",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "overflow": false,
+        "lang": "ja",
+        "path": "/settings",
+        "top": -280,
+        "headerBottom": 72
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 390,
+      "outcome": "outside",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "サーバーから正常な応答を受け取れませんでした。少し待ってから、もう一度お試しください。"
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "再取得中は再試行できません。完了するまでお待ちください。"
+      },
+      "final": {
+        "focus": "outside",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "ja",
+        "path": "/settings",
+        "top": 170,
+        "headerBottom": 72
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "outcome": "success",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "サーバーから正常な応答を受け取れませんでした。少し待ってから、もう一度お試しください。"
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "再取得中は再試行できません。完了するまでお待ちください。"
+      },
+      "final": {
+        "focus": "usage",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "ja",
+        "path": "/settings",
+        "top": 192,
+        "headerBottom": 80
+      },
+      "anchor": {
+        "top": 192,
+        "headerBottom": 80
+      },
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "outcome": "fail",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "サーバーから正常な応答を受け取れませんでした。少し待ってから、もう一度お試しください。"
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "再取得中は再試行できません。完了するまでお待ちください。"
+      },
+      "final": {
+        "focus": "retry",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "overflow": false,
+        "lang": "ja",
+        "path": "/settings",
+        "top": -130,
+        "headerBottom": 80
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "ja",
+      "width": 1440,
+      "outcome": "outside",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "サーバーから正常な応答を受け取れませんでした。少し待ってから、もう一度お試しください。"
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "再取得中は再試行できません。完了するまでお待ちください。"
+      },
+      "final": {
+        "focus": "outside",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1分/45分",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "ja",
+        "path": "/settings",
+        "top": 320,
+        "headerBottom": 80
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "outcome": "success",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "We couldn't get a valid response from the server. Please wait a moment and try again."
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
+      },
+      "final": {
+        "focus": "usage",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "en",
+        "path": "/en/settings",
+        "top": -30,
+        "headerBottom": 72
+      },
+      "anchor": {
+        "top": 184,
+        "headerBottom": 72
+      },
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "outcome": "fail",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "We couldn't get a valid response from the server. Please wait a moment and try again."
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
+      },
+      "final": {
+        "focus": "retry",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "overflow": false,
+        "lang": "en",
+        "path": "/en/settings",
+        "top": -280,
+        "headerBottom": 72
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "outcome": "outside",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "We couldn't get a valid response from the server. Please wait a moment and try again."
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
+      },
+      "final": {
+        "focus": "outside",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "en",
+        "path": "/en/settings",
+        "top": 170,
+        "headerBottom": 72
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "outcome": "success",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "We couldn't get a valid response from the server. Please wait a moment and try again."
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
+      },
+      "final": {
+        "focus": "usage",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "en",
+        "path": "/en/settings",
+        "top": 192,
+        "headerBottom": 80
+      },
+      "anchor": {
+        "top": 192,
+        "headerBottom": 80
+      },
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "outcome": "fail",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "We couldn't get a valid response from the server. Please wait a moment and try again."
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
+      },
+      "final": {
+        "focus": "retry",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "overflow": false,
+        "lang": "en",
+        "path": "/en/settings",
+        "top": -130,
+        "headerBottom": 80
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "outcome": "outside",
+      "initial": {
+        "quota": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30"
+        ],
+        "lists": 1,
+        "message": "We couldn't get a valid response from the server. Please wait a moment and try again."
+      },
+      "pending": {
+        "focused": true,
+        "disabled": false,
+        "aria": "true",
+        "reason": "Retry is unavailable while data is being refreshed. Please wait until it finishes."
+      },
+      "final": {
+        "focus": "outside",
+        "definitions": [
+          "0.0GB/1.0GB",
+          "0.0GB/2.0GB",
+          "1min/45min",
+          "3/30",
+          "216",
+          "200",
+          "14",
+          "30"
+        ],
+        "overflow": false,
+        "lang": "en",
+        "path": "/en/settings",
+        "top": 320,
+        "headerBottom": 80
+      },
+      "anchor": null,
+      "calls": [
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ],
+        [
+          "videos.statusCounts",
+          "courses.list"
+        ]
+      ]
+    }
+  ]
+}

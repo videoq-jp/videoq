@@ -1,5 +1,6 @@
+import { revealAfterScrollSettles } from '@/lib/revealAfterScrollSettles';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
@@ -20,6 +21,8 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   const usageRegion = useRef<HTMLElement>(null);
   const retryButton = useRef<HTMLButtonElement>(null);
   const restoreAfterRetry = useRef(false);
+  const cancelUsageReveal = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelUsageReveal.current?.(), []);
   const statistics = useQuery(trpc.videos.statusCounts.queryOptions(undefined, { enabled: !!user, staleTime: 30_000 }));
   const courses = useQuery(trpc.courses.list.queryOptions({ limit: 1 }, { enabled: !!user }));
   const account: Partial<User> = user ?? {};
@@ -35,7 +38,14 @@ export function SettingsUsage({ user, loading }: { user: User | null; loading: b
   useLayoutEffect(() => {
     if (busy || failed || !restoreAfterRetry.current) return;
     restoreAfterRetry.current = false;
-    if (document.activeElement === document.body || document.activeElement === retryButton.current) usageRegion.current?.focus();
+    if (document.activeElement === document.body || document.activeElement === retryButton.current) {
+      const target = usageRegion.current;
+      cancelUsageReveal.current?.();
+      if (target) {
+        target.focus({ preventScroll: true });
+        cancelUsageReveal.current = revealAfterScrollSettles(target);
+      }
+    }
   }, [busy, failed]);
   return <section ref={usageRegion} id="usage" tabIndex={-1} aria-label={t('home.usage.title')} className="app-focus scroll-mt-28">
     {!loading && !user ? <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} /> : <>
