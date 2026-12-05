@@ -1,0 +1,6 @@
+{
+  "notice": "The YouTube description is added when available, preserving your text. This uses a separate TranscriptAPI metadata request, normally 1 credit. If retrieval fails, your text is kept and caption processing continues.",
+  "unavailable": "The video was registered, but its YouTube description could not be retrieved. Your text was kept and caption processing continues.",
+  "tooLarge": "The video was registered, but the original description could not be added in full because it exceeds the size limit. Your text was kept without truncation; caption processing continues.",
+  "tagsAndDescription": "The video was registered, but its tags and YouTube description could not both be applied. Your description was kept; check the video details."
+}

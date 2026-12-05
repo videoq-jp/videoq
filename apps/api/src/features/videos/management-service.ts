@@ -75,11 +75,13 @@ export function createVideoManagementService(
       idempotency,
     );
     if ("idempotencyConflict" in created) return created;
+    const descriptionImport = created.reused ? undefined : await deps.importYoutubeDescription(created.videoId, userId);
     if (created.taskId !== null) {
       await deps.dispatch(created.taskId);
     }
+    const video = await deps.detail(created.videoId, userId);
     return {
-      video: await deps.detail(created.videoId, userId),
+      video: video && descriptionImport ? { ...video, youtube_description_import: descriptionImport } : video,
       reused: created.reused,
     } as const;
   }

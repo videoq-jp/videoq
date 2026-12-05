@@ -9,7 +9,7 @@ import { defineTool, type ToolDefinition, type ToolMetadata } from "./definition
 import { ToolError } from "./errors";
 export { ToolError } from "./errors";
 import { videoSourceTypeSchema, videoStatusSchema } from "@videoq/trpc";
-import { visualProcessingSchema } from "@videoq/trpc/schema";
+import { visualProcessingSchema, youtubeDescriptionImportSchema } from "@videoq/trpc/schema";
 import type { Bindings } from "../types/bindings";
 import { sha256Hex } from "../shared/crypto";
 import { listVideosPage, getVideoDetail, getVideoMetadata } from "../repositories/video-repository";
@@ -198,6 +198,7 @@ const transcriptChunk = z.object({
  * Detail responses may expose a bounded transcript chunk and transcript metadata.
  */
 const compactVideoOutput = z.object({
+  youtube_description_import: youtubeDescriptionImportSchema.optional(),
   id: z.number().int().positive(),
   title: z.string(),
   description: z.string(),
@@ -373,7 +374,7 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
   confirm_video_upload:
     "Confirm that a file was uploaded with request_video_upload and start processing it.",
   create_youtube_video:
-    "Idempotently register a YouTube video by URL and start importing it into VideoQ.",
+    "Idempotently register a YouTube video by URL. Adds its original description when available, preserving manual text. Metadata retrieval uses a separate TranscriptAPI request (normally 1 credit); failure does not block caption processing.",
   list_courses: "List your video courses. Supports limit/offset pagination.",
   get_course:
     "Get a video course and a bounded page of member videos. Use video_limit/video_offset to continue.",

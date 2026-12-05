@@ -87,6 +87,9 @@ export function useVideoUpload(): UseVideoUploadReturn {
     onSuccess: async (warning, { tagIds }) => {
       // Acceptance is distinct from completion of transcription/indexing.
       trackLandingEvent('video_upload_accepted');
+      if (warning?.startsWith('youtubeDescription:')) {
+        try { await import('@/i18n/youtube-description'); } catch { /* The modal already loads the same guidance. */ }
+      }
       setSuccess(true);
       setError(null);
       setErrorParams({});

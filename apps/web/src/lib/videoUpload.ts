@@ -21,5 +21,8 @@ export function prepareVideoUpload(input: UploadDraft<File>) {
 }
 export async function runUploadWorkflow(upload: PreparedUpload, tagIds: number[], api: UploadApi<File>, onProgress?: (percent: number) => void) {
   const warning = await run(upload, tagIds, api, onProgress);
-  return warning === 'tags_failed' ? 'videos.upload.warning.tagsFailed' as const : null;
+  return warning === 'tags_failed' ? 'videos.upload.warning.tagsFailed' as const
+    : warning === 'description_failed' ? 'youtubeDescription:unavailable' as const
+    : warning === 'description_too_large' ? 'youtubeDescription:tooLarge' as const
+    : warning === 'tags_and_description_failed' ? 'youtubeDescription:tagsAndDescription' as const : null;
 }
