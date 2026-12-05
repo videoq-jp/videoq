@@ -56,7 +56,15 @@ c25ae363の通常SPAビルドで、JA／EN × 390／1440pxの4条件ずつ、実
 - [実変換の中止・再送4条件](browse-spa-compression-cancel-audit.json): 60秒・1280×720・30fpsのMP4をWorker／WebCodecsで変換し、1〜2%で中止。予約・PUT・確定・タグ付与は0件、元のファイルと入力・品質・タグを保持し、OPFSのmp4／crswapが処理前の一覧へ戻った。そのまま再送すると各要求が1回ずつ成功し、フォームが閉じた。受信出力はffprobeでH.264・60秒・1800フレームを確認した。
 - [送信失敗・再送4条件](browse-spa-file-form-audit.json): 2秒のVP9 WebMを実変換して署名URLへのPUTを500にした。待機中のreadonly・理由・本文の選択値・FileList保持、送信→キャンセルのTab順、全制限ボタンのEnter／Space／click拒否を確認。失敗後は元のFileList・タイトル・複数行説明・言語・720p・Researchタグを保持し、ファイルを再選択せず再送が成功した。OPFSも処理前へ戻った。受信出力はH.264・320×180・12fps・2秒。1931→6241bytesとなる小さい入力のため、容量削減の証明にはしない。
 
-[英語390pxの中止後](spa-compression-canceled-en-390.png)と[送信失敗後](spa-file-failed-en-390.png)を保存・目視した。専用ブラウザーとサーバーは終了した。本番ストレージ・永続化・文字起こし、音声トラック、大容量・容量不足・decoder停止・実端末の証拠へ拡張しない。フォームの通信エラーがrawのHTTP statusを示す場合の案内文も引き続き照合する。
+[英語390pxの中止後](spa-compression-canceled-en-390.png)と[送信失敗後](spa-file-failed-en-390.png)を保存・目視した。専用ブラウザーとサーバーは終了した。本番ストレージ・永続化・文字起こし、音声トラック、大容量・容量不足・decoder停止・実端末の証拠へ拡張しない。この確認後、署名URLへの送信失敗の案内は後段3da964beで修正した。
+
+## 送信失敗の利用者向け案内
+
+3da964beで、署名URLへの送信失敗をUPLOAD_TRANSFER_FAILEDとして識別し、画面では日英の「入力とファイルを保持している」「接続を確認して再試行する」案内へ対応付けた。HTTP status等の診断情報はエラー内部に残す。分割送信の既存retryable判定・上限・中止処理は維持し、エラー型に共通の識別コードを持たせた。未知の業務エラーを一律にこの案内へ置き換えていない。
+
+関連API・分割送信・実アップロードフックの単体89件、Web型検査・対象Lint、通常SPAビルドと既存11経路のJS予算が成功。HTTP403／500・通信error・abortの識別、変換結果のdisposeと元ファイルの保持・明示再送を検査した。ログは `/tmp/videoq-transfer-guidance-{unit,types,lint,build,budget}.log`。この後続修正を含む全体カバレッジ・Storybook全体は未実行で、先の2,363件へ件数を足さない。
+
+ビルド済みSPAのJA／EN × 390／1440pxでPUTを500にし、rawのstatus表示が出ず、それぞれの翻訳に一致する案内を確認した。元FileList、タイトル・複数行説明・言語・720p・タグを保って再送すると成功し、OPFSも処理前の一覧へ戻った。[4条件の結果](browse-spa-transfer-guidance-audit.json)と[英語390px](spa-transfer-guidance-en-390.png)を保存・目視した。実pathname・langを照合し、横はみ出しなし。実通信断・ブラウザーでの分割送信・本番永続化の証明にはしない。専用ブラウザーと検証サーバーは終了した。
 
 ## 以前の統合・個別検証
 
