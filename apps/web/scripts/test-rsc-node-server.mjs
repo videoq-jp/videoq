@@ -3,12 +3,59 @@ import { after, before, test } from 'node:test';
 import { once } from 'node:events';
 import { createRendererServer } from './rsc-node-server.mjs';
 import { fixtureProcedure, fixtureProfile, fixtureVideo, fixturePage, fixtureCourse } from './performance-fixtures.mjs';
+import fixtureApi from './fixtures/rsc-api.mjs';
 
 let server;
 let origin;
 const apiRequests = [];
 let cancellationStarted;
 let cancellationObserved;
+async function browseFixture(name, input, cookie) {
+  const url = new URL(`http://fixture.invalid/api/trpc/${name}`);
+  url.searchParams.set('batch', '1'); url.searchParams.set('input', JSON.stringify({ 0: input }));
+  const response = await fixtureApi.fetch(new Request(url, { headers: { Cookie: cookie } }));
+  return (await response.json())[0].result.data;
+}
+
+test('browse fixtures retain the original 50 rows and reproduce 216 long videos with consistent filtering and counts', async () => {
+  const original = 'better-auth.session_token=member; videoq.fixture.library=multi';
+  const originalTags = await browseFixture('tags.list', { limit: 100 }, original);
+  assert.deepEqual(originalTags.data.map(tag => [tag.name, tag.video_count]), [['Science', 50], ['Research', 25]]);
+  assert.equal((await browseFixture('videos.list', { limit: 24 }, original)).meta.total, 50);
+  const cookie = 'better-auth.session_token=member; videoq.fixture.library=216-long; videoq.fixture.tags=30';
+  const [first, last, tags, counts, filtered] = await Promise.all([
+    browseFixture('videos.list', { limit: 24, offset: 0 }, cookie),
+    browseFixture('videos.list', { limit: 24, offset: 192 }, cookie),
+    browseFixture('tags.list', { limit: 100 }, cookie),
+    browseFixture('videos.statusCounts', {}, cookie),
+    browseFixture('videos.list', { limit: 24, status: 'processing', tags: [3] }, cookie),
+  ]);
+  assert.equal(first.meta.total, 216); assert.equal(first.data.length, 24); assert.equal(last.data.length, 24);
+  assert.equal(new Set([...first.data, ...last.data].map(video => video.id)).size, 48);
+  assert.ok(first.data.every(video => video.title.length > 100 && video.title.length <= 255));
+  assert.deepEqual(new Set(first.data.map(video => video.status)), new Set(['completed', 'processing', 'error', 'pending']));
+  assert.equal(tags.meta.total, 30); assert.ok(tags.data.every(tag => tag.name.length <= 50));
+  assert.equal(tags.data[0].video_count, 216); assert.equal(tags.data[1].video_count, 108);
+  assert.equal(counts.total, 216); assert.equal(counts.completed + counts.pending + counts.processing + counts.indexing + counts.error + counts.uploading, 216);
+  assert.equal(filtered.meta.total, 54); assert.ok(filtered.data.every(video => video.status === 'processing' && video.tags.some(tag => tag.id === 3)));
+});
+
+test('browse fixtures reproduce empty catalogs, retained tags, and one or many long courses without private share slugs', async () => {
+  for (const count of [0, 14, 30]) {
+    const cookie = `better-auth.session_token=member; videoq.fixture.library=empty; videoq.fixture.tags=${count}`;
+    assert.equal((await browseFixture('videos.list', {}, cookie)).meta.total, 0);
+    assert.equal((await browseFixture('tags.list', { limit: 100 }, cookie)).meta.total, count);
+    assert.equal((await browseFixture('videos.statusCounts', {}, cookie)).total, 0);
+  }
+  for (const [mode, total] of [['empty', 0], ['single', 1], ['30-long', 30]]) {
+    const courses = await browseFixture('courses.list', { limit: 24 }, `better-auth.session_token=member; videoq.fixture.courses=${mode}`);
+    assert.equal(courses.meta.total, total); assert.equal(courses.data.length, Math.min(total, 24));
+    if (mode === 'empty') continue;
+    assert.equal(courses.data[0].video_count, 0); assert.equal(courses.data[0].preview_video, null);
+    assert.ok(courses.data.every(course => !('share_slug' in course) && typeof course.sharing_enabled === 'boolean' && course.name.length <= 255));
+    if (total > 1) assert.deepEqual(new Set(courses.data.map(course => course.access_role)), new Set(['owner', 'member']));
+  }
+});
 before(async () => {
   server = await createRendererServer({ apiOrigin: 'https://api.example.test', release: 'protocol-test', environment: 'test',
     cspStorageOrigins: 'https://storage.example.test:9443',

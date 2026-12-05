@@ -186,7 +186,7 @@ Storybookのpreview全体はa11y test: todoだが、Pages/Course ordering等に�
 
 ## e13703c7のSPA／RSC同条件確認
 
-StorybookのMemoryRouter内の確認とは別に、`VITE_API_URL=/api`でSPAを実ビルドし、distをローカルの匿名API fixtureとともに配信した。同じコミットのRSCも別ポートで実ビルド・配信し、両方で動画ホーム／講座一覧×日英×7幅の56条件を確認した。
+StorybookのMemoryRouter内の確認とは別に、`VITE_API_URL=/api`でSPAを実ビルドし、distをローカルの匿名API fixtureとともに配信した。同じ製品ソースのRSCも別ポートで実ビルド・配信した。前回のSPA記録では、日本語URLから保存言語の英語へ転送された14条件を日本語確認として数えていた。これは記録の誤りであり、保存言語の製品動作は変更していない。今回、実際のpathnameとhtml langの一致を必須にして、両方で動画ホーム／講座一覧×日英×7幅の56条件を再検証した。各計測はscrollY=0へ戻して記録した。
 
 - [RSC観測値](browse-width-matrix.json)と[SPA観測値](browse-spa-width-matrix.json)はともにsource=e13703c776f86b3971da19c56a94c80797de0aaf。各rendererで28条件、いずれもscrollWidth=clientWidth、先頭カード題名が初期表示内、動画検索へ到達できた。可視ヘッダー操作の矩形同士に1px超の重なりはなく、ビューポート外へのはみ出しもなかった。
 - 各条件のhtml langを確認し、/videos・/videos/coursesはja、/en配下はenとなった。PC左ナビ・ヘッダー検索と、狭幅での本文検索の切り替えも記録。50件の同じ匿名fixtureを使用し、別の216件・長文の証拠とは混同しない。
@@ -194,3 +194,11 @@ StorybookのMemoryRouter内の確認とは別に、`VITE_API_URL=/api`でSPAを�
 - SPAの英語320pxで並び順を変更し、status・tags・sourceと未送信検索文を保持した。戻るでuploaded_at_desc、進むでtitle_ascが復元し、本文スキップでもURLが変わらずmainへフォーカスした。RSCでの同等の操作証拠は前節の記録と区別する。
 
 SPAの動画390pxと講座1440pxの画像も目視し、共通シェル・カードの構成を確認した。固定UAのviewport確認であり、物理端末・タッチ・IME・セーフエリア・ソフトウェアキーボード・ネイティブズームの代替とはしない。所有する2つのfixtureサーバーとTaskSpaceは終了し、通常のSPA／RSCビルドへ戻した。
+
+## 同じ製品ソースでの長文・空状態の追加確認
+
+ローカルfixtureに216件の動画、30タグ、長い動画題名・タグ名、30件の長い講座名、動画0件・講座0件・動画0件の講座1件を追加した。既存のmultiモードは50件のまま維持する。`videoq.fixture.library`はempty・single・216・216-long、`videoq.fixture.tags`は0・14・30、`videoq.fixture.courses`はempty・single・30-longを選べる。いずれも匿名の合成データである。
+
+[追加48条件の観測値](browse-data-scenarios.json)はSPA／RSC・日英・320／1440pxを組み合わせ、実URL・言語・初期スクロール位置を照合した。全条件で横はみ出しと可視ヘッダー操作の重なりはない。空ライブラリでもタグが14／30件残る8条件ではタグ管理へ到達できた。216件の動画には完了・処理中・エラー・待機中を含む。320pxでは長い動画題名の冒頭は画面内だが、全文を読むには縦スクロールが必要であり、短い題名の全体表示と区別する。
+
+`node --test scripts/test-rsc-node-server.mjs`は26テスト成功。追加2テストで旧50件の互換性、216件のページング・状態集計・絞り込み、空状態のタグカタログ、講座0／1／30件と所有・参加状態を検証した。この追加確認はaxe・実端末・読み上げの代替ではない。

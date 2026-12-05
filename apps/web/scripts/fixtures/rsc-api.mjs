@@ -5,6 +5,8 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     const cookie = request.headers.get('Cookie') ?? '';
+    const libraryMode = cookie.match(/(?:^|;\s*)videoq\.fixture\.library=([^;]+)/)?.[1];
+    const courseMode = cookie.match(/(?:^|;\s*)videoq\.fixture\.courses=([^;]+)/)?.[1];
     const member = /(?:^|;\s*)better-auth\.session_token=[^;]+/.test(cookie);
     const identity = cookie.includes('=admin') ? 'admin' : 'member';
     const updated = cookie.includes('videoq.fixture.revision=updated');
@@ -52,14 +54,38 @@ export default {
         if (name === 'courses.list' && cookie.includes('=course-unavailable')) return { error: { message: 'private course diagnostic', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
         if (name === 'courses.list' && cookie.includes('videoq.fixture.courses=empty')) return { result: { data: fixturePage([], inputs[index]) } };
         if (name === 'courses.list' && cookie.includes('videoq.fixture.courses=multi')) return { result: { data: fixturePage(Array.from({ length: 50 }, (_, i) => ({ ...fixtureCourse, sharing_enabled: Boolean(fixtureCourse.share_slug), preview_video: { id: fixtureVideo.id, file: fixtureVideo.file, source_type: fixtureVideo.source_type, youtube_video_id: null }, id: i + 1, name: `Course ${i + 1}`, access_role: i < 30 ? 'owner' : 'member' })), inputs[index]) } };
+        if (name === 'courses.list' && ['single', '30-long'].includes(courseMode)) {
+          const courses = Array.from({ length: courseMode === 'single' ? 1 : 30 }, (_, i) => ({
+            id: i + 1, name: `Course ${i + 1}: ${'線形代数と座標変換を具体的な計算例で理解する Long course title '.repeat(2)}`,
+            description: 'LongCourseDescriptionWithoutSpacesForOverflowChecks'.repeat(3),
+            created_at: fixtureCourse.created_at, display_order: i, video_count: i % 4,
+            sharing_enabled: i % 3 === 0, access_role: i % 2 ? 'member' : 'owner',
+            preview_video: i % 4 ? { id: fixtureVideo.id, file: fixtureVideo.file, source_type: fixtureVideo.source_type, youtube_video_id: null } : null,
+          }));
+          return { result: { data: fixturePage(courses, inputs[index]) } };
+        }
         if (name === 'videos.list' && cookie.includes('=library-unavailable')) return { error: { message: 'private upstream list failure', code: -32603, data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500, path: name } } };
-        if (cookie.includes('videoq.fixture.library=multi')) {
+        if (['multi', 'empty', 'single', '216', '216-long'].includes(libraryMode)) {
           const input = inputs[index] ?? {};
-          const tags = [{ id: 2, name: 'Science', color: 'blue', video_count: 50 }, { id: 3, name: 'Research', color: 'green', video_count: 25 }];
+          const count = libraryMode.startsWith('216') ? 216 : libraryMode === 'empty' ? 0 : libraryMode === 'single' ? 1 : 50;
+          const tagCount = cookie.includes('videoq.fixture.tags=30') ? 30 : cookie.includes('videoq.fixture.tags=14') ? 14 : cookie.includes('videoq.fixture.tags=0') ? 0 : 2;
+          const long = libraryMode.endsWith('-long');
+          const tags = Array.from({ length: tagCount }, (_, i) => ({ id: i + 2,
+            name: long ? `長いタグ名とLongSubjectNameの折り返し ${i + 1}` : i === 0 ? 'Science' : i === 1 ? 'Research' : `Subject ${i + 1}`,
+            color: i % 2 ? 'green' : 'blue', video_count: i === 0 ? count : Math.floor(count / 2),
+          }));
+          const states = count === 216 ? ['completed', 'processing', 'error', 'pending'] : ['completed'];
           if (name === 'tags.list') return { result: { data: fixturePage(tags, input) } };
-          if (name === 'videos.statusCounts') return { result: { data: { total: 50, completed: 50, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 } } };
+          if (name === 'videos.statusCounts') {
+            const counts = { total: count, completed: 0, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 };
+            for (let i = 0; i < count; i++) counts[states[i % states.length]]++;
+            return { result: { data: counts } };
+          }
           if (name === 'videos.list') {
-            let videos = Array.from({ length: 50 }, (_, index) => ({ ...fixtureVideo, id: index + 7, title: `${fixtureVideo.title} ${String(index + 1).padStart(2, '0')}`, tags: index % 2 ? tags : tags.slice(0, 1) }))
+            let videos = Array.from({ length: count }, (_, index) => ({ ...fixtureVideo, id: index + 7,
+              title: long ? `${index + 1}. ${'線形代数と座標変換を具体的な計算例から理解する LongLectureTitleWithoutSpaces '.repeat(2)}` : `${fixtureVideo.title} ${String(index + 1).padStart(2, '0')}`,
+              status: states[index % states.length], tags: index % 2 ? tags : tags.slice(0, 1),
+            }))
               .filter(video => !input.q || video.title.includes(input.q)).filter(video => !input.status || input.status.split(',').includes(video.status))
               .filter(video => !input.tags?.length || input.tags.every(id => video.tags.some(tag => tag.id === id)));
             if (input.ordering === 'uploaded_at_asc') videos = videos.reverse();
