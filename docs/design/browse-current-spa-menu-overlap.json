@@ -1,0 +1,909 @@
+{
+  "source": "10cdb82a",
+  "results": [
+    {
+      "renderer": "SPA",
+      "route": "/videos",
+      "width": 320,
+      "path": "/videos",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "label[for=\"videos-query\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "#videos-query",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".library-main-search > form > .flex-wrap.items-start.gap-2 > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/videos",
+      "width": 1440,
+      "path": "/videos",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item[data-current=\"\"][aria-current=\"page\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"courses\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .bg-green-50.text-green-900.\\[\\&_svg\\]\\:text-green-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .border-orange-900.bg-orange-50.text-orange-1000",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .border-red-900.bg-red-50.text-red-1000",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/videos/courses",
+      "width": 320,
+      "path": "/videos/courses",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > .mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-course-action=\"create\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/videos/courses",
+      "width": 1440,
+      "path": "/videos/courses",
+      "lang": "ja",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[data-current=\"\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > .mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-course-action=\"create\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(2) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(3) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos",
+      "width": 320,
+      "path": "/en/videos",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "label[for=\"videos-query\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "#videos-query",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".library-main-search > form > .flex-wrap.items-start.gap-2 > .hover\\:bg-key-200.active\\:bg-key-300[type=\"submit\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos",
+      "width": 1440,
+      "path": "/en/videos",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item[data-current=\"\"][aria-current=\"page\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"courses\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > p",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-library-action=\"upload\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mb-6:nth-child(2) > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".mt-4 > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .bg-green-50.text-green-900.\\[\\&_svg\\]\\:text-green-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/7\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .border-orange-900.bg-orange-50.text-orange-1000",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/8\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .group-visited\\:text-magenta-900.group-hover\\:decoration-\\[0\\.1875rem\\].group-\\[\\:active\\:not\\(\\:focus-visible\\)\\]\\:text-orange-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .text-std-16N-170:nth-child(2) > .border-red-900.bg-red-50.text-red-1000",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > div:nth-child(1)",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"videos/9\"] > .p-4.space-y-2.min-w-0 > .text-solid-gray-700.break-words.\\[overflow-wrap\\:anywhere\\] > .mt-2.flex-wrap.gap-2 > .border-blue-700.text-blue-700[data-color=\"blue\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos/courses",
+      "width": 320,
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > .mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-course-action=\"create\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    },
+    {
+      "renderer": "SPA",
+      "route": "/en/videos/courses",
+      "width": 1440,
+      "path": "/en/videos/courses",
+      "lang": "en",
+      "backdrop": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "menu": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "filter": "none",
+        "backdropFilter": "none",
+        "blend": "normal"
+      },
+      "nodes": [
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"videos\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[data-current=\"\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"pricing\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": ".group\\/menu-list-item.gap-x-2[href$=\"settings\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "h1",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "hgroup > .mt-2.text-solid-gray-700",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "button[data-course-action=\"create\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "opaque menu"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/1\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(1) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/3\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(2) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .aspect-video.rounded-t-8.\\[\\&\\>img\\]\\:h-full > .relative.w-full.h-full > .absolute.bottom-3.right-3 > .border-blue-700.bg-blue-50.text-blue-800",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .space-y-2.p-4.min-w-0 > h2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .line-clamp-2",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "a[href$=\"courses/5\"] > .space-y-2.p-4.min-w-0 > .text-solid-gray-700.text-std-16N-170.break-words > .mt-2.gap-2.flex-wrap > .border-solid-gray-700[data-variant=\"outlined\"][data-color=\"gray\"]",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        },
+        {
+          "selector": "li:nth-child(3) > article > .border-t.gap-4[data-browse-actions=\"true\"] > details > summary",
+          "retained": true,
+          "stylesUnchanged": true,
+          "cover": "transparent backdrop"
+        }
+      ]
+    }
+  ]
+}
