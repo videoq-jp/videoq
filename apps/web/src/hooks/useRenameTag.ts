@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { getApiError } from '@/lib/api-error';
 import { trpc } from '@/lib/trpc';
 import { refreshQuery } from '@/lib/cacheInvalidation';
 import { updateTagList, compareTags } from './useTags';
@@ -20,6 +21,7 @@ export function useRenameTag() {
   return {
     renameTag: (id: number, name: string) => mutation.mutateAsync({ id, name }),
     isRenaming: mutation.isPending,
+    errorCode: getApiError(mutation.error)?.code,
     error: mutation.error instanceof Error ? mutation.error.message : null,
     resetError: mutation.reset,
   };

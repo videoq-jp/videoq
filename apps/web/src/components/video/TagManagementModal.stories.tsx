@@ -8,7 +8,7 @@ import { tags, englishTags, longTag, manyTags } from '../../../.storybook/fixtur
 import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../.storybook/mocks/network';
 import { TagManagementModal } from './TagManagementModal';
 
-interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry'; renameRetry?: boolean; renamePending?: boolean; listResult?: 'pending' | 'error' | 'retry' | 'retry-pending' }
+interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry'; renameRetry?: boolean; renameErrorStatus?: 409 | 500; renamePending?: boolean; listResult?: 'pending' | 'error' | 'retry' | 'retry-pending' }
 const deleteRequest = fn();
 const renameRequest = fn();
 const listRequest = fn();
@@ -47,7 +47,7 @@ const meta = {
       trpcMutation('tags.update', input => {
         renameRequest(input);
         if (scenario.renamePending) return pending();
-        if (scenario.renameRetry && ++renameAttempts === 1) return failure('Rename failed');
+        if (scenario.renameRetry && ++renameAttempts === 1) return failure('Rename failed', scenario.renameErrorStatus ?? 500);
         const tag = rows.find(tag => tag.id === input.id);
         if (!tag) return failure('Tag not found');
         const updated = { ...tag, name: input.name ?? tag.name };
@@ -214,16 +214,19 @@ export const InlineRenameValidationAndRetry: Story = {
     await context.userEvent.clear(input);
     await context.userEvent.type(input, '  Renamed fixture  ');
     await context.userEvent.click(save);
-    await expect(await panel.findByRole('alert')).toHaveTextContent('Rename failed');
+    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t(context.parameters.tagManagement?.renameErrorStatus === 409 ? 'tagEditing:renameConflict' : 'tagEditing:renameRetryError'));
+    await expect(panel.getByRole('alert')).not.toHaveTextContent('Rename failed');
     await expect(input).toHaveValue('  Renamed fixture  ');
     await expect(panel.getByRole('img', { name: i18n.t('common.notificationTypes.error') })).toBeVisible();
+    const savedName = context.parameters.tagManagement?.renameErrorStatus === 409 ? 'Available fixture' : 'Renamed fixture';
+    if (savedName === 'Available fixture') { await context.userEvent.clear(input); await context.userEvent.type(input, savedName); }
     await context.userEvent.click(save);
     await waitFor(() => expect(panel.queryByRole('textbox')).not.toBeInTheDocument());
     await expect(panel.getByRole('status')).toHaveTextContent(i18n.t('tagEditing:renameSaved'));
-    await expect(panel.getByText('Renamed fixture')).toBeVisible();
+    await expect(panel.getByText(savedName)).toBeVisible();
     await expect(renameRequest).toHaveBeenCalledTimes(2);
-    await expect(renameRequest).toHaveBeenLastCalledWith({ id: tags[0].id, name: 'Renamed fixture' });
-    await expect(panel.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: Renamed fixture` })).toHaveFocus();
+    await expect(renameRequest).toHaveBeenLastCalledWith({ id: tags[0].id, name: savedName });
+    await expect(panel.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${savedName}` })).toHaveFocus();
   },
 };
 export const InlineRenameValidationAndRetryEnglishMobile: Story = {
@@ -292,7 +295,8 @@ export const InlineRenameFailureThenCancel: Story = {
     await context.userEvent.clear(panel.getByRole('textbox'));
     await context.userEvent.type(panel.getByRole('textbox'), 'Unsaved failed change');
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.save') }));
-    await expect(await panel.findByRole('alert')).toHaveTextContent('Rename failed');
+    await expect(await panel.findByRole('alert')).toHaveTextContent(i18n.t('tagEditing:renameRetryError'));
+    await expect(panel.getByRole('alert')).not.toHaveTextContent('Rename failed');
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.cancel') }));
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await context.userEvent.click(panel.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[1].name}` }));
@@ -447,3 +451,6 @@ export const EscapeRequest: Story = { async play(context) {
   await expect(context.args.onClose).toHaveBeenCalledTimes(1);
   await expect(context.canvas.getByRole('button', { name: i18n.t('tags.management.title') })).toHaveFocus();
 } };
+
+export const InlineRenameConflictThenRetry: Story = { ...InlineRenameValidationAndRetry, parameters: { tagManagement: { renameRetry: true, renameErrorStatus: 409 } satisfies TagScenario } };
+export const InlineRenameConflictThenRetryEnglish: Story = { ...InlineRenameConflictThenRetry, globals: { locale: "en" } };

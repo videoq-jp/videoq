@@ -16,10 +16,10 @@ type AtPath<T, P extends string> = P extends `${infer R}.${infer K}`
 type MockReply<T> =
   | { state: 'success'; data: T }
   | { state: 'pending' }
-  | { state: 'error'; message: string; status: 400 | 401 | 403 | 404 | 500 };
+  | { state: 'error'; message: string; status: 400 | 401 | 403 | 404 | 409 | 500 };
 export const success = <T,>(data: T): MockReply<T> => ({ state: 'success', data });
 export const pending = (): MockReply<never> => ({ state: 'pending' });
-export const failure = (message = 'サンプルデータを読み込めませんでした', status: 400 | 401 | 403 | 404 | 500 = 500): MockReply<never> => ({ state: 'error', message, status });
+export const failure = (message = 'サンプルデータを読み込めませんでした', status: 400 | 401 | 403 | 404 | 409 | 500 = 500): MockReply<never> => ({ state: 'error', message, status });
 
 interface ProcedureMock {
   path: string;
@@ -70,6 +70,7 @@ const errors = {
   401: { code: 'UNAUTHORIZED', number: -32001 },
   403: { code: 'FORBIDDEN', number: -32003 },
   404: { code: 'NOT_FOUND', number: -32004 },
+  409: { code: 'CONFLICT', number: -32009 },
   500: { code: 'INTERNAL_SERVER_ERROR', number: -32603 },
 } as const;
 

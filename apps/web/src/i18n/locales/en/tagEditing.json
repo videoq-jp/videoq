@@ -1,5 +1,7 @@
 {
   "rename": "Rename",
+  "renameRetryError": "Could not rename the tag. Your entry has been kept. Wait a moment and save again.",
+  "renameConflict": "This tag name is already in use. Choose a different name and save again.",
   "renameSaved": "Tag renamed.",
   "waitForUpdate": "Please wait for the tag update to finish.",
   "finishRename": "Save or cancel the current name change to use the other actions.",

@@ -38,8 +38,11 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const { t } = useTranslation();
   // Not `error`: handleDelete's catch clause would shadow it.
   const { tags, deleteTag, deletingTagId, error, isLoading, isFetching, loadError, refetch } = useTags({ enabled: isOpen });
-  const { renameTag, isRenaming, error: renameError, resetError: resetRenameError } = useRenameTag();
-  const tagsError = error ?? renameError;
+  const { renameTag, isRenaming, error: renameError, errorCode: renameErrorCode, resetError: resetRenameError } = useRenameTag();
+  const renameMessage = inline && renameError && (!renameErrorCode || ['UNKNOWN', 'INTERNAL_SERVER_ERROR', 'TIMEOUT', 'BAD_GATEWAY', 'SERVICE_UNAVAILABLE', 'GATEWAY_TIMEOUT'].includes(renameErrorCode))
+    ? t('tagEditing:renameRetryError') : inline && renameError && renameErrorCode === 'CONFLICT'
+      ? t('tagEditing:renameConflict') : renameError;
+  const tagsError = error ?? renameMessage;
   const [renameId, setRenameId] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
   const [nameError, setNameError] = useState(false);
