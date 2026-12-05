@@ -1,5 +1,30 @@
 # vLLM package runtime candidate inputs
 
+## Current primary-source refresh (2026-12-06)
+
+CPU-only run `47537500292`, source `52f46680`, failed its primary-source
+freshness gate. Its unsuppressed scan retained 30 Critical and 365 High
+findings, all on `linux-libc-dev 6.8.0-151.151`; ignored findings remained zero.
+This is a failed workflow, despite successful native import/audio and CPU
+crypto/ABI checks. Strict CLI and real-model GPU acceptance remain pending.
+
+The reviewed CVE list is now pinned to
+`e07d1334290a6a1e09feffe63315764fe44b2ba8`: 197 new IDs and six changed
+existing records, for 395 total. The six existing updates change version/CPE
+ranges, references and dates; affected program files are unchanged. All 395
+records identify kernel implementation/internal files or documentation, with
+no exported UAPI mapping. The exact candidate inventory still verifies 988
+headers and two documentation files, their bytes/metadata and absence of
+known kernel objects/packages. This conclusion covers that container package
+only, with no host-kernel or GPU safety claim. No scanner ignore, production
+policy, expiry or runtime package was changed. Earlier 198-record evidence
+below is historical and does not replace the new scan or current-source gate.
+
+The source refresh was checked against the retained native artifact locally;
+the changed source still requires a fresh workflow. It neither publishes an
+image nor qualifies production adoption. `provenance/review-refresh-20261206.json`
+records the source and artifact bindings.
+
 ## Preparing paired GPU controller settings
 
 `gpu_profiles.py` compiles the pinned GPU plan into the existing controller's

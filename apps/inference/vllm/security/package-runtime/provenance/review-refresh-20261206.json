@@ -1,0 +1,114 @@
+{
+  "status": "review-refreshed-native-artifact-rechecked-new-workflow-required",
+  "failedRun": 47537500292,
+  "source": "52f46680fdcefc13327c5b2a0ae080cca2bd4b92",
+  "artifactId": 15941123019,
+  "artifactZipSha256": "536884d5dcdee4e1eaf4c103b9448b5bba224064297f2c65e3fd515469bc3945",
+  "imageConfigDigest": "sha256:6f280ad679c9bef16649a6cf3925ffa015d6799d51db328d5f6c198e8d431e8d",
+  "previousCveRevision": "3c6fb8595b4180bc1511f240b4a2621e6581256c",
+  "reviewedCveRevision": "e07d1334290a6a1e09feffe63315764fe44b2ba8",
+  "priorityFindings": {
+    "Critical": 30,
+    "High": 365,
+    "ignored": 0
+  },
+  "newIds": 197,
+  "changedRecords": [
+    {
+      "id": "CVE-2026-90237",
+      "changedPaths": [
+        "/containers/cna/affected/0/versions",
+        "/containers/cna/affected/1/versions",
+        "/containers/cna/cpeApplicability/0/nodes/0/cpeMatch",
+        "/containers/cna/providerMetadata/dateUpdated",
+        "/containers/cna/references",
+        "/cveMetadata/dateUpdated"
+      ],
+      "affectedProgramFilesChanged": false
+    },
+    {
+      "id": "CVE-2026-98364",
+      "changedPaths": [
+        "/containers/cna/affected/0/versions",
+        "/containers/cna/affected/1/versions",
+        "/containers/cna/cpeApplicability/0/nodes/0/cpeMatch",
+        "/containers/cna/providerMetadata/dateUpdated",
+        "/containers/cna/references",
+        "/cveMetadata/dateUpdated"
+      ],
+      "affectedProgramFilesChanged": false
+    },
+    {
+      "id": "CVE-2026-98570",
+      "changedPaths": [
+        "/containers/cna/affected/0/versions",
+        "/containers/cna/affected/1/versions",
+        "/containers/cna/cpeApplicability/0/nodes/0/cpeMatch",
+        "/containers/cna/providerMetadata/dateUpdated",
+        "/containers/cna/references",
+        "/cveMetadata/dateUpdated"
+      ],
+      "affectedProgramFilesChanged": false
+    },
+    {
+      "id": "CVE-2026-99369",
+      "changedPaths": [
+        "/containers/cna/affected/0/versions",
+        "/containers/cna/affected/1/versions",
+        "/containers/cna/cpeApplicability/0/nodes/0/cpeMatch",
+        "/containers/cna/providerMetadata/dateUpdated",
+        "/containers/cna/references",
+        "/cveMetadata/dateUpdated"
+      ],
+      "affectedProgramFilesChanged": false
+    },
+    {
+      "id": "CVE-2026-99383",
+      "changedPaths": [
+        "/containers/cna/affected/0/versions",
+        "/containers/cna/affected/1/versions",
+        "/containers/cna/cpeApplicability/0/nodes/0/cpeMatch",
+        "/containers/cna/providerMetadata/dateUpdated",
+        "/containers/cna/references",
+        "/cveMetadata/dateUpdated"
+      ],
+      "affectedProgramFilesChanged": false
+    },
+    {
+      "id": "CVE-2026-99679",
+      "changedPaths": [
+        "/containers/cna/affected/0/versions",
+        "/containers/cna/affected/1/versions",
+        "/containers/cna/cpeApplicability/0/nodes/0/cpeMatch",
+        "/containers/cna/providerMetadata/dateUpdated",
+        "/containers/cna/references",
+        "/cveMetadata/dateUpdated"
+      ],
+      "affectedProgramFilesChanged": false
+    }
+  ],
+  "primaryRecordsVerified": 395,
+  "exportedUapiMappings": 0,
+  "packageInventorySha256": "c70e94ad398d647ca1a6353850e58e6b94e763e0b76acd0858b14cbb32319c7d",
+  "filesystemInventorySha256": "60bae59d2c2d9bb83ac862378ab1fc8e1d0dd22f4fc51822f9ac693dfcb79a5d",
+  "facts": {
+    "packagePurl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-151.151?arch=amd64&distro=ubuntu-24.04&upstream=linux",
+    "headers": 988,
+    "documentation": 2,
+    "knownKernelObjectsOrPackagesFound": false
+  },
+  "runtimePackagesChanged": false,
+  "productionPolicyChanged": false,
+  "expiryChanged": false,
+  "gpuCompatibilityVerified": false,
+  "registrySignatureVerified": false,
+  "productionAdoptionQualified": false,
+  "scope": "Exact candidate exported-header package and listed primary CVEs only; immutable owned-image publication, canonical runtime and GPU acceptance remain required.",
+  "liveSourceFetch": {
+    "currentCveListRevision": "4dbcfb054a1d69eb938bc09cfafaeebce0de1701",
+    "reviewedCveListRevision": "e07d1334290a6a1e09feffe63315764fe44b2ba8",
+    "retrievedAt": "2026-12-05T16:15:07.657426+00:00",
+    "records": 395,
+    "allCurrentRecordsMatchReviewedHashes": true
+  }
+}
