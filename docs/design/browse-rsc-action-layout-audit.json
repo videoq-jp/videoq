@@ -1,0 +1,649 @@
+{
+  "before": {
+    "source": "044eb1da",
+    "results": [
+      {
+        "lang": "ja",
+        "width": 320,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 150.390625,
+            "y": 1466.421875,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "圧縮してアップロード",
+            "x": 61.265625,
+            "y": 1526.421875,
+            "width": 202.734375,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/videos",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "ja",
+        "width": 320,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 42.390625,
+            "y": 598.578125,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "作成",
+            "x": 168,
+            "y": 598.578125,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/videos/courses",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "ja",
+        "width": 390,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 220.390625,
+            "y": 1312.484375,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "圧縮してアップロード",
+            "x": 131.265625,
+            "y": 1372.484375,
+            "width": 202.734375,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/videos",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "ja",
+        "width": 390,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 112.390625,
+            "y": 542.5,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "作成",
+            "x": 238,
+            "y": 542.5,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/videos/courses",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 168,
+            "y": 1340.046875,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Compress and upload",
+            "x": 47.578125,
+            "y": 1400.046875,
+            "width": 216.421875,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/en/videos",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 60,
+            "y": 570.578125,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Create",
+            "x": 168,
+            "y": 570.578125,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/en/videos/courses",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 238,
+            "y": 1382.484375,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Compress and upload",
+            "x": 117.578125,
+            "y": 1442.484375,
+            "width": 216.421875,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/en/videos",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 130,
+            "y": 542.5,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Create",
+            "x": 238,
+            "y": 542.5,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/en/videos/courses",
+        "secondButtonRight": true
+      }
+    ]
+  },
+  "after": {
+    "source": "a5a01a97",
+    "results": [
+      {
+        "lang": "ja",
+        "width": 320,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "圧縮してアップロード",
+            "x": 41,
+            "y": 1466.421875,
+            "width": 223,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          },
+          {
+            "label": "キャンセル",
+            "x": 41,
+            "y": 1526.421875,
+            "width": 223,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/videos",
+        "htmlLang": "ja",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "ja",
+        "width": 320,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 42.390625,
+            "y": 598.578125,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "作成",
+            "x": 168,
+            "y": 598.578125,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/videos/courses",
+        "htmlLang": "ja",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "ja",
+        "width": 390,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "圧縮してアップロード",
+            "x": 41,
+            "y": 1631.484375,
+            "width": 293,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          },
+          {
+            "label": "キャンセル",
+            "x": 41,
+            "y": 1691.484375,
+            "width": 293,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/videos",
+        "htmlLang": "ja",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "ja",
+        "width": 390,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 112.390625,
+            "y": 470.5,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "作成",
+            "x": 238,
+            "y": 470.5,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/videos/courses",
+        "htmlLang": "ja",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "ja",
+        "width": 1440,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "圧縮してアップロード",
+            "x": 820.265625,
+            "y": 1251.734375,
+            "width": 202.734375,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          },
+          {
+            "label": "キャンセル",
+            "x": 694.65625,
+            "y": 1251.734375,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/videos",
+        "htmlLang": "ja",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "ja",
+        "width": 1440,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "キャンセル",
+            "x": 801.390625,
+            "y": 524.234375,
+            "width": 113.609375,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "作成",
+            "x": 927,
+            "y": 524.234375,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/videos/courses",
+        "htmlLang": "ja",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "Compress and upload",
+            "x": 41,
+            "y": 1340.046875,
+            "width": 223,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          },
+          {
+            "label": "Cancel",
+            "x": 41,
+            "y": 1400.046875,
+            "width": 223,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/en/videos",
+        "htmlLang": "en",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 60,
+            "y": 498.578125,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Create",
+            "x": 168,
+            "y": 498.578125,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/en/videos/courses",
+        "htmlLang": "en",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "Compress and upload",
+            "x": 41,
+            "y": 1382.484375,
+            "width": 293,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          },
+          {
+            "label": "Cancel",
+            "x": 41,
+            "y": 1442.484375,
+            "width": 293,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          }
+        ],
+        "sameRow": false,
+        "overflow": false,
+        "path": "/en/videos",
+        "htmlLang": "en",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 130,
+            "y": 470.5,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Create",
+            "x": 238,
+            "y": 470.5,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/en/videos/courses",
+        "htmlLang": "en",
+        "secondButtonRight": true
+      },
+      {
+        "lang": "en",
+        "width": 1440,
+        "kind": "upload",
+        "buttons": [
+          {
+            "label": "Compress and upload",
+            "x": 806.578125,
+            "y": 1251.734375,
+            "width": 216.421875,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          },
+          {
+            "label": "Cancel",
+            "x": 698.578125,
+            "y": 1251.734375,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/en/videos",
+        "htmlLang": "en",
+        "secondButtonRight": false
+      },
+      {
+        "lang": "en",
+        "width": 1440,
+        "kind": "course",
+        "buttons": [
+          {
+            "label": "Cancel",
+            "x": 819,
+            "y": 524.234375,
+            "width": 96,
+            "height": 48,
+            "bg": "rgba(0, 0, 0, 0)",
+            "underline": "underline",
+            "domType": "button"
+          },
+          {
+            "label": "Create",
+            "x": 927,
+            "y": 524.234375,
+            "width": 96,
+            "height": 48,
+            "bg": "rgb(0, 23, 193)",
+            "underline": "none",
+            "domType": "submit"
+          }
+        ],
+        "sameRow": true,
+        "overflow": false,
+        "path": "/en/videos/courses",
+        "htmlLang": "en",
+        "secondButtonRight": true
+      }
+    ]
+  },
+  "limits": [
+    "Local synthetic API and normal RSC build; no production data mutated.",
+    "Before: 8 cases; after: 12 cases. Before HTML language was not recorded; after language and actual path verified.",
+    "No physical touch, real IME, screen reader, native zoom or software keyboard verification."
+  ]
+}
