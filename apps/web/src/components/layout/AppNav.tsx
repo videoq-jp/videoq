@@ -267,10 +267,13 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
                         {locales.map((code) => (
                           <LanguageSelectorMenuItem
                             key={code}
-                            href={addLocalePrefix(removeLocalePrefix(location.pathname), code)}
+                            href={addLocalePrefix(removeLocalePrefix(location.pathname), code) + (navigationMode === 'sidebar' ? location.search + location.hash : '')}
+                            lang={navigationMode === 'sidebar' ? code : undefined}
+                            hrefLang={navigationMode === 'sidebar' ? code : undefined}
                             checkIcon={<path transform="scale(1.2)" d="M8.57441 14.4169L4.12891 9.9714L5.01993 9.0804L8.57441 12.6349L16.2122 4.99707L17.1032 5.88807L8.57441 14.4169Z" />}
                             isCurrent={locale === code}
                             onClick={(event) => {
+                              if (navigationMode === 'sidebar' && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
                               event.preventDefault();
                               switchLocale(code);
                               langButtonRef.current?.focus();

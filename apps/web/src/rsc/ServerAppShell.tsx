@@ -41,7 +41,7 @@ export function ServerAppShell({ locale, t, admin, path, search = '', rawSearch 
         language={<HeaderLanguageRoot><LanguageSelector>
           <HeaderToggle kind="language"><LanguageSelectorButton className="site-header-language"><LanguageSelectorGlobeIcon /><span>Language</span><HeaderLanguageArrow><SiteLanguageArrowIcon className="transition-transform" /></HeaderLanguageArrow></LanguageSelectorButton></HeaderToggle>
           <HeaderPanel kind="language"><div className="site-header-language-menu absolute top-full z-50"><LanguageSelectorMenu>
-            {locales.map(code => <HeaderLocaleItem key={code} locale={code}><LanguageSelectorMenuItem href={localizedPath(path, code) + search} isCurrent={locale === code} checkIcon={<path transform="scale(1.2)" d="M8.57441 14.4169L4.12891 9.9714L5.01993 9.0804L8.57441 12.6349L16.2122 4.99707L17.1032 5.88807L8.57441 14.4169Z" />}>{localeLabels[code]}</LanguageSelectorMenuItem></HeaderLocaleItem>)}
+            {locales.map(code => <HeaderLocaleItem key={code} locale={code}><LanguageSelectorMenuItem lang={browse ? code : undefined} hrefLang={browse ? code : undefined} href={localizedPath(path, code) + search} isCurrent={locale === code} checkIcon={<path transform="scale(1.2)" d="M8.57441 14.4169L4.12891 9.9714L5.01993 9.0804L8.57441 12.6349L16.2122 4.99707L17.1032 5.88807L8.57441 14.4169Z" />}>{localeLabels[code]}</LanguageSelectorMenuItem></HeaderLocaleItem>)}
           </LanguageSelectorMenu></div></HeaderPanel>
         </LanguageSelector></HeaderLanguageRoot>}
         session={<div className="site-header-desktop">{logout('site-header-item')}</div>}

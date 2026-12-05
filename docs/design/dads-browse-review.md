@@ -60,6 +60,21 @@
 
 ## 残るレビュー
 
+### ランゲージセレクター
+
+[概要](https://design.digital.go.jp/dads/components/language-selector/)と[使い方](https://design.digital.go.jp/dads/components/language-selector/usage/)（ともに2026-11-27更新）の全見出しを照合した。
+
+| 仕様項目 | 採用・コードの対応 | 証拠の範囲 |
+| --- | --- | --- |
+| 用途・注意点 | 表示言語だけを切り替える。フォームの文字起こし言語は別のnative selectで扱う | AppNav / ServerAppShellとVideoUploadFormFieldsの実装を照合 |
+| 配置 | ワイドは上部右側、狭い幅はモバイルメニュー内の言語一覧 | 既存PC／スマホの画像・メニュー確認。下部固定バーは追加しない |
+| 言語表示 | 表示言語にかかわらずLanguage、候補はEnglish／日本語。現在の言語は太字・背景・チェックとaria-currentで表す | 既存部品とSPA／RSCの準備HTML。PC候補にもlang/hreflangを閲覧画面限定で追加 |
+| スタイルのバリエーション | 共通LanguageSelectorを使い、独自の角・色を追加しない。閲覧画面の操作領域は44px以上 | AppHeaderViewのbrowse適用境界と既存サイズ確認。全色・全実機の検査を代替しない |
+
+PCのSPA候補は通常クリックで検索・フラグメントを保持していたが、リンク自体のhrefから条件が欠落していた。閲覧画面のhrefも検索・フラグメントを保持し、Ctrl等の修飾クリックは標準リンク動作に委ねるよう修正した。標準ヘッダー（チャット等）の既存動作は変更しない。RSCの候補は既存の検索保持・通常クリックでのフラグメント保持を継続する。言語リストでの実読み上げは未確認。メニューリストボックスの全仕様は別途照合する。
+
+ヘッダー関連26件で既存の開閉・Esc／選択時の復帰と、閲覧画面のlang/hreflang・条件付きhref・修飾クリックの非横取りを確認した。型・変更箇所Lint、RSC build、Node HTTP24件、10経路描画・11経路JS上限が成功。新しい修飾クリックで実ブラウザーの別タブを開く確認は未完了で、単体テストのdefaultPrevented確認をその代用とはしない。
+
 ### セレクトのOS標準UI
 
 [セレクトの使い方](https://design.digital.go.jp/dads/components/select/usage/)（2026-11-27更新）は、展開した選択肢をOS標準UIにする仕様である。既存Radix部品の存在だけではこの要件を満たさないため、動画一覧の並び替えを共通 `VideoLibrarySortView` のnative selectへ変更した。可視labelと48pxのコントロール、3つのoptionを初期HTMLに含める。RSCの独自リスト遅延読み込み・開閉再生・代替comboboxボタンは削除し、選択変更のURL更新だけを強化する。チャット等で使う共通Selectは変更しない。

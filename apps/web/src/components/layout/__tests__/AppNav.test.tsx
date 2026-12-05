@@ -26,6 +26,21 @@ function getPrimaryNav() {
 }
 
 describe('AppNav - disclosure focus and pending actions', () => {
+  it('keeps browse filters in native language links and lets modified clicks use their destination', () => {
+    globalThis.__setMockPathname('/videos');
+    globalThis.__setMockSearchParams('?q=lecture&tags=2&ordering=title_asc');
+    render(<AppNav navigationMode="sidebar" activePage="videoLibrary" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+    const japanese = screen.getByRole('link', { name: '日本語' });
+    expect(japanese).toHaveAttribute('lang', 'ja');
+    expect(japanese).toHaveAttribute('hreflang', 'ja');
+    expect(japanese).toHaveAttribute('href', '/videos?q=lecture&tags=2&ordering=title_asc');
+    const modified = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    fireEvent(japanese, modified);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(screen.getByRole('button', { name: 'Language' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('closes the browse overlay when focus moves to page content without taking focus back', () => {
     render(<><AppNav navigationMode="sidebar" /><button>Continue browsing</button></>)
     const trigger = screen.getByRole('button', { name: 'navigation.menu' })
