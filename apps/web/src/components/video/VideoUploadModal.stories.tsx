@@ -263,10 +263,11 @@ export const CancelCompression: Story = {
     await expect(dialog.getByRole('progressbar')).toHaveAccessibleName(i18n.t('videos.upload.compression.compressing'));
     await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.compression.cancel') }));
     await expect(dialog.getByText(i18n.t('videos.upload.compression.canceled'))).toBeVisible();
-    await expect(dialog.getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false })).toHaveValue('線形代数の講義');
+    await expect(dialog.getByLabelText(i18n.t(context.args.inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel'), { exact: false })).toHaveValue('線形代数の講義');
     await expect(context.args.onClose).not.toHaveBeenCalled();
   },
 };
+export const InlineCancelCompression: Story = { ...CancelCompression, args: { inline: true } };
 export const YoutubeInput: Story = { async play(context) { await fillYoutube(context); } };
 export const SwitchSource: Story = { async play(context) {
   const dialog = await fillFile(context);
@@ -349,6 +350,18 @@ async function assertInlineMetadataReadOnly(context: Context) {
     await context.userEvent.keyboard('changed{Enter}');
     await expect(field).toHaveValue(value);
     await expect(getComputedStyle(field).borderStyle).toBe('dashed');
+  }
+  await context.userEvent.tab();
+  await expect(panel.getByRole('button', { name: i18n.t('common.actions.cancel') })).toHaveFocus();
+  await context.userEvent.tab();
+  await expect(panel.getAllByRole('button').at(-1)).toHaveFocus();
+  for (const button of panel.getAllByRole<HTMLButtonElement>('button')) {
+    await expect(button).not.toBeDisabled();
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toHaveAccessibleDescription(i18n.t('common.labels.uploadingReadOnly'));
+    button.focus();
+    button.click();
+    await context.userEvent.keyboard('{Enter} ');
   }
   await expect(uploadRequest).toHaveBeenCalledTimes(1);
   await expect(context.args.onClose).not.toHaveBeenCalled();

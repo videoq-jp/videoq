@@ -1,6 +1,6 @@
 import { BrowseFormSurface } from './BrowseFormSurface';
 import { features } from "@/lib/deployment";
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
 import { Button } from '@/components/ui/button';
@@ -73,6 +73,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
     reset,
   } = useVideoUpload();
   const { t } = useTranslation();
+  const actionHintId = useId();
   const { tags, createTag, isLoading: tagsLoading, loadError: tagsLoadError, refetch: refetchTags } = useTags({ enabled: isOpen });
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -190,10 +191,12 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                       <button
                         key={mode}
                         type="button"
-                        disabled={isUploading}
+                        disabled={!inline && isUploading}
+                        aria-disabled={inline && isUploading || undefined}
+                        aria-describedby={inline && isUploading ? actionHintId : undefined}
                         aria-pressed={sourceMode === mode}
-                        onClick={() => setSourceMode(mode)}
-                        className={`app-focus min-h-12 flex-1 px-3 py-2 text-oln-16B-100 transition-colors disabled:text-solid-gray-420 ${
+                        onClick={event => { if (inline && isUploading) { event.preventDefault(); return; } setSourceMode(mode); }}
+                        className={`app-focus min-h-12 flex-1 px-3 py-2 text-oln-16B-100 transition-colors disabled:text-solid-gray-420 aria-disabled:text-solid-gray-420 aria-disabled:pointer-events-none ${
                           sourceMode === mode
                             ? 'border-b-2 border-key-900 text-key-900'
                             : 'text-solid-gray-700 hover:text-solid-gray-800'
@@ -313,11 +316,12 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
             </DialogScrollArea>
 
             <DialogActions>
+              {inline && (isUploading || (sourceMode === 'file' && !compressionSupported)) && <SupportText id={actionHintId}>{t(isUploading ? 'common.labels.uploadingReadOnly' : 'videos.upload.compression.unsupported')}</SupportText>}
               <div className="flex flex-wrap justify-end gap-3">
-                <Button type="button" variant="outline" onClick={isCompressing ? cancelCompression : handleClose} disabled={isUploading && !isCompressing}>
+                <Button type="button" variant="outline" onClick={isCompressing ? cancelCompression : handleClose} disabled={!inline && isUploading && !isCompressing} aria-disabled={inline && isUploading && !isCompressing || undefined} aria-describedby={inline && isUploading && !isCompressing ? actionHintId : undefined}>
                   {t(isCompressing ? 'videos.upload.compression.cancel' : 'common.actions.cancel')}
                 </Button>
-                <VideoUploadButton isUploading={isUploading} isCompressing={isCompressing}
+                <VideoUploadButton inline={inline} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing}
                   disabled={sourceMode === 'file' && !compressionSupported} compressionSelected={sourceMode === 'file'} progress={progress} />
               </div>
             </DialogActions>

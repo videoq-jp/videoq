@@ -69,10 +69,15 @@ export const InlineDescriptionEnglishMobile: Story = {
   ...InlineDescription,
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
 };
-export const CompressionUnavailable: Story = { args: { compressionSupported: false }, async play({ canvas }) {
+export const CompressionUnavailable: Story = { args: { compressionSupported: false }, async play({ canvas, args }) {
   await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeDisabled();
   await expect(canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') })).toBeChecked();
-  await expect(canvas.getByRole('button', { name: i18n.t('videos.upload.compression.submit') })).toBeDisabled();
+  const submit = canvas.getByRole('button', { name: i18n.t('videos.upload.compression.submit') });
+  if (args.inline) {
+    await expect(submit).not.toBeDisabled();
+    await expect(submit).toHaveAttribute('aria-disabled', 'true');
+    await expect(submit).toHaveAccessibleDescription(i18n.t('videos.upload.compression.unsupported'));
+  } else await expect(submit).toBeDisabled();
 } };
 export const SelectCompression: Story = { async play({ canvas, userEvent }) {
   const standard = canvas.getByRole('radio', { name: i18n.t('videos.upload.compression.presets.1080p') });
@@ -144,9 +149,10 @@ export const InlineCompressionUnavailable: Story = {
   args: { inline: true, compressionSupported: false },
   async play(context) {
     await CompressionUnavailable.play!(context);
-    const reason = context.canvas.getByText(i18n.t('videos.upload.compression.unsupported'));
-    await expect(getComputedStyle(reason).fontSize).toBe('16px');
-    await expect(reason).toBeVisible();
+    for (const reason of context.canvas.getAllByText(i18n.t('videos.upload.compression.unsupported'))) {
+      await expect(getComputedStyle(reason).fontSize).toBe('16px');
+      await expect(reason).toBeVisible();
+    }
   },
 };
 

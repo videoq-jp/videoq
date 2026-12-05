@@ -10,6 +10,7 @@ import { VideoUploadButton } from './VideoUploadButton';
 import { useTranslation } from 'react-i18next';
 import { VIDEO_UPLOAD_TYPES, TRANSCRIPTION_LANGUAGES, MAX_VIDEO_TITLE_LENGTH, type TranscriptionLanguage } from '@videoq/domain/video-upload';
 import type { CompressionPreset } from '@/lib/videoCompression';
+import { useId } from 'react';
 
 const acceptedVideoTypes = Object.keys(VIDEO_UPLOAD_TYPES).join(',');
 
@@ -75,6 +76,7 @@ export function VideoUploadFormFields({
   renderButtons,
 }: VideoUploadFormFieldsProps) {
   const { t } = useTranslation();
+  const actionHintId = useId();
   const percent = Math.round(progress);
   const supportingTextClass = inline ? 'text-std-16N-170 text-solid-gray-700' : 'text-dns-14N-130 text-solid-gray-700';
 
@@ -207,6 +209,7 @@ export function VideoUploadFormFields({
         </BrowseProgress>
       )}
 
+      {inline && !hideButtons && !renderButtons && (isUploading || (Boolean(setCompressionPreset) && !compressionSupported)) && <SupportText id={actionHintId}>{t(isUploading ? 'common.labels.uploadingReadOnly' : 'videos.upload.compression.unsupported')}</SupportText>}
       {!hideButtons && (
         renderButtons ? (
           renderButtons()
@@ -216,15 +219,17 @@ export function VideoUploadFormFields({
               type="button"
               variant="outline"
               onClick={onCancel}
-              disabled={isUploading || disabled}
+              disabled={disabled || (!inline && isUploading)}
+              aria-disabled={inline && isUploading || undefined}
+              aria-describedby={inline && isUploading ? actionHintId : undefined}
               className={cancelButtonClassName}
             >
               {t('common.actions.cancel')}
             </Button>
-            <VideoUploadButton isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth className="flex-1" />
+            <VideoUploadButton inline={inline && !disabled} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth className="flex-1" />
           </div>
         ) : (
-          <VideoUploadButton isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth />
+          <VideoUploadButton inline={inline && !disabled} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth />
         )
       )}
     </>

@@ -1,7 +1,22 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { VideoUploadButton } from '../VideoUploadButton'
 
 describe('VideoUploadButton', () => {
+  it('keeps an unavailable inline submit focusable and blocks click, Enter and Space', async () => {
+    const submit = vi.fn(event => event.preventDefault())
+    render(<form onSubmit={submit}><p id="reason">Processing the upload.</p><VideoUploadButton inline isUploading unavailableDescriptionId="reason" /></form>)
+    const button = screen.getByRole('button')
+    expect(button).not.toBeDisabled()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveAccessibleDescription('Processing the upload.')
+    const user = userEvent.setup()
+    await user.tab()
+    expect(button).toHaveFocus()
+    fireEvent.click(button)
+    await user.keyboard('{Enter} ')
+    expect(submit).not.toHaveBeenCalled()
+  })
   it('should render upload button', () => {
     render(<VideoUploadButton isUploading={false} />)
     

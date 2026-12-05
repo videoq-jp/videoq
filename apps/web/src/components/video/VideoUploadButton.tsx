@@ -3,6 +3,8 @@ import { BrowseProgressIcon } from './BrowseProgress';
 import { useTranslation } from 'react-i18next';
 
 interface VideoUploadButtonProps {
+  inline?: boolean;
+  unavailableDescriptionId?: string;
   isUploading: boolean;
   isCompressing?: boolean;
   compressionSelected?: boolean;
@@ -14,6 +16,8 @@ interface VideoUploadButtonProps {
 }
 
 export function VideoUploadButton({
+  inline = false,
+  unavailableDescriptionId,
   isUploading,
   isCompressing = false,
   compressionSelected = false,
@@ -28,7 +32,10 @@ export function VideoUploadButton({
   return (
     <Button
       type="submit"
-      disabled={isUploading || disabled}
+      disabled={!inline && (isUploading || disabled)}
+      aria-disabled={inline && (isUploading || disabled) || undefined}
+      aria-describedby={inline && (isUploading || disabled) ? unavailableDescriptionId : undefined}
+      aria-busy={inline && isUploading || undefined}
       className={fullWidth ? `w-full ${className || ''}` : className}
       variant={variant}
     >

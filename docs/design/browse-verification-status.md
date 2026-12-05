@@ -32,6 +32,8 @@
 
 タグ作成・管理・講座作成のページ内操作ボタンは、制限時もTab順を保ち理由を参照できるaria-disabledへ変更した。関連単体39件・Storybook63件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-focusable-actions-{unit,types,lint,build,budget,rsc,node}.log` と `/tmp/videoq-focusable-actions-story-fixed.log`。作成のTab順、管理の入力→保存のTab移動と全制限ボタンのフォーカス・tabIndex、Enter／Space／button.click()で追加実行しないことを確認。最初の管理Storyは編集中の行が先頭と仮定していたため、実際の行順序に合わせて検証した。アップロードの操作ボタンと実機・読み上げは残る。
 
+ページ内アップロードの方式切り替え・キャンセル・送信も、制限時にaria-disabledと理由を持ちTab順を保つ構成へ変更した。圧縮の中止は使用できる状態を維持。関連単体74件・Storybook66件（ページ内圧縮中止1件追加）、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-upload-actions-{unit,types,lint,build,budget,rsc,node}.log` と `/tmp/videoq-upload-actions-story-fixed.log`。説明欄→キャンセル→送信のTab順、理由、Enter／Space／button.click()で再送・方式変更・閉じるを起こさないこと、圧縮中止後のタイトル保持を確認。最初の新規Storyは従来モーダル用のタイトルラベルを参照したため、ページ内表示のラベルへ訂正した。全体検査と実機・読み上げは別途残る。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |
