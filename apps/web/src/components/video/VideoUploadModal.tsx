@@ -72,7 +72,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
     handleFileChange,
     handleSubmit,
     reset,
-  } = useVideoUpload();
+  } = useVideoUpload({ inlineFeedback: inline });
   const { t } = useTranslation();
   const actionHintId = useId();
   const { tags, createTag, isLoading: tagsLoading, loadError: tagsLoadError, refetch: refetchTags } = useTags({ enabled: isOpen });

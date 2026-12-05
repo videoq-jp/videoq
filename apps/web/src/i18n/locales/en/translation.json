@@ -471,6 +471,7 @@
         "tagsFailed": "The video was uploaded, but tags could not be added. You can add tags later from the video details."
       },
       "transferFailed": "The video could not be sent. Your input and selected file have been kept. Check your connection and try uploading again.",
+      "requestFailed": "Could not complete the request. Your entries and selections have been kept. Wait a moment and try again.",
       "compression": {
         "label": "Upload quality",
         "presets": {

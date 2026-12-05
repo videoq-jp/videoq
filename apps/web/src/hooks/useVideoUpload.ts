@@ -53,7 +53,7 @@ interface RunUploadMutationVariables {
   tagIds: number[];
 }
 
-export function useVideoUpload(): UseVideoUploadReturn {
+export function useVideoUpload({ inlineFeedback = false }: { inlineFeedback?: boolean } = {}): UseVideoUploadReturn {
   const { user } = useAuth();
   const { i18n } = useTranslation();
   const locale = (i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? 'en' : 'ja';
@@ -109,6 +109,9 @@ export function useVideoUpload(): UseVideoUploadReturn {
         setErrorParams({});
       } else if (apiError?.code === 'UPLOAD_TRANSFER_FAILED') {
         setError('videos.upload.transferFailed');
+        setErrorParams({});
+      } else if (inlineFeedback && (!apiError?.code || ['UNKNOWN', 'INTERNAL_SERVER_ERROR', 'TIMEOUT', 'BAD_GATEWAY', 'SERVICE_UNAVAILABLE', 'GATEWAY_TIMEOUT'].includes(apiError.code))) {
+        setError('videos.upload.requestFailed');
         setErrorParams({});
       } else {
         setError(err instanceof Error ? err.message : String(err));

@@ -558,3 +558,38 @@ describe('useVideoUpload', () => {
     expect(result.current.success).toBe(true)
   })
 })
+
+describe('inline upload error guidance', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    globalThis.__setMockLanguage('ja')
+    quotaUser.used_upload_bytes = 0
+    quotaUser.upload_resets_at = undefined
+    vi.mocked(compressVideo).mockReset().mockImplementation(async file => ({ file, dispose: vi.fn(async () => {}) }))
+  })
+  it.each([
+    ['INTERNAL_SERVER_ERROR', 'videos.upload.requestFailed'],
+    ['UNKNOWN', 'videos.upload.requestFailed'],
+    ['CONFLICT', 'private diagnostic'],
+    ['FILE_TOO_LARGE', 'videos.upload.validation.fileTooLarge'],
+    ['MONTHLY_UPLOAD_LIMIT_EXCEEDED', 'videos.upload.validation.monthlyUploadLimitExceeded'],
+    ['STORAGE_LIMIT_EXCEEDED', 'videos.upload.validation.storageLimitExceeded'],
+    ['UPLOAD_TRANSFER_FAILED', 'videos.upload.transferFailed'],
+  ])('handles %s while retaining upload entries', async (code, expected) => {
+    vi.mocked(apiClient.uploadVideo).mockReset().mockRejectedValue(new ApiError('private diagnostic', code))
+    const { result } = renderHook(() => useVideoUpload({ inlineFeedback: true }))
+    const file = new File(['sample'], 'sample.mp4', { type: 'video/mp4' })
+    act(() => {
+      result.current.handleFileChange({ target: { files: [file] } } as unknown as React.ChangeEvent<HTMLInputElement>)
+      result.current.setTitle('Retained title')
+      result.current.setDescription('Retained description')
+    })
+    await act(async () => {
+      await expect(result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent)).rejects.toThrow('private diagnostic')
+    })
+    expect(result.current.error).toBe(expected)
+    expect(result.current.title).toBe('Retained title')
+    expect(result.current.description).toBe('Retained description')
+    expect(result.current.selectedFileName).toBe('sample.mp4')
+  })
+})
