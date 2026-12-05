@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import VideoLibraryPage from '../VideoLibraryPage'
 
-// Keep the tag modal, useTags, and query client real to exercise their lifecycle.
+// Keep the page tag form, useTags, and query client real to exercise their lifecycle.
 vi.mock('@/hooks/useVideos', () => ({
   useVideos: () => ({ videos: [], isLoading: false, error: null, totalCount: 0 }),
   IN_PROGRESS_STATUSES: ['pending', 'processing', 'indexing', 'uploading'],
@@ -26,8 +26,8 @@ function requestClose(method: CloseMethod) {
   if (method === 'close button') {
     fireEvent.click(screen.getByRole('button', { name: 'common.actions.close' }))
   } else {
-    // Escape emits a native dialog cancel event; jsdom does not simulate it.
-    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    // A page form does not have a native dialog cancel event.
+    fireEvent.keyDown(screen.getByRole('region', { name: 'tags.management.title' }), { key: 'Escape' })
   }
 }
 
@@ -61,12 +61,12 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
 
       try {
         await startDeletion()
-        const modal = screen.getByRole('dialog')
+        const modal = screen.getByRole('region', { name: 'tags.management.title' })
         expect.soft(screen.getByRole('button', { name: 'common.actions.close' })).toBeDisabled()
 
         requestClose(closeMethod)
         expect.soft(modal).toBeInTheDocument()
-        expect.soft(modal).toHaveAttribute('open')
+        expect.soft(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
         rejectDelete(new Error('Failed to delete tag'))
         expect(await screen.findByRole('alert')).toHaveTextContent('Failed to delete tag')
@@ -75,10 +75,14 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
         expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toBeDisabled()
 
         requestClose(closeMethod)
+        if (closeMethod === 'Escape') {
+          expect(modal).toBeInTheDocument()
+          requestClose('close button')
+        }
         expect(modal).not.toBeInTheDocument()
 
         fireEvent.click(screen.getByRole('button', { name: 'videos.list.manageTags' }))
-        expect(screen.getByRole('dialog')).toBeInTheDocument()
+        expect(screen.getByRole('region', { name: 'tags.management.title' })).toBeInTheDocument()
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
         expect(screen.getByTestId('delete-tag-1')).not.toBeDisabled()
         expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
@@ -95,7 +99,7 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
     await startDeletion()
     resolveDelete({ id: 1 })
 
-    const modal = screen.getByRole('dialog')
+    const modal = screen.getByRole('region', { name: 'tags.management.title' })
     await waitFor(() => expect(within(modal).queryByText('Tag 1')).not.toBeInTheDocument())
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toBeDisabled()
