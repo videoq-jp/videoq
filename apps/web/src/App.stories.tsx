@@ -707,7 +707,7 @@ export const HomeNavigation: Story = {
     await expect(canvas.getByRole('contentinfo')).toBe(footer);
     await expect(canvas.getAllByRole('main')).toHaveLength(1);
     if (mobile) await userEvent.click(within(header).getByRole('button', { name: i18n.t('navigation.menu') }));
-    await expect(within(canvas.getByRole('navigation', { name: i18n.t('navigation.menu') })).getByRole('link', { name: i18n.t('navigation.home') })).toHaveAttribute('aria-current', 'page');
+    await expect(within(canvas.getByRole('navigation', { name: i18n.t(mobile ? 'navigation.menu' : 'navigation.primary') })).getByRole('link', { name: i18n.t('navigation.home') })).toHaveAttribute('aria-current', 'page');
   },
 };
 export const HomeNavigationMobile: Story = {
@@ -729,11 +729,13 @@ export const CoursesCaseInsensitive: Story = {
     const main = canvas.getByRole('main');
     const footer = canvas.getByRole('contentinfo');
     await expect(heading.getBoundingClientRect().left).toBeGreaterThan(0);
-    if (globals.viewport?.value === 'mobile') {
+    const mobile = globals.viewport?.value === 'mobile';
+    if (mobile) {
       await userEvent.click(within(header).getByRole('button', { name: i18n.t('navigation.menu') }));
     }
-    await expect(within(canvas.getByRole('navigation', { name: i18n.t('navigation.menu') })).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
-    await userEvent.click(within(canvas.getByRole('navigation', { name: i18n.t('navigation.menu') })).getByRole('link', { name: i18n.t('navigation.home') }));
+    const navigation = canvas.getByRole('navigation', { name: i18n.t(mobile ? 'navigation.menu' : 'navigation.primary') });
+    await expect(within(navigation).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(within(navigation).getByRole('link', { name: i18n.t('navigation.home') }));
     await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.list.title') });
     await expect(canvas.getByRole('link', { name: 'VideoQ' }).closest('header')).toBe(header);
     await expect(canvas.getByRole('main')).toBe(main);
@@ -808,10 +810,10 @@ export const LeavePendingHome: Story = {
     // Exercise an in-application route; pricing now opens a native document.
     // Published-document navigation is verified against the Worker assets.
     await userEvent.click(within(header).getByRole('button', { name: i18n.t('navigation.closeMenu'), expanded: true }));
-    await userEvent.click(within(canvas.getByRole('navigation', { name: i18n.t('navigation.menu') })).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+    await userEvent.click(within(canvas.getByRole('navigation', { name: i18n.t('navigation.primary') })).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
     await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });
     await expect(header).toBeVisible();
-    await expect(within(canvas.getByRole('navigation', { name: i18n.t('navigation.menu') })).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
+    await expect(within(canvas.getByRole('navigation', { name: i18n.t('navigation.primary') })).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
   },
 };
 
@@ -824,7 +826,7 @@ export const FailedLibrary: Story = {
     const canvas = within(canvasElement);
     await canvas.findByText('動画の取得に失敗しました');
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
-    await userEvent.click(within(canvas.getByRole('navigation', { name: i18n.t('navigation.menu') })).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+    await userEvent.click(within(canvas.getByRole('navigation', { name: i18n.t('navigation.primary') })).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
     await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });
     await expect(header).toBeVisible();
   },
