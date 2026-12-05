@@ -57,7 +57,7 @@ export function ServerAppShell({ locale, t, admin, path, search = '', rawSearch 
         </div></nav></div></HeaderPanel>
       </AppHeaderView>
     </ApplicationHeader>
-    {browse ? <BrowseWorkspace navigation={<BrowseNavigationList label={t('navigation.menu')}>{nav.map(([target, label]) => <MenuListItem key={target}>
+    {browse ? <BrowseWorkspace navigation={<BrowseNavigationList label={t('navigation.primary')}>{nav.map(([target, label]) => <MenuListItem key={target}>
       <ApplicationLink data-type="standard" data-size="regular" data-current={target === path ? '' : undefined} to={href(target)} className={menuListItemVariants()} aria-current={target === path ? 'page' : undefined} reloadDocument={target === '/pricing' || undefined}>{t(`navigation.${label}`)}</ApplicationLink>
     </MenuListItem>)}</BrowseNavigationList>}>{children}</BrowseWorkspace> : <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${APP_CONTAINER_CLASS}`}>{children}</main>}
     <AppFooterView tagline={t('layout.authBranding.tagline')} links={<>{footerLinks.map(([target, key]) => <li key={target}><UtilityLink asChild>{features.marketing && target !== '/' && target !== '/login' && target !== '/signup' ? <a href={href(target)}>{t(key)}</a> : <ApplicationLink to={href(target)}>{t(key)}</ApplicationLink>}</UtilityLink></li>)}</>} />

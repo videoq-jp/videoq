@@ -99,6 +99,7 @@
     "logout": "Log out",
     "logoutFailed": "Could not log out. You may still be signed in. Please try again.",
     "menu": "All menus",
+    "primary": "Primary navigation",
     "closeMenu": "Close menu",
     "admin": "Admin",
     "guides": "Guides"

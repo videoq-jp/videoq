@@ -18,7 +18,7 @@ export function BrowseNavigation({ activePage }: { activePage?: string }) {
     { href: '/settings', key: 'settings', label: 'settings' },
     ...(account.data?.is_admin ? [{ href: '/admin', key: 'admin', label: 'admin' }] : []),
   ];
-  return <BrowseNavigationList label={t('navigation.menu')}>{items.map(item => <MenuListItem key={item.key}>
+  return <BrowseNavigationList label={t('navigation.primary')}>{items.map(item => <MenuListItem key={item.key}>
     <Link data-type="standard" data-size="regular" data-current={activePage === item.key ? '' : undefined} href={item.href} reloadDocument={item.key === 'pricing' || undefined} className={menuListItemVariants()} aria-current={activePage === item.key ? 'page' : undefined}>{t(`navigation.${item.label}`)}</Link>
   </MenuListItem>)}</BrowseNavigationList>;
 }
