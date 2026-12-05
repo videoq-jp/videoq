@@ -49,14 +49,4 @@ describe('dashboard guide preferences', () => {
     root.rerender(view('admin'));
     expect(screen.queryByText('Server-rendered instructions')).not.toBeInTheDocument();
   });
-  it('returns focus to the visible registration action when library guidance is dismissed', () => {
-    render(<><button data-library-action="upload">Register video</button><DashboardGuide userId="member" dismissLabel="Hide guide" focusReturnSelector='[data-library-action="upload"]'>
-      <DashboardGuideDismiss><button>Hide guide</button></DashboardGuideDismiss>
-    </DashboardGuide></>);
-    const dismiss = screen.getByRole('button', { name: 'Hide guide' }); dismiss.focus();
-    fireEvent.click(dismiss);
-    expect(screen.getByRole('button', { name: 'Register video' })).toHaveFocus();
-    expect(dismiss).not.toBeInTheDocument();
-  });
-
 });

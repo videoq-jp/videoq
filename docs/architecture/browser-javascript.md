@@ -1,6 +1,12 @@
 # Browser JavaScript architecture (issues #1816–#1822)
 
-Date: 2026-11-29. Status: architecture selected; implementation and platform acceptance pending.
+Date: 2026-11-29. Status: historical proposal; superseded for production delivery.
+
+## Current delivery decision (2026-12-05 correction)
+
+Production uses the SPA application shell. Commit `0b735aa4f43b521545ab073e80fa304651c4aed2` restored SPA delivery and normal release infrastructure on 2026-12-03. The user reaffirmed that RSC is not being adopted. Cloudflare Worker serves `/app-shell`; on-prem nginx falls back to `/app-shell.html`. RSC source retained in the repository is not evidence of production adoption.
+
+PR #1913 targets the SPA UI and shared presentation components. It must not introduce an RSC renderer, route changes or deployment dependency. The RSC design and measurements below are historical; they are not release gates for this work. SPA behavior, security, DADS requirements and manual accessibility checks still require verification.
 
 ## Decision
 

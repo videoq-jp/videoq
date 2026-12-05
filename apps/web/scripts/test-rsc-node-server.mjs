@@ -3,59 +3,12 @@ import { after, before, test } from 'node:test';
 import { once } from 'node:events';
 import { createRendererServer } from './rsc-node-server.mjs';
 import { fixtureProcedure, fixtureProfile, fixtureVideo, fixturePage, fixtureCourse } from './performance-fixtures.mjs';
-import fixtureApi from './fixtures/rsc-api.mjs';
 
 let server;
 let origin;
 const apiRequests = [];
 let cancellationStarted;
 let cancellationObserved;
-async function browseFixture(name, input, cookie) {
-  const url = new URL(`http://fixture.invalid/api/trpc/${name}`);
-  url.searchParams.set('batch', '1'); url.searchParams.set('input', JSON.stringify({ 0: input }));
-  const response = await fixtureApi.fetch(new Request(url, { headers: { Cookie: cookie } }));
-  return (await response.json())[0].result.data;
-}
-
-test('browse fixtures retain the original 50 rows and reproduce 216 long videos with consistent filtering and counts', async () => {
-  const original = 'better-auth.session_token=member; videoq.fixture.library=multi';
-  const originalTags = await browseFixture('tags.list', { limit: 100 }, original);
-  assert.deepEqual(originalTags.data.map(tag => [tag.name, tag.video_count]), [['Science', 50], ['Research', 25]]);
-  assert.equal((await browseFixture('videos.list', { limit: 24 }, original)).meta.total, 50);
-  const cookie = 'better-auth.session_token=member; videoq.fixture.library=216-long; videoq.fixture.tags=30';
-  const [first, last, tags, counts, filtered] = await Promise.all([
-    browseFixture('videos.list', { limit: 24, offset: 0 }, cookie),
-    browseFixture('videos.list', { limit: 24, offset: 192 }, cookie),
-    browseFixture('tags.list', { limit: 100 }, cookie),
-    browseFixture('videos.statusCounts', {}, cookie),
-    browseFixture('videos.list', { limit: 24, status: 'processing', tags: [3] }, cookie),
-  ]);
-  assert.equal(first.meta.total, 216); assert.equal(first.data.length, 24); assert.equal(last.data.length, 24);
-  assert.equal(new Set([...first.data, ...last.data].map(video => video.id)).size, 48);
-  assert.ok(first.data.every(video => video.title.length > 100 && video.title.length <= 255));
-  assert.deepEqual(new Set(first.data.map(video => video.status)), new Set(['completed', 'processing', 'error', 'pending']));
-  assert.equal(tags.meta.total, 30); assert.ok(tags.data.every(tag => tag.name.length <= 50));
-  assert.equal(tags.data[0].video_count, 216); assert.equal(tags.data[1].video_count, 108);
-  assert.equal(counts.total, 216); assert.equal(counts.completed + counts.pending + counts.processing + counts.indexing + counts.error + counts.uploading, 216);
-  assert.equal(filtered.meta.total, 54); assert.ok(filtered.data.every(video => video.status === 'processing' && video.tags.some(tag => tag.id === 3)));
-});
-
-test('browse fixtures reproduce empty catalogs, retained tags, and one or many long courses without private share slugs', async () => {
-  for (const count of [0, 14, 30]) {
-    const cookie = `better-auth.session_token=member; videoq.fixture.library=empty; videoq.fixture.tags=${count}`;
-    assert.equal((await browseFixture('videos.list', {}, cookie)).meta.total, 0);
-    assert.equal((await browseFixture('tags.list', { limit: 100 }, cookie)).meta.total, count);
-    assert.equal((await browseFixture('videos.statusCounts', {}, cookie)).total, 0);
-  }
-  for (const [mode, total] of [['empty', 0], ['single', 1], ['30-long', 30]]) {
-    const courses = await browseFixture('courses.list', { limit: 24 }, `better-auth.session_token=member; videoq.fixture.courses=${mode}`);
-    assert.equal(courses.meta.total, total); assert.equal(courses.data.length, Math.min(total, 24));
-    if (mode === 'empty') continue;
-    assert.equal(courses.data[0].video_count, 0); assert.equal(courses.data[0].preview_video, null);
-    assert.ok(courses.data.every(course => !('share_slug' in course) && typeof course.sharing_enabled === 'boolean' && course.name.length <= 255));
-    if (total > 1) assert.deepEqual(new Set(courses.data.map(course => course.access_role)), new Set(['owner', 'member']));
-  }
-});
 before(async () => {
   server = await createRendererServer({ apiOrigin: 'https://api.example.test', release: 'protocol-test', environment: 'test',
     cspStorageOrigins: 'https://storage.example.test:9443',
@@ -179,27 +132,19 @@ test('public documents do not require authentication or renderer API requests', 
 });
 
 test('a presented session selects the private root without making anonymous roots private', async () => {
-  const redirect = await fetch(origin + '/', { redirect: 'manual', headers: { Cookie: 'better-auth.session_token=member' } });
-  assert.equal(redirect.status, 302);
-  assert.equal(redirect.headers.get('location'), '/videos');
-  assert.equal(redirect.headers.get('cache-control'), 'private, no-store');
-  await redirect.body?.cancel();
   const response = await fetch(origin + '/', { headers: { Cookie: 'better-auth.session_token=member' } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
   const html = await response.text();
-  assert.match(html, /<h1[^>]*>ホーム<\/h1>/);
-  assert.equal(new URL(response.url).pathname, '/videos');
+  assert.match(html, /<h1[^>]*>計測ユーザーさん<\/h1>/);
   assert.match(html, /<title>ホーム \| VideoQ<\/title>/);
   assert.ok(html.includes('計測用の講義動画'));
   assert.doesNotMatch(html, /performance@example\.test|must-not-be-serialized|\/assets\/LegacyApp-/);
   for (const path of ['/_.rsc', '/en/_.rsc']) {
     const flight = await fetch(origin + path, { headers: { Cookie: 'better-auth.session_token=member' } });
-    assert.equal(flight.status, 202, path);
+    assert.equal(flight.status, 200, path);
     assert.match(flight.headers.get('content-type'), /^text\/x-component/);
-    const payload = await flight.text();
-    assert.match(payload, /"type":"redirect"/);
-    assert.ok(payload.includes(path.startsWith('/en/') ? '/en/videos' : '/videos'));
+    await flight.body.cancel();
   }
 });
 
@@ -257,17 +202,15 @@ test('rejects mutation requests without executing the renderer', async () => {
 
 
 test('server library documents contain results, filters and one persistent application frame', async () => {
-  for (const [path, title] of [['/videos', 'ホーム | VideoQ'], ['/en/videos', 'Home | VideoQ']]) {
+  for (const [path, title] of [['/videos', '動画一覧 | VideoQ'], ['/en/videos', 'Library | VideoQ']]) {
     const response = await fetch(origin + path, { headers: { Cookie: 'session=member' } });
     const html = await response.text();
     assert.equal(response.status, 200);
     assert.ok(html.includes(`<title>${title}</title>`));
     assert.match(html, /計測用の講義動画/);
     assert.match(html, /name="q"/);
-    const sort = html.match(/<select\b[^>]*id="videos-sort"[^>]*>[\s\S]*?<\/select>/)?.[0];
-    assert.ok(sort, 'The native sort control must already be in the server document');
-    assert.match(sort, /name="ordering"/);
-    for (const ordering of ['uploaded_at_desc', 'uploaded_at_asc', 'title_asc']) assert.ok(sort.includes(`value="${ordering}"`));
+    assert.match(html, /id="videos-sort"/);
+    assert.match(html, /role="combobox"/);
     assert.match(html, /fonts\.googleapis\.com\/css2\?family=Noto\+Sans\+JP/);
     assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
     assert.doesNotMatch(html, /\/assets\/LegacyApp-/);
@@ -276,7 +219,7 @@ test('server library documents contain results, filters and one persistent appli
   const html = await missing.text();
   assert.equal(missing.status, 200);
   assert.match(html, /No videos match these conditions/);
-  assert.match(html, /<ul(?=[^>]*hidden)(?=[^>]*grid)[^>]*>/, 'empty results keep the controller mounted to clear remembered pages');
+  assert.match(html, /<ul(?=[^>]*hidden)(?=[^>]*border-t)[^>]*>/, 'empty results keep the controller mounted to clear remembered pages');
   assert.doesNotMatch(html, /href="\/en\/videos\/7"/);
 });
 
@@ -289,7 +232,7 @@ test('a library query failure retains navigation and one main landmark without u
   assert.match(html, /name="q"/);
   assert.match(html, /data-library-status="completed"/);
   assert.match(html, /data-library-action="upload"/);
-  assert.match(html, /<nav[^>]*aria-label="Primary navigation"/);
+  assert.match(html, /aria-label="All menus"/);
   assert.equal((html.match(/<main[ >]/g) ?? []).length, 1);
   assert.doesNotMatch(html, /private upstream list failure/);
   const flight = await fetch(origin + '/en/videos.rsc?q=lecture&status=completed', { headers: { Cookie: 'session=library-unavailable' } });
@@ -298,7 +241,7 @@ test('a library query failure retains navigation and one main landmark without u
   assert.match(flight.headers.get('content-type'), /^text\/x-component/);
   assert.match(flight.headers.get('cache-control'), /no-store/);
   const root = JSON.parse(payload.split('\n').find(line => line.startsWith('0:')).slice(2));
-  assert.equal(root.loaderData['video-library-en'].title, 'Home | VideoQ');
+  assert.equal(root.loaderData['video-library-en'].title, 'Library | VideoQ');
   assert.ok(root.matches.some(match => match.id === 'video-library-en'));
   assert.match(payload, /lecture/);
   assert.doesNotMatch(payload, /private upstream list failure/);

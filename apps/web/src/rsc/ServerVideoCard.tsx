@@ -5,10 +5,8 @@ import { features } from '../lib/deployment';
 import { API_URL } from '../lib/apiConfig';
 import { localizedPath } from '../lib/seo';
 import { getStatusLabel, getVideoDisplayStatus } from '../lib/utils/video';
-import { StatusBadgeWithIcon } from '../components/video/VideoCardView';
-import { VideoPlaceholder, MissingVideoPlaceholder } from '../components/video/VideoCardView';
-import { BrowseCard } from '../components/browse/BrowseCard';
-import { BrowseVideoMetadata } from '../components/browse/BrowseVideoMetadata';
+import { VideoCardView, VideoPlaceholder, MissingVideoPlaceholder } from '../components/video/VideoCardView';
+import { TagBadgeView } from '../components/video/TagBadgeView';
 import { ApplicationLink } from './ApplicationLink';
 import { LocalizedTime } from './LocalizedTime';
 import { LibraryThumbnail } from './LibraryThumbnail';
@@ -21,12 +19,13 @@ export function ServerVideoCard({ video, locale, t, presentation }: { video: Vid
   const api = new URL(API_URL, scope.runtime.publicOrigin ?? scope.request.url);
   const mediaUrl = (file: string) => /^https?:\/\//.test(file) ? file : file.startsWith('/') ? `${api.origin}${file}` : `${api.origin}${api.pathname.replace(/\/$/, '')}/${file}`;
   const thumbnail = features.youtube && video.source_type === 'youtube' && video.youtube_video_id
-    ? <div className="relative h-full w-full overflow-hidden bg-solid-gray-100"><img src={`https://img.youtube.com/vi/${encodeURIComponent(video.youtube_video_id)}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></div>
-    : video.file ? <LibraryThumbnail src={mediaUrl(video.file)}>{presentation?.previewPlaceholder ?? <VideoPlaceholder className="text-solid-gray-700" />}</LibraryThumbnail>
-      : <div className="relative h-full w-full overflow-hidden bg-solid-gray-100">{presentation?.missingPlaceholder ?? <MissingVideoPlaceholder className="text-solid-gray-700" />}</div>;
+    ? <div className="relative h-full w-full overflow-hidden bg-solid-gray-100"><img src={`https://img.youtube.com/vi/${encodeURIComponent(video.youtube_video_id)}/hqdefault.jpg`} alt={video.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></div>
+    : video.file ? <LibraryThumbnail src={mediaUrl(video.file)}>{presentation?.previewPlaceholder ?? <VideoPlaceholder />}</LibraryThumbnail>
+      : <div className="relative h-full w-full overflow-hidden bg-solid-gray-100">{presentation?.missingPlaceholder ?? <MissingVideoPlaceholder />}</div>;
   const status = getVideoDisplayStatus(video);
-  return <BrowseCard kind="video" title={video.title} primaryLink={<ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} />} image={thumbnail}
-    metadata={<BrowseVideoMetadata date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />} tags={video.tags} tagContent={presentation?.tagContent} moreLabel={t('videos.list.moreTags', { count: (video.tags?.length ?? 0) - 2 })} />}
-    status={presentation?.statusContent ?? <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} className="text-std-16N-170" />}
-  />;
+  return <ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} className="block no-underline"><VideoCardView title={video.title} thumbnail={thumbnail}
+    date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />}
+    tags={presentation ? undefined : video.tags?.length ? video.tags.map(tag => <TagBadgeView key={tag.id} tag={tag} size="sm" />) : undefined}
+    tagContent={presentation?.tagContent} status={status} statusLabel={t(getStatusLabel(status))} statusContent={presentation?.statusContent}
+  /></ApplicationLink>;
 }

@@ -7,15 +7,14 @@ import { FeedbackProvider } from '../components/common/FeedbackProvider';
 import { VideoUploadModal } from '../components/video/VideoUploadModal';
 import { TagManagementModal } from '../components/video/TagManagementModal';
 import { createAppQueryClient } from '../lib/queryClient';
-import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 
 const subscribe = (listener: () => void) => { i18n.on('languageChanged', listener); return () => { i18n.off('languageChanged', listener); }; };
 export default function LibraryDialogs({ kind, locale, onClose }: { kind: 'upload' | 'tags'; locale: 'ja' | 'en'; onClose: () => void }) {
   const [client] = useState(createAppQueryClient);
   const language = useSyncExternalStore(subscribe, () => i18n.language, () => locale);
   useEffect(() => { void i18n.changeLanguage(locale); }, [locale]);
-  if (language !== locale) return <BrowseLoadingStatus label={locale === 'en' ? 'Loading' : '読み込み中'} />;
+  if (language !== locale) return <p role="status">{locale === 'en' ? 'Loading' : '読み込み中'}</p>;
   return <I18nextProvider i18n={i18n}><AuthProvider initialQueryClient={client}><FeedbackProvider>
-    {kind === 'upload' ? <VideoUploadModal inline isOpen onClose={onClose} /> : <TagManagementModal inline isOpen onClose={onClose} />}
+    {kind === 'upload' ? <VideoUploadModal isOpen onClose={onClose} /> : <TagManagementModal isOpen onClose={onClose} />}
   </FeedbackProvider></AuthProvider></I18nextProvider>;
 }

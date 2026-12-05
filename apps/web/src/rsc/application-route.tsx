@@ -19,5 +19,5 @@ export async function ServerComponent() {
   if (documentPathname(scope.request.url) !== canonical) return <Outlet />;
   const [account, t] = await Promise.all([accountData(), serverTranslations(scope.locale)]);
   const search = path === '/videos' ? librarySearch(libraryParameters(new URL(scope.request.url).searchParams)) : path === '/videos/courses' ? new URL(scope.request.url).search : '';
-  return <ServerAppShell locale={scope.locale} t={t} admin={Boolean(account.is_admin)} path={path} search={search} rawSearch={new URL(scope.request.url).search}><Outlet /></ServerAppShell>;
+  return <ServerAppShell locale={scope.locale} t={t} admin={Boolean(account.is_admin)} path={path} search={search}><Outlet /></ServerAppShell>;
 }

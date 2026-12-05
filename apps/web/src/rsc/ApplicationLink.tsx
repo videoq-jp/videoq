@@ -15,15 +15,15 @@ export function LanguageLink({ locale, ...props }: LinkProps & { locale: 'ja' | 
 }
 
 /** Bridge existing explicit localStorage preferences to a server-readable cookie. */
-export function HomeLocalePreference({ locale, path = '/' }: { locale: 'ja' | 'en'; path?: string }) {
+export function HomeLocalePreference({ locale }: { locale: 'ja' | 'en' }) {
   const navigate = useNavigate();
   useEffect(() => {
     try {
       if (locale === 'ja' && localStorage.getItem('videoq.locale') === 'en') {
         rememberLocale('en');
-        void navigate((path === '/' ? '/en/' : `/en${path}`) + location.search + location.hash, { replace: true });
+        void navigate('/en/', { replace: true });
       }
     } catch { /* unavailable storage does not hide the rendered dashboard */ }
-  }, [locale, navigate, path]);
+  }, [locale, navigate]);
   return null;
 }

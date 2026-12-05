@@ -10,7 +10,7 @@ const subscribe = (listener: () => void) => {
   return () => { window.removeEventListener('storage', listener); window.removeEventListener(eventName, listener); };
 };
 
-export function DashboardGuide({ userId, dismissLabel, children, focusReturnSelector }: { userId: string; dismissLabel: string; children: ReactNode; focusReturnSelector?: string }) {
+export function DashboardGuide({ userId, dismissLabel, children }: { userId: string; dismissLabel: string; children: ReactNode }) {
   const key = `videoq:getting-started-dismissed:${userId}`;
   const dismissed = useSyncExternalStore(subscribe, () => {
     try { return localStorage.getItem(key) === '1'; } catch { return false; }
@@ -20,7 +20,6 @@ export function DashboardGuide({ userId, dismissLabel, children, focusReturnSele
   return <GuideContext value={{ label: dismissLabel, dismiss: () => {
       try { localStorage.setItem(key, '1'); window.dispatchEvent(new Event(eventName)); } catch { /* visit-local state still works */ }
       setDismissedHere(current => new Set(current).add(key));
-      if (focusReturnSelector) document.querySelector<HTMLElement>(focusReturnSelector)?.focus();
     } }}><div className="contents">{children}</div></GuideContext>;
 }
 

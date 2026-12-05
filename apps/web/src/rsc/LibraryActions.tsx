@@ -2,7 +2,6 @@
 import { Component, Suspense, lazy, createContext, useContext, useState, useSyncExternalStore, useLayoutEffect, useRef, type ReactNode, cloneElement, type ReactElement, type ComponentProps } from 'react';
 import { useRevalidator, useSearchParams } from 'react-router';
 import { notifySession, SESSION_CHECK_EVENT } from '../lib/session-events';
-import { BrowseLoadingStatus } from '../components/video/BrowseProgress';
 const Dialogs = lazy(() => import('./LibraryDialogs'));
 const subscribe = () => () => {};
 const browserSnapshot = () => true;
@@ -15,8 +14,8 @@ class DialogFailure extends Component<{ label: string; retry: string; children: 
 }
 type DialogKind = 'upload' | 'tags';
 type Labels = { upload: string; tags: string; loading: string; failure: string; retry: string };
-const ActionsContext = createContext<{ open: (kind: DialogKind, trigger: HTMLButtonElement) => void; labels: Labels; panel: ReactNode } | null>(null);
-export function LibraryDialogsProvider({ locale, labels, children, slotted = false }: { locale: 'ja' | 'en'; labels: Labels; children: ReactNode; slotted?: boolean }) {
+const ActionsContext = createContext<{ open: (kind: DialogKind, trigger: HTMLButtonElement) => void; labels: Labels } | null>(null);
+export function LibraryDialogsProvider({ locale, labels, children }: { locale: 'ja' | 'en'; labels: Labels; children: ReactNode }) {
   const hydrated = useSyncExternalStore(subscribe, browserSnapshot, serverSnapshot);
   const [dialog, setDialog] = useState<'upload' | 'tags' | null>(null);
   const [search, setSearch] = useSearchParams();
@@ -32,12 +31,10 @@ export function LibraryDialogsProvider({ locale, labels, children, slotted = fal
       previousDialog.current = active; return;
     }
     if (previousDialog.current) {
-      if (!slotted || document.activeElement === document.body) {
-        (trigger.current ?? fallbackTrigger.current?.querySelector<HTMLButtonElement>('[data-library-action="upload"]'))?.focus();
-      }
+      (trigger.current ?? fallbackTrigger.current?.querySelector<HTMLButtonElement>('[data-library-action="upload"]'))?.focus();
       previousDialog.current = null;
     }
-  }, [active, slotted]);
+  }, [active]);
   const open = (kind: DialogKind, button: HTMLButtonElement) => {
     // The layout effect also covers direct upload URLs before revealing an island.
     trigger.current = button;
@@ -48,14 +45,11 @@ export function LibraryDialogsProvider({ locale, labels, children, slotted = fal
     if (fromUrl) { const next = new URLSearchParams(search); next.delete('upload'); setSearch(next, { replace: true }); }
     else void revalidate();
   };
-  const panel = active && hydrated ? <DialogFailure label={labels.failure} retry={labels.retry}><Suspense fallback={<BrowseLoadingStatus label={labels.loading} />}><Dialogs kind={active} locale={locale} onClose={close} /></Suspense></DialogFailure> : null;
-  return <ActionsContext value={{ open, labels, panel }}><div ref={fallbackTrigger} className="contents">
+  return <ActionsContext value={{ open, labels }}><div ref={fallbackTrigger} className="contents">
     {children}
-    {!slotted && panel}
+    {active && hydrated && <DialogFailure label={labels.failure} retry={labels.retry}><Suspense fallback={<p role="status">{labels.loading}</p>}><Dialogs kind={active} locale={locale} onClose={close} /></Suspense></DialogFailure>}
   </div></ActionsContext>;
 }
-
-export function LibraryFormSlot() { return useContext(ActionsContext)?.panel ?? null; }
 
 export function LibraryActionButton({ kind, children }: { kind: DialogKind; children: ReactElement<ComponentProps<'button'>> }) {
   const actions = useContext(ActionsContext);
