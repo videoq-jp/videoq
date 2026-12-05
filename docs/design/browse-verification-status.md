@@ -341,3 +341,9 @@ Task206と専用fixtureは終了した。合成APIの結果であり、本番の
 0a204f6cのCI47506002272は全成功。保存済みの変更を581eb762へまとめて送信し、PR本文も更新した。新しいCI47508970171はフロントのテスト・Storybook・型／Lint・ビルド・カバレッジが成功、APIとImage securityが実行中で失敗0件だった。Frontend Buildの実ログでもdashboard／video-library407,782bytes、admin423,178bytesを確認し、指定Node26.14でのローカル計測と一致した。150,000bytes目標は未達である。
 
 追加で新しいCIの完了済みジョブログを確認し、単体テスト228ファイル・2,392件、Storybook67ファイル・921件の全成功を確認した。CodeQL47508970271も成功。CI全体はAPIとImage securityの実行中であり、全成功や本番反映の完了とはしていない。
+
+### Browse menu elevation follow-up (5e31c363)
+
+The browse-only dropdown now uses the DADS shadow-1 token. AppNav Storybook 23 tests passed; normal SPA build under Node26.14.0 and all 11 existing JavaScript ceilings passed. Dashboard/video-library measured 407,777 bytes and admin 423,174 bytes; the 150,000-byte target remains unmet. Logs: `/tmp/videoq-menu-elevation-{story,spa-build,budget}.log`. Normal SPA English/Japanese at 390/1440px retained borders, transparent dismiss area, aligned header/menu edges, and Escape focus return; see `browse-menu-elevation-spa-audit.json`.
+
+These commits are local pending the preceding remote CI47508970171. Its API job remains in the consumer-local ownership negative-control step. The CI workflow uses cancel-in-progress for the PR, so a new push would cancel that live run. Preserve its result before sending this follow-up. This is not final HEAD CI success, release approval, or production deployment.
