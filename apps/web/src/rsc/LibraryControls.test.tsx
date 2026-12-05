@@ -2,15 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router';
 import { LibraryControls } from './LibraryControls';
-import { VideoLibraryToolbar } from '../components/video/VideoLibraryToolbar';
 import { libraryParameters } from '../lib/video-library-parameters';
-import { LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels } from '../lib/video-library-labels';
 vi.unmock('react-router');
-const labels = Object.fromEntries(LIBRARY_TOOLBAR_LABELS.map(key => [key, key])) as LibraryToolbarLabels;
 function Controls() {
   const [params] = useSearchParams();
   const query = libraryParameters(params);
-  return <LibraryControls query={query} inputValue={params.get('q') ?? ''}><VideoLibraryToolbar labels={labels} searchQuery={params.get('q') ?? ''} statusFilter={query.status} selectedTagIds={query.tags} tags={[{ id: 2, name: 'Science', color: 'blue' }]} sortControl={<button role="combobox">Sort</button>} tagManagement={<button>Manage tags</button>} /></LibraryControls>;
+  return <LibraryControls query={query} inputValue={params.get('q') ?? ''}><>
+    {/* Retained renderer contract; the production SPA toolbar has a different event model. */}
+    <input type="search" name="q" defaultValue={params.get('q') ?? ''} />
+    <button data-library-status="completed">filter.completed</button>
+    <button data-library-tag="2" aria-pressed={query.tags.includes(2)}>Science</button>
+  </></LibraryControls>;
 
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); });

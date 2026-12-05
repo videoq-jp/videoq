@@ -3,20 +3,21 @@ import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-route
 import { describe, expect, it, vi } from 'vitest';
 import { BrowseSearchProvider } from './BrowseSearch';
 import { LibrarySearchForm } from '../video/LibrarySearchForm';
-import { LibraryControls } from '../../rsc/LibraryControls';
-import { libraryParameters } from '../../lib/video-library-parameters';
+import { useBrowseSearchReset } from './browse-search-context';
+import { updateLibrarySearch } from '../../lib/update-library-search';
 vi.unmock('react-router');
 
 function Controls() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const clear = useBrowseSearchReset();
   const fields = { label: 'Find videos', submitLabel: 'Search', value: params.get('q') ?? '', hiddenFields: [...params].filter(([key]) => key !== 'q' && key !== 'page') };
   return <>
     <LibrarySearchForm {...fields} placement="header" />
-    <LibraryControls query={libraryParameters(params)} inputValue={fields.value}>
+    <div>
       <LibrarySearchForm {...fields} />
-      <button data-library-status="error">Errors</button>
-      <button data-library-clear>Clear conditions</button>
-    </LibraryControls>
+      <button onClick={() => setParams(updateLibrarySearch(params, { status: "error" }))}>Errors</button>
+      <button onClick={() => { clear?.(); setParams(updateLibrarySearch(params, { q: null, status: null, tags: null })); }}>Clear conditions</button>
+    </div>
     <output data-testid="query">{params.toString()}</output>
   </>;
 }
