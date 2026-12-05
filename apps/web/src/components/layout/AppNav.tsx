@@ -258,7 +258,10 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
                     className="site-header-language"
                     aria-expanded={isLangOpen}
                     aria-controls={langMenuId}
-                    onClick={() => setIsLangOpen((open) => !open)}
+                    onClick={() => {
+                      if (navigationMode === 'sidebar') setIsMenuOpen(false);
+                      setIsLangOpen((open) => !open);
+                    }}
                   >
                     <LanguageSelectorGlobeIcon />
                     <span>Language</span>
@@ -317,7 +320,10 @@ export function AppNav({ activePage, navigationMode = 'header' }: AppNavProps) {
                 className="site-header-item site-header-toggle"
                 aria-expanded={isMenuOpen}
                 aria-controls={megaMenuId}
-                onClick={() => setIsMenuOpen((open) => !open)}
+                onClick={() => {
+                  if (navigationMode === 'sidebar') setIsLangOpen(false);
+                  setIsMenuOpen((open) => !open);
+                }}
               >
                 {isMenuOpen ? (
                   <>

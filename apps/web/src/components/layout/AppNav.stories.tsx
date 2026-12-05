@@ -268,3 +268,34 @@ export const LogoutFailure: Story = {
     await expect(logout).toHaveBeenCalledTimes(2);
   },
 };
+
+export const BrowseKeyboardPanelSwitch: Story = {
+  args: { navigationMode: 'sidebar' },
+  async play({ canvasElement, userEvent }) {
+    const canvas = within(canvasElement);
+    const menu = canvas.getByRole('button', { name: menuName });
+    const language = canvas.getByRole('button', { name: 'Language' });
+    menu.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    language.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(language).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Escape}');
+    await expect(language).toHaveFocus();
+    await expect(language).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Enter}');
+    menu.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(language).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Escape}');
+    await expect(menu).toHaveFocus();
+  },
+};
+
+export const BrowseKeyboardPanelSwitchEnglish: Story = {
+  ...BrowseKeyboardPanelSwitch,
+  globals: { locale: 'en' },
+};
