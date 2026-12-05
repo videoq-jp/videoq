@@ -36,6 +36,7 @@ describe('D1 row-write fence with actual migrations',()=>{
    expect((await releaseD1WriteFence(f.connection,plan)).state).toBe('open');
   }finally{await f.dispose();}
  });
+ // Full migrations plus repeated fence inspection perform real workerd I/O.
  it('rejects missing tables, schema drift, wrong identity and conflicting operations before changing schema',async()=>{
   const f=await fixture();try{
    await expect(prepareD1WriteFence(f.connection,f.tables.slice(1),operation())).rejects.toThrow('inventory mismatch');const plan=await prepareD1WriteFence(f.connection,f.tables,operation());
@@ -43,7 +44,7 @@ describe('D1 row-write fence with actual migrations',()=>{
    await installD1WriteFence(f.connection,plan);await expect(prepareD1WriteFence(f.connection,f.tables,operation())).rejects.toThrow('already exists');await expect(installD1WriteFence(f.connection,{...plan,operationId:operation()})).rejects.toThrow('Unknown or modified');
    await f.database.prepare('CREATE INDEX fence_test_index ON users(name)').run();await expect(inspectD1WriteFence(f.connection,plan)).rejects.toThrow('schema drift');await f.database.prepare('DROP INDEX fence_test_index').run();await releaseD1WriteFence(f.connection,plan);
   }finally{await f.dispose();}
- });
+ },20_000);
  it('rejects a matching trigger name with a weakened body',async()=>{
   const f=await fixture();try{
    const plan=await prepareD1WriteFence(f.connection,f.tables,operation());await installD1WriteFence(f.connection,plan);
