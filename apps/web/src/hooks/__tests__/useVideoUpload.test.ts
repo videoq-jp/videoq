@@ -430,6 +430,20 @@ describe('useVideoUpload', () => {
     expect(result.current.success).toBe(false)
   })
 
+  it('retains success and a localized-warning key when the description exceeds its limit', async () => {
+    createYoutubeVideo.mockResolvedValue({ id: 1, youtube_description_import: 'too_large' })
+    const { result } = renderHook(() => useVideoUpload())
+    act(() => {
+      result.current.setSourceMode('youtube')
+      result.current.setYoutubeUrl('https://youtu.be/abcdefghijk')
+      result.current.setTitle('Lecture')
+    })
+    await act(async () => { await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent) })
+    expect(result.current.success).toBe(true)
+    expect(result.current.error).toBeNull()
+    expect(result.current.warning).toBe('youtubeDescription:tooLarge')
+  })
+
   it('should create youtube video when source mode is youtube', async () => {
     const { result } = renderHook(() => useVideoUpload())
     createYoutubeVideo.mockResolvedValue({ id: 1 })

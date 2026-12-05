@@ -559,3 +559,13 @@ export async function createLearningMediaRepository(env:Bindings):Promise<import
  }
  const {createPostgresLearningMediaRepository}=await import('./postgres/learning-media-repository');return createPostgresLearningMediaRepository(env);
 }
+
+export async function createYoutubeDescriptionRepository(env: Bindings): Promise<import('./contracts/youtube-description-repository').YoutubeDescriptionRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1YoutubeDescriptionRepository } = await import('./d1/youtube-description-repository');
+    return createD1YoutubeDescriptionRepository(env.DB);
+  }
+  const { createPostgresYoutubeDescriptionRepository } = await import('./postgres/youtube-description-repository');
+  return createPostgresYoutubeDescriptionRepository(env);
+}
