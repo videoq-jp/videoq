@@ -135,6 +135,15 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 .site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"] { min-height: 2.75rem; }
 .site-header-browse .site-header-dropdown-link { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
 
+/* Browse language controls retain the DADS component metrics instead of the public-site variant. */
+.site-header-browse .site-header-language { font-size: var(--text-oln-16N-100); line-height: var(--text-oln-16N-100--line-height); letter-spacing: var(--text-oln-16N-100--letter-spacing); border-radius: .5rem; }
+.site-header-browse .site-header-language:hover { border-radius: .5rem; text-underline-offset: .1875rem; }
+.site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"] { padding: .625rem 1rem; line-height: var(--text-dns-16N-130--line-height); letter-spacing: var(--text-dns-16N-130--letter-spacing); }
+.site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"] > svg { width: 24px; height: 24px; }
+.site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"][aria-current="true"]:hover { background: var(--color-key-50); color: var(--color-key-900); }
+.site-header-browse .site-header-language [data-slot="language-selector-globe-icon"] path { fill: currentColor; fill-opacity: .9; }
+.site-header-browse .site-header-language [data-slot="language-selector-arrow-icon"] { width: 16px; height: 16px; margin-top: 0; }
+
 /* Container rems follow the reader's text size, so an enlarged header can fall back to main search. */
 .browse-search-shell { container-name: browse-search; container-type: inline-size; }
 .site-header-search { display: none; min-width: 0; }

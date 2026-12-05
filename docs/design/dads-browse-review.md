@@ -69,7 +69,7 @@
 | 用途・注意点 | 表示言語だけを切り替える。フォームの文字起こし言語は別のnative selectで扱う | AppNav / ServerAppShellとVideoUploadFormFieldsの実装を照合 |
 | 配置 | ワイドは上部右側、狭い幅はモバイルメニュー内の言語一覧 | 既存PC／スマホの画像・メニュー確認。下部固定バーは追加しない |
 | 言語表示 | 表示言語にかかわらずLanguage、候補はEnglish／日本語。現在の言語は太字・背景・チェックとaria-currentで表す | 既存部品とSPA／RSCの準備HTML。PC候補にもlang/hreflangを閲覧画面限定で追加 |
-| スタイルのバリエーション | 共通LanguageSelectorを使う。既存digital-site.cssには角・文字等の上書きがある。今回新たな外観上書きは追加しない。閲覧画面の操作領域は44px以上 | AppHeaderViewのbrowse適用境界と既存サイズ確認。既存上書きと公式ソースの細部の照合、全色・全実機は未確認 |
+| スタイルのバリエーション | 共通LanguageSelectorを使う。既存digital-site.cssの公開サイト用上書きは、後述の公式実装との照合で閲覧画面限定の値へ補正。操作領域は44px以上 | AppHeaderViewのbrowse適用境界と既存サイズ確認。補正後の実測、全色・全実機は未確認 |
 
 PCのSPA候補は通常クリックで検索・フラグメントを保持していたが、リンク自体のhrefから条件が欠落していた。閲覧画面のhrefも検索・フラグメントを保持し、Ctrl等の修飾クリックは標準リンク動作に委ねるよう修正した。標準ヘッダー（チャット等）の既存動作は変更しない。RSCの候補は既存の検索保持・通常クリックでのフラグメント保持を継続する。言語リストでの実読み上げは未確認。メニューリストボックスの全仕様は別途照合する。
 
@@ -80,6 +80,20 @@ PCのSPA候補は通常クリックで検索・フラグメントを保持して
 併せて閲覧画面の言語パネルをフォーカスが外へ出たときに閉じるよう改善した。これは上記使い方ページに明記された追加要件ではなく、開いたパネルが次の操作を覆わないための操作上の判断である。Esc／選択では従来どおり起点へ戻し、フォーカス移動で閉じる際は移動先を保持する。SPA／RSCの関連28件で内側のフォーカス中は開いたまま・外へ移ると閉じることを確認。標準ヘッダーの動作は変更しない。
 
 ego-browserでもSPAの選択済みfixtureとビルド済みRSCを1440×900で確認。最後の言語リンクからTabすると、両方でパネルのaria-expanded=false、フォーカスは「ログアウト」になった。SPAの言語hrefはstatus=completed&tags=1,2を保持する。RSCではCommandクリックで英語版を別タブに開き、URLと検索欄のlecture・タイトル昇順が保持された。元タブは日本語の条件付きURLのまま。別タブのRSCリンクにはサーバーが知り得ない元ページのフラグメントは含まれず、通常クリックでのフラグメント保持とは区別する。SPAの修飾クリックでの別タブ表示までは今回確認していない。検証は合成APIのみを使い、終了後に通常ビルド設定へ戻す。
+
+#### 公式実装との文字・余白の照合
+
+公式ページからリンクされるReact実装のcommit `e637c6820a8ceb5b1c28719e3260afdab89c2b57` をGitHub APIとrawソースで確認した。`components/ui/language-selector.tsx` のボタン・メニュー・候補はそのクラス値と対応しているが、digital-site.cssの公開サイト用バリアントが文字14px、候補の行間1、左右余白、候補アイコン20px等へ上書きしていた。閲覧画面限定で次を公式部品の値へ戻す。
+
+| 対象 | 公式値・対応 |
+| --- | --- |
+| [Button.tsx](https://github.com/digital-go-jp/design-system-example-components-react/blob/e637c6820a8ceb5b1c28719e3260afdab89c2b57/src/components/LanguageSelector/parts/Button.tsx) | 16N/100、字間.02em、角8px、hover下線オフセット3px、44px以上。黒4px・黄色2pxの既存focusを保持 |
+| [MenuItem.tsx](https://github.com/digital-go-jp/design-system-example-components-react/blob/e637c6820a8ceb5b1c28719e3260afdab89c2b57/src/components/LanguageSelector/parts/MenuItem.tsx) | 16N/130、字間0、上下10px・左右16px、アイコン24px、現在項目hoverはkey-50/key-900。候補は44px以上 |
+| [Menu.tsx](https://github.com/digital-go-jp/design-system-example-components-react/blob/e637c6820a8ceb5b1c28719e3260afdab89c2b57/src/components/LanguageSelector/parts/Menu.tsx) | 既存の角8px、上下8px、gray-420境界・白背景・shadow-1を保持。2言語なので7項目以上の分岐は非適用 |
+
+地球マークのcurrentColor/.9と矢印16pxも部品の指定へ戻した。これは閲覧画面のスタイル調整であり、公開ページ・標準ヘッダー・チャットのCSSは維持する。調整後の文字サイズ・パネルの実画面計測と代表画像更新は未完了。角や色の調整が許容されることと、文字・行間の縮小を無検証で準拠扱いすることは区別する。
+
+変更後のApplication/Design coverage全87件、SPA/RSC build・10経路描画・11経路JS上限が成功した。既存の容量上限は維持する。
 
 ### セレクトのOS標準UI
 
