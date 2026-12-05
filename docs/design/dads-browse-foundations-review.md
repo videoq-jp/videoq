@@ -22,6 +22,8 @@
 
 関連単体15件・VideoCard Storybook15件、型検査・対象Lint・SPA／RSCビルド・11経路の既存JS予算・10経路の描画・Node HTTP／fixture26件が成功した。Chromiumで状態1件・タグ2件すべて16px／27.2pxを確認し、ホバー再生と装飾プレビューの既存検査も維持した。この変更後の全幅・実端末確認は別途必要である。
 
+ad61f339での幅別再検証: 上記の全幅の残件について、実ビルドしたSPA／RSCの通常56条件・長文や空状態等48条件を再確認した。現在のbrowse-width-matrix.json、browse-spa-width-matrix.json、browse-data-scenarios.jsonはこの製品ソースへ更新している。後段のe13703c7の説明は検証履歴であり、現在のJSONのsourceとは区別する。実pathname・lang・scrollY=0を照合し、104条件で横はみ出し・可視ヘッダー操作の重なりなし。通常の短い先頭題名は全体が初期表示内、長い動画題名は冒頭が初期表示内で全文には縦スクロールが必要だった。動画カードの状態・タグから432サンプルを取得し、すべて16pxだった。Web全体2,379テストも成功した。物理端末等の残件は引き続き未確認である。
+
 ## タグ部品の使い分け
 
 参照: [チップラベル](https://design.digital.go.jp/dads/components/chip-label/)（2026-11-27更新）、[チップタグ](https://design.digital.go.jp/dads/components/chip-tag/)（2026-09-09更新）、[チェックボックスの使い方](https://design.digital.go.jp/dads/components/checkbox/usage/)（2026-11-27更新）。チップラベルは分類・状態の表示用であり、選択・入力値の一覧とは用途を分ける。独立したchip-label/usageページは確認できず、存在する概要ページを根拠にした。
