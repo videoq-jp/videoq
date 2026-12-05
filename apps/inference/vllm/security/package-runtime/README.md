@@ -1,5 +1,32 @@
 # vLLM package runtime candidate inputs
 
+## Preparing paired GPU controller settings
+
+`gpu_profiles.py` compiles the pinned GPU plan into the existing controller's
+`image` / `models` schema. Pass a real, independently signed and verified
+candidate digest in `ghcr.io/videoq-jp/videoq-vllm-package-candidate` and an
+absent absolute output directory. The compiler performs no network access,
+image publication, provisioning or model execution. It checks the complete
+plan hash and 13 source hashes, retains all three canonical model roles and
+changes only their host argument to loopback. Baseline and candidate receive
+identical model settings. Source or plan drift requires an explicit review.
+
+The output receipt always says `profiles-generated-not-executed` and leaves
+signature, OCI binding, hardware, strict probe and real-model verification
+false. `executableHarnessProfile` remains false: these settings do not enforce
+the outer container's privilege/rootfs/model-mount constraints. The existing
+controller still provisions models and changes their permissions before
+serving; a separate provisioning path and constrained serving orchestration
+are required before executing this comparison. Model, Node/client, fixture and
+audio staging, candidate publication, OCI binding and native NVIDIA hardware
+remain required. Unit-test candidate digests are synthetic fixtures and must
+never be entered as real qualification evidence.
+
+Run the preparation boundary tests with
+`python3 -m unittest discover -s apps/inference/vllm/security/package-runtime -p 'test_*.py'`.
+On 2026-12-06, all 46 local tests passed, including three profile/compiler
+failure-control tests. No GPU was started and no qualification claim follows.
+
 These inputs prepare issue #1806. They are **not adopted** by any chart, runtime
 policy or publisher. Native CPU evidence exists, but the raw final-image scan
 still retains findings and GPU execution is unverified. The current production profile remains on its existing image and
