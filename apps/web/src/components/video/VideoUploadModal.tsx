@@ -237,18 +237,21 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                         <Label htmlFor="youtube_url">
                           {t('videos.upload.youtubeUrlLabel')}
                           <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
+                          {inline && isUploading && <span className="ml-2">{t('common.labels.readOnly')}</span>}
                         </Label>
                         {inline && <SupportText id="youtube-url-hint">{t('videos.upload.youtubeUrlHint')}</SupportText>}
+                        {inline && isUploading && <SupportText id="youtube-metadata-busy">{t('common.labels.uploadingReadOnly')}</SupportText>}
                         <Input
                           id="youtube_url"
                           type="url"
                           value={youtubeUrl}
                           onChange={(e) => setYoutubeUrl(e.target.value)}
-                          disabled={isUploading}
+                          disabled={!inline && isUploading}
+                          readOnly={inline && isUploading}
                           blockSize="md"
                           required
                           isError={inline && !!fieldErrors.youtube_url}
-                          aria-describedby={inline ? `youtube-url-hint${fieldErrors.youtube_url ? ' youtube-url-error' : ''}` : undefined}
+                          aria-describedby={inline ? `youtube-url-hint${fieldErrors.youtube_url ? ' youtube-url-error' : ''}${isUploading ? ' youtube-metadata-busy' : ''}` : undefined}
                         />
                         {inline && fieldErrors.youtube_url && <p id="youtube-url-error" className="text-std-16N-170 text-error-1">＊{fieldErrors.youtube_url}</p>}
                       </div>
@@ -256,6 +259,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                         <Label htmlFor="youtube-title">
                           {t(inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel')}
                           <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
+                          {inline && isUploading && <span className="ml-2">{t('common.labels.readOnly')}</span>}
                         </Label>
                         {inline && <SupportText id="youtube-title-hint">{t('videos.upload.titleHint', { max: MAX_VIDEO_TITLE_LENGTH })}</SupportText>}
                         <Input
@@ -263,11 +267,12 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           type="text"
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
-                          disabled={isUploading}
+                          disabled={!inline && isUploading}
+                          readOnly={inline && isUploading}
                           blockSize="md"
                           required
                           isError={inline && !!fieldErrors['youtube-title']}
-                          aria-describedby={inline ? `youtube-title-hint${fieldErrors['youtube-title'] ? ' youtube-title-error' : ''}` : undefined}
+                          aria-describedby={inline ? `youtube-title-hint${fieldErrors['youtube-title'] ? ' youtube-title-error' : ''}${isUploading ? ' youtube-metadata-busy' : ''}` : undefined}
                         />
                         {inline && fieldErrors['youtube-title'] && <p id="youtube-title-error" className="text-std-16N-170 text-error-1">＊{fieldErrors['youtube-title']}</p>}
                       </div>
@@ -275,12 +280,15 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                         <Label htmlFor="youtube-description">
                           {t('videos.upload.descriptionLabel')}
                           <RequirementBadge isOptional>{inline && '※'}{t('common.labels.optional')}</RequirementBadge>
+                          {inline && isUploading && <span className="ml-2">{t('common.labels.readOnly')}</span>}
                         </Label>
                         <Textarea
                           id="youtube-description"
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
-                          disabled={isUploading}
+                          disabled={!inline && isUploading}
+                          readOnly={inline && isUploading}
+                          aria-describedby={inline && isUploading ? 'youtube-metadata-busy' : undefined}
                           rows={4}
                           className={inline ? 'resize-y' : 'resize-none'}
                         />

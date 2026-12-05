@@ -138,17 +138,20 @@ export function VideoUploadFormFields({
         <Label htmlFor="title">
           {t(inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel')}
           <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>
+          {inline && isUploading && <span className="ml-2">{t('common.labels.readOnly')}</span>}
         </Label>
         {inline && <SupportText id="upload-title-hint">{t('videos.upload.titleHint', { max: MAX_VIDEO_TITLE_LENGTH })}</SupportText>}
+        {inline && isUploading && <SupportText id="upload-metadata-busy">{t('common.labels.uploadingReadOnly')}</SupportText>}
         <Input
           id="title"
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          disabled={isUploading || disabled}
+          disabled={disabled || (!inline && isUploading)}
+          readOnly={inline && isUploading}
           required
           isError={inline && !!fieldErrors.title}
-          aria-describedby={inline ? `upload-title-hint${fieldErrors.title ? ' upload-title-error' : ''}` : undefined}
+          aria-describedby={inline ? `upload-title-hint${fieldErrors.title ? ' upload-title-error' : ''}${isUploading ? ' upload-metadata-busy' : ''}` : undefined}
         />
         {inline && fieldErrors.title && <p id="upload-title-error" className="text-std-16N-170 text-error-1">＊{fieldErrors.title}</p>}
       </div>
@@ -157,12 +160,15 @@ export function VideoUploadFormFields({
         <Label htmlFor="description">
           {t('videos.upload.descriptionLabel')}
           <RequirementBadge isOptional>{inline && '※'}{t('common.labels.optional')}</RequirementBadge>
+          {inline && isUploading && <span className="ml-2">{t('common.labels.readOnly')}</span>}
         </Label>
         <Textarea
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          disabled={isUploading || disabled}
+          disabled={disabled || (!inline && isUploading)}
+          readOnly={inline && isUploading}
+          aria-describedby={inline && isUploading ? 'upload-metadata-busy' : undefined}
           rows={inline ? 4 : undefined}
           className={inline ? 'min-h-[100px] resize-y' : 'min-h-[100px] resize-none'}
         />

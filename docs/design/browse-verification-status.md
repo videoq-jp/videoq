@@ -24,6 +24,8 @@
 
 タグ作成・名前変更・講座作成のページ内テキスト入力は、保存中にreadonly・編集不可表示・理由・点線境界を使う方式へ変更した。関連単体39件、Storybook63件（講座の保存中1件追加）、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-saving-readonly-{unit,story,types,build,budget,rsc,node}.log` と `/tmp/videoq-saving-readonly-lint-fixed.log`。最初のLintでStoryの不要な型アサーション1件を検出し、型引数へ訂正した。実Chromiumでフォーカス可能・値保持・点線境界・理由・Enterで追加送信しないことを確認。アップロード・選択部品・ボタンの処理中制御は引き続き未完了である。
 
+ページ内アップロードのテキスト入力も処理中readonlyへ変更した。関連単体33件・Storybook58件（ファイル／YouTubeの処理中2件追加）、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-upload-readonly-{unit,story,types,lint,build,budget,rsc,node}.log`。実Chromiumで理由・フォーカス・値保持・点線境界・Enterで追加送信しないことを検証。ファイル入力、言語・品質・色・タグの選択、操作ボタンと実機・実読み上げの確認は残る。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

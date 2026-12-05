@@ -31,6 +31,7 @@
       "required": "必須",
       "optional": "任意",
       "readOnly": "編集不可",
+      "uploadingReadOnly": "アップロードの処理中のため変更できません。内容の選択とコピーはできます。",
       "savingReadOnly": "保存中のため変更できません。内容の選択とコピーはできます。"
     },
     "status": {

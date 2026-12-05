@@ -69,24 +69,24 @@ type Context = Parameters<NonNullable<Story['play']>>[0];
 
 async function fillFile(context: Context) {
   await meta.play(context);
-  const dialog = within(context.canvas.getByRole('dialog'));
-  const input = dialog.getByLabelText<HTMLInputElement>(i18n.t('videos.upload.fileLabel'), { exact: false, selector: 'input[type="file"]' });
+  const dialog = within(context.canvas.getByRole(context.args.inline ? 'region' : 'dialog'));
+  const input = dialog.getByLabelText<HTMLInputElement>(i18n.t(context.args.inline ? 'videos.upload.fieldLabels.file' : 'videos.upload.fileLabel'), { exact: false, selector: 'input[type="file"]' });
   // userEvent.upload only shadows files; Chromium's native `required` validation
   // still sees an empty FileList. Assign the browser's FileList before change.
   const transfer = new DataTransfer();
   transfer.items.add(new File(['storybook upload fixture'], fileName, { type: 'video/mp4' }));
   input.files = transfer.files;
   input.dispatchEvent(new Event('change', { bubbles: true }));
-  await waitFor(() => expect(dialog.getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false })).toHaveValue('線形代数の講義'));
+  await waitFor(() => expect(dialog.getByLabelText(i18n.t(context.args.inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel'), { exact: false })).toHaveValue('線形代数の講義'));
   await context.userEvent.type(dialog.getByLabelText(i18n.t('videos.upload.descriptionLabel'), { exact: false }), '第1回の講義と演習');
   return dialog;
 }
 async function fillYoutube(context: Context) {
   await meta.play(context);
-  const dialog = within(context.canvas.getByRole('dialog'));
+  const dialog = within(context.canvas.getByRole(context.args.inline ? 'region' : 'dialog'));
   await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.modes.youtube') }));
   await context.userEvent.type(dialog.getByLabelText(i18n.t('videos.upload.youtubeUrlLabel'), { exact: false }), youtubeUrl);
-  await context.userEvent.type(dialog.getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false }), 'Introduction to linear algebra');
+  await context.userEvent.type(dialog.getByLabelText(i18n.t(context.args.inline ? 'videos.upload.fieldLabels.title' : 'videos.upload.titleLabel'), { exact: false }), 'Introduction to linear algebra');
   return dialog;
 }
 async function openTagCreate(context: Context) {
@@ -334,6 +334,42 @@ export const YoutubeImporting: Story = {
     await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.upload') }));
     await assertBusy(context);
     await expect(dialog.queryByRole('progressbar')).not.toBeInTheDocument();
+  },
+};
+async function assertInlineMetadataReadOnly(context: Context) {
+  const panel = within(context.canvas.getByRole('region'));
+  await waitFor(() => expect(uploadRequest).toHaveBeenCalledTimes(1));
+  for (const field of panel.getAllByRole<HTMLInputElement | HTMLTextAreaElement>('textbox')) {
+    const value = field.value;
+    await expect(field).toBeEnabled();
+    await expect(field).toHaveAttribute('readonly');
+    await expect(field).toHaveAccessibleDescription(expect.stringContaining(i18n.t('common.labels.uploadingReadOnly')));
+    await context.userEvent.click(field);
+    await expect(field).toHaveFocus();
+    await context.userEvent.keyboard('changed{Enter}');
+    await expect(field).toHaveValue(value);
+    await expect(getComputedStyle(field).borderStyle).toBe('dashed');
+  }
+  await expect(uploadRequest).toHaveBeenCalledTimes(1);
+  await expect(context.args.onClose).not.toHaveBeenCalled();
+}
+export const InlineUploading: Story = {
+  args: { inline: true },
+  parameters: { uploadModal: { result: 'pending', progress: 46 } satisfies ModalScenario },
+  async play(context) {
+    const panel = await fillFile(context);
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.compression.submit') }));
+    await assertInlineMetadataReadOnly(context);
+  },
+};
+export const InlineYoutubeImportingEnglishMobile: Story = {
+  args: { inline: true },
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+  parameters: { uploadModal: { result: 'pending' } satisfies ModalScenario },
+  async play(context) {
+    const panel = await fillYoutube(context);
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.upload') }));
+    await assertInlineMetadataReadOnly(context);
   },
 };
 export const Success: Story = { async play(context) {
