@@ -103,8 +103,10 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
               <Label htmlFor={nameId} className="text-std-17B-170 text-solid-gray-700">
                 {t('videos.courses.nameLabel')}
                 <span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span>
+                {inline && isCreating && <span className="ml-2">{t('common.labels.readOnly')}</span>}
               </Label>
               {inline && <SupportText id={nameId + '-hint'}>{t('videos.courses.nameHint', { max: MAX_COURSE_NAME_LENGTH })}</SupportText>}
+              {inline && isCreating && <SupportText id={nameId + '-busy'}>{t('common.labels.savingReadOnly')}</SupportText>}
               <Input
                 id={nameId}
                 ref={nameInput}
@@ -113,8 +115,9 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 onChange={(e) => { setName(e.target.value); if (e.target.value.trim() && e.target.value.trim().length <= MAX_COURSE_NAME_LENGTH) setNameError(false); }}
                 aria-required="true"
                 isError={nameError}
-                aria-describedby={`${nameId}-hint${nameError ? ` ${nameId}-error` : ''}`}
-                disabled={isCreating}
+                aria-describedby={`${nameId}-hint${nameError ? ` ${nameId}-error` : ''}${inline && isCreating ? ` ${nameId}-busy` : ''}`}
+                disabled={!inline && isCreating}
+                readOnly={inline && isCreating}
                 autoFocus={!inline}
                 className="w-full"
               />
@@ -128,6 +131,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 <span className="ml-1 normal-case font-normal text-solid-gray-600">
                   ※{t('common.labels.optional')}
                 </span>
+                {inline && isCreating && <span className="ml-2">{t('common.labels.readOnly')}</span>}
               </Label>
               {inline && <SupportText id={descriptionId + '-hint'}>{t('videos.courses.descriptionHint')}</SupportText>}
               <Input
@@ -135,8 +139,9 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                aria-describedby={descriptionId + "-hint"}
-                disabled={isCreating}
+                aria-describedby={`${descriptionId}-hint${inline && isCreating ? ` ${nameId}-busy` : ''}`}
+                disabled={!inline && isCreating}
+                readOnly={inline && isCreating}
                 className="w-full"
               />
               {!inline && <SupportText id={descriptionId + '-hint'}>{t('videos.courses.descriptionPlaceholder')}</SupportText>}

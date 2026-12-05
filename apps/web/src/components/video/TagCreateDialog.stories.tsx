@@ -295,5 +295,15 @@ export const InlineCreating: Story = {
     await expect(pending).toBeDisabled();
     await expect(pending).toHaveAttribute('aria-busy', 'true');
     await expect(pending.querySelector('[data-indicator="static"]')!.getAnimations({ subtree: true })).toHaveLength(0);
+    const input = panel.getByRole<HTMLInputElement>('textbox');
+    await expect(input).toBeEnabled();
+    await expect(input).toHaveAttribute('readonly');
+    await expect(input).toHaveAccessibleDescription(expect.stringContaining(i18n.t('common.labels.savingReadOnly')));
+    await context.userEvent.click(input);
+    await expect(input).toHaveFocus();
+    await context.userEvent.keyboard('changed{Enter}');
+    await expect(input).toHaveValue(tags[0].name);
+    await expect(getComputedStyle(input).borderStyle).toBe('dashed');
+    await expect(context.args.onCreate).toHaveBeenCalledTimes(1);
   },
 };

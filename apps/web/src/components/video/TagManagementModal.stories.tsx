@@ -260,6 +260,15 @@ export const InlineRenameSaving: Story = {
       await expect(button).toHaveAccessibleDescription(i18n.t('tagEditing:waitForUpdate'));
     }
     await expect(panel.getByRole('textbox')).toHaveValue(tags[0].name);
+    const input = panel.getByRole('textbox');
+    await expect(input).toBeEnabled();
+    await expect(input).toHaveAttribute('readonly');
+    await expect(input).toHaveAccessibleDescription(expect.stringContaining(i18n.t('common.labels.savingReadOnly')));
+    await context.userEvent.click(input);
+    await expect(input).toHaveFocus();
+    await context.userEvent.keyboard('changed{Enter}');
+    await expect(input).toHaveValue(tags[0].name);
+    await expect(renameRequest).toHaveBeenCalledTimes(1);
   },
 };
 export const InlineRenameFailureThenCancel: Story = {

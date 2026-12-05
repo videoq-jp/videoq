@@ -77,6 +77,30 @@ export const RequiredName: Story = {
   },
 };
 export const Filled: Story = { play: async context => { await fillForm(context); } };
+export const InlineCreating: Story = {
+  args: { inline: true, onCreate: fn(() => new Promise<void>(() => {})) },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    const name = panel.getByRole('textbox', { name: i18n.t('videos.courses.nameLabel') });
+    const description = panel.getByLabelText(i18n.t('videos.courses.descriptionLabel'), { exact: false });
+    await context.userEvent.type(name, courseForm.name);
+    await context.userEvent.type(description, courseForm.description);
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.create') }));
+    for (const input of [name, description]) {
+      await expect(input).toBeEnabled();
+      await expect(input).toHaveAttribute('readonly');
+      await expect(input).toHaveAccessibleDescription(expect.stringContaining(i18n.t('common.labels.savingReadOnly')));
+      await context.userEvent.click(input);
+      await expect(input).toHaveFocus();
+      await context.userEvent.keyboard('changed{Enter}');
+      await expect(getComputedStyle(input).borderStyle).toBe('dashed');
+    }
+    await expect(name).toHaveValue(courseForm.name);
+    await expect(description).toHaveValue(courseForm.description);
+    await expect(context.args.onCreate).toHaveBeenCalledTimes(1);
+  },
+};
 export const InlineEnterCreate: Story = {
   args: { inline: true, onCreate: fn().mockResolvedValue(undefined) },
   async play(context) {

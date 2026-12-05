@@ -22,6 +22,8 @@
 
 その後、ページ内のファイル／YouTubeタイトルと講座名も、maxlengthで切り捨てず送信時に255上限・超過数を説明する方式へ変更した。関連単体51件・Storybook71件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-title-length-{unit,story,types,lint,build,budget,rsc,node}.log`。260文字の貼り付け保持とAPI未送信、YouTube／講座の訂正後送信を検証した。これで上段のタイトル・講座名のmaxlength対応を補うが、処理中のdisabledと実IMEは未達のままである。
 
+タグ作成・名前変更・講座作成のページ内テキスト入力は、保存中にreadonly・編集不可表示・理由・点線境界を使う方式へ変更した。関連単体39件、Storybook63件（講座の保存中1件追加）、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-saving-readonly-{unit,story,types,build,budget,rsc,node}.log` と `/tmp/videoq-saving-readonly-lint-fixed.log`。最初のLintでStoryの不要な型アサーション1件を検出し、型引数へ訂正した。実Chromiumでフォーカス可能・値保持・点線境界・理由・Enterで追加送信しないことを確認。アップロード・選択部品・ボタンの処理中制御は引き続き未完了である。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

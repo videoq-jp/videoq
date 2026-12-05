@@ -211,10 +211,11 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                       }}>
                         <div className={inline ? 'min-w-0 basis-full space-y-2' : 'contents'}>
                           {inline && <>
-                            <Label htmlFor={`rename-tag-${tag.id}`}>{t('tags.create.nameLabel')}<span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span></Label>
+                            <Label htmlFor={`rename-tag-${tag.id}`}>{t('tags.create.nameLabel')}<span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span>{busy && <span className="ml-2">{t('common.labels.readOnly')}</span>}</Label>
                             <SupportText id={`rename-tag-${tag.id}-hint`}>{t('tags.create.nameHint')}</SupportText>
                           </>}
-                          <Input id={`rename-tag-${tag.id}`} ref={renameInput} aria-label={inline ? undefined : t('tags.create.nameLabel')} aria-required={inline ? true : undefined} isError={inline && nameError} aria-describedby={inline ? `rename-tag-${tag.id}-hint${nameError ? ` rename-tag-${tag.id}-error` : ''}` : undefined} value={newName} maxLength={inline ? undefined : 50} disabled={busy} onChange={event => { setNewName(event.target.value); if (event.target.value.trim() && event.target.value.trim().length <= 50) setNameError(false); }} />
+                          {inline && busy && <SupportText id={`rename-tag-${tag.id}-busy`}>{t('common.labels.savingReadOnly')}</SupportText>}
+                          <Input id={`rename-tag-${tag.id}`} ref={renameInput} aria-label={inline ? undefined : t('tags.create.nameLabel')} aria-required={inline ? true : undefined} isError={inline && nameError} aria-describedby={inline ? `rename-tag-${tag.id}-hint${nameError ? ` rename-tag-${tag.id}-error` : ''}${busy ? ` rename-tag-${tag.id}-busy` : ''}` : undefined} value={newName} maxLength={inline ? undefined : 50} disabled={!inline && busy} readOnly={inline && busy} onChange={event => { setNewName(event.target.value); if (event.target.value.trim() && event.target.value.trim().length <= 50) setNameError(false); }} />
                           {inline && nameError && <p id={`rename-tag-${tag.id}-error`} className="text-std-16N-170 text-error-1">＊{newName.trim().length > 50 ? t('tags.create.nameTooLong', { max: 50, excess: newName.trim().length - 50 }) : t('tags.create.nameRequired')}</p>}
                         </div>
                         <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-describedby={hintFor(busy)} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>

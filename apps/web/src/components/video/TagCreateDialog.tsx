@@ -113,8 +113,10 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
             <div className="flex flex-col gap-2">
               <Label htmlFor="tag-name">{t('tags.create.nameLabel')}
                 {inline && <span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span>}
+                {inline && isCreating && <span className="ml-2">{t('common.labels.readOnly')}</span>}
               </Label>
               {inline && <SupportText id="tag-name-hint">{t('tags.create.nameHint')}</SupportText>}
+              {inline && isCreating && <SupportText id="tag-name-busy">{t('common.labels.savingReadOnly')}</SupportText>}
               <Input
                 id="tag-name"
                 ref={nameInput}
@@ -123,8 +125,9 @@ export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: T
                 onChange={(e) => { setName(e.target.value); if (e.target.value.trim() && e.target.value.trim().length <= 50) setNameError(false); }}
                 aria-required={inline ? true : undefined}
                 isError={inline && nameError}
-                aria-describedby={inline ? `tag-name-hint${nameError ? ' tag-name-error' : ''}` : undefined}
-                disabled={isCreating}
+                aria-describedby={inline ? `tag-name-hint${nameError ? ' tag-name-error' : ''}${isCreating ? ' tag-name-busy' : ''}` : undefined}
+                disabled={!inline && isCreating}
+                readOnly={inline && isCreating}
                 maxLength={inline ? undefined : 50}
                 blockSize="md"
               />
