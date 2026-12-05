@@ -3,9 +3,7 @@ import { LibrarySearchForm } from './LibrarySearchForm';
 import { Button } from '@/components/ui/button';
 import { ButtonView } from '@/components/ui/button-view';
 import { Label } from '@/components/ui/label';
-import { ChipLabel } from '@/components/ui/chip-label';
-import { resolveTagChipColor } from '@/lib/tagColors';
-import { cn } from '@/lib/digital-agency/cn';
+import { BrowseTagChoice } from '../browse/BrowseTagChoice';
 import { BrowseDisclosure } from '../browse/BrowseDisclosure';
 import { BrowseTagFilter } from '../browse/BrowseTagFilter';
 
@@ -63,28 +61,7 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
                   <BrowseTagFilter label={labels.tagSearch} emptyLabel={labels.noMatchingTags} items={tags.map((tag) => {
                       const isSelected = selectedTagIds.includes(tag.id);
                       return { id: tag.id, name: tag.name, content: (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          data-library-tag={tag.id}
-                          onClick={onTagToggle ? () => onTagToggle(tag.id) : undefined}
-                          className={cn(
-                            'inline-flex min-h-11 max-w-full items-center rounded-8 transition-opacity focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:ring-2 focus-visible:ring-yellow-300',
-                            isSelected ? 'ring-2 ring-key-900 ring-offset-2' : 'hover:bg-solid-gray-50',
-                          )}
-                          aria-pressed={isSelected}
-                        >
-                          <ChipLabel
-                            variant={isSelected ? 'filled-1' : 'outlined'}
-                            color={resolveTagChipColor(tag.color)}
-                            className="block min-h-0 max-w-full text-oln-14N-100 [overflow-wrap:anywhere]"
-                          >
-                            {tag.name}
-                            {tag.video_count !== undefined && (
-                              <span className="ml-1">({tag.video_count})</span>
-                            )}
-                          </ChipLabel>
-                        </button>
+                        <BrowseTagChoice tag={tag} selected={isSelected} onToggle={onTagToggle} />
                       ) };
                     })} />
                 </>
