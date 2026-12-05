@@ -557,3 +557,18 @@ describe('useVideo', () => {
     })
   })
 })
+
+describe('YouTube recovery status updates', () => {
+  afterEach(() => { vi.useRealTimers() })
+  it('polls an automatic retry and stops once recovery is complete', async () => {
+    vi.useFakeTimers()
+    getVideo.mockResolvedValue({ id: 1, source_type: 'youtube', status: 'error', youtube_recovery: { automatic_retry_pending: true } })
+    renderHook(() => useVideo(1))
+    await act(async () => { await vi.waitFor(() => expect(getVideo).toHaveBeenCalledTimes(1)) })
+    getVideo.mockResolvedValue({ id: 1, source_type: 'youtube', status: 'completed', youtube_recovery: { automatic_retry_pending: false } })
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
+    expect(getVideo).toHaveBeenCalledTimes(2)
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
+    expect(getVideo).toHaveBeenCalledTimes(2)
+  })
+})

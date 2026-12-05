@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDecipheriv } from "node:crypto";
-import { decryptServerSecret, encryptServerSecret, encryptUserSecret, hasSecretEncryptionKey } from "../src/lib/secret-encryption";
+import { decryptUserSecret, decryptServerSecret, encryptServerSecret, encryptUserSecret, hasSecretEncryptionKey } from "../src/lib/secret-encryption";
 import type { Bindings } from "../src/types/bindings";
 
 const key = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)))
@@ -63,4 +63,13 @@ describe("server secret encryption", () => {
     for (const invalid of [undefined, "", "configured", "a".repeat(64), "?"])
       expect(hasSecretEncryptionKey({ USER_SECRET_ENCRYPTION_KEY: invalid })).toBe(false);
   });
+});
+
+it('decrypts existing user envelopes internally and rejects tampering without exposing content', async () => {
+  const encrypted = await encryptUserSecret(env, 'private-secret-canary');
+  expect(await decryptUserSecret(env, encrypted)).toBe('private-secret-canary');
+  const [version, nonce, payload] = encrypted.split('.');
+  const tampered = Buffer.from(payload, 'base64url'); tampered[0] ^= 1;
+  await expect(decryptUserSecret(env, `${version}.${nonce}.${tampered.toString('base64url')}`)).rejects.toThrow('User secret could not be decrypted');
+  await expect(decryptUserSecret(env, await encryptServerSecret(env, 'private-secret-canary', 'other-purpose'))).rejects.toThrow('User secret could not be decrypted');
 });

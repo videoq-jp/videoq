@@ -1,3 +1,4 @@
+import { importYoutubeDescription } from './youtube-description-import';
 import { extractYoutubeVideoId } from "../lib/youtube";
 import { requireFeature } from "../lib/deployment";
 import {
@@ -21,6 +22,7 @@ import { createVideoManagementService } from "../features/videos/management-serv
 export function videoManagementService(env: Bindings) {
   return createVideoManagementService({
     extractYoutubeVideoId,
+    importYoutubeDescription: (id, userId) => importYoutubeDescription(env, id, userId),
     list: (...args) => listVideosPage(env, ...args),
     detail: (...args) => getVideoDetail(env, ...args),
     createYoutube: (...args) => createYoutubeVideo(env, ...args),

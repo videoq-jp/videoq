@@ -9,6 +9,7 @@ export interface UploadScenario {
   result?: 'success' | 'pending' | 'error' | 'retry' | 'warning';
   progress?: number;
   error?: string;
+  warning?: string;
   errorParams?: Record<string, string | number>;
   compressing?: boolean;
   compressionSupported?: boolean;
@@ -74,7 +75,7 @@ function useUploadFixture(scenario: UploadScenario): ReturnType<typeof useVideoU
         throw new Error(uploadError);
       }
       setProgress(100); setSuccess(true);
-      if (scenario.result === 'warning') setWarning('videos.upload.warning.tagsFailed');
+      if (scenario.result === 'warning') setWarning(scenario.warning ?? 'videos.upload.warning.tagsFailed');
     },
   };
 }

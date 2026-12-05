@@ -300,3 +300,22 @@ export const FilePickerCancelled: Story = { async play(context) {
   await expect(context.canvas.getByRole('dialog')).toBeVisible();
   await expect(context.args.onClose).not.toHaveBeenCalled();
 } };
+
+async function descriptionWarning(context: Context, key: string) {
+  const dialog = await fillYoutube(context);
+  await waitFor(() => expect(i18n.exists('youtubeDescription:notice')).toBe(true));
+  await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.upload') }));
+  await expect(await dialog.findByText(i18n.t('videos.upload.success'))).toBeVisible();
+  await expect(await dialog.findByText(i18n.t(key))).toBeVisible();
+  await expect(context.args.onClose).not.toHaveBeenCalled();
+}
+export const YoutubeDescriptionUnavailable: Story = {
+  args: { autoCloseDelayMs: 2000 },
+  parameters: { uploadModal: { result: 'warning', warning: 'youtubeDescription:unavailable' } satisfies ModalScenario },
+  async play(context) { await descriptionWarning(context, 'youtubeDescription:unavailable'); },
+};
+export const YoutubeDescriptionTooLarge: Story = {
+  args: { autoCloseDelayMs: 2000 },
+  parameters: { uploadModal: { result: 'warning', warning: 'youtubeDescription:tooLarge' } satisfies ModalScenario },
+  async play(context) { await descriptionWarning(context, 'youtubeDescription:tooLarge'); },
+};

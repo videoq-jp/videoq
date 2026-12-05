@@ -50,6 +50,12 @@ RUN dnf install -y libstdc++ && dnf clean all \
 # Lambda base images can lag Amazon Linux security advisories.
 RUN dnf upgrade -y --releasever=latest && dnf clean all
 
+# DNF updates /usr/lib64, but AWS also bundles a separate SQLite under
+# /var/lang/lib. Preserve its SONAME paths while selecting the verified patched
+# RPM; a fresh Python process proves which native library it actually loads.
+COPY security/verify_lambda_sqlite.py /opt/videoq-runtime/sqlite/verify_lambda_sqlite.py
+RUN python /opt/videoq-runtime/sqlite/verify_lambda_sqlite.py --install
+
 COPY pyproject.toml uv.lock README.md ./
 COPY worker_python ./worker_python
 COPY handler.py ./

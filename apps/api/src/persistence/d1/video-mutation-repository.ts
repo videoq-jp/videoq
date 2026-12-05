@@ -1,3 +1,4 @@
+import { youtubeManualRetry, youtubeRecoveryJobId } from '../../domain/media/youtube-retry-policy';
 import {
   videoDeletionAllowed,
   videoCleanup,
@@ -5,7 +6,7 @@ import {
   videoTranscriptChanged,
 } from "../../domain/media/video-mutation";
 import { videoMutationDrizzleLogic } from "../video-mutation-policy-sql";
-import { and, eq, sql, exists, inArray } from "drizzle-orm";
+import { and, eq, sql, exists, inArray, not } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { createD1Connection } from "../../db/d1/connection";
 import { insertSelectFields, runD1Batch } from "../../db/d1/query-builders";
@@ -14,6 +15,7 @@ import {
   users,
   mutationReceipts as receipts,
   videoIndexVersions,
+  videoYoutubeRecovery as recovery,
   scenes,
   sceneStaging,
   sceneIndexRuns,
@@ -39,6 +41,7 @@ export function createD1VideoMutationRepository(
   database: D1Database,
   onIndexWork?: () => Promise<void>,
   deletionFence?: import("drizzle-orm").SQL,
+  clock: () => number = Date.now,
 ): VideoMutationRepository {
   const db = createD1Connection(database);
   const gate = (token: string) =>
@@ -56,24 +59,55 @@ export function createD1VideoMutationRepository(
     }
   };
   return {
+    async youtubeRecovery(videoId, userId) {
+      const [state] = await db.select({ manualAttempts: recovery.manualAttempts, manualAttemptTimes: recovery.manualAttemptTimes, manualWindowStartedAt: recovery.manualWindowStartedAt,
+        lastManualAttemptAt: recovery.lastManualAttemptAt, automaticAttempts: recovery.automaticAttempts,
+        automaticRetryPending: recovery.automaticRetryPending }).from(recovery).innerJoin(videos, eq(videos.id, recovery.videoId))
+        .where(and(eq(videos.id, videoId), eq(videos.userId, userId), eq(videos.sourceType, 'youtube')));
+      return state ?? null;
+    },
     async retryYoutube(videoId, userId) {
+      const [current] = await db.select({
+        generation: recovery.generation, manualAttempts: recovery.manualAttempts, manualAttemptTimes: recovery.manualAttemptTimes,
+        manualWindowStartedAt: recovery.manualWindowStartedAt, lastManualAttemptAt: recovery.lastManualAttemptAt,
+      }).from(videos).leftJoin(recovery, eq(recovery.videoId, videos.id))
+        .where(and(eq(videos.id, videoId), eq(videos.userId, userId), eq(videos.sourceType, 'youtube'), eq(videos.status, 'error')));
+      if (!current) return { accepted: false, taskId: null };
+      const decision = youtubeManualRetry(current.generation === null ? null : {
+        manualAttempts: current.manualAttempts!, manualAttemptTimes: current.manualAttemptTimes!, manualWindowStartedAt: current.manualWindowStartedAt!, lastManualAttemptAt: current.lastManualAttemptAt,
+      }, clock());
+      if (!decision.allowed) return { accepted: false, taskId: null, retryAfterSeconds: decision.retryAfterSeconds };
       const token = crypto.randomUUID();
-      const message = buildJobMessage('transcribe_video', { video_id: videoId });
+      const message = buildJobMessage('transcribe_video', { video_id: videoId }, youtubeRecoveryJobId(token, token));
       const dedupeKey = `job:${message.job_id}`;
+      const sameGeneration = current.generation === null
+        ? not(exists(db.select({ id: recovery.videoId }).from(recovery).where(eq(recovery.videoId, videoId))))
+        : exists(db.select({ id: recovery.videoId }).from(recovery).where(and(eq(recovery.videoId, videoId), eq(recovery.generation, current.generation))));
+      const next = { generation: token, ...decision.budget, automaticAttempts: 0, automaticRetryPending: false };
       const results = await runD1Batch(database, [
         db.insert(receipts).select(db.select(insertSelectFields(receipts, {
           token: sql`${token}`, kind: sql`'youtube_retry'`, resourceId: videos.id,
         })).from(videos).where(and(eq(videos.id, videoId), eq(videos.userId, userId),
-          eq(videos.sourceType, 'youtube'), eq(videos.status, 'error')))),
+          eq(videos.sourceType, 'youtube'), eq(videos.status, 'error'), sameGeneration))),
         db.update(videos).set({ status: 'pending', errorMessage: '' })
           .where(and(eq(videos.id, videoId), gate(token))),
+        db.insert(recovery).select(db.select(insertSelectFields(recovery, {
+          videoId: receipts.resourceId, generation: sql`${token}`,
+          manualAttemptTimes: sql`${JSON.stringify(next.manualAttemptTimes)}`, manualAttempts: sql`${next.manualAttempts}`, manualWindowStartedAt: sql`${next.manualWindowStartedAt}`,
+          lastManualAttemptAt: sql`${next.lastManualAttemptAt}`, automaticAttempts: sql`0`, automaticRetryPending: sql`0`,
+        })).from(receipts).where(eq(receipts.token, token)))
+          .onConflictDoUpdate({ target: recovery.videoId, set: next }),
+        db.insert(videoIndexVersions).select(db.select(insertSelectFields(videoIndexVersions, {
+          videoId: receipts.resourceId, revision: sql`${token}`,
+        })).from(receipts).where(eq(receipts.token, token)))
+          .onConflictDoUpdate({ target: videoIndexVersions.videoId, set: { revision: token } }),
         db.insert(externalTasks).select(db.select(insertSelectFields(externalTasks, {
           kind: sql`'sqs_job'`, payload: sql`${JSON.stringify({ message })}`, dedupeKey: sql`${dedupeKey}`,
         })).from(receipts).where(eq(receipts.token, token))),
         db.select({ id: externalTasks.id }).from(externalTasks).where(eq(externalTasks.dedupeKey, dedupeKey)),
         db.delete(receipts).where(eq(receipts.token, token)),
       ]);
-      const taskId = results[3].results[0] ? Number(results[3].results[0].id) : null;
+      const taskId = results[5].results[0] ? Number(results[5].results[0].id) : null;
       if (taskId !== null) await notify();
       return { accepted: taskId !== null, taskId };
     },

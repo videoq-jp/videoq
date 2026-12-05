@@ -119,3 +119,15 @@ describe('runUploadWorkflow', () => {
     expect(api.addTagsToVideo).toHaveBeenCalledExactlyOnceWith({ videoId: 42, tagIds: [1, 2] })
   })
 })
+
+
+it.each([['unavailable', 'youtubeDescription:unavailable'], ['too_large', 'youtubeDescription:tooLarge']] as const)('keeps YouTube registration successful while surfacing description status %s', async (status, warning) => {
+  const api = { uploadVideo: vi.fn(), createYoutubeVideo: vi.fn().mockResolvedValue({ ...baseVideo, youtube_description_import: status }), addTagsToVideo: vi.fn().mockResolvedValue({}) };
+  const upload = prepared({ source: 'youtube', youtubeUrl: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: 'Manual' });
+  expect(await runUploadWorkflow(upload, [1], api)).toBe(warning);
+  expect(api.addTagsToVideo).toHaveBeenCalledWith({ videoId: 42, tagIds: [1] });
+});
+it('reports both post-registration problems instead of hiding the description warning', async () => {
+  const api = { uploadVideo: vi.fn(), createYoutubeVideo: vi.fn().mockResolvedValue({ ...baseVideo, youtube_description_import: 'too_large' }), addTagsToVideo: vi.fn().mockRejectedValue(new Error('tags failed')) };
+  expect(await runUploadWorkflow(prepared({ source: 'youtube', youtubeUrl: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: '' }), [1], api)).toBe('youtubeDescription:tagsAndDescription');
+});

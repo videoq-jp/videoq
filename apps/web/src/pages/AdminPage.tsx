@@ -4,7 +4,7 @@ import { OnpremUserProvisioning, ResetUserAccessButton } from "@/components/auth
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
-import { adminInputSchemas } from '@videoq/trpc/admin';
+import { adminQuotaSettingsSchema, adminUsageSettingsSchema } from '@videoq/trpc/admin-user-limits';
 import { useAuth } from '@/hooks/useAuth';
 import { useI18nNavigate } from '@/lib/i18n';
 import type { AdminUser } from '@/lib/api';
@@ -45,10 +45,10 @@ import {
 const SECTION_CLASS = 'pt-8';
 const PAGE_SIZE = 20;
 
-const quotaFormSchema = adminInputSchemas['admin.patchQuota']
-  .omit({ id: true, quota_source: true }).required();
-const usageFormSchema = adminInputSchemas['admin.patchUsage']
-  .omit({ id: true, usage_period_start: true }).required();
+const quotaFormSchema = adminQuotaSettingsSchema
+  .omit({ quota_source: true }).required();
+const usageFormSchema = adminUsageSettingsSchema
+  .omit({ usage_period_start: true }).required();
 const QUOTA_ERRORS = {
   monthly_upload_limit_gb: 'admin.users.errors.invalidMonthlyUploadGb',
   storage_limit_gb: 'admin.users.errors.invalidStorageGb',
