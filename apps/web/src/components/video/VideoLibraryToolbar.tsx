@@ -84,7 +84,7 @@ export function VideoLibraryToolbar({ labels, searchQuery, searchIcon, sortContr
                           data-library-tag={tag.id}
                           onClick={onTagToggle ? () => onTagToggle(tag.id) : undefined}
                           className={cn(
-                            'max-w-full rounded-8 transition-opacity focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:ring-2 focus-visible:ring-yellow-300',
+                            'inline-flex min-h-11 max-w-full items-center rounded-8 transition-opacity focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:ring-2 focus-visible:ring-yellow-300',
                             isSelected ? 'ring-2 ring-key-900 ring-offset-2' : 'hover:bg-solid-gray-50',
                           )}
                           aria-pressed={isSelected}

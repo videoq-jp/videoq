@@ -290,3 +290,15 @@ Storybook ManyLongCoursesを320/360/390/430/768/1280/1440pxで確認。列数は
 移動ボタンの無効状態をaria-disabledで公開し、無効中のクリック／Enterによる再送信はハンドラーで拒否する。ネイティブdisabledでフォーカスを失うことを防ぎ、DOM移動でbodyへ外れた場合だけ同じ講座の同じ操作へ戻す。移動で操作が画面外になった場合は中央へスクロールし、Tab・Esc・他の場所へのポインター操作を始めた後はフォーカスを奪わない。SPA/RSCで同じフックを共用し、API権限や並び順保存は変更しない。
 
 Web全体2,339件、追加フック4件、SPA/RSCの操作関連27件が成功。型確認・SPA/RSC build、10経路の実描画と11経路JS上限も成功。320×568pxのego-browserでEnterによる移動後、同じ後へボタンがフォーカスされ、top296/bottom344pxで可視領域内に入ることを確認した。画像 /tmp/videoq-course-focus-fixed-320.png。初回全体テストは既存2件がネイティブdisabledを期待して失敗したため、aria-disabledの意味と無効中の再送拒否を検査するよう修正し、再実行を成功させた。
+
+### ズーム確認の実行環境と検査幅
+
+ネイティブ200%ズームについて、ego-browserの拡大ショートカットで倍率変更を観測できず、OS側のメニュー操作も試みた。ego liteとChromeの両方でComputer UseがcgWindowNotFoundとなり、操作可能なネイティブウィンドウを取得できなかった。ChromeのローカルStorybook検証タブは閉じた。ネイティブ200%ズームは引き続き未確認であり、viewport縮小と同一視しない。
+
+既存check-design.mjsの横はみ出し判定はinnerWidth基準で、モバイルの拡大レイアウトを見落とす可能性があるため、documentElement.clientWidthとの比較へ変更した。innerWidthも診断用に記録する。この変更だけで全DADS監査の成功とはしない。
+
+### ボタン・色・文字の追加照合
+
+2026-12-05にDADS v2.18.3のボタン使い方（2026-11-27）、タイポグラフィとカラーのアクセシビリティ（2026-08-05）を確認した。公式: https://design.digital.go.jp/dads/components/button/usage/ 、https://design.digital.go.jp/dads/foundations/typography/accessibility/ 、https://design.digital.go.jp/dads/foundations/color/accessibility/ 。ボタンは44 CSS px以上のターゲット領域、mdは最小96×48px。本文の行送りと文字変更への対応、サイズによらない文字4.5:1、非テキスト3:1を確認基準とする。
+
+タグ条件ボタンはチップ本体の寸法に依存していたため、外側の押下領域にmin-h-11を明示した。共通toolbarを使うSPA/RSCへ同じ変更が適用される。ego-browserの320px・30タグで全30ボタンが高さ44px以上（長文1件は78px）、横はみ出しなし、動画24カード保持を確認。画像 /tmp/videoq-tag-target-320.png。関連23テスト成功。全DADSのすべての適用仕様やネイティブズームの確認済みとはしない。

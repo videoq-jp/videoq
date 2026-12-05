@@ -30,7 +30,7 @@ try {
           const root = document.querySelector('#storybook-root');
           const title = root?.querySelector('main h1');
           return { phase: window.__STORYBOOK_PREVIEW__.currentRender.phase, title: title?.textContent, font: title && getComputedStyle(title).fontSize,
-            width: innerWidth, scrollWidth: document.documentElement.scrollWidth, contentLength: root?.textContent.length };
+            width: document.documentElement.clientWidth, innerWidth, scrollWidth: document.documentElement.scrollWidth, contentLength: root?.textContent.length };
         });
         if (metrics.phase !== 'finished') errors.push(`Render phase: ${metrics.phase}`);
         if (metrics.scrollWidth > metrics.width) errors.push(`Horizontal overflow: ${metrics.scrollWidth} > ${metrics.width}`);
