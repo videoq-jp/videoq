@@ -1,0 +1,54 @@
+{
+  "source": "5e31c363",
+  "fixture": "synthetic local API, normal SPA",
+  "results": [
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 1px, rgba(0, 0, 0, 0.3) 0px 1px 5px 0px",
+      "border": "1px solid rgb(148, 148, 148)",
+      "menuTop": 100.890625,
+      "headerBottom": 100.890625,
+      "backdrop": "rgba(0, 0, 0, 0)",
+      "focusReturned": true
+    },
+    {
+      "lang": "en",
+      "path": "/en/videos",
+      "width": 390,
+      "scrollWidth": 375,
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 1px, rgba(0, 0, 0, 0.3) 0px 1px 5px 0px",
+      "border": "1px solid rgb(148, 148, 148)",
+      "menuTop": 72,
+      "headerBottom": 72,
+      "backdrop": "rgba(0, 0, 0, 0)",
+      "focusReturned": true
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 1440,
+      "scrollWidth": 1425,
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 1px, rgba(0, 0, 0, 0.3) 0px 1px 5px 0px",
+      "border": "1px solid rgb(148, 148, 148)",
+      "menuTop": 100.890625,
+      "headerBottom": 100.890625,
+      "backdrop": "rgba(0, 0, 0, 0)",
+      "focusReturned": true
+    },
+    {
+      "lang": "ja",
+      "path": "/videos",
+      "width": 390,
+      "scrollWidth": 375,
+      "shadow": "rgba(0, 0, 0, 0.1) 0px 2px 8px 1px, rgba(0, 0, 0, 0.3) 0px 1px 5px 0px",
+      "border": "1px solid rgb(148, 148, 148)",
+      "menuTop": 72,
+      "headerBottom": 72,
+      "backdrop": "rgba(0, 0, 0, 0)",
+      "focusReturned": true
+    }
+  ]
+}
