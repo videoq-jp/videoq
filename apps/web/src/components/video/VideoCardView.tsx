@@ -38,10 +38,10 @@ export function StatusBadgeWithIcon({ status, label, className }: { status: stri
   );
 }
 
-export function VideoPlaceholder() {
+export function VideoPlaceholder({ className }: { className?: string } = {}) {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-solid-gray-200">
-      <svg className="h-8 w-8 text-solid-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className={cn('h-8 w-8 text-solid-gray-500', className)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -68,11 +68,11 @@ export function VideoCardView({ title, thumbnail, date, tags, tagContent, status
   </div>;
 }
 
-export function MissingVideoPlaceholder() {
+export function MissingVideoPlaceholder({ className }: { className?: string } = {}) {
   return (
         <div className="absolute inset-0 flex items-center justify-center">
           <svg
-            className="h-8 w-8 text-solid-gray-420"
+            className={cn('h-8 w-8 text-solid-gray-420', className)}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

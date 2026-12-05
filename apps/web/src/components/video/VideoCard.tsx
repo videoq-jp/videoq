@@ -91,10 +91,10 @@ function VideoThumbnail({
             src={apiClient.getVideoUrl(video.file)}
           />
         ) : (
-          <VideoPlaceholder />
+          <VideoPlaceholder className={decorative ? 'text-solid-gray-700' : undefined} />
         )
       ) : (
-        <MissingVideoPlaceholder />
+        <MissingVideoPlaceholder className={decorative ? 'text-solid-gray-700' : undefined} />
       )}
     </div>
   );

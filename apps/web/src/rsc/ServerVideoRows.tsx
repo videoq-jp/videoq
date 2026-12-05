@@ -10,7 +10,7 @@ export function ServerVideoRows({ videos, locale, t }: { videos: VideoListItem[]
   // Reuse element identities within this render only. Flight can reference the
   // same presentation instead of serializing each badge/placeholder per row.
   const statuses = new Map<string, ReactNode>(), tagGroups = new Map<string, ReactNode>();
-  const previewPlaceholder = <VideoPlaceholder />, missingPlaceholder = <MissingVideoPlaceholder />;
+  const previewPlaceholder = <VideoPlaceholder className="text-solid-gray-700" />, missingPlaceholder = <MissingVideoPlaceholder className="text-solid-gray-700" />;
   return <>{videos.map(video => {
     const status = getVideoDisplayStatus(video);
     if (!statuses.has(status)) statuses.set(status, <StatusBadgeWithIcon status={status} label={t(getStatusLabel(status))} className="text-std-16N-170" />);

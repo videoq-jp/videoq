@@ -52,6 +52,17 @@ export const YouTube: Story = {
   },
 };
 export const NoMedia: Story = { args: { video: { ...uploadedVideo, file: null, tags: [] } } };
+export const BrowseNoMedia: Story = {
+  args: { variant: 'browse', video: { ...uploadedVideo, file: null, tags: [] } },
+  play: async ({ canvas, canvasElement, args }) => {
+    const image = canvasElement.querySelector('[data-browse-image]')!;
+    const icon = image.querySelector('svg')!;
+    await expect(getComputedStyle(icon).color).toBe('rgb(77, 77, 77)');
+    await expect(getComputedStyle(image).backgroundColor).toBe('rgb(230, 230, 230)');
+    await expect(icon).toHaveAttribute('aria-hidden');
+    await expect(canvas.getByRole('link', { name: args.video.title })).toBeVisible();
+  },
+};
 export const MissingYouTubeId: Story = { args: { video: { ...youtubeVideo, youtube_video_id: null } } };
 export const Uploading: Story = { args: { video: { ...uploadedVideo, status: 'uploading', file: null } } };
 export const Pending: Story = { args: { video: { ...uploadedVideo, status: 'pending' } } };

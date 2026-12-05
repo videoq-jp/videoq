@@ -22,8 +22,8 @@ export function ServerVideoCard({ video, locale, t, presentation }: { video: Vid
   const mediaUrl = (file: string) => /^https?:\/\//.test(file) ? file : file.startsWith('/') ? `${api.origin}${file}` : `${api.origin}${api.pathname.replace(/\/$/, '')}/${file}`;
   const thumbnail = features.youtube && video.source_type === 'youtube' && video.youtube_video_id
     ? <div className="relative h-full w-full overflow-hidden bg-solid-gray-100"><img src={`https://img.youtube.com/vi/${encodeURIComponent(video.youtube_video_id)}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /></div>
-    : video.file ? <LibraryThumbnail src={mediaUrl(video.file)}>{presentation?.previewPlaceholder ?? <VideoPlaceholder />}</LibraryThumbnail>
-      : <div className="relative h-full w-full overflow-hidden bg-solid-gray-100">{presentation?.missingPlaceholder ?? <MissingVideoPlaceholder />}</div>;
+    : video.file ? <LibraryThumbnail src={mediaUrl(video.file)}>{presentation?.previewPlaceholder ?? <VideoPlaceholder className="text-solid-gray-700" />}</LibraryThumbnail>
+      : <div className="relative h-full w-full overflow-hidden bg-solid-gray-100">{presentation?.missingPlaceholder ?? <MissingVideoPlaceholder className="text-solid-gray-700" />}</div>;
   const status = getVideoDisplayStatus(video);
   return <BrowseCard kind="video" title={video.title} primaryLink={<ApplicationLink to={localizedPath(`/videos/${video.id}`, locale)} />} image={thumbnail}
     metadata={<BrowseVideoMetadata date={<LocalizedTime iso={video.uploaded_at} locale={locale} format="video" />} tags={video.tags} tagContent={presentation?.tagContent} moreLabel={t('videos.list.moreTags', { count: (video.tags?.length ?? 0) - 2 })} />}

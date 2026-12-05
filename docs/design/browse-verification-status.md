@@ -14,6 +14,8 @@
 
 ローカルの記録は `/tmp/videoq-final-702-{coverage,story,types,lint,build,budget,rsc}.log` と `/tmp/videoq-final-702-node-fixed.log`。最初のHTTP検査は旧名の期待値で25/26件だったため、その失敗を修正前の記録として区別する。
 
+この全体検査後、動画カードの代替画像アイコンを閲覧画面だけ濃い色へ変更した。関連単体18件・VideoCard Storybook16件（1件追加）・型検査・対象Lint・通常SPA／RSCビルド・11経路の既存JS予算・Node HTTP26件が成功。ログは `/tmp/videoq-icon-contrast-{unit,story,types,lint,build,budget,rsc,node}.log`。この後続変更を含む全体Storybook917件の再実行はまだしていない。配色の根拠と適用境界は[基本デザイン照合](dads-browse-foundations-review.md)に記録した。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |
