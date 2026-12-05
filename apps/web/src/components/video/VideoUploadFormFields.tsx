@@ -16,6 +16,7 @@ const acceptedVideoTypes = Object.keys(VIDEO_UPLOAD_TYPES).join(',');
 interface VideoUploadFormFieldsProps {
   inline?: boolean;
   fieldErrors?: Record<string, string>;
+  selectedFileName?: string | null;
   transcriptionLanguage?: TranscriptionLanguage | 'auto';
   setTranscriptionLanguage?: (language: TranscriptionLanguage | 'auto') => void;
   title: string;
@@ -46,6 +47,7 @@ interface VideoUploadFormFieldsProps {
 export function VideoUploadFormFields({
   inline = false,
   fieldErrors = {},
+  selectedFileName,
   transcriptionLanguage = 'auto',
   setTranscriptionLanguage,
   title,
@@ -78,7 +80,12 @@ export function VideoUploadFormFields({
 
   return (
     <>
-      <div className="flex flex-col gap-2">
+      {inline && isUploading && <section aria-labelledby="upload-selected-file-label" className="space-y-2">
+        <p id="upload-selected-file-label" className="font-bold">{t('videos.upload.fieldLabels.file')}</p>
+        <p className="[overflow-wrap:anywhere]">{selectedFileName ?? t('common.notProvided')}</p>
+        <SupportText>{t('common.labels.uploadingReadOnly')}</SupportText>
+      </section>}
+      <div hidden={inline && isUploading} className="flex flex-col gap-2 [&[hidden]]:hidden">
         <Label htmlFor="file">
           {t(inline ? 'videos.upload.fieldLabels.file' : 'videos.upload.fileLabel')}
           <RequirementBadge>{inline && '※'}{t('common.labels.required')}</RequirementBadge>

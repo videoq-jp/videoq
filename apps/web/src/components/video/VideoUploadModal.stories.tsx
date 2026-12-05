@@ -360,6 +360,13 @@ export const InlineUploading: Story = {
     const panel = await fillFile(context);
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.compression.submit') }));
     await assertInlineMetadataReadOnly(context);
+    await expect(panel.getByRole('region', { name: i18n.t('videos.upload.fieldLabels.file') })).toHaveTextContent(fileName);
+    const file = panel.getByLabelText<HTMLInputElement>(i18n.t('videos.upload.fieldLabels.file'), { exact: false, selector: 'input' });
+    await expect(file).not.toBeVisible();
+    await expect(file.files?.[0]?.name).toBe(fileName);
+    const selected = within(panel.getByRole('group', { name: i18n.t('tags.selector.label') }));
+    await expect(selected.queryByRole('checkbox')).not.toBeInTheDocument();
+    await expect(selected.getByText(i18n.t('tags.selector.noneSelected'))).toBeVisible();
   },
 };
 export const InlineYoutubeImportingEnglishMobile: Story = {
@@ -368,8 +375,13 @@ export const InlineYoutubeImportingEnglishMobile: Story = {
   parameters: { uploadModal: { result: 'pending' } satisfies ModalScenario },
   async play(context) {
     const panel = await fillYoutube(context);
+    await context.userEvent.click(panel.getByRole('checkbox', { name: tags[0].name }));
     await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.upload') }));
     await assertInlineMetadataReadOnly(context);
+    const selected = within(panel.getByRole('group', { name: i18n.t('tags.selector.label') }));
+    await expect(selected.queryByRole('checkbox')).not.toBeInTheDocument();
+    await expect(selected.getByText(tags[0].name, { exact: true })).toBeVisible();
+    await expect(uploadRequest).toHaveBeenCalledWith(expect.objectContaining({ tagIds: [tags[0].id] }));
   },
 };
 export const Success: Story = { async play(context) {

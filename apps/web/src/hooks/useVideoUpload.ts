@@ -18,6 +18,7 @@ import {
 } from '@/lib/videoUpload';
 
 interface UseVideoUploadReturn {
+  selectedFileName: string | null;
   transcriptionLanguage: TranscriptionLanguage | 'auto';
   setTranscriptionLanguage: (language: TranscriptionLanguage | 'auto') => void;
   sourceMode: UploadSourceMode;
@@ -242,6 +243,7 @@ export function useVideoUpload(): UseVideoUploadReturn {
   }, [sourceMode, youtubeUrl, title, description, file, user, tagIds, uploadMutation, compressionPreset, transcriptionLanguage]);
 
   return {
+    selectedFileName: file?.name ?? null,
     transcriptionLanguage,
     setTranscriptionLanguage: setLanguageOverride,
     sourceMode,

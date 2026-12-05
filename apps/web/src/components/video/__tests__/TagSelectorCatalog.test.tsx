@@ -2,6 +2,22 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { TagSelector } from '../TagSelector'
 import { useState } from 'react'
 
+it('shows pending selected values without treating unavailable names as an empty selection', () => {
+  const toggle = vi.fn()
+  const create = vi.fn()
+  const tags = [{ id: 1, name: 'Selected tag', color: 'blue', created_at: '2026-12-05' }]
+  const { rerender } = render(<TagSelector browse processing tags={tags} selectedTagIds={[1, 2]} onToggle={toggle} onCreateNew={create} />)
+  expect(screen.getByText('Selected tag')).toBeVisible()
+  expect(screen.getByText(/tags.selector.selectedUnavailable/)).toBeVisible()
+  expect(screen.queryByText('tags.selector.noneSelected')).not.toBeInTheDocument()
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  rerender(<TagSelector browse tags={tags} selectedTagIds={[1, 2]} onToggle={toggle} onCreateNew={create} />)
+  expect(screen.getByRole('checkbox', { name: 'Selected tag' })).toBeChecked()
+  expect(toggle).not.toHaveBeenCalled()
+  expect(create).not.toHaveBeenCalled()
+})
+
 it('preserves an outside focus target and selected tags when reloading finishes', async () => {
   let finish!: (success: boolean) => void
   const retry = vi.fn(() => new Promise<boolean>(resolve => { finish = resolve }))

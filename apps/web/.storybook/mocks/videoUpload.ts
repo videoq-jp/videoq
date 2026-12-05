@@ -43,6 +43,7 @@ function useUploadFixture(scenario: UploadScenario): ReturnType<typeof useVideoU
     setCompressionPreset('1080p'); setIsCompressing(false);
   }, []);
   return {
+    selectedFileName: file?.name ?? null,
     transcriptionLanguage, setTranscriptionLanguage,
     sourceMode, youtubeUrl, title, description, tagIds, isUploading, progress, error, success, warning,
     compressionPreset, setCompressionPreset, isCompressing,

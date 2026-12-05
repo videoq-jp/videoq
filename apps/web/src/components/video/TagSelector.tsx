@@ -9,6 +9,7 @@ import { useId, useRef, useState } from 'react';
 import { BrowseProgress } from './BrowseProgress';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { Checkbox } from '@/components/ui/checkbox';
+import { SupportText } from '@/components/ui/support-text';
 
 interface TagSelectorProps {
   tags: Tag[];
@@ -17,6 +18,7 @@ interface TagSelectorProps {
   onCreateNew?: () => void;
   disabled?: boolean;
   browse?: boolean;
+  processing?: boolean;
   catalog?: { loading: boolean; error: string | null; retry: () => Promise<boolean> };
 }
 
@@ -27,6 +29,7 @@ export function TagSelector({
   onCreateNew,
   disabled = false,
   browse = false,
+  processing = false,
   catalog,
 }: TagSelectorProps) {
   const { t } = useTranslation();
@@ -36,6 +39,8 @@ export function TagSelector({
   const retryButton = useRef<HTMLButtonElement>(null);
   const [retrying, setRetrying] = useState(false);
   const pending = !!catalog?.loading || retrying;
+  const selectedTags = tags.filter(tag => selectedTagIds.includes(tag.id));
+  const missingSelected = new Set(selectedTagIds).size - selectedTags.length;
   const retry = async () => {
     if (!catalog || pending) return;
     setRetrying(true);
@@ -53,7 +58,7 @@ export function TagSelector({
         <Label id={browse ? labelId : undefined} size="sm" className="text-solid-gray-700">
           {t('tags.selector.label')}
         </Label>
-        {onCreateNew && (
+        {onCreateNew && !(browse && processing) && (
           <Button
             type="button"
             variant="text"
@@ -70,7 +75,12 @@ export function TagSelector({
       {pending && <div id={pendingId}><BrowseProgress inline label={t('tags.selector.loading')} /></div>}
       {(catalog?.error || retrying) && <Button ref={retryButton} type="button" variant="outline" aria-disabled={pending} aria-busy={pending}
         aria-describedby={pending ? pendingId : undefined} onClick={() => { void retry(); }}>{t('tags.selector.retry')}</Button>}
-      {(tags.length > 0 || !(pending || catalog?.error)) && <div className={cn('flex flex-wrap gap-2 overflow-y-auto rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-2', browse ? 'max-h-64' : 'max-h-40')}>
+      {browse && processing ? <div className="space-y-2 text-std-16N-170">
+        <SupportText>{t('common.labels.uploadingReadOnly')}</SupportText>
+        {selectedTags.length > 0 && <ul className="list-disc space-y-1 pl-6 [overflow-wrap:anywhere]">{selectedTags.map(tag => <li key={tag.id}>{tag.name}</li>)}</ul>}
+        {selectedTagIds.length === 0 && <p>{t('tags.selector.noneSelected')}</p>}
+        {missingSelected > 0 && <p>{t('tags.selector.selectedUnavailable', { count: missingSelected })}</p>}
+      </div> : (tags.length > 0 || !(pending || catalog?.error)) && <div className={cn('flex flex-wrap gap-2 overflow-y-auto rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-2', browse ? 'max-h-64' : 'max-h-40')}>
         {tags.length === 0 ? (
           <p className="text-std-17N-170 text-solid-gray-600">{t('tags.selector.noTags')}</p>
         ) : (

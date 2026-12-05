@@ -73,6 +73,8 @@
       "label": "タグ",
       "createNew": "新規タグ作成",
       "noTags": "利用可能なタグがありません",
+      "noneSelected": "タグは選択していません。",
+      "selectedUnavailable": "選択したタグのうち{{count}}件は名前を取得できません。",
       "loading": "タグを読み込んでいます…",
       "loadFailed": "タグを読み込めませんでした。",
       "retry": "タグを再取得"

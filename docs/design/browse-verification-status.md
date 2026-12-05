@@ -28,6 +28,8 @@
 
 処理中の言語・品質・タグ作成の色は、選択済みの値と理由を本文で示す構成へ変更した。関連単体33件・Storybook75件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-processing-choices-unit-final.log`、`/tmp/videoq-processing-choices-story-fixed.log` と `/tmp/videoq-processing-choices-{types,lint,build,budget,rsc,node}.log`。最初のStorybookでは新しい言語regionにより名前なしregion取得が曖昧になったため、アップロードフォームの名前を指定して検証した。言語の処理後の選択UI復帰も単体で確認。ファイル入力・タグ選択・操作ボタンと実機の残件は維持する。
 
+処理中のファイル名・タグ選択も本文表示へ変更した。実フックを含む単体68件・Storybook72件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。ログは `/tmp/videoq-pending-selection-unit-verified.log`、`/tmp/videoq-pending-selection-story-final.log`、`/tmp/videoq-pending-selection-types-final.log` と `/tmp/videoq-pending-selection-{lint,build,budget,rsc,node}.log`。追加した元ファイル名の公開プロパティに合わせてフックの戻り型とfixtureも更新した。元ファイル入力は非表示でDOMとFileListを保持し、処理後の再試行を妨げない。タグ未選択と選択した名前の取得不能を区別し、処理後は保持したIDで選択UIへ戻る。操作ボタン・実機・読み上げの残件は維持する。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

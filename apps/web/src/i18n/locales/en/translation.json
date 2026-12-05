@@ -73,6 +73,8 @@
       "label": "Tags",
       "createNew": "Create new tag",
       "noTags": "No available tags",
+      "noneSelected": "No tags selected.",
+      "selectedUnavailable": "Names unavailable for selected tags: {{count}}.",
       "loading": "Loading tags…",
       "loadFailed": "Tags could not be loaded.",
       "retry": "Reload tags"

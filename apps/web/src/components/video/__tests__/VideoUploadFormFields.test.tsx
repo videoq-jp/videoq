@@ -85,13 +85,21 @@ describe('VideoUploadFormFields', () => {
   })
 
   it('should call handleFileChange when file changes', () => {
-    render(<VideoUploadFormFields {...defaultProps} />)
+    const { rerender } = render(<VideoUploadFormFields {...defaultProps} inline />)
     
-    const fileInput = screen.getByLabelText(/videos.upload.fileLabel/)
+    const fileInput = screen.getByLabelText<HTMLInputElement>(/videos.upload.fieldLabels.file/)
     const file = new File(['content'], 'test.mp4', { type: 'video/mp4' })
     fireEvent.change(fileInput, { target: { files: [file] } })
     
     expect(defaultProps.handleFileChange).toHaveBeenCalled()
+    rerender(<VideoUploadFormFields {...defaultProps} inline isUploading selectedFileName={file.name} />)
+    expect(fileInput).not.toBeVisible()
+    expect(fileInput.files?.[0]).toBe(file)
+    expect(screen.getByRole('region', { name: 'videos.upload.fieldLabels.file' })).toHaveTextContent(file.name)
+    rerender(<VideoUploadFormFields {...defaultProps} inline />)
+    expect(screen.getByLabelText(/videos.upload.fieldLabels.file/)).toBe(fileInput)
+    expect(fileInput).toBeEnabled()
+    expect(fileInput.files?.[0]).toBe(file)
   })
 
   it('should display error message', () => {

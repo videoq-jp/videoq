@@ -81,6 +81,7 @@ describe('useVideoUpload', () => {
     const { result } = renderHook(() => useVideoUpload())
 
     expect(result.current.title).toBe('')
+    expect(result.current.selectedFileName).toBeNull()
     expect(result.current.description).toBe('')
     expect(result.current.isUploading).toBe(false)
     expect(result.current.error).toBeNull()
@@ -97,6 +98,7 @@ describe('useVideoUpload', () => {
     vi.mocked(apiClient.uploadVideo).mockResolvedValue({ id: 1 } as never)
     const { result } = renderHook(() => useVideoUpload())
     act(() => result.current.handleFileChange({ target: { files: [source] } } as unknown as React.ChangeEvent<HTMLInputElement>))
+    expect(result.current.selectedFileName).toBe(source.name)
     expect(result.current.error).toBeNull()
     act(() => result.current.setCompressionPreset('1080p'))
     expect(result.current.error).toBeNull()

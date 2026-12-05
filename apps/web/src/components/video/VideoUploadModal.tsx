@@ -43,6 +43,7 @@ interface VideoUploadModalProps {
  */
 export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inline = false }: VideoUploadModalProps) {
   const {
+    selectedFileName,
     transcriptionLanguage,
     setTranscriptionLanguage,
     sourceMode,
@@ -206,6 +207,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                   {sourceMode === 'file' ? (
                     <VideoUploadFormFields
                       inline={inline}
+                      selectedFileName={selectedFileName}
                       fieldErrors={fieldErrors}
                       transcriptionLanguage={transcriptionLanguage}
                       setTranscriptionLanguage={setTranscriptionLanguage}
@@ -297,6 +299,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                   )}
 
                   <TagSelector
+                    processing={inline && isUploading}
                     browse={inline}
                     catalog={inline ? { loading: tagsLoading, error: tagsLoadError, retry: async () => (await refetchTags()).isSuccess } : undefined}
                     tags={tags}
