@@ -352,9 +352,9 @@ async function assertInlineMetadataReadOnly(context: Context) {
     await expect(getComputedStyle(field).borderStyle).toBe('dashed');
   }
   await context.userEvent.tab();
-  await expect(panel.getByRole('button', { name: i18n.t('common.actions.cancel') })).toHaveFocus();
+  await expect(panel.getAllByRole<HTMLButtonElement>('button').find(button => button.type === 'submit')).toHaveFocus();
   await context.userEvent.tab();
-  await expect(panel.getAllByRole('button').at(-1)).toHaveFocus();
+  await expect(panel.getByRole('button', { name: i18n.t('common.actions.cancel') })).toHaveFocus();
   for (const button of panel.getAllByRole<HTMLButtonElement>('button')) {
     await expect(button).not.toBeDisabled();
     await expect(button).toHaveAttribute('aria-disabled', 'true');

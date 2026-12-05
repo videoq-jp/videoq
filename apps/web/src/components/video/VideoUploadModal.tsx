@@ -1,3 +1,4 @@
+import { BrowseFormActions } from './BrowseFormActions';
 import { BrowseFormSurface } from './BrowseFormSurface';
 import { features } from "@/lib/deployment";
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -317,13 +318,10 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
 
             <DialogActions>
               {inline && (isUploading || (sourceMode === 'file' && !compressionSupported)) && <SupportText id={actionHintId}>{t(isUploading ? 'common.labels.uploadingReadOnly' : 'videos.upload.compression.unsupported')}</SupportText>}
-              <div className="flex flex-wrap justify-end gap-3">
-                <Button type="button" variant={inline ? "text" : "outline"} onClick={isCompressing ? cancelCompression : handleClose} disabled={!inline && isUploading && !isCompressing} aria-disabled={inline && isUploading && !isCompressing || undefined} aria-describedby={inline && isUploading && !isCompressing ? actionHintId : undefined}>
+              <BrowseFormActions inline={inline} legacyClassName="flex flex-wrap justify-end gap-3" cancel={<Button type="button" variant={inline ? "text" : "outline"} onClick={isCompressing ? cancelCompression : handleClose} disabled={!inline && isUploading && !isCompressing} aria-disabled={inline && isUploading && !isCompressing || undefined} aria-describedby={inline && isUploading && !isCompressing ? actionHintId : undefined}>
                   {t(isCompressing ? 'videos.upload.compression.cancel' : 'common.actions.cancel')}
-                </Button>
-                <VideoUploadButton variant={inline && isCreateDialogOpen ? "outline" : "solid"} inline={inline} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing}
-                  disabled={sourceMode === 'file' && !compressionSupported} compressionSelected={sourceMode === 'file'} progress={progress} />
-              </div>
+                </Button>} action={<VideoUploadButton variant={inline && isCreateDialogOpen ? "outline" : "solid"} inline={inline} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing}
+                  disabled={sourceMode === 'file' && !compressionSupported} compressionSelected={sourceMode === 'file'} progress={progress} />} />
             </DialogActions>
           </form>
         </DialogContent>

@@ -1,3 +1,4 @@
+import { BrowseFormActions } from './BrowseFormActions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -214,8 +215,7 @@ export function VideoUploadFormFields({
         renderButtons ? (
           renderButtons()
         ) : showCancelButton ? (
-          <div className="flex gap-2">
-            <Button
+          <BrowseFormActions inline={inline} legacyClassName="flex gap-2" cancel={<Button
               type="button"
               variant={inline ? "text" : "outline"}
               onClick={onCancel}
@@ -225,9 +225,7 @@ export function VideoUploadFormFields({
               className={cancelButtonClassName}
             >
               {t('common.actions.cancel')}
-            </Button>
-            <VideoUploadButton inline={inline && !disabled} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth className="flex-1" />
-          </div>
+            </Button>} action={<VideoUploadButton inline={inline && !disabled} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth className="flex-1" />} />
         ) : (
           <VideoUploadButton inline={inline && !disabled} unavailableDescriptionId={actionHintId} isUploading={isUploading} isCompressing={isCompressing} compressionSelected progress={progress} disabled={disabled || (Boolean(setCompressionPreset) && !compressionSupported)} fullWidth />
         )
