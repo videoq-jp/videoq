@@ -68,7 +68,9 @@ ego-browserの実ChromiumでLinkHistory Storyの別文書リンクをクリッ�
 | BrowseCard | 外形と主リンクrounded-8、画像は上2角rounded-t-8。影を付けずborder-solid-gray-600で境界を示す。hoverでも高さを変えない |
 | ページ内フォーム | BrowseFormSurfaceは通常のsectionで、独自の影・シェードなし。各入力はInput/Textareaのrounded-8と境界線。ラジオと色見本の円形は役割を分ける |
 | 言語メニュー | LanguageSelectorMenuのrounded-8・border-solid-gray-420・shadow-1を保持。親ヘッダーとの重なりは最終画面確認も必要 |
-| 閲覧シェルの開閉メニュー | AppNavのsite-header-dropdownは半透明白と影、上辺のみborder。背景のbg-black/20と非モーダル操作の関係、強制カラー時の全周境界をさらに照合する必要がある。全準拠とは判定しない |
+| 閲覧シェルの開閉メニュー | AppNavのsite-header-dropdownは半透明白と影。閲覧シェルに限定して全周1px境界を追加し、強制カラー時はCanvasTextで示す。背景のbg-black/20と非モーダル操作の関係はさらに照合する必要がある。全準拠とは判定しない |
 | ダークモード | この変更に新しいダーク配色を導入していない。既存ライトの見た目をダーク対応済みとは扱わない |
 
 CSSのz-indexの数値を、そのままDADSの高さレベル番号と見なさない。公開ページとチャットで共有するヘッダーCSSの変更は、閲覧シェルに限定できるかを先に確認する。
+
+境界追加後のAppNav関連Storybook21件・型チェック・対象Lintが成功。追加のBrowseMenuBoundaryではスマホ幅で全4辺の1px境界とEscape後の起点フォーカスを確認した。forced-colorsのCSS指定は追加したが、この時点では実際の強制カラー画面の証拠は未取得である。直前のc4b1ffec時点の全単体2371件・Storybook910件、SPA/RSC build・10経路描画・11経路JS上限・Node HTTP24件の成功と、この追加分の個別検証を区別する。

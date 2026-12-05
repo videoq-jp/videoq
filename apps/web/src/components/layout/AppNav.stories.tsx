@@ -87,6 +87,23 @@ export const Administrator: Story = {
   },
 };
 export const ActiveCourses: Story = { args: { activePage: 'courses' }, parameters: { pathname: '/videos/courses' } };
+export const BrowseMenuBoundary: Story = {
+  args: { navigationMode: 'sidebar' },
+  globals: { viewport: { value: 'mobile', isRotated: false } },
+  async play({ canvasElement, userEvent }) {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: menuName });
+    await userEvent.click(trigger);
+    const panel = menuPanel(canvasElement, trigger);
+    const style = getComputedStyle(panel);
+    for (const width of [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth]) {
+      await expect(width).toBe('1px');
+    }
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveFocus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  },
+};
 export const ActiveSettings: Story = { args: { activePage: 'settings' }, parameters: { pathname: '/settings' } };
 export const ActivePricing: Story = { args: { activePage: 'pricing' }, parameters: { pathname: '/pricing' } };
 export const DesktopMenu: Story = {

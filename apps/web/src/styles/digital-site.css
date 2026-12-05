@@ -130,6 +130,10 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: poi
 .site-header-browse .site-header-nav { min-width: 0; max-width: 100%; flex-wrap: wrap; }
 .site-header-browse .site-header-toggle { max-width: 100%; text-wrap: wrap; }
 .site-header-browse .site-header-toggle > span:not(.site-header-toggle-icon):lang(ja) { min-width: 0; }
+.site-header-browse .site-header-dropdown { border: 1px solid var(--color-solid-gray-420); }
+@media (forced-colors: active) {
+  .site-header-browse .site-header-dropdown { border-color: CanvasText; }
+}
 /* The visible label may be compact; the actual target still meets 44 CSS px. */
 .site-header-browse .site-header-item,
 .site-header-browse .site-header-language-menu [data-slot="language-selector-menu-item"] { min-height: 2.75rem; }
