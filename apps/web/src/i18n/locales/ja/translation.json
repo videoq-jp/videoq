@@ -511,6 +511,8 @@
       "nameLabel": "講座名",
       "nameRequired": "講座名を入力してください。",
       "namePlaceholder": "講座名",
+      "nameHint": "{{max}}文字以内で入力してください。",
+      "descriptionHint": "講座の内容が分かる概要を入力してください。",
       "descriptionLabel": "説明",
       "descriptionPlaceholder": "説明（任意）",
       "createError": "講座の作成に失敗しました",

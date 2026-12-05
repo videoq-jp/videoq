@@ -15,6 +15,7 @@ import {
   useDialog,
 } from '@/components/ui/dialog';
 import { useTranslation } from 'react-i18next';
+import { MAX_COURSE_NAME_LENGTH } from '@videoq/domain/course-name';
 
 interface VideoCourseCreateModalProps {
   isOpen: boolean;
@@ -103,6 +104,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 {t('videos.courses.nameLabel')}
                 <span aria-hidden="true" className="ml-1 text-error-1">※{t('common.labels.required')}</span>
               </Label>
+              {inline && <SupportText id={nameId + '-hint'}>{t('videos.courses.nameHint', { max: MAX_COURSE_NAME_LENGTH })}</SupportText>}
               <Input
                 id={nameId}
                 ref={nameInput}
@@ -115,8 +117,9 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 disabled={isCreating}
                 autoFocus={!inline}
                 className="w-full"
+                maxLength={inline ? MAX_COURSE_NAME_LENGTH : undefined}
               />
-              <SupportText id={nameId + '-hint'}>{t('videos.courses.namePlaceholder')}</SupportText>
+              {!inline && <SupportText id={nameId + '-hint'}>{t('videos.courses.namePlaceholder')}</SupportText>}
               {nameError && <p id={nameId + '-error'} role="alert" className="text-std-16N-170 text-error-1">＊{t('videos.courses.nameRequired')}</p>}
             </div>
 
@@ -127,6 +130,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                   ※{t('common.labels.optional')}
                 </span>
               </Label>
+              {inline && <SupportText id={descriptionId + '-hint'}>{t('videos.courses.descriptionHint')}</SupportText>}
               <Input
                 id={descriptionId}
                 type="text"
@@ -136,7 +140,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 disabled={isCreating}
                 className="w-full"
               />
-              <SupportText id={descriptionId + '-hint'}>{t('videos.courses.descriptionPlaceholder')}</SupportText>
+              {!inline && <SupportText id={descriptionId + '-hint'}>{t('videos.courses.descriptionPlaceholder')}</SupportText>}
             </div>
           </div>
         </DialogBody>

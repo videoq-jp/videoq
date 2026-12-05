@@ -243,7 +243,11 @@ export const CreateCourseDialog: Story = {
     const dialog = await canvas.findByRole('region', { name: i18n.t('videos.courses.createTitle') });
     await expect(dialog).toBeVisible();
     await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
-    await expect(within(dialog).getAllByRole('textbox')[0]).toHaveAccessibleDescription();
+    const name = within(dialog).getAllByRole('textbox')[0];
+    await expect(name).toHaveAccessibleDescription(i18n.t('videos.courses.nameHint', { max: 255 }));
+    await expect(name).toHaveAttribute('maxlength', '255');
+    const hint = within(dialog).getByText(i18n.t('videos.courses.nameHint', { max: 255 }));
+    await expect(hint.getBoundingClientRect().bottom).toBeLessThanOrEqual(name.getBoundingClientRect().top);
   },
 };
 export const CreateCourseDialogMobile: Story = { ...CreateCourseDialog, globals: { viewport: { value: 'mobile', isRotated: false } } };

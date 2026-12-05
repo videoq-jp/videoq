@@ -513,6 +513,8 @@
       "nameLabel": "Course name",
       "nameRequired": "Enter a course name.",
       "namePlaceholder": "Course name",
+      "nameHint": "Enter up to {{max}} characters.",
+      "descriptionHint": "Add a summary to help identify this course.",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Optional description",
       "createError": "Failed to create course",
