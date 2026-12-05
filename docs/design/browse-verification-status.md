@@ -20,6 +20,8 @@
 
 ページ内タグ作成・名前変更はmaxlengthで切り捨てず、保存時に50文字上限と超過文字数を説明する方式へ変更した。関連単体21件、Storybook47件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-tag-length-{unit,types,lint,build,budget,rsc,node}.log` と `/tmp/videoq-tag-length-story-final.log`。52文字の貼り付け保持・未送信・説明・訂正後保存を検証。動画タイトル・講座名・処理中disabledと実IMEは引き続き未達である。
 
+その後、ページ内のファイル／YouTubeタイトルと講座名も、maxlengthで切り捨てず送信時に255上限・超過数を説明する方式へ変更した。関連単体51件・Storybook71件、型検査・対象Lint・通常SPA／RSCビルド・既存11経路のJS予算・Node HTTP26件が成功。記録は `/tmp/videoq-title-length-{unit,story,types,lint,build,budget,rsc,node}.log`。260文字の貼り付け保持とAPI未送信、YouTube／講座の訂正後送信を検証した。これで上段のタイトル・講座名のmaxlength対応を補うが、処理中のdisabledと実IMEは未達のままである。
+
 ## 実ブラウザーの証拠
 
 | 製品ソース | 範囲と記録 | 検証の限界 |

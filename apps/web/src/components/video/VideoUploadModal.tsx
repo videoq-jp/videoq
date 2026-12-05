@@ -159,6 +159,13 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
               });
             } : undefined}
             onSubmit={(e) => {
+              if (inline && title.trim().length > MAX_VIDEO_TITLE_LENGTH) {
+                e.preventDefault();
+                const id = sourceMode === 'youtube' ? 'youtube-title' : 'title';
+                setFieldErrors(current => ({ ...current, [id]: t('videos.upload.validation.titleTooLong', { max: MAX_VIDEO_TITLE_LENGTH, excess: title.trim().length - MAX_VIDEO_TITLE_LENGTH }) }));
+                e.currentTarget.querySelector<HTMLInputElement>(`#${id}`)?.focus();
+                return;
+              }
               // The hook has already exposed mutation errors through `error`.
               void handleSubmit(e).catch(() => undefined);
             }}
@@ -259,7 +266,6 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inl
                           disabled={isUploading}
                           blockSize="md"
                           required
-                          maxLength={inline ? MAX_VIDEO_TITLE_LENGTH : undefined}
                           isError={inline && !!fieldErrors['youtube-title']}
                           aria-describedby={inline ? `youtube-title-hint${fieldErrors['youtube-title'] ? ' youtube-title-error' : ''}` : undefined}
                         />

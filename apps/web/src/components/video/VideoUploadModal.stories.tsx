@@ -139,6 +139,17 @@ export const InlineYoutubeValidation: Story = {
     await context.userEvent.clear(url);
     await context.userEvent.type(url, youtubeUrl);
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await context.userEvent.clear(title);
+    const overlong = 'あ'.repeat(260);
+    await context.userEvent.paste(overlong);
+    await expect(title).toHaveValue(overlong);
+    await expect(title).not.toHaveAttribute('maxlength');
+    await context.userEvent.click(submit);
+    await expect(title).toHaveFocus();
+    await expect(title).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.titleTooLong', { max: 255, excess: 5 })));
+    await expect(uploadRequest).not.toHaveBeenCalled();
+    await context.userEvent.clear(title);
+    await context.userEvent.type(title, 'Draft title');
     await context.userEvent.click(submit);
     await waitFor(() => expect(uploadRequest).toHaveBeenCalledTimes(1));
     await expect(title).toHaveValue('Draft title');
@@ -168,7 +179,15 @@ export const InlineFileValidation: Story = {
     await waitFor(() => expect(title).toHaveValue('線形代数の講義'));
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(file).not.toHaveAttribute('aria-invalid', 'true');
-    await expect(title).toHaveAttribute('maxlength', '255');
+    await expect(title).not.toHaveAttribute('maxlength');
+    await context.userEvent.clear(title);
+    const overlong = 'あ'.repeat(260);
+    await context.userEvent.paste(overlong);
+    await expect(title).toHaveValue(overlong);
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('videos.upload.compression.submit') }));
+    await expect(title).toHaveFocus();
+    await expect(title).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.upload.validation.titleTooLong', { max: 255, excess: 5 })));
+    await expect(uploadRequest).not.toHaveBeenCalled();
   },
 };
 export const InlineTagEnterDoesNotUpload: Story = {

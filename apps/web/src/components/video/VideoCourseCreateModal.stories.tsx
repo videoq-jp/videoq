@@ -88,6 +88,15 @@ export const InlineEnterCreate: Story = {
     await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.courses.nameRequired')));
     await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
     await expect(context.args.onCreate).not.toHaveBeenCalled();
+    const overlong = 'あ'.repeat(260);
+    await context.userEvent.paste(overlong);
+    await expect(name).toHaveValue(overlong);
+    await expect(name).not.toHaveAttribute('maxlength');
+    await context.userEvent.keyboard('{Enter}');
+    await expect(name).toHaveFocus();
+    await expect(name).toHaveAccessibleDescription(expect.stringContaining(i18n.t('videos.courses.nameTooLong', { max: 255, excess: 5 })));
+    await expect(context.args.onCreate).not.toHaveBeenCalled();
+    await context.userEvent.clear(name);
     await context.userEvent.type(name, `  ${courseForm.name}  `);
     await context.userEvent.type(panel.getByLabelText(i18n.t('videos.courses.descriptionLabel'), { exact: false }), `  ${courseForm.description}  `);
     await context.userEvent.keyboard('{Enter}');

@@ -147,7 +147,6 @@ export function VideoUploadFormFields({
           onChange={(e) => setTitle(e.target.value)}
           disabled={isUploading || disabled}
           required
-          maxLength={inline ? MAX_VIDEO_TITLE_LENGTH : undefined}
           isError={inline && !!fieldErrors.title}
           aria-describedby={inline ? `upload-title-hint${fieldErrors.title ? ' upload-title-error' : ''}` : undefined}
         />

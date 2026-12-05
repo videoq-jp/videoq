@@ -60,7 +60,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
   const handleCreate = async () => {
     if (isCreating) return;
     setFormError(null);
-    if (!name.trim()) {
+    if (!name.trim() || (inline && name.trim().length > MAX_COURSE_NAME_LENGTH)) {
       setNameError(true);
       nameInput.current?.focus();
       return;
@@ -110,17 +110,16 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = fal
                 ref={nameInput}
                 type="text"
                 value={name}
-                onChange={(e) => { setName(e.target.value); if (e.target.value.trim()) setNameError(false); }}
+                onChange={(e) => { setName(e.target.value); if (e.target.value.trim() && e.target.value.trim().length <= MAX_COURSE_NAME_LENGTH) setNameError(false); }}
                 aria-required="true"
                 isError={nameError}
                 aria-describedby={`${nameId}-hint${nameError ? ` ${nameId}-error` : ''}`}
                 disabled={isCreating}
                 autoFocus={!inline}
                 className="w-full"
-                maxLength={inline ? MAX_COURSE_NAME_LENGTH : undefined}
               />
               {!inline && <SupportText id={nameId + '-hint'}>{t('videos.courses.namePlaceholder')}</SupportText>}
-              {nameError && <p id={nameId + '-error'} role={inline ? undefined : 'alert'} className="text-std-16N-170 text-error-1">＊{t('videos.courses.nameRequired')}</p>}
+              {nameError && <p id={nameId + '-error'} role={inline ? undefined : 'alert'} className="text-std-16N-170 text-error-1">＊{name.trim().length > MAX_COURSE_NAME_LENGTH ? t('videos.courses.nameTooLong', { max: MAX_COURSE_NAME_LENGTH, excess: name.trim().length - MAX_COURSE_NAME_LENGTH }) : t('videos.courses.nameRequired')}</p>}
             </div>
 
             <div className="space-y-1.5">
