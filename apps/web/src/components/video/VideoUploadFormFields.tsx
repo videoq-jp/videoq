@@ -1,4 +1,3 @@
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -89,13 +88,18 @@ export function VideoUploadFormFields({
       {setTranscriptionLanguage && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="transcription-language">{t('videos.upload.languageLabel')}</Label>
-          <Select value={transcriptionLanguage} onValueChange={value => setTranscriptionLanguage(value as TranscriptionLanguage | 'auto')} disabled={isUploading || disabled}>
-            <SelectTrigger id="transcription-language" blockSize="md" className="w-full" aria-describedby="transcription-language-help"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(TRANSCRIPTION_LANGUAGES).map(([code, name]) => <SelectItem key={code} value={code}>{name}</SelectItem>)}
-              <SelectItem value="auto">{t('videos.upload.languageAuto')}</SelectItem>
-            </SelectContent>
-          </Select>
+          <select id="transcription-language" name="transcription_language" value={transcriptionLanguage}
+            onChange={event => {
+              const value = event.currentTarget.value;
+              if (value === 'auto' || Object.hasOwn(TRANSCRIPTION_LANGUAGES, value)) {
+                setTranscriptionLanguage(value as TranscriptionLanguage | 'auto');
+              }
+            }}
+            disabled={isUploading || disabled} aria-describedby="transcription-language-help"
+            className="min-h-12 w-full min-w-0 rounded-8 border border-solid-gray-600 bg-white px-4 py-3 text-oln-16N-100 text-solid-gray-800 hover:border-black focus:outline focus:outline-4 focus:outline-black focus:outline-offset-2 focus:ring-2 focus:ring-yellow-300 disabled:bg-solid-gray-100 disabled:text-solid-gray-600">
+            {Object.entries(TRANSCRIPTION_LANGUAGES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            <option value="auto">{t('videos.upload.languageAuto')}</option>
+          </select>
           <p id="transcription-language-help" className="text-dns-14N-130 text-solid-gray-700">{t('videos.upload.languageHelp')}</p>
         </div>
       )}
