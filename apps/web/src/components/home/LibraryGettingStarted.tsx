@@ -16,7 +16,7 @@ export function LibraryGettingStarted({ userId, onUpload }: { userId?: string; o
   const history = useQuery(trpc.chat.history.queryOptions({ courseId: owned?.id ?? 0, limit: 1, offset: 0 }, { enabled: !!userId && !!owned }));
   if (!userId) return null;
   if (counts.isError || courses.isError || (owned && history.isError)) return <div className="mb-6"><BrowseDisclosure title={t('home.gettingStarted.title')}>
-    <MessageAlert type="error" message={t('common.messages.connectionFailed')} />
+    <MessageAlert type="error" iconLabel={t('common.notificationTypes.error')} message={t('common.messages.connectionFailed')} />
     <Button className="mt-4" variant="outline" disabled={counts.isFetching || courses.isFetching || history.isFetching}
       onClick={() => { void counts.refetch({ cancelRefetch: false }); void courses.refetch({ cancelRefetch: false }); if (owned) void history.refetch({ cancelRefetch: false }); }}>{t('settings.retry')}</Button>
   </BrowseDisclosure></div>;
