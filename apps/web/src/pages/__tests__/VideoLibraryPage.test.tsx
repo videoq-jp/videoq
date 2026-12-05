@@ -52,14 +52,20 @@ vi.mock('@/hooks/useTags', () => ({
   }),
 }))
 
-vi.mock('@/components/video/VideoUploadModal', () => ({
-  VideoUploadModal: ({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) =>
-    isOpen ? (
-      <div data-testid="upload-modal">
-        <button onClick={onClose}>Close</button>
-      </div>
-    ) : null,
-}))
+const uploadLifetime = vi.hoisted(() => ({ mount: vi.fn(), unmount: vi.fn() }))
+vi.mock('@/components/video/VideoUploadModal', async () => {
+  const { useEffect } = await import('react')
+  return {
+    VideoUploadModal: ({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) => {
+      useEffect(() => { uploadLifetime.mount(); return () => uploadLifetime.unmount() }, [])
+      return isOpen ? (
+        <div data-testid="upload-modal">
+          <button onClick={onClose}>Close</button>
+        </div>
+      ) : null
+    },
+  }
+})
 
 vi.mock('@/components/video/VideoCard', () => ({
   VideoCard: ({ video }: { video: { title: string } }) => (
@@ -263,22 +269,23 @@ describe('VideoLibraryPage', () => {
     expect(lastCall?.[1]).toEqual({ replace: false, preventScrollReset: true })
   })
 
-  it('should open upload modal when upload button is clicked', () => {
+  it('should open upload modal when upload button is clicked', async () => {
     render(<VideoLibraryPage />)
 
     const uploadButton = screen.getByText('videos.list.uploadButton')
     fireEvent.click(uploadButton)
 
-    expect(screen.getByTestId('upload-modal')).toBeInTheDocument()
+    expect(await screen.findByTestId('upload-modal')).toBeInTheDocument()
   })
 
-  it('should close upload modal when close is clicked', async () => {
+  it('loads the upload form on demand and retains its lifetime across closing and reopening', async () => {
     render(<VideoLibraryPage />)
 
+    expect(uploadLifetime.mount).not.toHaveBeenCalled()
     const uploadButton = screen.getByText('videos.list.uploadButton')
     fireEvent.click(uploadButton)
 
-    expect(screen.getByTestId('upload-modal')).toBeInTheDocument()
+    expect(await screen.findByTestId('upload-modal')).toBeInTheDocument()
 
     const closeButton = screen.getByText('Close')
     fireEvent.click(closeButton)
@@ -286,6 +293,26 @@ describe('VideoLibraryPage', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('upload-modal')).not.toBeInTheDocument()
     })
+    expect(uploadLifetime.mount).toHaveBeenCalledTimes(1)
+    expect(uploadLifetime.unmount).not.toHaveBeenCalled()
+    fireEvent.click(uploadButton)
+    expect(await screen.findByTestId('upload-modal')).toBeInTheDocument()
+    expect(uploadLifetime.mount).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens from the upload URL and retains the form instance after a URL-driven close', async () => {
+    globalThis.__setMockSearchParams('q=kept&tags=2&upload=true')
+    const root = render(<VideoLibraryPage />)
+    expect(await screen.findByTestId('upload-modal')).toBeInTheDocument()
+    expect(uploadLifetime.mount).toHaveBeenCalledTimes(1)
+    globalThis.__setMockSearchParams('q=kept&tags=2')
+    root.rerender(<VideoLibraryPage />)
+    expect(screen.queryByTestId('upload-modal')).not.toBeInTheDocument()
+    expect(uploadLifetime.unmount).not.toHaveBeenCalled()
+    globalThis.__setMockSearchParams('q=kept&tags=2&upload=true')
+    root.rerender(<VideoLibraryPage />)
+    expect(await screen.findByTestId('upload-modal')).toBeInTheDocument()
+    expect(uploadLifetime.mount).toHaveBeenCalledTimes(1)
   })
 
   it('keeps selected filters in the optional details panel', () => {
@@ -340,7 +367,7 @@ describe('VideoLibraryPage - Upload Limit', () => {
       sentinelRef: vi.fn(),
     }))
 
-    it('leads a new user to the first upload instead of empty stats and filters', () => {
+    it('leads a new user to the first upload instead of empty stats and filters', async () => {
       emptyVideos()
       render(<VideoLibraryPage />)
 
@@ -350,7 +377,7 @@ describe('VideoLibraryPage - Upload Limit', () => {
 
       const [, emptyStateUpload] = screen.getAllByRole('button', { name: 'videos.list.uploadButton' })
       fireEvent.click(emptyStateUpload)
-      expect(screen.getByTestId('upload-modal')).toBeInTheDocument()
+      expect(await screen.findByTestId('upload-modal')).toBeInTheDocument()
     })
 
     it('keeps tag management reachable when tags remain without videos', () => {

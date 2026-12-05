@@ -61,7 +61,7 @@ describe('video library uploads', () => {
       await waitFor(() => expect(openUpload).toBeEnabled())
       await waitFor(() => expect(listVideos).toHaveBeenCalledTimes(1))
       fireEvent.click(openUpload)
-      const dialog = screen.getByRole('region', { name: 'videos.upload.title' })
+      const dialog = await screen.findByRole('region', { name: 'videos.upload.title' })
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       if (source === 'file') {
         fireEvent.change(within(dialog).getByLabelText(/videos.upload.fieldLabels.file/), {

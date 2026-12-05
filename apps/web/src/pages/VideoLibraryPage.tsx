@@ -6,7 +6,6 @@ import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { parseResourceId } from '@videoq/trpc/resource-id';
 import { useVideos, IN_PROGRESS_STATUSES, type VideosOrdering } from '@/hooks/useVideos';
-import { VideoUploadModal } from '@/components/video/VideoUploadModal';
 import { VideoList } from '@/components/video/VideoList';
 import { BrowseProgress } from '@/components/video/BrowseProgress';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
@@ -20,6 +19,8 @@ import { VideoLibraryToolbar, LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels 
 import { Plus, Tag } from 'lucide-react';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { LibraryGettingStarted } from '@/components/home/LibraryGettingStarted';
+
+const VideoUploadModal = lazy(() => import('@/components/video/VideoUploadModal').then(module => ({ default: module.VideoUploadModal })));
 
 const TagManagementModal = lazy(() => import('@/components/video/TagManagementModal').then(module => ({ default: module.TagManagementModal })));
 
@@ -140,6 +141,10 @@ export default function VideoLibraryPage() {
   const { tags } = useTags();
 
   const shouldOpenModalFromQuery = searchParams.get('upload') === 'true';
+  const uploadOpen = shouldOpenModalFromQuery || isUploadModalOpen;
+  const [uploadHasOpened, setUploadHasOpened] = useState(uploadOpen);
+  // Preserve the existing form lifetime after its first use, including URL-driven closes.
+  if (uploadOpen && !uploadHasOpened) setUploadHasOpened(true);
 
   const handleTagToggle = useCallback((tagId: number) => {
     const nextTagIds = selectedTagIds.includes(tagId)
@@ -190,11 +195,11 @@ export default function VideoLibraryPage() {
         )}
       />
 
-      <VideoUploadModal
-        inline
-        isOpen={shouldOpenModalFromQuery || isUploadModalOpen}
-        onClose={handleCloseModal}
-      />
+      {uploadHasOpened || uploadOpen ? (
+        <Suspense fallback={uploadOpen ? <BrowseProgress label={t('common.messages.loading')} inline /> : null}>
+          <VideoUploadModal inline isOpen={uploadOpen} onClose={handleCloseModal} />
+        </Suspense>
+      ) : null}
 
       {/* Mounted only while open, like CourseParticipantsDialog: otherwise the
           modal's useTags state outlives the close and a failed delete's error
