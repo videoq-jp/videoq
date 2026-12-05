@@ -21,5 +21,6 @@ export function useRenameTag() {
     renameTag: (id: number, name: string) => mutation.mutateAsync({ id, name }),
     isRenaming: mutation.isPending,
     error: mutation.error instanceof Error ? mutation.error.message : null,
+    resetError: mutation.reset,
   };
 }

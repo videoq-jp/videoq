@@ -67,7 +67,7 @@ type Context = Parameters<NonNullable<Story['play']>>[0];
 
 async function openList(context: Context, id = tags[0].id) {
   await meta.play(context);
-  const dialog = within(context.canvas.getByRole('dialog'));
+  const dialog = within(context.canvas.getByRole(context.args.inline ? 'region' : 'dialog'));
   await dialog.findByTestId(`delete-tag-${id}`);
   return dialog;
 }
@@ -168,6 +168,26 @@ export const InlineRenameSaving: Story = {
     await expect(panel.getByRole('textbox')).toHaveValue(tags[0].name);
   },
 };
+export const InlineRenameFailureThenCancel: Story = {
+  args: { inline: true },
+  parameters: { tagManagement: { renameRetry: true } satisfies TagScenario },
+  async play(context) {
+    await meta.play(context);
+    const panel = within(context.canvas.getByRole('region'));
+    await context.userEvent.click(await panel.findByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[0].name}` }));
+    await context.userEvent.clear(panel.getByRole('textbox'));
+    await context.userEvent.type(panel.getByRole('textbox'), 'Unsaved failed change');
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.save') }));
+    await expect(await panel.findByRole('alert')).toHaveTextContent('Rename failed');
+    await context.userEvent.click(panel.getByRole('button', { name: i18n.t('common.actions.cancel') }));
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await context.userEvent.click(panel.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[1].name}` }));
+    await expect(panel.getByRole('textbox')).toHaveValue(tags[1].name);
+    await expect(panel.queryByRole('alert')).not.toBeInTheDocument();
+    await expect(renameRequest).toHaveBeenCalledTimes(1);
+    await expect(deleteRequest).not.toHaveBeenCalled();
+  },
+};
 export const Empty: Story = {
   parameters: { tagManagement: { tags: [] } satisfies TagScenario },
   async play(context) {
@@ -228,6 +248,8 @@ export const DeleteSucceeded: Story = { async play(context) {
   await expect(deleteRequest).toHaveBeenCalledWith({ id: tags[0].id });
   await expect(dialog.getByRole('heading')).toHaveFocus();
 } };
+export const InlineDeleteSucceeded: Story = { ...DeleteSucceeded, args: { inline: true } };
+export const InlineCancelDeletion: Story = { ...CancelDeletion, args: { inline: true } };
 export const DeleteFailed: Story = {
   parameters: { tagManagement: { result: 'error' } satisfies TagScenario },
   async play(context) {

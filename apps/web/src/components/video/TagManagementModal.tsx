@@ -38,7 +38,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const { t } = useTranslation();
   // Not `error`: handleDelete's catch clause would shadow it.
   const { tags, deleteTag, deletingTagId, error } = useTags({ enabled: isOpen });
-  const { renameTag, isRenaming, error: renameError } = useRenameTag();
+  const { renameTag, isRenaming, error: renameError, resetError: resetRenameError } = useRenameTag();
   const tagsError = error ?? renameError;
   const [renameId, setRenameId] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
@@ -56,13 +56,21 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const deleteButtons = useRef(new Map<number, HTMLButtonElement>());
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const previousConfirmId = useRef<number | null>(null);
+  const deleteConfirmation = useRef<HTMLDivElement>(null);
+  const restoreDeleteFocus = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const stateHint = inline ? busy ? t('tagEditing:waitForUpdate') : renameId !== null ? t('tagEditing:finishRename') : deleteConfirmId !== null ? t('tagEditing:finishDelete') : null : null;
   const hintFor = (disabled: boolean) => disabled && stateHint ? stateHintId : undefined;
   const finishRename = () => {
     const active = document.activeElement;
     restoreRenameFocus.current = inline && (active === document.body || !!renameForm.current?.contains(active));
+    resetRenameError();
     setRenameId(null);
+  };
+  const finishDelete = () => {
+    const active = document.activeElement;
+    restoreDeleteFocus.current = active === document.body || !!deleteConfirmation.current?.contains(active);
+    setDeleteConfirmId(null);
   };
 
   useLayoutEffect(() => {
@@ -93,12 +101,13 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
 
   useEffect(() => {
     if (deleteConfirmId !== null) cancelDeleteRef.current?.focus();
-    else if (previousConfirmId.current !== null) {
+    else if (previousConfirmId.current !== null && (!inline || restoreDeleteFocus.current)) {
       const target = deleteButtons.current.get(previousConfirmId.current) ?? dialog.headingProps.ref.current;
       target?.focus();
     }
     previousConfirmId.current = deleteConfirmId;
-  }, [deleteConfirmId, dialog.headingProps.ref]);
+    restoreDeleteFocus.current = false;
+  }, [deleteConfirmId, dialog.headingProps.ref, inline]);
 
   useEffect(() => {
     if (tagsError && !isDeleting) {
@@ -110,7 +119,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
   const handleDelete = async (id: number) => {
     try {
       await deleteTag(id);
-      setDeleteConfirmId(null);
+      finishDelete();
     } catch (error) {
       console.error('Failed to delete tag:', error);
     }
@@ -184,9 +193,9 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                         <Button type="submit" size="sm" disabled={busy || (!inline && !newName.trim())} aria-describedby={hintFor(busy)} aria-busy={inline ? isRenaming : undefined}>{t('common.actions.save')}</Button>
                         <Button type="button" variant="text" size="sm" disabled={busy} aria-describedby={hintFor(busy)} onClick={finishRename}>{t('common.actions.cancel')}</Button>
                       </form>
-                    ) : <Button ref={node => { if (node) renameButtons.current.set(tag.id, node); else renameButtons.current.delete(tag.id); }} variant="text" size="sm" disabled={busy || deleteConfirmId !== null || (inline && renameId !== null)} aria-describedby={hintFor(busy || deleteConfirmId !== null || renameId !== null)} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
+                    ) : <Button ref={node => { if (node) renameButtons.current.set(tag.id, node); else renameButtons.current.delete(tag.id); }} variant="text" size="sm" disabled={busy || deleteConfirmId !== null || (inline && renameId !== null)} aria-describedby={hintFor(busy || deleteConfirmId !== null || renameId !== null)} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { resetRenameError(); setRenameId(tag.id); setNewName(tag.name); setNameError(false); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
                     {deleteConfirmId === tag.id ? (
-                      <div className="ml-auto flex shrink-0 items-center gap-2">
+                      <div ref={deleteConfirmation} className="ml-auto flex shrink-0 items-center gap-2">
                         <Button
                           variant="solid"
                           size="sm"
@@ -205,7 +214,7 @@ export function TagManagementModal({ isOpen, onClose, inline = false }: TagManag
                           variant="text"
                           size="sm"
                           className="whitespace-nowrap"
-                          onClick={() => setDeleteConfirmId(null)}
+                          onClick={finishDelete}
                           disabled={busy || renameId !== null}
                           aria-describedby={hintFor(busy || renameId !== null)}
                           data-testid={`cancel-delete-${tag.id}`}

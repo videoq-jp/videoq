@@ -75,7 +75,7 @@ describe('TagManagementModal', () => {
             i18nMock.language = language
         })
         mockDeleteTag.mockResolvedValue(undefined)
-        vi.mocked(useRenameTag).mockReturnValue({ renameTag: mockRenameTag, isRenaming: false, error: null })
+        vi.mocked(useRenameTag).mockReturnValue({ renameTag: mockRenameTag, isRenaming: false, error: null, resetError: vi.fn() })
             ; (useTags as any).mockReturnValue({
                 tags: mockTags,
                 deleteTag: mockDeleteTag,
@@ -187,6 +187,19 @@ describe('TagManagementModal', () => {
             expect(mockDeleteTag).toHaveBeenCalledWith(1)
             expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
         })
+    })
+
+    it('keeps outside focus when a deletion finishes in the page form', async () => {
+        let finish!: () => void
+        mockDeleteTag.mockReturnValue(new Promise<void>(resolve => { finish = resolve }))
+        render(<><button type="button">Other page action</button><TagManagementModal inline isOpen={true} onClose={vi.fn()} /></>)
+        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByTestId('confirm-delete-1'))
+        const outside = screen.getByRole('button', { name: 'Other page action' })
+        outside.focus()
+        finish()
+        await waitFor(() => expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument())
+        expect(outside).toHaveFocus()
     })
 
     it('should mark the confirm button busy and freeze the other delete controls while deleting', () => {
