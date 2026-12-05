@@ -1,4 +1,4 @@
-/** Small shared protocol for the RSC root and transitional auth operations. */
+/** Browser notifications for session changes initiated by API operations. */
 export const SESSION_CHANGING_EVENT = 'videoq:session-changing';
 export const SESSION_CHECK_EVENT = 'videoq:session-check';
 

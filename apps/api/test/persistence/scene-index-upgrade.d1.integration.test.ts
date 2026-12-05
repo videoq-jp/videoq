@@ -25,6 +25,9 @@ it("upgrades populated pre-readiness tables and resumes only the affected video 
   }
   const sql = readFileSync(new URL("../../drizzle-d1/0019_scene_search_readiness.sql", import.meta.url), "utf8");
   await db.batch(sql.split("--> statement-breakpoint").map(value => value.trim()).filter(Boolean).map(value => db.prepare(value)));
+  // Runtime recovery lookups require the additive recovery table after upgrading readiness.
+  const recoverySql = readFileSync(new URL("../../drizzle-d1/0024_zippy_kree.sql", import.meta.url), "utf8");
+  await db.batch(recoverySql.split("--> statement-breakpoint").map(value => value.trim()).filter(Boolean).map(value => db.prepare(value)));
   expect((await db.prepare("SELECT id,status FROM videos ORDER BY id").all()).results).toEqual([{ id: 1, status: "indexing" }, { id: 2, status: "completed" }]);
   expect(await db.prepare("SELECT pending_vectors FROM scene_index_runs").first("pending_vectors")).toBe(2);
   expect(await db.prepare("SELECT count(*) AS n FROM scene_index_tasks WHERE accepted_at IS NULL AND completed_at IS NULL").first("n")).toBe(2);

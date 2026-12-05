@@ -209,19 +209,35 @@ class ResourceProtocolTest(unittest.TestCase):
                 self.assertEqual(result.returncode==0,ok)
                 self.assertEqual(index.exists(),retained)
 
-    def test_exported_compiler_layer_removes_private_signer_before_commit(self):
-        root=Path(__file__).parents[2]
-        blocks=[]
-        for component in ['api', 'web']:
-            docker=(root/f'apps/{component}/Dockerfile').read_text()
-            block=docker.split('# BEGIN shared OpenSSL security',1)[1].split('# END shared OpenSSL security',1)[0]
-            self.assertNotIn('WORKDIR /build/openssl', block)
-            signing_run=block.split('RUN cd /build/openssl \\\n    && abuild-keygen',1)[1].split('\n\n',1)[0]
-            self.assertIn('cp /root/.abuild/*.pub /security-packages/', signing_run)
-            self.assertTrue(signing_run.rstrip().endswith('&& rm -rf /root/.abuild'))
-            self.assertNotIn('\nRUN ', signing_run)
-            blocks.append(block)
-        self.assertEqual(blocks[0],blocks[1])
+    def test_official_graph_has_no_private_signer_or_compiler_claim(self):
+        self.assertTrue(measured.official_openssl())
+        with tempfile.TemporaryDirectory() as directory:
+            result = measured.verify_cross_commit(Path(directory)/'proof', None, 'a'*40, '200', official_packages=True)
+            self.assertEqual(result['status'], 'not-applicable')
+            self.assertIn('no compiler reuse', result['reason'])
+        with patch.object(Path, 'read_text', return_value="'libssl3=3.5.10-r0' 'libcrypto3=3.5.10-r0' abuild-keygen"):
+            self.assertFalse(measured.official_openssl())
+        with patch.object(Path, 'read_text', return_value="'libssl3=3.5.9-r0'"):
+            self.assertFalse(measured.official_openssl())
+
+    def test_official_import_still_requires_identical_images_and_worker_compiler(self):
+        expected = {component: component + '-image' for component in measured.COMPONENTS}
+        for mutation in ['none', 'image', 'worker-compiled']:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                def build(component, output, *args, **kwargs):
+                    receipt = '#7 [ffmpeg-build 3/3] RUN curl x\n#7 CACHED\n' if component == 'worker' else ''
+                    if mutation == 'worker-compiled':
+                        receipt = receipt.replace('CACHED', 'DONE 300s')
+                    (output / f'{component}.log').write_text(receipt)
+                    return {'component': component, 'exitCode': 0,
+                        'imageId': 'changed' if mutation == 'image' else expected[component]}
+                with patch.object(measured, 'build', side_effect=build), patch.object(measured.subprocess, 'run'):
+                    if mutation == 'none':
+                        result = measured.verify_imported_images(Path(directory)/'proof', None, expected, '200', official_packages=True)
+                        self.assertEqual(result['components'][0]['opensslSource'], 'official-signed-packages')
+                    else:
+                        with self.assertRaises(ValueError):
+                            measured.verify_imported_images(Path(directory)/'proof', None, expected, '200', official_packages=True)
 
     def test_workflow_cache_is_daily_exact_and_only_main_can_publish_after_validation(self):
         workflow = Path(__file__).parents[1]/'workflows/onprem-validation.yml'

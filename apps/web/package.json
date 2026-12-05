@@ -42,6 +42,7 @@
     "@trpc/client": "^11.29.7",
     "@trpc/server": "^11.29.7",
     "@trpc/tanstack-react-query": "11.29.7",
+    "@videoq/domain": "0.1.0",
     "@videoq/trpc": "0.1.0",
     "better-auth": "^1.7.7",
     "class-variance-authority": "^0.7.1",
@@ -55,14 +56,11 @@
     "react-dom": "19.3.1",
     "react-i18next": "^18.0.3",
     "react-markdown": "^10.1.0",
+    "react-router": "8.5.3",
     "recharts": "^3.11.0",
     "remark-cjk-friendly": "^2.3.4",
     "remark-gfm": "^4.0.1",
-    "tailwind-merge": "^3.7.1",
-    "@videoq/domain": "0.1.0",
-    "@remix-run/node-fetch-server": "0.13.0",
-    "react-router": "8.5.3",
-    "react-server-dom-webpack": "19.3.1"
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261129.1",
@@ -79,11 +77,13 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/browser": "^5.0.5",
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
     "@vitest/ui": "^5.0.5",
+    "acorn": "8.18.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
@@ -100,12 +100,7 @@
     "typescript-eslint": "^8.73.0",
     "vite": "^8.3.8",
     "vitest": "^5.0.5",
-    "wrangler": "4.169.1",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "@react-router/dev": "8.5.3",
-    "@tailwindcss/vite": "4.3.5",
-    "@vitejs/plugin-rsc": "0.5.39",
-    "acorn": "8.18.0"
+    "wrangler": "4.169.1"
   },
   "optionalDependencies": {
     "@esbuild/linux-arm64": "0.28.2",

@@ -94,3 +94,30 @@ unchanged-code packaging checks, license receipt and native regression probes.
 Its production and candidate scan policies require the same two-executable
 standard ELF package identity as the on-prem worker. A successful hashlib proof
 does not waive the required FFmpeg inventory.
+
+## Lambda SQLite duplicate
+
+The pinned AWS image also bundles SQLite under `/var/lang/lib`, outside DNF's
+ownership. Updating the OS RPM alone leaves its older ELF package identity in
+the production filesystem. CI47532683772 found `3.40.0-1.amzn2023.0.8` there
+after DNF had installed `sqlite-libs-3.40.0-1.amzn2023.0.10` in `/usr/lib64`.
+
+`verify_lambda_sqlite.py --install` requires the fixed Amazon Linux release
+line (revision 10 or newer), verifies the installed RPM's files and ownership,
+and changes only the three expected bundled SONAME paths into links to that
+verified payload. It rejects missing/extra files and escaping symlinks. A fresh
+Python process checks the actual `/proc/self/maps` path and exercises Unicode
+parameter binding, transaction rollback, integrity checking and backup. The
+receipt records the exact RPM version, native payload hash and architecture.
+CI repeats the verification in native AMD64/ARM64 production images with a
+read-only root filesystem, UID10001 and no network, and retains the results.
+
+No scanner exception or severity change is added. The underlying advisory is a
+SQLite CLI `.recover` issue; a scanner match on shared-library package identity
+is not proof that VideoQ exposes that CLI behavior. We nevertheless replace the
+stale duplicate with the official package instead of waiving the finding.
+The strict raw image scan must succeed before publication. This does not claim
+to update a host kernel or qualify NVIDIA models.
+
+References: [Amazon Linux ALAS2023-2026-3573](https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3573.html),
+[SQLite CVE scope](https://www.sqlite.org/cves.html).

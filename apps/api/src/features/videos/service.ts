@@ -1,3 +1,4 @@
+import { youtubeManualRetry, youtubeRecentManualAttempts, YOUTUBE_MANUAL_RETRY_LIMIT } from '../../domain/media/youtube-retry-policy';
 import { getVideoDetail } from '../../repositories/video-repository';
 import { createVideoMutationRepository } from '../../persistence/factory';
 import { processExternalTaskById } from '../../lib/external-tasks';
@@ -17,8 +18,22 @@ export {
 
 export {
   countVideosByStatus as getUserVideoStats,
-  getVideoDetail as getUserVideo,
 } from "../../repositories/video-repository";
+
+export async function getUserVideo(env: Bindings, videoId: number, userId: string) {
+  const video = await getVideoDetail(env, videoId, userId);
+  if (!video || video.source_type !== 'youtube') return video;
+  const state = await (await createVideoMutationRepository(env)).youtubeRecovery(videoId, userId);
+  const now = Date.now();
+  const decision = youtubeManualRetry(state, now);
+  const used = youtubeRecentManualAttempts(state, now).length;
+  return { ...video, youtube_recovery: {
+    automatic_retry_pending: state?.automaticRetryPending ?? null,
+    automatic_attempts: state?.automaticAttempts ?? 0,
+    manual_attempts_remaining: Math.max(0, YOUTUBE_MANUAL_RETRY_LIMIT - used),
+    manual_retry_available_at: decision.allowed ? null : now + decision.retryAfterSeconds * 1000,
+  } };
+}
 
 export async function retryUserYoutubeVideo(env: Bindings, videoId: number, userId: string) {
   requireFeature(env, 'youtube');
@@ -26,10 +41,11 @@ export async function retryUserYoutubeVideo(env: Bindings, videoId: number, user
   if (!video) return { notFound: true } as const;
   if (video.source_type !== 'youtube' || video.status !== 'error') return { badState: true } as const;
   const result = await (await createVideoMutationRepository(env)).retryYoutube(videoId, userId);
+  if (result.retryAfterSeconds !== undefined) return { rateLimited: result.retryAfterSeconds } as const;
   if (!result.accepted) return { badState: true } as const;
   // The outbox survives a delivery failure and scheduled maintenance retries it.
   if (result.taskId !== null) await processExternalTaskById(env, result.taskId);
-  return { video: await getVideoDetail(env, videoId, userId) } as const;
+  return { video: await getUserVideo(env, videoId, userId) } as const;
 }
 
 export function listUserVideos(

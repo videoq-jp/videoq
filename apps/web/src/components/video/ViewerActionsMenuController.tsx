@@ -1,10 +1,7 @@
-'use client';
-import { cloneElement, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { preparedElement } from '../../rsc/prepared-element';
-import { ViewerActionsReturnTarget } from './viewer-actions-return-target';
+import { cloneElement, useEffect, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 
 /** A compact disclosure for viewer actions; its items use the shared MenuList. */
-export function ViewerActionsMenuController({ template, children }: { template: ReactNode; children: ReactNode }) {
+export function ViewerActionsMenuController({ template, children }: { template: ReactElement<ComponentProps<'button'>>; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -37,10 +34,10 @@ export function ViewerActionsMenuController({ template, children }: { template: 
   }, [open]);
 
   return (
-    <ViewerActionsReturnTarget value={() => trigger.current}><div ref={root} className="relative" onBlur={event => {
+    <div ref={root} className="relative" onBlur={event => {
       if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close(false);
     }}>
-      {cloneElement(preparedElement<ComponentProps<'button'>>(template), {
+      {cloneElement(template, {
         ref: trigger, 'aria-expanded': open, 'aria-controls': id,
         onClick: () => setOpen(value => !value),
         onKeyDown: event => {
@@ -59,6 +56,6 @@ export function ViewerActionsMenuController({ template, children }: { template: 
         }}>
         {children}
       </div>
-    </div></ViewerActionsReturnTarget>
+    </div>
   );
 }

@@ -99,7 +99,10 @@ export function useVideo(videoId: number | null): UseVideoReturn {
   const videoQuery = useQuery(trpc.videos.get.queryOptions({ id: videoId! }, {
     enabled: !!videoId && !!user,
     refetchOnWindowFocus: 'always',
-    refetchInterval: false,
+    refetchInterval: query => {
+      const video = query.state.data;
+      return video?.source_type === 'youtube' && (IN_PROGRESS_STATUSES.includes(video.status) || video.youtube_recovery?.automatic_retry_pending === true) ? 5000 : false;
+    },
   }));
 
   return {

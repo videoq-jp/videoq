@@ -50,7 +50,15 @@ def get_video_for_task(
         """,
         (video_id,),
     ).fetchone()
-    return _row_to_video(row) if row else None
+    if row is None:
+        return None
+    video = _row_to_video(row)
+    if video.source_type == "youtube":
+        recovery = conn.execute("SELECT generation,automatic_attempts FROM video_youtube_recovery WHERE video_id=%s", (video_id,)).fetchone()
+        if recovery:
+            video.retry_generation = recovery["generation"] or None
+            video.automatic_attempts = int(recovery["automatic_attempts"])
+    return video
 
 
 def reserve_processing_seconds(
@@ -132,6 +140,34 @@ def transition_video_status(
     return cur.rowcount > 0
 
 
+def begin_youtube_transcription(conn: psycopg.Connection[Any], video: VideoRow) -> bool:
+    """Claim the current generation and count the delivery in one transaction."""
+    row = conn.execute(
+        """
+        WITH target AS (
+            SELECT id FROM videos WHERE id=%(video_id)s AND user_id=%(user_id)s
+              AND source_type='youtube' AND status=%(status)s
+              AND NULLIF(file,'') IS NOT DISTINCT FROM %(file)s
+              AND coalesce((SELECT generation FROM video_youtube_recovery WHERE video_id=videos.id),'')=%(generation)s
+              AND coalesce((SELECT automatic_attempts FROM video_youtube_recovery WHERE video_id=videos.id),0)<5
+            FOR UPDATE
+        ), started AS (
+            UPDATE videos SET status='processing',error_message='' FROM target
+            WHERE videos.id=target.id RETURNING videos.id
+        )
+        INSERT INTO video_youtube_recovery(video_id,generation,automatic_attempts)
+        SELECT id,%(generation)s,1 FROM started
+        ON CONFLICT(video_id) DO UPDATE SET
+          automatic_attempts=video_youtube_recovery.automatic_attempts+1,
+          automatic_retry_pending=false
+        RETURNING video_id
+        """,
+        {"video_id": video.id, "user_id": video.user_id, "status": video.status,
+         "file": video.file_key or None, "generation": video.retry_generation or ""},
+    ).fetchone()
+    return row is not None
+
+
 def finish_transcription(
     conn: psycopg.Connection[Any],
     video: VideoRow,
@@ -149,11 +185,12 @@ def finish_transcription(
     completion = transcription_completion("target.status = 'processing'",
         'target.transcript_hash = %(original_hash)s', '%(transcript)s::text IS NOT NULL',
         '%(error_message)s', VIDEO_POLICY_SQL)
+    generation_fence = "AND coalesce((SELECT generation FROM video_youtube_recovery WHERE video_id=videos.id),'')=%(retry_generation)s" if video.source_type == "youtube" else ""
     row = conn.execute(
         f"""
         WITH target AS (
             SELECT id, status, md5(COALESCE(transcript, '')) AS transcript_hash
-              FROM videos WHERE id = %(video_id)s FOR UPDATE
+              FROM videos WHERE id = %(video_id)s {generation_fence} FOR UPDATE
         ), saved AS (
             UPDATE videos
                SET transcript = CASE WHEN {completion.save_transcript} THEN %(transcript)s ELSE videos.transcript END,
@@ -168,7 +205,11 @@ def finish_transcription(
         """,
         {
             "video_id": video.id, "original_hash": video.transcript_hash,
-            "transcript": transcript, "error_message": error_message,
+            "transcript": transcript, "error_message": error_message, "retry_generation": video.retry_generation or "",
         },
     ).fetchone()
+    if row is not None and video.source_type == "youtube":
+        conn.execute("""UPDATE video_youtube_recovery SET automatic_retry_pending=
+            (%s IN ('YOUTUBE_PROVIDER_UNAVAILABLE','TRANSCRIPTION_FAILED') AND automatic_attempts<5 AND %s='error')
+            WHERE video_id=%s AND generation=%s""", (error_message, row["status"], video.id, video.retry_generation or ""))
     return row["status"] if row else None

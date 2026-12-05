@@ -2,7 +2,7 @@ import { workspaceConfig } from '../../eslint.shared.mjs'
 
 const databaseImports = [
   'drizzle-orm', 'drizzle-orm/**', '@better-auth/drizzle-adapter', '@better-auth/drizzle-adapter/**', 'pg', 'pg/**', '@neondatabase/**',
-  '@langchain/cloudflare', '@langchain/cloudflare/**', '@cloudflare/**',
+  '@videoq-jp/langchainjs-cloudflare', '@videoq-jp/langchainjs-cloudflare/**', '@cloudflare/**',
   '@videoq-jp/langchainjs-postgres', '@videoq-jp/langchainjs-postgres/**', 'pgvector', 'pgvector/**',
   '**/db/**', '**/persistence/d1/**', '**/persistence/postgres/**',
 ]
@@ -26,7 +26,7 @@ export default [
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['langchain', 'langchain/**', '@langchain/*', '@langchain/**', '**/rag', '**/rag-*', '**/lib/conversation', '**/lib/conversation-*'],
+          group: ['langchain', 'langchain/**', '@langchain/*', '@langchain/**', '@videoq-jp/langchainjs-cloudflare', '@videoq-jp/langchainjs-cloudflare/**', '**/rag', '**/rag-*', '**/lib/conversation', '**/lib/conversation-*'],
           message: 'Tool definitions must remain independent of agent frameworks and answer state. Adapt them on the consumer side.',
         }],
       }],
@@ -42,8 +42,22 @@ export default [
         patterns: [{ group: databaseImports, message: databaseImportMessage }],
       }],
       'no-restricted-syntax': ['error', {
-        selector: 'ImportExpression[source.value=/^(drizzle-orm($|\\/)|@better-auth\\/drizzle-adapter($|\\/)|pg($|\\/)|@neondatabase\\/|@langchain\\/cloudflare($|\\/)|@videoq-jp\\/langchainjs-postgres($|\\/)|pgvector($|\\/)|@cloudflare\\/)|\\/(db|persistence\\/(d1|postgres))\\//]',
+        selector: 'ImportExpression[source.value=/^(drizzle-orm($|\\/)|@better-auth\\/drizzle-adapter($|\\/)|pg($|\\/)|@neondatabase\\/|@videoq-jp\\/langchainjs-cloudflare($|\\/)|@videoq-jp\\/langchainjs-postgres($|\\/)|pgvector($|\\/)|@cloudflare\\/)|\\/(db|persistence\\/(d1|postgres))\\//]',
         message: databaseImportMessage,
+      }],
+    },
+  },
+  {
+    // Only model adapters may use model exports from the combined integration.
+    // Its D1/Vectorize exports remain behind the persistence boundary.
+    files: ['src/lib/{cloudflare-chat-model,chat-model,embeddings,visual-inspection}.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{ name: '@videoq-jp/langchainjs-cloudflare', allowImportNames: [
+          'ChatCloudflareWorkersAI', 'ChatCloudflareWorkersAICallOptions', 'ChatCloudflareWorkersAIParams',
+          'CloudflareAPIError', 'CloudflareWorkersAIEmbeddings',
+        ], message: databaseImportMessage }],
+        patterns: [{ group: databaseImports.filter(name => name !== '@videoq-jp/langchainjs-cloudflare'), message: databaseImportMessage }],
       }],
     },
   },

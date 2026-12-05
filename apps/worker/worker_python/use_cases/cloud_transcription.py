@@ -25,6 +25,7 @@ class CloudTranscriptionDependencies(Generic[Source, Video]):
     transcribe: Callable[[Video], str]
     finish: Callable[[Video, str | None, str | None], str | None]
     segmented_enabled: bool
+    automatic_retry_allowed: Callable[[], bool] | None = None
 
 
 def execute_cloud_transcription(video_id: int, deps: CloudTranscriptionDependencies[Source, Video]) -> None:
@@ -57,5 +58,6 @@ def execute_cloud_transcription(video_id: int, deps: CloudTranscriptionDependenc
     except Exception:
         error_code = "TRANSCRIPTION_FAILED"
     status = deps.finish(video, transcript, error_code)
-    if transcription_failure_retry(status, retryable and error_code not in {None, "PROCESSING_QUOTA_EXCEEDED"}):
+    allowed = deps.automatic_retry_allowed() if deps.automatic_retry_allowed else True
+    if transcription_failure_retry(status, allowed and retryable and error_code not in {None, "PROCESSING_QUOTA_EXCEEDED"}):
         raise TranscriptionExecutionFailedError("Cloud transcription failed; retry")

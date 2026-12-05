@@ -27,7 +27,7 @@ DECLARE name text; seq text;
 BEGIN
   -- Retired Django/OAuth tables are deliberately excluded from the API role.
   FOREACH name IN ARRAY ARRAY['runtime_rate_limits','users','account_deletion_requests','external_tasks',
-    'job_executions','mcp_idempotency_records','videos','video_transcription_runs','video_transcription_chunks',
+    'job_executions','mcp_idempotency_records','videos','video_youtube_recovery','video_transcription_runs','video_transcription_chunks',
     'video_visual_runs','video_visual_chunks','video_courses','video_course_members','video_course_invitations',
     'video_course_memberships','tags','video_tags','chat_logs','chat_conversations','chat_conversation_turns','ai_answer_attempts','chat_log_evaluations',
     'lti_chat_log_subjects','lti_conversation_scopes',
@@ -57,6 +57,19 @@ BEGIN
     GRANT SELECT ON ALL TABLES IN SCHEMA chat_memory TO videoq_backup_access;
   END IF;
 END $checkpoint_grants$;
+-- Recovery workers can fence generations and count automatic deliveries, but
+-- cannot replace a generation or modify the owner's manual retry budget.
+DO $youtube_recovery_grants$
+BEGIN
+  IF to_regclass('public.video_youtube_recovery') IS NOT NULL THEN
+    GRANT SELECT (video_id,generation,automatic_attempts,automatic_retry_pending)
+      ON public.video_youtube_recovery TO videoq_worker_access;
+    GRANT INSERT (video_id,generation,automatic_attempts)
+      ON public.video_youtube_recovery TO videoq_worker_access;
+    GRANT UPDATE (automatic_attempts,automatic_retry_pending)
+      ON public.video_youtube_recovery TO videoq_worker_access;
+  END IF;
+END $youtube_recovery_grants$;
 GRANT SELECT (transcription_language) ON public.videos TO videoq_worker_access;
 GRANT UPDATE (status,error_message,transcript,processing_seconds) ON public.videos TO videoq_worker_access;
 GRANT UPDATE (status,attempts,lease_token,lease_until,last_error,updated_at,completed_at) ON public.job_executions TO videoq_worker_access;

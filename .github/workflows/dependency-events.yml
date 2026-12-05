@@ -1,0 +1,16 @@
+name: Dependency Events
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed, ready_for_review, labeled, unlabeled, edited, converted_to_draft]
+permissions: {}
+jobs:
+  signal:
+    if: github.repository == 'videoq-jp/videoq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      # Only wake the main-branch controller. Never check out PR code, pass
+      # secrets, upload artifacts, or treat this event as repair authorization.
+      - name: Signal dependency reconciliation
+        run: echo 'Pull request state changed.'

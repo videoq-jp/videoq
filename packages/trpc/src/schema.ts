@@ -100,4 +100,10 @@ export const videoSchema = videoListItemSchema.extend({
   youtube_description_import: youtubeDescriptionImportSchema.optional(),
   transcript: z.string().nullable().optional(),
   error_message: z.string().nullable().optional(),
+  youtube_recovery: z.object({
+    automatic_retry_pending: z.boolean().nullable(),
+    automatic_attempts: z.number().int().nonnegative(),
+    manual_attempts_remaining: z.number().int().min(0).max(5),
+    manual_retry_available_at: z.number().int().nonnegative().nullable(),
+  }).optional(),
 });

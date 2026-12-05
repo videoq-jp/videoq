@@ -25,7 +25,7 @@ test('unknown object migrations and accidental plaintext secrets are rejected',(
  assert.throws(()=>releaseVersion({...config,vars:{AUTH_SECRET:'unsafe'}},settings,'version','v1'),/PLAINTEXT/);
  assert.throws(()=>releaseVersion(config,{bindings:[]},'version','v1'),/DURABLE_OBJECT_MIGRATION/);
 });
-test('RSC service and release metadata bindings survive the Terraform artifact translation',()=>{
+test('Service and release metadata bindings survive the Terraform artifact translation',()=>{
  const result=releaseVersion({services:[{binding:'API',service:'videoq-api'}],version_metadata:{binding:'VERSION'}},{bindings:[]},'version');
  assert.deepEqual(result.bindings,[{type:'service',name:'API',service:'videoq-api'},{type:'version_metadata',name:'VERSION'}]);
  assert.throws(()=>releaseVersion({services:[{binding:'API'}]},{bindings:[]},'version'),/INVALID_SERVICE_BINDING/);

@@ -181,7 +181,7 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
   it("discovers all tools and runs search → subtitles → visual inspection without an agent", async () => {
     const client = await external();
     const tools = (await client.listTools()).tools;
-    expect(tools).toHaveLength(23);
+    expect(tools).toHaveLength(24);
     expect(tools.some(tool => tool.name === "get_skill")).toBe(false);
     const scenes = await call(client, "search_scenes", { course_id: 3, query: "red graph", video_ids: null });
     expect(scenes.structuredContent).toMatchObject({ result: { scenes: [{ videoId: 42, text: "A red line rises on the graph." }] } });
@@ -192,6 +192,30 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
     expect(embeddings).toBe(1);
     expect(inspections).toBe(1);
     expect(JSON.stringify([scenes, subtitles, images])).not.toMatch(/private\/|sourceId|ownerUserId|fixture_key/);
+  });
+
+  it("deletes tags over authenticated MCP HTTP without deleting videos or course membership", async () => {
+    const writerKey = await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "owner", configId: "read-write" } }));
+    const readerKey = await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "owner" } }));
+    const strangerKey = await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "member", configId: "read-write" } }));
+    const writer = await external(writerKey.key), reader = await external(readerKey.key), stranger = await external(strangerKey.key);
+    const create = async (name: string) => {
+      const result = await call(writer, "create_tag", { name });
+      expect(result.isError).toBe(false);
+      return (result.structuredContent as { tag: { id: number } }).tag.id;
+    };
+    const target = await create("Global deletion"), retained = await create("Retained tag"), empty = await create("Empty tag");
+    for (const id of [42, 99]) expect((await call(writer, "add_tags_to_video", { video_id: id, tag_ids: [target, retained] })).isError).toBe(false);
+    const beforeVideos = (await db.query("SELECT id,title,transcript FROM videos ORDER BY id")).rows;
+    const beforeMembership = (await db.query("SELECT course_id,video_id FROM video_course_members ORDER BY course_id,video_id")).rows;
+    expect(await call(reader, "delete_tag", { tag_id: target })).toMatchObject({ isError: true, structuredContent: { status: 403 } });
+    expect(await call(stranger, "delete_tag", { tag_id: target })).toMatchObject({ isError: true, structuredContent: { status: 404 } });
+    for (const id of [empty, target]) expect(await call(writer, "delete_tag", { tag_id: id })).toMatchObject({ isError: false, structuredContent: { success: true } });
+    expect(await call(writer, "delete_tag", { tag_id: target })).toMatchObject({ isError: true, structuredContent: { status: 404, code: "NOT_FOUND" } });
+    expect(await call(writer, "list_tags", {})).toMatchObject({ isError: false, structuredContent: { tags: [{ id: retained, video_count: 2 }] } });
+    for (const id of [42, 99]) expect(await call(writer, "get_video", { video_id: id })).toMatchObject({ isError: false, structuredContent: { video: { tags: [{ id: retained }] } } });
+    expect((await db.query("SELECT id,title,transcript FROM videos ORDER BY id")).rows).toEqual(beforeVideos);
+    expect((await db.query("SELECT course_id,video_id FROM video_course_members ORDER BY course_id,video_id")).rows).toEqual(beforeMembership);
   });
 
   it("matches internal evidence for the same authorized course and question", async () => {

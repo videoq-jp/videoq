@@ -5,7 +5,7 @@ const snapshot=(folder:string)=>{const base=new URL('../../'+folder+'/',import.m
 it('accounts for every current schema table and column without declaring data migration complete',()=>{
  const result=buildMigrationManifest(snapshot('drizzle'),snapshot('drizzle-d1'));
  expect(result.issues).toEqual([]);expect(result.mapping_complete).toBe(true);expect(result.execution_complete).toBe(false);
- expect(result.tables.filter(table=>table.policy==='convert_rows')).toHaveLength(58);expect(result.tables.filter(table=>table.target===null)).toHaveLength(2);expect(result.target_only).toHaveLength(14);
+ expect(result.tables.filter(table=>table.policy==='convert_rows')).toHaveLength(59);expect(result.tables.filter(table=>table.target===null)).toHaveLength(2);expect(result.target_only).toHaveLength(14);
  expect(result.target_only).toEqual(expect.arrayContaining([
   {target:'policy_readiness',policy:'initialize_empty_no_historical_acceptance_backfill'},
   {target:'policy_cleanup',policy:'initialize_empty_observe_future_logical_deletions'},
@@ -45,7 +45,7 @@ it('keeps SQL NULL separate from JSON null and rejects missing required values',
 it('appends undeployed index migrations after the published skills schema with continuous snapshots',()=>{
  const base=new URL('../../drizzle-d1/',import.meta.url);
  const journal=JSON.parse(readFileSync(new URL('meta/_journal.json',base),'utf8')) as {entries:{idx:number;tag:string}[]};
- expect(journal.entries.slice(-3).map(entry=>entry.tag)).toEqual(['0021_agent_skill_state_parts','0022_embedding_fingerprint','0023_policy_observation']);
+ expect(journal.entries.slice(-5).map(entry=>entry.tag)).toEqual(['0021_agent_skill_state_parts','0022_embedding_fingerprint','0023_policy_observation','0024_zippy_kree','0025_brainy_penance']);
  const read=(idx:number)=>JSON.parse(readFileSync(new URL(`meta/${String(idx).padStart(4,'0')}_snapshot.json`,base),'utf8'));
  const skills=read(21),embedding=read(22),policy=read(23);
  expect(embedding.prevId).toBe(skills.id);expect(policy.prevId).toBe(embedding.id);

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-/** Keep SaaS-only pages out of both browser and RSC on-premises builds. */
+/** Keep SaaS-only pages out of on-premises browser builds. */
 export function deploymentAliases(root: string, onprem: boolean) {
   return [
     ...(onprem ? ['LandingPage', 'TryPage', 'PricingPage', 'LegalPage', 'SignupPage',

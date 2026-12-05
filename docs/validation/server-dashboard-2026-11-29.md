@@ -1,3 +1,5 @@
+> Historical evidence: this report describes the retired server-component experiment at the revisions recorded below. It is not a current setup, test, deployment or acceptance procedure. See [the SPA architecture](../architecture/browser-javascript.md) and [the removal report](rsc-removal-2026-12-05.md).
+
 # Server dashboard — 2026-11-29
 
 Work in progress for #1820, on a development branch stacked after #1825. This is

@@ -169,6 +169,20 @@
       "when": 1795600734266,
       "tag": "0023_policy_observation",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796412970593,
+      "tag": "0024_zippy_kree",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796415230337,
+      "tag": "0025_brainy_penance",
+      "breakpoints": true
     }
   ]
 }

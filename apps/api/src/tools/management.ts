@@ -156,6 +156,7 @@ export const managementToolSchemas = {
   }),
   create_tag: z.strictObject({ name: inputSchemas["tags.create"].shape.name.trim().min(1), color: inputSchemas["tags.create"].shape.color }),
   update_tag: z.strictObject({ tag_id: intId, name: inputSchemas["tags.create"].shape.name.trim().min(1) }),
+  delete_tag: z.strictObject({ tag_id: intId }),
   add_tags_to_video: z.strictObject({ video_id: intId, tag_ids: z.array(intId).min(1).max(100).transform(ids => [...new Set(ids)]) }),
   remove_tag_from_video: z.strictObject({ video_id: intId, tag_id: intId }),
   get_chat_history: z.strictObject({
@@ -324,6 +325,7 @@ export const managementToolOutputSchemas = {
   list_tags: { meta: pageMeta, tags: z.array(tagListItem) },
   create_tag: { tag: tagListItem },
   update_tag: { tag: tagListItem },
+  delete_tag: { success: z.literal(true) },
   add_tags_to_video: { video: compactVideoOutput },
   remove_tag_from_video: { video: compactVideoOutput },
   get_chat_history: { meta: pageMeta, history: z.array(chatHistoryItem) },
@@ -336,7 +338,7 @@ export const MANAGEMENT_WRITE_TOOLS = new Set<ManagementToolName>([
   "create_youtube_video",
   "create_course",
   "add_video_to_course",
-  "create_tag", "update_tag", "add_tags_to_video", "remove_tag_from_video",
+  "create_tag", "update_tag", "delete_tag", "add_tags_to_video", "remove_tag_from_video",
 ]);
 
 export const MANAGEMENT_TOOL_TITLES: Record<ManagementToolName, string> = {
@@ -351,6 +353,7 @@ export const MANAGEMENT_TOOL_TITLES: Record<ManagementToolName, string> = {
   add_video_to_course: "Add video to course",
   list_tags: "List tags",
   create_tag: "Create tag", update_tag: "Rename tag",
+  delete_tag: "Delete tag everywhere",
   add_tags_to_video: "Add tags to video", remove_tag_from_video: "Remove tag from video",
   get_chat_history: "Get chat history",
   get_chat_analytics: "Get chat analytics",
@@ -381,6 +384,7 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
   list_tags: "List your tags. Supports limit/offset pagination.",
   create_tag: "Create an owned tag. Names are unique per owner; a duplicate returns conflict without creating another tag. Use list_tags to read back.",
   update_tag: "Rename an owned tag globally: every video using it sees the new name. Does not change attachments.",
+  delete_tag: "Delete an owned tag and detach it from ALL videos. Preserves videos, transcripts, courses and other tags. Unlike remove_tag_from_video, this removes the tag itself globally. Missing, other-owner and already deleted tags return NOT_FOUND. Requires explicit authorization for global deletion; list_tags and get_video verify the result.",
   add_tags_to_video: "Add owned tags to an owned video without replacing existing tags. Repeats do not duplicate attachments. Returns current video tags.",
   remove_tag_from_video: "Detach one owned tag from one owned video. Does not delete the tag or change other videos. An already absent attachment returns NOT_FOUND; get_video confirms current tags.",
   get_chat_history:
@@ -480,6 +484,7 @@ const MANAGEMENT_TOOL_ANNOTATIONS: Record<ManagementToolName, NonNullable<ToolMe
   list_tags: readOnly,
   create_tag: { ...additiveIdempotent, idempotentHint: false },
   update_tag: { ...additiveIdempotent, destructiveHint: true },
+  delete_tag: { ...additiveIdempotent, destructiveHint: true, idempotentHint: false },
   add_tags_to_video: additiveIdempotent,
   remove_tag_from_video: { ...additiveIdempotent, destructiveHint: true },
   get_chat_history: readOnly,
@@ -809,6 +814,12 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
       if ("notFound" in result) throw new ToolError("Tag not found", { status: 404, code: "NOT_FOUND" });
       if ("error" in result) throw new ToolError(result.error ?? "Invalid tag", { status: 400, code: "VALIDATION_ERROR" });
       return { tag: result.tag };
+    }),
+    define("delete_tag", async args => {
+      requireWrite(ctx);
+      const result = await tagOperation(() => tagService.removeTag(ctx.env, args.tag_id, ctx.userId));
+      if ("notFound" in result) throw new ToolError("Tag not found", { status: 404, code: "NOT_FOUND" });
+      return { success: true };
     }),
     define("add_tags_to_video", async args => {
       requireWrite(ctx);

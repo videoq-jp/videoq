@@ -96,6 +96,8 @@ jobs:
           persist-credentials: false
       # No AWS credentials or production secrets are available while building
       # and scanning PR code. The Dockerfile also validates runtime imports.
+      - name: Check SQLite replacement failure boundaries
+        run: python3 -m unittest discover -s apps/worker/security -p test_lambda_sqlite.py
       - name: Build the production target
         run: docker build --platform linux/arm64 --target production -t videoq-worker:ci apps/worker
       - name: Exercise the native Lambda media build with public egress blocked
@@ -105,6 +107,12 @@ jobs:
             --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --entrypoint python videoq-worker:ci /opt/videoq-runtime/ffmpeg/verify_lambda_ffmpeg.py \
             > worker-native-media.json
+      - name: Verify the actual patched SQLite under native Lambda constraints
+        run: |
+          docker run --rm --platform linux/arm64 --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --entrypoint python videoq-worker:ci /opt/videoq-runtime/sqlite/verify_lambda_sqlite.py --verify \
+            > worker-native-sqlite.json
       - name: Bind the native Lambda candidate proof to this exact local build
         run: |
           test "$(uname -m)" = aarch64
@@ -125,5 +133,6 @@ jobs:
             worker-security.json*
             worker-runtime-candidate-proof.json
             worker-native-media.json
+            worker-native-sqlite.json
           if-no-files-found: warn
           retention-days: 30

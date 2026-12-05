@@ -7,6 +7,7 @@ export interface PostgresTranscriptSnapshot {
   videoId: number;
   userId: string;
   transcript: string;
+  retryGeneration?: string | null;
 }
 export interface TranscriptVectorStorage {
   table: 'scene_embeddings' | 'scene_embeddings_768';
@@ -19,7 +20,7 @@ export interface TranscriptVectorStorage {
 const quote = (identifier: string) => '"' + identifier.replaceAll('"', '""') + '"';
 
 /**
- * PGVectorStore 0.2.x acquires its own client. Restrict its private engine to the
+ * PGVectorStore borrows clients from PGEngine.fromPool. Restrict this private engine to the
  * client's current transaction; library release() must not release our lease.
  * Never expose this engine to code outside the transaction callback.
  */
@@ -56,6 +57,12 @@ export async function validateTranscriptVectorStorage(pool: pg.Pool, storage: Tr
   if (rows[0]?.type !== `vector(${storage.dimensions})`) throw new Error('Embedding storage dimensions mismatch');
 }
 
+async function requireCurrentGeneration(client: pg.PoolClient, snapshot: PostgresTranscriptSnapshot, schema?: string) {
+  if (snapshot.retryGeneration === undefined) return;
+  const { rows } = await client.query<{ generation: string }>(`SELECT generation FROM ${schema ? quote(schema) + '.' : ''}video_youtube_recovery WHERE video_id=$1`, [snapshot.videoId]);
+  if ((rows[0]?.generation ?? '') !== (snapshot.retryGeneration ?? '')) throw new SafeJobError('INDEX_SOURCE_CHANGED', true, 'Video retry generation changed');
+}
+
 /** Old scenes remain visible until every replacement vector commits. */
 export async function replacePostgresTranscriptIndex(
   pool: pg.Pool, storage: TranscriptVectorStorage, snapshot: PostgresTranscriptSnapshot,
@@ -76,6 +83,7 @@ export async function replacePostgresTranscriptIndex(
     );
     if (!rows.length) { await client.query('ROLLBACK'); return 0; }
     if (!rows[0].matches) throw new SafeJobError('INDEX_SOURCE_CHANGED', true, 'Video transcript changed during indexing; retry');
+    await requireCurrentGeneration(client, snapshot, storage.schema);
     const store = await PGVectorStore.initialize(transactionEngine(pool, client), {
       embedQuery: () => Promise.reject(new Error('Use precomputed embeddings')),
       embedDocuments: () => Promise.reject(new Error('Use precomputed embeddings')),
@@ -106,6 +114,7 @@ export async function clearPostgresTranscriptIndex(pool: pg.Pool, snapshot: Post
     const { rows } = await client.query<{ matches: boolean }>('SELECT coalesce(transcript,\'\')=$1 AS matches FROM videos WHERE id=$2 AND user_id=$3 FOR UPDATE', [snapshot.transcript, snapshot.videoId, snapshot.userId]);
     if (!rows.length) { await client.query('ROLLBACK'); return 0; }
     if (!rows[0].matches) throw new SafeJobError('INDEX_SOURCE_CHANGED', true, 'Video transcript changed during clearing; retry');
+    await requireCurrentGeneration(client, snapshot);
     let count = 0;
     for (const table of ['scene_embeddings','scene_embeddings_768']) {
       count += (await client.query(`DELETE FROM ${quote(table)} WHERE video_id=$1`, [snapshot.videoId])).rowCount ?? 0;

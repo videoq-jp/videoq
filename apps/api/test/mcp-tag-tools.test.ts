@@ -4,7 +4,7 @@ import * as membership from "../src/features/membership/service";
 import { getVideoMetadata } from "../src/repositories/video-repository";
 import { callManagementTool } from "../src/tools/management";
 import { ApiError } from "../src/shared/errors";
-vi.mock("../src/integrations/tags", () => ({ createUserTag: vi.fn(), updateUserTag: vi.fn() }));
+vi.mock("../src/integrations/tags", () => ({ createUserTag: vi.fn(), updateUserTag: vi.fn(), removeTag: vi.fn() }));
 vi.mock("../src/features/membership/service", () => ({ addTagsToVideo: vi.fn(), removeTagFromVideo: vi.fn() }));
 vi.mock("../src/repositories/video-repository", () => ({ getVideoMetadata: vi.fn(), listVideosPage: vi.fn(), getVideoDetail: vi.fn() }));
 const ctx = { env: {} as never, userId: "owner", canWrite: true };
@@ -45,4 +45,19 @@ it("rejects read-only clients and malformed input before writes", async () => {
  for (const [name,args] of [["create_tag",{name:"X"}],["update_tag",{tag_id:2,name:"X"}],["add_tags_to_video",{video_id:7,tag_ids:[2]}],["remove_tag_from_video",{video_id:7,tag_id:2}]] as const) await expect(callManagementTool(name,args,{...ctx,canWrite:false})).rejects.toMatchObject({data:{status:403}});
  for (const input of [{name:" "},{name:"x".repeat(51)},{name:"x\0y"},{name:"X",color:"invalid"},{name:"X",userId:"other"}]) await expect(callManagementTool("create_tag",input,ctx)).rejects.toMatchObject({data:{status:400}});
  expect(tags.createUserTag).not.toHaveBeenCalled(); expect(membership.addTagsToVideo).not.toHaveBeenCalled();
+});
+
+it("deletes only the owned tag through the shared service and reports absent/repeated IDs", async () => {
+ vi.mocked(tags.removeTag).mockResolvedValueOnce({ ok: true }).mockResolvedValue({ notFound: true });
+ await expect(callManagementTool("delete_tag", { tag_id: "2" }, ctx)).resolves.toEqual({ success: true });
+ expect(tags.removeTag).toHaveBeenCalledWith(ctx.env, 2, "owner");
+ await expect(callManagementTool("delete_tag", { tag_id: 2 }, ctx)).rejects.toMatchObject({ data: { status: 404, code: "NOT_FOUND" } });
+ await expect(callManagementTool("delete_tag", { tag_id: 2 }, { ...ctx, userId: "other" })).rejects.toMatchObject({ data: { status: 404 } });
+});
+it("rejects delete without write permission and rejects invalid or extra input before persistence", async () => {
+ await expect(callManagementTool("delete_tag", { tag_id: 2 }, { ...ctx, canWrite: false })).rejects.toMatchObject({ data: { status: 403 } });
+ for (const input of [{}, { tag_id: 0 }, { tag_id: -1 }, { tag_id: true }, { tag_id: [] }, { tag_id: 1.5 }, { tag_id: "9007199254740993" }, { tag_id: 2, userId: "other" }]) {
+  await expect(callManagementTool("delete_tag", input, ctx)).rejects.toMatchObject({ data: { status: 400 } });
+ }
+ expect(tags.removeTag).not.toHaveBeenCalled();
 });

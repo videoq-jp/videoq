@@ -129,7 +129,8 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await finishD1WorkerSceneIndex(fixture.database, { videoId: 1, userId: "owner", sourceRevision, fileKey: "", dimensions: 1536 })).toBe("completed");
     expect(await fixture.database.prepare("SELECT count(*) AS n FROM external_tasks").first("n")).toBe(0);
   });
-  it("requires every scene to be queryable, preserves accepted writes and queues completion exactly once", async () => {
+  it.each([null, '12345678-1234-1234-1234-123456789abc'])("preserves generation %s while requiring every scene and queuing completion exactly once", async generation => {
+    if (generation) await fixture.database.prepare("INSERT INTO video_youtube_recovery(video_id,generation) VALUES(1,?)").bind(generation).run();
     await fixture.database.prepare("UPDATE videos SET status='indexing' WHERE id=1").run();
     expect(await writer.start({ runId: "visibility", userId: "owner", videoId: 1, sourceRevision, dimensions: 1536, expectedScenes: 3 })).toBe(true);
     expect(await writer.stage("visibility", "owner", [0, 1, 2].map(i => ({ ...scene(), id: "scene-" + i })))).toBe(true);
@@ -154,7 +155,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await fixture.database.prepare("SELECT pending_vectors FROM scene_index_runs WHERE id='visibility'").first("pending_vectors")).toBe(0);
     expect(upsert).toHaveBeenCalledTimes(3);
     expect(await fixture.database.prepare("SELECT count(*) AS n FROM external_tasks").first("n")).toBe(1);
-    expect(JSON.parse((await fixture.database.prepare("SELECT payload FROM external_tasks").first<string>("payload"))!)).toMatchObject({ message: { type: "index_video_transcript", payload: { video_id: 1 } } });
+    expect(JSON.parse((await fixture.database.prepare("SELECT payload FROM external_tasks").first<string>("payload"))!)).toMatchObject({ message: { type: "index_video_transcript", payload: { video_id: 1 }, ...(generation ? { job_id: expect.stringMatching(new RegExp('^yt-retry:' + generation + ':')) } : {}) } });
     expect(await finish()).toBe("completed");
     expect(await finish()).toBe("completed");
     expect((await sync()).claimed).toBe(0);
@@ -252,7 +253,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(upsert).toHaveBeenCalledTimes(1);
     const vector = [...vectors.values()][0];
     expect(vector.values).toEqual(embedding);
-    expect(vector.metadata).toMatchObject({ user_id: "owner", video_id: 1, scene_id: "scene", revision: "run", vector_id: vector.id, text: "" });
+    expect(vector.metadata).toMatchObject({ user_id: "owner", video_id: 1, scene_id: "scene", revision: "run", vector_id: vector.id });
     expect(JSON.stringify(vector.metadata)).not.toContain("Authoritative D1 content");
     expect(await search()).toMatchObject([{ content: "Authoritative D1 content", videoTitle: "Lesson" }]);
     expect(await fixture.database.prepare("SELECT embedding FROM scene_index_tasks WHERE operation='upsert'").first("embedding")).toBeNull();
