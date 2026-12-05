@@ -6,6 +6,20 @@
 
 ## 最新のローカル検証
 
+SPA方針へ整理したb4f1eacaの全体検査が成功した。
+
+| 検査 | 現在の結果 |
+| --- | --- |
+| 単体全体 | 226ファイル・2,363件成功。RSC専用の追加機能・テストをmainへ戻したため、以前の2,387件とは集合が異なる。削除した検査をSPAの確認済み件数に算入しない |
+| Storybook全体 | 67ファイル・921件成功。a11yの既定設定・既存タイムアウトは変更していない |
+| 型・Lint・SPAビルド・JS予算 | 全成功。video-library 415,945 bytes、admin 421,192 bytesで既存上限内。150,000 bytes目標を達成した結果ではない |
+
+ログは `/tmp/videoq-spa-scope-{unit-final,story,types-final,lint,build,budget}.log`。最新のカバレッジ率は再計測しておらず、過去の率を引き継がない。最初の全体実行ではSPA検索テストのRSC依存と、旧rendererテストの新toolbarへの結合で3件失敗。SPA検索のfixtureをSPAの更新・リセット契約に合わせ、旧renderer側は既存の委譲イベントだけを検査するfixtureへ分離してから、全体を再実行した。検索文保持・条件保持・全解除・履歴・旧委譲の検査は維持した。
+
+本番のSPA経路はWorkerのapp-shellとnginxのapp-shell.html。RSC機能コード・serverコード・RSC固有ビルド／HTTPスクリプトはmainと一致する。型互換性のため既存の未配信sort triggerと旧optional propsを保持し、配信経路を増やしていない。関連6件のIssueもSPA前提へ修正した。
+
+### 方針訂正前の検証履歴
+
 検証対象HEADは0272bc17。タグ管理の文字サイズ修正と、初回ガイド取得失敗のアイコン名修正を含めて再実行した。
 
 | 検査 | 結果・範囲 |
