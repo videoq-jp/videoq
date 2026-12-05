@@ -10,7 +10,7 @@ import { createAppQueryClient } from '../lib/queryClient';
 const subscribe = (listener: () => void) => { i18n.on('languageChanged', listener); return () => { i18n.off('languageChanged', listener); }; };
 function CreateDialog({ onClose }: { onClose: () => void }) {
   const create = useCreateVideoCourseMutation();
-  return <VideoCourseCreateModal isOpen onClose={onClose} onCreate={async (name, description) => { await create.mutateAsync({ name, description }); }} />;
+  return <VideoCourseCreateModal inline isOpen onClose={onClose} onCreate={async (name, description) => { await create.mutateAsync({ name, description }); }} />;
 }
 
 /** Loaded only after the original create control is activated. */

@@ -1,10 +1,10 @@
+import { BrowseFormSurface } from './BrowseFormSurface';
 import { features } from "@/lib/deployment";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -26,6 +26,7 @@ import { TagCreateDialog } from './TagCreateDialog';
 
 interface VideoUploadModalProps {
   isOpen: boolean;
+  inline?: boolean;
   onClose: () => void;
   /** null keeps the success result open until the user closes it. */
   autoCloseDelayMs?: number | null;
@@ -38,7 +39,7 @@ interface VideoUploadModalProps {
  * The modal disables closing while an upload is in progress and automatically closes 2 seconds
  * after a successful upload. The upload hook handles refreshing affected queries.
  */
-export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: VideoUploadModalProps) {
+export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000, inline = false }: VideoUploadModalProps) {
   const {
     transcriptionLanguage,
     setTranscriptionLanguage,
@@ -90,7 +91,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
   }, [createTag]);
 
   const dialog = useDialog({
-    open: isOpen,
+    open: isOpen && !inline,
     onOpenChange: (open) => {
       if (!open) handleClose();
     },
@@ -121,8 +122,8 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
 
   return (
     <>
-      <Dialog {...dialog.dialogProps} scroll="inner" width="min(36rem, 92vw)">
-        <DialogContent>
+      <BrowseFormSurface inline={inline} dialog={dialog} scroll="inner" width="min(36rem, 92vw)">
+        <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
           <DialogHeader>
             <DialogHeading {...dialog.headingProps}>
               {t('videos.upload.title')}
@@ -263,9 +264,10 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
             </DialogActions>
           </form>
         </DialogContent>
-      </Dialog>
+      </BrowseFormSurface>
 
       <TagCreateDialog
+        inline={inline}
         isOpen={isCreateDialogOpen}
         onClose={() => setIsCreateDialogOpen(false)}
         onCreate={handleCreateTag}

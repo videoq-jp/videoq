@@ -15,7 +15,7 @@ import { ServerLibraryAction } from './ServerLibraryAction';
 import { LibraryClearLink } from './LibraryClearLink';
 import { buttonVariants } from '../components/ui/button-styles';
 import { cn } from '../lib/digital-agency/cn';
-import { LibraryDialogsProvider } from './LibraryActions';
+import { LibraryDialogsProvider, LibraryFormSlot } from './LibraryActions';
 import { ServerVideoRows } from './ServerVideoRows';
 import { LibraryResults } from './LibraryResults';
 
@@ -28,10 +28,11 @@ export async function ServerVideoLibrary() {
   const filtered = !!query.q || query.status !== 'all' || query.tags.length > 0;
   const empty = !model.listUnavailable && videos.meta.total === 0 && !filtered;
   const toolbar = !empty || tags.length > 0;
-  return <LibraryDialogsProvider locale={scope.locale} labels={{ upload: t('videos.list.uploadButton'), tags: t('videos.list.manageTags'), loading: t('common.messages.loading'), failure: t('common.messages.connectionFailed'), retry: t('settings.retry') }}>
+  return <LibraryDialogsProvider slotted locale={scope.locale} labels={{ upload: t('videos.list.uploadButton'), tags: t('videos.list.manageTags'), loading: t('common.messages.loading'), failure: t('common.messages.connectionFailed'), retry: t('settings.retry') }}>
     <HomeLocalePreference locale={scope.locale} path="/videos" />
     <BrowsePageHeader title={t('videos.list.title')} description={t(filtered ? 'videos.list.filteredCount' : 'videos.list.managingCount', { count: videos.meta.total })} action={<ServerLibraryAction kind="upload" label={t('videos.list.uploadButton')} className="shrink-0" />} />
     <Suspense fallback={null}><ServerLibraryGuide userId={model.account.id} /></Suspense>
+    <LibraryFormSlot />
     {toolbar && <>
       <ServerLibraryControls query={query} tags={tags} inputValue={new URL(scope.request.url).searchParams.get('q') ?? ''} t={t} />
     </>}

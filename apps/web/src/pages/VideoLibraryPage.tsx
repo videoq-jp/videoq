@@ -145,6 +145,23 @@ export default function VideoLibraryPage() {
         )}
       />
 
+      <VideoUploadModal
+        inline
+        isOpen={shouldOpenModalFromQuery || isUploadModalOpen}
+        onClose={handleCloseModal}
+      />
+
+      {/* Mounted only while open, like CourseParticipantsDialog: otherwise the
+          modal's useTags state outlives the close and a failed delete's error
+          is still on screen the next time it is opened. */}
+      {isTagManagementOpen ? (
+        <TagManagementModal
+        inline
+          isOpen={isTagManagementOpen}
+          onClose={() => setIsTagManagementOpen(false)}
+        />
+      ) : null}
+
       <LibraryGettingStarted userId={user?.id} onUpload={() => setIsUploadModalOpen(true)} />
 
       {showToolbar && (
@@ -220,20 +237,9 @@ export default function VideoLibraryPage() {
 
       </div>
 
-      <VideoUploadModal
-        isOpen={shouldOpenModalFromQuery || isUploadModalOpen}
-        onClose={handleCloseModal}
-      />
 
-      {/* Mounted only while open, like CourseParticipantsDialog: otherwise the
-          modal's useTags state outlives the close and a failed delete's error
-          is still on screen the next time it is opened. */}
-      {isTagManagementOpen ? (
-        <TagManagementModal
-          isOpen={isTagManagementOpen}
-          onClose={() => setIsTagManagementOpen(false)}
-        />
-      ) : null}
+
+
     </>
   );
 }

@@ -1,3 +1,5 @@
+import { BrowseFormSurface } from './BrowseFormSurface';
+import { BrowseProgressIcon } from './BrowseProgress';
 import i18n from '@/i18n/config';
 import enTagEditing from '@/i18n/locales/en/tagEditing.json';
 import jaTagEditing from '@/i18n/locales/ja/tagEditing.json';
@@ -8,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -27,10 +28,11 @@ i18n.addResourceBundle('ja', 'tagEditing', jaTagEditing);
 
 interface TagManagementModalProps {
   isOpen: boolean;
+  inline?: boolean;
   onClose: () => void;
 }
 
-export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps) {
+export function TagManagementModal({ isOpen, onClose, inline = false }: TagManagementModalProps) {
   const { t } = useTranslation();
   // Not `error`: handleDelete's catch clause would shadow it.
   const { tags, deleteTag, deletingTagId, error } = useTags({ enabled: isOpen });
@@ -48,7 +50,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
   const errorRef = useRef<HTMLDivElement>(null);
 
   const dialog = useDialog({
-    open: isOpen,
+    open: isOpen && !inline,
     onOpenChange: (open) => {
       if (!open) {
         dialog.dialogProps.ref.current?.close();
@@ -88,8 +90,8 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
   if (!isOpen) return null;
 
   return (
-    <Dialog {...dialog.dialogProps} width="min(28rem, 92vw)">
-      <DialogContent>
+    <BrowseFormSurface inline={inline} dialog={dialog} width="min(28rem, 92vw)">
+      <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
         <DialogHeader>
           <DialogHeading {...dialog.headingProps}>
             {t('tags.management.title', 'Tag Management')}
@@ -152,7 +154,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                           aria-busy={deletingTagId === tag.id}
                           data-testid={`confirm-delete-${tag.id}`}
                         >
-                          {deletingTagId === tag.id ? <InlineSpinner className="h-4 w-4" /> : null}
+                          {deletingTagId === tag.id ? inline ? <BrowseProgressIcon className="h-4 w-4" /> : <InlineSpinner className="h-4 w-4" /> : null}
                           {t('common.actions.delete', 'Delete')}
                         </Button>
                         <Button
@@ -199,6 +201,6 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
           </div>
         </DialogActions>
       </DialogContent>
-    </Dialog>
+    </BrowseFormSurface>
   );
 }

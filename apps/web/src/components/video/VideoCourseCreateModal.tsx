@@ -1,3 +1,4 @@
+import { BrowseFormSurface } from './BrowseFormSurface';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { useId, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -6,7 +7,6 @@ import { SupportText } from '@/components/ui/support-text';
 import { Button } from '@/components/ui/button';
 import { BrowseProgressIcon } from './BrowseProgress';
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -18,11 +18,12 @@ import { useTranslation } from 'react-i18next';
 
 interface VideoCourseCreateModalProps {
   isOpen: boolean;
+  inline?: boolean;
   onClose: () => void;
   onCreate: (name: string, description: string) => Promise<void>;
 }
 
-export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCourseCreateModalProps) {
+export function VideoCourseCreateModal({ isOpen, onClose, onCreate, inline = false }: VideoCourseCreateModalProps) {
   const { t } = useTranslation();
   const nameId = useId();
   const nameInput = useRef<HTMLInputElement>(null);
@@ -46,7 +47,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
   };
 
   const dialog = useDialog({
-    open: isOpen,
+    open: isOpen && !inline,
     onOpenChange: (open) => {
       if (!open) handleClose();
     },
@@ -79,8 +80,8 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
   if (!isOpen) return null;
 
   return (
-    <Dialog {...dialog.dialogProps} width="min(32rem, 92vw)">
-      <DialogContent>
+    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)">
+      <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
         <DialogHeader>
           <DialogHeading {...dialog.headingProps}>
             {t('videos.courses.createTitle')}
@@ -112,7 +113,7 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
                 isError={nameError}
                 aria-describedby={`${nameId}-hint${nameError ? ` ${nameId}-error` : ''}`}
                 disabled={isCreating}
-                autoFocus
+                autoFocus={!inline}
                 className="w-full"
               />
               <SupportText id={nameId + '-hint'}>{t('videos.courses.namePlaceholder')}</SupportText>
@@ -158,6 +159,6 @@ export function VideoCourseCreateModal({ isOpen, onClose, onCreate }: VideoCours
           </div>
         </DialogActions>
       </DialogContent>
-    </Dialog>
+    </BrowseFormSurface>
   );
 }

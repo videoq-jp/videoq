@@ -10,7 +10,7 @@ import { UtilityLink } from '../components/ui/utility-link';
 import { ErrorMessage } from '../components/auth/ErrorMessage';
 import { localizedPath } from '../lib/seo';
 import { ApplicationLink } from './ApplicationLink';
-import { CourseCreate, CourseCreateButton } from './CourseCreate';
+import { CourseCreate, CourseCreateButton, CourseFormSlot } from './CourseCreate';
 import { CourseResults } from './CourseResults';
 import { serverCourseRows } from './ServerCourseRows';
 
@@ -20,8 +20,9 @@ export async function ServerCourseList() {
   if (!session) throw new Response(null, { status: 401 });
   const create = (className?: string, secondary = false) => <CourseCreateButton><ButtonView type="button" variant={secondary ? "outline" : "solid"} size="md" className={className}><Plus className="w-4 h-4 mr-2" />{t('videos.courses.create')}</ButtonView></CourseCreateButton>;
   const rows = serverCourseRows(model.courses, scope.locale, t);
-  return <CourseCreate locale={scope.locale} loadingLabel={t('common.messages.loading')} failureLabel={t('common.messages.connectionFailed')} retryLabel={t('settings.retry')}>
+  return <CourseCreate slotted locale={scope.locale} loadingLabel={t('common.messages.loading')} failureLabel={t('common.messages.connectionFailed')} retryLabel={t('settings.retry')}>
     <BrowsePageHeader title={t('videos.courses.title')} description={t('videos.courses.subtitle')} action={create('shrink-0')} />
+    <CourseFormSlot />
     <div className="w-full">
       <CourseResults subject={session.user.id} snapshot={scope.requestId} action={localizedPath('/videos/courses/_page', scope.locale)} locale={scope.locale}
         first={rows} hasNext={model.hasNext} unavailable={model.unavailable} list={<BrowseGrid />}

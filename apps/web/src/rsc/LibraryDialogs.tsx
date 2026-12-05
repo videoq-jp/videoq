@@ -15,6 +15,6 @@ export default function LibraryDialogs({ kind, locale, onClose }: { kind: 'uploa
   useEffect(() => { void i18n.changeLanguage(locale); }, [locale]);
   if (language !== locale) return <p role="status">{locale === 'en' ? 'Loading' : '読み込み中'}</p>;
   return <I18nextProvider i18n={i18n}><AuthProvider initialQueryClient={client}><FeedbackProvider>
-    {kind === 'upload' ? <VideoUploadModal isOpen onClose={onClose} /> : <TagManagementModal isOpen onClose={onClose} />}
+    {kind === 'upload' ? <VideoUploadModal inline isOpen onClose={onClose} /> : <TagManagementModal inline isOpen onClose={onClose} />}
   </FeedbackProvider></AuthProvider></I18nextProvider>;
 }

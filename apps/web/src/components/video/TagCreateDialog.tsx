@@ -1,10 +1,11 @@
+import { BrowseFormSurface } from './BrowseFormSurface';
+import { BrowseProgressIcon } from './BrowseProgress';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -24,11 +25,12 @@ import { useTranslation } from 'react-i18next';
 
 interface TagCreateDialogProps {
   isOpen: boolean;
+  inline?: boolean;
   onClose: () => void;
   onCreate: (name: string, color: string) => Promise<void>;
 }
 
-export function TagCreateDialog({ isOpen, onClose, onCreate }: TagCreateDialogProps) {
+export function TagCreateDialog({ isOpen, onClose, onCreate, inline = false }: TagCreateDialogProps) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [color, setColor] = useState<TagChipColor>(DEFAULT_TAG_CHIP_COLOR);
@@ -47,7 +49,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate }: TagCreateDialogPr
   };
 
   const dialog = useDialog({
-    open: isOpen,
+    open: isOpen && !inline,
     onOpenChange: (open) => {
       if (!open) handleClose();
     },
@@ -78,8 +80,8 @@ export function TagCreateDialog({ isOpen, onClose, onCreate }: TagCreateDialogPr
   if (!isOpen) return null;
 
   return (
-    <Dialog {...dialog.dialogProps} width="min(32rem, 92vw)">
-      <DialogContent>
+    <BrowseFormSurface inline={inline} dialog={dialog} width="min(32rem, 92vw)">
+      <DialogContent className={inline ? "w-full min-w-0 shadow-none" : undefined}>
         <DialogHeader>
           <DialogHeading {...dialog.headingProps}>
             {t('tags.create.title')}
@@ -159,7 +161,7 @@ export function TagCreateDialog({ isOpen, onClose, onCreate }: TagCreateDialogPr
             <Button type="button" onClick={() => { void handleCreate(); }} disabled={!name.trim() || isCreating}>
               {isCreating ? (
                 <span className="flex items-center justify-center">
-                  <InlineSpinner className="mr-2" />
+                  {inline ? <BrowseProgressIcon className="mr-2" /> : <InlineSpinner className="mr-2" />}
                   {t('common.actions.creating', 'Creating...')}
                 </span>
               ) : (
@@ -169,6 +171,6 @@ export function TagCreateDialog({ isOpen, onClose, onCreate }: TagCreateDialogPr
           </div>
         </DialogActions>
       </DialogContent>
-    </Dialog>
+    </BrowseFormSurface>
   );
 }

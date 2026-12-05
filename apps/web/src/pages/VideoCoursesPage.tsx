@@ -188,6 +188,13 @@ export default function VideoCoursesPage() {
         )}
       />
 
+      <VideoCourseCreateModal
+        inline
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onCreate={handleCreate}
+      />
+
       <div className="w-full">
         {(loadError || reorderError) && (
           <div className="mb-6">
@@ -291,11 +298,7 @@ export default function VideoCoursesPage() {
         </div>
       </div>
 
-      <VideoCourseCreateModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onCreate={handleCreate}
-      />
+
     </>
   );
 }

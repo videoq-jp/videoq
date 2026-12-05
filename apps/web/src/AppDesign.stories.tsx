@@ -206,11 +206,33 @@ export const UploadDialog: Story = {
   parameters: { pathname: '/videos?upload=true', browseTitle: true },
   async play(context) {
     await meta.play(context);
-    await expect(await within(context.canvasElement.ownerDocument.body).findByRole('dialog')).toBeVisible();
+    await expect(await within(context.canvasElement).findByRole('region', { name: i18n.t('videos.upload.title') })).toBeVisible();
+    await expect(within(context.canvasElement).queryByRole('dialog')).not.toBeInTheDocument();
   },
 };
 export const UploadDialogMobile: Story = { ...UploadDialog, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const UploadDialogEnglishMobile: Story = { ...UploadDialog, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
+export const InlineUploadCancel: Story = {
+  ...Library,
+  async play(context) {
+    await meta.play(context);
+    const canvas = within(context.canvasElement);
+    const trigger = canvas.getByRole('button', { name: i18n.t('videos.list.uploadButton') });
+    await waitFor(async () => { await expect(trigger).toBeEnabled(); });
+    await context.userEvent.click(trigger);
+    const panel = await canvas.findByRole('region', { name: i18n.t('videos.upload.title') });
+    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    const input = within(panel).getByLabelText(i18n.t('videos.upload.titleLabel'), { exact: false });
+    await context.userEvent.type(input, 'Draft lecture');
+    const brand = canvas.getByRole('link', { name: 'VideoQ' });
+    brand.focus();
+    await expect(brand).toHaveFocus();
+    await expect(input).toHaveValue('Draft lecture');
+    await context.userEvent.click(within(panel).getByRole('button', { name: i18n.t('common.actions.cancel') }));
+    await expect(canvas.queryByRole('region', { name: i18n.t('videos.upload.title') })).not.toBeInTheDocument();
+    await expect(trigger).toHaveFocus();
+  },
+};
 export const CreateCourseDialog: Story = {
   ...Courses,
   async play(context) {
@@ -218,10 +240,27 @@ export const CreateCourseDialog: Story = {
     const canvas = within(context.canvasElement);
     const button = await canvas.findByRole('button', { name: i18n.t('videos.courses.create') });
     await context.userEvent.click(button);
-    const dialog = await within(context.canvasElement.ownerDocument.body).findByRole('dialog');
+    const dialog = await canvas.findByRole('region', { name: i18n.t('videos.courses.createTitle') });
     await expect(dialog).toBeVisible();
+    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
     await expect(within(dialog).getAllByRole('textbox')[0]).toHaveAccessibleDescription();
   },
 };
 export const CreateCourseDialogMobile: Story = { ...CreateCourseDialog, globals: { viewport: { value: 'mobile', isRotated: false } } };
 export const CreateCourseDialogEnglishMobile: Story = { ...CreateCourseDialog, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
+export const InlineCourseCancel: Story = {
+  ...Courses,
+  async play(context) {
+    await CreateCourseDialog.play!(context);
+    const canvas = within(context.canvasElement);
+    const panel = canvas.getByRole('region', { name: i18n.t('videos.courses.createTitle') });
+    await context.userEvent.type(within(panel).getAllByRole('textbox')[0], 'Draft course');
+    const brand = canvas.getByRole('link', { name: 'VideoQ' });
+    brand.focus();
+    await expect(brand).toHaveFocus();
+    await expect(within(panel).getAllByRole('textbox')[0]).toHaveValue('Draft course');
+    await context.userEvent.click(within(panel).getByRole('button', { name: i18n.t('common.actions.cancel') }));
+    await expect(canvas.queryByRole('region', { name: i18n.t('videos.courses.createTitle') })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: i18n.t('videos.courses.create') })).toHaveFocus();
+  },
+};

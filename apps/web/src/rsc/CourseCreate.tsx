@@ -11,30 +11,32 @@ class LoadFailure extends Component<{ failureLabel: string; retryLabel: string; 
     return this.state.failed ? <div role="alert"><p>{this.props.failureLabel}</p><button type="button" onClick={() => location.reload()}>{this.props.retryLabel}</button></div> : this.props.children;
   }
 }
-const CreateContext = createContext<((trigger: HTMLButtonElement) => void) | null>(null);
-export function CourseCreate({ locale, loadingLabel, failureLabel, retryLabel, children }: {
-  locale: 'ja' | 'en'; loadingLabel: string; failureLabel: string; retryLabel: string; children: ReactNode;
+const CreateContext = createContext<{ open: (trigger: HTMLButtonElement) => void; panel: ReactNode } | null>(null);
+export function CourseCreate({ locale, loadingLabel, failureLabel, retryLabel, children, slotted = false }: {
+  locale: 'ja' | 'en'; loadingLabel: string; failureLabel: string; retryLabel: string; children: ReactNode; slotted?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const { revalidate } = useRevalidator();
   const close = () => {
     setOpen(false);
-    trigger.current?.focus();
+    if (!slotted || document.activeElement === document.body) trigger.current?.focus();
     void revalidate();
   };
-  return <CreateContext value={button => {
+  const panel = open ? <LoadFailure failureLabel={failureLabel} retryLabel={retryLabel}><Suspense fallback={<p role="status">{loadingLabel}</p>}><Dialog locale={locale} loadingLabel={loadingLabel} onClose={close} /></Suspense></LoadFailure> : null;
+  return <CreateContext value={{ panel, open: button => {
     trigger.current = button;
     // The persistent root hides the old owner's content before the lazy island appears.
     notifySession(SESSION_CHECK_EVENT);
     setOpen(true);
-  }}>
+  } }}>
     {children}
-    {open && <LoadFailure failureLabel={failureLabel} retryLabel={retryLabel}><Suspense fallback={<p role="status">{loadingLabel}</p>}><Dialog locale={locale} loadingLabel={loadingLabel} onClose={close} /></Suspense></LoadFailure>}
+    {!slotted && panel}
   </CreateContext>;
 }
 export function CourseCreateButton({ children }: { children: ReactElement<ComponentProps<'button'>> }) {
-  const open = useContext(CreateContext);
-  if (!open) throw new Error('Missing course create controls');
-  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { onClick: event => open(event.currentTarget) });
+  const controls = useContext(CreateContext);
+  if (!controls) throw new Error('Missing course create controls');
+  return cloneElement(preparedElement<ComponentProps<'button'>>(children), { onClick: event => controls.open(event.currentTarget) });
 }
+export function CourseFormSlot() { return useContext(CreateContext)?.panel ?? null; }
