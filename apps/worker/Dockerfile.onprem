@@ -61,5 +61,6 @@ ENV DEPLOYMENT_EDITION=onprem
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN ["python", "/app/verify_ffmpeg.py"]
 RUN ["python", "-I", "-S", "/app/verify_python_crypto.py", "--distro"]
-RUN ["python", "-c", "import ssl, sqlite3, worker_python.lambda_handler; assert sqlite3.sqlite_version == '3.54.1'"]
+# Wolfi ships SQLite updates in place; enforce the patched floor instead of one exact release.
+RUN ["python", "-c", "import ssl, sqlite3, worker_python.lambda_handler; assert sqlite3.sqlite_version_info >= (3, 54, 1), sqlite3.sqlite_version"]
 CMD ["python", "scripts/run_worker.py"]
