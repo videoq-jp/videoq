@@ -93,6 +93,28 @@ describe('tRPC cache invalidation', () => {
     expectInvalidated([videoList, videoPages, videoDetail, courseDetail]);
   });
 
+  it('shows the saved video when an older detail poll finishes after the edit', async () => {
+    const before = { id: 42, description: 'imported' };
+    const saved = { id: 42, description: 'imported\nedited' };
+    let finishOldPoll!: (data: typeof before) => void;
+    const queryFn = vi.fn()
+      .mockImplementationOnce(() => new Promise(resolve => { finishOldPoll = resolve; }))
+      .mockResolvedValue(saved);
+    queryClient.setQueryData(videoDetail, before);
+    const observer = new QueryObserver(queryClient, { queryKey: videoDetail, queryFn, staleTime: 60_000 });
+    const unsubscribe = observer.subscribe(() => {});
+    try {
+      const polling = observer.refetch();
+      await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1));
+      await invalidateAfterVideoUpdate(queryClient, 42, { updatedVideo: saved as never });
+      finishOldPoll(before);
+      await polling;
+      expect(queryClient.getQueryData(videoDetail)).toEqual(saved);
+    } finally {
+      unsubscribe();
+    }
+  });
+
   it.each(['upload', 'delete', 'chat'] as const)('keeps usage stale when a pre-%s account refresh finishes later', async operation => {
     const key = trpc.account.me.queryKey();
     const before = { used_storage_bytes: 0, monthly_ai_answers_used: 0 };
