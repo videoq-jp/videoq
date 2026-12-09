@@ -1,6 +1,6 @@
 {
   "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
-  "expiresAt": "2026-12-10T21:05:42.246607+00:00",
+  "expiresAt": "2026-12-30T04:54:46+00:00",
   "inventorySha256": "65849a78c4da76ca25e582bcd728a8958bbe41572422e2b50434f3457f8ba933",
   "inventoryFiles": [
     {
@@ -4955,7 +4955,7 @@
     }
   ],
   "sourceCommit": "ff75059eba3a1845f612d4fbbd5e751da35447d4",
-  "reviewedAt": "2026-12-03T13:55:45.187357+00:00",
+  "reviewedAt": "2026-12-09T04:54:46+00:00",
   "scope": "Exact153 primary kernel records;4 internal-header name collisions require pinned actual exported-header content and primary patch. No host kernel, GPU driver, patch or general image safety claim.",
   "workflowRunId": 47116294250,
   "workflowRunAttempt": 2,

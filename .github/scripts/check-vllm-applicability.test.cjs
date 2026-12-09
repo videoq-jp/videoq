@@ -207,6 +207,11 @@ function historicalMaskedEvaluator() {
   return isolated.exports.assess;
 }
 const historicalAssess = historicalMaskedEvaluator();
+// Evaluate exact production reviews inside the current renewal window rather than
+// on their original dates; expiry cases use the instant after that window.
+const activePolicy = require('../../apps/inference/vllm/security/runtime-assessment.json');
+const activeNow = new Date(Date.parse(activePolicy.reviewedAt) + 3600000);
+const afterActiveExpiry = new Date(Date.parse(activePolicy.expiresAt) + 1);
 
 function exactMaskedFixture(historical = true) {
   const policy = structuredClone(require('../../apps/inference/vllm/security/runtime-assessment.json'));
@@ -214,6 +219,9 @@ function exactMaskedFixture(historical = true) {
   if (historical) {
     delete policy.additionalKernelAffectedFileReview;
     delete policy.additionalMaskedFfmpegReview;
+    // The policy window in force when this historical evidence was produced.
+    policy.reviewedAt = '2026-11-20T19:36:35.346250+00:00';
+    policy.expiresAt = '2026-12-10T21:05:42.246607+00:00';
   }
   const evidence = historical
     ? JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,
@@ -313,7 +321,7 @@ test('active production evaluator still rejects historical proof after explicit 
   assert.notEqual(activeSourceHash, oldSourceHash);
   const current = require('../../apps/inference/vllm/security/masked-ffmpeg-20261126-review.json');
   assert.throws(() => assess(f.report, f.policy, f.native, f.profiles,
-    new Date('2026-11-27T10:00:00Z'), f.runtime), error => error.code === 'ERR_ASSERTION'
+    activeNow, f.runtime), error => error.code === 'ERR_ASSERTION'
       && error.actual === f.runtime.checks
       && hash(JSON.stringify(error.expected)) === hash(JSON.stringify(current.requiredRuntimeChecks)));
 });
@@ -334,7 +342,7 @@ test('current policy guard identity matches production source, locked adapter an
 
 test('active exact 9.1 proof accepts only the reviewed masked-image tuples and rejects mutated evidence', () => {
   const evaluate = f => assess(f.report, f.policy, f.native, f.profiles,
-    new Date('2026-11-27T10:00:00Z'), f.runtime);
+    activeNow, f.runtime);
   assert.equal(evaluate(exactMaskedFixture(false)).accepted.length, 11);
   const current = require('../../apps/inference/vllm/security/masked-ffmpeg-20261126-review.json');
   const historical = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,
@@ -380,7 +388,7 @@ function additionalFindingFixture() {
   return f;
 }
 const runAdditional = f => assess(f.report, f.policy, f.native, f.profiles,
-  new Date('2026-11-27T10:00:00Z'), f.runtime);
+  activeNow, f.runtime);
 
 function bluetoothKernelFixture() {
   const f = additionalFindingFixture();
@@ -391,7 +399,7 @@ function bluetoothKernelFixture() {
   return f;
 }
 const runBluetoothKernel = f => assess(f.report, f.policy, f.native, f.profiles,
-  new Date('2026-12-02T00:30:00Z'), f.runtime);
+  activeNow, f.runtime);
 
 test('two Bluetooth kernel findings require exact primary files and current native inventory', () => {
   const f = bluetoothKernelFixture();
@@ -424,7 +432,7 @@ test('Bluetooth review cannot accept unknown tuples, aliases, expired proof or k
     f => f.policy.expiresAt = '2026-12-03T00:00:00Z',
   ]) { const f = bluetoothKernelFixture(); mutate(f); assert.throws(() => runBluetoothKernel(f)); }
   const f = bluetoothKernelFixture();
-  assert.throws(() => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-11T00:00:00Z'), f.runtime));
+  assert.throws(() => assess(f.report, f.policy, f.native, f.profiles, afterActiveExpiry, f.runtime));
 });
 
 test('34 additional kernel records and two masked FFmpeg findings require their exact separate reviews', () => {
@@ -487,8 +495,10 @@ test('additional reviews reject missing proof, changed native mappings, unsafe w
     f => f.policy.expiresAt = '2026-12-11T00:00:00Z',
   ]) { const f = additionalFindingFixture(); mutate(f); assert.throws(() => runAdditional(f)); }
   const f = additionalFindingFixture();
+  // Keep the policy itself valid so only the separate review's start time is exercised.
+  f.policy.reviewedAt = new Date(Date.parse(f.policy.reviewedAt) - 86400000).toISOString();
   assert.throws(() => assess(f.report, f.policy, f.native, f.profiles,
-    new Date('2026-11-27T08:59:59Z'), f.runtime), /not yet valid/);
+    new Date(Date.parse(activePolicy.reviewedAt) - 1000), f.runtime), /not yet valid/);
   assert.throws(() => assess(f.report, f.policy, f.native, f.profiles,
     new Date(f.policy.expiresAt), f.runtime), /expired/);
 });
@@ -515,7 +525,7 @@ test('November 28 boxblur review is limited to the exact masked image tuple and 
     })) }];
     return f;
   };
-  const run = f => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-11-29T00:00:00Z'), f.runtime);
+  const run = f => assess(f.report, f.policy, f.native, f.profiles, activeNow, f.runtime);
   assert.equal(run(make()).accepted.length, 1);
   assert.equal(evidence.workflowRunId, 46123718202);
   assert.equal(evidence.artifactId, 15254468052);
@@ -536,7 +546,7 @@ test('November 28 boxblur review is limited to the exact masked image tuple and 
     v => v.PkgIdentifier.PURL = 'pkg:generic/ffmpeg@9.1',
   ]) { const f = make(); mutate(f.report.Results[0].Vulnerabilities[0]); assert.equal(run(f).blocking.length, 1); }
   { const f = make(), finding = f.report.Results[0].Vulnerabilities[0]; finding.Aliases = [finding.VulnerabilityID]; finding.VulnerabilityID = 'forged-alias'; assert.throws(() => run(f)); }
-  assert.throws(() => { const f = make(); return assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-11T00:00:00Z'), f.runtime); });
+  assert.throws(() => { const f = make(); return assess(f.report, f.policy, f.native, f.profiles, afterActiveExpiry, f.runtime); });
 });
 
 function restorationKernelFixture() {
@@ -553,7 +563,7 @@ function releaseKernelFixture() {
     PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
   return f;
 }
-const runRelease = f => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-05T14:00:00Z'), f.runtime);
+const runRelease = f => assess(f.report, f.policy, f.native, f.profiles, activeNow, f.runtime);
 test('42 release findings require exact primary records and unchanged header-only inventory', () => {
   const result = runRelease(releaseKernelFixture());
   assert.equal(result.accepted.length, 42);
@@ -583,7 +593,7 @@ function followupKernelFixture() {
     PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
   return f;
 }
-const runFollowup = f => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-09T12:00:00Z'), f.runtime);
+const runFollowup = f => assess(f.report, f.policy, f.native, f.profiles, activeNow, f.runtime);
 test('13 follow-up findings require exact primary records and unchanged header-only inventory', () => {
   const result = runFollowup(followupKernelFixture());
   assert.equal(result.accepted.length, 13);
@@ -605,7 +615,7 @@ test('follow-up review rejects absent evidence, changed files, identity, locatio
     f => f.report.Results[0].Vulnerabilities[0].PkgIdentifier.PURL += '&changed=true',
   ]) { const f = followupKernelFixture(); mutate(f); assert.equal(runFollowup(f).blocking.length, 1); }
 });
-const runRestoration = f => assess(f.report, f.policy, f.native, f.profiles, new Date("2026-12-04T00:00:00Z"), f.runtime);
+const runRestoration = f => assess(f.report, f.policy, f.native, f.profiles, activeNow, f.runtime);
 test("153 exact kernel findings require primary records and actual exported-header content", () => {
   const result = runRestoration(restorationKernelFixture());
   assert.equal(result.accepted.length, 153);

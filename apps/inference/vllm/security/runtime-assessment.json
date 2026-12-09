@@ -2,8 +2,8 @@
   "status": "not_affected",
   "owner": "VideoQ maintainers",
   "reviewer": "Codex applicability review",
-  "reviewedAt": "2026-11-20T19:36:35.346250+00:00",
-  "expiresAt": "2026-12-10T21:05:42.246607+00:00",
+  "reviewedAt": "2026-12-09T04:54:46+00:00",
+  "expiresAt": "2026-12-30T04:54:46+00:00",
   "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
   "scope": "Only the exact-image, numeric UID 10001, read-only VideoQ vLLM serving workloads rendered from the reviewed NVIDIA profiles; not a blanket upstream image approval. No image changes, installer operations, arbitrary hooks, downloaded Python model code or host-kernel claims. Includes the reviewed RTX 4090 profiles, their fixed memory fractions and eager configuration; site overrides still require review. Native video/Mooncake directories are masked by verified empty read-only mounts; the audio overlay includes a manifest-hashed local-input startup guard. Also includes the pinned Gemma 4 BF16 / EmbeddingGemma 2 / Whisper profile with gemma4 parsers, thinking disabled and bounded image input. This extension reviews command/filesystem applicability only; it does not attest GPU execution or model quality. Includes the RTX 4090 Gemma 4 BF16 command with 40 GiB CPU weight offload, eager execution, disabled processor cache and bounded multimodal input; GPU capacity and performance remain unverified.",
   "references": [
@@ -2810,37 +2810,37 @@
   },
   "additionalKernelAffectedFileReview": {
     "file": "kernel-20261127-additional-review.json",
-    "sha256": "d6bf6f0b3d46b90e1ab11c8e12efae1b705b194f35ea8252533128d7702953d7",
+    "sha256": "882f9f8200a4519f98133c6b7059b0900498a1119b7741cfb6f6d2aca0651fdc",
     "count": 34
   },
   "additionalMaskedFfmpegReview": {
     "file": "masked-ffmpeg-20261127-additional-review.json",
-    "sha256": "f8e8699cf9651cb208a859a247a814df9a3566e853ad5590652e21f942897753",
+    "sha256": "5490301286b37ec29bb1350db7c1853301bed38d05afae7ed7f7efb96da6bb34",
     "count": 2
   },
   "latestMaskedFfmpegReview": {
     "file": "masked-ffmpeg-20261128-review.json",
-    "sha256": "c22315f878bffed1d71b2e9ca75ec17e6855680a1d1d498aff743baca9168fcc",
+    "sha256": "4e2733945d38498f856c2fe21dadb59d453a94c4668764e4bd21c6bf4d89fa08",
     "count": 1
   },
   "latestKernelAffectedFileReview": {
     "file": "kernel-20261202-review.json",
-    "sha256": "4588cb1feea64e9e0684d8c71db36dfdfc9f42b017d9601ae9a4ce0702caa25b",
+    "sha256": "6ea0d19d580a9ff9245808ce97c3a7067f0a7e82acfdbb972ecfb677dd934c58",
     "count": 2
   },
   "restorationKernelAffectedFileReview": {
     "file": "kernel-20261203-review.json",
-    "sha256": "cf141b87db84e374b8368f387a5a73fe904a6fd38ad715e1a04257f42e0930d9",
+    "sha256": "04263e580cddb1ca732f6997b0a0ae0e658a0240f20ff721caedd554ef9c24ff",
     "count": 153
   },
   "releaseKernelAffectedFileReview": {
     "file": "kernel-20261205-review.json",
-    "sha256": "74480b1c6f811db239a5e9637e7a555a90281eb0dea6245c4668d6a066aaf101",
+    "sha256": "2466b9c37417f600749a4d1472e3ae1bcd23654286f4d3a275e5d813e0c8c8b9",
     "count": 42
   },
   "followupKernelAffectedFileReview": {
     "file": "kernel-20261209-review.json",
-    "sha256": "f540b2e67aa374d1c16c7b48e09c46098258b2dec5fc3140bb50e77f95e6a462",
+    "sha256": "cf77b451ad680839d5e365b38aaa8fa4ad75699c71e4fd79ac96c0ff4d713f03",
     "count": 13
   }
 }
