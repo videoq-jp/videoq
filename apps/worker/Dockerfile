@@ -37,7 +37,7 @@ RUN python -c 'import hashlib,os,pathlib,sys,urllib.request; b=urllib.request.ur
 # AWS publishes the patch level of its managed runtime on its own schedule.
 # Pin the reviewed image digest and verify the supported release line; CI also
 # runs native media tests in this exact image and reports its actual patch level.
-ARG PYTHON_VERSION=3.14.10
+ARG PYTHON_VERSION=3.14.11
 RUN python -c "import sys; print('AWS Lambda Python:', sys.version); assert sys.version_info[:2] == tuple(map(int, '${PYTHON_VERSION}'.split('.')[:2]))"
 COPY --from=uv /uv /usr/local/bin/uv
 
