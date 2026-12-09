@@ -181,21 +181,17 @@ day ([quota costs](https://developers.google.com/youtube/data/determine_quota_co
 This design uses at most 20 units per day in the daily job plus one per new YouTube
 registration. Check usage on the Google Cloud console's Quotas page.
 
-### Developer policy work that is still open
+### Developer policy wording (III.A)
 
-Do not set the production key until the maintainer has covered section III.A of the
-[Developer Policies](https://developers.google.com/youtube/terms/developer-policies).
-Compared with the current terms and privacy text (`apps/web` translations):
+The terms state that VideoQ uses YouTube API Services and that using the YouTube
+features means being bound by the YouTube Terms of Service (III.A.1). The privacy
+policy states the use of YouTube API Services, what is sent, stored, shown and
+deleted, and links the Google Privacy Policy; registration agrees to both
+documents (III.A.2). Legal URLs are rendered as links.
 
-- The terms ask users to check the YouTube Terms of Service, but do not state that
-  using VideoQ means agreeing to be bound by them (III.A.1).
-- The privacy policy does not say that VideoQ uses YouTube API Services, and links
-  the Google Privacy Policy only for the embedded player (III.A.2).
-- III.A.2 also requires agreement to the privacy policy before features are used,
-  and describes what the policy must explain. This has not been reviewed.
-
-Display requirements elsewhere in the policies have not been reviewed either. The
-wording is a legal decision and is not part of this change.
+Still for the maintainer: the terms require advance notice of changes (section 9),
+so decide the notice and effective date. Display requirements elsewhere in the
+policies have not been reviewed.
 
 ### Setting the production key
 

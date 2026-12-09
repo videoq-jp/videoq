@@ -56,6 +56,13 @@ const RELATED_LINKS: { href: `/${string}`; titleKey: string }[] = [
   { href: '/legal', titleKey: 'legal.scta.title' },
 ];
 
+/** Turns the plain https URLs written in the legal copy into links. */
+function withLinks(text: string) {
+  return text.split(/(https:\/\/[A-Za-z0-9._~:/?#=&%-]*[A-Za-z0-9/_-])/).map((part, index) => index % 2
+    ? <UtilityLink key={index} href={part}>{part}</UtilityLink>
+    : part);
+}
+
 export default function LegalPage({ page }: { page: LegalPageId }) {
   useMeasuredPageReady('legal');
   const { t } = useTranslation();
@@ -93,7 +100,7 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
                 </HeadingTitle>
               </Heading>
               <p className="whitespace-pre-line text-std-17N-170 text-solid-gray-700">
-                {t(`legal.${page}.sections.${section}.body`)}
+                {withLinks(t(`legal.${page}.sections.${section}.body`))}
               </p>
             </section>
           ))}
