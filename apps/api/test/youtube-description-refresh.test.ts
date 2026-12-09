@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const repo = vi.hoisted(() => ({ expire: vi.fn(), due: vi.fn(), apply: vi.fn() }));
+const repo = vi.hoisted(() => ({ expire: vi.fn(), due: vi.fn(), unfetched: vi.fn(), apply: vi.fn() }));
 vi.mock('../src/persistence/factory', () => ({ createYoutubeDescriptionRepository: async () => repo }));
 import { refreshYoutubeDescriptions } from '../src/integrations/youtube-description-refresh';
 import type { Bindings } from '../src/types/bindings';
@@ -48,4 +48,19 @@ it.each([{ ...env, YOUTUBE_DATA_API_KEY: undefined }, { ...env, DEPLOYMENT_EDITI
   expect(await refreshYoutubeDescriptions(current, now)).toMatchObject({ expired: 3, skipped: 'NOT_CONFIGURED' });
   expect(repo.due).not.toHaveBeenCalled();
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it.each([undefined, 'false', '1', 'TRUE'])('never reads never-fetched rows unless the backfill is exactly "true" (%s)', async setting => {
+  vi.stubGlobal('fetch', async (input: URL) => list(requested(input)));
+  await refreshYoutubeDescriptions({ ...env, YOUTUBE_DESCRIPTION_BACKFILL: setting }, now);
+  expect(repo.unfetched).not.toHaveBeenCalled();
+});
+
+it('backfills only with the requests the due rows leave unused', async () => {
+  const fetcher = vi.fn<typeof fetch>(async input => list(requested(input)));
+  vi.stubGlobal('fetch', fetcher);
+  repo.unfetched.mockImplementation(async (limit: number) => due(limit).map(row => ({ ...row, videoId: row.videoId + 1000 })));
+  expect(await refreshYoutubeDescriptions({ ...env, YOUTUBE_DESCRIPTION_BACKFILL: 'true' }, now)).toMatchObject({ due: 120, backfill: 850 });
+  expect(repo.unfetched).toHaveBeenCalledWith(850);
+  expect(fetcher).toHaveBeenCalledTimes(20);
 });

@@ -22,6 +22,8 @@ export async function refreshYoutubeDescriptions(env: Bindings, now: Date) {
   const result = await workflow.refreshYoutubeDescriptions({
     repository: await createYoutubeDescriptionRepository(env),
     lookup: key ? ids => lookup(ids, key) : undefined,
+    // Off unless explicitly enabled: it can overwrite text typed before #1961.
+    backfill: env.YOUTUBE_DESCRIPTION_BACKFILL === 'true',
   }, now);
   // Provider failures are retried by the next run, so they warn without failing maintenance.
   if (result.failure) console.error(JSON.stringify({ event: 'youtube_description_refresh_failed', code: result.failure, failedBatches: result.failedBatches }));

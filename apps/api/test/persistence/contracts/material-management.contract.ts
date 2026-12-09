@@ -47,6 +47,14 @@ export function materialManagementContract(name:string,setup:()=>Promise<Materia
    expect(await f.count('lti_material_operations')).toBe(0);expect(await f.count('lti_operation_reservations')).toBe(0);
    expect(await f.count('mutation_receipts')).toBe(0);expect(await f.tasks()).toHaveLength(0);
   });
+  it('refuses to rewrite a YouTube description but still edits its transcript',async()=>{
+   await f.execute("UPDATE videos SET source_type='youtube',youtube_video_id='abcdefghijk',description='From YouTube' WHERE id=?",[scope.videoId]);
+   expect((await get()).material).toMatchObject({description:'From YouTube',descriptionEditable:false});
+   await expect(update({description:'Rewritten'})).rejects.toMatchObject({status:400});
+   expect(await f.count('lti_material_operations')).toBe(0);expect(await f.tasks()).toHaveLength(0);
+   const transcript=materialSrt.replace('Original','Edited');
+   expect((await update({description:'',transcript})).material).toMatchObject({description:'From YouTube',transcript});
+  });
   it('rejects invalid SRT and oversized multibyte descriptions before mutation',async()=>{
    await expect(update({transcript:'not srt'})).rejects.toMatchObject({status:400});await expect(update({description:'あ'.repeat(15000)})).rejects.toMatchObject({status:413});expect(await f.count('lti_material_operations')).toBe(0);expect(await f.tasks()).toHaveLength(0);
   });

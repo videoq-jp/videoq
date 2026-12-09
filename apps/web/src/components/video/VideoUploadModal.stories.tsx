@@ -119,7 +119,12 @@ export const CancelCompression: Story = {
     await expect(context.args.onClose).not.toHaveBeenCalled();
   },
 };
-export const YoutubeInput: Story = { async play(context) { await fillYoutube(context); } };
+export const YoutubeInput: Story = { async play(context) {
+  const dialog = await fillYoutube(context);
+  await expect(dialog.queryByRole('textbox', { name: new RegExp(i18n.t('videos.upload.descriptionLabel')) })).not.toBeInTheDocument();
+  await waitFor(() => expect(i18n.exists('youtubeDescription:notice')).toBe(true));
+  await expect(await dialog.findByText(i18n.t('youtubeDescription:notice'))).toBeVisible();
+} };
 export const SwitchSource: Story = { async play(context) {
   const dialog = await fillFile(context);
   await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.modes.youtube') }));
@@ -262,7 +267,7 @@ export const LongContentMobile: Story = {
 export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
   parameters: { uploadModal: { tags: englishTags } satisfies ModalScenario },
-  async play(context) { await fillYoutube(context); },
+  async play(context) { await YoutubeInput.play!(context); },
 };
 export const KeyboardUpload: Story = { async play(context) {
   await meta.play(context);

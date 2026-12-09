@@ -148,7 +148,7 @@ describe('VideoUploadModal', () => {
 
     expect(screen.getByLabelText(/videos\.upload\.youtubeUrlLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/videos\.upload\.titleLabel/)).toBeInTheDocument()
-    expect(screen.getByLabelText(/videos\.upload\.descriptionLabel/)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/videos\.upload\.descriptionLabel/)).not.toBeInTheDocument()
   })
 
   it('renders upload warning in youtube mode', async () => {

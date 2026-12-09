@@ -203,6 +203,14 @@ export function createD1VideoUploadRepository(
       if (failure) return failure;
       throw new Error("Upload quota exceeds the safe integer range.");
     },
+    async youtubeCreationRecorded(userId, idempotency) {
+      const rows = await db
+        .select({ key: records.key })
+        .from(records)
+        .where(ownedReceipt(userId, receipt(idempotency, "create_youtube_video")))
+        .limit(1);
+      return rows.length > 0;
+    },
     async createYoutube(p) {
       const identity = receipt(p.idempotency, "create_youtube_video");
       const initial = pendingYoutubeVideo(p);

@@ -1,5 +1,5 @@
 import * as material from '../domain/media/material-mutation';
-import { conflict, tooLarge } from './errors';
+import { conflict, tooLarge, validationFailure } from './errors';
 import type { ManagedVideo, ReadableManagedVideo } from '../domain/media/material-model';
 export type { MaterialMutationKind, MaterialMutationPlan } from '../domain/media/material-mutation';
 
@@ -9,6 +9,7 @@ function checked<Args extends unknown[], Result>(decide: (...args: Args) => Resu
     try { return decide(...args); }
     catch (error) {
       if (error instanceof material.MaterialSizeError) throw tooLarge(error.message);
+      if (error instanceof material.MaterialInputError) throw validationFailure(error.message);
       if (error instanceof material.MaterialMutationError) throw conflict(error.message);
       throw error;
     }

@@ -9,6 +9,15 @@ export function validateYoutubeDescription(value: unknown): string {
 }
 export function validDescriptionVideoId(value: string): boolean { return videoIdPattern.test(value); }
 
+export const YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE = 'YouTube descriptions come from YouTube and cannot be edited.';
+/**
+ * A YouTube video's Description is never client-writable (#1961). An empty or
+ * unchanged value is accepted for existing clients, and is never written.
+ */
+export function rejectsYoutubeDescriptionInput(supplied: string, stored: string): boolean {
+  return supplied.trim() !== '' && supplied !== stored;
+}
+
 export type YoutubeDescriptionImportStatus = 'imported' | 'empty' | 'unavailable' | 'too_large';
 
 /**

@@ -2,8 +2,8 @@ import type { LtiLocale } from './locale';
 
 const copies = {
   en: {
-    title: 'Manage course materials', notice: 'Edit the AI description and SRT transcript here. Change the source title, file, visibility and deletion in Moodle.',
-    lesson: 'Material to manage', description: 'AI description', transcript: 'Transcript (SRT)', save: 'Save changes', refresh: 'Refresh materials',
+    title: 'Manage course materials', notice: 'Edit the AI description and SRT transcript here. A YouTube description cannot be edited. Change the source title, file, visibility and deletion in Moodle.',
+    lesson: 'Material to manage', description: 'AI description', youtubeDescription: 'This description comes from YouTube and cannot be edited.', transcript: 'Transcript (SRT)', save: 'Save changes', refresh: 'Refresh materials',
     reindex: 'Rebuild search index', retry: 'Retry processing', close: 'Return to questions', loading: 'Loading…', saved: 'Changes saved.',
     queued: 'Processing queued. AI search uses this material again after indexing finishes.',
     unavailable: 'Material management is unavailable. Check your current Moodle permissions or relaunch.',
@@ -22,8 +22,8 @@ const copies = {
     pendingState: 'Queued', processing: 'Processing', uploading: 'Transferring', failed: 'Failed', queuedState: 'Queued', running: 'Running',
   },
   ja: {
-    title: '教材を管理', notice: 'AI用の説明とSRT文字起こしを編集できます。元教材の名前・ファイル・公開状態・削除はMoodleで変更してください。',
-    lesson: '管理する教材', description: 'AI用の説明', transcript: '文字起こし（SRT）', save: '変更を保存', refresh: '教材情報を更新',
+    title: '教材を管理', notice: 'AI用の説明とSRT文字起こしを編集できます。YouTube教材の説明は編集できません。元教材の名前・ファイル・公開状態・削除はMoodleで変更してください。',
+    lesson: '管理する教材', description: 'AI用の説明', youtubeDescription: 'この説明はYouTubeの概要欄専用のため、編集できません。', transcript: '文字起こし（SRT）', save: '変更を保存', refresh: '教材情報を更新',
     reindex: '検索索引を再作成', retry: '処理を再試行', close: '質問画面に戻る', loading: '読み込み中…', saved: '変更を保存しました。',
     queued: '処理を受け付けました。索引の更新が終わると、この教材をAI検索で再び利用できます。',
     unavailable: '教材管理を利用できません。現在のMoodle権限を確認するか、開き直してください。',
@@ -50,7 +50,8 @@ export function managementMarkup(locale: LtiLocale) {
 <label for="management-video">${copy.lesson}</label><select id="management-video"></select>
 <p id="management-status" role="status" aria-live="polite"></p><p id="management-progress"></p>
 <form id="management-form"><div class="qa-field"><label for="management-description">${copy.description}</label>
-<textarea id="management-description" maxlength="20000" rows="4" readonly></textarea></div>
+<textarea id="management-description" maxlength="20000" rows="4" aria-describedby="management-description-source" readonly></textarea>
+<p id="management-description-source" class="qa-hint" hidden>${copy.youtubeDescription}</p></div>
 <div class="qa-field"><label for="management-transcript">${copy.transcript}</label>
 <textarea id="management-transcript" maxlength="2097152" rows="12" spellcheck="false" readonly></textarea></div>
 <div class="qa-row"><button id="management-save" type="submit" class="qa-button primary" disabled>${copy.save}</button>
@@ -74,7 +75,8 @@ export function managementClientScript(locale: LtiLocale) {
   return `
 const managementCopy=${copy},managementPanel=document.getElementById('material-management'),managementSelect=document.getElementById('management-video'),managementStatus=document.getElementById('management-status'),managementProgress=document.getElementById('management-progress'),managementDescription=document.getElementById('management-description'),managementTranscript=document.getElementById('management-transcript'),managementSave=document.getElementById('management-save'),managementRefresh=document.getElementById('management-refresh'),managementReindex=document.getElementById('management-reindex'),managementRetry=document.getElementById('management-retry'),managementClose=document.getElementById('management-close');
 let managementAllowed=null,managementNativeOpen=false,managementBusy=false,managementDetail=null,managementObserved=null,managementVideos=[],managementError='',managementNotice='',managementDraftChanged=false,managementUncertain=null,managementPolls=0,managementTimer=null;
-function managementDirty(){return !!managementDetail&&(managementDescription.value!==managementDetail.description||managementTranscript.value!==managementDetail.transcript);}
+function managementDescriptionChanged(detail){return detail.descriptionEditable!==false&&managementDescription.value!==detail.description;}
+function managementDirty(){return !!managementDetail&&(managementDescriptionChanged(managementDetail)||managementTranscript.value!==managementDetail.transcript);}
 function managementAwaitingLearning(detail){return detail?.status==='completed'&&learningVideoIds&&!learningVideoIds.has(detail.videoId);}
 function managementAvailability(value){
  managementAllowed=value===true;
@@ -101,7 +103,9 @@ function managementDraw(){
  managementStatus.textContent=managementBusy?managementCopy.loading:managementError||managementNotice||(managementDraftChanged?managementCopy.changed:dirty?managementCopy.unsaved:'');
  const labels={completed:managementCopy.completed,indexing:managementCopy.indexing,error:managementCopy.errorState,pending:managementCopy.pendingState,processing:managementCopy.processing,uploading:managementCopy.uploading,failed:managementCopy.failed,queued:managementCopy.queuedState,running:managementCopy.running};
  managementProgress.textContent=detail?managementCopy.status+': '+(labels[detail.status]||managementCopy.processing)+' · '+managementCopy.job+': '+(labels[detail.jobState]||managementCopy.processing)+(!detail.canEdit?' · '+managementCopy.pending:detail.status==='error'&&!detail.canRetry?' · '+managementCopy.olderJob:managementAwaitingLearning(detail)?' · '+managementCopy.syncWaiting:''):'';
- managementDescription.readOnly=managementTranscript.readOnly=locked||!detail?.canEdit;
+ managementTranscript.readOnly=locked||!detail?.canEdit;
+ managementDescription.readOnly=managementTranscript.readOnly||detail?.descriptionEditable===false;
+ document.getElementById('management-description-source').hidden=detail?.descriptionEditable!==false;
  managementSave.disabled=locked||!detail?.canEdit||!dirty;
  managementReindex.disabled=locked||!detail?.canReindex||dirty;
  managementRetry.disabled=locked||!detail?.canRetry||dirty;
@@ -133,7 +137,7 @@ async function managementMutation(action){
  if(!managementDetail||managementAllowed!==true||managementBusy||chatInFlight)return;
  const detail=managementDetail,fields={};
  if(action==='update'){
-  if(managementDescription.value!==detail.description)fields.description=managementDescription.value;
+  if(managementDescriptionChanged(detail))fields.description=managementDescription.value;
   if(managementTranscript.value!==detail.transcript)fields.transcript=managementTranscript.value;
   if(!Object.keys(fields).length)return;
   if(Object.hasOwn(fields,'transcript')&&!fields.transcript.trim()&&!await qaConfirm(managementCopy.clear,managementCopy.confirm))return;

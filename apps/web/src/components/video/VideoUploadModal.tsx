@@ -17,7 +17,6 @@ import { MessageAlert } from '@/components/common/MessageAlert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RequirementBadge } from '@/components/ui/requirement-badge';
-import { Textarea } from '@/components/ui/textarea';
 import { VideoUploadFormFields } from './VideoUploadFormFields';
 import { VideoUploadButton } from './VideoUploadButton';
 import { useTags } from '@/hooks/useTags';
@@ -210,21 +209,6 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                           disabled={isUploading}
                           blockSize="md"
                           required
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor="youtube-description">
-                          {t('videos.upload.descriptionLabel')}
-                          <RequirementBadge isOptional>{t('common.labels.optional')}</RequirementBadge>
-                        </Label>
-                        <Textarea
-                          id="youtube-description"
-                          aria-describedby="youtube-description-notice"
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          disabled={isUploading}
-                          rows={4}
-                          className="resize-none"
                         />
                       </div>
                       {error && (

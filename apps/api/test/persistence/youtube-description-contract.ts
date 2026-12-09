@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect } from 'vitest';
 import { refreshYoutubeDescriptions, type YoutubeDescriptionLookup } from '../../src/features/maintenance/youtube-description-refresh-service';
 import type { YoutubeDescriptionRepository } from '../../src/persistence/contracts/youtube-description-repository';
@@ -60,3 +61,61 @@ export async function youtubeDescriptionContract(repository: YoutubeDescriptionR
   expect(await repository.replace(2, 'owner', 'fresh000001', 'replaced', NOW.toISOString())).toBe('replaced');
   expect(await read()).toEqual({ ...refreshed, 2: 'replaced' });
 }
+
+export const backfillRows = [
+  [1, 'youtube', 'legacy00001', 'typed by the owner', null],
+  [2, 'youtube', 'gone0000001', 'translated text', null],
+  [3, 'youtube', 'bad id', 'unusable identity', null],
+  [4, 'uploaded', '', 'uploaded notes', null],
+] as const;
+
+/** Shared D1/PostgreSQL opt-in backfill behaviour (#1963). */
+export async function youtubeDescriptionBackfillContract(repository: YoutubeDescriptionRepository, read: () => Promise<Record<number, string>>) {
+  const original = { 1: 'typed by the owner', 2: 'translated text', 3: 'unusable identity', 4: 'uploaded notes' };
+  const asked: string[][] = [];
+  const lookup = async (ids: string[]): Promise<YoutubeDescriptionLookup> => {
+    asked.push(ids);
+    return { videos: new Map(ids.includes('legacy00001') ? [['legacy00001', 'original text']] : []) };
+  };
+
+  // Off by default: nothing is requested or changed.
+  expect(await refreshYoutubeDescriptions({ repository, lookup }, NOW)).toMatchObject({ due: 0, backfill: 0 });
+  expect(asked).toEqual([]);
+  expect(await read()).toEqual(original);
+
+  // A provider failure leaves every row for the next run.
+  const failing = async (): Promise<YoutubeDescriptionLookup> => ({ failure: 'HTTP_403', stop: true });
+  expect(await refreshYoutubeDescriptions({ repository, lookup: failing, backfill: true }, NOW)).toMatchObject({ backfill: 2, failedBatches: 1 });
+  expect(await read()).toEqual(original);
+
+  expect(await refreshYoutubeDescriptions({ repository, lookup, backfill: true }, NOW))
+    .toMatchObject({ backfill: 2, refreshed: 1, markedMissing: 1, clearedMissing: 0 });
+  expect(asked).toEqual([['legacy00001', 'gone0000001']]);
+  expect(await read()).toEqual({ ...original, 1: 'original text' });
+
+  // Resumes with only the remaining row and clears it once the absence is confirmed.
+  const tomorrow = new Date(NOW.getTime() + DAY);
+  expect(await refreshYoutubeDescriptions({ repository, lookup, backfill: true }, tomorrow))
+    .toMatchObject({ backfill: 1, clearedMissing: 1 });
+  expect(await read()).toEqual({ ...original, 1: 'original text', 2: '' });
+  expect(await refreshYoutubeDescriptions({ repository, lookup, backfill: true }, tomorrow)).toMatchObject({ backfill: 0 });
+
+  // A stale backfill decision cannot overwrite a row that has since been fetched.
+  await repository.apply([{ kind: 'refresh', videoId: 1, youtubeVideoId: 'legacy00001', description: 'stale' }],
+    { now: tomorrow.toISOString(), fetchedBefore: null });
+  expect((await read())[1]).toBe('original text');
+}
+
+const separator = (id: string) => `\n\n--- YouTube: https://www.youtube.com/watch?v=${id} ---\n\n`;
+/** id, source type, YouTube ID, description, uploaded at, LMS managed, fetched at. */
+export const categoryRows = [
+  [1, 'youtube', 'a_bcdefghij', '', '2026-12-07T00:00:00.000Z', false, null],
+  [2, 'youtube', 'a_bcdefghij', `typed${separator('a_bcdefghij')}imported`, '2026-12-07T00:00:00.000Z', false, null],
+  [3, 'youtube', 'a_bcdefghij', 'before any import existed', '2026-12-01T00:00:00.000Z', false, null],
+  [4, 'youtube', 'a_bcdefghij', 'edited in the LMS', '2026-12-07T00:00:00.000Z', true, null],
+  [5, 'youtube', 'a_bcdefghij', 'either origin', '2026-12-07T00:00:00.000Z', false, null],
+  [6, 'youtube', 'a_bcdefghij', 'already refreshed', '2026-12-07T00:00:00.000Z', false, '2026-12-08T00:00:00.000Z'],
+  [7, 'uploaded', '', 'uploaded notes', '2026-12-07T00:00:00.000Z', false, null],
+] as const;
+export const categoryCounts = { data_api: 1, empty: 1, imported_or_manual: 1, manual_and_imported: 1, manual_only: 2 };
+export const categoryQuery = (): string => String(readFileSync(new URL('../../scripts/youtube-description-categories.sql', import.meta.url), 'utf8'));

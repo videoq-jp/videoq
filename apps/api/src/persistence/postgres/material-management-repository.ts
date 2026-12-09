@@ -55,6 +55,7 @@ async function readVideo(
       title: videos.title,
       file: videos.file,
       status: videos.status,
+      sourceType: videos.sourceType,
       description: sql<
         string | null
       >`${inlineMaterialDescription(sql`${videos.description}`, sql`octet_length(${videos.description})`, contentDrizzleLogic)}`,
@@ -273,7 +274,8 @@ export function createPostgresMaterialManagementRepository(
             await updateDerivedFields(
               db,
               scope.videoId,
-              input.fields,
+              // A YouTube description is never written from client input (#1961).
+              video.sourceType === "youtube" ? { transcript: input.fields.transcript } : input.fields,
               plan.transcriptChanged,
             );
           else

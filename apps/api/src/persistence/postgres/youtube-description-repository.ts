@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm';
 import { withDb } from '../../db/pool';
 import { videos } from '../../db/schema';
 import type { Bindings } from '../../types/bindings';
@@ -30,9 +30,15 @@ export function createPostgresYoutubeDescriptionRepository(env: Bindings): Youtu
         .from(videos).where(and(eq(videos.sourceType, 'youtube'), isNotNull(videos.youtubeDescriptionFetchedAt),
           lt(videos.youtubeDescriptionFetchedAt, fetchedBefore)))
         .orderBy(asc(videos.youtubeDescriptionFetchedAt), asc(videos.id)).limit(limit)),
+    unfetched: limit => withDb(env, db =>
+      db.select({ videoId: videos.id, youtubeVideoId: videos.youtubeVideoId, missingSince: videos.youtubeDescriptionMissingAt })
+        .from(videos).where(and(eq(videos.sourceType, 'youtube'), isNull(videos.youtubeDescriptionFetchedAt),
+          sql`length(${videos.youtubeVideoId}) = 11`))
+        .orderBy(sql`${videos.youtubeDescriptionMissingAt} IS NOT NULL`, asc(videos.id)).limit(limit)),
     apply: (changes, { now, fetchedBefore }) => withDb(env, async db => {
       for (const change of changes) {
-        const stillDue = and(identity(change.videoId, change.youtubeVideoId), lt(videos.youtubeDescriptionFetchedAt, fetchedBefore));
+        const stillDue = and(identity(change.videoId, change.youtubeVideoId),
+          fetchedBefore === null ? isNull(videos.youtubeDescriptionFetchedAt) : lt(videos.youtubeDescriptionFetchedAt, fetchedBefore));
         if (change.kind === 'mark_missing') {
           await db.update(videos).set({ youtubeDescriptionMissingAt: now })
             .where(and(stillDue, isNull(videos.youtubeDescriptionMissingAt)));

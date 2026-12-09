@@ -40,7 +40,7 @@ it('never offers retry for an invalid or already committed transcription job', a
   const deps = dependencies();
   const validate = vi.fn().mockReturnValue(true);
   deps.validTranscriptionMessage = validate;
-  const video = { title: 'Video', description: '', transcript: '', status: 'error', file: 'video.mp4' };
+  const video = { title: 'Video', description: '', transcript: '', status: 'error', file: 'video.mp4', sourceType: 'uploaded' };
   const completed = await materialView(materialScope, video, undefined, { id: 'job', message: {}, dead: false, status: 'completed' }, deps);
   expect(completed.canRetry).toBe(false);
   expect(validate).not.toHaveBeenCalled();

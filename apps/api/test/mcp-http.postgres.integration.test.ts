@@ -142,7 +142,10 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
     try {
       const writeKey = (await withAuth(env, auth => auth.api.createApiKey({ body: { userId: 'owner', configId: 'read-write' } }))).key;
       const client = await external(writeKey);
-      const args = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Imported lesson', description: 'Manual note', idempotency_key: 'youtube-description-mcp-http' };
+      const args = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Imported lesson', idempotency_key: 'youtube-description-mcp-http' };
+      const typed = await call(client, 'create_youtube_video', { ...args, description: 'Manual note' });
+      expect(typed.isError).toBe(true);
+      expect(JSON.stringify(typed)).toContain('cannot be edited');
       const created = await call(client, 'create_youtube_video', args);
       expect(created.isError).not.toBe(true);
       expect(created.structuredContent).toMatchObject({ video: { youtube_description_import: 'imported' } });

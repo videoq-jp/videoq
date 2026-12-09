@@ -4,11 +4,13 @@ import { requireFeature } from "../lib/deployment";
 import {
   listVideosPage,
   getVideoDetail,
+  getVideoMetadata,
   mapVideoDetailRow,
   updateVideo,
   getVideoFileKey,
   deleteVideoCascade,
   createYoutubeVideo,
+  youtubeCreationRecorded,
 } from "../repositories/video-repository";
 import { validateTranscriptSrt } from "../lib/srt";
 import { videoOwnedBy } from "../repositories/membership-repository";
@@ -25,7 +27,9 @@ export function videoManagementService(env: Bindings) {
     importYoutubeDescription: (id, userId) => importYoutubeDescription(env, id, userId),
     list: (...args) => listVideosPage(env, ...args),
     detail: (...args) => getVideoDetail(env, ...args),
+    metadata: (...args) => getVideoMetadata(env, ...args),
     createYoutube: (...args) => createYoutubeVideo(env, ...args),
+    youtubeCreationRecorded: (...args) => youtubeCreationRecorded(env, ...args),
     update: (...args) => updateVideo(env, ...args),
     delete: (...args) => deleteVideoCascade(env, ...args),
     fileKey: (...args) => getVideoFileKey(env, ...args),

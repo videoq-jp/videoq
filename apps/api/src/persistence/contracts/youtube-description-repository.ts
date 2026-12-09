@@ -7,7 +7,10 @@ export type YoutubeDescriptionChange = { videoId: number; youtubeVideoId: string
   | { kind: 'clear_missing' }
 );
 
-/** Descriptions sourced from the YouTube Data API. Rows without a fetch time are never swept. */
+/**
+ * Descriptions sourced from the YouTube Data API. Rows without a fetch time are never
+ * expired or refreshed; only the opt-in backfill reads and replaces them.
+ */
 export interface YoutubeDescriptionRepository {
   source(videoId: number, userId: string): Promise<{ youtubeVideoId: string } | null>;
   /** Replace the owner's Description at registration and record when it was fetched. */
@@ -16,6 +19,11 @@ export interface YoutubeDescriptionRepository {
   expire(fetchedBefore: string): Promise<number>;
   /** Oldest first. */
   due(fetchedBefore: string, limit: number): Promise<DueYoutubeDescription[]>;
-  /** Applies only to rows that are still due, so repeated or overlapping runs are harmless. */
-  apply(changes: YoutubeDescriptionChange[], times: { now: string; fetchedBefore: string }): Promise<void>;
+  /** Rows never fetched through the Data API: unconfirmed absences last, then by ID. */
+  unfetched(limit: number): Promise<DueYoutubeDescription[]>;
+  /**
+   * Applies only to rows that are still due (`fetchedBefore`) or, with `null`, still
+   * never fetched, so repeated or overlapping runs are harmless.
+   */
+  apply(changes: YoutubeDescriptionChange[], times: { now: string; fetchedBefore: string | null }): Promise<void>;
 }

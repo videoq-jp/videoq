@@ -484,7 +484,9 @@ Manage `BETTER_AUTH_SECRET`, any fixed AI provider keys, and S3/SQS credentials 
 
 The optional `YOUTUBE_DATA_API_KEY` secret enables retrieval of original YouTube
 descriptions. See [YouTube original description](../../docs/design/youtube-description-import.md)
-for setup, retention and quota checks.
+for setup, retention and quota checks. The description of a YouTube video is
+read-only. Existing descriptions are replaced only when
+`YOUTUBE_DESCRIPTION_BACKFILL` is `true`; read the same document before setting it.
 
 ## Q&A agent
 

@@ -132,7 +132,7 @@ export const managementToolSchemas = {
     idempotency_key: idempotencyKey,
     youtube_url: youtubeUrlSchema,
     title: videoTitleSchema,
-    description,
+    description: description.describe("Leave empty or omit. A YouTube video's description comes from YouTube; any other text is rejected."),
   }),
   list_courses: z.strictObject({
     ...listPaginationShape,
@@ -374,7 +374,7 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
   confirm_video_upload:
     "Confirm that a file was uploaded with request_video_upload and start processing it.",
   create_youtube_video:
-    "Idempotently register a YouTube video by URL. When YouTube's original description can be retrieved, it replaces the description (it is not appended to the supplied text) and is refreshed periodically. Retrieval failure does not block registration or caption processing.",
+    "Idempotently register a YouTube video by URL. The description is read-only: it is YouTube's original description when it can be retrieved (refreshed periodically), so do not supply one. Retrieval failure does not block registration or caption processing.",
   list_courses: "List your video courses. Supports limit/offset pagination.",
   get_course:
     "Get a video course and a bounded page of member videos. Use video_limit/video_offset to continue.",

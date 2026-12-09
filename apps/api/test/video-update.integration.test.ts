@@ -79,14 +79,15 @@ const originalTranscript = "Original transcript";
   }
 
   it(
-    "update returns the full updated video using one connection", async () => {
+    "update returns the full updated video after one source-type read", async () => {
       const before = await getVideoDetail(env, 10, "owner");
       const connect = vi.spyOn(pg.Client.prototype, "connect");
       const query = vi.spyOn(pg.Client.prototype, "query");
       expect(await patchUserVideo(env, 10, "owner", { title: "Original", description: "Edited" }))
         .toEqual({ video: { ...before, description: "Edited" } });
-      expect(connect).toHaveBeenCalledTimes(1);
-      expect(query).toHaveBeenCalledTimes(4); // BEGIN, comparison, UPDATE RETURNING, COMMIT.
+      expect(connect).toHaveBeenCalledTimes(2);
+      // Source type read, then BEGIN, comparison, UPDATE RETURNING, COMMIT.
+      expect(query).toHaveBeenCalledTimes(5);
     },
   );
 
@@ -95,8 +96,10 @@ const originalTranscript = "Original transcript";
       const before = await getVideoDetail(env, 10, "owner");
       const promiseClient = pg.Client.prototype as { end(this: pg.Client): Promise<void> };
       const end = promiseClient.end;
+      let released = 0;
       vi.spyOn(promiseClient, "end").mockImplementation(async function (this: pg.Client) {
-        try { await admin.query("DELETE FROM videos WHERE id = 10"); }
+        // The second connection is the update transaction.
+        try { if (++released === 2) await admin.query("DELETE FROM videos WHERE id = 10"); }
         finally { await end.call(this); }
       });
       expect(await patchUserVideo(env, 10, "owner", { title: "Original", description: "Edited" }))
@@ -107,7 +110,7 @@ const originalTranscript = "Original transcript";
   it("releases the database connection before resolving the updated media URL", async () => {
     const end = vi.spyOn(pg.Client.prototype, "end");
     const resolve = vi.spyOn(media, "resolveFileUrl").mockImplementation(async () => {
-      expect(end).toHaveBeenCalledTimes(1);
+      expect(end).toHaveBeenCalledTimes(2);
       return "https://media.example.test/video";
     });
     expect(await patchUserVideo(env, 10, "owner", { description: "Edited" }))

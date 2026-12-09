@@ -30,6 +30,9 @@ export async function updateVideo(env: Bindings,videoId: number,userId: string,f
  * YouTube 動画レコードを作成する。
  * source_type='youtube', status='pending', file=''。作成した id を返す。
  */
+export async function youtubeCreationRecorded(env: Bindings, userId: string, idempotency: Parameters<import('../persistence/contracts/video-upload-repository').VideoUploadRepository['youtubeCreationRecorded']>[1]) {
+ return (await createVideoUploadRepository(env)).youtubeCreationRecorded(userId, idempotency);
+}
 export async function createYoutubeVideo(env: Bindings, userId: string, params: { sourceUrl: string; youtubeVideoId: string; title: string; description: string }, idempotency?: CreationIdempotency): Promise<YoutubeVideoCreation> {
  return (await createVideoUploadRepository(env)).createYoutube({userId, ...params, idempotency});
 }

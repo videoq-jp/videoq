@@ -110,7 +110,10 @@ export function videoUploadContract(backend: string, createFixture: () => Promis
     it('keeps the original YouTube receipt identity after deletion without enqueuing another job', async () => {
       const f = current(); await f.seedOwner();
       const input = { ...youtube, idempotency: { ...identity, action: 'create_youtube_video' as const } };
+      expect(await f.repository.youtubeCreationRecorded(input.userId, input.idempotency)).toBe(false);
       const created = await f.repository.createYoutube(input);
+      expect(await f.repository.youtubeCreationRecorded(input.userId, input.idempotency)).toBe(true);
+      expect(await f.repository.youtubeCreationRecorded('someone-else', input.idempotency)).toBe(false);
       if (!('videoId' in created)) throw new Error('Expected YouTube creation');
       await f.removeVideo(created.videoId);
       expect(await f.repository.createYoutube(input)).toEqual({ videoId: created.videoId, taskId: null, jobId: '', reused: true });

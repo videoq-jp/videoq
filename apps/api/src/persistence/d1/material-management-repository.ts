@@ -163,7 +163,7 @@ export function createD1MaterialManagementRepository(
           .where(eq(versions.videoId, videos.id));
         const videoQuery = db
           .select({
-            value: sql`json_object('title',${videos.title},'file',${videos.file},'status',${videos.status},'description',${inlineMaterialDescription(sql`${videos.description}`, sql`length(CAST(${videos.description} AS BLOB))`, contentDrizzleLogic)},'transcript',${inlineTranscript(sql`${videos.transcript}`, sql`length(CAST(${videos.transcript} AS BLOB))`, contentDrizzleLogic).value},'sourceRevision',${sourceRevision})`,
+            value: sql`json_object('title',${videos.title},'file',${videos.file},'status',${videos.status},'sourceType',${videos.sourceType},'description',${inlineMaterialDescription(sql`${videos.description}`, sql`length(CAST(${videos.description} AS BLOB))`, contentDrizzleLogic)},'transcript',${inlineTranscript(sql`${videos.transcript}`, sql`length(CAST(${videos.transcript} AS BLOB))`, contentDrizzleLogic).value},'sourceRevision',${sourceRevision})`,
           })
           .from(videos)
           .where(
