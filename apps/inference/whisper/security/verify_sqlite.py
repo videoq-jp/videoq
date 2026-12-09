@@ -1,11 +1,16 @@
-"""Check the exact SQLite library and absence of its CLI in the final image."""
+"""Check the patched SQLite library floor and absence of its CLI in the final image."""
 from pathlib import Path
 import ctypes
 import hashlib
+import re
 import sqlite3
 
-assert sqlite3.sqlite_version == '3.54.1', sqlite3.sqlite_version
-assert 'P:sqlite-libs\nV:3.54.1-' in Path('/usr/lib/apk/db/installed').read_text()
+# Security floor, not an exact pin: Wolfi ships patched SQLite updates.
+MINIMUM = (3, 54, 1)
+
+assert sqlite3.sqlite_version_info >= MINIMUM, sqlite3.sqlite_version
+package = re.search(r'^P:sqlite-libs\nV:(\d+)\.(\d+)\.(\d+)-', Path('/usr/lib/apk/db/installed').read_text(), re.M)
+assert package and tuple(map(int, package.groups())) == sqlite3.sqlite_version_info, 'sqlite-libs package must provide the loaded library'
 assert not any(Path(root, 'sqlite3').exists() for root in ('/bin', '/usr/bin', '/usr/local/bin', '/app/.venv/bin'))
 with sqlite3.connect(':memory:') as db:
     assert db.execute("SELECT sqlite_compileoption_used('ENABLE_FTS5')").fetchone() == (1,)
@@ -16,7 +21,7 @@ with sqlite3.connect(':memory:') as db:
     assert db.execute("SELECT count(*) FROM docs('a*')").fetchone() == (56,)
 library = ctypes.CDLL('libsqlite3.so.0')
 library.sqlite3_libversion.restype = ctypes.c_char_p
-assert library.sqlite3_libversion() == b'3.54.1'
+assert library.sqlite3_libversion() == sqlite3.sqlite_version.encode()
 # Public-domain vendor regression for CVE-2026-119374, from upstream commit
 # d9de6eedbe918c074c7556400fa21df5960704d9, fts5corruptB.test cases4.0/4.1.
 fixture = Path('/app/fts5-secure-delete.db').read_bytes()
@@ -36,4 +41,4 @@ with sqlite3.connect(':memory:', isolation_level=None) as db:
         assert error.sqlite_errorcode & 0xff == sqlite3.SQLITE_CORRUPT
     else:
         raise AssertionError('Corrupted secure-delete index must be rejected')
-print('SQLite 3.54.1 verified; secure-delete corruption rejected, FTS5 retained, CLI absent')
+print(f'SQLite {sqlite3.sqlite_version} (>= 3.54.1) verified; secure-delete corruption rejected, FTS5 retained, CLI absent')
