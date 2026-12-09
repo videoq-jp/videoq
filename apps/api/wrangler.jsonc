@@ -130,6 +130,8 @@
         "DEPLOYMENT_EDITION": "cloud",
         "PERSISTENCE_BACKEND": "d1",
         "MIGRATION_TRAFFIC_STATE": "running",
+        // Temporary (#1963): refetch every existing YouTube description once. Remove after the maintenance log shows backfill 0.
+        "YOUTUBE_DESCRIPTION_BACKFILL": "true",
         "USE_S3_STORAGE": "true",
         "CORS_ALLOW_ORIGIN": "https://videoq.jp",
         "FRONTEND_URL": "https://videoq.jp",
