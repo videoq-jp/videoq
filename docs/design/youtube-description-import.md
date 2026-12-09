@@ -197,12 +197,12 @@ policies have not been reviewed.
 
 1. In a Google Cloud project, enable YouTube Data API v3 and create an API key
    restricted to that API.
-2. Add it to the `videoq-api` Worker as the secret `YOUTUBE_DATA_API_KEY`
-   (`wrangler secret put YOUTUBE_DATA_API_KEY --env production`, from a private
-   terminal). The command creates a new Worker version and deploys it
-   immediately. This is an external Worker-secret change: follow the release
-   reconciliation procedure in `infra/TERRAFORM.md` before resuming CD. Later
-   releases inherit the secret.
+2. Store it as the GitHub secret `YOUTUBE_DATA_API_KEY` of the `production-app`
+   environment. The next API release uploads it to the `videoq-api` Worker, and
+   every later release does the same, so rotating means updating that secret.
+   Do not use `wrangler secret put`: the new version would block CD, and the
+   release reconciliation workflow rejects changed bindings. The value is kept in
+   the private Terraform release state.
 3. Register a test video and check for the `youtube_description_import` log code
    `REPLACED`.
 
