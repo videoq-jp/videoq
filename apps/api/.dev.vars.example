@@ -36,6 +36,9 @@ USER_SECRET_ENCRYPTION_KEY=""
 # STRIPE_SECRET_KEY=""
 # STRIPE_WEBHOOK_SECRET=""
 
+# YouTube descriptions (optional). One service-managed Google API key with YouTube Data API v3 enabled.
+# YOUTUBE_DATA_API_KEY=""
+
 # Transactional email. Required in production; optional for local development.
 # MAILGUN_API_KEY=""
 

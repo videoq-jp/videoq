@@ -40,6 +40,7 @@ const modes: UploadMode[] = ["presigned", "multipart"];
         file text NOT NULL UNIQUE, title text NOT NULL, description text NOT NULL,
         status text NOT NULL, source_type text NOT NULL, source_url text NOT NULL,
         youtube_video_id text NOT NULL, transcript text NOT NULL, error_message text NOT NULL,
+        youtube_description_fetched_at timestamptz, youtube_description_missing_at timestamptz,
         processing_seconds integer NOT NULL DEFAULT 0, uploaded_at timestamptz NOT NULL,
         transcription_language varchar(3), multipart_upload jsonb, upload_heartbeat_at timestamptz, upload_usage_period_start timestamptz
       );

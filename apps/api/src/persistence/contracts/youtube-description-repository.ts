@@ -1,6 +1,21 @@
-/** Internal import capability: encrypted credentials never become an API/MCP output. */
+export type DueYoutubeDescription = { videoId: number; youtubeVideoId: string; missingSince: string | null };
+export type YoutubeDescriptionChange = { videoId: number; youtubeVideoId: string } & (
+  | { kind: 'refresh'; description: string }
+  /** First time the video was absent: keep the text and look again later. */
+  | { kind: 'mark_missing' }
+  /** Absent again: remove the text and recheck after the normal interval. */
+  | { kind: 'clear_missing' }
+);
+
+/** Descriptions sourced from the YouTube Data API. Rows without a fetch time are never swept. */
 export interface YoutubeDescriptionRepository {
-  source(videoId: number, userId: string): Promise<{ youtubeVideoId: string; encryptedKey: string | null } | null>;
-  /** Append to the latest text atomically; identical imports are harmless. */
-  append(videoId: number, userId: string, youtubeVideoId: string, text: string): Promise<'appended' | 'unchanged' | 'too_long' | 'missing'>;
+  source(videoId: number, userId: string): Promise<{ youtubeVideoId: string } | null>;
+  /** Replace the owner's Description at registration and record when it was fetched. */
+  replace(videoId: number, userId: string, youtubeVideoId: string, description: string, fetchedAt: string): Promise<'replaced' | 'missing'>;
+  /** Clear text fetched before the limit. Needs no provider access; returns the cleared count. */
+  expire(fetchedBefore: string): Promise<number>;
+  /** Oldest first. */
+  due(fetchedBefore: string, limit: number): Promise<DueYoutubeDescription[]>;
+  /** Applies only to rows that are still due, so repeated or overlapping runs are harmless. */
+  apply(changes: YoutubeDescriptionChange[], times: { now: string; fetchedBefore: string }): Promise<void>;
 }

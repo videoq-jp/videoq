@@ -66,6 +66,7 @@ export function nodeBindings(source: Environment): Bindings {
     LTI_TOOL_KEYS: source.LTI_TOOL_KEYS,
     USER_SECRET_ENCRYPTION_KEY: encryptionKey,
     TRANSCRIPTAPI_API_KEY: source.TRANSCRIPTAPI_API_KEY,
+    YOUTUBE_DATA_API_KEY: source.YOUTUBE_DATA_API_KEY,
     FRONTEND_URL: source.FRONTEND_URL || publicURL,
     CORS_ALLOW_ORIGIN: source.CORS_ALLOW_ORIGIN || publicURL,
     OAUTH_ISSUER_URL: source.OAUTH_ISSUER_URL || publicURL,

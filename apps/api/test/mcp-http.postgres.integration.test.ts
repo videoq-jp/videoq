@@ -125,17 +125,17 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
   });
 
   it('imports original descriptions through authenticated MCP and preserves them on idempotent replay', async () => {
-    const saved = { DEPLOYMENT_EDITION: env.DEPLOYMENT_EDITION, PERSISTENCE_BACKEND: env.PERSISTENCE_BACKEND, MIGRATION_ALLOW_CLOUD_POSTGRES: env.MIGRATION_ALLOW_CLOUD_POSTGRES, TRANSCRIPTAPI_API_KEY: env.TRANSCRIPTAPI_API_KEY };
+    const saved = { DEPLOYMENT_EDITION: env.DEPLOYMENT_EDITION, PERSISTENCE_BACKEND: env.PERSISTENCE_BACKEND, MIGRATION_ALLOW_CLOUD_POSTGRES: env.MIGRATION_ALLOW_CLOUD_POSTGRES, YOUTUBE_DATA_API_KEY: env.YOUTUBE_DATA_API_KEY };
     // Exercise the existing cloud feature on the disposable PostgreSQL migration backend.
-    Object.assign(env, { DEPLOYMENT_EDITION: 'cloud', PERSISTENCE_BACKEND: 'postgres', MIGRATION_ALLOW_CLOUD_POSTGRES: 'true', TRANSCRIPTAPI_API_KEY: 'metadata-private-key' });
+    Object.assign(env, { DEPLOYMENT_EDITION: 'cloud', PERSISTENCE_BACKEND: 'postgres', MIGRATION_ALLOW_CLOUD_POSTGRES: 'true', YOUTUBE_DATA_API_KEY: 'metadata-private-key' });
     const actualFetch = globalThis.fetch;
     let metadataRequests = 0;
     const providerText = 'Original description 😀\n00:00 Introduction\nhttps://example.test/reference';
     const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (url.startsWith('https://transcriptapi.com/api/v2/youtube/video/metadata?')) {
+      if (url.startsWith('https://www.googleapis.com/youtube/v3/videos?')) {
         metadataRequests++;
-        return new Response(JSON.stringify({ videoId: 'abcdefghijk', description: providerText }));
+        return new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [{ id: 'abcdefghijk', snippet: { description: providerText } }] }));
       }
       return actualFetch(input, init);
     });
@@ -147,8 +147,7 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
       expect(created.isError).not.toBe(true);
       expect(created.structuredContent).toMatchObject({ video: { youtube_description_import: 'imported' } });
       const value = created.structuredContent as { video: { id: number; description: string }; reused: boolean };
-      expect(value.video.description).toContain('Manual note');
-      expect(value.video.description).toContain(providerText);
+      expect(value.video.description).toBe(providerText);
       const fetched = await call(client, 'get_video', { video_id: value.video.id });
       expect(fetched.structuredContent).toMatchObject({ video: { description: value.video.description } });
       const replay = await call(client, 'create_youtube_video', args);

@@ -122,6 +122,7 @@ export async function runScheduledMaintenance(
       conversations: deps.pruneConversations(),
       ltiCredentials: deps.pruneCredentials(),
       ltiAudit: deps.pruneAudit(now),
+      youtubeDescriptions: deps.refreshYoutubeDescriptions(now),
     }),
     runMaintenanceSweep(deps, now),
   ]);

@@ -1,31 +1,47 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, lt, ne } from 'drizzle-orm';
 import { withDb } from '../../db/pool';
-import { users, videos } from '../../db/schema';
-import { descriptionAppendix, MAX_DESCRIPTION_CHARACTERS } from '../../domain/media/youtube-description';
+import { videos } from '../../db/schema';
 import type { Bindings } from '../../types/bindings';
 import type { YoutubeDescriptionRepository } from '../contracts/youtube-description-repository';
 
 export function createPostgresYoutubeDescriptionRepository(env: Bindings): YoutubeDescriptionRepository {
+  const identity = (videoId: number, youtubeVideoId: string) =>
+    and(eq(videos.id, videoId), eq(videos.sourceType, 'youtube'), eq(videos.youtubeVideoId, youtubeVideoId));
   return {
     source: (videoId, userId) => withDb(env, async db => {
-      const [row] = await db.select({ youtubeVideoId: videos.youtubeVideoId, encryptedKey: users.searchapiApiKeyEncrypted })
-        .from(videos).innerJoin(users, eq(videos.userId, users.id))
+      const [row] = await db.select({ youtubeVideoId: videos.youtubeVideoId }).from(videos)
         .where(and(eq(videos.id, videoId), eq(videos.userId, userId), eq(videos.sourceType, 'youtube')));
       return row ?? null;
     }),
-    append: (videoId, userId, youtubeVideoId, text) => withDb(env, async db => {
-      const appendix = descriptionAppendix(youtubeVideoId, text);
-      if (!text) return 'unchanged' as const;
-      const scope = and(eq(videos.id, videoId), eq(videos.userId, userId), eq(videos.sourceType, 'youtube'), eq(videos.youtubeVideoId, youtubeVideoId));
-      const next = sql<string>`CASE WHEN ${videos.description}='' THEN ${text} ELSE ${videos.description} || ${appendix} END`;
-      const rows = await db.update(videos).set({ description: next }).where(and(scope,
-        sql`${videos.description} <> ${text} AND strpos(${videos.description}, ${appendix})=0`,
-        sql`char_length(${next}) <= ${MAX_DESCRIPTION_CHARACTERS}`)).returning({ id: videos.id });
-      if (rows.length) return 'appended' as const;
-      const [current] = await db.select({ description: videos.description }).from(videos).where(scope);
-      if (!current) return 'missing' as const;
-      if (current.description === text || current.description.includes(appendix)) return 'unchanged' as const;
-      return 'too_long' as const;
+    replace: (videoId, userId, youtubeVideoId, description, fetchedAt) => withDb(env, async db => {
+      const rows = await db.update(videos)
+        .set({ description, youtubeDescriptionFetchedAt: fetchedAt, youtubeDescriptionMissingAt: null })
+        .where(and(identity(videoId, youtubeVideoId), eq(videos.userId, userId))).returning({ id: videos.id });
+      return rows.length ? 'replaced' as const : 'missing' as const;
+    }),
+    expire: fetchedBefore => withDb(env, async db => {
+      const rows = await db.update(videos).set({ description: '' }).where(and(eq(videos.sourceType, 'youtube'),
+        isNotNull(videos.youtubeDescriptionFetchedAt), lt(videos.youtubeDescriptionFetchedAt, fetchedBefore),
+        ne(videos.description, ''))).returning({ id: videos.id });
+      return rows.length;
+    }),
+    due: (fetchedBefore, limit) => withDb(env, db =>
+      db.select({ videoId: videos.id, youtubeVideoId: videos.youtubeVideoId, missingSince: videos.youtubeDescriptionMissingAt })
+        .from(videos).where(and(eq(videos.sourceType, 'youtube'), isNotNull(videos.youtubeDescriptionFetchedAt),
+          lt(videos.youtubeDescriptionFetchedAt, fetchedBefore)))
+        .orderBy(asc(videos.youtubeDescriptionFetchedAt), asc(videos.id)).limit(limit)),
+    apply: (changes, { now, fetchedBefore }) => withDb(env, async db => {
+      for (const change of changes) {
+        const stillDue = and(identity(change.videoId, change.youtubeVideoId), lt(videos.youtubeDescriptionFetchedAt, fetchedBefore));
+        if (change.kind === 'mark_missing') {
+          await db.update(videos).set({ youtubeDescriptionMissingAt: now })
+            .where(and(stillDue, isNull(videos.youtubeDescriptionMissingAt)));
+        } else {
+          await db.update(videos).set(change.kind === 'refresh'
+            ? { description: change.description, youtubeDescriptionFetchedAt: now, youtubeDescriptionMissingAt: null }
+            : { description: '', youtubeDescriptionFetchedAt: now }).where(stillDue);
+        }
+      }
     }),
   };
 }

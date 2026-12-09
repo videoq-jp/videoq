@@ -1,4 +1,4 @@
-/** Maximum combined Description size in Unicode code points; never truncate source text. */
+/** Maximum stored Description size in Unicode code points; never truncate source text. */
 export const MAX_DESCRIPTION_CHARACTERS = 100_000;
 const videoIdPattern = /^[A-Za-z0-9_-]{11}$/;
 export function validateYoutubeDescription(value: unknown): string {
@@ -7,10 +7,20 @@ export function validateYoutubeDescription(value: unknown): string {
   }
   return value;
 }
-export function descriptionAppendix(videoId: string, description: string): string {
-  if (!videoIdPattern.test(videoId)) throw new Error('Invalid YouTube video identity');
-  return `\n\n--- YouTube: https://www.youtube.com/watch?v=${videoId} ---\n\n${validateYoutubeDescription(description)}`;
-}
 export function validDescriptionVideoId(value: string): boolean { return videoIdPattern.test(value); }
 
 export type YoutubeDescriptionImportStatus = 'imported' | 'empty' | 'unavailable' | 'too_large';
+
+/**
+ * Retention of Data API sourced descriptions (YouTube API Services Developer
+ * Policies III.E.4: refresh or delete within 30 calendar days). Maintenance runs
+ * once a day, so text is cleared at 29 days to stay inside that limit.
+ */
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const DESCRIPTION_REFRESH_AFTER_MS = 25 * DAY_MS;
+export const DESCRIPTION_EXPIRE_AFTER_MS = 29 * DAY_MS;
+/** A video must be absent from two separate runs before its text is removed. */
+export const DESCRIPTION_MISSING_CONFIRMATION_MS = DAY_MS / 2;
+/** videos.list accepts at most 50 comma-separated IDs per request. */
+export const DESCRIPTION_REFRESH_BATCH_SIZE = 50;
+export const DESCRIPTION_REFRESH_BATCHES_PER_RUN = 20;

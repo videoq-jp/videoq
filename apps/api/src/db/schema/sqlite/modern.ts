@@ -204,6 +204,10 @@ export const videos = sqliteTable("videos", {
     sourceType: text("source_type").notNull(),
     sourceUrl: text("source_url").notNull(),
     youtubeVideoId: text("youtube_video_id").notNull(),
+    /** Set only when the Description came from the YouTube Data API. */
+    youtubeDescriptionFetchedAt: text("youtube_description_fetched_at"),
+    /** First observation that the video is no longer returned by the API. */
+    youtubeDescriptionMissingAt: text("youtube_description_missing_at"),
 }, (table) => [
     index("videos_user_id_idx").on(asc(table.userId)),
     index("videos_status_idx").on(asc(table.status)),

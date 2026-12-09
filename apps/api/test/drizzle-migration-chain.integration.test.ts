@@ -110,6 +110,8 @@ migrationDescribe("Drizzle migration chain", () => {
               row.multipart_upload = null;
               row.upload_heartbeat_at = null;
               row.upload_usage_period_start = null;
+              row.youtube_description_fetched_at = null;
+              row.youtube_description_missing_at = null;
             }
           }
           if (table === "video_courses") {

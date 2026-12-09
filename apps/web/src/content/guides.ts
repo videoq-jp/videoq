@@ -338,7 +338,7 @@ export const GUIDE_BODIES: Record<string, Record<SiteLocale, GuideBody>> = {
           heading: '動画を質問に使える状態にする',
           paragraphs: [
             'アップロードした動画は音声を取り出して文字起こしし、時刻付きのテキストにします。そのテキストを場面ごとに分け、意味の近さで検索できるようにします。YouTubeから登録する場合は、音声の文字起こしではなく既存の字幕を取得します。この登録には利用者のTranscriptAPIキーが必要です。',
-            '新規のYouTube登録では、取得できる場合に概要欄を動画の説明文へ追加します。入力した説明文は残し、概要欄と区切って表示します。概要欄の取得は字幕とは別のTranscriptAPIリクエストで、通常1クレジットを使います。取得できない場合も説明文を消さず、字幕処理を続けます。登録後も説明文は編集できます。',
+            '新規のYouTube登録では、取得できる場合に動画の説明文をYouTubeの概要欄（投稿者の原文）に置き換えます。概要欄はVideoQが定期的に取り直すため、説明文に書き足した内容は上書きされます。取り直しができない状態が続いた場合や、動画が非公開・削除になった場合は空になります。概要欄を取得できなくても登録と字幕処理は続けます。',
           ],
         },
         {
@@ -379,7 +379,7 @@ export const GUIDE_BODIES: Record<string, Record<SiteLocale, GuideBody>> = {
           heading: 'Preparing a video for questions',
           paragraphs: [
             'For an uploaded video, VideoQ extracts the audio and transcribes it into timestamped text. The text is split into scenes and made searchable by meaning. A YouTube import retrieves existing subtitles rather than transcribing audio, and needs your own TranscriptAPI key.',
-            'New YouTube imports also add the original video description when available, separated from any text you entered. This uses a separate TranscriptAPI metadata request, normally 1 credit. If retrieval fails, your text is kept and caption processing continues. You can edit the description after import.',
+            'On a new YouTube import, the description is replaced with the original YouTube description when it can be retrieved. VideoQ refreshes it periodically, so text you add to it is overwritten. It is cleared if it cannot be refreshed for too long, or if the video becomes private or is deleted. Registration and caption processing continue even if retrieval fails.',
           ],
         },
         {

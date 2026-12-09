@@ -1,29 +1,40 @@
 import { expect, it, vi } from 'vitest';
-import { fetchYoutubeDescription } from '../src/integrations/youtube-description-provider';
+import { fetchYoutubeDescriptions } from '../src/integrations/youtube-description-provider';
 const id = 'abcdefghijk';
-const response = (description: unknown, videoId = id) => new Response(JSON.stringify({ videoId, description }));
-it('uses the fixed provider origin, validated identity, private header and bounded timeout', async () => {
-  const fetcher = vi.fn<typeof fetch>(async () => response('講義 😀\n00:00 Intro\nhttps://example.test?a=1&b=2'));
-  expect(await fetchYoutubeDescription(id, 'private-canary', fetcher)).toContain('講義 😀\n00:00');
+const item = (description: unknown, videoId = id) => ({ id: videoId, snippet: { description, localized: { description: 'translated' } } });
+const response = (...items: unknown[]) => new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items }));
+it('reads the original snippet description from the fixed origin with the key only in a header', async () => {
+  const fetcher = vi.fn<typeof fetch>(async () => response(item('講義 😀\n00:00 Intro\nhttps://example.test?a=1&b=2')));
+  const result = await fetchYoutubeDescriptions([id, 'zzzzzzzzzzz'], 'private-canary', fetcher);
+  expect([...result]).toEqual([[id, { description: '講義 😀\n00:00 Intro\nhttps://example.test?a=1&b=2' }]]);
   const [url, options] = fetcher.mock.calls[0];
-  expect(url).toBeInstanceOf(URL);
-  expect((url as URL).href).toBe('https://transcriptapi.com/api/v2/youtube/video/metadata?video_url=abcdefghijk');
+  expect((url as URL).href).toBe('https://www.googleapis.com/youtube/v3/videos?part=snippet&id=abcdefghijk%2Czzzzzzzzzzz');
   expect((url as URL).href).not.toContain('private-canary');
-  expect(options).toMatchObject({ headers: { Authorization: 'Bearer private-canary' }, redirect: 'manual', signal: expect.any(AbortSignal) });
+  expect(options).toMatchObject({ headers: { 'X-Goog-Api-Key': 'private-canary' }, redirect: 'manual', signal: expect.any(AbortSignal) });
 });
-it('refuses invalid identities before sending a request', async () => {
+it.each([[['https://attacker.test']], [[]], [Array.from({ length: 51 }, (_, index) => `v${String(index).padStart(10, '0')}`)]])('refuses invalid or oversized identity lists before sending', async ids => {
   const fetcher = vi.fn<typeof fetch>();
-  await expect(fetchYoutubeDescription('https://attacker.test', 'secret', fetcher)).rejects.toMatchObject({ code: 'INVALID_ID' });
+  await expect(fetchYoutubeDescriptions(ids, 'secret', fetcher)).rejects.toMatchObject({ code: 'INVALID_ID' });
   expect(fetcher).not.toHaveBeenCalled();
 });
-it.each([401, 403, 404, 429, 503])('returns only a safe code for HTTP %s and never retries a billable request inline', async status => {
+it.each([400, 401, 403, 404, 429, 503])('returns only a safe code for HTTP %s without an inline retry', async status => {
   const fetcher = vi.fn<typeof fetch>(async () => new Response('provider-body-private-canary', { status }));
-  await expect(fetchYoutubeDescription(id, 'secret', fetcher)).rejects.toMatchObject({ code: `HTTP_${status}`, message: `HTTP_${status}` });
+  await expect(fetchYoutubeDescriptions([id], 'secret', fetcher)).rejects.toMatchObject({ code: `HTTP_${status}`, message: `HTTP_${status}` });
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
-it.each([response('', 'other-video'), response(null), response('bad\u0000text'), response('\ud800'), new Response('not json')])('rejects mismatched, malformed and unrepresentable metadata', async invalid => {
-  await expect(fetchYoutubeDescription(id, 'secret', async () => invalid)).rejects.toMatchObject({ code: 'INVALID_METADATA' });
+it('hides transport error details', async () => {
+  await expect(fetchYoutubeDescriptions([id], 'secret', async () => { throw new Error('private-key-canary'); }))
+    .rejects.toMatchObject({ code: 'NETWORK', message: 'NETWORK' });
 });
-it('rejects an oversized stream instead of buffering or silently truncating', async () => {
-  await expect(fetchYoutubeDescription(id, 'secret', async () => new Response('x'.repeat(256 * 1024 + 1)))).rejects.toMatchObject({ code: 'RESPONSE_LIMIT' });
+it.each([
+  new Response('not json'), new Response('{}'), new Response(JSON.stringify({ kind: 'youtube#videoListResponse' })),
+  response(item('x', 'otherVideo1')), response(item('x'), item('x')), response({ id }),
+])('rejects a mismatched or malformed response as a whole', async invalid => {
+  await expect(fetchYoutubeDescriptions([id], 'secret', async () => invalid)).rejects.toMatchObject({ code: 'INVALID_METADATA' });
+});
+it.each([[null, 'INVALID_METADATA'], ['bad\u0000text', 'INVALID_METADATA'], ['\ud800', 'INVALID_METADATA'], ['x'.repeat(100_001), 'DESCRIPTION_LIMIT']])('flags unrepresentable text per video instead of truncating', async (text, error) => {
+  expect((await fetchYoutubeDescriptions([id], 'secret', async () => response(item(text)))).get(id)).toEqual({ error });
+});
+it('rejects an oversized stream instead of buffering it', async () => {
+  await expect(fetchYoutubeDescriptions([id], 'secret', async () => new Response('x'.repeat(2 * 1024 * 1024 + 1)))).rejects.toMatchObject({ code: 'RESPONSE_LIMIT' });
 });

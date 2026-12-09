@@ -482,6 +482,10 @@ User-specific external API keys are encrypted with AES-256-GCM.
 Manage `BETTER_AUTH_SECRET`, any fixed AI provider keys, and S3/SQS credentials through
 `wrangler secret` or a local `.dev.vars` file.
 
+The optional `YOUTUBE_DATA_API_KEY` secret enables retrieval of original YouTube
+descriptions. See [YouTube original description](../../docs/design/youtube-description-import.md)
+for setup, retention and quota checks.
+
 ## Q&A agent
 
 Q&A uses ReAct with the following core tools, scoped to the current course after access

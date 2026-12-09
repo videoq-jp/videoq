@@ -48,6 +48,7 @@
     "src/features/lti/session-service.ts",
     "src/features/lti/transcript.ts",
     "src/features/maintenance/service.ts",
+    "src/features/maintenance/youtube-description-refresh-service.ts",
     "src/features/maintenance/upload-reconcile-service.ts",
     "src/features/material-management/policy.ts",
     "src/features/media/core.ts",
