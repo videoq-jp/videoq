@@ -1,3 +1,12 @@
+## 2026-12-09 renewal
+
+The applicability window was renewed to `2026-12-30T04:54:46Z` after re-checking a
+fresh scan of the unchanged image (0 unassessed findings), all 725 kernel primary
+records and all 49 FFmpeg/codec/audio records against current CVEProject data.
+No finding, group, probe or mask changed. vLLM 0.35.0 is available; upgrading
+needs GPU qualification (#1806). Details:
+`docs/design/vllm-assessment-renewal-20261209.md`.
+
 ## 2026-11-20 extension and enforced codec contract
 
 The new raw scan adds 173 Linux implementation findings and 33 FFmpeg findings

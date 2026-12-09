@@ -1,9 +1,9 @@
 {
   "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
   "sourceCommit": "b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc",
-  "expiresAt": "2026-12-10T21:05:42.246607+00:00",
+  "expiresAt": "2026-12-30T04:54:46+00:00",
   "inventorySha256": "65849a78c4da76ca25e582bcd728a8958bbe41572422e2b50434f3457f8ba933",
-  "reviewedAt": "2026-12-01T15:14:14.553485+00:00",
+  "reviewedAt": "2026-12-09T04:54:46+00:00",
   "scope": "Only the exact two primary records for Bluetooth kernel implementation net/bluetooth/l2cap_core.c, absent from the verified 990 user-space linux-libc-dev header/document files. No host-kernel, GPU-driver, patch, severity downgrade or general-image safety claim. Unknown CVEs/identities remain blocking.",
   "workflowRunId": 46628608561,
   "workflowJobId": 142576940619,
