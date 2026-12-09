@@ -1,4 +1,4 @@
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7 AS ffmpeg-build
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS ffmpeg-build
 RUN apk add --no-cache build-base nasm curl xz zlib-dev lame-dev 'openssl-4.0-dev>=4.0.4-r0' pkgconf
 ARG FFMPEG_VERSION=9.1
 ARG FFMPEG_SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
@@ -15,7 +15,7 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
     && cp COPYING.LGPLv3 /opt/ffmpeg/share/doc/LICENSE \
     && printf 'Source: https://ffmpeg.org/releases/ffmpeg-%s.tar.xz\nSHA256: %s\n' "$FFMPEG_VERSION" "$FFMPEG_SHA256" > /opt/ffmpeg/share/doc/source
 
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 FROM python:3.14.10-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d AS base
 
 # BEGIN managed pip
@@ -36,7 +36,7 @@ RUN uv export --quiet --locked --no-dev --no-emit-project --format requirements-
     && uv venv --python /usr/local/bin/python /opt/venv \
     && uv pip install --python /opt/venv/bin/python --require-hashes --only-binary=:all: -r /tmp/requirements.txt
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7 AS runtime
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS runtime
 # Patched glibc, C++ runtime and SQLite come from one maintained distribution.
 ARG PYTHON_VERSION=3.14.10
 RUN apk add --no-cache python-3.14 zlib sqlite-libs libstdc++ lame-libs \
@@ -61,5 +61,6 @@ ENV DEPLOYMENT_EDITION=onprem
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN ["python", "/app/verify_ffmpeg.py"]
 RUN ["python", "-I", "-S", "/app/verify_python_crypto.py", "--distro"]
-RUN ["python", "-c", "import ssl, sqlite3, worker_python.lambda_handler; assert sqlite3.sqlite_version == '3.54.1'"]
+# Wolfi ships SQLite updates in place; enforce the patched floor instead of one exact release.
+RUN ["python", "-c", "import ssl, sqlite3, worker_python.lambda_handler; assert sqlite3.sqlite_version_info >= (3, 54, 1), sqlite3.sqlite_version"]
 CMD ["python", "scripts/run_worker.py"]
