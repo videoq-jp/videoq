@@ -2056,6 +2056,48 @@
           "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
         }
       }
+    },
+    {
+      "type": "ubuntu",
+      "origin": "kernel-headers-exact-files",
+      "status": "not_affected",
+      "impactStatement": "Exact 2026-12-09 CVE primary records identify kernel implementation files absent from the verified user-space header-only package. This does not assess the host kernel. Each identity, location and primary record is checked against kernel-20261209-review.json; raw findings remain retained.",
+      "references": [
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142790.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142808.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142815.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142820.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142844.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142870.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142901.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142907.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142910.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142913.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142918.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142924.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142930.json"
+      ],
+      "vulnerabilities": [
+        "CVE-2026-142790",
+        "CVE-2026-142808",
+        "CVE-2026-142815",
+        "CVE-2026-142820",
+        "CVE-2026-142844",
+        "CVE-2026-142870",
+        "CVE-2026-142901",
+        "CVE-2026-142907",
+        "CVE-2026-142910",
+        "CVE-2026-142913",
+        "CVE-2026-142918",
+        "CVE-2026-142924",
+        "CVE-2026-142930"
+      ],
+      "packages": {
+        "linux-libc-dev": {
+          "version": "6.8.0-147.147",
+          "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
+        }
+      }
     }
   ],
   "runtimeEnv": {
@@ -2795,5 +2837,10 @@
     "file": "kernel-20261205-review.json",
     "sha256": "74480b1c6f811db239a5e9637e7a555a90281eb0dea6245c4668d6a066aaf101",
     "count": 42
+  },
+  "followupKernelAffectedFileReview": {
+    "file": "kernel-20261209-review.json",
+    "sha256": "f540b2e67aa374d1c16c7b48e09c46098258b2dec5fc3140bb50e77f95e6a462",
+    "count": 13
   }
 }

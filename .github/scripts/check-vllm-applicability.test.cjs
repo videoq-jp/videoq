@@ -575,6 +575,36 @@ test('release review rejects absent evidence, changed files, identity, locations
     f => f.report.Results[0].Vulnerabilities[0].PkgIdentifier.PURL += '&changed=true',
   ]) { const f = releaseKernelFixture(); mutate(f); assert.equal(runRelease(f).blocking.length, 1); }
 });
+function followupKernelFixture() {
+  const f = additionalFindingFixture();
+  const review = require('../../apps/inference/vllm/security/kernel-20261209-review.json');
+  f.report.Results = [{Type: 'ubuntu', Vulnerabilities: review.rows.map(row => ({Severity: 'HIGH',
+    VulnerabilityID: row.cve, PkgName: row.package, InstalledVersion: row.version,
+    PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
+  return f;
+}
+const runFollowup = f => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-12-09T12:00:00Z'), f.runtime);
+test('13 follow-up findings require exact primary records and unchanged header-only inventory', () => {
+  const result = runFollowup(followupKernelFixture());
+  assert.equal(result.accepted.length, 13);
+  assert.equal(result.blocking.length, 0);
+});
+test('follow-up review rejects absent evidence, changed files, identity, locations and expiry', () => {
+  for (const mutate of [
+    f => delete f.policy.followupKernelAffectedFileReview,
+    f => f.policy.followupKernelAffectedFileReview.sha256 = '0'.repeat(64),
+    f => f.policy.followupKernelAffectedFileReview.count = 14,
+    f => f.native.inventory.kernelHeaders.kernelBinariesOrModules = true,
+    f => f.native.inventory.kernelHeaders.files[0].sha256 = '0'.repeat(64),
+    f => f.report.Results[0].Vulnerabilities[0].Locations.push('/tmp/unreviewed'),
+    f => f.policy.expiresAt = '2026-12-09T00:00:00Z',
+  ]) { const f = followupKernelFixture(); mutate(f); assert.throws(() => runFollowup(f)); }
+  for (const mutate of [
+    f => f.report.Results[0].Vulnerabilities[0].VulnerabilityID = 'CVE-unreviewed',
+    f => f.report.Results[0].Vulnerabilities[0].InstalledVersion = 'unreviewed',
+    f => f.report.Results[0].Vulnerabilities[0].PkgIdentifier.PURL += '&changed=true',
+  ]) { const f = followupKernelFixture(); mutate(f); assert.equal(runFollowup(f).blocking.length, 1); }
+});
 const runRestoration = f => assess(f.report, f.policy, f.native, f.profiles, new Date("2026-12-04T00:00:00Z"), f.runtime);
 test("153 exact kernel findings require primary records and actual exported-header content", () => {
   const result = runRestoration(restorationKernelFixture());
