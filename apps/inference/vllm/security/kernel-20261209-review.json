@@ -1,6 +1,6 @@
 {
   "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
-  "expiresAt": "2026-12-10T21:05:42.246607+00:00",
+  "expiresAt": "2026-12-30T04:54:46+00:00",
   "inventorySha256": "65849a78c4da76ca25e582bcd728a8958bbe41572422e2b50434f3457f8ba933",
   "inventoryFiles": [
     {
@@ -4956,7 +4956,7 @@
   ],
   "scope": "13 exact published primary kernel records identify implementation files absent from the verified nonexecutable user-space header package. No UAPI or exported-header collisions. No host kernel, GPU driver, patch or general image safety claim.",
   "sourceCommit": "40b476fa6420e1efb37f101dea0c8944fbf617ef",
-  "reviewedAt": "2026-12-09T00:24:14.808412+00:00",
+  "reviewedAt": "2026-12-09T04:54:46+00:00",
   "workflowRunId": 48193274337,
   "workflowRunAttempt": 1,
   "artifactId": 16233532386,
