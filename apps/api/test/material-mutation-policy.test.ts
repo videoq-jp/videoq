@@ -3,7 +3,7 @@ import { materialMutationKind, planMaterialMutation, assertMaterialGeneration, a
   assertMaterialReadable, assertMaterialReplayIdentity, assertMaterialOperationAvailable, assertMaterialRevision } from '../src/application/material-mutation';
 import type { MaterialCommand, ReadableManagedVideo, MaterialTranscriptionMessage } from '../src/application/material-management';
 
-const video: ReadableManagedVideo = { title: 'Canonical', file: 'canonical.mp4', status: 'completed', description: 'notes', transcript: 'caption' };
+const video: ReadableManagedVideo = { title: 'Canonical', file: 'canonical.mp4', status: 'completed', description: 'notes', transcript: 'caption', sourceType: 'uploaded' };
 const command = (action: 'reindex' | 'retry'): Exclude<MaterialCommand, { action: 'get' }> =>
   ({ action, videoId: 7, operationId: 'operation', revision: 'revision' });
 const update = (fields: { description?: string; transcript?: string }): Exclude<MaterialCommand, { action: 'get' }> =>
@@ -71,4 +71,14 @@ it('keeps staged generation, reference, content and operation failures distinct'
     expect(() => assertMaterialReplayIdentity(matches[0], matches[1], matches[2])).toThrow('identifier has already been used');
   expect(() => assertMaterialOperationAvailable(false)).toThrow('operation is no longer available');
   expect(() => assertMaterialRevision('new', 'old')).toThrow('changed by another operation');
+});
+
+it('keeps a YouTube description read-only while its transcript stays editable', () => {
+  const youtube = { ...video, sourceType: 'youtube' };
+  expect(() => planMaterialMutation(update({ description: 'rewritten' }), youtube))
+    .toThrow(expect.objectContaining({ kind: 'validation' }));
+  for (const description of ['', youtube.description]) {
+    expect(planMaterialMutation(update({ description, transcript: 'edited' }), youtube).next)
+      .toMatchObject({ description: 'notes', transcript: 'edited' });
+  }
 });

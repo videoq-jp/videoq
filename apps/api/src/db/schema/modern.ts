@@ -320,6 +320,15 @@ export const videos = pgTable(
 		sourceType: varchar("source_type", { length: 20 }).notNull(),
 		sourceUrl: varchar("source_url", { length: 200 }).notNull(),
 		youtubeVideoId: varchar("youtube_video_id", { length: 32 }).notNull(),
+		/** Set only when the Description came from the YouTube Data API. */
+		youtubeDescriptionFetchedAt: timestamp("youtube_description_fetched_at", { withTimezone: true, mode: "string" }),
+		/** First observation that the video is no longer returned by the API. */
+		youtubeDescriptionMissingAt: timestamp("youtube_description_missing_at", { withTimezone: true, mode: "string" }),
+		/**
+		 * Set when VideoQ creates a YouTube video, whose Description only it can write, and
+		 * moved forward after each unsuccessful fetch. Null for rows that may hold typed text.
+		 */
+		youtubeDescriptionPendingAt: timestamp("youtube_description_pending_at", { withTimezone: true, mode: "string" }),
 	},
 	(table) => [
 		index("videos_user_id_idx").using("btree", table.userId.asc().nullsLast()),

@@ -67,6 +67,7 @@ export async function createYoutubeVideo(
             youtubeVideoId: params.youtubeVideoId,
           }),
           uploadedAt: sql`CURRENT_TIMESTAMP`,
+          youtubeDescriptionPendingAt: sql`CURRENT_TIMESTAMP`,
         })
         .returning({ id: videos.id });
       const videoId = Number(rows[0].id);
@@ -241,6 +242,8 @@ export function createPostgresVideoUploadRepository(
         p.transcriptionLanguage,
       ),
     createYoutube: (p) => createYoutubeVideo(env, p.userId, p, p.idempotency),
+    youtubeCreationRecorded: (userId, idempotency) =>
+      withDb(env, async (db) => (await findIdempotentResource(db, userId, idempotency)).found),
     confirmUpload: (p) =>
       confirmUploadedVideo(env, p.videoId, p.userId, p.fileKey),
     getUploadState: (videoId, userId) =>

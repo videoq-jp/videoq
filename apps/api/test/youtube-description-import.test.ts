@@ -1,56 +1,50 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-const repo = vi.hoisted(() => ({ source: vi.fn(), append: vi.fn() }));
+const repo = vi.hoisted(() => ({ source: vi.fn(), replace: vi.fn() }));
 vi.mock('../src/persistence/factory', () => ({ createYoutubeDescriptionRepository: async () => repo }));
 import { importYoutubeDescription } from '../src/integrations/youtube-description-import';
-import { encryptUserSecret } from '../src/lib/secret-encryption';
 import type { Bindings } from '../src/types/bindings';
-const env = { USER_SECRET_ENCRYPTION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' } as Bindings;
+const env = { YOUTUBE_DATA_API_KEY: 'private-key-canary' } as Bindings;
+const found = (description: string) => new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [{ id: 'abcdefghijk', snippet: { description } }] }));
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, 'info').mockImplementation(() => {});
-  repo.source.mockResolvedValue({ youtubeVideoId: 'abcdefghijk', encryptedKey: null });
-  repo.append.mockResolvedValue('appended');
+  repo.source.mockResolvedValue({ youtubeVideoId: 'abcdefghijk' });
+  repo.replace.mockResolvedValue('replaced');
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-it('decrypts the existing owner credential, appends, and logs no provider content or secrets', async () => {
-  repo.source.mockResolvedValue({ youtubeVideoId: 'abcdefghijk', encryptedKey: await encryptUserSecret(env, 'private-key-canary') });
-  const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ videoId: 'abcdefghijk', description: 'private-description-canary' })));
-  vi.stubGlobal('fetch', fetcher);
-  await importYoutubeDescription(env, 1, 'owner');
-  expect(repo.source).toHaveBeenCalledWith(1, 'owner');
-  expect(repo.append).toHaveBeenCalledWith(1, 'owner', 'abcdefghijk', 'private-description-canary');
-  expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer private-key-canary' });
+it('replaces the description, records the fetch time and logs no content or secrets', async () => {
+  vi.stubGlobal('fetch', async () => found('private-description-canary'));
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('imported');
+  expect(repo.replace).toHaveBeenCalledWith(1, 'owner', 'abcdefghijk', 'private-description-canary', expect.stringMatching(/Z$/));
   expect(JSON.stringify(vi.mocked(console.info).mock.calls)).not.toMatch(/private-key-canary|private-description-canary/);
 });
-it('supports a server-managed key without exposing it in URLs or responses', async () => {
-  const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ videoId: 'abcdefghijk', description: '' })));
-  vi.stubGlobal('fetch', fetcher);
-  await importYoutubeDescription({ ...env, TRANSCRIPTAPI_API_KEY: 'managed-key' }, 1, 'owner');
-  expect(fetcher.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer managed-key' });
-  expect(repo.append).not.toHaveBeenCalled();
+it('also stores an empty original description', async () => {
+  vi.stubGlobal('fetch', async () => found(''));
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('empty');
+  expect(repo.replace).toHaveBeenCalledWith(1, 'owner', 'abcdefghijk', '', expect.any(String));
 });
-it('does not fetch a foreign video or a video without usable credentials', async () => {
+it('does not fetch a foreign video or without a service key', async () => {
   const fetcher = vi.fn<typeof fetch>(); vi.stubGlobal('fetch', fetcher);
   repo.source.mockResolvedValueOnce(null);
   await importYoutubeDescription(env, 1, 'foreign');
-  await importYoutubeDescription(env, 1, 'owner');
+  expect(await importYoutubeDescription({} as Bindings, 1, 'owner')).toBe('unavailable');
   expect(fetcher).not.toHaveBeenCalled();
-  expect(repo.append).not.toHaveBeenCalled();
+  expect(repo.replace).not.toHaveBeenCalled();
 });
-it('contains credential, network and database failures so registration and captions can continue', async () => {
-  const fetcher = vi.fn<typeof fetch>(async () => { throw new Error('private-url-and-key'); });
-  vi.stubGlobal('fetch', fetcher);
-  const managed = { ...env, TRANSCRIPTAPI_API_KEY: 'secret' };
-  await expect(importYoutubeDescription(managed, 1, 'owner')).resolves.toBe('unavailable');
+it('keeps the stored text for unavailable videos and provider, network or database failures', async () => {
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [] })));
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('unavailable');
+  vi.stubGlobal('fetch', async () => new Response('private-body', { status: 403 }));
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('unavailable');
+  vi.stubGlobal('fetch', async () => { throw new Error('private-url-and-key'); });
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('unavailable');
   repo.source.mockRejectedValueOnce(new Error('private-sql'));
-  await expect(importYoutubeDescription(managed, 1, 'owner')).resolves.toBe('unavailable');
-  repo.source.mockResolvedValueOnce({ youtubeVideoId: 'abcdefghijk', encryptedKey: 'bad-envelope' });
-  await expect(importYoutubeDescription(env, 1, 'owner')).resolves.toBe('unavailable');
-  expect(JSON.stringify(vi.mocked(console.info).mock.calls)).not.toMatch(/private-url|private-sql|bad-envelope/);
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('unavailable');
+  expect(repo.replace).not.toHaveBeenCalled();
+  expect(JSON.stringify(vi.mocked(console.info).mock.calls)).not.toMatch(/private-url|private-sql|private-body/);
 });
-
-it('returns an explicit size warning when metadata could not be stored in full', async () => {
-  vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ videoId: 'abcdefghijk', description: 'Original' })));
-  repo.append.mockResolvedValue('too_long');
-  expect(await importYoutubeDescription({ ...env, TRANSCRIPTAPI_API_KEY: 'secret' }, 1, 'owner')).toBe('too_large');
+it('returns an explicit size warning when the text cannot be stored in full', async () => {
+  vi.stubGlobal('fetch', async () => found('x'.repeat(100_001)));
+  expect(await importYoutubeDescription(env, 1, 'owner')).toBe('too_large');
+  expect(repo.replace).not.toHaveBeenCalled();
 });

@@ -1,8 +1,8 @@
+import { lazy, Suspense, type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
-import type { Dispatch, SetStateAction } from 'react';
 import type { Tag } from '@/lib/api';
 import { Save, X } from 'lucide-react';
 import { Label } from '@/components/ui/label';
@@ -11,11 +11,14 @@ import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { TagSelector } from '@/components/video/TagSelector';
 import { Dialog, DialogActions, DialogBody, DialogContent, DialogHeader, DialogHeading, useDialog } from '@/components/ui/dialog';
 
+const YoutubeDescriptionNotice = lazy(() => import('@/components/video/YoutubeDescriptionNotice'));
+
 export function VideoDetailEditDialog({
   isOpen,
   tags,
   editedTitle,
   editedDescription,
+  descriptionReadOnly = false,
   editedTagIds,
   isUpdating,
   updateError,
@@ -30,6 +33,8 @@ export function VideoDetailEditDialog({
   tags: Tag[];
   editedTitle: string;
   editedDescription: string;
+  /** A YouTube video's description cannot be edited. */
+  descriptionReadOnly?: boolean;
   editedTagIds: number[];
   isUpdating: boolean;
   updateError: string | null;
@@ -81,9 +86,14 @@ export function VideoDetailEditDialog({
                 value={editedDescription}
                 onChange={(event) => onEditedDescriptionChange(event.target.value)}
                 disabled={isUpdating}
+                readOnly={descriptionReadOnly}
+                aria-describedby={descriptionReadOnly ? 'video-edit-description-source' : undefined}
                 rows={4}
                 className="resize-none"
               />
+              {descriptionReadOnly && (
+                <Suspense fallback={null}><YoutubeDescriptionNotice id="video-edit-description-source" message="readOnly" /></Suspense>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <TagSelector

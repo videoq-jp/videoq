@@ -465,7 +465,6 @@ describe('useVideoUpload', () => {
       expect(createYoutubeVideo).toHaveBeenCalledWith({
         youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ',
         title: 'YouTube Title',
-        description: 'YouTube Description',
       })
       expect(result.current.success).toBe(true)
     })

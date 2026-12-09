@@ -577,6 +577,7 @@ export function createD1LmsResourceSyncRepository(
                             manifest.youtubeVideoId!,
                           youtubeVideoId: manifest.youtubeVideoId!,
                           uploadedAt: now,
+                          youtubeDescriptionPendingAt: now,
                         }),
                       )
                       .from(receipts)

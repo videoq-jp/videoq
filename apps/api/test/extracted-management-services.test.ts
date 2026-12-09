@@ -25,6 +25,12 @@ function videoFixture() {
         jobId: "job",
         reused: false,
       }),
+    metadata: vi
+      .fn<VideoManagementDependencies["metadata"]>()
+      .mockResolvedValue(null),
+    youtubeCreationRecorded: vi
+      .fn<VideoManagementDependencies["youtubeCreationRecorded"]>()
+      .mockResolvedValue(false),
     update: vi
       .fn<VideoManagementDependencies["update"]>()
       .mockResolvedValue({ notFound: true }),
@@ -288,11 +294,52 @@ it('imports a new YouTube description before dispatching captions and skips idem
   const events: string[] = [];
   deps.importYoutubeDescription.mockImplementation(async () => { events.push('description'); return 'empty'; });
   deps.dispatch.mockImplementation(async () => { events.push('captions'); });
-  const input = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: 'Manual note' };
+  const input = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: '' };
   await service.createUserYoutubeVideo('owner', input);
   expect(events).toEqual(['description', 'captions']);
   expect(deps.importYoutubeDescription).toHaveBeenCalledWith(3, 'owner');
   deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: '', reused: true });
   await service.createUserYoutubeVideo('owner', input);
   expect(deps.importYoutubeDescription).toHaveBeenCalledTimes(1);
+});
+
+const youtube = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture' };
+const idempotency = { action: 'create_youtube_video' as const, key: 'retry-key', requestHash: 'a'.repeat(64) };
+
+it('rejects supplied YouTube description text on creation, with or without a new idempotency key', async () => {
+  const { deps, service } = videoFixture();
+  for (const key of [undefined, idempotency]) {
+    expect(await service.createUserYoutubeVideo('owner', { ...youtube, description: 'Manual note' }, key))
+      .toHaveProperty('fieldError.description');
+  }
+  expect(deps.createYoutube).not.toHaveBeenCalled();
+  await service.createUserYoutubeVideo('owner', { ...youtube, description: ' \n ' });
+  expect(deps.createYoutube).toHaveBeenCalledWith('owner', expect.objectContaining({ description: '' }), undefined);
+});
+
+it('replays an already accepted creation that carried text without storing it', async () => {
+  const { deps, service } = videoFixture();
+  deps.youtubeCreationRecorded.mockResolvedValue(true);
+  deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: '', reused: true });
+  expect(await service.createUserYoutubeVideo('owner', { ...youtube, description: 'Manual note' }, idempotency))
+    .toMatchObject({ reused: true });
+  expect(deps.createYoutube).toHaveBeenCalledWith('owner', expect.objectContaining({ description: '' }), idempotency);
+});
+
+it.each([
+  ['youtube', 'rewritten', 'rejected'],
+  ['youtube', '', 'ignored'],
+  ['youtube', 'stored original', 'ignored'],
+  ['uploaded', 'rewritten', 'written'],
+  ['uploaded', '', 'written'],
+])('handles a %s description update of %j as %s', async (source, description, outcome) => {
+  const { deps, service } = videoFixture();
+  deps.metadata.mockResolvedValue({ source_type: source, description: 'stored original' } as Awaited<ReturnType<VideoManagementDependencies['metadata']>>);
+  const result = await service.patchUserVideo(3, 'owner', { title: 'New title', description });
+  if (outcome === 'rejected') {
+    expect(result).toHaveProperty('fieldError.description');
+    expect(deps.update).not.toHaveBeenCalled();
+  } else {
+    expect(deps.update).toHaveBeenCalledWith(3, 'owner', outcome === 'ignored' ? { title: 'New title' } : { title: 'New title', description });
+  }
 });

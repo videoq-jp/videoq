@@ -280,6 +280,7 @@ export function VideoDetailView({
             tags={tags}
             editedTitle={editedTitle}
             editedDescription={editedDescription}
+            descriptionReadOnly={video.source_type === 'youtube'}
             editedTagIds={editedTagIds}
             isUpdating={isUpdating}
             updateError={updateError}

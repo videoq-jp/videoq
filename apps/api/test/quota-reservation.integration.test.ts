@@ -54,6 +54,8 @@ describeWithPostgres("AI回答枠の実PostgreSQL並列制御", () => {
         source_type varchar(20) NOT NULL,
         source_url text NOT NULL,
         youtube_video_id varchar(20) NOT NULL,
+        youtube_description_fetched_at timestamptz,
+        youtube_description_missing_at timestamptz, youtube_description_pending_at timestamptz,
         transcript text NOT NULL,
         error_message text NOT NULL,
         processing_seconds integer NOT NULL DEFAULT 0,

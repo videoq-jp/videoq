@@ -518,6 +518,7 @@ async function syncLmsResource(
                   "https://www.youtube.com/watch?v=" + manifest.youtubeVideoId!,
                 youtubeVideoId: manifest.youtubeVideoId!,
                 uploadedAt: sql`now()`,
+                youtubeDescriptionPendingAt: sql`now()`,
               })
               .returning({ id: videos.id });
             videoId = video.id;

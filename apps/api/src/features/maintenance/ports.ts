@@ -13,6 +13,7 @@ export interface MaintenanceDependencies {
   pruneConversations(): Promise<unknown>;
   pruneCredentials(): Promise<unknown>;
   pruneAudit(now: Date): Promise<unknown>;
+  refreshYoutubeDescriptions(now: Date): Promise<unknown>;
   refresh(progressed: boolean): Promise<unknown>;
   report(event: string, results: Record<string, unknown>, failed: boolean): void;
 }

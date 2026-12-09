@@ -46,6 +46,20 @@ describe('video editing drafts and saved data', () => {
     expect(update).toHaveBeenCalledExactlyOnceWith({ id: 7, description: '' });
   });
 
+  it('never sends a YouTube description, including one whose line endings a textarea would rewrite', async () => {
+    const youtube: Video = { ...video, source_type: 'youtube', description: 'first\r\nsecond' };
+    const update = vi.fn(() => ({ ...youtube, title: 'New title' }));
+    globalThis.__setTrpcHandler('videos.update', update);
+    const { result } = renderHook(() => useVideoEditing({ video: youtube, videoId: 7 }));
+    act(() => result.current.startEditing());
+    act(() => {
+      result.current.setEditedTitle('New title');
+      result.current.setEditedDescription('first\nsecond');
+    });
+    await act(() => result.current.updateMutation.mutateAsync());
+    expect(update).toHaveBeenCalledExactlyOnceWith({ id: 7, title: 'New title' });
+  });
+
   it('discards cancelled drafts and composes functional tag selection updates', () => {
     const { result, rerender } = renderHook(({ current }) => useVideoEditing({ video: current, videoId: 7 }), { initialProps: { current: video } });
     act(() => result.current.startEditing());

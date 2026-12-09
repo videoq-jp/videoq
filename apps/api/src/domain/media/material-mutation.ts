@@ -1,6 +1,8 @@
 import { materialCapabilities } from './material-management';
+import { rejectsYoutubeDescriptionInput, YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE } from './youtube-description';
 export class MaterialMutationError extends Error {}
 export class MaterialSizeError extends MaterialMutationError {}
+export class MaterialInputError extends MaterialMutationError {}
 import type { MaterialCommand, ManagedVideo, ReadableManagedVideo, MaterialTranscriptionMessage } from './material-model';
 
 export function assertMaterialGeneration(actual: number, expected: number): void {
@@ -62,7 +64,9 @@ export function planMaterialMutation(input: MutationCommand, video: ReadableMana
   const next = { ...video };
   let transcriptChanged = false;
   if (input.action === 'update') {
-    next.description = input.fields.description ?? video.description;
+    if (video.sourceType !== 'youtube') next.description = input.fields.description ?? video.description;
+    else if (input.fields.description !== undefined && rejectsYoutubeDescriptionInput(input.fields.description, video.description))
+      throw new MaterialInputError(YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE);
     next.transcript = input.fields.transcript ?? video.transcript;
     transcriptChanged = input.fields.transcript !== undefined && input.fields.transcript !== video.transcript;
     if (!transcriptChanged) return { next, transcriptChanged, indexChanged: false };

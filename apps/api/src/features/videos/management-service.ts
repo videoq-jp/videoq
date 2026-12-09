@@ -3,6 +3,7 @@ import { youtubeUrlTextFailure } from '@videoq/domain/youtube';
 import { textValueFailure } from '@videoq/domain/text-value';
 import { videoTitleFailure } from '@videoq/domain/video-upload';
 import type { CreationIdempotency } from "../../persistence/contracts/creation-idempotency";
+import { rejectsYoutubeDescriptionInput, YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE } from "../../domain/media/youtube-description";
 import {
   INVALID_YOUTUBE_URL_MESSAGE,
 } from "../../domain/media/youtube";
@@ -64,13 +65,19 @@ export function createVideoManagementService(
       } as const;
     }
 
+    // Only a replay of an already accepted creation may still carry text; it writes nothing.
+    if (rejectsYoutubeDescriptionInput(body.description, "")
+      && !(idempotency && await deps.youtubeCreationRecorded(userId, idempotency))) {
+      return { fieldError: { description: [YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE] } } as const;
+    }
+
     const created = await deps.createYoutube(
       userId,
       {
         sourceUrl: body.youtube_url,
         youtubeVideoId,
         title: body.title,
-        description: body.description,
+        description: "",
       },
       idempotency,
     );
@@ -113,6 +120,18 @@ export function createVideoManagementService(
         if (!(await deps.ownedBy(videoId, userId)))
           return { notFound: true } as const;
         return { fieldError: { transcript: [srtErr] } } as const;
+      }
+    }
+
+    if (fields.description !== undefined) {
+      const current = await deps.metadata(videoId, userId);
+      if (!current) return { notFound: true } as const;
+      if (current.source_type === "youtube") {
+        const { description, ...editable } = fields;
+        if (rejectsYoutubeDescriptionInput(description, current.description)) {
+          return { fieldError: { description: [YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE] } } as const;
+        }
+        fields = editable;
       }
     }
 

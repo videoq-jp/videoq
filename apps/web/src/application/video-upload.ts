@@ -25,7 +25,8 @@ export function compressedUploadExceedsBudget(actualBytes: number, maxBytes: num
 
 export interface UploadAsset { name: string; type: string; size: number; }
 export type UploadFileData<F extends UploadAsset> = { file: F; title: string; description?: string; transcriptionLanguage?: TranscriptionLanguage };
-export type YoutubeUploadData = { youtubeUrl: string; title: string; description?: string };
+/** A YouTube video's description comes from YouTube, so none is sent (#1961). */
+export type YoutubeUploadData = { youtubeUrl: string; title: string };
 export interface UploadApi<F extends UploadAsset> {
   uploadVideo(data: UploadFileData<F>, onProgress?: (percent: number) => void): Promise<{ id: number }>;
   createYoutubeVideo(data: YoutubeUploadData): Promise<{ id: number; youtube_description_import?: 'imported' | 'empty' | 'unavailable' | 'too_large' }>;
@@ -50,8 +51,8 @@ type UploadPreparation<F extends UploadAsset> =
 
 /** Validate the draft once, returning the exact input accepted by its transport. */
 export function prepareVideoUpload<F extends UploadAsset>(input: UploadDraft<F>): UploadPreparation<F> {
-  const description = input.description.trim() || undefined;
   if (input.source === 'file') {
+    const description = input.description.trim() || undefined;
     const { file, maxSizeMb } = input;
     if (!file) return { isValid: false, error: 'no_file' };
     if (!videoUploadContentType(file)) {
@@ -72,7 +73,7 @@ export function prepareVideoUpload<F extends UploadAsset>(input: UploadDraft<F>)
   if (!youtubeUrl) return { isValid: false, error: 'no_youtube_url' };
   const title = input.title.trim();
   if (!title) return { isValid: false, error: 'no_title' };
-  return { isValid: true, upload: { source: 'youtube', data: { youtubeUrl, title, description } } };
+  return { isValid: true, upload: { source: 'youtube', data: { youtubeUrl, title } } };
 }
 
 export async function runUploadWorkflow<F extends UploadAsset>(

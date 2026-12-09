@@ -100,7 +100,7 @@ describe('runUploadWorkflow', () => {
     await runUploadWorkflow(upload, [], api)
     expect(api.createYoutubeVideo).toHaveBeenCalledExactlyOnceWith({
       youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-      title: 'YouTube title', description: undefined,
+      title: 'YouTube title',
     })
     expect(api.uploadVideo).not.toHaveBeenCalled()
     expect(api.addTagsToVideo).not.toHaveBeenCalled()
@@ -125,6 +125,7 @@ it.each([['unavailable', 'youtubeDescription:unavailable'], ['too_large', 'youtu
   const api = { uploadVideo: vi.fn(), createYoutubeVideo: vi.fn().mockResolvedValue({ ...baseVideo, youtube_description_import: status }), addTagsToVideo: vi.fn().mockResolvedValue({}) };
   const upload = prepared({ source: 'youtube', youtubeUrl: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: 'Manual' });
   expect(await runUploadWorkflow(upload, [1], api)).toBe(warning);
+  expect(api.createYoutubeVideo).toHaveBeenCalledWith({ youtubeUrl: 'https://youtu.be/abcdefghijk', title: 'Lecture' });
   expect(api.addTagsToVideo).toHaveBeenCalledWith({ videoId: 42, tagIds: [1] });
 });
 it('reports both post-registration problems instead of hiding the description warning', async () => {

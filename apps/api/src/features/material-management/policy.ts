@@ -18,6 +18,7 @@ export const revisionOf = (scope: ManagedMaterialScope, video: ManagedVideo, dig
 ]));
 export async function materialView(scope:ManagedMaterialScope,video:ManagedVideo,job:MaterialJob|undefined,retryJob:MaterialJob|undefined,deps:MaterialPolicyDependencies){
   return { videoId: scope.videoId, title: video.title, description: video.description!, transcript: video.transcript!,
+    descriptionEditable: video.sourceType !== 'youtube',
     status: video.status, revision: await revisionOf(scope, video, value => deps.digest(value)),
     ...materialCapabilities(video.status, retryJob?.status === 'completed',
       video.status === 'error' && retryJob?.status !== 'completed' && deps.validTranscriptionMessage(retryJob?.message)),

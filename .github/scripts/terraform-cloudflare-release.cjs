@@ -13,6 +13,16 @@ function singleReleaseVersion(state) {
   if(versions.length!==1 || typeof version?.id!=='string' || !/^[a-zA-Z0-9_-]+$/.test(version.id)) throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
   return version;
 }
+// Optional Worker secrets whose source of truth is a protected GitHub secret.
+// Unset values keep inheriting whatever the deployed version already has.
+const PROVIDED_SECRETS = {api:['YOUTUBE_DATA_API_KEY']};
+function withProvidedSecrets(version, component, env) {
+  const names=(PROVIDED_SECRETS[component] || []).filter(name=>env[name]?.trim());
+  if(!names.length)return version;
+  const bindings=version.bindings.filter(binding=>!names.includes(binding.name));
+  if(version.bindings.some(binding=>names.includes(binding.name) && binding.type!=='inherit'))throw Error('PLAINTEXT_BINDING_CANNOT_BECOME_SECRET');
+  return {...version,bindings:[...bindings,...names.map(name=>({type:'secret_text',name,text:env[name].trim()}))]};
+}
 function releaseVersion(config, settings, versionId, migrationTag) {
   const existing = new Map(settings.bindings.map(binding=>[binding.name,binding]));
   const bindings = new Map();
@@ -114,7 +124,7 @@ async function main() {
     }
     await assertActive();
     const migrationTag=releaseMigrationTag(version,await api('versions/'+version.id));
-    const release={version:releaseVersion(config,await api('settings'),version.id,migrationTag)};
+    const release={version:withProvidedSecrets(releaseVersion(config,await api('settings'),version.id,migrationTag),component,process.env)};
     if(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||''))release.version.annotations={workers_tag:process.env.GITHUB_SHA,workers_message:'VideoQ reviewed main '+process.env.GITHUB_SHA};
     const variables=path.join(work,'release.tfvars.json');fs.writeFileSync(variables,JSON.stringify({release}),{mode:0o600});
     const plan=path.join(work,'release.tfplan');
@@ -134,4 +144,4 @@ async function main() {
   } finally {fs.rmSync(work,{recursive:true,force:true});}
 }
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={releaseVersion,releaseMigrationTag,singleReleaseVersion};
+module.exports={releaseVersion,withProvidedSecrets,releaseMigrationTag,singleReleaseVersion};

@@ -10,11 +10,11 @@ export default defineConfig({
         // Intercept below workerd's native fetch, preserving its receiver checks.
         outboundService: async request => {
           const url = new URL(request.url);
-          if (url.origin === "https://transcriptapi.com" && url.pathname === "/api/v2/youtube/video/metadata" &&
-              request.method === "GET" && request.headers.get("Authorization") === "Bearer worker-metadata-fixture") {
-            const videoId = url.searchParams.get("video_url");
-            if (videoId === "redirect001") return Response.redirect("https://metadata-redirect.example/forbidden", 302);
-            if (videoId === "abcdefghijk") return Response.json({ videoId, description: "日本語 😀\n00:00 Intro\nhttps://example.test?a=1&b=2" });
+          if (url.origin === "https://www.googleapis.com" && url.pathname === "/youtube/v3/videos" &&
+              request.method === "GET" && request.headers.get("X-Goog-Api-Key") === "worker-metadata-fixture") {
+            const id = url.searchParams.get("id");
+            if (id === "redirect001") return Response.redirect("https://metadata-redirect.example/forbidden", 302);
+            if (id === "abcdefghijk") return Response.json({ kind: "youtube#videoListResponse", items: [{ id, snippet: { description: "日本語 😀\n00:00 Intro\nhttps://example.test?a=1&b=2" } }] });
           }
           if (url.origin !== "https://materials.example" || request.method !== "POST") {
             return new Response("Unexpected test request", { status: 500 });

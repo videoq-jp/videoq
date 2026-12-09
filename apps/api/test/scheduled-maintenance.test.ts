@@ -16,6 +16,7 @@ const invitations = vi.hoisted(() => ({ failInvitationsWithoutLiveDelivery: vi.f
 const mcpIdempotency = vi.hoisted(() => ({ pruneMcpIdempotencyRecords: vi.fn() }));
 const conversations = vi.hoisted(() => ({ pruneConversations: vi.fn() }));
 const audit = vi.hoisted(() => ({ pruneLtiAudit: vi.fn() }));
+const youtube = vi.hoisted(() => ({ refreshYoutubeDescriptions: vi.fn() }));
 const lti = vi.hoisted(() => ({ pruneLtiCredentials: vi.fn() }));
 const scheduler = vi.hoisted(() => ({ refreshMaintenanceSchedule: vi.fn() }));
 
@@ -26,6 +27,7 @@ vi.mock("../src/repositories/course-invitation-repository", () => invitations);
 vi.mock("../src/repositories/mcp-idempotency-repository", () => mcpIdempotency);
 vi.mock("../src/lib/task-scheduler", () => scheduler);
 vi.mock("../src/features/lti/store", () => lti);
+vi.mock("../src/integrations/youtube-description-refresh", () => youtube);
 vi.mock("../src/features/lti/audit-retention", () => audit);
 vi.mock("../src/repositories/conversation-repository", () => conversations);
 
@@ -192,6 +194,7 @@ describe("scheduled maintenance", () => {
     expect(repository.pruneDeliveryHistory).toHaveBeenCalledOnce();
     expect(mcpIdempotency.pruneMcpIdempotencyRecords).toHaveBeenCalledOnce();
     expect(audit.pruneLtiAudit).toHaveBeenCalledOnce();
+    expect(youtube.refreshYoutubeDescriptions).toHaveBeenCalledOnce();
     expect(tasks.processExternalTasks).toHaveBeenCalledOnce();
     expect(uploads.reconcileAbandonedUploads).toHaveBeenCalledOnce();
     expect(invitations.failInvitationsWithoutLiveDelivery).toHaveBeenCalledOnce();

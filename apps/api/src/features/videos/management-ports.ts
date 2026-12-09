@@ -17,6 +17,7 @@ export interface VideoManagementDependencies {
   extractYoutubeVideoId(value: string): string | null;
   list: VideoReadRepository["listPage"];
   detail: VideoReadRepository["getDetail"];
+  metadata: VideoReadRepository["getMetadata"];
   createYoutube(
     userId: string,
     input: {
@@ -27,6 +28,7 @@ export interface VideoManagementDependencies {
     },
     idempotency?: CreationIdempotency,
   ): ReturnType<VideoUploadRepository["createYoutube"]>;
+  youtubeCreationRecorded: VideoUploadRepository["youtubeCreationRecorded"];
   update: VideoMutationRepository["update"];
   delete: VideoMutationRepository["delete"];
   fileKey(

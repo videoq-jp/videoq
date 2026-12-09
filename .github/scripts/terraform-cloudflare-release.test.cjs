@@ -94,3 +94,14 @@ test('missing or different live tags cannot authorize new object migrations',()=
  // Workers without Durable Objects need no migration tag.
  assert.equal(releaseMigrationTag(state,{id:state.id,resources:{script_runtime:{}}}),undefined);
 });
+
+test('a provided API secret replaces inheritance and an absent one changes nothing',()=>{
+ const {withProvidedSecrets}=require('./terraform-cloudflare-release.cjs');
+ const version={bindings:[{type:'inherit',name:'AUTH_SECRET',version_id:'v'},{type:'inherit',name:'YOUTUBE_DATA_API_KEY',version_id:'v'}]};
+ assert.equal(withProvidedSecrets(version,'api',{}),version);
+ assert.equal(withProvidedSecrets(version,'api',{YOUTUBE_DATA_API_KEY:'  '}),version);
+ assert.equal(withProvidedSecrets(version,'web',{YOUTUBE_DATA_API_KEY:'synthetic'}),version);
+ assert.deepEqual(withProvidedSecrets(version,'api',{YOUTUBE_DATA_API_KEY:'synthetic\n'}).bindings,
+  [{type:'inherit',name:'AUTH_SECRET',version_id:'v'},{type:'secret_text',name:'YOUTUBE_DATA_API_KEY',text:'synthetic'}]);
+ assert.throws(()=>withProvidedSecrets({bindings:[{type:'plain_text',name:'YOUTUBE_DATA_API_KEY',text:'x'}]},'api',{YOUTUBE_DATA_API_KEY:'synthetic'}),/PLAINTEXT_BINDING/);
+});

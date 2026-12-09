@@ -13,6 +13,7 @@ type SecretBindings = {
   AUTH_JWT_SECRET?: string;
   USER_SECRET_ENCRYPTION_KEY: string;
   TRANSCRIPTAPI_API_KEY?: string;
+  YOUTUBE_DATA_API_KEY?: string;
   CLASSROOM_CLIENT_ID?: string;
   CLASSROOM_CLIENT_SECRET?: string;
   CLASSROOM_CONFIG?: string;
@@ -46,6 +47,8 @@ type PlatformResources = {
 export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_URL" | "LLM_BASE_URL" | "LLM_MAX_TOKENS"> &
   Omit<PlatformResources, "SCENE_VECTORIZE_1536" | "SCENE_VECTORIZE_768"> &
   SecretBindings & {
+    /** "true" opts in to replacing never-fetched YouTube descriptions (#1963). */
+    YOUTUBE_DESCRIPTION_BACKFILL?: string;
     OPERATIONAL_POLICY_WEBHOOK_URL?: string;
     OPERATIONAL_POLICY_WEBHOOK_TOKEN?: string;
     RUNTIME?: "node";
