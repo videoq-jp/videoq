@@ -32,10 +32,16 @@ export function createD1YoutubeDescriptionRepository(database: D1Database): Yout
           lt(videos.youtubeDescriptionFetchedAt, fetchedBefore)))
         .orderBy(asc(videos.youtubeDescriptionFetchedAt), asc(videos.id)).limit(limit);
     },
+    async pending(limit) {
+      return db.select({ videoId: videos.id, youtubeVideoId: videos.youtubeVideoId, missingSince: videos.youtubeDescriptionMissingAt })
+        .from(videos).where(and(eq(videos.sourceType, 'youtube'), isNull(videos.youtubeDescriptionFetchedAt),
+          isNotNull(videos.youtubeDescriptionPendingAt), eq(videos.description, ''), sql`length(${videos.youtubeVideoId}) = 11`))
+        .orderBy(asc(videos.youtubeDescriptionPendingAt), asc(videos.id)).limit(limit);
+    },
     async unfetched(limit) {
       return db.select({ videoId: videos.id, youtubeVideoId: videos.youtubeVideoId, missingSince: videos.youtubeDescriptionMissingAt })
         .from(videos).where(and(eq(videos.sourceType, 'youtube'), isNull(videos.youtubeDescriptionFetchedAt),
-          sql`length(${videos.youtubeVideoId}) = 11`))
+          isNull(videos.youtubeDescriptionPendingAt), sql`length(${videos.youtubeVideoId}) = 11`))
         .orderBy(sql`${videos.youtubeDescriptionMissingAt} IS NOT NULL`, asc(videos.id)).limit(limit);
     },
     async apply(changes, { now, fetchedBefore }) {
@@ -47,6 +53,10 @@ export function createD1YoutubeDescriptionRepository(database: D1Database): Yout
         if (change.kind === 'mark_missing') {
           return db.update(videos).set({ youtubeDescriptionMissingAt: now })
             .where(and(stillDue, isNull(videos.youtubeDescriptionMissingAt)));
+        }
+        if (change.kind === 'defer') {
+          return db.update(videos).set({ youtubeDescriptionPendingAt: now })
+            .where(and(stillDue, isNotNull(videos.youtubeDescriptionPendingAt)));
         }
         return db.update(videos).set(change.kind === 'refresh'
           ? { description: change.description, youtubeDescriptionFetchedAt: now, youtubeDescriptionMissingAt: null }

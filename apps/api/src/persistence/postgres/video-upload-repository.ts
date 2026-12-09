@@ -67,6 +67,7 @@ export async function createYoutubeVideo(
             youtubeVideoId: params.youtubeVideoId,
           }),
           uploadedAt: sql`CURRENT_TIMESTAMP`,
+          youtubeDescriptionPendingAt: sql`CURRENT_TIMESTAMP`,
         })
         .returning({ id: videos.id });
       const videoId = Number(rows[0].id);

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { createPostgresYoutubeDescriptionRepository } from '../../src/persistence/postgres/youtube-description-repository';
 import type { Bindings } from '../../src/types/bindings';
 import { isolatedPostgres } from './isolated-postgres';
-import { backfillRows, categoryCounts, categoryQuery, categoryRows, daysAgo, rows, youtubeDescriptionBackfillContract, youtubeDescriptionContract } from './youtube-description-contract';
+import { backfillRows, categoryCounts, categoryQuery, categoryRows, daysAgo, rows, youtubeDescriptionBackfillContract, youtubeDescriptionContract, pendingRows, youtubeDescriptionPendingContract } from './youtube-description-contract';
 
 const url = process.env.PERSISTENCE_TEST_DATABASE_URL;
 (url ? it : it.skip)('PostgreSQL refreshes and expires only Data API sourced descriptions', async () => {
@@ -54,5 +54,18 @@ async function seeded(values: readonly Row[]) {
       const result = await client.query<{ category: string; videos: string }>(categoryQuery());
       expect(Object.fromEntries(result.rows.map(row => [row.category, Number(row.videos)]))).toEqual(categoryCounts);
     } finally { await client.query('ROLLBACK'); client.release(); }
+  } finally { await dispose(); }
+});
+
+(url ? it : it.skip)('PostgreSQL retries the first fetch of system-owned descriptions without the backfill', async () => {
+  const { pool, dispose } = await seeded(pendingRows.map(([id, youtubeId, description]) => [id, 'youtube', youtubeId, description, '2026-11-01T00:00:00.000Z', false, null] as const));
+  try {
+    for (const [id, , , age] of pendingRows) {
+      if (age !== null) await pool.query('UPDATE videos SET youtube_description_pending_at=$1 WHERE id=$2', [daysAgo(age), id]);
+    }
+    await youtubeDescriptionPendingContract(createPostgresYoutubeDescriptionRepository({ DATABASE_POOL: pool } as Bindings), async () => {
+      const result = await pool.query<{ id: string; description: string }>('SELECT id,description FROM videos ORDER BY id');
+      return Object.fromEntries(result.rows.map(row => [row.id, row.description]));
+    });
   } finally { await dispose(); }
 });

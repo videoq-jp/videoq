@@ -62,6 +62,42 @@ export async function youtubeDescriptionContract(repository: YoutubeDescriptionR
   expect(await read()).toEqual({ ...refreshed, 2: 'replaced' });
 }
 
+/** id, YouTube ID, description, awaiting a first fetch since (days ago; null: legacy row). */
+export const pendingRows = [
+  [1, 'waiting0001', '', 3],
+  [2, 'private0001', '', 5],
+  [3, 'legacy00001', '', null],
+  [4, 'typed000001', 'typed by the owner', null],
+] as const;
+
+/** Shared D1/PostgreSQL first fetch of system-owned Descriptions, without the backfill. */
+export async function youtubeDescriptionPendingContract(repository: YoutubeDescriptionRepository, read: () => Promise<Record<number, string>>) {
+  const original = { 1: '', 2: '', 3: '', 4: 'typed by the owner' };
+  const failing = async (): Promise<YoutubeDescriptionLookup> => ({ failure: 'HTTP_403', stop: true });
+  expect(await refreshYoutubeDescriptions({ repository, lookup: failing }, NOW)).toMatchObject({ pending: 2, failedBatches: 1 });
+  expect((await repository.pending(10)).map(row => row.videoId)).toEqual([2, 1]);
+
+  // A batch-only failure or an absent video moves the row back without clearing or giving up.
+  const malformed = async (): Promise<YoutubeDescriptionLookup> => ({ failure: 'INVALID_METADATA', stop: false });
+  expect(await refreshYoutubeDescriptions({ repository, lookup: malformed }, NOW)).toMatchObject({ pending: 2, failedBatches: 1 });
+  expect(await read()).toEqual(original);
+
+  const asked: string[][] = [];
+  const lookup = async (ids: string[]): Promise<YoutubeDescriptionLookup> => {
+    asked.push(ids);
+    return { videos: new Map(ids.includes('waiting0001') ? [['waiting0001', 'original text']] : []) };
+  };
+  const tomorrow = new Date(NOW.getTime() + DAY);
+  expect(await refreshYoutubeDescriptions({ repository, lookup }, tomorrow))
+    .toMatchObject({ pending: 2, refreshed: 1, markedMissing: 0, clearedMissing: 0, backfill: 0 });
+  expect(await read()).toEqual({ ...original, 1: 'original text' });
+  // Rows from before this change are never requested; the absent video stays queued.
+  expect(asked.flat().sort()).toEqual(['private0001', 'waiting0001']);
+  expect((await repository.pending(10)).map(row => row.videoId)).toEqual([2]);
+  // The backfill sees only the legacy rows.
+  expect((await repository.unfetched(10)).map(row => row.videoId)).toEqual([3, 4]);
+}
+
 export const backfillRows = [
   [1, 'youtube', 'legacy00001', 'typed by the owner', null],
   [2, 'youtube', 'gone0000001', 'translated text', null],

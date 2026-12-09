@@ -208,6 +208,11 @@ export const videos = sqliteTable("videos", {
     youtubeDescriptionFetchedAt: text("youtube_description_fetched_at"),
     /** First observation that the video is no longer returned by the API. */
     youtubeDescriptionMissingAt: text("youtube_description_missing_at"),
+    /**
+     * Set when VideoQ creates a YouTube video, whose Description only it can write, and
+     * moved forward after each unsuccessful fetch. Null for rows that may hold typed text.
+     */
+    youtubeDescriptionPendingAt: text("youtube_description_pending_at"),
 }, (table) => [
     index("videos_user_id_idx").on(asc(table.userId)),
     index("videos_status_idx").on(asc(table.status)),

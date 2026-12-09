@@ -100,7 +100,7 @@ export function lmsResourceSyncContract(name:string,setup:()=>Promise<Fixture>){
   it('creates YouTube jobs without upload/storage admission and preserves idempotence',async()=>{
    if(!features(f.env).youtube)await expect(sync(yt(),'youtube')).rejects.toMatchObject({status:403,code:'YOUTUBE_DISABLED'});
    const syncYoutube=(m:ResourceManifest)=>syncLmsResource({...f.env,DEPLOYMENT_EDITION:'cloud'},grant,'youtube',m);
-   const first=await syncYoutube(yt());expect((await read('youtube'))?.video).toMatchObject({status:'pending',file:'',sourceType:'youtube',youtubeVideoId:'abcdefghijk'});
+   const first=await syncYoutube(yt());expect((await read('youtube'))?.video).toMatchObject({status:'pending',file:'',sourceType:'youtube',youtubeVideoId:'abcdefghijk',youtubeDescriptionPendingAt:expect.any(String)});
    expect(await f.quota()).toEqual({storage:0,upload:0});expect((await f.tasks()).filter(t=>t.kind==='sqs_job')).toHaveLength(1);expect((await f.tasks())[0].payload).toMatchObject({message:{payload:{video_id:first.videoId}}});expect((await syncYoutube(yt())).videoId).toBe(first.videoId);
    const replaced=await syncYoutube(yt(2,'123456789ab'));expect(replaced.videoId).not.toBe(first.videoId);expect((await f.tasks()).filter(t=>t.kind==='sqs_job')).toHaveLength(2);
   });

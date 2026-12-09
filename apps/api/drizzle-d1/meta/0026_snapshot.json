@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "316d09e6-874d-42df-b3ba-31f984edc9e6",
+  "id": "91b57eb8-c163-4a56-9dc5-5e621399dee3",
   "prevId": "96f4c809-286d-4893-8eef-483a039dcbcb",
   "tables": {
     "account_deletion_requests": {
@@ -3634,6 +3634,13 @@
         },
         "youtube_description_missing_at": {
           "name": "youtube_description_missing_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "youtube_description_pending_at": {
+          "name": "youtube_description_pending_at",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

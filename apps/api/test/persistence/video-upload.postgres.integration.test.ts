@@ -31,7 +31,7 @@ const databaseUrl = process.env.PERSISTENCE_TEST_DATABASE_URL;
         managed_by_lms boolean NOT NULL DEFAULT false, id bigserial PRIMARY KEY, user_id text NOT NULL REFERENCES users(id), file varchar(100) NOT NULL,
         title varchar(255) NOT NULL CHECK (title <> 'reject'), description text NOT NULL, status text NOT NULL,
         source_type text NOT NULL, source_url varchar(200) NOT NULL, youtube_video_id text NOT NULL,
-        youtube_description_fetched_at timestamptz, youtube_description_missing_at timestamptz,
+        youtube_description_fetched_at timestamptz, youtube_description_missing_at timestamptz, youtube_description_pending_at timestamptz,
         transcript text NOT NULL, error_message text NOT NULL, uploaded_at timestamptz NOT NULL,
         upload_usage_period_start timestamptz, transcription_language text, multipart_upload jsonb, upload_heartbeat_at timestamptz, processing_seconds integer NOT NULL DEFAULT 0
       );
@@ -69,6 +69,7 @@ const databaseUrl = process.env.PERSISTENCE_TEST_DATABASE_URL;
             tasks: tasks.map(task => ({ id: task.id as number, videoId: task.payload.message.payload.video_id as number, jobId: task.payload.message.job_id as string })),
             receiptCount: Number((await pool.query("SELECT count(*) AS count FROM mcp_idempotency_records")).rows[0].count) };
         },
+        awaitingDescription: async () => (await pool.query("SELECT id::int FROM videos WHERE youtube_description_pending_at IS NOT NULL ORDER BY id")).rows.map(row => row.id as number),
         dispose,
       };
     } catch (error) { await dispose(); throw error; }

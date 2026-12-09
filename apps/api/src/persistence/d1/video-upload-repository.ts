@@ -223,6 +223,7 @@ export function createD1VideoUploadRepository(
               insertSelectValues(videos, {
                 ...initial,
                 uploadedAt: sql`strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
+                youtubeDescriptionPendingAt: sql`strftime('%Y-%m-%dT%H:%M:%fZ','now')`,
               }),
             )
             .from(users)

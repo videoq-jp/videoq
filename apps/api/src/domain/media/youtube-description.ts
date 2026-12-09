@@ -23,11 +23,13 @@ export type YoutubeDescriptionImportStatus = 'imported' | 'empty' | 'unavailable
 /**
  * Retention of Data API sourced descriptions (YouTube API Services Developer
  * Policies III.E.4: refresh or delete within 30 calendar days). Maintenance runs
- * once a day, so text is cleared at 29 days to stay inside that limit.
+ * once a day at a slightly varying time, so the run that is nominally 28 days after a
+ * fetch may not clear the text yet. The next one does, and one more missed run still
+ * stays within 30 days.
  */
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const DESCRIPTION_REFRESH_AFTER_MS = 25 * DAY_MS;
-export const DESCRIPTION_EXPIRE_AFTER_MS = 29 * DAY_MS;
+export const DESCRIPTION_REFRESH_AFTER_MS = 24 * DAY_MS;
+export const DESCRIPTION_EXPIRE_AFTER_MS = 28 * DAY_MS;
 /** A video must be absent from two separate runs before its text is removed. */
 export const DESCRIPTION_MISSING_CONFIRMATION_MS = DAY_MS / 2;
 /** videos.list accepts at most 50 comma-separated IDs per request. */

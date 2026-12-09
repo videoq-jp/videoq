@@ -12,6 +12,8 @@ export interface VideoUploadFixture {
     storageBytes: number; uploadBytes: number; receiptCount: number;
     videos: { id: number; status: string }[]; tasks: { id: number; videoId: number; jobId: string }[];
   }>;
+  /** IDs whose system-owned Description still awaits a first fetch. */
+  awaitingDescription(): Promise<number[]>;
   dispose(): Promise<void>;
 }
 const upload = (index = 0) => ({ userId: "owner", storageBytes: 1, fileKey: `videos/owner/${index}.mp4`, title: "Clip", description: "" });
@@ -87,6 +89,13 @@ export function videoUploadContract(backend: string, createFixture: () => Promis
       await expect(f.repository.confirmUpload({ videoId: result.videoId, userId: "owner", fileKey: result.fileKey })).rejects.toThrow();
       expect((await f.snapshot()).videos).toEqual([{ id: result.videoId, status: "uploading" }]);
       expect((await f.snapshot()).tasks).toEqual([]);
+    });
+    it("queues only a new YouTube video for the first description fetch", async () => {
+      const f = current(); await f.seedOwner();
+      await f.repository.reserveUpload(upload());
+      const created = await f.repository.createYoutube(youtube);
+      if (!("videoId" in created)) throw new Error("Expected YouTube creation");
+      expect(await f.awaitingDescription()).toEqual([created.videoId]);
     });
     it("makes concurrent YouTube registration and its outbox idempotent", async () => {
       const f = current(); await f.seedOwner();

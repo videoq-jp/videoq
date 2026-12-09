@@ -1,5 +1,5 @@
 {
-  "id": "df8b8b41-9768-44c9-99bc-d155da1f87f7",
+  "id": "26e17d5e-e01a-4234-8d91-7415ddd609db",
   "prevId": "0af1476e-88ec-448a-814a-fc96e190b110",
   "version": "7",
   "dialect": "postgresql",
@@ -4498,6 +4498,12 @@
         },
         "youtube_description_missing_at": {
           "name": "youtube_description_missing_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "youtube_description_pending_at": {
+          "name": "youtube_description_pending_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
