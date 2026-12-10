@@ -857,6 +857,8 @@
     "exportCsvShort": "CSV",
     "feedbackGood": "Good",
     "feedbackBad": "Bad",
+    "feedbackPrompt": "Was this answer helpful?",
+    "feedbackThanks": "Thanks for your feedback",
     "placeholder": "Type a message...",
     "suggestedQuestions": "Suggested questions",
     "assistantGreeting": "Hello! Ask me anything about your videos.",
@@ -1263,7 +1265,8 @@
       "title": "Feedback Analysis",
       "good": "Good",
       "bad": "Bad",
-      "none": "Not rated"
+      "none": "Not rated",
+      "rate": "Rated {{rate}}% ({{rated}} of {{total}})"
     }
   },
   "quota": {

@@ -855,6 +855,8 @@
     "exportCsvShort": "CSV",
     "feedbackGood": "Good",
     "feedbackBad": "Bad",
+    "feedbackPrompt": "この回答は役に立ちましたか？",
+    "feedbackThanks": "評価ありがとうございます",
     "placeholder": "メッセージを入力...",
     "suggestedQuestions": "よくある質問",
     "assistantGreeting": "こんにちは！動画に関する質問にお答えします。何か質問はありますか？",
@@ -1261,7 +1263,8 @@
       "title": "フィードバック分析",
       "good": "Good",
       "bad": "Bad",
-      "none": "未評価"
+      "none": "未評価",
+      "rate": "評価率 {{rate}}%（{{rated}} / {{total}} 件）"
     }
   },
   "quota": {

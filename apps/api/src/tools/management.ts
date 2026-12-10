@@ -287,6 +287,7 @@ const chatAnalytics = z.object({
     good: z.number().int().nonnegative(),
     bad: z.number().int().nonnegative(),
     none: z.number().int().nonnegative(),
+    rated_ratio: z.number().min(0).max(1).nullable(),
   }),
 });
 
@@ -393,7 +394,8 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
     "Supports limit/offset pagination.",
   get_chat_analytics:
     "Get aggregated chat analytics for a course: total question count, " +
-    "date range, daily time series, and feedback breakdown (good/bad/none).",
+    "date range, daily time series, and feedback breakdown (good/bad/none) with rated_ratio, " +
+    "the share of answers that received any rating (null without questions). A low rated_ratio means good/bad counts are not representative.",
 } as const;
 
 function requireWrite(ctx: ToolActorContext): void {
@@ -862,7 +864,7 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
           code: "NOT_FOUND",
         });
       }
-      return { analytics: res };
+      return { analytics: { ...res, feedback: { ...res.feedback, rated_ratio: feedbackRatedRatio(res.feedback) } } };
     }),
   ];
 }
@@ -872,4 +874,10 @@ export async function callManagementTool(name: string, args: Json, ctx: ToolActo
   const definition = createManagementTools(ctx).find(tool => tool.name === name);
   if (!definition) throw new ToolError(`Unknown tool: ${name}`);
   return await definition.invoke(args, { signal: ctx.signal ?? new AbortController().signal }) as Json;
+}
+
+/** Share of answers with any rating; null when there is nothing to rate. */
+export function feedbackRatedRatio(feedback: { good: number; bad: number; none: number }): number | null {
+  const total = feedback.good + feedback.bad + feedback.none;
+  return total ? Math.round((feedback.good + feedback.bad) / total * 1000) / 1000 : null;
 }

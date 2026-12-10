@@ -76,3 +76,9 @@ export async function submitChatFeedback<Result extends { feedback: ChatFeedback
     deps.pendingChanged();
   }
 }
+
+/** Rated share of answers, as a whole percent; null when there are no answers. */
+export function feedbackRatePercent(data: { good: number; bad: number; none: number }): number | null {
+  const total = data.good + data.bad + data.none;
+  return total ? Math.round((data.good + data.bad) * 100 / total) : null;
+}

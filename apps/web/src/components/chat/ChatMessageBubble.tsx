@@ -53,7 +53,10 @@ export function ChatMessageBubble({
           />
         )}
         {message.chatLogId && (
-          <div className="flex gap-2 pt-2">
+          <div className="flex items-center gap-2 pt-2">
+            <span className="text-dns-14N-130 text-solid-gray-600">
+              {message.feedback ? t('chat.feedbackThanks') : t('chat.feedbackPrompt')}
+            </span>
             <Button
               type="button"
               variant="text"
