@@ -1,8 +1,11 @@
 export type ChatFeedbackValue = 'good' | 'bad' | null;
+export const CHAT_FEEDBACK_REASONS = ['wrong_evidence', 'not_answered', 'incorrect', 'other'] as const;
+export type ChatFeedbackReason = (typeof CHAT_FEEDBACK_REASONS)[number];
 
 interface FeedbackMessage {
   chatLogId?: number;
   feedback?: ChatFeedbackValue;
+  feedbackReason?: ChatFeedbackReason | null;
 }
 
 export function getNextChatFeedback(
@@ -16,10 +19,11 @@ export function applyChatFeedback<T extends FeedbackMessage>(
   messages: T[],
   chatLogId: number,
   feedback: ChatFeedbackValue,
+  feedbackReason: ChatFeedbackReason | null = null,
 ): T[] {
   return messages.map((message) =>
     message.chatLogId === chatLogId
-      ? { ...message, feedback }
+      ? { ...message, feedback, feedbackReason }
       : message,
   );
 }
@@ -31,6 +35,7 @@ interface IssuedFeedbackMessage extends FeedbackMessage {
 export interface FeedbackSubmission {
   chatLogId: number;
   feedback: ChatFeedbackValue;
+  reason?: ChatFeedbackReason;
   shareSlug?: string;
   feedbackToken?: string;
 }
@@ -49,6 +54,8 @@ export async function submitChatFeedback<Result extends { feedback: ChatFeedback
   input: {
     chatLogId: number;
     selected: Exclude<ChatFeedbackValue, null>;
+    /** Choosing a reason keeps the answer rated bad instead of toggling it off. */
+    reason?: ChatFeedbackReason;
     messages: readonly IssuedFeedbackMessage[];
     shareToken?: string;
     courseId?: number;
@@ -59,12 +66,12 @@ export async function submitChatFeedback<Result extends { feedback: ChatFeedback
   if (deps.pending.has(chatLogId)) return;
   const target = input.messages.find(message => message.chatLogId === chatLogId);
   if (!target || (shareToken && !target.feedbackToken)) return;
-  const feedback = getNextChatFeedback(target.feedback, input.selected);
+  const feedback = input.reason && input.selected === 'bad' ? 'bad' : getNextChatFeedback(target.feedback, input.selected);
   deps.pending.add(chatLogId);
   deps.pendingChanged();
   try {
     const result = await deps.send({
-      chatLogId, feedback, shareSlug: shareToken,
+      chatLogId, feedback, ...(input.reason && feedback === 'bad' ? { reason: input.reason } : {}), shareSlug: shareToken,
       feedbackToken: shareToken ? target.feedbackToken : undefined,
     });
     deps.apply(chatLogId, result);

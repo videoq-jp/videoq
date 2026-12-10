@@ -53,3 +53,11 @@ it.each(['send', 'refresh'] as const)('releases the pending write after %s fails
   expect(deps.failed).toHaveBeenCalledWith(error);
   expect(deps.apply).toHaveBeenCalledTimes(operation === 'send' ? 0 : 1);
 });
+it('keeps a bad rating when a reason is chosen and sends the reason only with bad', async () => {
+  const deps = fixture();
+  deps.send.mockResolvedValue({ feedback: 'bad' });
+  await submitChatFeedback({ ...input, selected: 'bad', reason: 'incorrect', messages: [{ chatLogId: 7, feedback: 'bad' }] }, deps);
+  expect(deps.send).toHaveBeenLastCalledWith({ chatLogId: 7, feedback: 'bad', reason: 'incorrect', shareSlug: undefined, feedbackToken: undefined });
+  await submitChatFeedback({ ...input, selected: 'bad', messages: [{ chatLogId: 7, feedback: 'bad' }] }, deps);
+  expect(deps.send).toHaveBeenLastCalledWith({ chatLogId: 7, feedback: null, shareSlug: undefined, feedbackToken: undefined });
+});

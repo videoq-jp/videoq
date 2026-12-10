@@ -31,8 +31,12 @@ export const chatInputSchemas = {
   "chat.feedback": z.object({
     chatLogId: z.number().int().positive(),
     feedback: z.enum(["good", "bad"]).nullable(),
+    /** Only meaningful with "bad"; omitted or null clears a previous reason. */
+    reason: z.enum(["wrong_evidence", "not_answered", "incorrect", "other"]).nullable().optional(),
     shareSlug: textValueSchema.min(1).optional(),
     feedbackToken: z.string().optional(),
+  }).refine(input => input.reason == null || input.feedback === "bad", {
+    message: "A reason is accepted only with a bad rating.", path: ["reason"],
   }),
   "chat.history": z.object({ courseId: z.number().int().positive(), ...page }),
   "chat.resetHistory": z.object({ courseId: z.number().int().positive() }),

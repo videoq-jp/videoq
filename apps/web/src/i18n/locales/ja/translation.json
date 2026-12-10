@@ -857,6 +857,8 @@
     "feedbackBad": "Bad",
     "feedbackPrompt": "この回答は役に立ちましたか？",
     "feedbackThanks": "評価ありがとうございます",
+    "feedbackReasonLabel": "よくなかった理由（任意）",
+    "feedbackReasons": {"wrong_evidence": "根拠が違う", "not_answered": "質問に答えていない", "incorrect": "内容・数値が間違っている", "other": "その他"},
     "placeholder": "メッセージを入力...",
     "suggestedQuestions": "よくある質問",
     "assistantGreeting": "こんにちは！動画に関する質問にお答えします。何か質問はありますか？",
@@ -1264,7 +1266,9 @@
       "good": "Good",
       "bad": "Bad",
       "none": "未評価",
-      "rate": "評価率 {{rate}}%（{{rated}} / {{total}} 件）"
+      "rate": "評価率 {{rate}}%（{{rated}} / {{total}} 件）",
+      "badReasons": "Bad の理由",
+      "reasons": {"wrong_evidence": "根拠が違う", "not_answered": "質問に答えていない", "incorrect": "内容・数値が間違っている", "other": "その他", "unspecified": "理由なし"}
     }
   },
   "quota": {

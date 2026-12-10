@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feedbackRatePercent } from '../chat-feedback';
+import { feedbackRatePercent } from '../../application/chat-feedback';
 
 describe('feedbackRatePercent', () => {
   it('reports the rated share of answers as a whole percent', () => {

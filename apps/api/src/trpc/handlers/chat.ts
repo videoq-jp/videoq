@@ -61,7 +61,7 @@ export function chatHandlers(
       }
       return result.body;
     },
-    "chat.feedback": async ({ chatLogId, feedback, shareSlug, feedbackToken }) => {
+    "chat.feedback": async ({ chatLogId, feedback, reason, shareSlug, feedbackToken }) => {
       if (authenticatedUserId === null && !shareSlug) {
         return rpcError("UNAUTHORIZED", "Authentication credentials were not provided.");
       }
@@ -69,10 +69,11 @@ export function chatHandlers(
         userId: authenticatedUserId ?? undefined,
         shareSlug,
         feedbackToken,
+        reason: reason ?? null,
       });
       if ("notFound" in result) return rpcError("NOT_FOUND", result.notFound ?? "Not found");
       if ("forbidden" in result) return rpcError("FORBIDDEN", result.forbidden ?? "Forbidden");
-      return { chat_log_id: result.chat_log_id, feedback: result.feedback };
+      return { chat_log_id: result.chat_log_id, feedback: result.feedback, reason: result.reason };
     },
     "chat.history": async ({ courseId, limit, offset }) => {
       const result = await chatService.historyForCourse(c.env, courseId, userId(), limit, offset);

@@ -1,4 +1,5 @@
 import { ChatAssistantBubbleView } from './ChatAssistantBubbleView';
+import type { ChatFeedbackReason } from '@/lib/chatFeedback';
 import { chatAnswerText } from '@videoq/trpc/chat';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,7 @@ import { MessageBody } from '@/components/chat/MessageBody';
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ChatProgressView } from '@/components/chat/ChatProgressView';
 import { Button } from '@/components/ui/button';
+import { CHAT_FEEDBACK_REASONS } from '@/lib/chatFeedback';
 
 interface ChatMessageBubbleProps {
   message: Message;
@@ -14,7 +16,7 @@ interface ChatMessageBubbleProps {
   isAwaitingResponse?: boolean;
   isFeedbackUpdating: boolean;
   onVideoNavigate: (videoId: number, startTime: string) => void;
-  onFeedback: (chatLogId: number, value: 'good' | 'bad') => Promise<unknown>;
+  onFeedback: (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => Promise<unknown>;
 }
 
 export function ChatMessageBubble({
@@ -85,6 +87,25 @@ export function ChatMessageBubble({
             >
               <ThumbsDown className="h-4 w-4" />
             </Button>
+          </div>
+        )}
+        {message.chatLogId && message.feedback === 'bad' && (
+          <div role="group" aria-label={t('chat.feedbackReasonLabel')} className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-dns-14N-130 text-solid-gray-600">{t('chat.feedbackReasonLabel')}</span>
+            {CHAT_FEEDBACK_REASONS.map(reason => (
+              <Button
+                key={reason}
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={isFeedbackUpdating}
+                aria-pressed={message.feedbackReason === reason}
+                onClick={() => { void onFeedback(message.chatLogId!, 'bad', reason); }}
+                className={message.feedbackReason === reason ? 'bg-key-200' : ''}
+              >
+                {t(`chat.feedbackReasons.${reason}`)}
+              </Button>
+            ))}
           </div>
         )}
     </ChatAssistantBubbleView>

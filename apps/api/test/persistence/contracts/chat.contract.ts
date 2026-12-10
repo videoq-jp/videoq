@@ -104,14 +104,25 @@ export function chatContract(name:string,create:()=>Promise<ChatFixture>) {
       const native=await f.repository.create(input());const shared=await f.repository.create(input(true));
       expect(await f.repository.feedback(native.id,'good',{userId:'outsider'})).toEqual({forbidden:true});
       expect(await f.repository.feedback(native.id,'good',{shareSlug:'public'})).toEqual({forbidden:true});
-      expect(await f.repository.feedback(shared.id,'bad',{shareSlug:'public'})).toEqual({id:shared.id,feedback:'bad'});
-      expect(await f.repository.feedback(native.id,'good',{userId:'learner'})).toEqual({id:native.id,feedback:'good'});
+      expect(await f.repository.feedback(shared.id,'bad',{shareSlug:'public'})).toEqual({id:shared.id,feedback:'bad',reason:null});
+      expect(await f.repository.feedback(native.id,'good',{userId:'learner'})).toEqual({id:native.id,feedback:'good',reason:null});
       await f.execute('UPDATE video_courses SET managed_by_lms=true WHERE id=1');
       expect(await f.repository.feedback(shared.id,null,{shareSlug:'public'})).toEqual({forbidden:true});
-      expect(await f.repository.feedback(shared.id,null,{ltiCourseGrant:1})).toEqual({id:shared.id,feedback:null});
+      expect(await f.repository.feedback(shared.id,null,{ltiCourseGrant:1})).toEqual({id:shared.id,feedback:null,reason:null});
       expect(await f.repository.feedback(native.id,null,{userId:'learner'})).toEqual({forbidden:true});
-      expect(await f.repository.feedback(native.id,null,{userId:'owner'})).toEqual({id:native.id,feedback:null});
+      expect(await f.repository.feedback(native.id,null,{userId:'owner'})).toEqual({id:native.id,feedback:null,reason:null});
       expect(await f.repository.feedback(999,null,{userId:'owner'})).toEqual({notFound:true});
+    });
+    it('stores a reason only with bad ratings, clears it on rewrite and counts reasons',async()=>{
+      const first=await f.repository.create(input());const second=await f.repository.create(input());const third=await f.repository.create(input());
+      expect(await f.repository.feedback(first.id,'bad',{userId:'owner',reason:'incorrect'})).toEqual({id:first.id,feedback:'bad',reason:'incorrect'});
+      expect(await f.repository.feedback(second.id,'good',{userId:'owner',reason:'incorrect'})).toEqual({id:second.id,feedback:'good',reason:null});
+      expect(await f.repository.feedback(third.id,'bad',{userId:'owner'})).toEqual({id:third.id,feedback:'bad',reason:null});
+      const analytics=await f.repository.analytics(1,'owner');
+      if('notFound' in analytics) throw new Error('Missing course');
+      expect(analytics.feedback).toEqual({good:1,bad:2,none:0,bad_reasons:{wrong_evidence:0,not_answered:0,incorrect:1,other:0,unspecified:1}});
+      // A later write without a reason (for example from the LMS view) clears the stale reason.
+      expect(await f.repository.feedback(first.id,'bad',{userId:'owner'})).toEqual({id:first.id,feedback:'bad',reason:null});
     });
     it('exports every tied timestamp once with a bounded stable cursor',async()=>{
       for (let i=0;i<105;i++) await f.repository.create({...input(i%2===0),question:`question-${i}`});
@@ -130,7 +141,7 @@ export function chatContract(name:string,create:()=>Promise<ChatFixture>) {
         await f.execute('UPDATE chat_logs SET created_at=?,feedback=? WHERE id=?',[i===2?'2026-11-14T00:00:00.000001Z':'2026-11-13T23:59:59.999999Z',i===0?'good':i===1?'':null,row.id]);
       }
       expect(await f.repository.analytics(1,'owner')).toEqual({summary:{total_questions:3,date_range:{first:'2026-11-13T23:59:59.999Z',last:'2026-11-14T00:00:00.000Z'}},
-        time_series:[{date:'2026-11-13',count:2},{date:'2026-11-14',count:1}],feedback:{good:1,bad:0,none:1}});
+        time_series:[{date:'2026-11-13',count:2},{date:'2026-11-14',count:1}],feedback:{good:1,bad:0,none:1,bad_reasons:{wrong_evidence:0,not_answered:0,incorrect:0,other:0,unspecified:0}}});
       expect(await f.repository.analytics(1,'learner')).toEqual({notFound:true});
     });
     it('validates LTI attribution and writes log/subject together',async()=>{
@@ -170,7 +181,7 @@ export function chatContract(name:string,create:()=>Promise<ChatFixture>) {
       expect(await f.count('chat_logs')).toBe(1);
       expect(await f.repository.deleteHistory(1,'owner')).toEqual({ok:true});
       expect(await f.count('chat_logs')).toBe(0);expect(await f.count('chat_conversations')).toBe(0);
-      expect(await f.repository.analytics(1,'owner')).toEqual({summary:{total_questions:0,date_range:{first:null,last:null}},time_series:[],feedback:{good:0,bad:0,none:0}});
+      expect(await f.repository.analytics(1,'owner')).toEqual({summary:{total_questions:0,date_range:{first:null,last:null}},time_series:[],feedback:{good:0,bad:0,none:0,bad_reasons:{wrong_evidence:0,not_answered:0,incorrect:0,other:0,unspecified:0}}});
     });
     it('rolls back an answer when its attribution cannot be stored',async()=>{
       await f.failAttribution();

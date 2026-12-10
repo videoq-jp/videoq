@@ -66,10 +66,11 @@ export function fixtureProcedure(name, input = {}, { origin = 'http://127.0.0.1:
     case 'admin.listUsers': return fixturePage(!input.q || fixtureProfile.username.includes(input.q) ? [adminUser] : [], input);
     case 'chat.history': return fixturePage([], input);
     case 'chat.analytics': return { summary: { total_questions: 3, date_range: { first: created, last: created } },
-      time_series: [{ date: '2026-09-01', count: 3 }], feedback: { good: 1, bad: 0, none: 2 } };
+      time_series: [{ date: '2026-09-01', count: 3 }], feedback: { good: 1, bad: 0, none: 2,
+        bad_reasons: { wrong_evidence: 0, not_answered: 0, incorrect: 0, other: 0, unspecified: 0 } } };
     case 'chat.conversations': return { items: [{ ...fixtureConversation, id: conversationId ?? fixtureConversationId }], hasMore: false };
     case 'chat.conversation': return { ...fixtureConversation, id: input.conversationId ?? fixtureConversationId };
-    case 'chat.feedback': return { chat_log_id: 101, feedback: input.feedback ?? null };
+    case 'chat.feedback': return { chat_log_id: 101, feedback: input.feedback ?? null, reason: input.feedback === 'bad' ? input.reason ?? null : null };
     case 'qa.list': return { items: [], total: 0, canPost: true, canModerate: false, canVote: true };
     case 'videos.requestUpload': return { video: { ...fixtureVideo, id: 8 }, upload_url: `${origin}/__fixture/upload` };
     case 'videos.confirmUpload': return { ...fixtureVideo, id: 8 };

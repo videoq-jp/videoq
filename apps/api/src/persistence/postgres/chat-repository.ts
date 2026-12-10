@@ -1,4 +1,6 @@
 import { alias } from "drizzle-orm/pg-core";
+import { isChatFeedbackReason, storedFeedbackReason, type ChatBadReasonCounts, type ChatFeedbackReason } from "../../domain/conversation/feedback-reason";
+import { badReasonCounts } from "../../domain/conversation/feedback-reason-counts";
 import { insertSelectValues } from "../../db/postgres/query-builders";
 import { nativeCourseAccessAllowed } from "../../domain/learning/native-course-access";
 import { nativeCourseDrizzleLogic } from "../native-course-policy-sql";
@@ -398,7 +400,7 @@ export async function updateChatLogFeedback(
   env: Bindings,
   logId: number,
   feedback: "good" | "bad" | null,
-  opts: { userId?: string; shareSlug?: string | null; ltiCourseGrant?: number },
+  opts: { userId?: string; shareSlug?: string | null; ltiCourseGrant?: number; reason?: ChatFeedbackReason | null },
 ) {
   const log = alias(chatLogs, "feedback_log"),
     course = alias(videoCourses, "feedback_course");
@@ -435,10 +437,10 @@ export async function updateChatLogFeedback(
     const updated = db.$with("updated").as(
       db
         .update(chatLogs)
-        .set({ feedback })
+        .set({ feedback, feedbackReason: storedFeedbackReason(feedback, opts.reason) })
         .from(target)
         .where(and(eq(chatLogs.id, target.id), target.allowed))
-        .returning({ id: chatLogs.id, feedback: chatLogs.feedback }),
+        .returning({ id: chatLogs.id, feedback: chatLogs.feedback, reason: chatLogs.feedbackReason }),
     );
     const [row] = await db
       .with(target, updated)
@@ -446,6 +448,7 @@ export async function updateChatLogFeedback(
         allowed: target.allowed,
         id: updated.id,
         feedback: updated.feedback,
+        reason: updated.reason,
       })
       .from(target)
       .leftJoin(updated, eq(updated.id, target.id));
@@ -453,7 +456,7 @@ export async function updateChatLogFeedback(
     if (!row.allowed) return { forbidden: true } as const;
     // A concurrent history reset may delete an authorized row before UPDATE acquires it.
     if (row.id === null) return { notFound: true } as const;
-    return { id: Number(row.id), feedback: chatFeedback(row.feedback) };
+    return { id: Number(row.id), feedback: chatFeedback(row.feedback), reason: isChatFeedbackReason(row.reason) ? row.reason : null };
   });
 }
 
@@ -483,7 +486,7 @@ export type ChatAnalytics = {
     date_range: { first: string | null; last: string | null };
   };
   time_series: { date: string; count: number }[];
-  feedback: { good: number; bad: number; none: number };
+  feedback: { good: number; bad: number; none: number; bad_reasons: ChatBadReasonCounts };
 };
 
 /**
@@ -520,6 +523,10 @@ export async function getCourseChatAnalytics(
         none: sql<number>`count(*) FILTER(WHERE ${chatLogs.feedback} IS NULL)::int`.as(
           "none",
         ),
+        wrong_evidence: sql<number>`count(*) FILTER(WHERE ${chatLogs.feedback}='bad' AND ${chatLogs.feedbackReason}='wrong_evidence')::int`.as("wrong_evidence"),
+        not_answered: sql<number>`count(*) FILTER(WHERE ${chatLogs.feedback}='bad' AND ${chatLogs.feedbackReason}='not_answered')::int`.as("not_answered"),
+        incorrect: sql<number>`count(*) FILTER(WHERE ${chatLogs.feedback}='bad' AND ${chatLogs.feedbackReason}='incorrect')::int`.as("incorrect"),
+        other: sql<number>`count(*) FILTER(WHERE ${chatLogs.feedback}='bad' AND ${chatLogs.feedbackReason}='other')::int`.as("other"),
       })
       .from(chatLogs)
       .where(eq(chatLogs.courseId, videoCourses.id))
@@ -533,6 +540,10 @@ export async function getCourseChatAnalytics(
         good: sql<number>`COALESCE(sum(${day.good}),0)::int`,
         bad: sql<number>`COALESCE(sum(${day.bad}),0)::int`,
         none: sql<number>`COALESCE(sum(${day.none}),0)::int`,
+        wrong_evidence: sql<number>`COALESCE(sum(${day.wrong_evidence}),0)::int`,
+        not_answered: sql<number>`COALESCE(sum(${day.not_answered}),0)::int`,
+        incorrect: sql<number>`COALESCE(sum(${day.incorrect}),0)::int`,
+        other: sql<number>`COALESCE(sum(${day.other}),0)::int`,
         time_series: sql<
           ChatAnalytics["time_series"]
         >`COALESCE(json_agg(json_build_object('date',${day.date}::text,'count',${day.count}) ORDER BY ${day.date}) FILTER(WHERE ${day.date} IS NOT NULL),'[]'::json)`,
@@ -554,7 +565,7 @@ export async function getCourseChatAnalytics(
         },
       },
       time_series: s.time_series,
-      feedback: { good: s.good, bad: s.bad, none: s.none },
+      feedback: { good: s.good, bad: s.bad, none: s.none, bad_reasons: badReasonCounts([s]) },
     };
   });
 }

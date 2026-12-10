@@ -288,6 +288,10 @@ const chatAnalytics = z.object({
     bad: z.number().int().nonnegative(),
     none: z.number().int().nonnegative(),
     rated_ratio: z.number().min(0).max(1).nullable(),
+    bad_reasons: z.object({
+      wrong_evidence: z.number().int().nonnegative(), not_answered: z.number().int().nonnegative(),
+      incorrect: z.number().int().nonnegative(), other: z.number().int().nonnegative(), unspecified: z.number().int().nonnegative(),
+    }),
   }),
 });
 
@@ -395,7 +399,8 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
   get_chat_analytics:
     "Get aggregated chat analytics for a course: total question count, " +
     "date range, daily time series, and feedback breakdown (good/bad/none) with rated_ratio, " +
-    "the share of answers that received any rating (null without questions). A low rated_ratio means good/bad counts are not representative.",
+    "the share of answers that received any rating (null without questions), and bad_reasons, the reasons learners chose for bad ratings " +
+    "(unspecified when none was chosen). A low rated_ratio means good/bad counts are not representative.",
 } as const;
 
 function requireWrite(ctx: ToolActorContext): void {

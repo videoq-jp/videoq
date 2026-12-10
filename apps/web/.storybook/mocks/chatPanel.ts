@@ -110,7 +110,7 @@ export function createChatPanelMock(scenario: ChatPanelScenario = {}, procedures
         if (scenario.feedback === 'error' || (scenario.feedback === 'retry' && feedbackAttempts === 1)) return failure('Feedback failed (fixture)');
         const item = history.find(item => item.id === input.chatLogId);
         if (item) item.feedback = input.feedback;
-        return success({ chat_log_id: input.chatLogId, feedback: input.feedback });
+        return success({ chat_log_id: input.chatLogId, feedback: input.feedback, reason: input.feedback === 'bad' ? input.reason ?? null : null });
       }),
     ]),
     http.get('/api/chat/courses/:courseId/history.csv', async ({ params }) => {
