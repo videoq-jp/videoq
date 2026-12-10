@@ -11,6 +11,12 @@ import type { ToolDefinition } from "../../tools/definition";
  * usage quota, which return rate_limited / quota_exceeded results.
  */
 const EXTERNAL_LIMITS = "For external callers each call is a separate execution scope: the per-scope call and image limits above restart on every call and are not a total across calls. Across calls, the account's evidence rate limit (visual calls cost more than subtitle reads) and AI usage quota apply; a rate_limited result includes retry_after_seconds.";
+/**
+ * External clients pay for every returned token in their own context; the
+ * internal answer agent keeps the larger default it was tuned with.
+ */
+export const EXTERNAL_DEFAULT_SEARCH_RESULTS = 10;
+const EXTERNAL_SEARCH_DEFAULT = `For external callers, max_results defaults to ${EXTERNAL_DEFAULT_SEARCH_RESULTS} when omitted.`;
 const EXTERNAL_BUDGET = {
   scope: "this_call_only",
   note: "Remaining counts are not reported to external callers because each call starts a new scope. Account rate limits and AI usage quota apply across calls.",
@@ -29,12 +35,14 @@ export function createExternalEvidenceTools(ctx: ToolActorContext) {
     const schema = template.schema.extend({ course_id: z.number().int().positive().safe() }).strict();
     return {
       name: template.name,
-      description: `${template.description} External callers must provide course_id from list_courses. ${EXTERNAL_LIMITS}`,
+      description: `${template.description} External callers must provide course_id from list_courses. ${template.name === "search_scenes" ? `${EXTERNAL_SEARCH_DEFAULT} ` : ""}${EXTERNAL_LIMITS}`,
       schema,
       async invoke(input, execution) {
         const parsed = schema.parse(input);
         const course_id = z.number().int().positive().safe().parse(parsed.course_id);
-        const { course_id: _courseId, ...args } = parsed;
+        const { course_id: _courseId, ...rest } = parsed;
+        const args = template.name === "search_scenes" && rest.max_results === undefined
+          ? { ...rest, max_results: EXTERNAL_DEFAULT_SEARCH_RESULTS } : rest;
         return withExternalBudget(await executeExternalEvidenceTool(ctx.env, ctx.userId, course_id, template.name, args, execution));
       },
     };

@@ -16,11 +16,12 @@ export function createEvidenceSession(
   const scope = { ...inputScope, videoIds: [...inputScope.videoIds] };
   let pending: Promise<SceneSearch> | undefined;
   const search: SceneSearch = {
-    async search(query, videoIds, callSignal) {
+    async search(query, videoIds, callSignal, limit) {
       signal.throwIfAborted();
       if (!scope.videoIds.length) return [];
       pending ??= openSceneSearch(env, { userId: scope.ownerUserId, videoIds: scope.videoIds }, signal, options.usage);
-      return (await pending).search(query, videoIds, callSignal);
+      const store = await pending;
+      return limit === undefined ? store.search(query, videoIds, callSignal) : store.search(query, videoIds, callSignal, limit);
     },
     async close() {
       const connection = await pending?.catch(() => undefined);

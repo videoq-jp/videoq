@@ -38,3 +38,17 @@ it('projects only public course metadata and does not offer a continuation after
   load.mockResolvedValue({ ...stored, videos: [] });
   expect(await execute({ video_limit: 20, video_offset: 50 })).toMatchObject({ videos_meta: { next_offset: null, has_more: false } });
 });
+it('passes max_results to the store and reports relevance with a weak-match summary', async () => {
+  const execute = createSceneSearchService([1]);
+  const hit = (relevance?: number): SceneHit => ({ videoId: 1, videoTitle: 'V', startTime: '00:00:00', endTime: '00:00:05', content: 'text', ...(relevance === undefined ? {} : { relevance }) });
+  const search = vi.fn().mockResolvedValueOnce([hit(0.81234), hit(0.6)]).mockResolvedValueOnce([hit(0.31), hit(0.2)]).mockResolvedValueOnce([hit()]);
+  const deps = { checkCancelled: vi.fn(), search };
+  const strong = await execute({ query: 'smoothing kernel', video_ids: null, max_results: 2 }, deps);
+  expect(search).toHaveBeenCalledWith('smoothing kernel', undefined, 2);
+  expect(strong).toMatchObject({ relevance: { best_relevance: 0.812, weak_match: false }, scenes: [{ relevance: 0.812 }, { relevance: 0.6 }] });
+  expect(await execute({ query: 'transformer attention', video_ids: null }, deps)).toMatchObject({ relevance: { best_relevance: 0.31, weak_match: true } });
+  expect(search).toHaveBeenLastCalledWith('transformer attention', undefined);
+  // Stores that report no score leave the summary out instead of claiming a weak match.
+  const unscored = await execute({ query: 'legacy', video_ids: null }, deps);
+  expect(unscored).not.toHaveProperty('relevance');
+});

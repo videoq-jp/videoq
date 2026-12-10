@@ -8,7 +8,7 @@ import { embeddingFingerprint, embeddingDimensions, resolveEmbeddingConfig } fro
 
 export type { SceneHit } from "./contracts/scene-search";
 export type SceneSearch = {
-  search(query: string, videoIds?: readonly number[], callSignal?: AbortSignal): Promise<SceneHit[]>;
+  search(query: string, videoIds?: readonly number[], callSignal?: AbortSignal, limit?: number): Promise<SceneHit[]>;
   close(): Promise<void>;
 };
 
@@ -32,14 +32,14 @@ export async function openSceneSearch(
   const repository = createD1SceneSearchRepository(env.DB, index, dimensions, await embeddingFingerprint(config));
   const allowed = new Set(params.videoIds);
   return {
-    async search(query, videoIds, callSignal) {
+    async search(query, videoIds, callSignal, limit = DEFAULT_SCENE_SEARCH_RESULTS) {
       const executionSignal = callSignal && signal ? AbortSignal.any([callSignal, signal]) : callSignal ?? signal;
       executionSignal?.throwIfAborted();
       const selected = sceneSearchSelection(allowed, videoIds);
       if (!selected.length) return [];
       const queryEmbedding = await embedQuery(env, query, executionSignal, costLedger);
       executionSignal?.throwIfAborted();
-      const hits = await repository.search({ queryEmbedding, userId: params.userId, videoIds: selected, limit: DEFAULT_SCENE_SEARCH_RESULTS });
+      const hits = await repository.search({ queryEmbedding, userId: params.userId, videoIds: selected, limit });
       executionSignal?.throwIfAborted();
       return hits;
     },

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineTool } from "./definition";
 import { createSceneSearchService } from "../features/evidence/scene-search-service";
 import type { SceneSearch } from "../repositories/vector-repository";
+import { DEFAULT_SCENE_SEARCH_RESULTS } from "../domain/search/scene-retrieval";
 
 export { MAX_SCENE_SEARCHES } from "./contract";
 export function createSceneSearchTool(
@@ -12,7 +13,8 @@ export function createSceneSearchTool(
   return defineTool(
     (input, { signal, reportProgress }) => execute(input, {
       checkCancelled: () => signal.throwIfAborted(), reportProgress,
-      search: (query, ids) => search.search(query, ids, signal),
+      // Omit an unset limit so the store applies its own default.
+      search: (query, ids, limit) => limit === undefined ? search.search(query, ids, signal) : search.search(query, ids, signal, limit),
     }),
     {
       name: "search_scenes",
@@ -26,7 +28,9 @@ export function createSceneSearchTool(
         "first identify it with get_course_info and include its ID in video_ids on every search. " +
         "Pass a natural-language query describing what you need; it does not have to be the " +
         "user's question verbatim. Optionally select video_ids from get_course_info; using " +
-        "null searches the whole current course. Each scene includes video identity, timestamps and evidence text.",
+        "null searches the whole current course. Each scene includes video identity, timestamps, evidence text and, when available, relevance " +
+        "(cosine similarity; higher is closer). relevance.weak_match means even the best scenes are only weakly related: do not present them as an answer " +
+        "without checking, and do not conclude the topic is absent from the course from one search.",
       schema: z.object({
         query: z
           .string()
@@ -36,6 +40,8 @@ export function createSceneSearchTool(
           .describe("What to look for, in the same language as the course material."),
         video_ids: z.array(z.number().int().positive().safe()).min(1).max(50).nullable()
           .describe("IDs of videos in the current course to search; null for the whole course."),
+        max_results: z.number().int().min(1).max(DEFAULT_SCENE_SEARCH_RESULTS).optional()
+          .describe(`Maximum scenes to return, 1-${DEFAULT_SCENE_SEARCH_RESULTS}. Omit for the default; use fewer when a few top scenes suffice.`),
       }).strict(),
     },
   );

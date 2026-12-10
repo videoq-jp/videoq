@@ -128,6 +128,16 @@ describe("MCP evidence contract without LangGraph", () => {
     expect(finishAnswerCostLedger).toHaveBeenCalledWith(env, expect.anything(), { status: "failed", quotaConsumed: false });
     expect(releaseAiAnswerReservation).toHaveBeenCalledWith(env, reservation);
   });
+  it("defaults external searches to fewer scenes and accepts an explicit max_results", async () => {
+    const client = await connect();
+    expect((await client.listTools()).tools.find(t => t.name === "search_scenes")?.description).toMatch(/max_results defaults to 10/);
+    await call(client, "search_scenes", { course_id: 3, query: "topic", video_ids: null });
+    expect(search).toHaveBeenLastCalledWith("topic", undefined, expect.anything(), 10);
+    await call(await connect(), "search_scenes", { course_id: 3, query: "topic", video_ids: null, max_results: 3 });
+    expect(search).toHaveBeenLastCalledWith("topic", undefined, expect.anything(), 3);
+    const rejected = await call(await connect(), "search_scenes", { course_id: 3, query: "topic", video_ids: null, max_results: 21 });
+    expect(rejected.isError).toBe(true);
+  });
   it("tells external callers that per-scope visual limits do not total across calls", async () => {
     const client = await connect();
     const tools = (await client.listTools()).tools;

@@ -105,7 +105,8 @@ export function createD1SceneSearchRepository(
           const row = byId.get(candidate.sceneId);
           if (!row || !sceneCandidateCurrent(row, candidate, allowedVideos)) continue;
           const { id: _id, revision: _revision, vectorId: _vectorId, ...hit } = row;
-          result.push(hit);
+          // Vectorize indexes use the cosine metric: the score is already a similarity.
+          result.push({ ...hit, relevance: candidate.score });
           if (result.length === limit) break;
         }
       }
