@@ -74,7 +74,11 @@ publish raw state, plans, provider responses or secret values as Actions artifac
   versions and deployments use create-before-destroy. The provider retains old
   versions/deployments for rollback; it does not delete their history.
 - Worker release code inherits each existing secret from the exact deployed
-  version. It never reads secret values. It preserves Durable Object namespace
+  version, or binds a Cloudflare Secrets Store secret by store ID and name. It
+  never reads secret values, and it refuses tfvars or plans in which a
+  `secret_text` / `secret_key` binding carries a value: provider 5.29 stores
+  `bindings[].text` in state and plans (Sensitive, not write-only). See
+  `docs/design/youtube-description-import.md` (#1972). It preserves Durable Object namespace
   IDs and rejects an unreviewed migration tag/class change. Adding or renaming
   classes requires a reviewed Terraform migration input, not an incidental CD.
 - Secret inheritance is a write-only upload operation: the API reads the result

@@ -13,21 +13,49 @@ function singleReleaseVersion(state) {
   if(versions.length!==1 || typeof version?.id!=='string' || !/^[a-zA-Z0-9_-]+$/.test(version.id)) throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
   return version;
 }
-// Optional Worker secrets whose source of truth is a protected GitHub secret.
-// Unset values keep inheriting whatever the deployed version already has.
-const PROVIDED_SECRETS = {api:['YOUTUBE_DATA_API_KEY']};
-function withProvidedSecrets(version, component, env) {
-  const names=(PROVIDED_SECRETS[component] || []).filter(name=>env[name]?.trim());
-  if(!names.length)return version;
-  const bindings=version.bindings.filter(binding=>!names.includes(binding.name));
-  if(version.bindings.some(binding=>names.includes(binding.name) && binding.type!=='inherit'))throw Error('PLAINTEXT_BINDING_CANNOT_BECOME_SECRET');
-  return {...version,bindings:[...bindings,...names.map(name=>({type:'secret_text',name,text:env[name].trim()}))]};
+// Terraform must never receive a secret value (#1971, #1972): `text` of a
+// cloudflare_worker_version binding is Sensitive but not write-only, so it is
+// stored in the plan and the R2 state. Secrets are either inherited from the
+// deployed version or bound by reference from Cloudflare Secrets Store, whose
+// values are created and rotated outside Terraform.
+// store_id is filled in only after the store and secret exist in production;
+// until then the existing Worker secret of the same name keeps being inherited.
+const SECRETS_STORE = {api:{store_id:'',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY'}}};
+const SECRET_BINDING_TYPES = new Set(['secret_text','secret_key']);
+const SECRET_VALUE_FIELDS = ['text','key_base64','key_jwk'];
+function secretsStoreBindings(component, catalog=SECRETS_STORE) {
+  const entry=catalog[component];
+  if(!entry?.store_id)return [];
+  if(!/^[a-f0-9]{32}$/.test(entry.store_id))throw Error('INVALID_SECRETS_STORE_ID');
+  return Object.entries(entry.secrets).map(([name,secretName])=>{
+    if(!/^[A-Za-z0-9_-]{1,255}$/.test(secretName))throw Error('INVALID_SECRETS_STORE_SECRET_NAME');
+    return {type:'secrets_store_secret',name,store_id:entry.store_id,secret_name:secretName};
+  });
 }
-function releaseVersion(config, settings, versionId, migrationTag) {
+// Fail closed before anything secret-shaped reaches the tfvars file or is applied.
+function assertNoSecretValues(bindings, {allowSecretTypes=false}={}) {
+  for(const binding of bindings || []) {
+    const carries=SECRET_VALUE_FIELDS.some(field=>binding[field] !== undefined && binding[field] !== null);
+    if(SECRET_BINDING_TYPES.has(binding.type) && (carries || !allowSecretTypes))throw Error('SECRET_VALUE_MUST_NOT_REACH_TERRAFORM');
+    if(binding.type!=='plain_text' && binding.type!=='json' && carries)throw Error('SECRET_VALUE_MUST_NOT_REACH_TERRAFORM');
+  }
+}
+// Plan JSON carries sensitive values in clear; check the proposed versions too.
+function assertPlanHasNoSecretValues(plan) {
+  for(const resource of plan.resource_changes || []) {
+    if(resource.type==='cloudflare_worker_version')assertNoSecretValues(resource.change?.after?.bindings,{allowSecretTypes:true});
+  }
+}
+function releaseVersion(config, settings, versionId, migrationTag, stored=[]) {
   const existing = new Map(settings.bindings.map(binding=>[binding.name,binding]));
   const bindings = new Map();
   const add = binding=>{if(bindings.has(binding.name))throw Error('DUPLICATE_BINDING');bindings.set(binding.name,binding);};
-  for (const binding of settings.bindings) if (binding.type === 'secret_text' || binding.type === 'secret_key') add({type:'inherit',name:binding.name,version_id:versionId});
+  // A Secrets Store reference replaces a legacy Worker secret of the same name.
+  for (const binding of stored) {
+    if (existing.has(binding.name) && !['secret_text','secrets_store_secret'].includes(existing.get(binding.name).type)) throw Error('SECRETS_STORE_BINDING_NAME_CONFLICT');
+    add(binding);
+  }
+  for (const binding of settings.bindings) if ((SECRET_BINDING_TYPES.has(binding.type) || binding.type === 'secrets_store_secret') && !bindings.has(binding.name)) add({type:'inherit',name:binding.name,version_id:versionId});
   for (const [name,value] of Object.entries(config.vars || {})) {
     if (bindings.has(name)) throw Error('SECRET_BINDING_CANNOT_BECOME_PLAINTEXT');
     add(typeof value === 'string' ? {type:'plain_text',name,text:value} : {type:'json',name,json:JSON.stringify(value)});
@@ -124,12 +152,14 @@ async function main() {
     }
     await assertActive();
     const migrationTag=releaseMigrationTag(version,await api('versions/'+version.id));
-    const release={version:withProvidedSecrets(releaseVersion(config,await api('settings'),version.id,migrationTag),component,process.env)};
+    const release={version:releaseVersion(config,await api('settings'),version.id,migrationTag,secretsStoreBindings(component))};
+    assertNoSecretValues(release.version.bindings);
     if(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||''))release.version.annotations={workers_tag:process.env.GITHUB_SHA,workers_message:'VideoQ reviewed main '+process.env.GITHUB_SHA};
     const variables=path.join(work,'release.tfvars.json');fs.writeFileSync(variables,JSON.stringify({release}),{mode:0o600});
     const plan=path.join(work,'release.tfplan');
     tf(['plan','-json','-input=false','-var-file='+variables,'-out='+plan]);
     const proposed=tf(['show','-json',plan],{json:true});
+    assertPlanHasNoSecretValues(proposed);
     for(const resource of proposed.resource_changes || []) {
       if(!['module.release.cloudflare_worker_version.release','module.release.cloudflare_workers_deployment.active'].includes(resource.address))throw Error('UNEXPECTED_RELEASE_RESOURCE');
       if(resource.change.actions.includes('delete') && !['cloudflare_worker_version','cloudflare_workers_deployment'].includes(resource.type))throw Error('UNEXPECTED_INFRASTRUCTURE_DELETION');
@@ -144,4 +174,4 @@ async function main() {
   } finally {fs.rmSync(work,{recursive:true,force:true});}
 }
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={releaseVersion,withProvidedSecrets,releaseMigrationTag,singleReleaseVersion};
+module.exports={releaseVersion,secretsStoreBindings,assertNoSecretValues,assertPlanHasNoSecretValues,releaseMigrationTag,singleReleaseVersion,SECRETS_STORE};

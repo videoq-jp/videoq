@@ -1,5 +1,6 @@
 import * as workflow from '../features/maintenance/youtube-description-refresh-service';
 import { features } from '../lib/deployment';
+import { readOptionalSecret } from '../lib/secret-binding';
 import { createYoutubeDescriptionRepository } from '../persistence/factory';
 import type { Bindings } from '../types/bindings';
 import { fetchYoutubeDescriptions, YoutubeDescriptionImportError } from './youtube-description-provider';
@@ -18,7 +19,7 @@ async function lookup(ids: string[], key: string): Promise<workflow.YoutubeDescr
 }
 
 export async function refreshYoutubeDescriptions(env: Bindings, now: Date) {
-  const key = features(env).youtube ? env.YOUTUBE_DATA_API_KEY?.trim() : undefined;
+  const key = features(env).youtube ? await readOptionalSecret(env.YOUTUBE_DATA_API_KEY) : undefined;
   const result = await workflow.refreshYoutubeDescriptions({
     repository: await createYoutubeDescriptionRepository(env),
     lookup: key ? ids => lookup(ids, key) : undefined,

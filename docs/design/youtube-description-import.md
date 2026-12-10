@@ -13,9 +13,13 @@ per request, and invalid or inaccessible IDs are omitted from `items`. Captions
 still use TranscriptAPI.
 
 One service-managed Google API key is read from the optional server secret
-`YOUTUBE_DATA_API_KEY`. It is not a per-user setting. Without it, deployment,
-startup, registration and captions work as before; only descriptions are not
-retrieved. The key is sent in the `X-Goog-Api-Key` header, never in the URL.
+`YOUTUBE_DATA_API_KEY`. It is not a per-user setting. In the production Worker it
+is a [Cloudflare Secrets Store](https://developers.cloudflare.com/secrets-store/)
+binding read with `await env.YOUTUBE_DATA_API_KEY.get()`; the Node runtime and
+local `.dev.vars` provide a plain string. Without it, or when the Secrets Store
+secret cannot be read, deployment, startup, registration and captions work as
+before; only descriptions are not retrieved (`MISSING_KEY`). The key is sent in
+the `X-Goog-Api-Key` header, never in the URL.
 
 Only validated 11-character video IDs go to the fixed HTTPS origin. Redirects are
 rejected, each request times out after ten seconds and the response is bounded to
@@ -153,8 +157,9 @@ first. The backfill cannot be limited to some categories.
 ### 3. Run
 
 The backfill is off unless `YOUTUBE_DESCRIPTION_BACKFILL` is exactly `true`, and it
-also needs `YOUTUBE_DATA_API_KEY`. Set it the same way as the key (Worker secret,
-or environment variable of the Node maintenance process).
+also needs `YOUTUBE_DATA_API_KEY`. It is not a secret: set it as a reviewed
+`vars` entry of the production Worker in `apps/api/wrangler.jsonc`, or as an
+environment variable of the Node maintenance process.
 
 It runs inside the daily refresh and only uses requests that due rows and first
 fetches leave unused, so all of them together stay within 20 requests (1,000 rows) per
@@ -193,18 +198,92 @@ Still for the maintainer: the terms require advance notice of changes (section 9
 so decide the notice and effective date. Display requirements elsewhere in the
 policies have not been reviewed.
 
-### Setting the production key
+### Setting the production key (#1972)
 
-1. In a Google Cloud project, enable YouTube Data API v3 and create an API key
-   restricted to that API.
-2. Store it as the GitHub secret `YOUTUBE_DATA_API_KEY` of the `production-app`
-   environment. The next API release uploads it to the `videoq-api` Worker, and
-   every later release does the same, so rotating means updating that secret.
-   Do not use `wrangler secret put`: the new version would block CD, and the
-   release reconciliation workflow rejects changed bindings. The value is kept in
-   the private Terraform release state.
-3. Register a test video and check for the `youtube_description_import` log code
-   `REPLACED`.
+Terraform never receives the key. The `text` of a `secret_text` binding of
+`cloudflare_worker_version` (provider 5.29) is Sensitive but not write-only, so
+the earlier release, which uploaded the GitHub secret as `secret_text`, wrote the
+key into `videoq/prod/workers/api.tfstate` and into each plan. Now:
+
+| Part | Holds |
+|---|---|
+| Cloudflare Secrets Store (account store, secret `VIDEOQ_YOUTUBE_DATA_API_KEY`, scope `workers`) | The value. Created and rotated outside Terraform. |
+| `SECRETS_STORE` in `.github/scripts/terraform-cloudflare-release.cjs` | Store ID and secret name only. The release adds a `secrets_store_secret` binding (`store_id`, `secret_name`). |
+| API release state and plan | The reference above. No value. |
+| Worker | Reads the value at request time with `get()`. |
+
+The release refuses (`SECRET_VALUE_MUST_NOT_REACH_TERRAFORM`) to write tfvars that
+contain a `secret_text` / `secret_key` binding or any binding carrying `text`,
+`key_base64` or `key_jwk` other than `plain_text` / `json`, and refuses to apply a
+plan whose new Worker version carries such a value. Other Worker secrets are
+inherited (`inherit`) and carry no value either.
+
+Why Secrets Store and not a Worker secret set with `wrangler secret put`: a
+Worker secret change creates and deploys a new version outside Terraform. The
+active-version guard then blocks CD until `Reconcile API release ownership`
+adopts it, and adding a new binding that way is rejected by the reconciliation
+(`RECONCILE_BINDINGS_CHANGED`). A Secrets Store value changes without a new
+version, so rotation needs neither a deployment nor a reconciliation. Limits
+(open beta): one store per account and 100 secrets per account.
+
+Requirements: the `CLOUDFLARE_API_TOKEN` of the `production-app` environment
+needs **Account Secrets Store Edit**; Cloudflare requires it to deploy a Worker
+version that binds a Secrets Store secret (it does not reveal values). The secret
+scope must include `workers`.
+
+#### One-time migration (the key must never go missing)
+
+Do the steps in order. Until step 4 is released, every API release inherits the
+current Worker secret, so production keeps its key.
+
+1. Releasing this change (with `store_id` still empty) stops writing the key into
+   Terraform: the release inherits the existing Worker secret. After that release,
+   check the state without printing values:
+
+   ```sh
+   terraform -chdir=infra/cloudflare-releases/api state pull \
+     | jq '[.. | objects | select(has("type") and has("name") and (.type == "secret_text" or .type == "secret_key")) | select((.text // .key_base64 // .key_jwk) != null)] | length'
+   ```
+
+   It must print `0`. Then delete the GitHub secret `YOUTUBE_DATA_API_KEY` of
+   `production-app`; nothing reads it any more.
+2. In Google Cloud, create a **new** API key restricted to YouTube Data API v3. The
+   old key was stored in Terraform state and plans and must be retired (step 6).
+3. Create the account store if the account has none, and the secret, entering the
+   new key at the prompt (never on the command line):
+
+   ```sh
+   npx wrangler secrets-store store list --remote
+   npx wrangler secrets-store store create videoq --remote   # only if none exists
+   npx wrangler secrets-store secret create <STORE_ID> \
+     --name VIDEOQ_YOUTUBE_DATA_API_KEY --scopes workers --remote
+   ```
+
+   Add **Account Secrets Store Edit** to the release token.
+4. Set `SECRETS_STORE.api.store_id` to the 32-character store ID in a reviewed
+   change and release it. The new version binds the store secret in place of the
+   Worker secret. If the store, secret, scope or token permission is wrong the
+   release fails before or during apply and the previous version (old key) stays
+   active.
+5. Register a test video and check the `youtube_description_import` log code
+   `REPLACED`, and repeat the state check of step 1.
+6. Delete the old API key in Google Cloud. Older Worker versions still contain it
+   as a Worker secret; a rollback to one of them only disables description
+   retrieval until the next release.
+
+#### Rotation
+
+1. Create a new restricted key in Google Cloud.
+2. Replace the value (the prompt asks for it):
+
+   ```sh
+   npx wrangler secrets-store secret list <STORE_ID> --remote
+   npx wrangler secrets-store secret update <STORE_ID> --secret-id <SECRET_ID> --remote
+   ```
+
+   No release, deployment or reconciliation is needed; all versions bound to the
+   secret use the new value.
+3. Confirm `REPLACED` for a test registration, then delete the old key.
 
 ### Releasing the D1 migration
 

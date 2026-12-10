@@ -44,7 +44,11 @@ it('skips one malformed batch without marking its videos missing', async () => {
   expect(repo.apply).toHaveBeenCalledTimes(2);
 });
 
-it.each([{ ...env, YOUTUBE_DATA_API_KEY: undefined }, { ...env, DEPLOYMENT_EDITION: 'onprem' as const }])('still expires without a usable provider', async current => {
+it.each([
+  { ...env, YOUTUBE_DATA_API_KEY: undefined },
+  { ...env, DEPLOYMENT_EDITION: 'onprem' as const },
+  { ...env, YOUTUBE_DATA_API_KEY: { get: async () => { throw new Error('secret not found'); } } },
+])('still expires without a usable provider', async current => {
   const fetcher = vi.fn<typeof fetch>(); vi.stubGlobal('fetch', fetcher);
   repo.expire.mockResolvedValue(3);
   expect(await refreshYoutubeDescriptions(current, now)).toMatchObject({ expired: 3, skipped: 'NOT_CONFIGURED' });
@@ -86,4 +90,12 @@ it('stays within 30 days when daily runs start slightly early and one is missed'
   await refreshYoutubeDescriptions(env, run);
   expect(Date.parse(repo.expire.mock.calls[0][0])).toBeGreaterThan(fetchedAt);
   expect(run.getTime() - fetchedAt).toBeLessThan(30 * day);
+});
+
+it('uses a Secrets Store binding like a string secret', async () => {
+  const fetcher = vi.fn<typeof fetch>(async input => list(requested(input)));
+  vi.stubGlobal('fetch', fetcher);
+  repo.due.mockResolvedValue(due(3));
+  expect(await refreshYoutubeDescriptions({ ...env, YOUTUBE_DATA_API_KEY: { get: async () => 'store-key-canary' } }, now)).toMatchObject({ refreshed: 3 });
+  expect(new Headers(fetcher.mock.calls[0][1]?.headers).get('x-goog-api-key')).toBe('store-key-canary');
 });
