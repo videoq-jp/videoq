@@ -23,9 +23,12 @@ def secret_findings(plan_json):
     checked = subprocess.run(["node", str(GUARD), "plan", "--root", "infra", "-"], input=plan_json, capture_output=True)
     if checked.returncode == 0:
         return []
-    lines = [line for line in checked.stdout.decode(errors="replace").splitlines() if line.startswith("BLOCKED ")]
-    return ["- Terraformのstateに秘匿情報が入る変更です（値は表示しません）: `" + line[8:200] + "`" for line in lines] or \
-        ["- 秘匿情報の検査を完了できませんでした。"]
+    # Report only a count: the published report never carries plan-derived text,
+    # not even value-free addresses. Run the guard privately for the details.
+    blocked = sum(1 for line in checked.stdout.decode(errors="replace").splitlines() if line.startswith("BLOCKED "))
+    if blocked:
+        return [f"- Terraformのstateに秘匿情報が入る変更が{blocked}件あります（値・場所は表示しません。非公開の環境でガードを実行してください）。"]
+    return ["- 秘匿情報の検査を完了できませんでした。"]
 
 
 def main():

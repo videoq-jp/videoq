@@ -93,7 +93,7 @@ Wired paths:
 | API, web, docs and maintenance Worker releases (`cd.yml`, `cloudflare-maintenance.yml`) | `terraform-cloudflare-release.cjs`, before apply |
 | Cloudflare foundation and state bucket (`cloudflare-infrastructure.yml`) | `terraform-cloudflare-foundation.cjs`, before apply |
 | `infra/` root (`terraform-apply.yml`) | `infra/scripts/terraform_preflight.py`, in the approval preflight and again on the saved plan that the apply jobs apply (`--apply`) |
-| Daily drift check (`operations.yml`) | `terraform-drift.py`, which adds value-free findings to the report |
+| Daily drift check (`operations.yml`) | `terraform-drift.py`, which adds only the number of blocked findings to the report (run the guard privately for addresses and paths) |
 | API release reconciliation (`reconcile-api-release.yml`) | `reconcile-api-release.cjs`, which checks the imported state before pushing it |
 | Operator-run roots (`infra/identity`, `infra/bootstrap`, `infra/db-maintenance/terraform`, `infra/search-evaluation`) | Manual. Run the command below before applying a saved plan |
 
