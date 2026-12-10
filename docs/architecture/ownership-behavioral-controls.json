@@ -905,12 +905,12 @@
         "bypass": {
           "testFile": "test/persistence/scene-search.d1.integration.test.ts",
           "test": "D1 + LangChain Vectorize scene search revalidates owner, selection, revision, existence and visibility against D1",
-          "error": "AssertionError: expected [] to deeply equal [ { …(6) } ]"
+          "error": "AssertionError: expected [] to deeply equal [ { …(7) } ]"
         },
         "ignore-result": {
           "testFile": "test/persistence/scene-search.d1.integration.test.ts",
           "test": "D1 + LangChain Vectorize scene search revalidates owner, selection, revision, existence and visibility against D1",
-          "error": "AssertionError: expected [] to deeply equal [ { …(6) } ]"
+          "error": "AssertionError: expected [] to deeply equal [ { …(7) } ]"
         }
       }
     },
