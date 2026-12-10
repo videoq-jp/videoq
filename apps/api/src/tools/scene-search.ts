@@ -8,11 +8,12 @@ export { MAX_SCENE_SEARCHES } from "./contract";
 export function createSceneSearchTool(
   search: SceneSearch,
   videoIds: readonly number[],
+  loadTranscript?: (videoId: number) => Promise<string | null>,
 ) {
   const execute = createSceneSearchService(videoIds);
   return defineTool(
     (input, { signal, reportProgress }) => execute(input, {
-      checkCancelled: () => signal.throwIfAborted(), reportProgress,
+      checkCancelled: () => signal.throwIfAborted(), reportProgress, ...(loadTranscript ? { loadTranscript } : {}),
       // Omit an unset limit so the store applies its own default.
       search: (query, ids, limit) => limit === undefined ? search.search(query, ids, signal) : search.search(query, ids, signal, limit),
     }),
@@ -30,7 +31,8 @@ export function createSceneSearchTool(
         "user's question verbatim. Optionally select video_ids from get_course_info; using " +
         "null searches the whole current course. Each scene includes video identity, timestamps, evidence text and, when available, relevance " +
         "(cosine similarity; higher is closer). relevance.weak_match means even the best scenes are only weakly related: do not present them as an answer " +
-        "without checking, and do not conclude the topic is absent from the course from one search.",
+        "without checking, and do not conclude the topic is absent from the course from one search. " +
+        "For long scenes, best_cue points to the original subtitle cue sharing the most wording with the query; it is a lexical hint, so confirm with read_video_window when the exact moment matters.",
       schema: z.object({
         query: z
           .string()

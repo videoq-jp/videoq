@@ -3,6 +3,7 @@ import type { Bindings } from "../types/bindings";
 import type { EvidenceScope } from "../repositories/video-evidence-repository";
 import { createSceneSearchTool } from "./scene-search";
 import { createVideoEvidenceTools } from "./video-evidence";
+import { getVideoEvidence } from "../repositories/video-evidence-repository";
 import { createCourseInfoTool } from "./course-info";
 import type { UsageRecorder } from "./usage";
 
@@ -33,7 +34,10 @@ export function createEvidenceSession(
   };
   return {
     tools: [
-      createSceneSearchTool(search, scope.videoIds),
+      createSceneSearchTool(search, scope.videoIds, async videoId => {
+        const video = await getVideoEvidence(env, scope, videoId);
+        return video && !video.transcriptTooLarge ? video.transcript : null;
+      }),
       ...createVideoEvidenceTools(env, scope, options.question, options.usage),
       ...(scope.courseId != null ? [createCourseInfoTool(env, { courseId: scope.courseId, ownerUserId: scope.ownerUserId, videoIds: scope.videoIds })] : []),
     ],
