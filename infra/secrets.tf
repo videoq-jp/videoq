@@ -4,6 +4,9 @@
 # after the initial apply. Terraform manages the parameter shells only;
 # the write-only value version is ignored after create so apply never overwrites live secrets.
 # Write-only values are not retained in Terraform state.
+# Policy: Terraform never holds secret values (docs/operations/terraform-secrets.md).
+# Never switch to `value`, `insecure_value` or a data source that reads the value;
+# the CI secret guard (.github/scripts/terraform-secret-guard.cjs) rejects such plans.
 
 # Neon PostgreSQL connection string.
 # Format: {"DATABASE_URL": "postgresql://...?sslmode=require"}

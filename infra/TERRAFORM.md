@@ -33,6 +33,17 @@ The old AWS state bucket retains its original versions for recovery. It is not
 an active backend. Do not resume an older checkout against its former S3 state.
 Do not delete that archive while recovery retention is required.
 
+## Secrets are never in plans or state
+
+Terraform never holds a secret value. Values live in Workers Secrets, Cloudflare
+Secrets Store or SSM, and Terraform manages only references and write-only shells.
+Every CI plan passes `.github/scripts/terraform-secret-guard.cjs` before it can be
+applied; run the same guard on operator-run roots before applying a saved plan.
+Exceptions need a reviewed entry in `.github/terraform-secret-allowlist.json`.
+See [Terraform never holds secret values](../docs/operations/terraform-secrets.md)
+for the principles, provider-credential policy, the state inventory workflow and
+the review checklist.
+
 ## Credentials, locking and recovery
 
 Use `node infra/bin/terraform-r2.cjs -chdir=infra/<root> ...` instead of invoking

@@ -200,7 +200,8 @@ policies have not been reviewed.
 
 ### Setting the production key (#1972)
 
-Terraform never receives the key. The `text` of a `secret_text` binding of
+Terraform never receives the key (repository policy:
+[Terraform never holds secret values](../operations/terraform-secrets.md)). The `text` of a `secret_text` binding of
 `cloudflare_worker_version` (provider 5.29) is Sensitive but not write-only, so
 the earlier release, which uploaded the GitHub secret as `secret_text`, wrote the
 key into `videoq/prod/workers/api.tfstate` and into each plan. Now:
