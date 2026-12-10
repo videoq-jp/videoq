@@ -1,8 +1,8 @@
 # YouTube original description (#1896, #1959, #1960–#1963)
 
-Status: implemented on a branch; not deployed. The retrieval switch (#1960), the
-periodic refresh (#1962) and read-only editing (#1961) must be released together.
-The migration of existing rows (#1963) is off until the maintainer enables it.
+Status: in production since 2026-12-09 (#1964). Existing rows were migrated on
+2026-12-10 (#1963); the backfill switch is off again. The key moved from Terraform
+to Cloudflare Secrets Store on 2026-12-11 (#1972).
 
 ## Source
 
@@ -13,11 +13,11 @@ per request, and invalid or inaccessible IDs are omitted from `items`. Captions
 still use TranscriptAPI.
 
 One service-managed Google API key is read from the optional server secret
-`YOUTUBE_DATA_API_KEY`. It is not a per-user setting. The production Worker is
-moving to a [Cloudflare Secrets Store](https://developers.cloudflare.com/secrets-store/)
-binding read with `await env.YOUTUBE_DATA_API_KEY.get()`. Until migration step 4
-below is released (`SECRETS_STORE.api.store_id` is empty), it is still the
-existing Worker secret, inherited by every release. The code accepts both; the
+`YOUTUBE_DATA_API_KEY`. It is not a per-user setting. The production Worker reads it from a
+[Cloudflare Secrets Store](https://developers.cloudflare.com/secrets-store/)
+binding with `await env.YOUTUBE_DATA_API_KEY.get()` (store `videoq`, secret
+`VIDEOQ_YOUTUBE_DATA_API_KEY`, set in `SECRETS_STORE` of the release script). The
+code also accepts a plain string; the
 Node runtime and local `.dev.vars` provide a plain string. Without it, or when the Secrets Store
 secret cannot be read, deployment, startup, registration and captions work as
 before; only descriptions are not retrieved (`MISSING_KEY`). The key is sent in
