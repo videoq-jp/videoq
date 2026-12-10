@@ -59,3 +59,15 @@ it('checks cancellation before loading private metadata when called without a tr
   expect(load).not.toHaveBeenCalled();
   expect(execution.inspect).not.toHaveBeenCalled();
 });
+it('cross-checks numbers read in detailed modes against nearby subtitles only', async () => {
+  const transcript = '1\n00:00:02,000 --> 00:00:06,000\n係数は 1, 4, 6, 16, 24, 36、分母は 256\n\n2\n00:05:00,000 --> 00:05:04,000\n中央は 64\n';
+  const load = vi.fn().mockResolvedValue({ ...video, transcript });
+  const execute = createVideoEvidenceService({ videoIds: [1], visualEnabled: true, load });
+  const observed: VisualInspectionResult = { ...result, observations: [{ timestamp: 3, text: '中央 64、隣 36' }] };
+  const execution = { checkCancelled: vi.fn(), inspect: vi.fn<VisualEvidenceExecution['inspect']>().mockResolvedValue(observed) };
+  // The 64 spoken five minutes later is outside the context window.
+  expect(await execute.focus(input, execution)).toMatchObject({ transcript_crosscheck: { status: 'mismatch', visual_only_numbers: ['64'] } });
+  expect(await execute.inspectClip(input, execution)).toMatchObject({ transcript_crosscheck: { status: 'mismatch' } });
+  const overview = await execute.overview({ video_id: 1, query: 'overview', include_visuals: true }, execution);
+  expect((overview as { visuals: object }).visuals).not.toHaveProperty('transcript_crosscheck');
+});
