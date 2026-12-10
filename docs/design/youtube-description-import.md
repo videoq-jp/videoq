@@ -13,10 +13,12 @@ per request, and invalid or inaccessible IDs are omitted from `items`. Captions
 still use TranscriptAPI.
 
 One service-managed Google API key is read from the optional server secret
-`YOUTUBE_DATA_API_KEY`. It is not a per-user setting. In the production Worker it
-is a [Cloudflare Secrets Store](https://developers.cloudflare.com/secrets-store/)
-binding read with `await env.YOUTUBE_DATA_API_KEY.get()`; the Node runtime and
-local `.dev.vars` provide a plain string. Without it, or when the Secrets Store
+`YOUTUBE_DATA_API_KEY`. It is not a per-user setting. The production Worker is
+moving to a [Cloudflare Secrets Store](https://developers.cloudflare.com/secrets-store/)
+binding read with `await env.YOUTUBE_DATA_API_KEY.get()`. Until migration step 4
+below is released (`SECRETS_STORE.api.store_id` is empty), it is still the
+existing Worker secret, inherited by every release. The code accepts both; the
+Node runtime and local `.dev.vars` provide a plain string. Without it, or when the Secrets Store
 secret cannot be read, deployment, startup, registration and captions work as
 before; only descriptions are not retrieved (`MISSING_KEY`). The key is sent in
 the `X-Goog-Api-Key` header, never in the URL.
@@ -232,6 +234,18 @@ needs **Account Secrets Store Edit**; Cloudflare requires it to deploy a Worker
 version that binds a Secrets Store secret (it does not reveal values). The secret
 scope must include `workers`.
 
+After step 4 every `videoq-api` version carries the Secrets Store binding, so
+every other path that creates a new `videoq-api` version is affected too, not only
+the release. Known paths: `api-aws-key-rotation.yml`
+(`infra/scripts/rotate_api_aws_key.py`, `PATCH /secrets-bulk`, environment
+`production-infra`, its own `CLOUDFLARE_API_TOKEN`) and the cutover/maintenance
+scripts that `PATCH .../settings` with every other binding as `inherit`
+(`.github/scripts/cutover-*.cjs`). Whether Cloudflare checks the Secrets Store
+permission on these endpoints when the binding is only carried over is not
+verified. Before step 4, either grant **Account Secrets Store Edit** to each of
+those tokens or confirm on a non-production Worker with a Secrets Store binding
+that the endpoint works without it.
+
 #### One-time migration (the key must never go missing)
 
 Do the steps in order. Until step 4 is released, every API release inherits the
@@ -242,7 +256,8 @@ current Worker secret, so production keeps its key.
    check the state without printing values:
 
    ```sh
-   terraform -chdir=infra/cloudflare-releases/api state pull \
+   node infra/bin/terraform-r2.cjs -chdir=infra/cloudflare-releases/api init -input=false
+   node infra/bin/terraform-r2.cjs -chdir=infra/cloudflare-releases/api state pull \
      | jq '[.. | objects | select(has("type") and has("name") and (.type == "secret_text" or .type == "secret_key")) | select((.text // .key_base64 // .key_jwk) != null)] | length'
    ```
 
@@ -260,7 +275,9 @@ current Worker secret, so production keeps its key.
      --name VIDEOQ_YOUTUBE_DATA_API_KEY --scopes workers --remote
    ```
 
-   Add **Account Secrets Store Edit** to the release token.
+   Add **Account Secrets Store Edit** to the release token, and handle the other
+   tokens listed under Requirements (at least the `production-infra` token used
+   by `api-aws-key-rotation.yml`).
 4. Set `SECRETS_STORE.api.store_id` to the 32-character store ID in a reviewed
    change and release it. The new version binds the store secret in place of the
    Worker secret. If the store, secret, scope or token permission is wrong the

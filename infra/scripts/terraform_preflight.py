@@ -27,6 +27,23 @@ def secret_guard(plan_json):
     return checked.returncode == 0
 
 
+def error_headings(stdout):
+    """Return error diagnostic summaries from `terraform plan -json`.
+
+    Only the one-line heading is kept (as in .github/scripts/terraform-drift.py);
+    diagnostic details, resource values and other events are dropped.
+    """
+    headings = []
+    for line in (stdout or b"").decode(errors="replace").splitlines():
+        try:
+            event = json.loads(line)
+            if event.get("type") == "diagnostic" and event["diagnostic"].get("severity") == "error":
+                headings.append(str(event["diagnostic"].get("summary", "Terraform error")).replace("\n", " ")[:200])
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+    return headings
+
+
 def review_metadata(plan):
     """Publish only provider/schema identifiers; omit values and instance keys."""
     groups = {}
@@ -131,6 +148,8 @@ def apply():
                 print("Terraform found no changes; nothing to apply.")
                 return 0
             if result.returncode != 2:
+                for heading in error_headings(result.stdout):
+                    print("Terraform diagnostic: " + heading, file=sys.stderr)
                 print(f"Terraform plan failed (exit {result.returncode}); apply was not started.", file=sys.stderr)
                 return 1
             inspected = subprocess.run(["terraform", "show", "-json", saved], capture_output=True)

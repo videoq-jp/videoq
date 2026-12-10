@@ -67,19 +67,23 @@ variable and output in the plan file and the state, including values marked
 
 [`.github/scripts/terraform-secret-guard.cjs`](../../.github/scripts/terraform-secret-guard.cjs)
 reads `terraform show -json <plan>` and fails when the next state would
-contain secret material. It checks resource `after` values, including data sources,
-root variables and outputs. It reports only the rule, resource address and
+contain secret material. It checks resource `after` values; data sources,
+including those read during plan, which Terraform lists only in `prior_state`;
+the values of all root variables (a `-var-file` value is stored in the saved plan
+even when nothing references it), walked with the same rules as resources; and
+outputs. It reports only the rule, resource address and
 attribute path, and never prints a value. Rules:
 
 | Rule | Blocks |
 |---|---|
 | `secret-binding-value` | A `secret_text` / `secret_key` binding with `text`, `key_base64` or `key_jwk` |
 | `secret-attribute` | Known non-write-only secret attributes, such as `aws_iam_access_key.secret`, `aws_ssm_parameter.value`, `aws_secretsmanager_secret_version.secret_string`, `cloudflare_api_token.value`, `cloudflare_secrets_store_secret.value`, `random_password.result` and `tls_private_key.private_key_pem` |
-| `secret-named-attribute` | Any attribute or map key that is named like a secret, such as `password`, `*_secret`, `*_token`, `api_key`, `private_key` or `DATABASE_URL`, and has a value. This includes Lambda environment variables. `*_wo`, `*_id` and `*_name` do not match |
+| `secret-named-attribute` | Any attribute or map key that is named like a secret, such as `password`, `*_secret`, `*_token`, `api_key`, `private_key` or `DATABASE_URL`, and has a value: a string or number, or a list/object that contains one. This includes Lambda environment variables. `*_wo`, `*_id` and `*_name` do not match |
 | `secret-variable` / `secret-output` | A root variable or output named like a secret that carries a value. Declare such a variable with `ephemeral = true`, so it is absent from the plan |
 
-Other `sensitive` values are counted as notices and do not fail. Values that
-are already in the prior state are listed as `EXISTING` and do not block. This
+Other `sensitive` values are counted as notices and do not fail. Managed-resource values that
+are already in the prior state are listed as `EXISTING` and do not block (data
+sources are re-read on every plan, so they block). This
 lets a change that removes them be applied.
 
 Wired paths:

@@ -95,6 +95,19 @@ class PreflightTests(unittest.TestCase):
             self.assertFalse(any(call.args[0][:2] == ["terraform", "apply"] for call in calls))
             self.assertNotIn("PRIVATE", logs)
 
+    def test_failed_apply_plan_shows_error_headings_only(self):
+        events = [{"type": "diagnostic", "diagnostic": {"severity": "error", "summary": "error configuring Terraform AWS Provider",
+                                                        "detail": "PRIVATE_DETAIL"}},
+                  {"type": "diagnostic", "diagnostic": {"severity": "warning", "summary": "PRIVATE_WARNING"}},
+                  {"type": "planned_change", "change": {"resource": {"addr": "PRIVATE_ADDRESS"}}}]
+        stdout = ("\n".join(json.dumps(event) for event in events) + "\nnot json PRIVATE").encode()
+        code, logs, calls = self.run_apply([subprocess.CompletedProcess([], 1, stdout, b"PRIVATE_STDERR")])
+        self.assertEqual(code, 1)
+        self.assertIn("Terraform diagnostic: error configuring Terraform AWS Provider", logs)
+        self.assertIn("Terraform plan failed (exit 1)", logs)
+        self.assertNotIn("PRIVATE", logs)
+        self.assertEqual(len(calls), 1)
+
     def test_no_changes_skips_approval_and_succeeds(self):
         code, output, summary, logs, call = self.completed(0)
         self.assertEqual(code, 0)

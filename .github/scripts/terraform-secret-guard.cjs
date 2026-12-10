@@ -55,6 +55,10 @@ function sensitiveIn(map, steps) {
   return node === true;
 }
 
+const hasScalar = node => Array.isArray(node) ? node.some(hasScalar) :
+  node && typeof node === 'object' ? Object.values(node).some(hasScalar) :
+  (typeof node === 'string' || typeof node === 'number') && present(node);
+
 // Walk one resource value and return value-free findings and notices.
 function inspectValue(type, value, sensitive) {
   const findings = [], notices = [];
@@ -73,7 +77,9 @@ function inspectValue(type, value, sensitive) {
         if (dynamic && key === 'type') continue;
         const next = [...steps, key];
         if (steps.length === 0 && typed.has(key) && present(child)) { findings.push({rule: 'secret-attribute', steps: next}); continue; }
-        if (!/_wo$/.test(key) && SECRET_NAME.test(key) && (typeof child === 'string' || typeof child === 'number') && present(child)) {
+        // A secret-named key holding a scalar, or a list/object with any scalar
+        // inside (for example a list of tokens or a credentials object), is a finding.
+        if (!/_wo$/.test(key) && SECRET_NAME.test(key) && hasScalar(child)) {
           findings.push({rule: 'secret-named-attribute', steps: next}); continue;
         }
         walk(child, next);
@@ -89,12 +95,16 @@ function inspectValue(type, value, sensitive) {
     notices: notices.filter(item => !findings.some(found => format(found.steps) === format(item.steps)))};
 }
 
-// Plan JSON: what the next state will contain (`after`, data reads, root
-// variables, outputs). prior_state is reported separately and never blocks, so
-// a change that removes an existing secret can still be applied.
+// Plan JSON: what the next state and the saved plan will contain (`after`,
+// data reads, root variable values, outputs). Managed resources in prior_state
+// are reported separately and never block, so a change that removes an existing
+// secret can still be applied. Data sources read during plan appear only in
+// prior_state (not in resource_changes) and are written to the next state again,
+// so they block like any other new value.
 function inspectPlan(plan) {
   if (!plan || typeof plan !== 'object' || Array.isArray(plan)) throw Error('INVALID_PLAN_JSON');
   const findings = [], notices = [], existing = [];
+  const add = (list, item) => { if (!list.some(other => other.rule === item.rule && other.address === item.address && other.path === item.path)) list.push(item); };
   for (const change of plan.resource_changes || []) {
     const after = change?.change?.after;
     if (!present(after)) continue;
@@ -103,8 +113,14 @@ function inspectPlan(plan) {
     findings.push(...result.findings.map(item => ({rule: item.rule, address, path: format(item.steps)})));
     notices.push(...result.notices.map(item => ({rule: item.rule, address, path: format(item.steps)})));
   }
+  // Root variable values are stored verbatim in the saved plan (-var-file,
+  // TF_VAR_*), even when nothing references them. Ephemeral variables are not.
   for (const [name, variable] of Object.entries(plan.variables || {})) {
-    if (SECRET_NAME.test(name) && present(variable?.value)) findings.push({rule: 'secret-variable', address: 'var.' + (SAFE_SEGMENT.test(name) ? name : '<name>'), path: '(value)'});
+    const address = 'var.' + (SAFE_SEGMENT.test(name) ? name : '<name>');
+    if (!present(variable?.value)) continue;
+    if (SECRET_NAME.test(name)) { findings.push({rule: 'secret-variable', address, path: '(value)'}); continue; }
+    const result = inspectValue(null, variable.value, () => false);
+    findings.push(...result.findings.map(item => ({rule: item.rule, address, path: '(value)' + item.steps.map(segment).join('')})));
   }
   for (const [name, output] of Object.entries(plan.output_changes || {})) {
     if (!present(output?.after)) continue;
@@ -114,7 +130,10 @@ function inspectPlan(plan) {
   }
   for (const resource of moduleResources(plan.prior_state?.values?.root_module)) {
     const result = inspectValue(resource.type, resource.values, steps => sensitiveIn(resource.sensitive_values, steps));
-    existing.push(...result.findings.map(item => ({rule: item.rule, address: safeAddress(resource.address), path: format(item.steps)})));
+    const address = safeAddress(resource.address);
+    const data = resource.mode === 'data';
+    for (const item of result.findings) add(data ? findings : existing, {rule: item.rule, address, path: format(item.steps)});
+    if (data) for (const item of result.notices) add(notices, {rule: item.rule, address, path: format(item.steps)});
   }
   return {findings, notices, existing};
 }

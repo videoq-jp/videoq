@@ -176,3 +176,42 @@ test('dynamic-value type descriptors are not mistaken for secret values', () => 
   const result = guard.inspectValue('terraform_data', {input: {value: {password: 'PRIVATE', region: 'auto'}, type: ['object', {password: 'string', region: 'string'}]}}, () => false);
   assert.deepEqual(result.findings.map(item => item.steps.join('.')), ['input.value.password']);
 });
+
+test('data sources read during plan (only in prior_state) block; removed ones do not', () => {
+  // Terraform 1.15 puts data sources read at plan time only in prior_state; they are written to the next state.
+  const plan = {resource_changes: [], prior_state: {values: {root_module: {resources: [
+    {address: 'data.terraform_remote_state.src', mode: 'data', type: 'terraform_remote_state', name: 'src',
+      values: {backend: 'local', outputs: {db_password: 'PRIVATE_REMOTE'}}, sensitive_values: {outputs: {db_password: true}}},
+    {address: 'data.aws_ssm_parameter.app', mode: 'data', type: 'aws_ssm_parameter', name: 'app',
+      values: {name: '/videoq/app', value: 'PRIVATE_SSM', with_decryption: true}, sensitive_values: {value: true}},
+    {address: 'aws_iam_access_key.old', mode: 'managed', type: 'aws_iam_access_key', name: 'old', values: {secret: 'PRIVATE_OLD'}},
+  ]}}}};
+  const lines = [];
+  assert.throws(() => guard.assertPlanFree(plan, {root: 'infra', allowlist: [], log: line => lines.push(line)}), /SECRET_MATERIAL/);
+  assert.deepEqual(lines.filter(line => line.startsWith('BLOCKED')).sort(), [
+    'BLOCKED secret-attribute data.aws_ssm_parameter.app value',
+    'BLOCKED secret-named-attribute data.terraform_remote_state.src outputs.db_password',
+  ]);
+  assert.ok(lines.includes('EXISTING secret-attribute aws_iam_access_key.old secret (already in state; see #1973)'));
+  assert.doesNotMatch(lines.join('\n'), /PRIVATE/);
+  // A deferred read can appear in both places; it is reported once.
+  const both = {...plan, resource_changes: [{address: 'data.aws_ssm_parameter.app', mode: 'data', type: 'aws_ssm_parameter', name: 'app',
+    change: {actions: ['read'], after: {value: 'PRIVATE_SSM'}, after_sensitive: {value: true}}}]};
+  assert.equal(guard.inspectPlan(both).findings.filter(item => item.address === 'data.aws_ssm_parameter.app').length, 1);
+});
+
+test('root variable values are inspected, not only their names', () => {
+  const plan = {variables: {
+    release: {value: {version: {bindings: [{type: 'plain_text', name: 'E', text: 'prod'}, {type: 'secret_text', name: 'K', text: 'PRIVATE_VAR'}]}}},
+    settings: {value: {password: {primary: 'PRIVATE_NESTED'}, tokens: [], api_token_id: 'id'}},
+    config: {value: {api_key: ['PRIVATE_LIST']}},
+    clean: {value: {name: 'x', secret_name: 'VIDEOQ_YOUTUBE_DATA_API_KEY', password: {}, store_id: 'a'.repeat(32)}},
+  }};
+  const findings = guard.inspectPlan(plan).findings.map(item => `${item.rule} ${item.address} ${item.path}`).sort();
+  assert.deepEqual(findings, [
+    'secret-binding-value var.release (value).version.bindings[1].text',
+    'secret-named-attribute var.config (value).api_key',
+    'secret-named-attribute var.settings (value).password',
+  ]);
+  assert.doesNotMatch(JSON.stringify(guard.inspectPlan(plan)), /PRIVATE/);
+});
