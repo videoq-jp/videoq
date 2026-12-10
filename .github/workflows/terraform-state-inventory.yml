@@ -1,0 +1,40 @@
+# Read-only, value-free inventory of secret material in Terraform state (#1973, #1974).
+# Only GET requests reach the R2 state bucket; no Terraform command, provider
+# credential or production environment is used. Reports list rule, resource
+# address and attribute path only. Policy: docs/operations/terraform-secrets.md
+name: Terraform State Secret Inventory
+on:
+  schedule:
+    - cron: '41 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      history:
+        description: Also inspect the immutable pre-apply snapshots under history/
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: terraform-state-inventory
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'videoq-jp/videoq' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Inventory state objects without reading values into logs
+        env:
+          # Prefer a dedicated Object Read-only token scoped to the state bucket.
+          TF_STATE_R2_ACCESS_KEY_ID: ${{ secrets.TF_STATE_R2_READONLY_ACCESS_KEY_ID || secrets.TF_STATE_R2_ACCESS_KEY_ID }}
+          TF_STATE_R2_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_R2_READONLY_SECRET_ACCESS_KEY || secrets.TF_STATE_R2_SECRET_ACCESS_KEY }}
+          INCLUDE_HISTORY: ${{ github.event_name == 'workflow_dispatch' && inputs.history }}
+        run: node .github/scripts/terraform-state-inventory.cjs
