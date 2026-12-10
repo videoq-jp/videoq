@@ -162,7 +162,7 @@ test('every path that applies a Terraform plan runs the guard on that plan first
   before('.github/scripts/terraform-cloudflare-foundation.cjs', 'assertPlanFree(data', "tf(['apply'");
   before('.github/scripts/reconcile-api-release.cjs', 'inspectState(adopted)', "tf(remote,['state','push'");
   before('infra/scripts/terraform_preflight.py', 'if not secret_guard(inspected.stdout)', '["terraform", "apply"');
-  assert.match(read('.github/scripts/terraform-drift.py'), /secret_findings\(output\)/);
+  assert.match(read('.github/scripts/terraform-drift.py'), /guard_block_details\(output\)/);
   // Workflows never run plan/apply/show directly; they use the guarded scripts above.
   for (const directory of ['.github/workflows', '.github/actions']) {
     for (const file of fs.readdirSync(path.join(root, directory), {recursive: true}).filter(name => /\.ya?ml$/.test(name))) {

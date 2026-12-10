@@ -18,7 +18,7 @@ def report_plan(plan):
 GUARD = pathlib.Path(__file__).resolve().parent / "terraform-secret-guard.cjs"
 
 
-def secret_findings(plan_json):
+def guard_block_details(plan_json):
     """Value-free guard lines for a plan whose next state would hold secret material (#1974)."""
     checked = subprocess.run(["node", str(GUARD), "plan", "--root", "infra", "-"], input=plan_json, capture_output=True)
     if checked.returncode == 0:
@@ -55,8 +55,8 @@ def main():
                 stage = "plan-json"
                 output = subprocess.check_output(["terraform", "show", "-json", str(plan)], stderr=subprocess.DEVNULL)
                 report = report_plan(json.loads(output))
-                stage = "secret-guard"
-                report["details"] += secret_findings(output)
+                stage = "plan-guard"
+                report["details"] += guard_block_details(output)
             else:
                 report["details"] = [f"- planが終了コード{result.returncode}で失敗しました。Actionsの診断見出しを確認してください。"]
     except Exception:

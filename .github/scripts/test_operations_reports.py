@@ -22,12 +22,12 @@ class OperationsReports(unittest.TestCase):
         import json
         plan = {"resource_changes": [{"address": "aws_iam_access_key.legacy", "mode": "managed", "type": "aws_iam_access_key",
                                       "change": {"actions": ["create"], "after": {"secret": "PRIVATE"}}}]}
-        details = load("terraform-drift").secret_findings(json.dumps(plan).encode())
+        details = load("terraform-drift").guard_block_details(json.dumps(plan).encode())
         self.assertEqual(len(details), 1)
         self.assertIn("1件", details[0])
         self.assertNotIn("PRIVATE", str(details))
         self.assertNotIn("aws_iam_access_key", str(details))
-        self.assertEqual(load("terraform-drift").secret_findings(b'{"resource_changes": []}'), [])
+        self.assertEqual(load("terraform-drift").guard_block_details(b'{"resource_changes": []}'), [])
 
     def test_container_includes_unfixed_vulnerabilities(self):
         module = load("container-security")
