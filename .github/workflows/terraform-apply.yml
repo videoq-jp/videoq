@@ -112,10 +112,15 @@ jobs:
       - name: Terraform init
         run: terraform init -input=false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      # Applies only a saved plan that passed the secret guard (#1974).
       - name: Terraform apply
         env:
           TF_VAR_operations_alert_email: ${{ secrets.OPERATIONS_ALERT_EMAIL }}
-        run: terraform apply -auto-approve -input=false
+        run: python scripts/terraform_preflight.py --apply
 
   terraform-dependency-apply:
     name: Terraform Apply (verified dependency update)
@@ -165,10 +170,15 @@ jobs:
       - name: Terraform init
         run: terraform init -lockfile=readonly -input=false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      # Applies only a saved plan that passed the secret guard (#1974).
       - name: Terraform apply
         env:
           TF_VAR_operations_alert_email: ${{ secrets.OPERATIONS_ALERT_EMAIL }}
-        run: terraform apply -auto-approve -input=false
+        run: python scripts/terraform_preflight.py --apply
 
   preflight:
     name: Check Terraform changes before approval

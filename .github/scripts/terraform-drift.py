@@ -15,6 +15,19 @@ def report_plan(plan):
             "details": sorted(details) or ["- 出力値または状態に差分があります。非公開の環境でplanを確認してください。"]}
 
 
+GUARD = pathlib.Path(__file__).resolve().parent / "terraform-secret-guard.cjs"
+
+
+def secret_findings(plan_json):
+    """Value-free guard lines for a plan whose next state would hold secret material (#1974)."""
+    checked = subprocess.run(["node", str(GUARD), "plan", "--root", "infra", "-"], input=plan_json, capture_output=True)
+    if checked.returncode == 0:
+        return []
+    lines = [line for line in checked.stdout.decode(errors="replace").splitlines() if line.startswith("BLOCKED ")]
+    return ["- Terraformのstateに秘匿情報が入る変更です（値は表示しません）: `" + line[8:200] + "`" for line in lines] or \
+        ["- 秘匿情報の検査を完了できませんでした。"]
+
+
 def main():
     report = {"status": "error", "summary": "Terraformの差分検査を完了できませんでした。", "details": []}
     stage = "plan"
@@ -39,6 +52,8 @@ def main():
                 stage = "plan-json"
                 output = subprocess.check_output(["terraform", "show", "-json", str(plan)], stderr=subprocess.DEVNULL)
                 report = report_plan(json.loads(output))
+                stage = "secret-guard"
+                report["details"] += secret_findings(output)
             else:
                 report["details"] = [f"- planが終了コード{result.returncode}で失敗しました。Actionsの診断見出しを確認してください。"]
     except Exception:

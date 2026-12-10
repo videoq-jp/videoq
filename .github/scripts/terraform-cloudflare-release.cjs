@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const {spawnSync} = require('node:child_process');
+const {assertPlanFree} = require('./terraform-secret-guard.cjs');
 const ACCOUNT = '12daec56fdba43f677f2766ee26a5a39';
 const WORKERS = {api:'videoq-api',web:'videoq-web',docs:'videoq-docs',maintenance:'videoq-maintenance-prod'};
 function singleReleaseVersion(state) {
@@ -160,6 +161,8 @@ async function main() {
     tf(['plan','-json','-input=false','-var-file='+variables,'-out='+plan]);
     const proposed=tf(['show','-json',plan],{json:true});
     assertPlanHasNoSecretValues(proposed);
+    // Repository-wide guard (#1974): any secret material in the next state blocks the apply.
+    assertPlanFree(proposed,{root:'infra/cloudflare-releases/'+component});
     for(const resource of proposed.resource_changes || []) {
       if(!['module.release.cloudflare_worker_version.release','module.release.cloudflare_workers_deployment.active'].includes(resource.address))throw Error('UNEXPECTED_RELEASE_RESOURCE');
       if(resource.change.actions.includes('delete') && !['cloudflare_worker_version','cloudflare_workers_deployment'].includes(resource.type))throw Error('UNEXPECTED_INFRASTRUCTURE_DELETION');

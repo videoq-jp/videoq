@@ -18,6 +18,16 @@ class OperationsReports(unittest.TestCase):
         self.assertNotIn("PRIVATE", str(report))
         self.assertIn("aws_lambda_function.worker", str(report))
 
+    def test_drift_reports_secret_material_without_values(self):
+        import json
+        plan = {"resource_changes": [{"address": "aws_iam_access_key.legacy", "mode": "managed", "type": "aws_iam_access_key",
+                                      "change": {"actions": ["create"], "after": {"secret": "PRIVATE"}}}]}
+        details = load("terraform-drift").secret_findings(json.dumps(plan).encode())
+        self.assertEqual(len(details), 1)
+        self.assertIn("secret-attribute aws_iam_access_key.legacy secret", details[0])
+        self.assertNotIn("PRIVATE", str(details))
+        self.assertEqual(load("terraform-drift").secret_findings(b'{"resource_changes": []}'), [])
+
     def test_container_includes_unfixed_vulnerabilities(self):
         module = load("container-security")
         report = module.inspect({"Results": [{"Vulnerabilities": [{"Severity": "CRITICAL", "PkgName": "pkg",
