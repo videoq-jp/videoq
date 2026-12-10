@@ -155,7 +155,8 @@ export const managementToolSchemas = {
     ...listPaginationShape,
   }),
   create_tag: z.strictObject({ name: inputSchemas["tags.create"].shape.name.trim().min(1), color: inputSchemas["tags.create"].shape.color }),
-  update_tag: z.strictObject({ tag_id: intId, name: inputSchemas["tags.create"].shape.name.trim().min(1) }),
+  update_tag: z.strictObject({ tag_id: intId, name: inputSchemas["tags.create"].shape.name.trim().min(1).optional(), color: inputSchemas["tags.update"].shape.color })
+    .refine(args => args.name !== undefined || args.color !== undefined, { message: "Provide name or color" }),
   delete_tag: z.strictObject({ tag_id: intId }),
   add_tags_to_video: z.strictObject({ video_id: intId, tag_ids: z.array(intId).min(1).max(100).transform(ids => [...new Set(ids)]) }),
   remove_tag_from_video: z.strictObject({ video_id: intId, tag_id: intId }),
@@ -352,7 +353,7 @@ export const MANAGEMENT_TOOL_TITLES: Record<ManagementToolName, string> = {
   create_course: "Create course",
   add_video_to_course: "Add video to course",
   list_tags: "List tags",
-  create_tag: "Create tag", update_tag: "Rename tag",
+  create_tag: "Create tag", update_tag: "Update tag",
   delete_tag: "Delete tag everywhere",
   add_tags_to_video: "Add tags to video", remove_tag_from_video: "Remove tag from video",
   get_chat_history: "Get chat history",
@@ -383,7 +384,7 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
     "Idempotently add one of the authenticated user's videos to a course they own.",
   list_tags: "List your tags. Supports limit/offset pagination.",
   create_tag: "Create an owned tag. Names are unique per owner; a duplicate returns conflict without creating another tag. Use list_tags to read back.",
-  update_tag: "Rename an owned tag globally: every video using it sees the new name. Does not change attachments.",
+  update_tag: "Rename and/or recolor an owned tag globally: every video using it sees the change. Provide name, color, or both. Does not change attachments.",
   delete_tag: "Delete an owned tag and detach it from ALL videos. Preserves videos, transcripts, courses and other tags. Unlike remove_tag_from_video, this removes the tag itself globally. Missing, other-owner and already deleted tags return NOT_FOUND. Requires explicit authorization for global deletion; list_tags and get_video verify the result.",
   add_tags_to_video: "Add owned tags to an owned video without replacing existing tags. Repeats do not duplicate attachments. Returns current video tags.",
   remove_tag_from_video: "Detach one owned tag from one owned video. Does not delete the tag or change other videos. An already absent attachment returns NOT_FOUND; get_video confirms current tags.",
@@ -810,7 +811,7 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
     }),
     define("update_tag", async args => {
       requireWrite(ctx);
-      const result = await tagOperation(() => tagService.updateUserTag(ctx.env, args.tag_id, ctx.userId, { name: args.name }));
+      const result = await tagOperation(() => tagService.updateUserTag(ctx.env, args.tag_id, ctx.userId, { name: args.name, color: args.color }));
       if ("notFound" in result) throw new ToolError("Tag not found", { status: 404, code: "NOT_FOUND" });
       if ("error" in result) throw new ToolError(result.error ?? "Invalid tag", { status: 400, code: "VALIDATION_ERROR" });
       return { tag: result.tag };
