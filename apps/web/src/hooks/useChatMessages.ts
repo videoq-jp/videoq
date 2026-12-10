@@ -18,6 +18,7 @@ import {
 import {
   applyChatFeedback,
   submitChatFeedback,
+  type ChatFeedbackReason,
   type ChatFeedbackValue,
 } from '@/lib/chatFeedback';
 
@@ -27,6 +28,7 @@ export type Message = (
 ) & {
   chatLogId?: number;
   feedback?: ChatFeedbackValue;
+  feedbackReason?: ChatFeedbackReason | null;
   feedbackToken?: string;
   progress?: ChatProgress;
 };
@@ -305,15 +307,15 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
     }
   }, [handleSend]);
 
-  const handleFeedback = useCallback(async (chatLogId: number, value: 'good' | 'bad') => {
+  const handleFeedback = useCallback(async (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => {
     const owner = feedbackOwner.current;
     const current = () => owner.active && feedbackOwner.current === owner;
     if (!admission.current || !current()) return;
-    await submitChatFeedback({ chatLogId, selected: value, messages, shareToken, courseId }, {
+    await submitChatFeedback({ chatLogId, selected: value, ...(reason ? { reason } : {}), messages, shareToken, courseId }, {
       pending: feedbackInFlightRef.current,
       pendingChanged: () => { if (current()) setFeedbackUpdatingIds(new Set(feedbackInFlightRef.current)); },
       send: input => feedbackMutation.mutateAsync(input),
-      apply: (id, result) => { if (current()) setMessages(prev => applyChatFeedback(prev, id, result.feedback)); },
+      apply: (id, result) => { if (current()) setMessages(prev => applyChatFeedback(prev, id, result.feedback, result.reason)); },
       refresh: async (id, result) => {
         if (!current()) { await updateAfterChatFeedback(queryClient, id, result, { refetch: false }); return; }
         const refresh = async () => { if (current()) await updateAfterChatFeedback(queryClient, id, result); };

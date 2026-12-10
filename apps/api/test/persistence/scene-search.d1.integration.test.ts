@@ -39,7 +39,7 @@ describe("D1 + LangChain Vectorize scene search", () => {
     expect(await repository().search({ queryEmbedding: embedding, userId: "owner", videoIds: [1, 2, 5], limit: 20 })).toEqual([]);
     query.mockResolvedValue({ matches: [match("scene-1")] });
     expect(await repository().search({ queryEmbedding: embedding, userId: "owner", videoIds: [1], limit: 20 })).toEqual([{
-      content: "D1 authoritative content 1", videoId: 1, videoTitle: "Title 1", startTime: "00:01", endTime: "00:02", evidenceType: "transcript",
+      content: "D1 authoritative content 1", videoId: 1, videoTitle: "Title 1", startTime: "00:01", endTime: "00:02", evidenceType: "transcript", relevance: 0.9,
     }]);
     query.mockResolvedValue({ matches: [match("scene-4")] });
     expect(await repository().search({ queryEmbedding: embedding, userId: "inactive", videoIds: [4], limit: 20 })).toEqual([]);
@@ -130,7 +130,7 @@ describe("D1 + LangChain Vectorize scene search", () => {
     query.mockResolvedValue({ matches: [match("scene-1"), match("scene-2")] });
     const hits = await repository().search({ queryEmbedding: embedding, userId: "other", videoIds: [1, 2], limit: 20 });
     expect(hits).toEqual([{
-      content: "D1 authoritative content 2", videoId: 2, videoTitle: "Title 2", startTime: "00:01", endTime: "00:02", evidenceType: "transcript",
+      content: "D1 authoritative content 2", videoId: 2, videoTitle: "Title 2", startTime: "00:01", endTime: "00:02", evidenceType: "transcript", relevance: 0.9,
     }]);
   });
   it("does not accept a physical vector ID forged through metadata", async () => {

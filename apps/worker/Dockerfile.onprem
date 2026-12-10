@@ -39,7 +39,10 @@ RUN uv export --quiet --locked --no-dev --no-emit-project --format requirements-
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS runtime
 # Patched glibc, C++ runtime and SQLite come from one maintained distribution.
 ARG PYTHON_VERSION=3.14.10
-RUN apk add --no-cache python-3.14 zlib sqlite-libs libstdc++ lame-libs \
+# Select the newest Wolfi build of the repository's Python release (apk fuzzy
+# match), so runtime-versions.py bumps it with PYTHON_VERSION. Unpinned
+# python-3.14 follows Wolfi's newest patch release and fails the check below.
+RUN apk add --no-cache "python-3.14~${PYTHON_VERSION}" zlib sqlite-libs libstdc++ lame-libs \
     'openssl-4.0-libcrypto>=4.0.4-r0' 'openssl-4.0-libssl>=4.0.4-r0' \
     && mkdir -p /usr/local/bin \
     && ln -s /usr/bin/python3.14 /usr/local/bin/python \

@@ -13,7 +13,7 @@ const url=process.env.PERSISTENCE_TEST_DATABASE_URL;
       CREATE TABLE video_courses(id integer PRIMARY KEY,user_id text REFERENCES users,share_slug text,managed_by_lms boolean DEFAULT false,native_access_disabled boolean DEFAULT false);
       CREATE TABLE video_course_members(id serial PRIMARY KEY,course_id integer REFERENCES video_courses,video_id integer REFERENCES videos,"order" integer);
       CREATE TABLE video_course_memberships(course_id integer,user_id text);
-      CREATE TABLE chat_logs(id serial PRIMARY KEY,user_id text REFERENCES users,course_id integer REFERENCES video_courses ON DELETE CASCADE,question text,response jsonb,retrieved_contexts jsonb,is_shared_origin boolean,feedback text,created_at timestamptz);
+      CREATE TABLE chat_logs(id serial PRIMARY KEY,user_id text REFERENCES users,course_id integer REFERENCES video_courses ON DELETE CASCADE,question text,response jsonb,retrieved_contexts jsonb,is_shared_origin boolean,feedback text,feedback_reason varchar(32),created_at timestamptz);
       CREATE TABLE lti_credentials(id text PRIMARY KEY,kind text,payload jsonb,expires_at timestamptz);
       CREATE TABLE lti_chat_log_subjects(chat_log_id integer PRIMARY KEY REFERENCES chat_logs ON DELETE CASCADE,subject_key text,resource_video_ids jsonb,registration_id text,context_id text,classroom_author jsonb);
       CREATE TABLE chat_conversations(thread_id text PRIMARY KEY,conversation_id text,owner_user_id text,course_id integer,expires_at timestamptz);`);

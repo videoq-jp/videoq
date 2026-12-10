@@ -233,7 +233,13 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
         const externalResult = await call(client, name, { course_id: 3, ...args });
         const internalResult = await call(internal.client, name, args);
         expect(externalResult.isError).not.toBe(true);
-        expect(externalResult.structuredContent).toEqual(internalResult.structuredContent);
+        // External calls open one scope each, so they report a per-call budget marker
+        // instead of remaining counts; everything else must match.
+        const { budget: externalBudget, ...externalRest } = (externalResult.structuredContent as { result: Record<string, unknown> }).result;
+        const { budget: internalBudget, ...internalRest } = (internalResult.structuredContent as { result: Record<string, unknown> }).result;
+        expect(externalRest).toEqual(internalRest);
+        expect(externalBudget === undefined).toBe(internalBudget === undefined);
+        if (externalBudget !== undefined) expect(externalBudget).toMatchObject({ scope: "this_call_only" });
       }
     } finally { await internal.close(); }
   });

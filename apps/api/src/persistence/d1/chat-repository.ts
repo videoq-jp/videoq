@@ -1,4 +1,6 @@
 import { and, or, eq, gt, exists, desc, sql, type SQL } from "drizzle-orm";
+import { isChatFeedbackReason, storedFeedbackReason } from "../../domain/conversation/feedback-reason";
+import { badReasonCounts } from "../../domain/conversation/feedback-reason-counts";
 import { alias } from "drizzle-orm/sqlite-core";
 import { createD1Connection } from "../../db/d1/connection";
 import { insertSelectFields, prepareD1Query } from "../../db/d1/query-builders";
@@ -382,7 +384,7 @@ export function createD1ChatRepository(database: D1Database): ChatRepository {
         ),
         db
           .update(logs)
-          .set({ feedback: value })
+          .set({ feedback: value, feedbackReason: storedFeedbackReason(value, options.reason) })
           .where(
             and(
               eq(logs.id, logId),
@@ -404,6 +406,7 @@ export function createD1ChatRepository(database: D1Database): ChatRepository {
             applied: receipts.effectApplied,
             id: logs.id,
             feedback: logs.feedback,
+            reason: logs.feedbackReason,
           })
           .from(receipts)
           .leftJoin(logs, eq(logs.id, receipts.resourceId))
@@ -413,7 +416,7 @@ export function createD1ChatRepository(database: D1Database): ChatRepository {
       const row = result[2][0];
       if (!row || row.id === null) return { notFound: true };
       if (!row.applied) return { forbidden: true };
-      return { id: row.id, feedback: feedback(row.feedback) };
+      return { id: row.id, feedback: feedback(row.feedback), reason: isChatFeedbackReason(row.reason) ? row.reason : null };
     },
     async shareExists(slug) {
       return Boolean(
@@ -440,6 +443,10 @@ export function createD1ChatRepository(database: D1Database): ChatRepository {
             good: sql<number>`count(*) FILTER(WHERE ${logs.feedback}='good')`,
             bad: sql<number>`count(*) FILTER(WHERE ${logs.feedback}='bad')`,
             none: sql<number>`count(*) FILTER(WHERE ${logs.feedback} IS NULL)`,
+            wrong_evidence: sql<number>`count(*) FILTER(WHERE ${logs.feedback}='bad' AND ${logs.feedbackReason}='wrong_evidence')`,
+            not_answered: sql<number>`count(*) FILTER(WHERE ${logs.feedback}='bad' AND ${logs.feedbackReason}='not_answered')`,
+            incorrect: sql<number>`count(*) FILTER(WHERE ${logs.feedback}='bad' AND ${logs.feedbackReason}='incorrect')`,
+            other: sql<number>`count(*) FILTER(WHERE ${logs.feedback}='bad' AND ${logs.feedbackReason}='other')`,
           })
           .from(logs)
           .innerJoin(courses, eq(courses.id, logs.courseId))
@@ -462,6 +469,7 @@ export function createD1ChatRepository(database: D1Database): ChatRepository {
           good: rows.reduce((n, r) => n + r.good, 0),
           bad: rows.reduce((n, r) => n + r.bad, 0),
           none: rows.reduce((n, r) => n + r.none, 0),
+          bad_reasons: badReasonCounts(rows),
         },
       };
     },

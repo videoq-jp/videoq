@@ -49,7 +49,7 @@ export const outputSchemas = {
   "chat.conversation": models.conversationSchema,
   "chat.deleteConversation": successSchema,
   "chat.send": models.chatMessageSchema,
-  "chat.feedback": z.object({ chat_log_id: z.number(), feedback: models.chatFeedbackSchema }),
+  "chat.feedback": z.object({ chat_log_id: z.number(), feedback: models.chatFeedbackSchema, reason: models.chatFeedbackReasonSchema.nullable() }),
   "chat.history": models.pageSchema(models.chatHistoryItemSchema),
   "chat.resetHistory": successSchema,
   "chat.analytics": models.chatAnalyticsSchema,

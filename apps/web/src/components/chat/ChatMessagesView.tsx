@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import type { ChatFeedbackReason } from '@/lib/chatFeedback';
 import type { Message } from '@/hooks/useChatMessages';
 import { ChatMessageBubble } from '@/components/chat/ChatMessageBubble';
 
@@ -10,7 +11,7 @@ interface ChatMessagesViewProps {
   messagesEndRef?: RefObject<HTMLDivElement | null>;
   onScroll?: () => void;
   onVideoNavigate: (videoId: number, startTime: string) => void;
-  onFeedback: (chatLogId: number, value: 'good' | 'bad') => Promise<unknown>;
+  onFeedback: (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => Promise<unknown>;
 }
 
 export function ChatMessagesView({

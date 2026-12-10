@@ -27,3 +27,20 @@ describe("advisory transcript quality", () => {
     expect(transcriptQuality({ content: "talk", startTime: "invalid", endTime: "invalid" }).interval_seconds).toBeNull();
   });
 });
+
+describe("unpunctuated automatic captions", () => {
+  // Shape of a YouTube Japanese ASR track: spaces, no sentence punctuation, homophone errors.
+  const asr = "えっと今日は 生息 行列について やっていきます 生息 行列っていうのは 逆行列を持つ 行列のことで 政策 行列とも 言われることがあって 行列式が ゼロじゃない というのが 条件になります それでは 例を見て いきましょう";
+  it("flags long unpunctuated speech as likely raw automatic captions", () => {
+    const result = transcriptQuality(excerpt(asr));
+    expect(result.flags).toContain("unpunctuated_speech");
+    expect(result.punctuation_per_100_chars).toBe(0);
+    expect(result.note).toContain("automatic captions");
+  });
+  it("does not flag punctuated subtitles or short fragments", () => {
+    const edited = "今日は正則行列について説明します。正則行列とは、逆行列を持つ行列のことです。行列式がゼロでないことが条件になります。それでは、例を見ていきましょう。次に、2×2の場合を考えます。";
+    expect(transcriptQuality(excerpt(edited)).flags).toEqual([]);
+    expect(transcriptQuality(excerpt("Today we look at regular matrices. A matrix is invertible when its determinant is nonzero. Let us see an example now.")).flags).toEqual([]);
+    expect(transcriptQuality(excerpt("はい では次")).flags).toEqual([]);
+  });
+});

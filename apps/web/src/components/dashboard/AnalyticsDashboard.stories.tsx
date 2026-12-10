@@ -52,7 +52,8 @@ export const NinetyDays: Story = {
     data: {
       summary: { total_questions: manyDays.reduce((total, day) => total + day.count, 0), date_range: { first: manyDays[0].date, last: manyDays.at(-1)!.date } },
       time_series: manyDays,
-      feedback: { good: 120, bad: 5, none: manyDays.reduce((total, day) => total + day.count, 0) - 125 },
+      feedback: { good: 120, bad: 5, none: manyDays.reduce((total, day) => total + day.count, 0) - 125,
+        bad_reasons: { wrong_evidence: 2, not_answered: 1, incorrect: 1, other: 0, unspecified: 1 } },
     },
   },
 };

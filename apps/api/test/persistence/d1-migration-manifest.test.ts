@@ -45,7 +45,7 @@ it('keeps SQL NULL separate from JSON null and rejects missing required values',
 it('appends undeployed index migrations after the published skills schema with continuous snapshots',()=>{
  const base=new URL('../../drizzle-d1/',import.meta.url);
  const journal=JSON.parse(readFileSync(new URL('meta/_journal.json',base),'utf8')) as {entries:{idx:number;tag:string}[]};
- expect(journal.entries.slice(-6).map(entry=>entry.tag)).toEqual(['0021_agent_skill_state_parts','0022_embedding_fingerprint','0023_policy_observation','0024_zippy_kree','0025_brainy_penance','0026_youtube_description_fetched_at']);
+ expect(journal.entries.slice(-7).map(entry=>entry.tag)).toEqual(['0021_agent_skill_state_parts','0022_embedding_fingerprint','0023_policy_observation','0024_zippy_kree','0025_brainy_penance','0026_youtube_description_fetched_at','0027_chat_feedback_reason']);
  const read=(idx:number)=>JSON.parse(readFileSync(new URL(`meta/${String(idx).padStart(4,'0')}_snapshot.json`,base),'utf8'));
  const skills=read(21),embedding=read(22),policy=read(23);
  expect(embedding.prevId).toBe(skills.id);expect(policy.prevId).toBe(embedding.id);

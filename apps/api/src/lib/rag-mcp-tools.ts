@@ -31,7 +31,12 @@ export function formatEvidenceResult(name: string, value: ToolValue, addSource: 
   if (typeof value === "string") return value;
   const cited = addEvidenceCitations(value, addSource);
   if (name === "search_scenes" && cited && typeof cited === "object" && "scenes" in cited && Array.isArray(cited.scenes)) {
-    return cited.scenes.map(scene => JSON.stringify(scene)).join("\n\n");
+    const scenes = cited.scenes.map(scene => JSON.stringify(scene)).join("\n\n");
+    // Per-scene relevance is already in each line; surface the summary only
+    // when it changes how the scenes should be used.
+    const weak = "relevance" in cited && cited.relevance && typeof cited.relevance === "object"
+      && "weak_match" in cited.relevance && cited.relevance.weak_match === true;
+    return weak ? `${JSON.stringify({ relevance: cited.relevance })}\n\n${scenes}` : scenes;
   }
   return JSON.stringify(cited);
 }

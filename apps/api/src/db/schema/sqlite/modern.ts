@@ -455,6 +455,8 @@ export const chatLogs = sqliteTable("chat_logs", {
     response: text({ mode: "json" }).$type<ChatAnswer>().notNull(),
     isSharedOrigin: integer("is_shared_origin", { mode: "boolean" }).notNull(),
     feedback: text(),
+    /** Optional reason for a "bad" rating; cleared whenever feedback is rewritten. */
+    feedbackReason: text("feedback_reason"),
     createdAt: text("created_at").notNull(),
     userId: text("user_id").notNull(),
     courseId: integer("course_id").notNull(),

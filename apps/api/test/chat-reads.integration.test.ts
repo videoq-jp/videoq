@@ -30,7 +30,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       CREATE TABLE chat_logs (
         id bigint PRIMARY KEY, course_id bigint NOT NULL REFERENCES video_courses,
         user_id text, question text NOT NULL DEFAULT 'Question', response jsonb NOT NULL DEFAULT '{"segments":[{"text":"Answer","sourceIds":[]}],"sources":[]}', is_shared_origin boolean NOT NULL DEFAULT false,
-        feedback text, created_at timestamptz NOT NULL
+        feedback text, feedback_reason varchar(32), created_at timestamptz NOT NULL
       );
       CREATE TABLE lti_chat_log_subjects (chat_log_id bigint PRIMARY KEY, classroom_author jsonb);
       CREATE INDEX ON chat_logs (course_id);
@@ -68,7 +68,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
         date_range: { first: "2026-09-21T23:59:59.999Z", last: "2026-09-22T02:00:00.000Z" },
       },
       time_series: [{ date: "2026-09-21", count: 3 }, { date: "2026-09-22", count: 3 }],
-      feedback: { good: 2, bad: 1, none: 2 },
+      feedback: { good: 2, bad: 1, none: 2, bad_reasons: { wrong_evidence: 0, not_answered: 0, incorrect: 0, other: 0, unspecified: 1 } },
     });
     expect(query).toHaveBeenCalledTimes(1);
   });
@@ -77,7 +77,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
     const query = vi.spyOn(pg.Client.prototype, "query");
     expect(await getCourseChatAnalytics(env, 30, "owner")).toEqual({
       summary: { total_questions: 0, date_range: { first: null, last: null } },
-      time_series: [], feedback: { good: 0, bad: 0, none: 0 },
+      time_series: [], feedback: { good: 0, bad: 0, none: 0, bad_reasons: { wrong_evidence: 0, not_answered: 0, incorrect: 0, other: 0, unspecified: 0 } },
     });
     expect(query).toHaveBeenCalledTimes(1);
   });

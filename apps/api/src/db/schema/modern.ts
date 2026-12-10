@@ -670,6 +670,8 @@ export const chatLogs = pgTable(
 		response: jsonb().$type<ChatAnswer>().notNull(),
 		isSharedOrigin: boolean("is_shared_origin").notNull(),
 		feedback: varchar({ length: 4 }),
+		/** Optional reason for a "bad" rating; cleared whenever feedback is rewritten. */
+		feedbackReason: varchar("feedback_reason", { length: 32 }),
 		createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
 		userId: text("user_id").notNull(),
 		courseId: bigint("course_id", { mode: "number" }).notNull(),

@@ -69,12 +69,14 @@ export function createPostgresSceneSearchRepository(
       const hits = await store.similaritySearchVectorWithScore(queryEmbedding, limit, {
         user_id: userId, video_id: { $in: selected }, ...(fingerprint ? { embedding_fingerprint: fingerprint } : {}),
       });
-      return hits.map(([doc]) => ({
+      return hits.map(([doc, distance]) => ({
         content: doc.pageContent ?? "",
         videoId: Number(doc.metadata?.video_id),
         videoTitle: text(doc.metadata?.video_title),
         startTime: text(doc.metadata?.start_time),
         endTime: text(doc.metadata?.end_time),
+        // The store uses its default cosine distance; report similarity like Vectorize.
+        ...(Number.isFinite(distance) ? { relevance: 1 - distance } : {}),
       }));
     },
   };
@@ -148,14 +150,14 @@ export async function openPostgresSceneSearch(
   const repository = await openPostgresEmbeddingSceneSearch(env, signal, costLedger);
   const allowedVideoIds = new Set(params.videoIds);
   return {
-    async search(query: string, videoIds?: readonly number[], callSignal?: AbortSignal): Promise<SceneHit[]> {
+    async search(query: string, videoIds?: readonly number[], callSignal?: AbortSignal, limit = DEFAULT_SCENE_SEARCH_RESULTS): Promise<SceneHit[]> {
       const executionSignal = callSignal && signal ? AbortSignal.any([callSignal, signal]) : callSignal ?? signal;
       executionSignal?.throwIfAborted();
       const selected = sceneSearchSelection(allowedVideoIds, videoIds);
       if (!selected.length) return [];
       const queryEmbedding = await embedQuery(env, query, executionSignal, costLedger);
       executionSignal?.throwIfAborted();
-      const hits = await repository.search({queryEmbedding, userId: params.userId, videoIds: selected, limit: DEFAULT_SCENE_SEARCH_RESULTS});
+      const hits = await repository.search({queryEmbedding, userId: params.userId, videoIds: selected, limit});
       executionSignal?.throwIfAborted();
       return hits;
     },
