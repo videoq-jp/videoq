@@ -59,7 +59,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       CREATE TABLE video_course_memberships(course_id bigint, user_id text);
       CREATE TABLE videos(id bigint PRIMARY KEY, user_id text);
       CREATE TABLE chat_logs(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, course_id bigint, user_id text,
-        question text, response jsonb, retrieved_contexts jsonb, feedback text, is_shared_origin boolean, created_at timestamptz)`);
+        question text, response jsonb, retrieved_contexts jsonb, feedback text, feedback_reason varchar(32), is_shared_origin boolean, created_at timestamptz)`);
     await pool.query(readFileSync(new URL('../drizzle/0043_chat_conversation_memory.sql', import.meta.url), 'utf8').replaceAll('--> statement-breakpoint', ''));
     await pool.query(readFileSync(new URL('../drizzle/0044_resumable_conversations.sql', import.meta.url), 'utf8').replaceAll('--> statement-breakpoint', ''));
     const personalMigration: string = readFileSync(new URL('../drizzle/0052_lti_personal_conversations.sql', import.meta.url), 'utf8');

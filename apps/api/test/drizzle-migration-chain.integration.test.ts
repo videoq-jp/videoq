@@ -133,7 +133,8 @@ migrationDescribe("Drizzle migration chain", () => {
         expect((await targetClient.query("SELECT response FROM chat_logs")).rows[0].response).toBeNull();
         await targetClient.query("UPDATE chat_logs SET citations = $1::jsonb", [JSON.stringify(oldChat.citations)]);
         const { answer, citations, ...unchanged } = oldChat;
-        preservedRows.chat_logs = [{ row: { ...unchanged, response: convertHistoricalAnswer(answer as string, citations) } }];
+        // Existing logs gain a nullable bad-rating reason without other changes.
+        preservedRows.chat_logs = [{ row: { ...unchanged, response: convertHistoricalAnswer(answer as string, citations), feedback_reason: null } }];
         await expect(migrateDatabase(targetClient, { writersStopped: true, phase: "before-deploy" }))
           .rejects.toThrow("Complete the previous release's post-deploy role cleanup");
         // Reproduce the previous release's pre-deploy boundary before testing
