@@ -95,13 +95,47 @@ test('missing or different live tags cannot authorize new object migrations',()=
  assert.equal(releaseMigrationTag(state,{id:state.id,resources:{script_runtime:{}}}),undefined);
 });
 
-test('a provided API secret replaces inheritance and an absent one changes nothing',()=>{
- const {withProvidedSecrets}=require('./terraform-cloudflare-release.cjs');
- const version={bindings:[{type:'inherit',name:'AUTH_SECRET',version_id:'v'},{type:'inherit',name:'YOUTUBE_DATA_API_KEY',version_id:'v'}]};
- assert.equal(withProvidedSecrets(version,'api',{}),version);
- assert.equal(withProvidedSecrets(version,'api',{YOUTUBE_DATA_API_KEY:'  '}),version);
- assert.equal(withProvidedSecrets(version,'web',{YOUTUBE_DATA_API_KEY:'synthetic'}),version);
- assert.deepEqual(withProvidedSecrets(version,'api',{YOUTUBE_DATA_API_KEY:'synthetic\n'}).bindings,
-  [{type:'inherit',name:'AUTH_SECRET',version_id:'v'},{type:'secret_text',name:'YOUTUBE_DATA_API_KEY',text:'synthetic'}]);
- assert.throws(()=>withProvidedSecrets({bindings:[{type:'plain_text',name:'YOUTUBE_DATA_API_KEY',text:'x'}]},'api',{YOUTUBE_DATA_API_KEY:'synthetic'}),/PLAINTEXT_BINDING/);
+test('no secret value can reach the release tfvars or an applied plan',()=>{
+ const {assertNoSecretValues,assertPlanHasNoSecretValues}=require('./terraform-cloudflare-release.cjs');
+ const safe=releaseVersion(config,settings,'deployed-version','v1');
+ assert.doesNotThrow(()=>assertNoSecretValues(safe.bindings));
+ for (const binding of [{type:'secret_text',name:'K',text:'synthetic'},{type:'secret_text',name:'K'},{type:'secret_key',name:'K',key_base64:'c3ludGhldGlj'},
+  {type:'secret_key',name:'K',key_jwk:{k:'synthetic'}},{type:'inherit',name:'K',text:'synthetic'},{type:'secrets_store_secret',name:'K',store_id:'a'.repeat(32),secret_name:'K',text:'synthetic'}])
+  assert.throws(()=>assertNoSecretValues([...safe.bindings,binding]),/SECRET_VALUE_MUST_NOT_REACH_TERRAFORM/);
+ // The provider reads inherited secrets back as value-less secret_text; only values are refused.
+ const plan=after=>({resource_changes:[{type:'cloudflare_worker_version',change:{before:{bindings:[{type:'secret_text',name:'K',text:'old'}]},after:{bindings:after}}}]});
+ assert.doesNotThrow(()=>assertPlanHasNoSecretValues(plan([{type:'inherit',name:'K',text:null,version_id:'v'},{type:'plain_text',name:'P',text:'public'},{type:'secret_text',name:'S',text:null}])));
+ assert.throws(()=>assertPlanHasNoSecretValues(plan([{type:'secret_text',name:'K',text:'synthetic'}])),/SECRET_VALUE/);
+ assert.throws(()=>assertPlanHasNoSecretValues(plan([{type:'secret_key',name:'K',key_base64:'c3ludGhldGlj'}])),/SECRET_VALUE/);
+});
+test('the release script has no path that copies a secret from its environment',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'terraform-cloudflare-release.cjs'),'utf8');
+ assert.doesNotMatch(source,/YOUTUBE_DATA_API_KEY\s*\]|env\[name\]|process\.env\.YOUTUBE/);
+ assert.doesNotMatch(source,/type:'secret_text',name,text/);
+});
+test('Secrets Store references replace legacy secrets by name and carry no value',()=>{
+ const {secretsStoreBindings,SECRETS_STORE}=require('./terraform-cloudflare-release.cjs');
+ const store='0123456789abcdef0123456789abcdef';
+ const catalog={api:{store_id:store,secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY'}}};
+ const stored=secretsStoreBindings('api',catalog);
+ assert.deepEqual(stored,[{type:'secrets_store_secret',name:'YOUTUBE_DATA_API_KEY',store_id:store,secret_name:'VIDEOQ_YOUTUBE_DATA_API_KEY'}]);
+ assert.deepEqual(secretsStoreBindings('web',catalog),[]);
+ // Before the store exists, the deployed Worker secret keeps being inherited.
+ assert.equal(SECRETS_STORE.api.secrets.YOUTUBE_DATA_API_KEY,'VIDEOQ_YOUTUBE_DATA_API_KEY');
+ assert.deepEqual(secretsStoreBindings('api',{api:{...catalog.api,store_id:''}}),[]);
+ assert.throws(()=>secretsStoreBindings('api',{api:{...catalog.api,store_id:'REPLACE_ME'}}),/INVALID_SECRETS_STORE_ID/);
+ assert.throws(()=>secretsStoreBindings('api',{api:{store_id:store,secrets:{K:'bad name'}}}),/SECRET_NAME/);
+ const legacy={bindings:[...settings.bindings,{name:'YOUTUBE_DATA_API_KEY',type:'secret_text'}]};
+ const inherited=releaseVersion(config,legacy,'deployed-version','v1');
+ assert.deepEqual(inherited.bindings.find(b=>b.name==='YOUTUBE_DATA_API_KEY'),{type:'inherit',name:'YOUTUBE_DATA_API_KEY',version_id:'deployed-version'});
+ for (const current of [legacy,{bindings:[...settings.bindings,{name:'YOUTUBE_DATA_API_KEY',type:'secrets_store_secret',store_id:store,secret_name:'VIDEOQ_YOUTUBE_DATA_API_KEY'}]},settings]) {
+  const migrated=releaseVersion(config,current,'deployed-version','v1',stored);
+  assert.deepEqual(migrated.bindings.filter(b=>b.name==='YOUTUBE_DATA_API_KEY'),stored);
+  assert.deepEqual(migrated.bindings.find(b=>b.name==='AUTH_SECRET'),{type:'inherit',name:'AUTH_SECRET',version_id:'deployed-version'});
+ }
+ // An undeclared Secrets Store binding is inherited rather than silently dropped.
+ const other=releaseVersion(config,{bindings:[...settings.bindings,{name:'OTHER',type:'secrets_store_secret',store_id:store,secret_name:'OTHER'}]},'deployed-version','v1');
+ assert.deepEqual(other.bindings.find(b=>b.name==='OTHER'),{type:'inherit',name:'OTHER',version_id:'deployed-version'});
+ assert.throws(()=>releaseVersion(config,{bindings:[...settings.bindings,{name:'YOUTUBE_DATA_API_KEY',type:'plain_text',text:'x'}]},'deployed-version','v1',stored),/NAME_CONFLICT/);
+ assert.throws(()=>releaseVersion({...config,vars:{...config.vars,YOUTUBE_DATA_API_KEY:'x'}},settings,'deployed-version','v1',stored),/SECRET_BINDING_CANNOT_BECOME_PLAINTEXT/);
 });

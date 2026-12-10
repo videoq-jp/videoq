@@ -220,6 +220,8 @@ jobs:
               - '.github/workflows/ci.yml'
             terraform:
               - '.github/workflows/terraform-plan.yml'
+              - '.github/scripts/terraform-*'
+              - '.github/terraform-secret-allowlist.json'
               - 'infra/**'
               - '.github/workflows/ci.yml'
               - '.github/workflows/terraform-apply.yml'

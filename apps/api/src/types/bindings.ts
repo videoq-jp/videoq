@@ -6,6 +6,7 @@
 import type pg from "pg";
 import type { RateLimitBackend } from "../lib/rate-limit";
 import type { LearningAuthorization } from "../features/lti/session-authorization";
+import type { OptionalSecret } from "../lib/secret-binding";
 
 type SecretBindings = {
   WORKER_INTERNAL_API_SECRET?: string;
@@ -13,7 +14,8 @@ type SecretBindings = {
   AUTH_JWT_SECRET?: string;
   USER_SECRET_ENCRYPTION_KEY: string;
   TRANSCRIPTAPI_API_KEY?: string;
-  YOUTUBE_DATA_API_KEY?: string;
+  /** A Secrets Store binding in production Workers, so the value stays out of Terraform (#1972). */
+  YOUTUBE_DATA_API_KEY?: Exclude<OptionalSecret, undefined>;
   CLASSROOM_CLIENT_ID?: string;
   CLASSROOM_CLIENT_SECRET?: string;
   CLASSROOM_CONFIG?: string;

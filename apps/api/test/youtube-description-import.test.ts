@@ -48,3 +48,15 @@ it('returns an explicit size warning when the text cannot be stored in full', as
   expect(await importYoutubeDescription(env, 1, 'owner')).toBe('too_large');
   expect(repo.replace).not.toHaveBeenCalled();
 });
+it('reads the key from a Secrets Store binding and treats an unreadable secret as missing', async () => {
+  const headers: (string | null)[] = [];
+  vi.stubGlobal('fetch', async (_input: URL, init?: RequestInit) => { headers.push(new Headers(init?.headers).get('x-goog-api-key')); return found('original'); });
+  const stored = { YOUTUBE_DATA_API_KEY: { get: async () => ' store-key-canary ' } } as Bindings;
+  expect(await importYoutubeDescription(stored, 1, 'owner')).toBe('imported');
+  expect(headers).toEqual(['store-key-canary']);
+  const deleted = { YOUTUBE_DATA_API_KEY: { get: async () => { throw new Error('private-store-error'); } } } as Bindings;
+  expect(await importYoutubeDescription(deleted, 1, 'owner')).toBe('unavailable');
+  expect(headers).toHaveLength(1);
+  expect(JSON.stringify(vi.mocked(console.info).mock.calls)).toMatch(/MISSING_KEY/);
+  expect(JSON.stringify(vi.mocked(console.info).mock.calls)).not.toMatch(/store-key-canary|private-store-error/);
+});

@@ -35,8 +35,78 @@ class PreflightTests(unittest.TestCase):
                     "index": "PRIVATE_INDEX", "address": "PRIVATE_ADDRESS", "change": {
                         "actions": ["update"], "before": {"value": "PRIVATE_BEFORE"},
                         "after": {"value": "PRIVATE_AFTER"}}}]
-            }).encode(), stderr=b"PRIVATE_SHOW_ERROR")]})
+            }).encode(), stderr=b"PRIVATE_SHOW_ERROR"), self.guarded(0)]})
         return self.inspect({"return_value": result})
+
+    @staticmethod
+    def guarded(code):
+        lines = b"terraform-secret-guard infra: 1 blocked\nBLOCKED secret-attribute aws_ssm_parameter.app value\n" if code else b"terraform-secret-guard infra: 0 blocked\n"
+        return subprocess.CompletedProcess([], code, stdout=lines, stderr=b"")
+
+    def test_secret_material_in_the_plan_blocks_approval_without_values(self):
+        plan = subprocess.CompletedProcess([], 0, stdout=json.dumps({"resource_changes": [{"mode": "managed", "type": "aws_ssm_parameter", "name": "app",
+            "address": "aws_ssm_parameter.app", "change": {"actions": ["update"], "after": {"value": "PRIVATE_AFTER"}}}]}).encode(), stderr=b"")
+        code, output, summary, logs, call = self.inspect({"side_effect": [subprocess.CompletedProcess([], 2), plan, self.guarded(1)]})
+        self.assertEqual(code, 1)
+        self.assertEqual(output + summary, "")
+        self.assertIn("BLOCKED secret-attribute aws_ssm_parameter.app value", logs)
+        self.assertIn("blocked", logs)
+        self.assertNotIn("PRIVATE", logs)
+        self.assertEqual(call.args[0][:3], ["node", str(terraform_preflight.GUARD), "plan"])
+        self.assertEqual(call.kwargs["input"], plan.stdout)
+
+    def test_real_guard_rejects_secret_plans_and_accepts_write_only_plans(self):
+        stderr = io.StringIO()
+        secret = {"resource_changes": [{"mode": "managed", "type": "aws_ssm_parameter", "name": "app", "address": "aws_ssm_parameter.app",
+                                        "change": {"actions": ["update"], "after": {"value": "PRIVATE_AFTER"}, "after_sensitive": {"value": True}}}]}
+        clean = {"resource_changes": [{"mode": "managed", "type": "aws_ssm_parameter", "name": "app", "address": "aws_ssm_parameter.app",
+                                       "change": {"actions": ["update"], "after": {"value": None, "value_wo": None, "value_wo_version": 1}}}]}
+        with contextlib.redirect_stderr(stderr):
+            self.assertFalse(terraform_preflight.secret_guard(json.dumps(secret).encode()))
+            self.assertTrue(terraform_preflight.secret_guard(json.dumps(clean).encode()))
+        self.assertIn("BLOCKED secret-attribute aws_ssm_parameter.app value", stderr.getvalue())
+        self.assertNotIn("PRIVATE", stderr.getvalue())
+
+    def run_apply(self, effects):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with patch.object(terraform_preflight.subprocess, "run", side_effect=effects) as run, \
+                contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = terraform_preflight.apply()
+        return code, stdout.getvalue() + stderr.getvalue(), run.call_args_list
+
+    def test_apply_uses_only_the_saved_guarded_plan(self):
+        show = subprocess.CompletedProcess([], 0, stdout=b"{}", stderr=b"")
+        code, logs, calls = self.run_apply([subprocess.CompletedProcess([], 2), show, self.guarded(0), subprocess.CompletedProcess([], 0)])
+        self.assertEqual(code, 0)
+        saved = calls[0].args[0][-1].removeprefix("-out=")
+        self.assertEqual(calls[3].args[0], ["terraform", "apply", "-input=false", saved])
+        self.assertNotIn("-auto-approve", calls[3].args[0])
+        self.assertFalse(Path(saved).parent.exists())
+
+    def test_apply_is_not_started_for_secret_plans_failures_or_no_changes(self):
+        show = subprocess.CompletedProcess([], 0, stdout=b"{}", stderr=b"")
+        cases = [([subprocess.CompletedProcess([], 2), show, self.guarded(1)], 1),
+                 ([subprocess.CompletedProcess([], 1, b"PRIVATE", b"PRIVATE")], 1),
+                 ([subprocess.CompletedProcess([], 2), subprocess.CompletedProcess([], 1, b"PRIVATE", b"")], 1),
+                 ([subprocess.CompletedProcess([], 0)], 0)]
+        for effects, expected in cases:
+            code, logs, calls = self.run_apply(effects)
+            self.assertEqual(code, expected)
+            self.assertFalse(any(call.args[0][:2] == ["terraform", "apply"] for call in calls))
+            self.assertNotIn("PRIVATE", logs)
+
+    def test_failed_apply_plan_shows_error_headings_only(self):
+        events = [{"type": "diagnostic", "diagnostic": {"severity": "error", "summary": "error configuring Terraform AWS Provider",
+                                                        "detail": "PRIVATE_DETAIL"}},
+                  {"type": "diagnostic", "diagnostic": {"severity": "warning", "summary": "PRIVATE_WARNING"}},
+                  {"type": "planned_change", "change": {"resource": {"addr": "PRIVATE_ADDRESS"}}}]
+        stdout = ("\n".join(json.dumps(event) for event in events) + "\nnot json PRIVATE").encode()
+        code, logs, calls = self.run_apply([subprocess.CompletedProcess([], 1, stdout, b"PRIVATE_STDERR")])
+        self.assertEqual(code, 1)
+        self.assertIn("Terraform diagnostic: error configuring Terraform AWS Provider", logs)
+        self.assertIn("Terraform plan failed (exit 1)", logs)
+        self.assertNotIn("PRIVATE", logs)
+        self.assertEqual(len(calls), 1)
 
     def test_no_changes_skips_approval_and_succeeds(self):
         code, output, summary, logs, call = self.completed(0)
@@ -69,13 +139,18 @@ class PreflightTests(unittest.TestCase):
         self.assertIn("Changed outputs: 1", summary)
         self.assertNotIn("PRIVATE", summary)
 
-    def test_private_plan_is_removed_after_success_and_inspection_failure(self):
-        success = self.completed(2)
-        failure = self.inspect({"side_effect": [subprocess.CompletedProcess([], 2), subprocess.CompletedProcess([], 1)]})
-        for result in (success, failure):
-            call = result[-1]
-            self.assertEqual(call.args[0][:2], ["terraform", "show"])
-            self.assertFalse(Path(call.args[0][-1]).parent.exists())
+    def test_private_plan_is_removed_after_success_inspection_failure_and_guard_block(self):
+        show = subprocess.CompletedProcess([], 0, stdout=b'{"resource_changes": []}', stderr=b"")
+        for effects in ([subprocess.CompletedProcess([], 2), show, self.guarded(0)],
+                        [subprocess.CompletedProcess([], 2), subprocess.CompletedProcess([], 1)],
+                        [subprocess.CompletedProcess([], 2), show, self.guarded(1)]):
+            with patch.object(terraform_preflight.subprocess, "run", side_effect=effects) as run, \
+                    patch.dict(os.environ, {"GITHUB_OUTPUT": os.devnull, "GITHUB_STEP_SUMMARY": os.devnull}), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                terraform_preflight.main()
+            shown = run.call_args_list[1].args[0]
+            self.assertEqual(shown[:2], ["terraform", "show"])
+            self.assertFalse(Path(shown[-1]).parent.exists())
 
     def test_changes_use_the_existing_policy(self):
         code, output, summary, logs, _ = self.completed(2)
@@ -153,3 +228,9 @@ class ApprovalWorkflowTests(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", preflight)
         for job in ("terraform-apply", "terraform-dependency-apply"):
             self.assertIn("needs: [scope, preflight]", self.job(job))
+
+    def test_both_apply_jobs_apply_only_a_guarded_saved_plan(self):
+        for job in ("terraform-apply", "terraform-dependency-apply"):
+            body = self.job(job)
+            self.assertIn("run: python scripts/terraform_preflight.py --apply", body)
+            self.assertNotIn("-auto-approve", body)

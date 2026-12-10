@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
+const {assertPlanFree}=require('./terraform-secret-guard.cjs');
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'videoq-foundation-'));
 try {
  for (const root of ['infra/r2-state','infra/cloudflare']) {
@@ -16,6 +17,8 @@ try {
   const plan=path.join(work,root.replaceAll('/','-')+'.tfplan');
   tf(['plan','-input=false','-out='+plan]);
   const data=tf(['show','-json',plan],true);
+  // Refuse to apply a plan whose next state would hold secret material (#1974).
+  assertPlanFree(data,{root,log:line=>console.log(line)});
   const changes=(data.resource_changes||[]).filter(r=>r.change.actions.join()!=='no-op');
   for(const resource of changes)console.log(`${root}: ${resource.address}: ${resource.change.actions.join(', ')}`);
   if(!changes.length)console.log(`${root}: no infrastructure changes.`);
