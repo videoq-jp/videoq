@@ -27,8 +27,8 @@ const wrongShare = { forbidden: "Share token mismatch" };
       CREATE TABLE video_courses (id bigint PRIMARY KEY, user_id text NOT NULL, share_slug text);
       CREATE TABLE chat_logs (
         id bigint PRIMARY KEY, course_id bigint NOT NULL REFERENCES video_courses ON DELETE CASCADE,
-        user_id text, feedback text CHECK (feedback IN ('good', 'bad')), feedback_reason varchar(32),
-        is_shared_origin boolean NOT NULL
+        user_id text, feedback text CHECK (feedback IN ('good', 'bad')),
+        is_shared_origin boolean NOT NULL, feedback_reason varchar(32)
       );
     `);
     const url = new URL(databaseUrl!);
