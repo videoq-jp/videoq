@@ -42,6 +42,16 @@ describe('chat feedback saves', () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps a bad rating when a reason is chosen and stores the saved reason', async () => {
+    const update = vi.fn((value: unknown) => ({ chat_log_id: 42, feedback: 'bad', reason: (value as { reason?: string }).reason ?? null }));
+    globalThis.__setTrpcHandler('chat.feedback', update);
+    const { result } = renderHook(() => useFeedback());
+    act(() => result.current.chat.setMessages([{ role: 'assistant', answer: history.data[0].answer, chatLogId: 42, feedback: 'bad' }]));
+    await act(() => result.current.chat.handleFeedback(42, 'bad', 'incorrect'));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ chatLogId: 42, feedback: 'bad', reason: 'incorrect' }));
+    await waitFor(() => expect(result.current.chat.messages[0]).toMatchObject({ feedback: 'bad', feedbackReason: 'incorrect' }));
+  });
+
   it('sends one request per answer and tracks concurrent answers independently', async () => {
     const saves = new Map([42, 43].map(id => [id, deferred<RpcOutputMap['chat.feedback']>()]));
     const update = vi.fn((value: unknown) => saves.get((value as { chatLogId: number }).chatLogId)!.promise);
