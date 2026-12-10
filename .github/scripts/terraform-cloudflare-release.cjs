@@ -19,9 +19,9 @@ function singleReleaseVersion(state) {
 // stored in the plan and the R2 state. Secrets are either inherited from the
 // deployed version or bound by reference from Cloudflare Secrets Store, whose
 // values are created and rotated outside Terraform.
-// store_id is filled in only after the store and secret exist in production;
-// until then the existing Worker secret of the same name keeps being inherited.
-const SECRETS_STORE = {api:{store_id:'',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY'}}};
+// Account store "videoq" (created 2026-12-10, #1972). An empty store_id falls
+// back to inheriting the deployed Worker secret of the same name.
+const SECRETS_STORE = {api:{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY'}}};
 const SECRET_BINDING_TYPES = new Set(['secret_text','secret_key']);
 const SECRET_VALUE_FIELDS = ['text','key_base64','key_jwk'];
 function secretsStoreBindings(component, catalog=SECRETS_STORE) {

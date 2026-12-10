@@ -483,9 +483,8 @@ Manage `BETTER_AUTH_SECRET`, any fixed AI provider keys, and S3/SQS credentials 
 `wrangler secret` or a local `.dev.vars` file.
 
 The optional `YOUTUBE_DATA_API_KEY` secret enables retrieval of original YouTube
-descriptions. Production is migrating it from an inherited Worker secret to a
-Cloudflare Secrets Store binding (both are accepted; the switch happens only when
-`SECRETS_STORE.api.store_id` is set in the release script); locally it is a
+descriptions. In production it is a Cloudflare Secrets Store binding (`SECRETS_STORE` in the
+release script); locally it is a
 `.dev.vars` string. See [YouTube original description](../../docs/design/youtube-description-import.md)
 for setup, retention and quota checks. The description of a YouTube video is
 read-only. Existing descriptions are replaced only when
