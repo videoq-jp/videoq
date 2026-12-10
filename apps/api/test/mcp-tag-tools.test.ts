@@ -16,7 +16,12 @@ it("creates/renames with owner-scoped shared services and persisted readback", a
  await expect(callManagementTool("create_tag", { name: " Lecture " }, ctx)).resolves.toEqual({ tag });
  expect(tags.createUserTag).toHaveBeenCalledWith(ctx.env, "owner", "Lecture", "gray");
  await expect(callManagementTool("update_tag", { tag_id: "2", name: "Renamed" }, ctx)).resolves.toMatchObject({ tag: { name: "Renamed" } });
- expect(tags.updateUserTag).toHaveBeenCalledWith(ctx.env, 2, "owner", { name: "Renamed" });
+ expect(tags.updateUserTag).toHaveBeenCalledWith(ctx.env, 2, "owner", { name: "Renamed", color: undefined });
+ vi.mocked(tags.updateUserTag).mockResolvedValue({ tag: { ...tag, color: "green" } });
+ await expect(callManagementTool("update_tag", { tag_id: 2, color: "green" }, ctx)).resolves.toMatchObject({ tag: { color: "green" } });
+ expect(tags.updateUserTag).toHaveBeenLastCalledWith(ctx.env, 2, "owner", { name: undefined, color: "green" });
+ await expect(callManagementTool("update_tag", { tag_id: 2 }, ctx)).rejects.toMatchObject({ data: { status: 400 } });
+ await expect(callManagementTool("update_tag", { tag_id: 2, color: "#ff0000" }, ctx)).rejects.toMatchObject({ data: { status: 400 } });
 });
 it("preserves existing unique-name conflict on retry without creating duplicates", async () => {
  vi.mocked(tags.createUserTag).mockRejectedValue(new ApiError(409, "CONFLICT", "Already exists"));

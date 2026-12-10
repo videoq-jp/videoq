@@ -12,8 +12,10 @@ by the same application services used by the Web API.
    trimmed, limited to 50 characters, and unique per owner. Repeating creation
    with an existing name returns `CONFLICT`, not another tag. Read `list_tags`
    after an uncertain response. This is not an idempotency-key creation API.
-3. `update_tag({tag_id, name})` renames a tag **everywhere it is attached** and
-   returns the persisted tag. It does not change video membership.
+3. `update_tag({tag_id, name?, color?})` renames and/or recolors a tag
+   **everywhere it is attached** and returns the persisted tag. At least one of
+   `name` or `color` (a ChipLabel palette name) is required. It does not change
+   video membership.
 4. `add_tags_to_video({video_id, tag_ids})` adds up to 100 owned tag IDs, preserves
    other attachments, ignores duplicate IDs/relationships, and returns current
    video metadata including tags.
