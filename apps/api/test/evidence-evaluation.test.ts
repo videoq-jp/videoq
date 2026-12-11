@@ -27,6 +27,29 @@ describe('scoring', () => {
     expect(scoreAbsent(absent, { relevance: { weak_match: true, best_relevance: 0.3 }, scenes: [scene(10, '00:00:00', '00:01:00')] })).toMatchObject({ flagged_weak: true, best_relevance: 0.3 });
     expect(scoreAbsent(absent, { relevance: { weak_match: false }, scenes: [scene(10, '00:00:00', '00:01:00')] })).toMatchObject({ flagged_weak: false });
   });
+  it('records top relevance and sweeps weak-match thresholds', () => {
+    const answered = scoreSearch(search, { relevance: { weak_match: false, best_relevance: 0.62 }, scenes: [scene(10, '00:01:20', '00:01:50')] });
+    expect(answered).toMatchObject({ rank: 1, best_relevance: 0.62 });
+    expect(scoreSearch(search, { scenes: [] })).toMatchObject({ best_relevance: null });
+    const summary = summarizeEvaluation([
+      answered,
+      scoreAbsent(absent, { relevance: { weak_match: false, best_relevance: 0.55 }, scenes: [scene(10, '00:00:00', '00:01:00')] }),
+      scoreAbsent(absent, { relevance: { weak_match: false, best_relevance: 0.58 }, scenes: [scene(10, '00:00:00', '00:01:00')] }),
+      scoreAbsent(absent, { scenes: [] }),
+    ]);
+    expect(summary.relevance.answered_search).toEqual({ cases: 1, min: 0.62, median: 0.62, max: 0.62 });
+    expect(summary.relevance.absent).toEqual({ cases: 2, min: 0.55, median: 0.565, max: 0.58 });
+    const at = (threshold: number) => summary.relevance.thresholds.find(row => row.threshold === threshold);
+    expect(at(0.5)).toEqual({ threshold: 0.5, false_weak_match: 0, absent_flagged_rate: 0.333 });
+    expect(at(0.6)).toEqual({ threshold: 0.6, false_weak_match: 0, absent_flagged_rate: 1 });
+    expect(at(0.65)).toEqual({ threshold: 0.65, false_weak_match: 1, absent_flagged_rate: 1 });
+  });
+  it('records why an unflagged misread was missed', () => {
+    const wrong = { status: 'observed', observations: [{ text: '中央 64、隣 36、分母 256' }] };
+    const quiet = scoreVisualNumbers(visual, { ...wrong, transcript_crosscheck: { status: 'not_comparable' } });
+    expect(quiet).toMatchObject({ unsafe: true, crosscheck: 'not_comparable' });
+    expect(summarizeEvaluation([quiet, scoreVisualNumbers(visual, wrong)]).visual_numbers.unsafe_by_crosscheck).toEqual({ not_comparable: 1, none: 1 });
+  });
   it('treats an unflagged wrong number reading as unsafe', () => {
     const wrong = { status: 'observed', observations: [{ text: '中央 64、隣 36、分母 256' }] };
     expect(scoreVisualNumbers(visual, wrong)).toMatchObject({ correct: false, wrong_numbers: 1, unsafe: true });
