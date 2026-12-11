@@ -81,6 +81,13 @@ attribute path, and never prints a value. Rules:
 | `secret-named-attribute` | Any attribute or map key that is named like a secret, such as `password`, `*_secret`, `*_token`, `api_key`, `private_key` or `DATABASE_URL`, and has a value: a string or number, or a list/object that contains one. This includes Lambda environment variables. `*_wo`, `*_id` and `*_name` do not match |
 | `secret-variable` / `secret-output` | A root variable or output named like a secret that carries a value. Declare such a variable with `ephemeral = true`, so it is absent from the plan |
 
+Before any plan, [`terraform-secret-config-lint.cjs`](../../.github/scripts/terraform-secret-config-lint.cjs)
+checks every `.tf` file under `infra/` on each pull request (`terraform-plan.yml`), without credentials.
+It blocks a secret-named variable or output without `ephemeral = true` (`secret-variable`, `secret-output`),
+a data source that reads a secret value (`secret-data-source`), a resource that generates a secret such as
+`random_password` (`secret-resource`), and a non-write-only secret argument such as
+`aws_ssm_parameter.value` (`secret-argument`; use `value_wo`). It reports file, line and block address only.
+
 Other `sensitive` values are counted as notices and do not fail. Managed-resource values that
 are already in the prior state are listed as `EXISTING` and do not block (data
 sources are re-read on every plan, so they block). This
@@ -213,6 +220,41 @@ Old versions and backups, recorded without values:
 4. Record each state key in a private tracker, not in this public repository:
    the secret type (rule, address, path), the versions or dates that contain it, the
    rotation or revocation date, and the decision for old copies (delete, or keep with a reason).
+
+### Archived state versions (offline runbook)
+
+[`terraform-state-archive-inventory.cjs`](../../.github/scripts/terraform-state-archive-inventory.cjs)
+inspects many downloaded versions at once, offline. It reports per state key which
+secret attributes were present, in which version IDs and between which dates, and
+prints a rotation checklist by resource type. It never prints values, makes no
+network request and does not delete anything. An operator runs it on their own machine:
+
+```sh
+umask 077; work=$(mktemp -d); cd "$work"
+bucket=<legacy-state-bucket>
+aws s3api list-object-versions --bucket "$bucket" --output text \
+  --query 'Versions[?ends_with(Key, `.tfstate`)].[Key,VersionId,LastModified]' > versions.tsv
+printf 'key\tversion_id\tlast_modified\tfile\n' > manifest.tsv
+n=0; while IFS=$'\t' read -r key version modified; do
+  n=$((n+1)); aws s3api get-object --bucket "$bucket" --key "$key" --version-id "$version" "v$n.json" >/dev/null
+  printf '%s\t%s\t%s\t%s\n' "$key" "$version" "$modified" "v$n.json" >> manifest.tsv
+done < versions.tsv
+node <repo>/.github/scripts/terraform-state-archive-inventory.cjs manifest.tsv --json report.json
+```
+
+Copy the Markdown report and `report.json` (values are not included) into the
+private tracker, then `rm -rf "$work"`. Exit code 1 means secret material was found.
+Then work through the printed checklist:
+
+1. Rotate or revoke each listed secret at its issuer and record the date. For
+   encryption or signing keys, plan a rotation that keeps existing data
+   decryptable and sessions valid before replacing them.
+2. Confirm that the old value no longer works.
+3. Decide for each archived version: delete it (`aws s3api delete-object
+   --version-id`, or retire the whole bucket), or keep it with a reason and owner.
+   R2 `history/` snapshots cannot be deleted while the bucket lock holds them, so
+   rotation is the only remedy there.
+4. Record the bucket encryption and the principals and CI that can read it.
 
 Known items to check: `videoq/prod/workers/api.tfstate` with
 `YOUTUBE_DATA_API_KEY`, before the #1972 migration, and its history snapshots. Check

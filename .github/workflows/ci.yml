@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ always() && !(github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && inputs.mode == 'whisper-candidate-publish' && github.ref == 'refs/tags/videoq-whisper-candidate-publisher-20261209-v1') }}
-    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, moodle-installed, hono-test, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
+    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, moodle-installed, hono-test, ownership-controls, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
     steps:
       - name: Require every selected CI job to pass
         env:
@@ -647,13 +647,104 @@ jobs:
           EMBEDDING_RECEIPT_PATH="$RUNNER_TEMP/embedding-lifecycle.json" node apps/api/test/helpers/embedding-lifecycle-probe.mjs
           BACKGROUND_WORKER_E2E=1 SQS_TEST_ENDPOINT=http://127.0.0.1:9324/ npm run test:unit --workspace @videoq/api -- --maxWorkers=1 test/background-worker.e2e.test.ts test/sqs-background-consumer.integration.test.ts
           bash .github/scripts/verify-prebuilt-deployment.sh api
+      - name: Retain isolated embedding admission and rebuild evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: embedding-lifecycle-${{ github.sha }}
+          path: ${{ runner.temp }}/embedding-lifecycle.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Split from hono-test (#1990) so the negative controls run beside unit tests.
+  # PRs run only the controls whose consumer/owner/tests changed (harness or
+  # catalog changes select all); merge_group and main always run the full set.
+  ownership-controls:
+    name: Ownership negative controls
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.hono == 'true'
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      QUOTA_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      PERSISTENCE_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      EMBEDDING_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      LMS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      OWNERSHIP_CONCURRENCY: "3"
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # A PR merge commit's first parent is the base, so depth 2 is enough to diff.
+          fetch-depth: 2
+      - name: Configure DNS before OS dependencies
+        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
+        run: python3 .github/scripts/configure-onprem-ci-dns.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: ./.github/actions/setup-package-manager
+        with:
+          manager: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: apps/worker/uv.lock
+      - uses: ./.github/actions/setup-package-manager
+        with:
+          manager: pip
+      - name: Install checksum-pinned uv
+        run: bash .github/scripts/install-uv.sh
+      - name: Install API and worker dependencies
+        run: |
+          npm ci --ignore-scripts --workspace @videoq/api --workspace @videoq/trpc --include-workspace-root
+          uv export --quiet --project apps/worker --locked --extra dev --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/worker-requirements.txt"
+          python -m pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/worker-requirements.txt"
+      - name: Select ownership controls
+        id: select
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed-files.txt"
+            node apps/api/scripts/ownership/select-controls.mjs < "$RUNNER_TEMP/changed-files.txt" > "$RUNNER_TEMP/selection.json"
+          else
+            echo '{"full":true,"reason":"full-run-outside-pull-request"}' > "$RUNNER_TEMP/selection.json"
+          fi
+          cat "$RUNNER_TEMP/selection.json"
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const line = (k, ids) => k + "=" + (s.full ? "" : ["--only", ...ids].join(" "));
+            console.log(line("typescript", s.typescript ?? []));
+            console.log(line("python", s.python ?? []));
+          ' "$RUNNER_TEMP/selection.json" >> "$GITHUB_OUTPUT"
       - name: Verify consumer-local ownership negative controls
         id: ownership_controls
         env:
-          DATABASE_URL: ${{ env.QUOTA_TEST_DATABASE_URL }}
+          TS_SELECTION: ${{ steps.select.outputs.typescript }}
+          PY_SELECTION: ${{ steps.select.outputs.python }}
         run: |
-          OWNERSHIP_REPORT_DIR="$RUNNER_TEMP/ownership-typescript" npm run test:ownership-controls --workspace @videoq/api
-          OWNERSHIP_REPORT_DIR="$RUNNER_TEMP/ownership-python" python apps/worker/scripts/ownership_controls.py
+          # Selections are space-separated control IDs and must word-split.
+          # shellcheck disable=SC2086
+          OWNERSHIP_REPORT_DIR="$RUNNER_TEMP/ownership-typescript" npm run test:ownership-controls --workspace @videoq/api -- $TS_SELECTION
+          # shellcheck disable=SC2086
+          OWNERSHIP_REPORT_DIR="$RUNNER_TEMP/ownership-python" python apps/worker/scripts/ownership_controls.py $PY_SELECTION
+          cp "$RUNNER_TEMP/selection.json" "$RUNNER_TEMP/ownership-typescript/selection.json"
       - name: Retain ownership negative-control evidence
         if: ${{ !cancelled() && steps.ownership_controls.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -663,14 +754,6 @@ jobs:
             ${{ runner.temp }}/ownership-typescript/
             ${{ runner.temp }}/ownership-python/
           if-no-files-found: error
-          retention-days: 30
-      - name: Retain isolated embedding admission and rebuild evidence
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: embedding-lifecycle-${{ github.sha }}
-          path: ${{ runner.temp }}/embedding-lifecycle.json
-          if-no-files-found: warn
           retention-days: 30
 
   worker-test:
