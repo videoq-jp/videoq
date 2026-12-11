@@ -45,7 +45,7 @@ npx tsx scripts/evaluate-evidence.ts ~/private/evidence-eval.json ~/private/evid
 | `relevance.thresholds` | しきい値候補（0.4〜0.8）ごとに、正解が見つかった検索に `weak_match` が付く件数と、講義にない質問を示せる割合 |
 | `visual_numbers.unsafe_by_crosscheck` | `unsafe` の内訳。`not_comparable`（近くの字幕に数値がない）、`consistent`（誤った値も字幕に出る）、`none`（照合なし） |
 
-各ケースにも `best_relevance`（検索）と `crosscheck`（数値）が残る。`relevance.thresholds` で `false_weak_match` を 0 に保ちつつ `absent_flagged_rate` が最も高い値を選び、`WEAK_MATCH_RELEVANCE`（暫定 0.5）を調整する。
+各ケースにも `best_relevance`（検索）と `crosscheck`（数値）が残る。`relevance.thresholds` で `false_weak_match` を 0 に保ちつつ `absent_flagged_rate` が最も高い値を選び、`WEAK_MATCH_RELEVANCE`（現在 0.73）を調整する。埋め込みモデルを変えたら測り直す。
 
 ## 結果の記録
 
@@ -54,9 +54,16 @@ npx tsx scripts/evaluate-evidence.ts ~/private/evidence-eval.json ~/private/evid
 | 日付 | コミット | 問題数 | hit@3 | MRR | absent | 数値 correct / unsafe |
 |---|---|---:|---:|---:|---:|---|
 | 2026-12-11（基準値） | 424f4b1c | 34 | 0.76 | 0.683 | 0 / 4 | 0.2 / 2 |
+| 2026-12-11（関連度の記録） | dd8d1e1f | 34 | 0.76 | 0.683 | 0 / 4（0.73 なら 4 / 4） | 0.2 / 1 |
 
 基準値（[記録](evidence/evidence-evaluation-2026-12-11.json)）から分かったこと：
 
 - `search` は hit@1 0.60、hit@10 0.88。`best_cue` が正解区間に入った割合は 0.75。
 - `absent` は4問とも `weak_match` が付かなかった。`false_weak_match` も0なので、しきい値 0.5 は低すぎる。レポートに関連度の値が残らないため、次は関連度を記録してからしきい値を決める。
 - `visual_numbers` は5問中1問だけ正解。誤読4件のうち2件は `transcript_crosscheck: mismatch` で検出できたが、2件は検出できなかった（`unsafe`）。
+
+関連度を記録した2回目（[記録](evidence/evidence-evaluation-2026-12-11-relevance.json)）と、しきい値の決定（#1995）：
+
+- 正解が見つかった検索22問の最上位関連度は 0.748〜0.892（中央値 0.815）、講義にない質問4問は 0.693〜0.716。
+- `WEAK_MATCH_RELEVANCE` を 0.73 にした。この問題では、講義にない4問すべてに `weak_match` が付き、正解ありの検索には付かない。差は 0.03 と小さく、問題数も少ないので、`weak_match` は参考の印として扱う。
+- 数値の `unsafe` 1件は `consistent`（誤って読んだ値が近くの字幕にも出る）で、字幕との照合では検出できない種類だった。
