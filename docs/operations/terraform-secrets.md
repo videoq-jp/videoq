@@ -221,6 +221,41 @@ Old versions and backups, recorded without values:
    the secret type (rule, address, path), the versions or dates that contain it, the
    rotation or revocation date, and the decision for old copies (delete, or keep with a reason).
 
+### Archived state versions (offline runbook)
+
+[`terraform-state-archive-inventory.cjs`](../../.github/scripts/terraform-state-archive-inventory.cjs)
+inspects many downloaded versions at once, offline. It reports per state key which
+secret attributes were present, in which version IDs and between which dates, and
+prints a rotation checklist by resource type. It never prints values, makes no
+network request and does not delete anything. An operator runs it on their own machine:
+
+```sh
+umask 077; work=$(mktemp -d); cd "$work"
+bucket=<legacy-state-bucket>
+aws s3api list-object-versions --bucket "$bucket" --output text \
+  --query 'Versions[?ends_with(Key, `.tfstate`)].[Key,VersionId,LastModified]' > versions.tsv
+printf 'key\tversion_id\tlast_modified\tfile\n' > manifest.tsv
+n=0; while IFS=$'\t' read -r key version modified; do
+  n=$((n+1)); aws s3api get-object --bucket "$bucket" --key "$key" --version-id "$version" "v$n.json" >/dev/null
+  printf '%s\t%s\t%s\t%s\n' "$key" "$version" "$modified" "v$n.json" >> manifest.tsv
+done < versions.tsv
+node <repo>/.github/scripts/terraform-state-archive-inventory.cjs manifest.tsv --json report.json
+```
+
+Copy the Markdown report and `report.json` (values are not included) into the
+private tracker, then `rm -rf "$work"`. Exit code 1 means secret material was found.
+Then work through the printed checklist:
+
+1. Rotate or revoke each listed secret at its issuer and record the date. For
+   encryption or signing keys, plan a rotation that keeps existing data
+   decryptable and sessions valid before replacing them.
+2. Confirm that the old value no longer works.
+3. Decide for each archived version: delete it (`aws s3api delete-object
+   --version-id`, or retire the whole bucket), or keep it with a reason and owner.
+   R2 `history/` snapshots cannot be deleted while the bucket lock holds them, so
+   rotation is the only remedy there.
+4. Record the bucket encryption and the principals and CI that can read it.
+
 Known items to check: `videoq/prod/workers/api.tfstate` with
 `YOUTUBE_DATA_API_KEY`, before the #1972 migration, and its history snapshots. Check
 `videoq/prod/identity.tfstate` history and the legacy bucket for
