@@ -50,4 +50,10 @@ npx tsx scripts/evaluate-evidence.ts ~/private/evidence-eval.json ~/private/evid
 
 | 日付 | コミット | 問題数 | hit@3 | MRR | absent | 数値 correct / unsafe |
 |---|---|---:|---:|---:|---:|---|
-| （基準値は未記録。初回実行で記入する） | | | | | | |
+| 2026-12-11（基準値） | 424f4b1c | 34 | 0.76 | 0.683 | 0 / 4 | 0.2 / 2 |
+
+基準値（[記録](evidence/evidence-evaluation-2026-12-11.json)）から分かったこと：
+
+- `search` は hit@1 0.60、hit@10 0.88。`best_cue` が正解区間に入った割合は 0.75。
+- `absent` は4問とも `weak_match` が付かなかった。`false_weak_match` も0なので、しきい値 0.5 は低すぎる。レポートに関連度の値が残らないため、次は関連度を記録してからしきい値を決める。
+- `visual_numbers` は5問中1問だけ正解。誤読4件のうち2件は `transcript_crosscheck: mismatch` で検出できたが、2件は検出できなかった（`unsafe`）。
