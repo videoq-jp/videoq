@@ -41,7 +41,6 @@ npx tsx scripts/evaluate-evidence.ts ~/private/evidence-eval.json ~/private/evid
 | `absent.flagged_rate` | 講義にない質問で、関連が弱いと示せた割合（しきい値が低すぎると下がる） |
 | `visual_numbers.correct_rate` | 読み取った数値が正解の集合と一致した割合 |
 | `visual_numbers.unsafe` | 誤った数値を読み、しかも `transcript_crosscheck` が `mismatch` を出さなかった件数。**0 を目標**とする |
-
 | `relevance.answered_search` / `relevance.absent` | 正解が見つかった検索と、講義にない質問（0件を除く）の最上位関連度 `best_relevance` の件数・最小・中央値・最大 |
 | `relevance.thresholds` | しきい値候補（0.4〜0.8）ごとに、正解が見つかった検索に `weak_match` が付く件数と、講義にない質問を示せる割合 |
 | `visual_numbers.unsafe_by_crosscheck` | `unsafe` の内訳。`not_comparable`（近くの字幕に数値がない）、`consistent`（誤った値も字幕に出る）、`none`（照合なし） |
