@@ -87,7 +87,19 @@ def main():
     (output / 'report.json').unlink(missing_ok=True)
     results = []
     sha = lambda path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-    for row in catalog['pythonControls']:
+    rows = catalog['pythonControls']
+    explicit = '--only' in sys.argv[1:]
+    selected = [a for a in sys.argv[1:] if a != '--only']
+    if any(i not in {r['id'] for r in rows} for i in selected):
+        raise SystemExit('Unknown ownership control ID')
+    if explicit or selected:
+        rows = [r for r in rows if r['id'] in selected]
+    if explicit and not rows:
+        # An explicit empty selection (no relevant changes) is a recorded pass.
+        (output / 'report.json').write_text(json.dumps({'results': [], 'selection': 'no-relevant-controls'}, indent=2) + '\n')
+        print('No relevant Python ownership controls selected', flush=True)
+        return 0
+    for row in rows:
         control = output / (row['id'] + '.control.json')
         control.write_text(json.dumps(row))
         result = {**row, 'sourceSha256': sha(row['consumer']), 'ownerSha256': sha(row['owner']),
