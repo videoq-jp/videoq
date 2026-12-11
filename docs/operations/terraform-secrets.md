@@ -81,6 +81,13 @@ attribute path, and never prints a value. Rules:
 | `secret-named-attribute` | Any attribute or map key that is named like a secret, such as `password`, `*_secret`, `*_token`, `api_key`, `private_key` or `DATABASE_URL`, and has a value: a string or number, or a list/object that contains one. This includes Lambda environment variables. `*_wo`, `*_id` and `*_name` do not match |
 | `secret-variable` / `secret-output` | A root variable or output named like a secret that carries a value. Declare such a variable with `ephemeral = true`, so it is absent from the plan |
 
+Before any plan, [`terraform-secret-config-lint.cjs`](../../.github/scripts/terraform-secret-config-lint.cjs)
+checks every `.tf` file under `infra/` on each pull request (`terraform-plan.yml`), without credentials.
+It blocks a secret-named variable or output without `ephemeral = true` (`secret-variable`, `secret-output`),
+a data source that reads a secret value (`secret-data-source`), a resource that generates a secret such as
+`random_password` (`secret-resource`), and a non-write-only secret argument such as
+`aws_ssm_parameter.value` (`secret-argument`; use `value_wo`). It reports file, line and block address only.
+
 Other `sensitive` values are counted as notices and do not fail. Managed-resource values that
 are already in the prior state are listed as `EXISTING` and do not block (data
 sources are re-read on every plan, so they block). This

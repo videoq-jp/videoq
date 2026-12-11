@@ -68,4 +68,7 @@ jobs:
           node-version-file: .node-version
       - name: Test backend credential isolation and state recovery guards
         working-directory: .
-        run: node --test infra/bin/terraform-r2.test.cjs .github/scripts/terraform-cloudflare-release.test.cjs .github/scripts/terraform-secret-guard.test.cjs .github/scripts/terraform-state-inventory.test.cjs
+        run: node --test infra/bin/terraform-r2.test.cjs .github/scripts/terraform-cloudflare-release.test.cjs .github/scripts/terraform-secret-guard.test.cjs .github/scripts/terraform-secret-config-lint.test.cjs .github/scripts/terraform-state-inventory.test.cjs
+      - name: Check Terraform configuration keeps secret values out of plans and state
+        working-directory: .
+        run: node .github/scripts/terraform-secret-config-lint.cjs infra
