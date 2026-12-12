@@ -182,8 +182,8 @@ Options:
   ([bucket locks](https://developers.cloudflare.com/r2/buckets/bucket-locks/)).
   **A secret that has reached a history snapshot cannot be deleted before the
   lock expires. Rotate the secret instead.**
-- The retired AWS S3 state bucket (`infra/bootstrap`) has versioning enabled
-  and keeps every historical version. Include it in the inventory.
+- The retired AWS S3 state bucket (`infra/bootstrap`) was emptied of all versions and deleted on
+  2026-12-12 (#1973), after every value found in it was rotated. Nothing remains to inventory there.
 
 ## Inventory of existing state
 
