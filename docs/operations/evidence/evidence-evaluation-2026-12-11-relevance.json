@@ -1,0 +1,102 @@
+{
+  "issue": 1995,
+  "ran_at": "2026-12-11T22:00:05.476Z",
+  "endpoint": "https://videoq.jp",
+  "deployed_commit": "dd8d1e1f",
+  "weak_match_relevance_during_run": 0.5,
+  "chosen_weak_match_relevance": 0.73,
+  "case_tags": {
+    "clean_subtitles": 18,
+    "paraphrase": 3,
+    "youtube_asr": 7,
+    "absent": 4,
+    "slide_numbers": 5
+  },
+  "summary": {
+    "cases": 34,
+    "errors": 0,
+    "search": {
+      "cases": 25,
+      "hit_at_1": 0.6,
+      "hit_at_3": 0.76,
+      "hit_at_10": 0.88,
+      "mrr": 0.683,
+      "cue_hit_rate": 0.75,
+      "false_weak_match": 0
+    },
+    "absent": {
+      "cases": 4,
+      "flagged_rate": 0
+    },
+    "relevance": {
+      "answered_search": {
+        "cases": 22,
+        "min": 0.748,
+        "median": 0.815,
+        "max": 0.892
+      },
+      "absent": {
+        "cases": 4,
+        "min": 0.693,
+        "median": 0.701,
+        "max": 0.716
+      },
+      "thresholds": [
+        {
+          "threshold": 0.4,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0
+        },
+        {
+          "threshold": 0.45,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0
+        },
+        {
+          "threshold": 0.5,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0
+        },
+        {
+          "threshold": 0.55,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0
+        },
+        {
+          "threshold": 0.6,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0
+        },
+        {
+          "threshold": 0.65,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0
+        },
+        {
+          "threshold": 0.7,
+          "false_weak_match": 0,
+          "absent_flagged_rate": 0.5
+        },
+        {
+          "threshold": 0.75,
+          "false_weak_match": 1,
+          "absent_flagged_rate": 1
+        },
+        {
+          "threshold": 0.8,
+          "false_weak_match": 6,
+          "absent_flagged_rate": 1
+        }
+      ]
+    },
+    "visual_numbers": {
+      "cases": 5,
+      "correct_rate": 0.2,
+      "unsafe": 1,
+      "unsafe_by_crosscheck": {
+        "consistent": 1
+      }
+    }
+  },
+  "note": "Question file and per-case IDs are private (course data) and are not published."
+}

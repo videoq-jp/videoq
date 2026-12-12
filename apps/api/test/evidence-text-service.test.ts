@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { createSceneSearchService } from '../src/features/evidence/scene-search-service';
 import { createCourseInfoService } from '../src/features/evidence/course-info-service';
 import type { SceneHit } from '../src/persistence/contracts/scene-search';
+import { summarizeSceneRelevance } from '../src/domain/search/scene-relevance';
 
 it('reserves concurrent search calls before awaiting providers and ignores invalid scope selections', async () => {
   const execute = createSceneSearchService([1]);
@@ -48,6 +49,9 @@ it('passes max_results to the store and reports relevance with a weak-match summ
   expect(strong).toMatchObject({ relevance: { best_relevance: 0.812, weak_match: false }, scenes: [{ relevance: 0.812 }, { relevance: 0.6 }] });
   expect(await execute({ query: 'transformer attention', video_ids: null }, deps)).toMatchObject({ relevance: { best_relevance: 0.31, weak_match: true } });
   expect(search).toHaveBeenLastCalledWith('transformer attention', undefined);
+  // Calibrated floor (#1995): just below it is weak, just above is not.
+  expect(summarizeSceneRelevance([0.716])).toMatchObject({ weak_match: true });
+  expect(summarizeSceneRelevance([0.748])).toMatchObject({ weak_match: false });
   // Stores that report no score leave the summary out instead of claiming a weak match.
   const unscored = await execute({ query: 'legacy', video_ids: null }, deps);
   expect(unscored).not.toHaveProperty('relevance');
