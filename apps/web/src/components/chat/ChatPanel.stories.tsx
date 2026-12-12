@@ -48,8 +48,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 type Context = Parameters<NonNullable<Story['play']>>[0];
 const input = ({ canvas }: Context) => canvas.getByRole('textbox', { name: label('placeholder') });
-const chatButton = ({ canvas }: Context) => canvas.getByRole('button', { name: label('currentConversation') });
-const historyButton = ({ canvas }: Context) => canvas.getByRole('button', { name: label('history') });
+const chatButton = ({ canvas }: Context) => canvas.getByRole('tab', { name: label('currentConversation') });
+const historyButton = ({ canvas }: Context) => canvas.getByRole('tab', { name: label('history') });
 async function send(context: Context, text = english() ? englishQuestion : question) {
   await context.userEvent.type(input(context), text);
   await context.userEvent.click(context.canvas.getByRole('button', { name: i18n.t('common.actions.send') }));
@@ -257,7 +257,7 @@ export const HistoryDuringResponse: Story = { parameters: { chat: waiting }, asy
   await AwaitingResponse.play!(context); await openHistory(context);
   await context.canvas.findByText(courseHistory[0].asked_by!.email);
   network.emit(answerEvents()); network.finish();
-  await expect(historyButton(context)).toHaveAttribute('aria-pressed', 'true');
+  await expect(historyButton(context)).toHaveAttribute('aria-selected', 'true');
   await context.userEvent.click(chatButton(context));
   await context.canvas.findByRole('button', { name: label('feedbackGood') });
   await waitFor(() => expect(input(context)).toBeEnabled());

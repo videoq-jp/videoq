@@ -43,12 +43,12 @@ function ThemePreview() {
         </header>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            ['Brand', 'bg-brand', '#3159DC'],
-            ['Ink', 'bg-ink', '#182C3B'],
-            ['Page', 'bg-page', '#FBFCFA'],
-            ['Sage', 'bg-sage', '#EEF2EB'],
-            ['Accent', 'bg-lime-accent', '#C5EE90'],
-            ['Inverse', 'bg-inverse', '#1B333F'],
+            ['key-900', 'bg-key-900', '#0017C1'],
+            ['solid-gray-800', 'bg-solid-gray-800', '#333333'],
+            ['solid-gray-900', 'bg-solid-gray-900', '#1A1A1A'],
+            ['white', 'bg-white', '#FFFFFF'],
+            ['solid-gray-50', 'bg-solid-gray-50', '#F2F2F2'],
+            ['lime-100', 'bg-lime-100', '#D0F5A2'],
           ].map(([name, color, hex]) => (
             <div key={name} className="overflow-hidden rounded-8 border border-border bg-white">
               <div className={`h-16 ${color}`} aria-hidden="true" />
@@ -100,7 +100,7 @@ function ThemePreview() {
             <Label htmlFor={`${id}-notify`} size="sm">{c.checkbox}</Label>
           </div>
         </section>
-        <section className="rounded-12 bg-sage p-5 sm:p-7">
+        <section className="rounded-12 bg-solid-gray-50 p-5 sm:p-7">
           <Heading size="20"><HeadingTitle level="h2">{c.states}</HeadingTitle></Heading>
           <div className="mt-5 flex flex-wrap gap-3">
             <ChipLabel color="blue" variant="filled-2">{c.info}</ChipLabel>

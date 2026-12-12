@@ -480,7 +480,8 @@
         "indexing": "インデックス構築中...",
         "error": "文字起こしに失敗しました",
         "unavailable": "文字起こしはまだありません"
-      }
+      },
+      "mobileTabsLabel": "動画と文字起こしの切替"
     },
     "courses": {
       "title": "講座",
@@ -868,7 +869,8 @@
     "errorRateLimited": "短時間に質問が集中しています。しばらくしてからもう一度お試しください。",
     "citationGroup": "参照シーン（{{count}}件）",
     "showSuggestions": "質問例を見る",
-    "hideSuggestions": "質問例を閉じる"
+    "hideSuggestions": "質問例を閉じる",
+    "tabsLabel": "チャットの表示切替"
   },
   "validation": {
     "required": "この項目は必須です"

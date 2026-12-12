@@ -9,7 +9,6 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         solid: solidStyle,
-        "solid-fill": solidStyle,
         outline:
           "border border-current bg-white text-key-900 hover:bg-key-200 hover:text-key-1000 hover:underline active:bg-key-300 active:text-key-1200 active:underline disabled:bg-white disabled:text-solid-gray-300 aria-disabled:bg-white aria-disabled:text-solid-gray-300",
         text: "text-key-900 underline hover:bg-key-50 hover:text-key-1000 hover:decoration-[calc(3/16*1rem)] active:bg-key-100 active:text-key-1200 focus-visible:bg-yellow-300 disabled:bg-transparent disabled:focus-visible:bg-yellow-300 disabled:text-solid-gray-300 aria-disabled:bg-transparent aria-disabled:focus-visible:bg-yellow-300 aria-disabled:text-solid-gray-300",

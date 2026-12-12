@@ -2,6 +2,7 @@ import { YoutubeRecovery } from './YoutubeRecovery';
 import { features } from "@/lib/deployment";
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Tabs } from '@/components/ui/tabs';
 import {
   AlignLeft,
   ArrowLeft,
@@ -29,6 +30,7 @@ import { useViewerViewport } from '@/hooks/useViewerViewport';
 import { UtilityLink } from '@/components/ui/utility-link';
 import { TranscriptPanel } from './TranscriptPanel';
 import { VideoDetailEditDialog } from './VideoDetailEditDialog';
+import { VIEWER_GRID_CLASS } from '@/components/layout/layoutTokens';
 
 type MobileTab = 'transcript' | 'video';
 
@@ -88,34 +90,16 @@ function VideoDetailMobileTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="flex shrink-0 border-b border-solid-gray-200 bg-white">
-      <button
-        type="button"
-        onClick={() => onChange('video')}
-        aria-pressed={activeTab === 'video'}
-        className={`app-focus min-h-12 flex-1 flex items-center justify-center gap-2 py-3 text-oln-16B-100 transition-colors ${
-          activeTab === 'video'
-            ? 'text-key-900 border-b-2 border-key-900'
-            : 'text-solid-gray-536 hover:text-solid-gray-800'
-        }`}
-      >
-        <Play className="w-4 h-4" />
-        {t('videos.detail.video')}
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange('transcript')}
-        aria-pressed={activeTab === 'transcript'}
-        className={`app-focus min-h-12 flex-1 flex items-center justify-center gap-2 py-3 text-oln-16B-100 transition-colors ${
-          activeTab === 'transcript'
-            ? 'text-key-900 border-b-2 border-key-900'
-            : 'text-solid-gray-536 hover:text-solid-gray-800'
-        }`}
-      >
-        <AlignLeft className="w-4 h-4" />
-        {t('videos.detail.transcriptSection')}
-      </button>
-    </div>
+    <Tabs
+      variant="stretch"
+      label={t('videos.detail.mobileTabsLabel')}
+      value={activeTab}
+      onChange={onChange}
+      items={[
+        { id: 'video', icon: <Play className="w-4 h-4" aria-hidden="true" />, label: t('videos.detail.video') },
+        { id: 'transcript', icon: <AlignLeft className="w-4 h-4" aria-hidden="true" />, label: t('videos.detail.transcriptSection') },
+      ]}
+    />
   );
 }
 
@@ -312,7 +296,7 @@ export function VideoDetailView({
               </ViewerActionsMenu>
             </ViewerHeader>
             {isMobile && <VideoDetailMobileTabs activeTab={mobileTab} onChange={onMobileTabChange} />}
-            <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(22rem,3fr)]">
+            <main className={VIEWER_GRID_CLASS}>
               <div className={`min-w-0 min-h-0 overflow-y-auto ${isMobile && mobileTab !== 'video' ? 'hidden' : ''}`}>
                 <VideoPlayerPanel
                   video={video}

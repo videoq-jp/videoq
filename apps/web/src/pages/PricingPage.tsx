@@ -97,14 +97,14 @@ export default function PricingPage() {
       <div className="mb-8 flex gap-2">
         <Button
           type="button"
-          variant={interval === 'month' ? 'solid-fill' : 'outline'}
+          variant={interval === 'month' ? 'solid' : 'outline'}
           onClick={() => setInterval('month')}
         >
           {t('pricing.monthly')}
         </Button>
         <Button
           type="button"
-          variant={interval === 'year' ? 'solid-fill' : 'outline'}
+          variant={interval === 'year' ? 'solid' : 'outline'}
           onClick={() => setInterval('year')}
         >
           {t('pricing.yearly')}
@@ -160,7 +160,7 @@ export default function PricingPage() {
                   </li>
                 </ul>
                 {!hasSession && !session.isPending ? (
-                  <Button asChild variant={plan.code === 'free' ? 'outline' : 'solid-fill'}>
+                  <Button asChild variant={plan.code === 'free' ? 'outline' : 'solid'}>
                     <Link href={plan.code === 'free' ? '/signup' : `/signup?next=${encodeURIComponent(`${locale === 'en' ? '/en' : ''}/pricing?interval=${interval}`)}`}>{t(plan.code === 'free' ? 'pricing.startFree' : 'pricing.signUpToSubscribe')}</Link>
                   </Button>
                 ) : awaitingAccount || !account.data ? (
