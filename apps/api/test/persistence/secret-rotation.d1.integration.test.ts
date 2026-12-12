@@ -41,7 +41,7 @@ async function seed() {
 describe("D1 user-secret key rotation", () => {
   it("dry-run reports counts and writes nothing", async () => {
     const db = await seed();
-    const before = await db.prepare("SELECT id, searchapi_api_key_encrypted AS v FROM users ORDER BY id").all();
+    const before = (await db.prepare("SELECT id, searchapi_api_key_encrypted AS v FROM users ORDER BY id").all()).results;
     const report = await rotateStoredSecrets(db, rotationEnv, { dryRun: true });
     expect(report.kinds["users.searchapi_api_key"]).toMatchObject({ scanned: 3, current: 1, previous: 1, rotated: 0, undecryptable: 1 });
     expect(report.kinds["lti_credentials.classroom_account"]).toMatchObject({ scanned: 3, previous: 1, undecryptable: 1, unrebuildable: 1 });
@@ -49,7 +49,8 @@ describe("D1 user-secret key rotation", () => {
     expect(report.kinds["lti_credentials.teaching_classroom_proof"]).toMatchObject({ scanned: 1, previous: 1 });
     expect(report.kinds["lti_tool_keys.key_ring"]).toMatchObject({ scanned: 1, previous: 1 });
     expect(report.remainingPrevious).toBe(5);
-    expect(await db.prepare("SELECT id, searchapi_api_key_encrypted AS v FROM users ORDER BY id").all()).toEqual(before);
+    // Compare rows only: D1 meta (duration) varies between calls.
+    expect((await db.prepare("SELECT id, searchapi_api_key_encrypted AS v FROM users ORDER BY id").all()).results).toEqual(before);
     expect(JSON.stringify(report)).not.toMatch(/search-old|v1\.|v2\./);
   });
 
