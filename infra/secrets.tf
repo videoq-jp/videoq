@@ -8,9 +8,16 @@
 # Never switch to `value`, `insecure_value` or a data source that reads the value;
 # the CI secret guard (.github/scripts/terraform-secret-guard.cjs) rejects such plans.
 
-# Neon PostgreSQL connection string.
+# Legacy PostgreSQL connection string, kept only outside production.
 # Format: {"DATABASE_URL": "postgresql://...?sslmode=require"}
+#
+# Production retired Neon (infra/DB_SECURITY.md). /videoq/prod/db held leaked
+# legacy credentials, and deleting the parameter is the only way to drop its old
+# versions, so production plans destroy it. prevent_destroy is intentionally
+# absent because it would block that destroy.
 resource "aws_ssm_parameter" "db" {
+  count = var.env_name == "prod" ? 0 : 1
+
   name        = "/${local.name_prefix}/${var.env_name}/db"
   description = "Neon PostgreSQL DATABASE_URL (pooler endpoint)"
   type        = "SecureString"
@@ -19,15 +26,20 @@ resource "aws_ssm_parameter" "db" {
   value_wo_version = 0
 
   lifecycle {
-    ignore_changes  = [value_wo_version]
-    prevent_destroy = true
+    ignore_changes = [value_wo_version]
   }
+}
+
+moved {
+  from = aws_ssm_parameter.db
+  to   = aws_ssm_parameter.db[0]
 }
 
 # App secrets + R2 credentials for the SQS Lambda worker.
 #
 # Expected JSON keys (set via CLI / Console — not Terraform-managed values):
 #
+#   (SECRET_KEY and AUTH_JWT_SECRET are retired; do not store them here.)
 #   WHISPER_BACKEND           # "workers-ai" in production; explicit provider elsewhere
 #   USER_SECRET_ENCRYPTION_KEY
 #   R2_ACCESS_KEY_ID          # Cloudflare R2 S3 API token (NOT Lambda role keys)
