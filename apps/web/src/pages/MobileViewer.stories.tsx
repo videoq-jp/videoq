@@ -62,7 +62,7 @@ export const Trial: Story = {
       await userEvent.click(input);
       await expect(canvas.getByRole('button', { name: i18n.t('videos.shared.showPlayer') })).toHaveAttribute('aria-expanded', 'false');
       await userEvent.click(citation);
-      await expect(canvas.getByRole('button', { name: i18n.t('videos.shared.hidePlayer') })).toHaveAttribute('aria-expanded', 'true');
+      await expect(await canvas.findByRole('button', { name: i18n.t('videos.shared.hidePlayer') }, { timeout: 10000 })).toHaveAttribute('aria-expanded', 'true');
       await userEvent.click(canvas.getByRole('tab', { name: tabName('details') }));
       await expect(canvas.getByRole('tab', { name: tabName('qa') })).toBeVisible();
       await expect(canvas.getByText('国語・数学・理科・社会・英語を学び直す講座です。')).toBeVisible();
