@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ChatAssistantBubbleView } from './ChatAssistantBubbleView';
 import type { ChatFeedbackReason } from '@/lib/chatFeedback';
 import { chatAnswerText } from '@videoq/trpc/chat';
@@ -19,7 +20,9 @@ interface ChatMessageBubbleProps {
   onFeedback: (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => Promise<unknown>;
 }
 
-export function ChatMessageBubble({
+// Settled messages keep their object identity while the last one streams, so memo
+// skips re-rendering (and re-parsing) the rest of the conversation (#2011).
+export const ChatMessageBubble = memo(function ChatMessageBubble({
   message,
   isAwaitingResponse = false,
   isFeedbackUpdating,
@@ -110,4 +113,4 @@ export function ChatMessageBubble({
         )}
     </ChatAssistantBubbleView>
   );
-}
+});
