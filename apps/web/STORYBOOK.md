@@ -103,22 +103,14 @@ Serve the files over HTTP instead of opening `index.html` directly. Stop the ser
 
 ## Accessibility checks
 
-The following components and pages set `parameters.a11y.test: 'error'` in their story metadata. Automated checks run in `test:storybook` and the CI job `Frontend Storybook`; violations fail the run. This setting also applies to stories added to the same files.
+Every story fails on accessibility violations: the [shared configuration](.storybook/preview.tsx) sets `a11y: { test: 'error' }`. Automated checks run in `test:storybook` and the CI job `Frontend Storybook`.
 
-| Coverage | Stories |
-|---|---|
-| Notifications and confirmation dialogs | [FeedbackProvider](src/components/common/FeedbackProvider.stories.tsx), [MessageAlert](src/components/common/MessageAlert.stories.tsx) |
-| Loading and processing states | [LoadingSpinner](src/components/common/LoadingSpinner.stories.tsx), [StatusBadge](src/components/common/StatusBadge.stories.tsx) |
-| Forms and authentication errors | [FormField](src/components/auth/FormField.stories.tsx), [ErrorMessage](src/components/auth/ErrorMessage.stories.tsx) |
-| Course sharing notice | [CourseSharingNotice](src/components/video/course-detail/CourseSharingNotice.stories.tsx) |
-| Landing page and shared color theme | [LandingPage](src/pages/LandingPage.stories.tsx), [VideoQTheme](src/styles/VideoQTheme.stories.tsx) |
-
-To check only the shared components and form/authentication stories, run:
+To check only some stories, pass their paths:
 
 ```bash
-npm run test:storybook -- src/components/common src/components/auth/FormField.stories.tsx src/components/auth/ErrorMessage.stories.tsx
+npm run test:storybook -- src/components/common src/components/auth/FormField.stories.tsx
 ```
 
-Other stories inherit `test: 'todo'` from the [shared configuration](.storybook/preview.tsx) and report violations without failing. To expand coverage, add `parameters: { a11y: { test: 'error' } }` to the component's metadata, check each story's rendered and post-interaction states, and fix any problems. Do not disable rules or revert to `todo` merely to make the checks pass. Record the reason, a reproducing story, and a tracking issue for any necessary exception. See the [Storybook accessibility documentation](https://storybook.js.org/docs/writing-tests/accessibility-testing) for configuration details.
+Fix violations instead of opting out. When a story cannot pass yet, set `parameters: { a11y: { test: 'todo' } }` on that story only, with a comment, and add an entry to [a11y-exceptions.json](a11y-exceptions.json) with the file, the number of opt-outs, the reason, and a tracking issue. `npm run check:a11y-exceptions` (run in CI before the Storybook build) fails when a file has an unlisted opt-out, more opt-outs than recorded, or fewer (lower the count when you fix one), so the list only shrinks. Do not disable individual axe rules to make a check pass. See the [Storybook accessibility documentation](https://storybook.js.org/docs/writing-tests/accessibility-testing) for configuration details.
 
 Passing automated checks does not complete an accessibility review. Check the Accessibility panel's items that require manual review (Incomplete), keyboard navigation, focus, and screen reader behavior. To check intermediate interaction states, add stories that end in the state you need to inspect.

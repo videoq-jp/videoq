@@ -107,7 +107,7 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
         </div>
       )}
 
-      <nav className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-solid-gray-420 pt-6">
+      <nav aria-label={t('legal.relatedLinks')} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-solid-gray-420 pt-6">
         {RELATED_LINKS.filter((link) => link.titleKey !== `legal.${page}.title`).map(
           (link) => (
             <UtilityLink asChild key={link.href}>

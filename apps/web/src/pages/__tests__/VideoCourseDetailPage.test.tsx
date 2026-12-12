@@ -440,10 +440,10 @@ describe('VideoCourseDetailPage', () => {
       })
     )
 
-    const { container } = render(<VideoCourseDetailPage />)
+    render(<VideoCourseDetailPage />)
 
     const removeButtons = await screen.findAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })
-    const handles = () => Array.from(container.querySelectorAll('[aria-roledescription="sortable"]'))
+    const handles = () => screen.getAllByRole('button', { name: /^videos\.courses\.dragHandle: / })
     expect(handles()).toHaveLength(2)
     for (const handle of handles()) {
       expect(handle).toHaveAttribute('aria-disabled', 'false')
@@ -526,7 +526,7 @@ describe('VideoCourseDetailPage', () => {
     courseTrpcMocks.reorderVideos.mockImplementation(() => new Promise<void>((resolve) => { finishSave = resolve }))
     const { container } = render(<VideoCourseDetailPage />)
     await screen.findByRole('button', { name: 'videos.courses.dragHandle: Video 1' })
-    const handles = () => Array.from(container.querySelectorAll('[aria-roledescription="sortable"]'))
+    const handles = () => screen.getAllByRole('button', { name: /^videos\.courses\.dragHandle: / })
     await openCourseManagement()
     const editButtons = () => [
       ...screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' }),
@@ -557,12 +557,12 @@ describe('VideoCourseDetailPage', () => {
 
   it('restores the server order after a failed drag save and allows another drag', async () => {
     courseTrpcMocks.reorderVideos.mockRejectedValue(new Error('Order failed'))
-    const { container } = render(<VideoCourseDetailPage />)
+    render(<VideoCourseDetailPage />)
     await screen.findByRole('button', { name: 'videos.courses.dragHandle: Video 1' })
     act(() => { dragEvents.onDragEnd?.({ active: { id: 1 }, over: { id: 2 } } as DragEndEvent) })
     expect(await screen.findByText('Order failed')).toBeInTheDocument()
     expect(courseTrpcMocks.get).toHaveBeenCalledTimes(2)
-    const handles = Array.from(container.querySelectorAll('[aria-roledescription="sortable"]'))
+    const handles = screen.getAllByRole('button', { name: /^videos\.courses\.dragHandle: / })
     expect(handles.map((handle) => handle.getAttribute('aria-label'))).toEqual([
       'videos.courses.dragHandle: Video 1', 'videos.courses.dragHandle: Video 2',
     ])
@@ -698,12 +698,12 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('should not render a fixed sub-header below the nav', async () => {
-    const { container } = render(<VideoCourseDetailPage />)
+    render(<VideoCourseDetailPage />)
     await waitFor(() => {
       expect(screen.getAllByText('Test Course').length).toBeGreaterThan(0)
     })
-    const subHeader = container.querySelector('.fixed.top-16.z-40')
-    expect(subHeader).toBeNull()
+    // The title appears once in the page, not again in a duplicated sub-header.
+    expect(screen.getAllByRole('heading', { name: 'Test Course' })).toHaveLength(1)
   })
 
   it('should not autoplay youtube video on initial render', async () => {

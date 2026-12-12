@@ -39,7 +39,7 @@ export function ChatSuggestedQuestions({ questions, disabled, onSelect }: {
   questions: string[]; disabled: boolean; onSelect?: (question: string) => void;
 }) {
   const { t } = useTranslation();
-  return <div className="flex max-h-[20dvh] gap-2 overflow-x-auto sm:flex-wrap sm:overflow-y-auto" role="group" aria-label={t('chat.suggestedQuestions')}>
+  return <div tabIndex={0} className="app-focus flex max-h-[20dvh] gap-2 overflow-x-auto sm:flex-wrap sm:overflow-y-auto" role="group" aria-label={t('chat.suggestedQuestions')}>
     {questions.map(question => <Button key={question} type="button" variant="outline" size="sm" disabled={disabled}
       className="h-auto min-h-11 max-w-[85%] shrink-0 whitespace-normal py-2 text-left text-std-16B-170 sm:max-w-full sm:shrink"
       onClick={() => onSelect?.(question)}>{question}</Button>)}

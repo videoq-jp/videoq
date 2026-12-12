@@ -2,6 +2,7 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/lib/digital-agency/cn"
+import { useKeyboardScrollable } from "@/lib/useKeyboardScrollable"
 
 /**
  * Native <dialog showModal()> renders in the top layer. Portaled overlays
@@ -186,9 +187,14 @@ type DialogScrollAreaProps = React.ComponentProps<"div">
 const DialogScrollArea = React.forwardRef<
   HTMLDivElement,
   DialogScrollAreaProps
->(({ className, ...props }, ref) => (
+>(({ className, ...props }, ref) => {
+  const localRef = React.useRef<HTMLDivElement | null>(null)
+  const keyboardScroll = useKeyboardScrollable(localRef)
+  return (
   <div
-    ref={ref}
+    ref={(node) => { localRef.current = node; assignRef(ref, node) }}
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only while it scrolls with nothing focusable inside (useKeyboardScrollable)
+    tabIndex={keyboardScroll ? 0 : undefined}
     data-slot="dialog-scroll-area"
     className={cn(
       "modal-dialog-scroll-area flex flex-col gap-y-3 overflow-y-auto [scrollbar-width:thin] [&:not(:first-child)]:-mt-1 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-solid-gray-600 [&:not(:last-child)]:mb-1 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-solid-gray-600 md:gap-y-4 md:[&:not(:first-child)]:mt-2 md:[&:not(:last-child)]:mb-2",
@@ -196,7 +202,8 @@ const DialogScrollArea = React.forwardRef<
     )}
     {...props}
   />
-))
+  )
+})
 DialogScrollArea.displayName = "DialogScrollArea"
 
 type DialogRequestCloseEvent = {

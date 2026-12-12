@@ -34,6 +34,7 @@ not cancel usage incurred beforehand.
 | CodeQL | PRs, main updates, Mondays 11:11 | Security > Code scanning |
 | OSV scan of all dependencies | Daily 09:17 | Actions run and summary |
 | Vulnerability scan of pinned upstream on-prem images (llama.cpp, whisper.cpp, vLLM and its audio volume) | Daily 09:17 | Actions run and summary |
+| Web login, upload and chat scenario (`web-scenario.yml`) | After main pushes to the web app; daily 09:07 | Duration per step in the run summary; traces kept for 14 days |
 | Public page SEO audit (`seo-monitor.yml`) | Daily 08:43 | Report kept for 90 days |
 | API AWS key age audit (`api-aws-key-rotation.yml`) | Mondays 11:23 | Fails when an active key reaches 80 days |
 

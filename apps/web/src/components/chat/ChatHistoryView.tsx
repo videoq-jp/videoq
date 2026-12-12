@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { BookOpen, Download, ThumbsDown, ThumbsUp, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ChatHistoryItem } from '@/lib/api';
@@ -8,6 +9,7 @@ import { MessageBody } from '@/components/chat/MessageBody';
 import { Button } from '@/components/ui/button';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { Divider } from '@/components/ui/divider';
+import { useKeyboardScrollable } from '@/lib/useKeyboardScrollable';
 
 interface ChatHistoryViewProps {
   history: ChatHistoryItem[] | null;
@@ -78,6 +80,8 @@ export function ChatHistoryView({
   onVideoNavigate,
 }: ChatHistoryViewProps) {
   const { t } = useTranslation();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const keyboardScroll = useKeyboardScrollable(scrollRef);
   const historyCount = history?.length ?? 0;
 
   return (
@@ -96,7 +100,8 @@ export function ChatHistoryView({
           </Button>
         </div>
       )}
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only while it scrolls with nothing focusable inside (useKeyboardScrollable) */}
+      <div ref={scrollRef} tabIndex={keyboardScroll ? 0 : undefined} className="app-focus flex-1 overflow-y-auto p-4 space-y-6">
         {historyLoading && (
           <LoadingSpinner />
         )}
