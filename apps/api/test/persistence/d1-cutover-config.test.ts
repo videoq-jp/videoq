@@ -19,7 +19,7 @@ it('reports syntax errors without echoing configuration contents',()=>{
  expect(inspectCloudCutoverConfig('{private-canary-value','production')).toEqual({configuration_valid:false,errors:['Invalid Wrangler JSONC.'],warnings:[]});
 });
 it.each([
- 'WORKER_INTERNAL_API_SECRET','BETTER_AUTH_SECRET','AUTH_JWT_SECRET','USER_SECRET_ENCRYPTION_KEY',
+ 'WORKER_INTERNAL_API_SECRET','BETTER_AUTH_SECRET','AUTH_JWT_SECRET','USER_SECRET_ENCRYPTION_KEY','USER_SECRET_ENCRYPTION_KEY_PREVIOUS',
  'GOOGLE_CLIENT_SECRET','CLASSROOM_CLIENT_SECRET','OPENAI_API_KEY',
  'LLM_API_KEY','EMBEDDING_API_KEY','MAILGUN_API_KEY','R2_SECRET_ACCESS_KEY',
  'AWS_SECRET_ACCESS_KEY','AWS_SESSION_TOKEN','STRIPE_SECRET_KEY','STRIPE_WEBHOOK_SECRET',

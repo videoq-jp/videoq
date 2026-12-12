@@ -75,10 +75,19 @@ that row becomes unreadable.
    and in the SSM `/videoq/prod/app` JSON for Lambda. Lambda reads SSM at cold
    start: publish a new version / force a cold start so every container has it.
    Readers now accept both keys while still writing with the old one.
-3. **Set `USER_SECRET_ENCRYPTION_KEY` = new key** on the API and in SSM (again
-   forcing Lambda cold starts). New writes use the new key; old rows still
-   decrypt through `_PREVIOUS`.
-4. **Run the re-encryption**: `--mode dry-run`, then `--mode apply`.
+3. **Set `USER_SECRET_ENCRYPTION_KEY` = new key, Lambda first, then the API.**
+   Update the SSM JSON and force cold starts so every Lambda container has
+   current = new / previous = old *before* the API starts writing with the new
+   key; otherwise a warm Lambda (current = previous = old) cannot read a
+   `users.searchapi_api_key` the API just re-saved. Lambda never encrypts, so
+   switching it first is safe. Then `wrangler secret put
+   USER_SECRET_ENCRYPTION_KEY --env production`. New writes use the new key;
+   old rows still decrypt through `_PREVIOUS`.
+4. **Run the re-encryption**: `--mode dry-run`, then `--mode apply`. The keys
+   file `current` must be byte-identical to the key now deployed as
+   `USER_SECRET_ENCRYPTION_KEY` (and `previous` to `_PREVIOUS`); a different
+   `current` would re-encrypt rows to a key no reader has. In the dry-run,
+   rows written after step 3 must show up as `current`.
 5. **Verify**: run `--mode dry-run` again and confirm `remainingPrevious` is `0`
    (every kind has `previous: 0`). Investigate any `undecryptable` or
    `unrebuildable` counts before continuing; those rows were not readable with
@@ -88,7 +97,8 @@ that row becomes unreadable.
    Lambda. Destroy the old key from the private keys file and any other store.
 
 Rollback before step 6: swap the two values back (current = old, previous = new)
-and re-run the command; it re-encrypts in the other direction.
+and re-run the command; it re-encrypts in the other direction. Swap Lambda
+(SSM + cold start) before the API, as in step 3.
 
 ## On-prem edition
 
