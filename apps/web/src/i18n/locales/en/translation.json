@@ -483,7 +483,8 @@
         "indexing": "Building index...",
         "error": "Transcription failed",
         "unavailable": "No transcript yet"
-      }
+      },
+      "mobileTabsLabel": "Video and transcript"
     },
     "courses": {
       "title": "Courses",
@@ -894,7 +895,8 @@
     "errorRateLimited": "Too many questions in a short time. Please try again a little later.",
     "citationGroup": "Sources ({{count}})",
     "showSuggestions": "Show example questions",
-    "hideSuggestions": "Hide example questions"
+    "hideSuggestions": "Hide example questions",
+    "tabsLabel": "Chat view"
   },
   "validation": {
     "required": "This field is required"

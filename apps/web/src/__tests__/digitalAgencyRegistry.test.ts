@@ -16,7 +16,7 @@ describe('Digital Agency registry utility boundary', () => {
 
   it('makes registry UI components use the namespaced cn directly', () => {
     const uiFiles = readdirSync(uiDirectory).filter((file) =>
-      file.endsWith('.tsx'),
+      file.endsWith('.tsx') && !file.endsWith('.stories.tsx'),
     )
 
     for (const file of uiFiles) {

@@ -409,7 +409,7 @@ function youtubeReplayStory(scope: 'video' | 'course' | 'share'): Story {
       if (scope === 'video') {
         await canvas.findByRole('heading', { level: 1, name: video.title });
         if (globals.viewport?.value === 'mobile') {
-          await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.detail.transcriptSection') }));
+          await userEvent.click(canvas.getByRole('tab', { name: i18n.t('videos.detail.transcriptSection') }));
         }
         replay = await canvas.findByRole('button', { name: /00:00:05/ });
       } else {
@@ -554,7 +554,7 @@ function videoSaveStory(mode: 'metadata' | 'background' | 'transcript'): Story {
       await expect(await canvas.findByRole('heading', { level: 1, name: detailVideo.title })).toBeVisible();
       if (mode === 'transcript') {
         if (globals.viewport?.value === 'mobile') {
-          await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.detail.transcriptSection') }));
+          await userEvent.click(canvas.getByRole('tab', { name: i18n.t('videos.detail.transcriptSection') }));
         }
         const header = within(canvas.getByRole('heading', { name: i18n.t('videos.detail.transcriptSection') }).parentElement!.parentElement!);
         await userEvent.click(header.getByRole('button', { name: i18n.t('videos.detail.editTranscriptButton') }));
@@ -886,7 +886,7 @@ export const VideoMobileLayout: Story = {
   async play({ canvasElement, userEvent }) {
     const canvas = within(canvasElement);
     await canvas.findByRole('heading', { level: 1, name: detailVideo.title });
-    const transcriptTab = canvas.getByRole('button', { name: i18n.t('videos.detail.transcriptSection') });
+    const transcriptTab = canvas.getByRole('tab', { name: i18n.t('videos.detail.transcriptSection') });
     const tabs = transcriptTab.parentElement!;
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
     await expect(tabs.getBoundingClientRect().left).toBe(0);

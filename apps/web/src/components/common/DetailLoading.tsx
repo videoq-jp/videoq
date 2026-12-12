@@ -7,6 +7,7 @@ import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InlineLoading } from './InlineLoading';
+import { VIEWER_GRID_CLASS } from '@/components/layout/layoutTokens';
 
 /** Reserve the real player and transcript columns while video metadata loads. */
 export function DetailLoading({ backHref, mobileTabs, isMobile = false, mobileTab = 'video' }: {
@@ -17,7 +18,7 @@ export function DetailLoading({ backHref, mobileTabs, isMobile = false, mobileTa
   return <div data-video-viewer style={{ height: viewportHeight }} className="flex h-dvh flex-col overflow-hidden bg-white">
     <ViewerHeader title={t('videos.detail.video')} backHref={backHref} />
     {mobileTabs}
-    <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(22rem,3fr)]">
+    <main className={VIEWER_GRID_CLASS}>
       <div className={`min-h-0 min-w-0 overflow-y-auto ${isMobile && mobileTab !== 'video' ? 'hidden' : ''}`}>
         <div data-player-loading className="flex aspect-video w-full items-center justify-center bg-solid-gray-50"><InlineLoading /></div>
       </div>
