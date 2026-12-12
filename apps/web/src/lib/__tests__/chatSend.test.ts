@@ -45,7 +45,7 @@ describe('chat send workflow', () => {
     let aborted = false;
     const { deps } = fixture([]);
     deps.cancelled = () => aborted;
-    deps.events = async function* () { yield { type: 'searching', search_id: 1, query: 'q' } as ChatStreamEvent; aborted = true; };
+    deps.events = async function* () { yield { type: 'searching', search_id: 1, query: 'q' }; aborted = true; };
     await expect(sendChatAnswer(false, deps)).resolves.toEqual({ status: 'cancelled' });
   });
   it('aborts pending presentation before exposing a transport failure', async () => {
@@ -56,7 +56,7 @@ describe('chat send workflow', () => {
     expect(order).toEqual(['start', 'abort']);
   });
   it('reports an exhausted stream without a terminal event as truncated', async () => {
-    const { deps, order } = fixture([{ type: 'text_delta', text: 'partial', segmentIndex: 0 } as ChatStreamEvent]);
+    const { deps, order } = fixture([{ type: 'text_delta', text: 'partial', segmentIndex: 0 }]);
     await expect(sendChatAnswer(false, deps)).resolves.toEqual({ status: 'truncated' });
     expect(order).toEqual(['start', 'present:text_delta', 'stream:text_delta', 'abort']);
     expect(deps.persisted).not.toHaveBeenCalled();

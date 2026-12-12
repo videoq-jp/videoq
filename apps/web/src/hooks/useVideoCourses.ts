@@ -54,7 +54,7 @@ export function useVideoCourses(): UseVideoCoursesReturn {
   if (auth.status === 'unavailable') {
     return {
       courses, isLoading: false, error: t('auth.unavailable.message'), isFetchingNextPage: false, isFetching: false,
-      retry: async () => auth.retry(), sentinelRef,
+      retry: () => Promise.resolve(auth.retry()), sentinelRef,
     };
   }
   return {
