@@ -10,6 +10,7 @@ import { TagManagementModal } from '@/components/video/TagManagementModal';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
 import { useTags } from '@/hooks/useTags';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { Button } from '@/components/ui/button';
@@ -91,7 +92,7 @@ export default function VideoLibraryPage() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isTagManagementOpen, setIsTagManagementOpen] = useState(false);
   const { t } = useTranslation();
-  const { user, isLoading: userLoading } = useAuth();
+  const auth = useAuth();
   const { tags } = useTags();
 
   const shouldOpenModalFromQuery = searchParams.get('upload') === 'true';
@@ -112,7 +113,7 @@ export default function VideoLibraryPage() {
     }
   };
 
-  const isUploadDisabled = !user || userLoading;
+  const isUploadDisabled = auth.status !== 'authenticated';
   const hasFilters = searchQuery !== '' || statusFilter !== 'all' || selectedTagIds.length > 0;
   // Nothing to search, sort, or count yet: lead with the one useful action.
   const isLibraryEmpty = !isLoading && !error && videos.length === 0 && !hasFilters;
@@ -145,6 +146,8 @@ export default function VideoLibraryPage() {
           </Button>
         )}
       />
+
+      {auth.status === 'unavailable' && <AuthUnavailableNotice className="mb-8" onRetry={auth.retry} />}
 
       {showToolbar && (
         <>

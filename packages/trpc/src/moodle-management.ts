@@ -17,6 +17,32 @@ export const moodleManagementContext = z.object({
   permissions: z.object({ account: z.boolean(), billing: z.boolean(), systemAdmin: z.boolean() }).strict(),
 }).strict();
 
+const teachingProvider = z.enum(['moodle', 'classroom']);
+
+/** `POST /teaching/review`: the class waiting to be connected and the user's own courses. */
+export const teachingReview = z.object({
+  provider: teachingProvider,
+  title: z.string(),
+  teacherName: z.string(),
+  contextId: z.string(),
+  courses: z.array(z.object({ id: z.number().int(), name: z.string() })),
+});
+
+/** `GET /teaching/connections`. */
+export const teachingConnections = z.object({
+  connections: z.array(z.object({
+    id: z.string(),
+    // Stored as free text; an unknown provider must not hide the whole list.
+    provider: z.string(),
+    name: z.string(),
+    contextId: z.string(),
+    active: z.boolean(),
+  })),
+});
+
+/** `POST /lms/pairing`: a one-time pairing code for the Moodle plugin. */
+export const lmsPairing = z.object({ code: z.string() });
+
 export function parseMoodleManagementSearch(search: string) {
   if (search.length > 8192) return null;
   const params = new URLSearchParams(search);

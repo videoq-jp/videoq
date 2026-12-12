@@ -29,11 +29,11 @@ describe('useVideoCourses', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     globalThis.__setTrpcHandler('courses.list', input => trpcApi.listCourses(input))
-    ;(useAuth as any).mockReturnValue({ user: { id: 1 } })
+    ;(useAuth as any).mockReturnValue({ status: 'authenticated', user: { id: 1 } })
   })
 
   it('stays loading while authentication is pending without fetching courses', async () => {
-    ;(useAuth as any).mockReturnValue({ user: null, isLoading: true })
+    ;(useAuth as any).mockReturnValue({ status: 'loading' })
     trpcApi.listCourses.mockResolvedValue(mockPaginatedResponse([]))
 
     const { result, rerender } = renderHook(() => useVideoCourses())
@@ -41,14 +41,14 @@ describe('useVideoCourses', () => {
     expect(result.current.courses).toEqual([])
     expect(result.current.isLoading).toBe(true)
     expect(trpcApi.listCourses).not.toHaveBeenCalled()
-    ;(useAuth as any).mockReturnValue({ user: { id: 1 }, isLoading: false })
+    ;(useAuth as any).mockReturnValue({ status: 'authenticated', user: { id: 1 } })
     rerender()
     await waitFor(() => expect(result.current.isLoading).toBe(false))
     expect(trpcApi.listCourses).toHaveBeenCalledTimes(1)
   })
 
   it('does not fetch when user is not available', () => {
-    ;(useAuth as any).mockReturnValue({ user: null })
+    ;(useAuth as any).mockReturnValue({ status: 'anonymous' })
     trpcApi.listCourses.mockResolvedValue(mockPaginatedResponse([]))
 
     const { result } = renderHook(() => useVideoCourses())
@@ -127,7 +127,7 @@ describe('useVideoCourses - sentinelRef', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     globalThis.__setTrpcHandler('courses.list', input => trpcApi.listCourses(input))
-    ;(useAuth as any).mockReturnValue({ user: { id: 1 } })
+    ;(useAuth as any).mockReturnValue({ status: 'authenticated', user: { id: 1 } })
     capturedCallback = undefined
     mockObserve.mockClear()
     mockDisconnect.mockClear()

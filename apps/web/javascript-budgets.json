@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums. Issue #1929 adds 100 bytes to the admin regression ceiling for the shared bilingual storage-provider disclosure; target budgets remain unchanged. Issue #2020 adds 300 bytes to the admin regression ceiling for moving admin data fetching into the useAdminUsers hook (measured +311 gzip bytes locally against main).",
+  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums. Issue #1929 adds 100 bytes to the admin regression ceiling for the shared bilingual storage-provider disclosure; target budgets remain unchanged. Issues #2018/#2023 add 1300 bytes to the admin regression ceiling for the profile-unavailable retry notice and the new bilingual error strings; target budgets remain unchanged.",
   "routes": [
     {
       "name": "landing-ja",
@@ -160,7 +160,7 @@
       "path": "/admin",
       "html": "app-shell.html",
       "source": "/src/pages/AdminPage.tsx",
-      "regressionLimitGzipBytes": 428400,
+      "regressionLimitGzipBytes": 429400,
       "targetGzipBytes": 150000,
       "forbiddenModules": [],
       "targetForbiddenModules": [

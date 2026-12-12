@@ -41,7 +41,7 @@ export default function VideoDetailPage() {
   const [activeSegment, setActiveSegment] = useState<TranscriptSegment | null>(null);
   const { mobileTab, setMobileTab, isMobile } = useMobileTab<MobileTab>('video');
 
-  const { video, isLoading, error } = useVideo(videoId);
+  const { video, isLoading, error, retryAuth } = useVideo(videoId);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
   const {
@@ -155,6 +155,7 @@ export default function VideoDetailPage() {
       video={video}
       isLoading={isLoading}
       error={error}
+      onRetryAuth={retryAuth}
       videoRef={videoRef}
       youtubeStartSeconds={youtubeStartSeconds}
       youtubeSeekId={youtubeSeek?.id ?? 0}

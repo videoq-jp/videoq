@@ -16,6 +16,7 @@ beforeEach(() => {
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
+    status: 'authenticated',
     user: {
       id: 1,
       username: 'alice',
