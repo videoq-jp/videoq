@@ -32,7 +32,7 @@ export function ChatMessagesView({
           message={message}
           // Only the trailing bubble can be the one the stream is filling in.
           isAwaitingResponse={isLoading && index === messages.length - 1}
-          isFeedbackUpdating={message.chatLogId !== undefined && feedbackUpdatingIds.has(message.chatLogId)}
+          isFeedbackUpdating={message.role === 'assistant' && message.chatLogId !== undefined && feedbackUpdatingIds.has(message.chatLogId)}
           onVideoNavigate={onVideoNavigate}
           onFeedback={onFeedback}
         />

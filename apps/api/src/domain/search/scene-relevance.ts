@@ -1,10 +1,12 @@
 /**
- * Provisional cosine-similarity floor below which even the best hit is
- * reported as a weak match. Absolute similarity depends on the embedding model,
- * so this is advisory: calibrate it with the graded evaluation set (#1986)
- * before relying on it more strongly.
+ * Cosine-similarity floor below which even the best hit is reported as a weak
+ * match. Calibrated on the graded evaluation set (#1995, 2026-12-11): answered
+ * searches had a best relevance of 0.748 or more, and questions outside the
+ * course 0.716 or less. Absolute similarity depends on the embedding model, so
+ * recalibrate when the model changes. This stays advisory: the sample is small
+ * and the margin narrow.
  */
-export const WEAK_MATCH_RELEVANCE = 0.5;
+export const WEAK_MATCH_RELEVANCE = 0.73;
 
 export type SceneRelevanceSummary = {
   best_relevance: number;

@@ -14,7 +14,7 @@ vi.mock('@/hooks/useVideoStats', () => ({
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: { id: 1 }, isLoading: false, refetch: vi.fn() }),
+  useAuth: () => ({ status: 'authenticated', user: { id: 1 } }),
 }))
 
 vi.mock('@/components/video/VideoUploadModal', () => ({ VideoUploadModal: () => null }))

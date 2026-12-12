@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
 import { Link, useLocale } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -35,7 +36,8 @@ const SETTINGS_SECTION_CLASS =
   'scroll-mt-28';
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const planCode = (auth.status === 'authenticated' ? auth.user.plan_code : undefined) ?? 'free';
   const { t } = useTranslation();
   const locale = useLocale();
   const [searchParams] = useSearchParams();
@@ -126,25 +128,26 @@ export default function SettingsPage() {
                 <MessageAlert type="success" message={t('settings.billing.success')} />
               </div>
             )}
-            {user?.subscription_status === 'past_due' && (
+            {auth.status === 'authenticated' && auth.user.subscription_status === 'past_due' && (
               <div className="mb-5">
                 <MessageAlert type="error" message={t('settings.billing.pastDue')} />
               </div>
             )}
+            {auth.status === 'unavailable' ? <AuthUnavailableNotice onRetry={auth.retry} /> : (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-std-17N-170 text-solid-gray-600">{t('settings.billing.currentPlan')}</p>
-                <p className="text-std-24B-150">{t(`pricing.plans.${user?.plan_code ?? 'free'}.name`)}</p>
+                <p className="text-std-24B-150">{t(`pricing.plans.${planCode}.name`)}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button asChild variant="outline">
                   <Link href="/pricing">{t('settings.billing.viewPlans')}</Link>
                 </Button>
-                {isPaidPlan(user?.plan_code ?? 'free') ? (
+                {isPaidPlan(planCode) ? (
                   <ManageBillingButton locale={locale} />
                 ) : null}
               </div>
-            </div>
+            </div>)}
           </section>
 
           </>}

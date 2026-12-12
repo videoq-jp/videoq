@@ -14,6 +14,7 @@ interface ChatHistoryViewProps {
   historyLoading: boolean;
   historyError?: { message: string } | null;
   isExportingHistoryCsv: boolean;
+  exportHistoryCsvFailed?: boolean;
   onExportHistoryCsv: () => void;
   onVideoNavigate: (videoId: number, startTime: string) => void;
 }
@@ -74,6 +75,7 @@ export function ChatHistoryView({
   historyLoading,
   historyError,
   isExportingHistoryCsv,
+  exportHistoryCsvFailed = false,
   onExportHistoryCsv,
   onVideoNavigate,
 }: ChatHistoryViewProps) {
@@ -97,6 +99,7 @@ export function ChatHistoryView({
         </div>
       )}
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        {exportHistoryCsvFailed && <ErrorMessage message={t('chat.exportCsvFailed')} />}
         {historyLoading && (
           <LoadingSpinner />
         )}
