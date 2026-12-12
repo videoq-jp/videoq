@@ -1,5 +1,6 @@
 import { applicationTrafficPaused, migrationPausedResponse } from "./lib/migration-traffic";
 import { features } from "./lib/deployment";
+import { featureKillSwitchResponse } from "./lib/feature-kill-switch";
 import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -49,7 +50,9 @@ export function createApp() {
   app.use("*", corsMiddleware);
   app.use("*", async (c, next) => {
     const liveness = c.req.path === "/health" && ["GET", "HEAD"].includes(c.req.method);
-    if (!liveness && applicationTrafficPaused(c.env)) return migrationPausedResponse();
+    if (!liveness && applicationTrafficPaused(c.env)) return migrationPausedResponse(c.env);
+    const featurePaused = featureKillSwitchResponse(c.env, c.req.method, c.req.path);
+    if (featurePaused) return featurePaused;
     await next();
   });
 

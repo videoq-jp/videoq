@@ -7,6 +7,7 @@ import { getSafeNextPath } from './authRedirect';
 import { trackLandingEvent } from './landingAnalytics';
 import { API_URL } from './apiConfig';
 import { ApiError } from './api-error';
+import { reportServicePause } from './servicePause';
 import { createAppTrpcClient, TRPC_UNAUTHORIZED_EVENT } from './trpc';
 import { MULTIPART_UPLOAD_THRESHOLD, videoUploadContentType } from '@videoq/domain/video-upload';
 import { uploadMultipartFile } from './multipartUpload';
@@ -38,6 +39,10 @@ export interface ApiClientOptions {
   baseUrl?: string;
   fetchFn?: ApiFetch;
   onUnauthorized?: () => void | Promise<void>;
+  /** Direct storage upload (presigned PUT). Defaults to VITE_USE_S3_STORAGE. */
+  useS3?: boolean;
+  /** Factory for the XHR used by presigned PUT uploads (injectable for tests). */
+  createXhr?: () => XMLHttpRequest;
 }
 
 /** Strip trailing slashes from API paths (except root). Preserves query strings. */
@@ -58,12 +63,16 @@ export function apiPath(path: string): string {
 export class ApiClient {
   private baseUrl: string;
   private fetchFn: ApiFetch;
+  private useS3: boolean;
+  private createXhr: () => XMLHttpRequest;
   private onUnauthorized?: () => void | Promise<void>;
   private rpc: ReturnType<typeof createAppTrpcClient>;
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? API_URL).replace(/\/+$/, '');
     this.fetchFn = options.fetchFn ?? defaultFetch;
+    this.useS3 = options.useS3 ?? USE_S3_STORAGE;
+    this.createXhr = options.createXhr ?? (() => new XMLHttpRequest());
     this.onUnauthorized = options.onUnauthorized;
     this.rpc = createAppTrpcClient({
       baseUrl: this.baseUrl,
@@ -102,6 +111,7 @@ export class ApiClient {
   }
 
   private async handleError(response: Response): Promise<never> {
+    await reportServicePause(response);
     const errorData = (await response.json().catch(() => ({
       detail: response.statusText,
     }))) as unknown;
@@ -369,7 +379,7 @@ export class ApiClient {
     onProgress?: (percent: number) => void,
   ): Promise<void> {
     return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
+      const xhr = this.createXhr();
       xhr.open('PUT', url);
       xhr.setRequestHeader('Content-Type', contentType);
 
@@ -402,7 +412,7 @@ export class ApiClient {
   ): Promise<Video> {
     const contentType = videoUploadContentType(data.file);
     if (!contentType) throw new ApiError('Invalid video file type', 'INVALID_FILE_TYPE');
-    if (USE_S3_STORAGE) {
+    if (this.useS3) {
       return uploadPreparedFile({
         request: async () => {
           const { video, upload_url, multipart } = await this.rpc.videos.requestUpload.mutate({

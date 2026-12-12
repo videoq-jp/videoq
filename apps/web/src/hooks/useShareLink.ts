@@ -7,7 +7,7 @@ import { type Locale } from '@/i18n/config';
 import { handleAsyncError } from '@/lib/utils/errorHandling';
 import { appTrpcClient, trpc } from '@/lib/trpc';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
-import { useConfirm, useToast } from '@/components/common/feedback';
+import { useConfirm, useToast } from '@/lib/feedback';
 
 interface UseShareLinkReturn {
   shareLink: string | null;

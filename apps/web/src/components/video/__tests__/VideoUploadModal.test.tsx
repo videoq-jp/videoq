@@ -20,14 +20,22 @@ vi.mock('../VideoUploadFormFields', () => ({
 }))
 
 describe('VideoUploadModal', () => {
-  const baseHook = {
-    file: null,
+  const baseHook: ReturnType<typeof useVideoUpload> = {
     title: '',
     description: '',
     youtubeUrl: '',
-    sourceMode: 'file' as const,
+    sourceMode: 'file',
     tagIds: [],
     isUploading: false,
+    transcriptionLanguage: 'auto',
+    setTranscriptionLanguage: vi.fn(),
+    isCompressing: false,
+    compressionPreset: '1080p',
+    compressionSupported: false,
+    compressedSizes: null,
+    setCompressionPreset: vi.fn(),
+    cancelCompression: vi.fn(),
+    progress: 0,
     error: null,
     errorParams: {},
     warning: null,

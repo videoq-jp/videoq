@@ -1,3 +1,4 @@
+import { expectConsoleError } from '@test/console'
 import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ChatPanel } from '../ChatPanel'
@@ -73,7 +74,7 @@ describe('ChatPanel', () => {
     expect(container.querySelector('[data-chat-frame]')).toHaveAttribute('inert')
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(apiClient.chatStream).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'chat.history' })).toBeDisabled()
+    expect(screen.getByRole('tab', { name: 'chat.history' })).toBeDisabled()
     rerender(<ChatPanel courseId={7} />)
     expect(screen.getByLabelText('chat.placeholder')).toBe(input)
     expect(input).toBeEnabled()
@@ -735,6 +736,7 @@ describe('ChatPanel', () => {
   })
 
   it('should display error message when chat fails', async () => {
+    expectConsoleError()
     ;(apiClient.chatStream as any).mockImplementation(async function* () {
       throw new Error('Chat failed')
       yield // make it a generator

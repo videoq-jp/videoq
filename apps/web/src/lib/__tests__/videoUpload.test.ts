@@ -3,7 +3,7 @@ import type { Video } from '../api'
 
 const baseVideo: Video = {
   id: 42,
-  user: 1,
+  user: '1',
   file: null,
   source_type: 'uploaded',
   title: 'Video',

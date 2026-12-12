@@ -1,5 +1,7 @@
+import { trpcMock } from '@test/trpc'
+import type { VideoStatus } from '@videoq/trpc'
 import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import { QueryObserver, useQueryClient } from '@tanstack/react-query'
+import { QueryObserver, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import VideoDetailPage from '../VideoDetailPage'
 import { ApiError } from '@/lib/api'
 import { trpc } from '@/lib/trpc'
@@ -16,9 +18,9 @@ const mockVideo = {
   id: 1,
   title: 'Test Video',
   description: 'Test Description',
-  status: 'completed',
+  status: 'completed' as VideoStatus,
   file: 'test.mp4',
-  source_type: 'uploaded',
+  source_type: 'uploaded' as 'uploaded' | 'youtube',
   youtube_embed_url: null as string | null,
   uploaded_at: '2024-01-01T00:00:00Z',
   transcript: '1\n00:00:00,000 --> 00:00:05,000\nHello world',
@@ -91,7 +93,7 @@ describe('VideoDetailPage', () => {
     ['YOUTUBE_PROVIDER_UNAVAILABLE', 'temporary'], ['legacy error', 'unknown'],
   ])('explains YouTube failure %s and retries the same video', async (error_message, reason) => {
     mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message }
-    const retry = vi.fn().mockResolvedValue({ ...mockVideo, source_type: 'youtube', status: 'pending', error_message: '' })
+    const retry = trpcMock('videos.retryYoutube').mockResolvedValue({ ...mockVideo, source_type: 'youtube', status: 'pending', error_message: '' })
     globalThis.__setTrpcHandler('videos.retryYoutube', retry)
     render(<VideoDetailPage />)
     expect(await screen.findByText(`youtubeRecovery:${reason}`)).toBeInTheDocument()
@@ -102,7 +104,7 @@ describe('VideoDetailPage', () => {
   it('prevents duplicate retries while pending and allows retry after failure', async () => {
     mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message: 'YOUTUBE_AUTH_FAILED' }
     let fail!: (reason: Error) => void
-    const retry = vi.fn().mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject }))
+    const retry = trpcMock('videos.retryYoutube').mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject }))
       .mockResolvedValue({ ...mockVideo, status: 'pending' })
     globalThis.__setTrpcHandler('videos.retryYoutube', retry)
     render(<VideoDetailPage />)
@@ -123,6 +125,27 @@ describe('VideoDetailPage', () => {
     expect(screen.queryByText(/videos.detail.visual.progress/)).not.toBeInTheDocument()
     expect(screen.queryByText(`videos.detail.visual.${status}`)).not.toBeInTheDocument()
     expect(screen.getByText('Hello world')).toBeInTheDocument()
+  })
+
+  it('switches between the video and transcript on a narrow viewport', () => {
+    const width = window.innerWidth
+    window.innerWidth = 375
+    try {
+      render(<VideoDetailPage />)
+      const videoTab = screen.getByRole('tab', { name: 'videos.detail.video' })
+      const transcriptTab = screen.getByRole('tab', { name: 'videos.detail.transcriptSection' })
+      expect(videoTab).toHaveAttribute('aria-selected', 'true')
+      expect(transcriptTab).toHaveAttribute('aria-selected', 'false')
+
+      fireEvent.click(transcriptTab)
+      expect(transcriptTab).toHaveAttribute('aria-selected', 'true')
+      expect(videoTab).toHaveAttribute('aria-selected', 'false')
+
+      fireEvent.click(videoTab)
+      expect(videoTab).toHaveAttribute('aria-selected', 'true')
+    } finally {
+      window.innerWidth = width
+    }
   })
 
   it('should render video title', () => {
@@ -158,7 +181,7 @@ describe('VideoDetailPage', () => {
 
   it.each([false, true])('finishes deleting the original video without redirecting after leaving=%s', async leave => {
     let finishDelete!: () => void
-    videoTrpcMocks.delete.mockImplementation(() => new Promise<void>(resolve => { finishDelete = resolve }))
+    videoTrpcMocks.delete.mockImplementation(() => new Promise<{ success: true }>(resolve => { finishDelete = () => resolve({ success: true }) }))
     const navigate = useI18nNavigate() as ReturnType<typeof vi.fn>
     const { result } = renderHook(() => useQueryClient())
     const key = trpc.videos.get.queryKey({ id: 1 })
@@ -236,7 +259,7 @@ describe('VideoDetailPage - Edit modal', () => {
       trpc.courses.get.queryKey({ id: 2 }),
     ]
     const fetches = keys.map(() => vi.fn(async () => ({ cached: true })))
-    const unsubscribes = keys.map((queryKey, index) => {
+    const unsubscribes = keys.map((queryKey: QueryKey, index) => {
       result.current.setQueryData(queryKey, { cached: true })
       return new QueryObserver(result.current, {
         queryKey,
@@ -418,6 +441,42 @@ describe('VideoDetailPage - Transcript save error', () => {
 
     expect(screen.queryByText('Transcript must be in valid SRT format.')).not.toBeInTheDocument()
   })
+
+  it('sends the edit base so the server can reject a stale overwrite', async () => {
+    videoTrpcMocks.update.mockResolvedValue({ ...mockVideo, transcript: 'Edited' })
+    render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Edited' } })
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+    await waitFor(() => expect(videoTrpcMocks.update).toHaveBeenCalledWith(
+      { id: mockVideo.id, transcript: 'Edited', expectedTranscript: mockVideo.transcript },
+    ))
+  })
+
+  it('does not overwrite a transcript that was refetched with newer text while editing', () => {
+    const view = render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+
+    mockUseVideoReturn = { video: { ...mockVideo, transcript: 'Newer server transcript' }, isLoading: false, error: null }
+    view.rerender(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+
+    expect(screen.getByText('videos.detail.transcriptConflict')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+    expect(videoTrpcMocks.update).not.toHaveBeenCalled()
+  })
+
+  it('reports a server-side transcript conflict without leaving edit mode', async () => {
+    videoTrpcMocks.update.mockRejectedValue(new ApiError('The transcript was changed after editing started', 'CONFLICT'))
+    render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+
+    expect(await screen.findByText('videos.detail.transcriptConflict')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+  })
 })
 
 describe('VideoDetailPage - Transcript and playback', () => {
@@ -451,7 +510,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
     }
     expect(videoTrpcMocks.update.mock.calls.map(([input]) => input)).toEqual([
-      { id: 1, transcript: '' }, { id: 1, transcript },
+      { id: 1, transcript: '', expectedTranscript: transcript }, { id: 1, transcript, expectedTranscript: '' },
     ])
     expect(screen.getByText('First segment')).toBeInTheDocument()
   })
@@ -497,7 +556,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
 
   it('closes an unchanged transcript without updating or refetching cached data', async () => {
     const { result } = renderHook(() => useQueryClient())
-    const queryKey = trpc.courses.get.queryKey({ id: 2 })
+    const queryKey: QueryKey = trpc.courses.get.queryKey({ id: 2 })
     const fetch = vi.fn(async () => ({ cached: true }))
     result.current.setQueryData(queryKey, { cached: true })
     const unsubscribe = new QueryObserver(result.current, {
@@ -526,7 +585,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
 
     await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
-    expect(videoTrpcMocks.update).toHaveBeenCalledExactlyOnceWith({ id: 1, transcript: editedTranscript })
+    expect(videoTrpcMocks.update).toHaveBeenCalledExactlyOnceWith({ id: 1, transcript: editedTranscript, expectedTranscript: transcript })
   })
 
   it('keeps the selected subtitle attached to the same segment when the search changes', () => {

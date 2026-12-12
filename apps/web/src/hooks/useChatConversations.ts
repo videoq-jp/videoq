@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { appTrpcClient, trpc } from '@/lib/trpc';
-import { useConfirm } from '@/components/common/feedback';
+import { useConfirm } from '@/lib/feedback';
 import type { Message } from './useChatMessages';
 import {
   restoreConversationSelection, rememberConversation, forgetConversation,

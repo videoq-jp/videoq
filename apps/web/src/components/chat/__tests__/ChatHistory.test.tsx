@@ -1,3 +1,5 @@
+import { expectConsoleError } from '@test/console'
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { RpcOutputMap } from '@videoq/trpc';
@@ -9,7 +11,7 @@ const input = { courseId: 7, limit: 100, offset: 0 };
 const historyKey = trpc.chat.history.queryKey(input);
 const history: RpcOutputMap['chat.history'] = {
   data: [{ id: 42, course: 7, question: 'Saved question', answer: { segments: [{ text: 'Saved answer', sourceIds: [] }], sources: [] },
-    is_shared_origin: false, created_at: '2026-09-23T00:00:00Z', feedback: null }],
+    is_shared_origin: false, created_at: '2026-09-23T00:00:00Z', feedback: null, asked_by: null }],
   meta: { total: 1, limit: 100, offset: 0 },
 };
 function deferred<T>() {
@@ -20,7 +22,7 @@ function deferred<T>() {
 }
 
 function openHistory() {
-  fireEvent.click(screen.getByRole('button', { name: 'chat.history' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'chat.history' }));
 }
 
 function expectHistory() {
@@ -31,7 +33,7 @@ function expectHistory() {
 }
 
 describe('chat history loading and export', () => {
-  const readHistory = vi.fn();
+  const readHistory = trpcMock('chat.history');
 
   beforeEach(() => {
     readHistory.mockReset().mockResolvedValue(history);
@@ -69,6 +71,7 @@ describe('chat history loading and export', () => {
   });
 
   it('shows an initial history error', async () => {
+    expectConsoleError()
     readHistory.mockRejectedValue(new Error('History failed'));
     render(<ChatPanel courseId={7} />);
     openHistory();
@@ -78,6 +81,7 @@ describe('chat history loading and export', () => {
 
 
   it.each(['success', 'error'] as const)('keeps cached history mounted during a background refresh ending in %s', async (outcome) => {
+    expectConsoleError()
     const { result } = renderHook(() => useQueryClient());
     render(<ChatPanel courseId={7} />);
     openHistory();

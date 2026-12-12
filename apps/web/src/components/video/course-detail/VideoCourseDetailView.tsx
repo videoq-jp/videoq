@@ -53,6 +53,7 @@ import { CourseParticipantsDialog } from './CourseParticipantsDialog';
 import { SortableVideoItem } from './SortableVideoItem';
 import { PickFromLibraryDialog } from './PickFromLibraryDialog';
 import { ShareLinkDialog } from './ShareLinkDialog';
+import { VIEWER_GRID_CLASS } from '@/components/layout/layoutTokens';
 
 interface VideoCourseDetailViewProps {
   course: VideoCourse | null;
@@ -412,7 +413,7 @@ export function VideoCourseDetailView({
 
             {deleteError ? <div className="shrink-0"><ErrorMessage message={deleteError} /></div> : null}
 
-            <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(22rem,3fr)]">
+            <main className={VIEWER_GRID_CLASS}>
               <div ref={playerRef} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
                 {course ? <GroupPlayerPanel
                   selectedVideo={selectedVideo}

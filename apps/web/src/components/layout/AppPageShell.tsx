@@ -7,7 +7,8 @@ interface AppPageShellProps {
   activePage?: ActivePage;
   children: ReactNode;
   contentClassName?: string;
-  variant?: 'standard' | 'workspace' | 'viewer';
+  /** `viewer` renders children only: the viewer screens own their full-height layout. */
+  variant?: 'standard' | 'viewer';
 }
 
 export function AppPageShell({
@@ -18,19 +19,13 @@ export function AppPageShell({
 }: AppPageShellProps) {
   if (variant === 'viewer') return <>{children}</>;
 
-  const mainClassName = variant === 'workspace'
-    ? 'flex w-full flex-1 flex-col'
-    : `mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${contentClassName}`;
-
   return (
-    <div
-      className={`flex min-h-screen flex-col text-solid-gray-800 ${variant === 'standard' ? 'bg-background' : 'bg-solid-gray-50'}`}
-    >
+    <div className="flex min-h-screen flex-col bg-background text-solid-gray-800">
       <AppNav activePage={activePage} />
-      <main className={mainClassName}>
+      <main className={`mx-auto w-full flex-1 pb-36 pt-12 lg:pt-20 ${contentClassName}`}>
         {children}
       </main>
-      {variant === 'standard' && <AppFooter />}
+      <AppFooter />
     </div>
   );
 }

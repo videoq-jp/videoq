@@ -33,6 +33,22 @@ export default defineConfig([
     },
   },
   {
+    // hooks and lib sit below components: they must not import UI modules (data flows up via hooks).
+    files: ['src/hooks/**/*.{ts,tsx}', 'src/lib/**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/AppNav', '**/AppNav.*', '**/AppFooter', '**/AppFooter.*', '**/AppPageShell', '**/AppPageShell.*', '**/AuthLayout', '**/AuthLayout.*', '**/AuthPageFooter', '**/AuthPageFooter.*', '**/AppRouteLayout', '**/AppRouteLayout.*', '**/RouteContent', '**/RouteContent.*'],
+          message: 'Layouts belong to parent routes in App.tsx. Pages must render content only so loading and errors cannot remove navigation.',
+        }, {
+          group: ['@/components', '@/components/**', '**/components', '**/components/**'],
+          message: 'hooks and lib must not depend on components. Move shared logic into hooks/lib instead.',
+        }],
+      }],
+    },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
     rules: {
@@ -127,6 +143,29 @@ export default defineConfig([
     files: ['vitest.setup.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    // vitest.config.ts runs `*.test.ts` in node and `*.test.tsx` in jsdom.
+    // A test that needs the DOM must be named `.test.tsx`.
+    files: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{
+        group: ['@testing-library/*', '@test/console'],
+        message: 'DOM tests run in jsdom only when named *.test.tsx.',
+      }] }],
+      'no-restricted-globals': ['error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'HTMLElement', 'Element', 'location'].map(name => ({
+          name, message: '*.test.ts runs in node. Rename the test to *.test.tsx to use the DOM.',
+        })),
+      ],
+    },
+  },
+  {
+    // The environment is chosen by file name, not per-file control comments.
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'no-warning-comments': ['error', { terms: ['@vitest-environment'], location: 'start' }],
     },
   },
 ])

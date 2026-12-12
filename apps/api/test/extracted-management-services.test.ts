@@ -179,6 +179,17 @@ describe("video management workflows", () => {
     expect(deps.dispatch).not.toHaveBeenCalled();
   });
 
+  it("reports a stale transcript base as a conflict without reindexing", async () => {
+    const { deps, service } = videoFixture();
+    deps.update.mockResolvedValue({ conflict: true });
+    expect(
+      await service.patchUserVideo(3, "owner", { transcript: "mine" }, { expectedTranscript: "old" }),
+    ).toEqual({ conflict: true });
+    expect(deps.update).toHaveBeenCalledWith(3, "owner", { transcript: "mine" }, { expectedTranscript: "old" });
+    expect(deps.dispatch).not.toHaveBeenCalled();
+    expect(deps.mapDetail).not.toHaveBeenCalled();
+  });
+
   it("retains atomic deletion and only dispatches after a successful commit", async () => {
     const { deps, service } = videoFixture();
     expect(await service.deleteUserVideo(3, "owner")).toEqual({ ok: true });

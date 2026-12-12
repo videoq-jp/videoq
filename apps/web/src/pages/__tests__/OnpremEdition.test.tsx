@@ -1,3 +1,4 @@
+import { userFixture } from '@test/fixtures';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import LoginPage from '../OnpremLoginPage';
@@ -14,7 +15,7 @@ vi.mock('@/lib/deployment', () => ({ isOnprem: true, features: {
 
 beforeEach(() => {
   globalThis.__setMockAuthSession({ user: { id: "1", name: "operator" } });
-  globalThis.__setTrpcHandler('account.me', async () => ({ id: '1', username: 'operator', email: 'operator@example.test', is_admin: true }));
+  globalThis.__setTrpcHandler('account.me', async () => userFixture({ username: 'operator', email: 'operator@example.test', is_admin: true }));
   globalThis.__setTrpcHandler('account.integrationApiKeys', async () => []);
   globalThis.__setTrpcHandler('account.connectedApps', async () => []);
 });
@@ -101,11 +102,11 @@ describe('on-prem user flows', () => {
     }
   });
   it('issues and reissues a course invitation as a private link without mail delivery controls', async () => {
-    const pending = { id: 7, email: 'member@example.test', status: 'pending', delivery_status: 'queued',
+    const pending = { id: 7, email: 'member@example.test', status: 'pending' as const, delivery_status: 'queued' as const,
       expires_at: '2026-10-30T00:00:00Z', created_at: '2026-10-23T00:00:00Z', last_sent_at: null, send_attempts: 0 };
     globalThis.__setTrpcHandler('courseMemberships.participants', async () => ({ invitations: [pending], members: [] }));
-    const invite = vi.fn(async () => ({ results: [{ email: 'new@example.test', status: 'queued', invitation_url: 'https://intranet.test/course-invitations/initial' }] }));
-    const reissue = vi.fn(async () => ({ invitation_url: 'https://intranet.test/course-invitations/renewed' }));
+    const invite = vi.fn(async () => ({ results: [{ email: 'new@example.test', status: 'queued' as const, invitation_url: 'https://intranet.test/course-invitations/initial' }] }));
+    const reissue = vi.fn(async () => ({ delivery_status: 'queued' as const, invitation_url: 'https://intranet.test/course-invitations/renewed' }));
     globalThis.__setTrpcHandler('courseMemberships.invite', invite);
     globalThis.__setTrpcHandler('courseMemberships.resend', reissue);
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);

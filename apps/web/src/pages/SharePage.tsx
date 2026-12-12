@@ -21,6 +21,7 @@ import { useMobileTab } from '@/hooks/useMobileTab';
 import { useSharedCourseQuery } from '@/hooks/useSharePageData';
 import { useI18nNavigate } from '@/lib/i18n';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
+import { VIEWER_GRID_CLASS, VIEWER_PLAYER_FRAME_CLASS } from '@/components/layout/layoutTokens';
 
 // ── Video list item ───────────────────────────────────────────────────────────
 
@@ -132,11 +133,11 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
 
       {intro ? <div className="max-h-[22dvh] shrink-0 overflow-y-auto border-b border-solid-gray-420 px-4 py-1 lg:px-6 lg:py-2">{intro}</div> : null}
 
-      <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(22rem,3fr)]">
+      <main className={VIEWER_GRID_CLASS}>
         {/* LEFT: player, then details that scroll under it */}
         <section ref={contentRef} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
           {isLoading ? <ViewerPlayerLoading expanded={playerExpanded} onExpandedChange={setPlayerExpanded} /> : <ViewerPlayerFrame title={selectedVideo?.title ?? t('videos.shared.playerPlaceholder')} expanded={playerExpanded} onExpandedChange={setPlayerExpanded}>
-          <div className="flex aspect-video max-h-[clamp(4rem,calc(100dvh-27rem),28dvh)] w-full items-center justify-center bg-black lg:max-h-[72dvh]">
+          <div className={`flex items-center justify-center bg-black ${VIEWER_PLAYER_FRAME_CLASS}`}>
             {selectedVideo ? (
               selectedVideo.source_type === 'youtube' && selectedVideo.youtube_embed_url ? (
                 <iframe
@@ -175,9 +176,10 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
           <div className="relative min-h-0 flex-1">
             {isMobile && <div {...panelProps('details')}><div className="min-h-0 flex-1 overflow-y-auto">{learningDetails}</div></div>}
             <div {...panelProps('videos')}>
-              <p className="shrink-0 px-4 pt-3 text-dns-14N-130 text-solid-gray-600">
+              {/* InlineLoading renders a <div>, which is invalid inside <p>. */}
+              <div className="shrink-0 px-4 pt-3 text-dns-14N-130 text-solid-gray-600">
                 {isLoading ? <InlineLoading /> : t('videos.courseDetail.videoCount', { count: course?.videos?.length ?? 0 })}
-              </p>
+              </div>
               <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
                 {isLoading ? <div className="flex h-full items-center justify-center"><InlineLoading /></div> : course?.videos && course.videos.length > 0 ? (
                   course.videos.map((video) => (

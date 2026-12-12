@@ -463,6 +463,7 @@
       "transcriptSection": "Transcript",
       "editTranscriptButton": "Edit",
       "saveTranscriptButton": "Save transcript",
+      "transcriptConflict": "The transcript was updated while you were editing. Copy your changes if needed, cancel, and edit the latest version.",
       "transcriptSearchPlaceholder": "Search...",
       "statusSection": "Status",
       "transcriptNotFound": "No results found",
@@ -483,7 +484,8 @@
         "indexing": "Building index...",
         "error": "Transcription failed",
         "unavailable": "No transcript yet"
-      }
+      },
+      "mobileTabsLabel": "Video and transcript"
     },
     "courses": {
       "title": "Courses",
@@ -894,7 +896,8 @@
     "errorRateLimited": "Too many questions in a short time. Please try again a little later.",
     "citationGroup": "Sources ({{count}})",
     "showSuggestions": "Show example questions",
-    "hideSuggestions": "Hide example questions"
+    "hideSuggestions": "Hide example questions",
+    "tabsLabel": "Chat view"
   },
   "validation": {
     "required": "This field is required"
@@ -1480,5 +1483,15 @@
     "empty": "No questions yet. Be the first to ask.",
     "previous": "Previous",
     "next": "Next"
+  },
+  "servicePause": {
+    "service": {
+      "preventive": "VideoQ is temporarily stopped as a security precaution. This is not because of a confirmed attack or unauthorized access. Your saved data is kept as is. We will announce when we expect to resume.",
+      "maintenance": "VideoQ is temporarily unavailable for maintenance. Your saved data is kept as is. Please try again later."
+    },
+    "feature": {
+      "upload": "Video uploads are temporarily stopped as a security precaution. Other features, such as watching videos and chat, remain available. We will announce when we expect to resume.",
+      "chat": "Questions to the AI chat are temporarily stopped as a security precaution. Other features, such as watching videos, remain available. We will announce when we expect to resume."
+    }
   }
 }

@@ -8,11 +8,10 @@ import jaTranslation from '@/i18n/locales/ja/translation.json'
 import enTagEditing from '@/i18n/locales/en/tagEditing.json'
 import jaTagEditing from '@/i18n/locales/ja/tagEditing.json'
 
-const i18nMock = vi.hoisted(() => ({
-    language: 'en',
-    t: vi.fn(),
-    changeLanguage: vi.fn(),
-}))
+const i18nMock = vi.hoisted(() => {
+  const state: { language: 'en' | 'ja' } = { language: 'en' }
+  return Object.assign(state, { t: vi.fn(), changeLanguage: vi.fn() })
+})
 
 const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefined => {
     if (key.startsWith('tagEditing:')) return ({ en: enTagEditing, ja: jaTagEditing }[language] as Record<string, string>)[key.split(':')[1]]
@@ -61,8 +60,8 @@ describe('TagManagementModal', () => {
     const mockDeleteTag = vi.fn()
     const mockRenameTag = vi.fn()
     const mockTags = [
-        { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01' },
-        { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02' },
+        { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01', video_count: 0 },
+        { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02', video_count: 0 },
     ]
 
     beforeEach(() => {
@@ -270,7 +269,7 @@ describe('TagManagementModal', () => {
     it('focuses a deletion error outside the list after the pending state ends', () => {
         const { rerender } = render(<TagManagementModal isOpen onClose={vi.fn()} />)
         fireEvent.click(screen.getByTestId('delete-tag-1'))
-        vi.mocked(useTags).mockReturnValue({ tags: mockTags, deleteTag: mockDeleteTag, deletingTagId: null, error: 'Failed to delete tag' } as ReturnType<typeof useTags>)
+        vi.mocked(useTags).mockReturnValue({ tags: mockTags, deleteTag: mockDeleteTag, deletingTagId: null, error: 'Failed to delete tag' } as unknown as ReturnType<typeof useTags>)
         rerender(<TagManagementModal isOpen onClose={vi.fn()} />)
         expect(screen.getByRole('alert').closest('[tabindex="-1"]')).toHaveFocus()
         expect(screen.getByTestId('confirm-delete-1')).toBeEnabled()

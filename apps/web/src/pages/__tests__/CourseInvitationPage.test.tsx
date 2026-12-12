@@ -1,12 +1,13 @@
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
 import { useI18nNavigate } from '@/lib/i18n';
 import CourseInvitationPage from '../CourseInvitationPage';
 
-const getInvitation = vi.fn();
-const acceptInvitation = vi.fn();
-const declineInvitation = vi.fn();
+const getInvitation = trpcMock('courseMemberships.preview');
+const acceptInvitation = trpcMock('courseMemberships.accept');
+const declineInvitation = trpcMock('courseMemberships.decline');
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual('react-router');
@@ -116,7 +117,7 @@ describe('CourseInvitationPage', () => {
     let finish!: () => void;
     acceptInvitation.mockImplementationOnce(() => new Promise(resolve => { finish = () => resolve({ course_id: 12, status: 'accepted' }); }));
     const { result } = renderHook(() => useQueryClient());
-    const courseLists = [trpc.courses.list.queryKey(), trpc.courses.list.infiniteQueryKey({ limit: 24 })];
+    const courseLists: QueryKey[] = [trpc.courses.list.queryKey(), trpc.courses.list.infiniteQueryKey({ limit: 24 })];
     for (const key of courseLists) result.current.setQueryData(key, { cached: true });
     const navigate = useI18nNavigate() as ReturnType<typeof vi.fn>;
     const { unmount } = render(<CourseInvitationPage />);
@@ -132,7 +133,7 @@ describe('CourseInvitationPage', () => {
 
   it('does not refresh course lists when declining an invitation', async () => {
     const { result } = renderHook(() => useQueryClient());
-    const key = trpc.courses.list.queryKey();
+    const key: QueryKey = trpc.courses.list.queryKey();
     result.current.setQueryData(key, { cached: true });
     render(<CourseInvitationPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'courseInvitation.decline' }));

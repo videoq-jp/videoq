@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Video } from '@/lib/api';
 import YoutubeRecoveryContent from './YoutubeRecoveryContent';
@@ -16,7 +17,7 @@ it('distinguishes an automatic retry from stopped recovery and explains addition
 });
 it('blocks manual retry during cooldown and enables it when the interval expires', async () => {
   vi.useFakeTimers();
-  const retry = vi.fn();
+  const retry = trpcMock('videos.retryYoutube');
   globalThis.__setTrpcHandler('videos.retryYoutube', retry);
   render(<YoutubeRecoveryContent video={{ ...video, youtube_recovery: { ...video.youtube_recovery!, manual_retry_available_at: Date.now() + 2000 } }} />);
   const button = screen.getByRole('button', { name: 'youtubeRecovery:retry' });
@@ -34,7 +35,7 @@ it('keeps the retry action after admission failure', async () => {
   expect(screen.getByRole('button', { name: 'youtubeRecovery:retry' })).toBeEnabled();
 });
 it('announces acceptance separately from processing success', async () => {
-  const retry = vi.fn().mockResolvedValue({ ...video, status: 'pending', error_message: '' });
+  const retry = trpcMock('videos.retryYoutube').mockResolvedValue({ ...video, status: 'pending', error_message: '' });
   globalThis.__setTrpcHandler('videos.retryYoutube', retry);
   render(<YoutubeRecoveryContent video={video} />);
   fireEvent.click(screen.getByRole('button', { name: 'youtubeRecovery:retry' }));
