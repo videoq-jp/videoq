@@ -182,9 +182,17 @@ export async function planInitialSceneSearch(params: {
     plan.requested_video = latestQuestion;
     plan.video_ids = null;
   }
+  // "this video" with nothing established earlier has exactly one possible
+  // referent when the authorized scope is a single video.
+  const soleVideoReference = videoReference && !courseWide && !selectedIds.length && !quotedTitles.length
+    && previousScope === undefined && requestedPosition === null && requestedLecture === null
+    && params.allowedVideoIds.length === 1;
   if (selectedIds.length) {
     // A planner cannot erase or broaden a selection established by the request.
     plan.video_ids = selectedIds;
+  } else if (soleVideoReference) {
+    plan.requested_video = null;
+    plan.video_ids = [params.allowedVideoIds[0]];
   } else if (!quotedTitles.length && refersToPrevious && previousScope !== undefined && requestedPosition === null && requestedLecture === null) {
     if ((videoReference && previousScope === null) || previousScope?.some(id => !params.allowedVideoIds.includes(id))) fail();
     plan.video_ids = previousScope;

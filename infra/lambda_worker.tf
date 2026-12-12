@@ -24,7 +24,7 @@ data "aws_iam_policy_document" "worker_permissions" {
     resources = concat([
       aws_ssm_parameter.app.arn,
       ], var.env_name == "prod" ? [] : [
-      "${trimsuffix(aws_ssm_parameter.db.arn, "/db")}/worker-db",
+      "${trimsuffix(aws_ssm_parameter.app.arn, "/app")}/worker-db",
     ])
   }
 

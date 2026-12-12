@@ -23,9 +23,14 @@ const actions = new Set(["claim", "complete", "fail", "heartbeat", "enqueue"]);
 const encoder = new TextEncoder();
 
 /** Sign the exact bytes, audience and operation. Credentials expire after 60s;
- * replays are fenced by the job identity and repository lease token. */
-export async function verifyWorkerRequest(request: Request, secret: string | undefined, body: string, now = Date.now()): Promise<boolean> {
-  if (!secret || encoder.encode(secret).length < 32) return false;
+ * replays are fenced by the job identity and repository lease token.
+ * `secrets` may list the current key and an optional previous key so the shared
+ * secret can be rotated without downtime; each key is checked with HMAC verify
+ * (constant time) and keys shorter than 32 bytes are ignored. */
+export async function verifyWorkerRequest(request: Request, secrets: string | undefined | readonly (string | undefined)[], body: string, now = Date.now()): Promise<boolean> {
+  const candidates: readonly (string | undefined)[] = typeof secrets === "string" || secrets === undefined ? [secrets] : secrets;
+  const keys = candidates.filter((secret): secret is string => !!secret && encoder.encode(secret).length >= 32);
+  if (!keys.length) return false;
   const timestamp = request.headers.get("x-videoq-worker-timestamp") ?? "";
   const signature = request.headers.get("x-videoq-worker-signature") ?? "";
   if (!/^\d{10}$/.test(timestamp) || !/^[a-f0-9]{64}$/.test(signature)) return false;
@@ -33,10 +38,20 @@ export async function verifyWorkerRequest(request: Request, secret: string | und
   if (age < -5 || age > 60) return false;
   const url = new URL(request.url);
   if (url.search) return false;
-  const message = `videoq-worker-v1\n${timestamp}\n${request.method}\n${url.origin}\n${url.pathname}\n${body}`;
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const message = encoder.encode(`videoq-worker-v1\n${timestamp}\n${request.method}\n${url.origin}\n${url.pathname}\n${body}`);
   const bytes = Uint8Array.from(signature.match(/../g)!, value => parseInt(value, 16));
-  return crypto.subtle.verify("HMAC", key, bytes, encoder.encode(message));
+  let verified = false;
+  for (const secret of keys) {
+    const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    // Check every key so timing does not reveal which key matched.
+    if (await crypto.subtle.verify("HMAC", key, bytes, message)) verified = true;
+  }
+  return verified;
+}
+
+/** The current key first, then the optional key kept only during rotation. */
+export function workerSecrets(env: { WORKER_INTERNAL_API_SECRET?: string; WORKER_INTERNAL_API_SECRET_PREVIOUS?: string }): (string | undefined)[] {
+  return [env.WORKER_INTERNAL_API_SECRET, env.WORKER_INTERNAL_API_SECRET_PREVIOUS];
 }
 
 export const workerInternalRoutes = new Hono<AppEnv>();
@@ -46,7 +61,7 @@ workerInternalRoutes.post("/jobs/:action", async c => {
   const action = c.req.param("action");
   if (!actions.has(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) {
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) {
     return c.json({ error: "UNAUTHORIZED" }, 401);
   }
   let input: unknown;
@@ -104,7 +119,7 @@ workerInternalRoutes.post("/scene-index/:action", async c => {
   const action = c.req.param("action");
   if (!["source", "start", "stage", "publish", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   // Arm before mutations so a dropped request cannot strand durable index tasks.
@@ -144,7 +159,7 @@ workerInternalRoutes.use("/processing/*", bodyLimit({ maxSize: 8192, onError: c 
 workerInternalRoutes.post("/processing/reserve", async c => {
   c.header("Cache-Control", "no-store");
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   const parsed = sourceRequest.extend({ seconds: z.number().int().positive().max(2_147_483_647) }).strict().safeParse(input);
@@ -165,7 +180,7 @@ workerInternalRoutes.post("/transcription/:action", async c => {
   const action = c.req.param("action");
   if (!["source", "begin", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   if (action === "source") {
@@ -207,7 +222,7 @@ workerInternalRoutes.post("/checkpoints/:action", async c => {
   const action = c.req.param("action");
   if (!["load", "initialize", "pending", "state", "save", "failure", "segments", "reject", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   if (action === "load") {
@@ -268,7 +283,7 @@ workerInternalRoutes.post("/visual/:action", async c => {
   const action = c.req.param("action");
   if (!["load", "initialize", "pending", "chunks", "publish", "ready", "failure", "begin-object"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   if (action === "load") {
@@ -323,7 +338,7 @@ workerInternalRoutes.use("/reindex/*",bodyLimit({maxSize:8192,onError:c=>c.json(
 workerInternalRoutes.post("/reindex/page",async c=>{
   c.header("Cache-Control","no-store");
   const body=await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw,c.env.WORKER_INTERNAL_API_SECRET,body)) return c.json({error:"UNAUTHORIZED"},401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env),body)) return c.json({error:"UNAUTHORIZED"},401);
   let input:unknown;
   try {input=JSON.parse(body);} catch {return c.json({error:"INVALID_REQUEST"},400);}
   const parsed=z.object({afterId:z.number().int().nonnegative().safe(),dimensions:z.union([z.literal(768),z.literal(1536)]),
@@ -337,7 +352,7 @@ const accountDeletionRequest=lease.extend({userId:z.string().min(1).max(128)}).s
 workerInternalRoutes.use('/account-delete/*',bodyLimit({maxSize:8192,onError:c=>c.json({error:'BODY_TOO_LARGE'},413)}));
 workerInternalRoutes.post('/account-delete/step',async c=>{
  c.header('Cache-Control','no-store');const body=await c.req.text();
- if(!await verifyWorkerRequest(c.req.raw,c.env.WORKER_INTERNAL_API_SECRET,body))return c.json({error:'UNAUTHORIZED'},401);
+ if(!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env),body))return c.json({error:'UNAUTHORIZED'},401);
  let value:unknown;try{value=JSON.parse(body);}catch{return c.json({error:'INVALID_REQUEST'},400);}
  const parsed=accountDeletionRequest.safeParse(value);if(!parsed.success)return c.json({error:'INVALID_REQUEST'},400);
  const {stepWorkerAccountDeletion}=await import('../../persistence/factory');
@@ -353,7 +368,7 @@ workerInternalRoutes.use("/embeddings/*", bodyLimit({ maxSize: 1_900_000, onErro
 workerInternalRoutes.post("/embeddings/generate", async c => {
   c.header("Cache-Control", "no-store");
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   const parsed = z.object({
@@ -380,7 +395,7 @@ workerInternalRoutes.use("/audio/*", bodyLimit({ maxSize: 4_100_000, onError: c 
 workerInternalRoutes.post("/audio/transcribe", async c => {
   c.header("Cache-Control", "no-store");
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   const parsed = transcriptionAudioRequest.safeParse(input);

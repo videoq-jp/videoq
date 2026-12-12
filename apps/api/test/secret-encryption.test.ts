@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDecipheriv } from "node:crypto";
-import { decryptUserSecret, decryptServerSecret, encryptServerSecret, encryptUserSecret, hasSecretEncryptionKey } from "../src/lib/secret-encryption";
+import { decryptUserSecret, decryptServerSecret, decryptWithKeySlot, encryptServerSecret, encryptUserSecret, hasSecretEncryptionKey } from "../src/lib/secret-encryption";
 import type { Bindings } from "../src/types/bindings";
 
 const key = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)))
@@ -45,7 +45,7 @@ describe("server secret encryption", () => {
     expect(await decryptServerSecret(env, value, "lti-keys")).toBe("private signing material");
     await expect(decryptServerSecret(env, value, "another-purpose")).rejects.toThrow("could not be decrypted");
     await expect(decryptServerSecret(env, value, "")).rejects.toThrow("could not be decrypted");
-    await expect(decryptServerSecret({ USER_SECRET_ENCRYPTION_KEY: Buffer.alloc(32, 8).toString("base64url") } as Bindings, value, "lti-keys")).rejects.toThrow("could not be decrypted");
+    await expect(decryptServerSecret({ USER_SECRET_ENCRYPTION_KEY: Buffer.alloc(32, 8).toString("base64url") }, value, "lti-keys")).rejects.toThrow("could not be decrypted");
   });
   it("does not accept a user-secret envelope as a server signing key", async () => {
     const userValue = await encryptUserSecret(env, "private signing material");
@@ -72,4 +72,28 @@ it('decrypts existing user envelopes internally and rejects tampering without ex
   const tampered = Buffer.from(payload, 'base64url'); tampered[0] ^= 1;
   await expect(decryptUserSecret(env, `${version}.${nonce}.${tampered.toString('base64url')}`)).rejects.toThrow('User secret could not be decrypted');
   await expect(decryptUserSecret(env, await encryptServerSecret(env, 'private-secret-canary', 'other-purpose'))).rejects.toThrow('User secret could not be decrypted');
+});
+
+describe('key rotation fallback', () => {
+  const next = Buffer.alloc(32, 9).toString('base64url');
+  const rotating = { USER_SECRET_ENCRYPTION_KEY: next, USER_SECRET_ENCRYPTION_KEY_PREVIOUS: key };
+  it('decrypts previous-key envelopes while always encrypting with the current key', async () => {
+    const oldUser = await encryptUserSecret(env, 'u'), oldServer = await encryptServerSecret(env, 's', 'p');
+    await expect(decryptUserSecret({ USER_SECRET_ENCRYPTION_KEY: next }, oldUser)).rejects.toThrow();
+    expect(await decryptUserSecret(rotating, oldUser)).toBe('u');
+    expect(await decryptServerSecret(rotating, oldServer, 'p')).toBe('s');
+    expect(await decryptWithKeySlot(rotating, oldServer, 'p')).toEqual({ plaintext: 's', slot: 'previous' });
+    const fresh = await encryptServerSecret(rotating, 's', 'p');
+    expect(await decryptWithKeySlot(rotating, fresh, 'p')).toEqual({ plaintext: 's', slot: 'current' });
+    await expect(decryptServerSecret(env, fresh, 'p')).rejects.toThrow();
+  });
+  it('keeps purpose binding when falling back to the previous key', async () => {
+    const oldServer = await encryptServerSecret(env, 's', 'p');
+    await expect(decryptServerSecret(rotating, oldServer, 'other')).rejects.toThrow('Server secret could not be decrypted');
+    await expect(decryptUserSecret(rotating, oldServer)).rejects.toThrow('User secret could not be decrypted');
+  });
+  it('treats an empty previous key as absent', async () => {
+    const value = await encryptUserSecret(env, 'u');
+    expect(await decryptUserSecret({ USER_SECRET_ENCRYPTION_KEY: key, USER_SECRET_ENCRYPTION_KEY_PREVIOUS: '' }, value)).toBe('u');
+  });
 });

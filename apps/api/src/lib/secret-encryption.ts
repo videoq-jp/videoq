@@ -21,16 +21,54 @@ export function hasSecretEncryptionKey(env: Partial<Pick<Bindings, "USER_SECRET_
   } catch { return false; }
 }
 
-async function encryptionKey(env: Bindings, usages: ("encrypt" | "decrypt")[] = ["encrypt"]): Promise<CryptoKey> {
-  const bytes = decodeBase64Url(env.USER_SECRET_ENCRYPTION_KEY.trim());
+type KeyEnv = Pick<Bindings, "USER_SECRET_ENCRYPTION_KEY"> & Partial<Pick<Bindings, "USER_SECRET_ENCRYPTION_KEY_PREVIOUS">>;
+
+async function importKey(value: string, name: string, usages: ("encrypt" | "decrypt")[]): Promise<CryptoKey> {
+  const bytes = decodeBase64Url(value.trim());
   if (bytes.length !== 32) {
-    throw new Error("USER_SECRET_ENCRYPTION_KEY must contain 32 base64url bytes");
+    throw new Error(`${name} must contain 32 base64url bytes`);
   }
   return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, usages);
 }
 
+async function encryptionKey(env: KeyEnv): Promise<CryptoKey> {
+  return importKey(env.USER_SECRET_ENCRYPTION_KEY, "USER_SECRET_ENCRYPTION_KEY", ["encrypt"]);
+}
+
+export type SecretKeySlot = "current" | "previous";
+
+/** Decryption keys in trial order: current first, then the optional rotation predecessor. */
+async function* decryptionKeys(env: KeyEnv): AsyncGenerator<[SecretKeySlot, CryptoKey]> {
+  yield ["current", await importKey(env.USER_SECRET_ENCRYPTION_KEY, "USER_SECRET_ENCRYPTION_KEY", ["decrypt"])];
+  const previous = env.USER_SECRET_ENCRYPTION_KEY_PREVIOUS?.trim();
+  if (previous) yield ["previous", await importKey(previous, "USER_SECRET_ENCRYPTION_KEY_PREVIOUS", ["decrypt"])];
+}
+
+function parseEnvelope(envelope: string, version: "v1" | "v2"): { nonce: Uint8Array; ciphertext: Uint8Array } {
+  const parts = envelope.split(".");
+  if (parts.length !== 3 || parts[0] !== version || !parts.slice(1).every(value => /^[A-Za-z0-9_-]+$/.test(value))) throw new Error();
+  const nonce = decodeBase64Url(parts[1]);
+  if (nonce.length !== 12) throw new Error();
+  return { nonce, ciphertext: decodeBase64Url(parts[2]) };
+}
+
+/**
+ * Decrypt with the current key, falling back to USER_SECRET_ENCRYPTION_KEY_PREVIOUS.
+ * `purpose` is the AES-GCM additional data (v2) or null for v1 user envelopes.
+ */
+export async function decryptWithKeySlot(env: KeyEnv, envelope: string, purpose: string | null): Promise<{ plaintext: string; slot: SecretKeySlot }> {
+  const { nonce, ciphertext } = parseEnvelope(envelope, purpose === null ? "v1" : "v2");
+  const params = purpose === null ? { name: "AES-GCM", iv: nonce } : { name: "AES-GCM", iv: nonce, additionalData: new TextEncoder().encode(purpose) };
+  for await (const [slot, key] of decryptionKeys(env)) {
+    let plaintext: ArrayBuffer;
+    try { plaintext = await crypto.subtle.decrypt(params, key, ciphertext); } catch { continue; }
+    return { plaintext: new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(plaintext), slot };
+  }
+  throw new Error();
+}
+
 /** Server-owned values use authenticated purpose binding; v1 user envelopes stay unchanged. */
-export async function encryptServerSecret(env: Bindings, plaintext: string, purpose: string): Promise<string> {
+export async function encryptServerSecret(env: KeyEnv, plaintext: string, purpose: string): Promise<string> {
   if (!purpose) throw new Error("A server-secret purpose is required");
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = new Uint8Array(await crypto.subtle.encrypt(
@@ -40,24 +78,16 @@ export async function encryptServerSecret(env: Bindings, plaintext: string, purp
   return `v2.${encodeBase64Url(nonce)}.${encodeBase64Url(ciphertext)}`;
 }
 
-export async function decryptServerSecret(env: Bindings, envelope: string, purpose: string): Promise<string> {
+export async function decryptServerSecret(env: KeyEnv, envelope: string, purpose: string): Promise<string> {
   try {
     if (!purpose) throw new Error();
-    const parts = envelope.split(".");
-    if (parts.length !== 3 || parts[0] !== "v2" || !parts.slice(1).every(value => /^[A-Za-z0-9_-]+$/.test(value))) throw new Error();
-    const nonce = decodeBase64Url(parts[1]);
-    if (nonce.length !== 12) throw new Error();
-    const plaintext = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: nonce, additionalData: new TextEncoder().encode(purpose) },
-      await encryptionKey(env, ["decrypt"]), decodeBase64Url(parts[2]),
-    );
-    return new TextDecoder().decode(plaintext);
+    return (await decryptWithKeySlot(env, envelope, purpose)).plaintext;
   } catch { throw new Error("Server secret could not be decrypted"); }
 }
 
 /** `v1.<nonce>.<ciphertext+tag>` AES-256-GCM envelope. */
 export async function encryptUserSecret(
-  env: Bindings,
+  env: KeyEnv,
   plaintext: string,
 ): Promise<string> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
@@ -72,13 +102,7 @@ export async function encryptUserSecret(
 }
 
 /** Internal counterpart of encryptUserSecret; do not return its result to clients. */
-export async function decryptUserSecret(env: Bindings, envelope: string): Promise<string> {
-  try {
-    const [version, nonceText, ciphertext, extra] = envelope.split('.');
-    if (version !== 'v1' || !nonceText || !ciphertext || extra !== undefined) throw new Error();
-    const nonce = decodeBase64Url(nonceText);
-    if (nonce.length !== 12) throw new Error();
-    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, await encryptionKey(env, ['decrypt']), decodeBase64Url(ciphertext));
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(plaintext);
-  } catch { throw new Error('User secret could not be decrypted'); }
+export async function decryptUserSecret(env: KeyEnv, envelope: string): Promise<string> {
+  try { return (await decryptWithKeySlot(env, envelope, null)).plaintext; }
+  catch { throw new Error('User secret could not be decrypted'); }
 }

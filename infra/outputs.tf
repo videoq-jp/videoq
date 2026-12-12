@@ -1,6 +1,6 @@
 output "db_param_name" {
-  description = "Neon DB SSM SecureString parameter name"
-  value       = aws_ssm_parameter.db.name
+  description = "Legacy PostgreSQL SSM SecureString parameter name (null in production)"
+  value       = one(aws_ssm_parameter.db[*].name)
 }
 
 output "app_param_name" {

@@ -195,6 +195,7 @@ results. Checkpoints are deleted by foreign-key cascade when the video is delete
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 S3 API token (use these names in Lambda's `APP_PARAM_NAME` JSON; `AWS_ACCESS_KEY_ID` is reserved for the execution role) |
 | `DB_PARAM_NAME` / `APP_PARAM_NAME` | SSM SecureString parameters (JSON), read by production Lambda at startup |
 | `USER_SECRET_ENCRYPTION_KEY` | AES-256-GCM key for decrypting user secrets |
+| `USER_SECRET_ENCRYPTION_KEY_PREVIOUS` | Optional decrypt-only fallback during a key rotation ([procedure](../../docs/operations/user-secret-key-rotation.md)) |
 | `ENABLE_HEAVY_PIPELINE` | Enable heavy processing such as transcription |
 | `FFMPEG_PROCESS_TIMEOUT_SECONDS` | Wall-clock time limit for FFmpeg / ffprobe (default: 600 seconds) |
 | `MEDIA_PROCESS_CPU_TIME_LIMIT_SECONDS` | CPU time limit for media subprocesses (default: 300 seconds) |
@@ -384,6 +385,7 @@ WorkerはHonoの署名付き業務APIを使います。
 `WORKER_INTERNAL_API_ORIGIN` にAPIのHTTPS origin（パスなし）、
 `WORKER_INTERNAL_API_SECRET` にAPI側と同じ32バイト以上のランダムな秘密値を設定してください。
 Lambdaでは秘密値をAPP_PARAM_NAMEのJSONへ保存できます。
+停止なしの鍵の入れ替えは[Worker内部API秘密値のローテーション](../../docs/operations/worker-internal-secret-rotation.md)を参照してください。
 署名は60秒間有効で、操作・宛先・本文を含み、リダイレクトへ転送しません。
 例外本文は送信せず、失敗コードだけを保存します。
 D1設定時の旧PostgreSQL直接接続は明示的に拒否します。

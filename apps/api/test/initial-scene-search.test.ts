@@ -281,6 +281,11 @@ it("restores checkpoint history for follow-ups and persists native evidence/cita
   expect(JSON.stringify(saved?.channel_values)).toContain("initial_search_");
   expect(JSON.stringify(saved?.channel_values)).toContain("evidenceSources");
 });
+it("resolves \"this video\" to the only authorized video without prior scope", async () => {
+  plan = { ...plan, requested_video: "this video", video_ids: null };
+  await runRag(env, { ...params, videoIds: [61], messages: [{ role: "user", content: "What is said in this video? Summarize it and cite the transcript evidence." }] });
+  expect(fixture.search.mock.calls[0][1]).toEqual([61]);
+});
 it("does not inherit a confirmed selection when resetting a conversation", async () => {
   const saver = new MemorySaver();
   await runRag(env, { ...params, messages: [{role: "user", content: "動画ID61の内容"}], memory: { saver, threadId: "reset", checkpointId: null } });

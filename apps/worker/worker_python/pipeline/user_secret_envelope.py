@@ -19,17 +19,36 @@ def _decode_base64url(value: str, *, field: str) -> bytes:
         raise ValueError(f"{field} must be valid base64url") from exc
 
 
-class UserSecretEnvelope:
-    """Decrypt ``v1.<nonce>.<ciphertext+tag>`` AES-256-GCM envelopes."""
+def _load_key(value: str, *, field: str) -> AESGCM:
+    key = _decode_base64url(value.strip(), field=field)
+    if len(key) != 32:
+        raise ValueError(f"{field} must decode to exactly 32 bytes")
+    return AESGCM(key)
 
-    def __init__(self, encoded_key: str | None = None) -> None:
+
+class UserSecretEnvelope:
+    """Decrypt ``v1.<nonce>.<ciphertext+tag>`` AES-256-GCM envelopes.
+
+    During a key rotation ``USER_SECRET_ENCRYPTION_KEY_PREVIOUS`` is tried
+    after the current key, matching the API. The worker never encrypts.
+    """
+
+    def __init__(
+        self, encoded_key: str | None = None, previous_key: str | None = None
+    ) -> None:
         key_value = encoded_key or os.environ.get("USER_SECRET_ENCRYPTION_KEY", "")
         if not key_value:
             raise RuntimeError("USER_SECRET_ENCRYPTION_KEY is required to decrypt user secrets")
-        key = _decode_base64url(key_value, field="USER_SECRET_ENCRYPTION_KEY")
-        if len(key) != 32:
-            raise ValueError("USER_SECRET_ENCRYPTION_KEY must decode to exactly 32 bytes")
-        self._aesgcm = AESGCM(key)
+        self._keys = [_load_key(key_value, field="USER_SECRET_ENCRYPTION_KEY")]
+        previous_value = (
+            previous_key
+            if previous_key is not None
+            else os.environ.get("USER_SECRET_ENCRYPTION_KEY_PREVIOUS", "")
+        ).strip()
+        if previous_value:
+            self._keys.append(
+                _load_key(previous_value, field="USER_SECRET_ENCRYPTION_KEY_PREVIOUS")
+            )
 
     def decrypt(self, envelope: str | bytes | memoryview) -> str:
         if isinstance(envelope, str):
@@ -48,7 +67,13 @@ class UserSecretEnvelope:
         if len(ciphertext_and_tag) < 16:
             raise ValueError("AES-GCM ciphertext must include a 16-byte authentication tag")
 
-        return self._aesgcm.decrypt(nonce, ciphertext_and_tag, None).decode("utf-8")
+        for aesgcm in self._keys:
+            try:
+                plaintext = aesgcm.decrypt(nonce, ciphertext_and_tag, None)
+            except InvalidTag:
+                continue
+            return plaintext.decode("utf-8")
+        raise InvalidTag()
 
 
 def try_decrypt(envelope: str | bytes | memoryview | None) -> str | None:
