@@ -18,7 +18,7 @@ it does not refer to AWS S3. Terraform 1.15.1 is the reviewed runtime.
 | Root | R2 object key | Ownership |
 |---|---|---|
 | `infra/` | `videoq/prod/terraform.tfstate` | Media Lambda, SQS/DLQ, ECR, runtime IAM, SSM and alarms |
-| `infra/bootstrap/` | `videoq/bootstrap/terraform.tfstate` | Retained historical AWS state bucket |
+| `infra/bootstrap/` | `videoq/bootstrap/terraform.tfstate` | Retired: the legacy AWS state bucket was deleted on 2026-12-12 (#1973); the root only forgets it |
 | `infra/db-maintenance/terraform/` | `videoq/prod/db-maintenance.tfstate` | Retained archive, historical logs and worker boundary |
 | `infra/r2-state/` | `videoq/bootstrap/r2.tfstate` | Private state bucket and immutable recovery history |
 | `infra/cloudflare/` | `videoq/prod/cloudflare.tfstate` | Zone/DNS, Email Routing settings/rules/verified destination, Workers metadata, routes/domains, D1, R2/CORS/lifecycle, queues/consumers, Workflow and Vectorize/indexed metadata |
