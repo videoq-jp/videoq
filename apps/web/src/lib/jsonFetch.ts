@@ -1,5 +1,6 @@
 import i18n from '@/i18n/config';
 import { ApiError } from './api-error';
+import { reportServicePause } from './servicePause';
 
 type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 const transientStatuses = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
@@ -56,5 +57,6 @@ export async function fetchJsonResponse(
     // URLs, cookies or an upstream diagnostic page in the error message.
     throw new ApiResponseError(response.status);
   }
+  await reportServicePause(response);
   return response;
 }

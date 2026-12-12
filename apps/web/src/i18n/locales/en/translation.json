@@ -1453,5 +1453,15 @@
     "empty": "No questions yet. Be the first to ask.",
     "previous": "Previous",
     "next": "Next"
+  },
+  "servicePause": {
+    "service": {
+      "preventive": "VideoQ is temporarily stopped as a security precaution. This is not because of a confirmed attack or unauthorized access. Your saved data is kept as is. We will announce when we expect to resume.",
+      "maintenance": "VideoQ is temporarily unavailable for maintenance. Your saved data is kept as is. Please try again later."
+    },
+    "feature": {
+      "upload": "Video uploads are temporarily stopped as a security precaution. Other features, such as watching videos and chat, remain available. We will announce when we expect to resume.",
+      "chat": "Questions to the AI chat are temporarily stopped as a security precaution. Other features, such as watching videos, remain available. We will announce when we expect to resume."
+    }
   }
 }
