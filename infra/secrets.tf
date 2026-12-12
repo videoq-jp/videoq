@@ -42,6 +42,8 @@ moved {
 #   (SECRET_KEY and AUTH_JWT_SECRET are retired; do not store them here.)
 #   WHISPER_BACKEND           # "workers-ai" in production; explicit provider elsewhere
 #   USER_SECRET_ENCRYPTION_KEY
+#   USER_SECRET_ENCRYPTION_KEY_PREVIOUS  # optional, only during rotation
+#                             # (docs/operations/user-secret-key-rotation.md)
 #   R2_ACCESS_KEY_ID          # Cloudflare R2 S3 API token (NOT Lambda role keys)
 #   R2_SECRET_ACCESS_KEY
 #   R2_BUCKET_NAME            # e.g. videoq-media-prod
