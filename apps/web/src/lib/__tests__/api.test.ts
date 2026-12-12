@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { TRPCClientError } from '@trpc/client';
-import { getApiError } from '../api-error';
+import { ApiError, getApiError } from '../api-error';
 import { startLandingVisit, completeSignupTracking } from '../landingAnalytics';
 import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
 
@@ -270,11 +270,21 @@ describe('ApiClient protocol adapters', () => {
           ? client.exportChatHistoryCsv(1)
           : client.uploadVideo({ file: new File(['video'], 'video.mp4'), title: 'Video' });
 
-      await expect(request).rejects.toThrow('Authentication failed');
+      await expect(request).rejects.toMatchObject({ name: 'ApiError', code: 'UNAUTHORIZED' });
       expect(onUnauthorized).toHaveBeenCalledTimes(1);
       expect(authClientMock.signOut).not.toHaveBeenCalled();
     },
   );
+
+  it('reports a CSV export failure as an ApiError without exposing the response body', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('<!DOCTYPE html><title>Bad gateway</title>', {
+      status: 502, headers: { 'content-type': 'text/html' },
+    }));
+    const error = await client.exportChatHistoryCsv(1).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ code: 'CHAT_HISTORY_EXPORT_FAILED' });
+    expect((error as Error).message).not.toContain('DOCTYPE');
+  });
 
   it('preserves the request authentication error if session revalidation fails', async () => {
     client = createApiClient({

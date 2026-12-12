@@ -33,6 +33,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
+    status: 'authenticated',
     user: quotaUser,
     isLoading: false,
   }),

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { adminQuotaSettingsSchema, adminUsageSettingsSchema } from '@videoq/trpc/admin-user-limits';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
 import { useI18nNavigate } from '@/lib/i18n';
 import type { AdminUser } from '@/lib/api';
 import { getApiError } from '@/lib/api-error';
@@ -75,7 +76,7 @@ function numberInput(value: string): number | null {
 }
 
 export default function AdminPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
   const { t } = useTranslation();
   const navigate = useI18nNavigate();
   const queryClient = useQueryClient();
@@ -111,13 +112,13 @@ export default function AdminPage() {
   const [isActive, setIsActive] = useState(true);
   const [isAdminFlag, setIsAdminFlag] = useState(false);
 
-  const isAdmin = !!user?.is_admin;
+  const isAdmin = auth.status === 'authenticated' && !!auth.user.is_admin;
+  const isNonAdmin = auth.status === 'authenticated' && !auth.user.is_admin;
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!user) return;
-    if (!isAdmin) navigate('/');
-  }, [authLoading, user, isAdmin, navigate]);
+    // Only a loaded, non-admin profile proves the lack of permission.
+    if (isNonAdmin) navigate('/');
+  }, [isNonAdmin, navigate]);
 
   const restoreUserListFocus = () => {
     const trigger = userActionTriggerRef.current;
@@ -203,20 +204,26 @@ export default function AdminPage() {
       is_over_quota: isOverQuota,
     });
     const errors: FieldErrors = {};
+    // Issues without a known field path (e.g. a cross-field refine) belong to the whole form.
+    let unmatchedIssue = false;
     if (!quotaInput.success) {
       for (const issue of quotaInput.error.issues) {
-        const field = issue.path[0] as keyof typeof QUOTA_ERRORS;
-        errors[field] = t(QUOTA_ERRORS[field]);
+        const field = issue.path[0];
+        if (typeof field === 'string' && field in QUOTA_ERRORS) {
+          errors[field as keyof typeof QUOTA_ERRORS] = t(QUOTA_ERRORS[field as keyof typeof QUOTA_ERRORS]);
+        } else unmatchedIssue = true;
       }
     }
     if (!usageInput.success) {
       for (const issue of usageInput.error.issues) {
-        const field = issue.path[0] as keyof typeof FIELD_IDS;
-        errors[field] = t('admin.users.errors.invalidUsage');
+        const field = issue.path[0];
+        if (typeof field === 'string' && field in FIELD_IDS) {
+          errors[field as keyof typeof FIELD_IDS] = t('admin.users.errors.invalidUsage');
+        } else unmatchedIssue = true;
       }
     }
     setFieldErrors(errors);
-    setFormError(null);
+    setFormError(unmatchedIssue ? t('admin.users.errors.invalidSettings') : null);
     if (!quotaInput.success || !usageInput.success) return;
     saveMutation.mutate({ quota: quotaInput.data, usage: usageInput.data });
   };
@@ -326,8 +333,9 @@ export default function AdminPage() {
           total,
         });
 
-  if (authLoading && !user) return <LoadingSpinner fullScreen />;
-  if (!user || !isAdmin) return <LoadingSpinner fullScreen />;
+  if (auth.status === 'unavailable') return <AuthUnavailableNotice className="py-8" onRetry={auth.retry} />;
+  if (auth.status !== 'authenticated' || !isAdmin) return <LoadingSpinner fullScreen />;
+  const { user } = auth;
 
   return (
     <>

@@ -664,6 +664,10 @@
     }
   },
   "auth": {
+    "unavailable": {
+      "message": "Your account information could not be loaded. You are still signed in. Check your connection and try again.",
+      "retry": "Try again"
+    },
     "consent": {
       "title": "Authorize application",
       "body": "{{name}} is requesting access to your VideoQ account.",
@@ -735,6 +739,24 @@
       "permissions": "Allow this school to communicate with VideoQ. This does not assign course ownership or usage quotas. Each teacher connects their own VideoQ account from their course.",
       "allow": "Allow and return to Moodle",
       "cancel": "Cancel and return to Moodle",
+      "connecting": "Connecting…"
+    },
+    "teachingConnect": {
+      "title": "Connect your class to VideoQ",
+      "invalid": "Start the connection from your class.",
+      "loading": "Checking…",
+      "login": "Sign in to VideoQ",
+      "reviewError": "Could not verify the connection. Start again from your class.",
+      "connectError": "Could not connect. Start again from your class.",
+      "conflict": "This class is already connected. Check with the teacher who connected it.",
+      "success": "Connected. Return to your class and refresh the page.",
+      "class": "{{provider}}: {{title}}",
+      "teacher": "Class account: {{name}}",
+      "account": "VideoQ account to connect: {{email}}",
+      "course": "Course to use",
+      "noCourses": "Create a course in VideoQ first.",
+      "usage": "Materials and question history are managed by this account, and AI, video processing and storage use this account's quota.",
+      "connect": "Connect with this account",
       "connecting": "Connecting…"
     },
     "moodleManagement": {
@@ -855,6 +877,7 @@
     "historyEmpty": "No history available",
     "sharedLinkUser": "Shared-link visitor",
     "exportCsvShort": "CSV",
+    "exportCsvFailed": "The question history CSV could not be exported. Please try again later.",
     "feedbackGood": "Good",
     "feedbackBad": "Bad",
     "feedbackPrompt": "Was this answer helpful?",
@@ -1247,6 +1270,7 @@
       "disconnectError": "Could not disconnect. Check your login and connection, then retry.",
       "disconnected": "Disconnected.",
       "empty": "No classes connected. Start the connection from your class.",
+      "loadError": "Could not load connected classes. Check your sign-in status and connection, then reload the page.",
       "setupGuide": "Set up Moodle"
     }
   },
@@ -1355,7 +1379,8 @@
         "invalidProcessingMinutes": "Processing limit must be an integer from 0 to 2,147,483,647 or blank.",
         "invalidAiLimit": "AI answers limit must be an integer from 0 to 2,147,483,647 or blank.",
         "invalidUsage": "Enter non-negative integers: up to 9,007,199,254,740,991 bytes of storage and 2,147,483,647 for processing seconds and AI answers.",
-        "invalidMonthlyUploadGb": "Enter a non-negative monthly upload limit, or leave it blank."
+        "invalidMonthlyUploadGb": "Enter a non-negative monthly upload limit, or leave it blank.",
+        "invalidSettings": "Some values are invalid. Check each field."
       }
     },
     "reindex": {
