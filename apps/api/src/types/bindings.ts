@@ -13,6 +13,8 @@ type SecretBindings = {
   BETTER_AUTH_SECRET?: string;
   AUTH_JWT_SECRET?: string;
   USER_SECRET_ENCRYPTION_KEY: string;
+  /** Optional rotation predecessor: decrypt-only, never used to encrypt. */
+  USER_SECRET_ENCRYPTION_KEY_PREVIOUS?: string;
   TRANSCRIPTAPI_API_KEY?: string;
   /** A Secrets Store binding in production Workers, so the value stays out of Terraform (#1972). */
   YOUTUBE_DATA_API_KEY?: Exclude<OptionalSecret, undefined>;
