@@ -1,10 +1,10 @@
 import { createRef } from 'react'
 import { render } from '@testing-library/react'
-import { plainChatAnswer, type ChatAnswer } from '@videoq/trpc/chat'
+import { plainChatAnswer } from '@videoq/trpc/chat'
 import type { Message } from '@/hooks/useChatMessages'
 import * as parser from '@/lib/chat/parseMessageContent'
 import { ChatMessagesView } from '../ChatMessagesView'
-import { loadMessageBody } from '../MessageBody'
+import { loadMessageBody } from '../loadMessageBody'
 
 vi.mock('@/lib/chat/parseMessageContent', { spy: true })
 
@@ -30,7 +30,7 @@ describe('ChatMessagesView while streaming (#2011)', () => {
     }
 
     expect(parse).toHaveBeenCalledTimes(3)
-    expect(parse.mock.calls.map(([segments]) => (segments as ChatAnswer['segments'])[0].text)).toEqual(['Hello', 'Hello wor', 'Hello world'])
+    expect(parse.mock.calls.map(([segments]) => segments[0].text)).toEqual(['Hello', 'Hello wor', 'Hello world'])
     expect(container.textContent).toContain('Hello world')
   })
 })

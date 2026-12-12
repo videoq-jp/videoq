@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ChatPanel } from '../ChatPanel'
-import { loadMessageBody } from '../MessageBody'
+import { loadMessageBody } from '../loadMessageBody'
 import { apiClient } from '@/lib/api'
 
 const chatTrpcMocks = vi.hoisted(() => ({

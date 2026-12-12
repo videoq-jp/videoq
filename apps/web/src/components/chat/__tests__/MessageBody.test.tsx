@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import katex from 'katex'
 import { applyChatPart, answerParts, plainChatAnswer, type ChatAnswer } from '@videoq/trpc/chat'
-import { MessageBody, loadMessageBody } from '../MessageBody'
+import { MessageBody } from '../MessageBody'; import { loadMessageBody } from '../loadMessageBody'
 import { ChatMessageBubble } from '../ChatMessageBubble'
 // The Markdown renderer is loaded on demand; load it once so these tests render synchronously.
 beforeAll(() => loadMessageBody())
