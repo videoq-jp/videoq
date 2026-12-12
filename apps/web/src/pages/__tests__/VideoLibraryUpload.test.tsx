@@ -1,3 +1,4 @@
+import { userFixture } from '@test/fixtures'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { apiClient } from '@/lib/api'
 import { useAuthSession } from '@/lib/authSession'
@@ -25,8 +26,8 @@ describe('video library uploads', () => {
         description: '', source_type: 'uploaded' as const,
         file: '', uploaded_at: '2026-09-24T00:00:00Z',
       }
-      const getAccount = vi.fn(() => ({
-        id: 1, username: 'testuser', max_video_upload_size_mb: 500,
+      const getAccount = vi.fn(() => userFixture({
+        max_video_upload_size_mb: 500,
         used_storage_bytes: uploaded ? 2 * 1024 ** 3 : 0,
       }))
       const listVideos = vi.fn(() => ({

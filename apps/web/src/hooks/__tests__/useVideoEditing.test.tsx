@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Video } from '@videoq/trpc';
@@ -14,8 +15,8 @@ describe('video editing drafts and saved data', () => {
   it('keeps untouched metadata and tags current during background updates', async () => {
     const updated = { ...video, title: 'After', description: 'Updated elsewhere', tags: [...video.tags!, { id: 2, name: 'Tag 2', color: 'blue' }] };
     const update = vi.fn(() => updated);
-    const add = vi.fn();
-    const remove = vi.fn();
+    const add = trpcMock('memberships.addTags');
+    const remove = trpcMock('memberships.removeTag');
     globalThis.__setTrpcHandler('videos.update', update);
     globalThis.__setTrpcHandler('memberships.addTags', add);
     globalThis.__setTrpcHandler('memberships.removeTag', remove);
@@ -91,7 +92,7 @@ describe('video editing drafts and saved data', () => {
 
   it('uses the complete update response without a second detail request', async () => {
     const saved = { ...video, title: 'Server title', transcript: 'Current subtitle' };
-    const get = vi.fn().mockResolvedValueOnce(video).mockRejectedValue(new Error('Unnecessary reload'));
+    const get = trpcMock('videos.get').mockResolvedValueOnce(video).mockRejectedValue(new Error('Unnecessary reload'));
     globalThis.__setTrpcHandler('videos.get', get);
     globalThis.__setTrpcHandler('videos.update', () => saved);
     const { result } = renderHook(() => {
@@ -149,9 +150,9 @@ describe('video editing drafts and saved data', () => {
 
   it('retains saved metadata when a tag change and its recovery read both fail', async () => {
     const saved = { ...video, title: 'After' };
-    const get = vi.fn().mockResolvedValueOnce(video).mockRejectedValueOnce(new Error('Read failed')).mockResolvedValue({ ...saved, tags: [] });
+    const get = trpcMock('videos.get').mockResolvedValueOnce(video).mockRejectedValueOnce(new Error('Read failed')).mockResolvedValue({ ...saved, tags: [] });
     const update = vi.fn(() => saved);
-    const remove = vi.fn().mockRejectedValueOnce(new Error('Tag failed')).mockResolvedValue({ message: 'Removed' });
+    const remove = trpcMock('memberships.removeTag').mockRejectedValueOnce(new Error('Tag failed')).mockResolvedValue({ message: 'Removed' });
     globalThis.__setTrpcHandler('videos.get', get);
     globalThis.__setTrpcHandler('videos.update', update);
     globalThis.__setTrpcHandler('memberships.removeTag', remove);

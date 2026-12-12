@@ -109,4 +109,27 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    // vitest.config.ts runs `*.test.ts` in node and `*.test.tsx` in jsdom.
+    // A test that needs the DOM must be named `.test.tsx`.
+    files: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{
+        group: ['@testing-library/*', '@test/console'],
+        message: 'DOM tests run in jsdom only when named *.test.tsx.',
+      }] }],
+      'no-restricted-globals': ['error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'HTMLElement', 'Element', 'location'].map(name => ({
+          name, message: '*.test.ts runs in node. Rename the test to *.test.tsx to use the DOM.',
+        })),
+      ],
+    },
+  },
+  {
+    // The environment is chosen by file name, not per-file control comments.
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'no-warning-comments': ['error', { terms: ['@vitest-environment'], location: 'start' }],
+    },
+  },
 ])

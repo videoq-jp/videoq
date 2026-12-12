@@ -1,3 +1,4 @@
+import { expectConsoleError } from '@test/console'
 import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ChatPanel } from '../ChatPanel'
@@ -735,6 +736,7 @@ describe('ChatPanel', () => {
   })
 
   it('should display error message when chat fails', async () => {
+    expectConsoleError()
     ;(apiClient.chatStream as any).mockImplementation(async function* () {
       throw new Error('Chat failed')
       yield // make it a generator

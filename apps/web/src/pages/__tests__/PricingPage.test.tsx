@@ -1,13 +1,49 @@
+import { trpcMock, type TrpcOutput } from '@test/trpc'
+import { userFixture } from '@test/fixtures'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
 import PricingPage from '../PricingPage'
 import { mockLocationAssign } from '@/__tests__/helpers/locationAssign'
 
-const getPlans = vi.fn()
-const getAccount = vi.fn()
-const portal = vi.fn()
-const checkout = vi.fn()
+const getPlans = trpcMock('billing.plans')
+const getAccount = trpcMock('account.me')
+const portal = trpcMock('billing.portal')
+const checkout = trpcMock('billing.checkout')
+
+type Plan = TrpcOutput<'billing.plans'>[number]
+type Account = TrpcOutput<'account.me'>
+
+const plansFixture: Plan[] = [
+  {
+    code: 'free',
+    interval: null,
+    lookup_key: null,
+    unit_amount: 0,
+    currency: 'jpy',
+    entitlements: {
+      max_video_upload_size_mb: 200,
+      storage_limit_gb: 1,
+      monthly_upload_limit_gb: 2,
+      processing_limit_minutes: 45,
+      ai_answers_limit: 30,
+    },
+  },
+  {
+    code: 'basic',
+    interval: 'month',
+    lookup_key: 'basic_monthly',
+    unit_amount: 1480,
+    currency: 'jpy',
+    entitlements: {
+      max_video_upload_size_mb: 1024,
+      storage_limit_gb: 20,
+      monthly_upload_limit_gb: 40,
+      processing_limit_minutes: 200,
+      ai_answers_limit: 500,
+    },
+  },
+]
 
 describe('PricingPage', () => {
   beforeEach(() => {
@@ -20,35 +56,8 @@ describe('PricingPage', () => {
     globalThis.__setTrpcHandler('billing.checkout', checkout)
     portal.mockReset().mockRejectedValue(new Error('Portal unavailable'))
     checkout.mockReset().mockRejectedValue(new Error('Checkout unavailable'))
-    getAccount.mockResolvedValue({ id: 1, username: 'testuser', plan_code: 'free' })
-    getPlans.mockResolvedValue([
-      {
-        code: 'free',
-        interval: null,
-        lookup_key: null,
-        unit_amount: 0,
-        currency: 'jpy',
-        entitlements: {
-          max_video_upload_size_mb: 200,
-          storage_limit_gb: 1,
-          processing_limit_minutes: 45,
-          ai_answers_limit: 30,
-        },
-      },
-      {
-        code: 'basic',
-        interval: 'month',
-        lookup_key: 'basic_monthly',
-        unit_amount: 1480,
-        currency: 'jpy',
-        entitlements: {
-          max_video_upload_size_mb: 1024,
-          storage_limit_gb: 20,
-          processing_limit_minutes: 200,
-          ai_answers_limit: 500,
-        },
-      },
-    ])
+    getAccount.mockResolvedValue(userFixture({ plan_code: 'free' }))
+    getPlans.mockResolvedValue(plansFixture)
   })
 
   it('renders plan names from the catalog', async () => {
@@ -59,8 +68,8 @@ describe('PricingPage', () => {
 
   it('requests USD prices for English and keeps cents in the displayed amount', async () => {
     globalThis.__setMockLanguage('en')
-    const plans = await getPlans()
-    getPlans.mockResolvedValue(plans.map((plan: { code: string }) => ({
+    const plans = plansFixture
+    getPlans.mockResolvedValue(plans.map((plan): Plan => ({
       ...plan, currency: 'usd', unit_amount: plan.code === 'free' ? 0 : 999,
     })))
     getPlans.mockClear()
@@ -78,10 +87,10 @@ describe('PricingPage', () => {
   })
 
   it('does not reuse a yen catalog after switching to English', async () => {
-    const plans = await getPlans()
-    getPlans.mockImplementation(({ locale }: { locale: string }) => plans.map((plan: { code: string; unit_amount: number }) => ({
-      ...plan, currency: locale === 'en' ? 'usd' : 'jpy',
-      unit_amount: locale === 'en' && plan.code === 'basic' ? 999 : plan.unit_amount,
+    const plans = plansFixture
+    getPlans.mockImplementation((input) => plans.map((plan): Plan => ({
+      ...plan, currency: input?.locale === 'en' ? 'usd' : 'jpy',
+      unit_amount: input?.locale === 'en' && plan.code === 'basic' ? 999 : plan.unit_amount,
     })))
     const view = render(<PricingPage />)
     expect(await screen.findByText(/￥1,480/)).toBeInTheDocument()
@@ -114,11 +123,11 @@ describe('PricingPage', () => {
     expect(getAccount).not.toHaveBeenCalled()
   })
 
-  it.each(['ja', 'en'])('returns anonymous %s yearly buyers to the localized yearly catalog', async locale => {
+  it.each(['ja', 'en'] as const)('returns anonymous %s yearly buyers to the localized yearly catalog', async locale => {
     globalThis.__setMockLanguage(locale)
     globalThis.__setMockAuthSession(null)
-    const plans = await getPlans()
-    getPlans.mockResolvedValue(plans.map((plan: { code: string }) => ({
+    const plans = plansFixture
+    getPlans.mockResolvedValue(plans.map((plan): Plan => ({
       ...plan, interval: plan.code === 'free' ? null : 'year',
     })))
     globalThis.__setMockSearchParams('?interval=year')
@@ -131,20 +140,20 @@ describe('PricingPage', () => {
 
   it('does not offer checkout until the account plan is known, even with cached prices', async () => {
     const { result } = renderHook(() => useQueryClient())
-    result.current.setQueryData(trpc.billing.plans.queryKey({ locale: 'ja' }), await getPlans())
-    let resolveAccount!: (account: unknown) => void
+    result.current.setQueryData(trpc.billing.plans.queryKey({ locale: 'ja' }), plansFixture)
+    let resolveAccount!: (account: Account) => void
     getAccount.mockImplementation(() => new Promise(resolve => { resolveAccount = resolve }))
     render(<PricingPage />)
     await waitFor(() => expect(getAccount).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('button', { name: 'pricing.subscribe' })).not.toBeInTheDocument()
     expect(screen.queryByText('pricing.currentPlan')).not.toBeInTheDocument()
-    await act(async () => resolveAccount({ id: '1', plan_code: 'basic' }))
+    await act(async () => resolveAccount(userFixture({ plan_code: 'basic' })))
     expect(await screen.findByRole('button', { name: 'pricing.manage' })).toBeEnabled()
     expect(checkout).not.toHaveBeenCalled()
   })
 
   it('shows portal errors and lets paid users change to the free plan through the portal', async () => {
-    getAccount.mockResolvedValue({ id: '1', plan_code: 'basic' })
+    getAccount.mockResolvedValue(userFixture({ plan_code: 'basic' }))
     render(<PricingPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'pricing.manage' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Portal unavailable')
@@ -166,7 +175,7 @@ describe('PricingPage', () => {
 
   it.each(['catalog', 'account'])('shows a failed %s query and recovers after retry', async failure => {
     const { result } = renderHook(() => useQueryClient())
-    result.current.setQueryData(trpc.billing.plans.queryKey({ locale: 'ja' }), await getPlans())
+    result.current.setQueryData(trpc.billing.plans.queryKey({ locale: 'ja' }), plansFixture)
     const failing = failure === 'catalog' ? getPlans : getAccount
     failing.mockRejectedValueOnce(new Error('Could not load billing data'))
     render(<PricingPage />)
@@ -178,7 +187,7 @@ describe('PricingPage', () => {
   })
 
   it('prevents duplicate portal requests while a redirect is being prepared', async () => {
-    getAccount.mockResolvedValue({ id: '1', plan_code: 'basic' })
+    getAccount.mockResolvedValue(userFixture({ plan_code: 'basic' }))
     let rejectPortal!: (error: Error) => void
     portal.mockImplementation(() => new Promise((_, reject) => { rejectPortal = reject }))
     render(<PricingPage />)
@@ -209,7 +218,7 @@ describe('PricingPage', () => {
     })
 
     it('moves paid accounts to the billing portal URL returned by the API', async () => {
-      getAccount.mockResolvedValue({ id: '1', plan_code: 'basic' })
+      getAccount.mockResolvedValue(userFixture({ plan_code: 'basic' }))
       portal.mockResolvedValue({ url: 'https://billing.stripe.test/p/session_1' })
       render(<PricingPage />)
       fireEvent.click(await screen.findByRole('button', { name: 'pricing.manage' }))

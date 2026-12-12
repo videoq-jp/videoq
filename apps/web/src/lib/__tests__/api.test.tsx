@@ -8,12 +8,16 @@ import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
 vi.unmock('@/lib/api');
 
 const { authClientMock } = vi.hoisted(() => {
-  const ok = <T,>(data: T = {} as T) => Promise.resolve({ data, error: null });
+  type AuthResult = { data: unknown; error: { message: string; code: string } | null };
+  const ok = (data: unknown = {}): Promise<AuthResult> => Promise.resolve({ data, error: null });
   return {
     authClientMock: {
       signOut: vi.fn(() => ok()),
+      getSession: vi.fn(() => ok()),
+      resetPassword: vi.fn((_options: { token: string; newPassword: string }): Promise<AuthResult> => ok()),
       signIn: {
-        magicLink: vi.fn(() => ok()),
+        username: vi.fn((_options: { username: string; password: string }): Promise<AuthResult> => ok()),
+        magicLink: vi.fn((_options: { callbackURL: string; newUserCallbackURL: string }) => ok()),
         social: vi.fn(() => ok()),
       },
       verifyEmail: vi.fn(() => ok()),
@@ -591,6 +595,34 @@ describe('native tRPC client transport', () => {
         .length
     )).sort((a, b) => b - a);
     expect(batchSizes).toEqual([TRPC_MAX_BATCH_SIZE, 1]);
+  });
+});
+
+describe('password auth adapters', () => {
+  const client = () => createApiClient({ baseUrl: BASE_URL, fetchFn: vi.fn() });
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('signs in with a username and refreshes the session', async () => {
+    await client().login({ username: 'alice', password: 'secret' });
+    expect(authClientMock.signIn.username).toHaveBeenCalledWith({ username: 'alice', password: 'secret' });
+    expect(authClientMock.getSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('surfaces a failed username sign-in as an ApiError without refreshing the session', async () => {
+    authClientMock.signIn.username.mockResolvedValueOnce({ data: null, error: { message: '', code: '' } });
+    await expect(client().login({ username: 'alice', password: 'wrong' })).rejects.toMatchObject({ message: 'Login failed', code: 'LOGIN_FAILED' });
+    expect(authClientMock.getSession).not.toHaveBeenCalled();
+  });
+
+  it('confirms a password reset with the new password', async () => {
+    await client().confirmPasswordReset({ token: 'reset-token', new_password: 'new-secret' });
+    expect(authClientMock.resetPassword).toHaveBeenCalledWith({ token: 'reset-token', newPassword: 'new-secret' });
+  });
+
+  it('surfaces a failed password reset as an ApiError', async () => {
+    authClientMock.resetPassword.mockResolvedValueOnce({ data: null, error: { message: 'Token expired', code: 'INVALID_TOKEN' } });
+    await expect(client().confirmPasswordReset({ token: 'old', new_password: 'x' })).rejects.toMatchObject({ message: 'Token expired', code: 'INVALID_TOKEN' });
   });
 });
 

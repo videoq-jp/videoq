@@ -71,7 +71,7 @@ describe('AuthProvider', () => {
     const state = useAuthSession()
     const session = vi.spyOn(authSession, 'useAuthSession').mockReturnValue({
       ...state, data: null, isPending: false,
-      error: { status: 503, statusText: 'Service Unavailable', message: 'Temporary failure' },
+      error: { status: 503, statusText: 'Service Unavailable', message: 'Temporary failure', name: 'BetterFetchError', error: null },
     })
     const { rerender } = render(<AuthProvider><span>Current page</span></AuthProvider>)
     expect(useI18nNavigate()).not.toHaveBeenCalled()

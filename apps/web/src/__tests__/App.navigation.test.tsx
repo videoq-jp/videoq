@@ -1,9 +1,11 @@
+import { page, userFixture } from '@test/fixtures';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router';
 import App from '@/App';
 import i18n from '@/i18n/config';
 import { trpc } from '@/lib/trpc';
+import { pendingResponse, trpcFailure, trpcMock } from '@test/trpc';
 
 // Exercise the real router, translated links, and persistent layout together.
 vi.unmock('react-router');
@@ -34,11 +36,11 @@ vi.mock('@/pages/LegalPage', async (importOriginal) => {
   };
 });
 
-const profile = { id: '1', username: 'testuser', is_admin: false };
-const emptyPage = { data: [], meta: { total: 0, limit: 24, offset: 0 } };
-const getAccount = vi.fn();
-const listVideos = vi.fn();
-const listCourses = vi.fn();
+const profile = userFixture({ is_admin: false });
+const emptyPage = page([]);
+const getAccount = trpcMock('account.me');
+const listVideos = trpcMock('videos.list');
+const listCourses = trpcMock('courses.list');
 
 beforeAll(async () => {
   // Only HomeDashboard's module delay is under test. Prepare other modules before
@@ -151,9 +153,12 @@ it('keeps the same layout and intercepts navigation while the dashboard module l
 it.each(['account', 'videos', 'courses'] as const)(
   'keeps navigation usable while %s data is pending, then preserves the open menu',
   async (resource) => {
-    const handler = { account: getAccount, videos: listVideos, courses: listCourses }[resource];
-    let finish!: (value: unknown) => void;
-    handler.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    // Each resource answers with its own fixture once the test releases it.
+    let finish!: () => void;
+    const release = <T,>(value: T) => new Promise<T>((resolve) => { finish = () => resolve(value); });
+    const handler = resource === 'account' ? getAccount.mockReturnValue(release(profile))
+      : resource === 'videos' ? listVideos.mockReturnValue(release(emptyPage))
+        : listCourses.mockReturnValue(release(emptyPage));
     renderApp('/');
     await waitFor(() => expect(handler).toHaveBeenCalled());
     const nav = primaryNav();
@@ -163,7 +168,7 @@ it.each(['account', 'videos', 'courses'] as const)(
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
-    await act(async () => { finish(resource === 'account' ? profile : emptyPage); });
+    await act(async () => { finish(); });
     await screen.findByRole('heading', { name: i18n.t('home.welcome.greeting', { username: profile.username }), level: 1 });
     expect(primaryNav()).toBe(nav);
     expect(screen.getByRole('contentinfo')).toBe(footer);
@@ -232,31 +237,26 @@ it('keeps the search input mounted and focused when query parameters change', as
   expect(input).toHaveValue('matrix');
 });
 
-it.each([
-  ['/VIDEOS/7/', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-  ['/%65n/videos/7', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-  ['/ja/videos/7', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-  ['/%6Aa/videos/7', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-])('uses the matched page’s viewer layout at %s', async (path, procedure, activeLabel, message) => {
-  globalThis.__setTrpcHandler(procedure, () => null);
+it.each(['/VIDEOS/7/', '/%65n/videos/7', '/ja/videos/7', '/%6Aa/videos/7'])('uses the matched page’s viewer layout at %s', async (path) => {
+  globalThis.__setTrpcHandler('videos.get', () => trpcFailure('NOT_FOUND'));
   renderApp(path);
-  await screen.findByText(i18n.t(message));
+  await screen.findByRole('link', { name: i18n.t('common.actions.backToList') });
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
 });
 
 it.each(['/en/%76ideos/courses/7', '/e%6e/videos/courses/7'])(
   'uses the full-screen course viewer without the app navigation at %s', async path => {
-    globalThis.__setTrpcHandler('courses.get', () => null);
+    globalThis.__setTrpcHandler('courses.get', () => trpcFailure('NOT_FOUND'));
     renderApp(path);
-    await screen.findByText(i18n.t('common.messages.courseNotFound'));
+    await screen.findByRole('link', { name: i18n.t('common.actions.backToList') });
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
   },
 );
 
 it('keeps the app navigation out of a pending course viewer', async () => {
-  const load = vi.fn(() => new Promise(() => {}));
+  const load = vi.fn(() => pendingResponse<never>());
   globalThis.__setTrpcHandler('courses.get', load);
   renderApp('/videos/courses/7');
   await waitFor(() => expect(load).toHaveBeenCalled());
@@ -267,11 +267,11 @@ it('keeps the app navigation out of a pending course viewer', async () => {
 });
 
 it('normalizes the matched locale without decoding the remaining path or losing query and hash', async () => {
-  const getVideo = vi.fn(() => null);
+  const getVideo = vi.fn(() => trpcFailure('NOT_FOUND'));
   globalThis.__setTrpcHandler('videos.get', getVideo);
   const historyLength = window.history.length;
   renderApp('/%65%6e/%76ideos/%37?t=12&next=%2Fvideos#transcript');
-  await screen.findAllByText(i18n.t('common.messages.videoNotFound'));
+  await screen.findByRole('link', { name: i18n.t('common.actions.backToList') });
   expect(window.location.pathname).toBe('/en/%76ideos/%37');
   expect(window.location.search).toBe('?t=12&next=%2Fvideos');
   expect(window.location.hash).toBe('#transcript');
@@ -297,7 +297,7 @@ it('keeps app navigation out of a pending video viewer', async () => {
   const cache = renderHook(() => useQueryClient());
   await cache.result.current.ensureQueryData(trpc.account.me.queryOptions());
   cache.unmount();
-  const load = vi.fn(() => new Promise(() => {}));
+  const load = vi.fn(() => pendingResponse<never>());
   globalThis.__setTrpcHandler('videos.get', load);
   renderApp('/videos/7');
   await waitFor(() => expect(load).toHaveBeenCalled());
@@ -341,7 +341,7 @@ it('keeps one authentication layout across login and signup', async () => {
 
 it('opens the no-signup demo for signed-out visitors with its own page title', async () => {
   globalThis.__setMockAuthSession(null);
-  globalThis.__setTrpcHandler('courses.shared', () => ({ id: 1, name: 'Sample course', description: '', videos: [] }));
+  globalThis.__setTrpcHandler('courses.shared', () => ({ id: 1, name: 'Sample course', description: '', display_order: 0, created_at: '2026-09-01T09:00:00Z', video_count: 0, videos: [] }));
   renderApp('/try');
   await screen.findByText(i18n.t('tryDemo.intro'));
   expect(window.location.pathname).toBe('/try');

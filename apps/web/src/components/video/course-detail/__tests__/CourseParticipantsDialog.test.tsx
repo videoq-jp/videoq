@@ -1,3 +1,5 @@
+import { trpcMock } from '@test/trpc'
+import { invitation } from '@fixtures/courseParticipants'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
@@ -6,21 +8,16 @@ import { CourseParticipantsDialog } from '../CourseParticipantsDialog';
 
 vi.mock('@/lib/landingAnalytics', () => ({ trackLandingEvent: vi.fn() }));
 
-const getParticipants = vi.fn();
-const inviteMembers = vi.fn();
-const removeMember = vi.fn();
-const resendInvitation = vi.fn();
-const revokeInvitation = vi.fn();
+const getParticipants = trpcMock('courseMemberships.participants');
+const inviteMembers = trpcMock('courseMemberships.invite');
+const removeMember = trpcMock('courseMemberships.removeMember');
+const resendInvitation = trpcMock('courseMemberships.resend');
+const revokeInvitation = trpcMock('courseMemberships.revoke');
 
-const pendingInvitation = (id: number, email: string) => ({
-  id,
-  email,
-  status: 'pending',
-  delivery_status: 'sent',
+const pendingInvitation = (id: number, email: string) => invitation(id, email, {
   expires_at: '2026-08-29T00:00:00.000Z',
   created_at: '2026-08-22T00:00:00.000Z',
   last_sent_at: '2026-08-22T00:00:00.000Z',
-  send_attempts: 1,
 });
 
 describe('CourseParticipantsDialog', () => {
@@ -32,18 +29,7 @@ describe('CourseParticipantsDialog', () => {
     globalThis.__setTrpcHandler('courseMemberships.resend', resendInvitation);
     globalThis.__setTrpcHandler('courseMemberships.revoke', revokeInvitation);
     getParticipants.mockResolvedValue({
-      invitations: [
-        {
-          id: 7,
-          email: 'pending@example.com',
-          status: 'pending',
-          delivery_status: 'sent',
-          expires_at: '2026-08-29T00:00:00.000Z',
-          created_at: '2026-08-22T00:00:00.000Z',
-          last_sent_at: '2026-08-22T00:00:00.000Z',
-          send_attempts: 1,
-        },
-      ],
+      invitations: [pendingInvitation(7, 'pending@example.com')],
       members: [
         {
           user_id: 'student-user',
@@ -222,11 +208,15 @@ describe('CourseParticipantsDialog', () => {
       members: [],
     });
     let resolveAction: () => void = () => {};
-    handler().mockImplementation(
-      () => new Promise((resolve) => {
-        resolveAction = () => resolve({});
-      }),
-    );
+    if (action === 'resend') {
+      resendInvitation.mockImplementation(() => new Promise((resolve) => {
+        resolveAction = () => resolve({ delivery_status: 'sent' });
+      }));
+    } else {
+      revokeInvitation.mockImplementation(() => new Promise((resolve) => {
+        resolveAction = () => resolve({ success: true });
+      }));
+    }
 
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
 
@@ -262,7 +252,7 @@ describe('CourseParticipantsDialog', () => {
     let resolveResend: () => void = () => {};
     resendInvitation.mockImplementation(
       () => new Promise((resolve) => {
-        resolveResend = () => resolve({});
+        resolveResend = () => resolve({ delivery_status: 'sent' });
       }),
     );
 
@@ -289,7 +279,7 @@ describe('CourseParticipantsDialog', () => {
     let resolveResend: () => void = () => {};
     resendInvitation.mockImplementation(
       () => new Promise((resolve) => {
-        resolveResend = () => resolve({});
+        resolveResend = () => resolve({ delivery_status: 'sent' });
       }),
     );
 
@@ -448,7 +438,7 @@ describe('CourseParticipantsDialog', () => {
     return { ...view, onOpenChange };
   }
 
-  it.each(['sent', 'failed'])('stops polling when delivery becomes %s', async (deliveryStatus) => {
+  it.each(['sent', 'failed'] as const)('stops polling when delivery becomes %s', async (deliveryStatus) => {
     await startDeliveryPolling();
     getParticipants.mockResolvedValue({
       members: [],
@@ -511,7 +501,7 @@ describe('CourseParticipantsDialog', () => {
   });
 
   it('removes the member only after the confirmation is accepted', async () => {
-    removeMember.mockResolvedValue({});
+    removeMember.mockResolvedValue({ success: true });
 
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
 
@@ -536,7 +526,7 @@ describe('CourseParticipantsDialog', () => {
     let resolveRemove: () => void = () => {};
     removeMember.mockImplementation(
       () => new Promise((resolve) => {
-        resolveRemove = () => resolve({});
+        resolveRemove = () => resolve({ success: true });
       }),
     );
 

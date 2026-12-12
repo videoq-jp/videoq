@@ -1,14 +1,19 @@
+import { expectConsoleError } from '@test/console'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { RpcOutputMap } from '@videoq/trpc';
 import { trpc } from '@/lib/trpc';
+import { trpcMock, type TrpcInput } from '@test/trpc';
+import { emptyAnalytics } from '@fixtures/dashboard';
 import { useChatMessages } from '../useChatMessages';
 import { useChatAnalytics } from '../useChatAnalytics';
+import type { Message } from '../useChatMessages';
+const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
 
 type History = RpcOutputMap['chat.history'];
 const history: History = {
   data: [{ id: 42, course: 7, question: 'Question', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] },
-    is_shared_origin: false, created_at: '2026-09-23T00:00:00Z', feedback: null }],
+    is_shared_origin: false, created_at: '2026-09-23T00:00:00Z', feedback: null, asked_by: null }],
   meta: { total: 1, limit: 100, offset: 0 },
 };
 const input = { courseId: 7, limit: 100, offset: 0 };
@@ -28,12 +33,12 @@ describe('chat feedback saves', () => {
   it('refreshes the open analytics dashboard after feedback changes', async () => {
     const initial: RpcOutputMap['chat.analytics'] = {
       summary: { total_questions: 1, date_range: { first: null, last: null } },
-      time_series: [], feedback: { good: 0, bad: 0, none: 1 },
+      time_series: [], feedback: { ...emptyAnalytics.feedback, none: 1 },
     };
-    const saved = { ...initial, feedback: { good: 1, bad: 0, none: 0 } };
-    const read = vi.fn().mockResolvedValueOnce(initial).mockResolvedValue(saved);
+    const saved = { ...initial, feedback: { ...emptyAnalytics.feedback, good: 1 } };
+    const read = trpcMock('chat.analytics').mockResolvedValueOnce(initial).mockResolvedValue(saved);
     globalThis.__setTrpcHandler('chat.analytics', read);
-    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good' }));
+    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good', reason: null }));
     const { result } = renderHook(() => ({ ...useFeedback(), analytics: useChatAnalytics(7) }));
     await waitFor(() => expect(result.current.analytics.data).toEqual(initial));
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: history.data[0].answer, chatLogId: 42 }]));
@@ -43,7 +48,7 @@ describe('chat feedback saves', () => {
   });
 
   it('keeps a bad rating when a reason is chosen and stores the saved reason', async () => {
-    const update = vi.fn((value: unknown) => ({ chat_log_id: 42, feedback: 'bad', reason: (value as { reason?: string }).reason ?? null }));
+    const update = vi.fn((value: TrpcInput<'chat.feedback'>) => ({ chat_log_id: 42, feedback: 'bad' as const, reason: value.reason ?? null }));
     globalThis.__setTrpcHandler('chat.feedback', update);
     const { result } = renderHook(() => useFeedback());
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: history.data[0].answer, chatLogId: 42, feedback: 'bad' }]));
@@ -72,23 +77,23 @@ describe('chat feedback saves', () => {
     act(() => { second = result.current.chat.handleFeedback(43, 'bad'); });
     await waitFor(() => expect(update).toHaveBeenCalledTimes(2));
     expect(result.current.chat.feedbackUpdatingIds).toEqual(new Set([42, 43]));
-    await act(async () => { saves.get(43)!.resolve({ chat_log_id: 43, feedback: 'bad' }); await second; });
+    await act(async () => { saves.get(43)!.resolve({ chat_log_id: 43, feedback: 'bad', reason: null }); await second; });
     expect(result.current.chat.feedbackUpdatingIds).toEqual(new Set([42]));
-    await act(async () => { saves.get(42)!.resolve({ chat_log_id: 42, feedback: 'good' }); await first; });
+    await act(async () => { saves.get(42)!.resolve({ chat_log_id: 42, feedback: 'good', reason: null }); await first; });
     expect(result.current.chat.feedbackUpdatingIds.size).toBe(0);
-    expect(result.current.chat.messages.map(message => message.feedback)).toEqual(['good', 'bad']);
+    expect(result.current.chat.messages.map(message => assistantOf(message)?.feedback)).toEqual(['good', 'bad']);
 
-    update.mockResolvedValue({ chat_log_id: 42, feedback: null });
+    update.mockResolvedValue({ chat_log_id: 42, feedback: null, reason: null });
     await act(() => result.current.chat.handleFeedback(42, 'good'));
     expect(update).toHaveBeenLastCalledWith({ chatLogId: 42, feedback: null });
-    expect(result.current.chat.messages[0].feedback).toBeNull();
+    expect(assistantOf(result.current.chat.messages[0])?.feedback).toBeNull();
   });
 
   it('updates all cached history pages for the course and ignores a late old read', async () => {
     const pending = deferred<History>();
-    const read = vi.fn(() => pending.promise);
+    const read = trpcMock('chat.history').mockImplementation(() => pending.promise);
     globalThis.__setTrpcHandler('chat.history', read);
-    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good' }));
+    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good', reason: null }));
     const { result } = renderHook(() => ({
       ...useFeedback(),
       query: useQuery(trpc.chat.history.queryOptions(input, { initialData: history, staleTime: Infinity })),
@@ -114,9 +119,9 @@ describe('chat feedback saves', () => {
   it('restarts an initial history read after saving instead of leaving it pending', async () => {
     const pending = deferred<History>();
     const saved: History = { ...history, data: [{ ...history.data[0], feedback: 'good' }] };
-    const read = vi.fn().mockImplementationOnce(() => pending.promise).mockResolvedValue(saved);
+    const read = trpcMock('chat.history').mockImplementationOnce(() => pending.promise).mockResolvedValue(saved);
     globalThis.__setTrpcHandler('chat.history', read);
-    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good' }));
+    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good', reason: null }));
     const { result } = renderHook(() => ({
       ...useFeedback(), query: useQuery(trpc.chat.history.queryOptions(input)),
     }));
@@ -131,14 +136,15 @@ describe('chat feedback saves', () => {
   });
 
   it('preserves feedback on failure and releases the answer for retry', async () => {
-    const update = vi.fn().mockRejectedValueOnce(new Error('Save failed'))
-      .mockResolvedValue({ chat_log_id: 42, feedback: 'good' });
+    expectConsoleError()
+    const update = trpcMock('chat.feedback').mockRejectedValueOnce(new Error('Save failed'))
+      .mockResolvedValue({ chat_log_id: 42, feedback: 'good', reason: null });
     globalThis.__setTrpcHandler('chat.feedback', update);
     const { result } = renderHook(() => useFeedback());
     result.current.client.setQueryData(key, history);
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }, chatLogId: 42, feedback: null }]));
     await act(() => result.current.chat.handleFeedback(42, 'good'));
-    expect(result.current.chat.messages[0].feedback).toBeNull();
+    expect(assistantOf(result.current.chat.messages[0])?.feedback).toBeNull();
     expect(result.current.client.getQueryData(key)).toEqual(history);
     expect(result.current.chat.feedbackUpdatingIds.size).toBe(0);
     await act(() => result.current.chat.handleFeedback(42, 'good'));
@@ -149,7 +155,7 @@ describe('chat feedback saves', () => {
   it('does not create or fetch an unopened history cache', async () => {
     const read = vi.fn();
     globalThis.__setTrpcHandler('chat.history', read);
-    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good' }));
+    globalThis.__setTrpcHandler('chat.feedback', () => ({ chat_log_id: 42, feedback: 'good', reason: null }));
     const { result } = renderHook(() => useFeedback());
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }, chatLogId: 42 }]));
     await act(() => result.current.chat.handleFeedback(42, 'good'));
@@ -158,16 +164,16 @@ describe('chat feedback saves', () => {
   });
 
   it('keeps shared feedback scoped to the shared conversation', async () => {
-    const update = vi.fn(() => ({ chat_log_id: 42, feedback: 'bad' }));
+    const update = vi.fn(() => ({ chat_log_id: 42, feedback: 'bad', reason: null }) as const);
     globalThis.__setTrpcHandler('chat.feedback', update);
     const { result } = renderHook(() => useFeedback('shared'));
     result.current.client.setQueryData(key, history);
     const analyticsKey = trpc.chat.analytics.queryKey({ courseId: 7 });
-    result.current.client.setQueryData(analyticsKey, { cached: true });
+    result.current.client.setQueryData(analyticsKey, emptyAnalytics);
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }, chatLogId: 42, feedbackToken: 'issued-answer-token' }]));
     await act(() => result.current.chat.handleFeedback(42, 'bad'));
     expect(update).toHaveBeenCalledExactlyOnceWith({ chatLogId: 42, feedback: 'bad', shareSlug: 'shared', feedbackToken: 'issued-answer-token' });
-    expect(result.current.chat.messages[0].feedback).toBe('bad');
+    expect(assistantOf(result.current.chat.messages[0])?.feedback).toBe('bad');
     expect(result.current.client.getQueryData(key)).toEqual(history);
     expect(result.current.client.getQueryState(analyticsKey)?.isInvalidated).toBe(false);
   });
@@ -182,13 +188,13 @@ describe('chat feedback saves', () => {
     const otherAnalyticsKey = trpc.chat.analytics.queryKey({ courseId: 8 });
     client.setQueryData(key, history);
     client.setQueryData(otherKey, history);
-    client.setQueryData(analyticsKey, { cached: true });
-    client.setQueryData(otherAnalyticsKey, { cached: true });
+    client.setQueryData(analyticsKey, emptyAnalytics);
+    client.setQueryData(otherAnalyticsKey, emptyAnalytics);
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }, chatLogId: 42 }]));
     let saving!: Promise<unknown>;
     act(() => { saving = result.current.chat.handleFeedback(42, 'good'); });
     unmount();
-    await act(async () => { pending.resolve({ chat_log_id: 42, feedback: 'good' }); await saving; });
+    await act(async () => { pending.resolve({ chat_log_id: 42, feedback: 'good', reason: null }); await saving; });
     expect(client.getQueryData(key)?.data[0].feedback).toBe('good');
     expect(client.getQueryData(otherKey)).toEqual(history);
     expect(client.getQueryState(analyticsKey)?.isInvalidated).toBe(true);

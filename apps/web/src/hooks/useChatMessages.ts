@@ -85,7 +85,7 @@ interface UseChatMessagesReturn {
   handleMessagesScroll: () => void;
   handleSend: (question?: string) => Promise<void>;
   handleKeyPress: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  handleFeedback: (chatLogId: number, value: 'good' | 'bad') => Promise<void>;
+  handleFeedback: (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => Promise<void>;
 }
 
 const CHAT_ERROR_KEYS: Record<string, string> = {

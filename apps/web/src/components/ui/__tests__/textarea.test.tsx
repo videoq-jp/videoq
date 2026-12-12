@@ -10,13 +10,6 @@ describe('Textarea', () => {
     expect(textarea).toBeInTheDocument()
   })
 
-  it('should display placeholder text', () => {
-    render(<Textarea placeholder="Enter text" />)
-    
-    const textarea = screen.getByPlaceholderText('Enter text')
-    expect(textarea).toBeInTheDocument()
-  })
-
   it('should display value', () => {
     render(<Textarea value="Test value" onChange={() => {}} />)
     

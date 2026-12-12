@@ -1,13 +1,17 @@
+import { expectConsoleError } from '@test/console'
 import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react'
 import type { VideoCourse } from '@/lib/api'
 import { useShareLink } from '../useShareLink'
-import { QueryObserver, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QueryObserver, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
+import { trpcMock, type TrpcOutput } from '@test/trpc'
+
+type CreatedShare = TrpcOutput<'courses.createShare'>
 import { trpc } from '@/lib/trpc'
 import { trackLandingEvent } from '@/lib/landingAnalytics'
 
 vi.mock('@/lib/landingAnalytics', () => ({ trackLandingEvent: vi.fn() }))
 
-const deleteShare = vi.fn()
+const deleteShare = trpcMock('courses.deleteShare')
 
 const course: VideoCourse = {
   id: 1,
@@ -67,7 +71,7 @@ describe('useShareLink', () => {
   })
 
   it('updates the URL from the course cache after creating a share link', async () => {
-    globalThis.__setTrpcHandler('courses.createShare', () => ({ share_slug: 'new-link' }))
+    globalThis.__setTrpcHandler('courses.createShare', () => ({ message: 'Shared', share_slug: 'new-link' }))
     const { result } = renderHook(useCachedShareLink)
     await act(() => result.current.generateShareLink('new-link'))
     await waitFor(() => expect(result.current.shareLink).toContain('/share/new-link'))
@@ -75,6 +79,7 @@ describe('useShareLink', () => {
   })
 
   it('does not count a failed share link creation', async () => {
+    expectConsoleError()
     globalThis.__setTrpcHandler('courses.createShare', () => { throw new Error('boom') })
     const { result } = renderHook(useCachedShareLink)
     await act(() => result.current.generateShareLink('new-link'))
@@ -82,8 +87,8 @@ describe('useShareLink', () => {
   })
 
   it('deduplicates creation and blocks disabling until the cache update finishes', async () => {
-    let finish!: (value: { share_slug: string }) => void
-    const createShare = vi.fn(() => new Promise(resolve => { finish = resolve }))
+    let finish!: (value: CreatedShare) => void
+    const createShare = vi.fn(() => new Promise<CreatedShare>(resolve => { finish = resolve }))
     globalThis.__setTrpcHandler('courses.createShare', createShare)
     const { result } = renderHook(useCachedShareLink)
     let creation!: Promise<void>
@@ -95,7 +100,7 @@ describe('useShareLink', () => {
     await waitFor(() => expect(createShare).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await act(async () => {
-      finish({ share_slug: 'new-link' })
+      finish({ message: 'Shared', share_slug: 'new-link' })
       await creation
     })
     await waitFor(() => expect(result.current.shareLink).toContain('/share/new-link'))
@@ -103,9 +108,9 @@ describe('useShareLink', () => {
   })
 
   it('keeps the deletion pending and blocks conflicting requests until it completes', async () => {
-    let finish!: (value: { success: boolean }) => void
-    deleteShare.mockImplementation(() => new Promise(resolve => { finish = resolve }))
-    const createShare = vi.fn(() => ({ share_slug: 'wrong-link' }))
+    let finish!: (value: { success: true }) => void
+    deleteShare.mockImplementation(() => new Promise<{ success: true }>(resolve => { finish = resolve }))
+    const createShare = vi.fn(() => ({ message: 'Shared', share_slug: 'wrong-link' }))
     globalThis.__setTrpcHandler('courses.createShare', createShare)
     const { result } = renderHook(useCachedShareLink)
     let deletion!: Promise<void>
@@ -125,7 +130,7 @@ describe('useShareLink', () => {
   })
 
   it('uses one confirmation for repeated deletion and releases the guard on cancellation', async () => {
-    const createShare = vi.fn(() => ({ share_slug: 'new-link' }))
+    const createShare = vi.fn(() => ({ message: 'Shared', share_slug: 'new-link' }))
     globalThis.__setTrpcHandler('courses.createShare', createShare)
     const { result } = renderHook(useCachedShareLink)
     let first!: Promise<void>
@@ -143,8 +148,9 @@ describe('useShareLink', () => {
   })
 
   it.each(['create', 'delete'] as const)('allows retry after share %s fails', async operation => {
+    expectConsoleError()
     const handler = vi.fn().mockRejectedValueOnce(new Error('Temporary failure')).mockResolvedValue(
-      operation === 'create' ? { share_slug: 'new-link' } : { success: true },
+      operation === 'create' ? { message: 'Shared', share_slug: 'new-link' } : { success: true },
     )
     globalThis.__setTrpcHandler(`courses.${operation}Share`, handler)
     const { result } = renderHook(useCachedShareLink)
@@ -159,7 +165,7 @@ describe('useShareLink', () => {
   })
 
   it.each(['create', 'delete'] as const)('keeps share %s pending until stale detail requests are cancelled', async operation => {
-    const createShare = vi.fn(() => ({ share_slug: 'new-link' }))
+    const createShare = vi.fn(() => ({ message: 'Shared', share_slug: 'new-link' }))
     globalThis.__setTrpcHandler('courses.createShare', createShare)
     deleteShare.mockResolvedValue({ success: true })
     const { result } = renderHook(() => ({ client: useQueryClient(), share: useCachedShareLink() }))
@@ -185,7 +191,7 @@ describe('useShareLink', () => {
   })
 
   it.each(['create', 'delete'] as const)('does not refetch unchanged course lists after share %s', async operation => {
-    globalThis.__setTrpcHandler('courses.createShare', () => ({ share_slug: 'new-link' }))
+    globalThis.__setTrpcHandler('courses.createShare', () => ({ message: 'Shared', share_slug: 'new-link' }))
     deleteShare.mockResolvedValue({ success: true })
     const { result } = renderHook(() => ({ client: useQueryClient(), share: useCachedShareLink() }))
     const keys = [
@@ -193,7 +199,7 @@ describe('useShareLink', () => {
       trpc.courses.list.infiniteQueryKey({ limit: 24 }),
     ]
     const fetches = keys.map(() => vi.fn(async () => ({ cached: true })))
-    const unsubscribes = keys.map((queryKey, index) => {
+    const unsubscribes = keys.map((queryKey: QueryKey, index) => {
       result.current.client.setQueryData(queryKey, { cached: true })
       return new QueryObserver(result.current.client, {
         queryKey,
@@ -224,6 +230,7 @@ describe('useShareLink', () => {
   })
 
   it.each(['create', 'delete'] as const)('reports share %s failures and preserves the existing URL', async (operation) => {
+    expectConsoleError()
     globalThis.__setTrpcHandler(`courses.${operation}Share`, () => { throw new Error('Sharing unavailable') })
     const { result } = renderHook(useCachedShareLink)
     let action!: Promise<void>
@@ -243,7 +250,7 @@ describe('useShareLink', () => {
   it.each(['create', 'delete'] as const)('keeps the saved URL when an earlier detail request finishes after share %s', async operation => {
     let finishRead!: (value: VideoCourse) => void
     globalThis.__setTrpcHandler('courses.get', () => new Promise(resolve => { finishRead = resolve }))
-    globalThis.__setTrpcHandler('courses.createShare', () => ({ share_slug: 'new-link' }))
+    globalThis.__setTrpcHandler('courses.createShare', () => ({ message: 'Shared', share_slug: 'new-link' }))
     deleteShare.mockResolvedValue({ success: true })
     const { result } = renderHook(() => ({ client: useQueryClient(), share: useCachedShareLink() }))
     let read!: Promise<void>
@@ -272,8 +279,8 @@ describe('useShareLink', () => {
   })
 
   it('does not replace another course URL when an earlier creation finishes', async () => {
-    let finish!: (value: { share_slug: string }) => void
-    globalThis.__setTrpcHandler('courses.createShare', () => new Promise(resolve => { finish = resolve }))
+    let finish!: (value: CreatedShare) => void
+    globalThis.__setTrpcHandler('courses.createShare', () => new Promise<CreatedShare>(resolve => { finish = resolve }))
     const { result, rerender } = renderHook(({ currentCourse }) => useShareLink(currentCourse), {
       initialProps: { currentCourse: course },
     })
@@ -282,7 +289,7 @@ describe('useShareLink', () => {
     await waitFor(() => expect(finish).toBeDefined())
     rerender({ currentCourse: { ...course, id: 2, share_slug: 'second-course' } })
     await act(async () => {
-      finish({ share_slug: 'new-link' })
+      finish({ message: 'Shared', share_slug: 'new-link' })
       await creation
     })
     expect(result.current.shareLink).toContain('/share/second-course')
@@ -358,6 +365,7 @@ describe('useShareLink', () => {
   })
 
   it('removes the fallback textarea even if the copy command throws', async () => {
+    expectConsoleError()
     Object.defineProperty(window, 'isSecureContext', { configurable: true, value: false })
     const original = Object.getOwnPropertyDescriptor(document, 'execCommand')
     Object.defineProperty(document, 'execCommand', {
@@ -376,6 +384,7 @@ describe('useShareLink', () => {
   })
 
   it.each([false, true])('copies inside the modal and restores focus (failure=%s)', async (fails) => {
+    if (fails) expectConsoleError()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
     const original = Object.getOwnPropertyDescriptor(document, 'execCommand')
     const dialog = document.createElement('dialog')
@@ -417,7 +426,8 @@ describe('useShareLink', () => {
   })
 
   it('shows a toast when copying the share link fails', async () => {
-    const clipboard = navigator.clipboard as { writeText: ReturnType<typeof vi.fn> }
+    expectConsoleError()
+    const clipboard = navigator.clipboard as unknown as { writeText: ReturnType<typeof vi.fn> }
     clipboard.writeText.mockRejectedValue(new Error('copy failed'))
     const { result } = renderHook(() => useShareLink(course))
 

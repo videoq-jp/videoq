@@ -1,9 +1,11 @@
+import { courseFixture, courseVideoFixture } from '@test/fixtures'
+import { trpcMock } from '@test/trpc'
 import { render, screen } from '@testing-library/react'
 import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo'
 import { startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics'
 import TryPage from '../TryPage'
 
-const getSharedCourse = vi.fn()
+const getSharedCourse = trpcMock('courses.shared')
 
 vi.mock('@/lib/landingAnalytics', () => ({ startLandingVisit: vi.fn(), trackLandingEvent: vi.fn() }))
 
@@ -26,10 +28,10 @@ describe('TryPage', () => {
     vi.clearAllMocks()
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     globalThis.__setTrpcHandler('courses.shared', getSharedCourse)
-    getSharedCourse.mockResolvedValue({
+    getSharedCourse.mockResolvedValue(courseFixture({
       id: 1, name: 'Sample', description: '',
-      videos: [{ id: 1, title: 'Lesson', description: '', status: 'completed', file: 'a.mp4', source_type: 'uploaded', order: 0 }],
-    })
+      videos: [courseVideoFixture({ id: 1, title: 'Lesson', description: '', status: 'completed', file: 'a.mp4', source_type: 'uploaded', order: 0 })],
+    }))
   })
 
   it('keeps the explanation and sample questions visible while the course loads', () => {

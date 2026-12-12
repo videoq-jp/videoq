@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "types": ["vite/client", "node", "vitest/globals"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@test/*": ["./test/*"],
+      "@fixtures/*": ["./.storybook/fixtures/*"]
+    }
+  },
+  "include": [
+    "src",
+    "test",
+    "vitest.setup.ts",
+    ".storybook/fixtures"
+  ],
+  "exclude": ["**/*.stories.ts", "**/*.stories.tsx"]
+}

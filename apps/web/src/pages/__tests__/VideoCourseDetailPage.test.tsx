@@ -1,3 +1,6 @@
+import { expectConsoleError } from '@test/console'
+import { trpcMock } from '@test/trpc'
+import { courseFixture, courseVideoFixture } from '@test/fixtures'
 import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
@@ -31,14 +34,10 @@ vi.mock('@dnd-kit/core', async (importOriginal) => {
 })
 
 const mockCourse = {
-  id: 1,
-  name: 'Test Course',
-  description: 'Test Description',
-  share_slug: null,
-  access_role: 'owner' as const,
+  ...courseFixture({ id: 1, name: 'Test Course', description: 'Test Description', share_slug: null, access_role: 'owner' }),
   videos: [
-    { id: 1, title: 'Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', source_type: 'uploaded', order: 0 },
-    { id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', source_type: 'uploaded', order: 1 },
+    courseVideoFixture({ id: 1, title: 'Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', order: 0 }),
+    courseVideoFixture({ id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', order: 1 }),
   ],
 }
 
@@ -106,9 +105,9 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('opens analytics from the management menu and only fetches it on demand', async () => {
-    const analytics = vi.fn().mockResolvedValue({
+    const analytics = trpcMock('chat.analytics').mockResolvedValue({
       summary: { total_questions: 0, date_range: { first: null, last: null } },
-      time_series: [], feedback: { good: 0, bad: 0, none: 0 },
+      time_series: [], feedback: { good: 0, bad: 0, none: 0, bad_reasons: { wrong_evidence: 0, not_answered: 0, incorrect: 0, other: 0, unspecified: 0 } },
     })
     globalThis.__setTrpcHandler('chat.analytics', analytics)
     render(<VideoCourseDetailPage />)
@@ -329,9 +328,10 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('retains selection and exposes the add error before retrying', async () => {
+    expectConsoleError()
     const available = { ...mockCourse.videos[0], id: 3, title: 'New video', uploaded_at: '2026-09-01T00:00:00Z' }
     courseTrpcMocks.listVideos.mockResolvedValue({ data: [available], meta: { total: 1, limit: 100, offset: 0 } })
-    const addVideos = vi.fn().mockRejectedValueOnce(new Error('Add failed')).mockResolvedValue({ message: 'Added', added_count: 1, skipped_count: 0 })
+    const addVideos = trpcMock('memberships.addVideos').mockRejectedValueOnce(new Error('Add failed')).mockResolvedValue({ message: 'Added', added_count: 1, skipped_count: 0 })
     globalThis.__setTrpcHandler('memberships.addVideos', addVideos)
     render(<VideoCourseDetailPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'videos.courseDetail.pickFromLibrary' }))
@@ -556,6 +556,7 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('restores the server order after a failed drag save and allows another drag', async () => {
+    expectConsoleError()
     courseTrpcMocks.reorderVideos.mockRejectedValue(new Error('Order failed'))
     const { container } = render(<VideoCourseDetailPage />)
     await screen.findByRole('button', { name: 'videos.courses.dragHandle: Video 1' })
@@ -570,6 +571,7 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('reports removal failures and re-enables the remove buttons', async () => {
+    expectConsoleError()
     courseTrpcMocks.removeVideo.mockRejectedValue(new Error('boom'))
 
     render(<VideoCourseDetailPage />)
@@ -929,6 +931,7 @@ describe('VideoCourseDetailPage - Delete', () => {
   })
 
   it('should show delete error when delete fails', async () => {
+    expectConsoleError()
     courseTrpcMocks.delete.mockRejectedValue(
       new Error('Delete failed'),
     )
@@ -990,7 +993,7 @@ describe('VideoCourseDetailPage - Delete', () => {
     // that puts V3 first must NOT override autoVideoId with V3.
 
     // Override to 3-video course for this test
-    const video3 = { id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', source_type: 'uploaded', order: 2 }
+    const video3 = courseVideoFixture({ id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', order: 2 })
     currentGroup = { ...mockCourse, videos: [...mockCourse.videos, video3] }
     courseTrpcMocks.update.mockImplementation(async (patch) => {
       currentGroup = { ...currentGroup, ...patch }
@@ -1021,8 +1024,8 @@ describe('VideoCourseDetailPage - Delete', () => {
     currentGroup = {
       ...currentGroup,
       videos: [
-        { id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', source_type: 'uploaded', order: 0 },
-        { id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', source_type: 'uploaded', order: 1 },
+        courseVideoFixture({ id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', order: 0 }),
+        courseVideoFixture({ id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', order: 1 }),
       ],
     }
 

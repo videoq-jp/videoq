@@ -1,9 +1,11 @@
+import { userFixture } from '@test/fixtures'
+import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { useAuth } from '../useAuth'
 import { useI18nNavigate } from '@/lib/i18n'
 import * as authSession from '@/lib/authSession'
 
-const getAccount = vi.fn()
+const getAccount = trpcMock('account.me')
 
 describe('useAuth profile reads', () => {
   afterEach(() => vi.restoreAllMocks())
@@ -18,12 +20,12 @@ describe('useAuth profile reads', () => {
   })
 
   it('waits for the profile on protected routes', async () => {
-    let complete!: (user: unknown) => void
+    let complete!: (user: ReturnType<typeof userFixture>) => void
     getAccount.mockReturnValue(new Promise(resolve => { complete = resolve }))
     const { result } = renderHook(() => useAuth())
     expect(result.current).toEqual({ status: 'loading' })
 
-    const user = { id: '1', username: 'testuser' }
+    const user = userFixture()
     await waitFor(() => expect(getAccount).toHaveBeenCalledTimes(1))
     complete(user)
     await waitFor(() => expect(result.current).toEqual({ status: 'authenticated', user }))
@@ -48,7 +50,7 @@ describe('useAuth profile reads', () => {
   it('waits for the session before requesting the profile', async () => {
     const state = authSession.useAuthSession()
     const session = vi.spyOn(authSession, 'useAuthSession').mockReturnValue({ ...state, isPending: true })
-    const user = { id: '1', username: 'testuser' }
+    const user = userFixture()
     getAccount.mockResolvedValue(user)
     const { result, rerender } = renderHook(() => useAuth())
     expect(result.current.status).toBe('loading')
@@ -65,7 +67,7 @@ describe('useAuth profile reads', () => {
     await waitFor(() => expect(result.current.status).toBe('unavailable'))
     expect(useI18nNavigate()).not.toHaveBeenCalled()
 
-    const user = { id: '1', username: 'testuser' }
+    const user = userFixture()
     getAccount.mockResolvedValueOnce(user)
     const auth = result.current
     if (auth.status !== 'unavailable') throw new Error('expected unavailable')

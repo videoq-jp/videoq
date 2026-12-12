@@ -1,4 +1,6 @@
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { Mock } from 'vitest';
 import type { QaQuestion, QaReply } from '@videoq/trpc';
 import { CourseQaPanel } from '../CourseQaPanel';
 import type { CourseQaPresentation } from '../CourseQaPanel';
@@ -15,9 +17,10 @@ const answer: QaReply = {
   author: { name: 'Instructor', instructor: true }, createdAt: question.createdAt, updatedAt: question.updatedAt,
   canEdit: true, canDelete: true,
 };
-const list = vi.fn();
-const get = vi.fn();
-const mutations = Object.fromEntries(['ask', 'reply', 'updateQuestion', 'deleteQuestion', 'updateReply', 'deleteReply', 'vote', 'feature'].map(name => [name, vi.fn()]));
+const list = trpcMock('qa.list');
+const get = trpcMock('qa.get');
+const mutationNames = ['ask', 'reply', 'updateQuestion', 'deleteQuestion', 'updateReply', 'deleteReply', 'vote', 'feature'] as const;
+const mutations = Object.fromEntries(mutationNames.map(name => [name, vi.fn()])) as Record<typeof mutationNames[number], Mock<(...args: any[]) => any>>;
 const play = vi.fn();
 const props = { courseId: 5, videoId: 7, videoTitle: 'Matrices', active: true, onVideoPlay: play };
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(`qa.${label}`), { target: { value } });
@@ -31,7 +34,8 @@ beforeEach(() => {
   get.mockResolvedValue({ question, replies: [answer], replyTotal: 1, canPost: true, canModerate: true });
   globalThis.__setTrpcHandler('qa.list', list);
   globalThis.__setTrpcHandler('qa.get', get);
-  for (const [name, handler] of Object.entries(mutations)) {
+  for (const name of mutationNames) {
+    const handler = mutations[name];
     handler.mockResolvedValue(name === 'ask' || name === 'reply' ? { id: question.id } : { success: true });
     globalThis.__setTrpcHandler(`qa.${name}`, handler);
   }
@@ -304,8 +308,8 @@ it('cancels a paused list read so a late response cannot replace a fresh resumed
   const scoped = { ...props, courseId: 503, shareSlug: 'public-course' };
   let finish!: () => void, reads = 0;
   list.mockImplementation(input => {
-    if (input.courseId === scoped.courseId && ++reads === 1) return new Promise(resolve => { finish = () => resolve({ items: [{ ...question, title: 'Obsolete question' }], total: 1, canPost: true }); });
-    return Promise.resolve({ items: [question], total: 1, canPost: true });
+    if (input.courseId === scoped.courseId && ++reads === 1) return new Promise(resolve => { finish = () => resolve({ items: [{ ...question, title: 'Obsolete question' }], total: 1, canPost: true, canModerate: false }); });
+    return Promise.resolve({ items: [question], total: 1, canPost: true, canModerate: false });
   });
   const root = render(<CourseQaPanel {...scoped} />);
   await waitFor(() => expect(reads).toBe(1));
@@ -327,7 +331,7 @@ it('blocks paused citation actions', async () => {
 it('blocks a manual retry during a paused list error', async () => {
   const scoped = { ...props, courseId: 504 };
   let reads = 0;
-  list.mockImplementation(input => input.courseId === scoped.courseId && ++reads === 1 ? Promise.reject(new Error('Unavailable')) : Promise.resolve({ items: [question], total: 1, canPost: true }));
+  list.mockImplementation(input => input.courseId === scoped.courseId && ++reads === 1 ? Promise.reject(new Error('Unavailable')) : Promise.resolve({ items: [question], total: 1, canPost: true, canModerate: false }));
   const root = render(<CourseQaPanel {...scoped} />);
   await screen.findByText('qa.loadError');
   root.rerender(<CourseQaPanel {...scoped} admitted={false} />);

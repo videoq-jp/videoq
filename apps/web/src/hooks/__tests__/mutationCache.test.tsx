@@ -1,8 +1,10 @@
+import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import type { Video } from '@videoq/trpc';
 import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { trpc } from '@/lib/trpc';
+import { courseFixture, courseListItemFixture } from '@test/fixtures';
 import { useVideoEditing } from '../useVideoEditing';
 import { useTags } from '../useTags';
 import { useAddVideosToCourseMutation, useVideoCourseDetailMutations } from '../useVideoCourseDetailData';
@@ -15,14 +17,15 @@ function seedCache(client: QueryClient, keys: QueryKey[]) {
 describe('mutation cache updates', () => {
   it.each(['create', 'reorder'] as const)('shows the saved course list when its first read overlaps %s', async operation => {
     const before = { data: [], meta: { total: 0, limit: 24, offset: 0 } };
-    const after = { data: [{ id: 7, name: 'Saved course' }], meta: { total: 1, limit: 24, offset: 0 } };
+    const after = { data: [courseListItemFixture({ id: 7, name: 'Saved course' })], meta: { total: 1, limit: 24, offset: 0 } };
     let finishOldRead!: () => void;
-    const read = vi.fn().mockImplementationOnce(() => new Promise(resolve => {
+    const read = trpcMock('courses.list').mockImplementationOnce(() => new Promise(resolve => {
       finishOldRead = () => resolve(before);
     })).mockResolvedValue(after);
     globalThis.__setTrpcHandler('courses.list', read);
-    const write = vi.fn(() => operation === 'create' ? after.data[0] : { message: 'Reordered' });
-    globalThis.__setTrpcHandler(`courses.${operation}`, write);
+    const write = vi.fn();
+    globalThis.__setTrpcHandler('courses.create', () => { write(); return after.data[0]; });
+    globalThis.__setTrpcHandler('courses.reorder', () => { write(); return { courseIds: [7] }; });
     const { result } = renderHook(() => ({
       query: useQuery(trpc.courses.list.queryOptions({ limit: 24 })),
       create: useCreateVideoCourseMutation(),
@@ -41,7 +44,7 @@ describe('mutation cache updates', () => {
 
   it('removes the deleted course cache even if the hook now shows another course', async () => {
     let finishDelete!: () => void;
-    const remove = vi.fn(() => new Promise<void>(resolve => { finishDelete = resolve; }));
+    const remove = vi.fn(() => new Promise<{ success: true }>(resolve => { finishDelete = () => resolve({ success: true }); }));
     globalThis.__setTrpcHandler('courses.delete', remove);
     const { result, rerender } = renderHook(({ courseId }) => ({
       client: useQueryClient(),
@@ -63,8 +66,8 @@ describe('mutation cache updates', () => {
     expect(result.current.client.getQueryState(listKey)?.isInvalidated).toBe(true);
   });
   it.each(['add', 'remove'] as const)('updates course counts in both list caches after a video %s', async (operation) => {
-    const add = vi.fn(() => ({ added_count: 1 }));
-    const remove = vi.fn(() => ({ message: 'Removed' }));
+    const add = vi.fn(() => ({ message: 'Added', added_count: 1, skipped_count: 0 }));
+    const remove = vi.fn(() => ({ success: true }) as const);
     globalThis.__setTrpcHandler('memberships.addVideos', add);
     globalThis.__setTrpcHandler('memberships.removeVideo', remove);
     const { result } = renderHook(() => ({
@@ -93,12 +96,12 @@ describe('mutation cache updates', () => {
 
   it.each([false, true])('skips unchanged video metadata when saving (tags changed: %s)', async (tagsChanged) => {
     const video: Video = {
-      id: 7, title: 'Before', description: null, file: null,
+      id: 7, title: 'Before', description: '', file: null,
       source_type: 'uploaded', uploaded_at: '2026-09-07T00:00:00Z',
       status: 'completed', tags: [],
     };
     const update = vi.fn(() => video);
-    const add = vi.fn(() => ({ message: 'Added' }));
+    const add = vi.fn(() => ({ message: 'Added', added_count: 1, skipped_count: 0 }));
     globalThis.__setTrpcHandler('videos.update', update);
     globalThis.__setTrpcHandler('memberships.addTags', add);
     const { result } = renderHook(() => ({
@@ -136,7 +139,7 @@ describe('mutation cache updates', () => {
     const update = vi.fn(() => (video = { ...video, title: 'After' }));
     const add = vi.fn(() => {
       video = { ...video, tags: [...video.tags!, { id: 4, name: 'Tag 4', color: 'blue' }] };
-      return { message: 'Added' };
+      return { message: 'Added', added_count: 1, skipped_count: 0 };
     });
     let fail = true;
     const remove = vi.fn((input: unknown) => {
@@ -306,7 +309,7 @@ describe('mutation cache updates', () => {
   });
 
   it('uses the saved course detail and refreshes both list formats after saving metadata', async () => {
-    const saved = { id: 7, name: 'After', description: '' };
+    const saved = courseFixture({ id: 7, name: 'After', description: '' });
     const update = vi.fn(() => saved);
     globalThis.__setTrpcHandler('courses.update', update);
     const { result } = renderHook(() => ({
@@ -341,7 +344,7 @@ describe('mutation cache updates', () => {
     };
     let finishRemoval!: () => void;
     const update = vi.fn(() => video);
-    const add = vi.fn(() => ({ message: 'Added' }));
+    const add = vi.fn(() => ({ message: 'Added', added_count: 1, skipped_count: 0 }));
     const remove = vi.fn(async (input: unknown) => {
       if ((input as { tagId: number }).tagId === 3) {
         await new Promise<void>((resolve, reject) => {
