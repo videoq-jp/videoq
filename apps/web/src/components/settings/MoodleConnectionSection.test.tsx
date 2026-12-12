@@ -4,7 +4,19 @@ import { MoodleConnectionSection } from './MoodleConnectionSection';
 const fetchMock = vi.fn();
 beforeEach(() => { vi.stubGlobal('fetch', fetchMock); fetchMock.mockReset(); });
 afterEach(() => { vi.unstubAllGlobals(); });
-const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const response = (body: unknown, status = 200) => Response.json(body, { status });
+
+it.each([
+  ['a null connection list', () => response({ connections: null })],
+  ['an HTML page', () => new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html' } })],
+  ['an expired session', () => response({ error: { code: 'UNAUTHORIZED', message: 'x' } }, 401)],
+  ['a server error', () => response({ error: { code: 'INTERNAL_ERROR', message: 'x' } }, 500)],
+])('shows a load error instead of hiding the section for %s', async (_name, reply) => {
+  fetchMock.mockResolvedValue(reply());
+  render(<MoodleConnectionSection />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('settings.moodle.loadError');
+  expect(screen.queryByText('settings.moodle.empty')).not.toBeInTheDocument();
+});
 
 it('does not display a setup form when Moodle integration is disabled', async () => {
   fetchMock.mockResolvedValue(response({}, 404));

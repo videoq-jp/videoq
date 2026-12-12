@@ -44,7 +44,34 @@ it('pauses new sends while retaining the draft, then permits a send after admiss
   await act(async () => result.current.handleSend()); expect(apiClient.chatStream).not.toHaveBeenCalled(); expect(result.current.input).toBe('Draft');
   rerender({ admitted: true }); await act(async () => result.current.handleSend()); expect(apiClient.chatStream).toHaveBeenCalledTimes(1);
 });
-it('aborts a paused stream and ignores its late events without removing received messages', async () => {
+it('removes the empty answer placeholder when admission cancels a send before any content', async () => {
+  let signal: AbortSignal | undefined;
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
+    signal = requestSignal;
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    await new Promise<void>((_, reject) => requestSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }));
+  });
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(signal).toBeDefined());
+  rerender({ admitted: false }); await act(async () => { await sending; });
+  expect(result.current.isLoading).toBe(false);
+  expect(result.current.messages.at(-1)).toEqual({ role: 'user', content: 'Question' });
+  expect(result.current.messages.some(message => message.role === 'assistant' && message.progress && !['complete', 'error'].includes(message.progress.phase))).toBe(false);
+});
+it('shows an error when the stream ends without done or error', async () => {
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* () {
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Partial' };
+  });
+  const { result } = renderHook(() => useChatMessages({ courseId: 7 }));
+  await act(async () => { await result.current.handleSend('Question'); });
+  const last = result.current.messages.at(-1);
+  expect(result.current.isLoading).toBe(false);
+  expect(messageText(last)).toBe('chat.error');
+  expect(last?.role === 'assistant' ? last.progress?.phase : undefined).toBe('error');
+});
+it('aborts a paused stream and ignores its late events', async () => {
   let release!: () => void; let signal: AbortSignal | undefined;
   vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
     signal = requestSignal; await new Promise<void>(resolve => { release = resolve; });
@@ -53,9 +80,10 @@ it('aborts a paused stream and ignores its late events without removing received
   });
   const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
   let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
-  await waitFor(() => expect(signal).toBeDefined()); const before = result.current.messages;
+  await waitFor(() => expect(signal).toBeDefined());
   rerender({ admitted: false }); expect(signal?.aborted).toBe(true); expect(result.current.isLoading).toBe(false);
-  await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(before);
+  const settled = result.current.messages; expect(settled.at(-1)).toEqual({ role: 'user', content: 'Question' });
+  await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(settled);
 });
 
 it('does not apply a feedback response from a disposed conversation scope', async () => {

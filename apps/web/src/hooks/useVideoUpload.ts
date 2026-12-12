@@ -53,7 +53,9 @@ interface RunUploadMutationVariables {
 }
 
 export function useVideoUpload(): UseVideoUploadReturn {
-  const { user } = useAuth();
+  // Quota hints are only known for a loaded profile; the server enforces limits regardless.
+  const auth = useAuth();
+  const user = auth.status === 'authenticated' ? auth.user : undefined;
   const { i18n } = useTranslation();
   const locale = (i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? 'en' : 'ja';
   const [languageOverride, setLanguageOverride] = useState<TranscriptionLanguage | 'auto' | null>(null);

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ConnectedAppsSection } from './ConnectedAppsSection';
 
 const fetchMock = vi.fn();
-const response = (connections: unknown[]) => new Response(JSON.stringify({ connections }));
+const response = (connections: unknown[]) => Response.json({ connections });
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
@@ -13,7 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it('groups Moodle under connected apps and restores the empty state after disconnection', async () => {
   fetchMock.mockResolvedValueOnce(response([{ id: 'school', provider: 'moodle', name: 'Mathematics', contextId: 'class-1', active: true }]))
-    .mockResolvedValueOnce(new Response('{}'));
+    .mockResolvedValueOnce(Response.json({}));
   render(<ConnectedAppsSection headingLevel="h3" />);
   const apps = within(screen.getByRole('region', { name: 'settings.connectedApps.title' }));
   expect(await apps.findByText('Mathematics', { exact: false })).toBeInTheDocument();

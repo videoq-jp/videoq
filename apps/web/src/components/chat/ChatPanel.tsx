@@ -77,6 +77,7 @@ function ChatPanelSession({
     historyError,
     exportHistoryCsv,
     isExportingHistoryCsv,
+    exportHistoryCsvFailed,
   } = useChatHistory({
     courseId,
     shareToken,
@@ -103,6 +104,7 @@ function ChatPanelSession({
           historyLoading={historyLoading}
           historyError={historyError}
           isExportingHistoryCsv={isExportingHistoryCsv}
+          exportHistoryCsvFailed={exportHistoryCsvFailed}
           onExportHistoryCsv={exportHistoryCsv}
           onVideoNavigate={navigateToVideo}
         />

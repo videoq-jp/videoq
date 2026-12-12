@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Video, VideoListItem as VideoListType, VideoStatus } from '@videoq/trpc';
 import { useAuth } from '@/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
@@ -91,13 +92,16 @@ interface UseVideoReturn {
   video: Video | null;
   isLoading: boolean;
   error: string | null;
+  /** Set when the account profile could not be read; the video was not looked up. */
+  retryAuth: (() => void) | null;
 }
 
 export function useVideo(videoId: number | null): UseVideoReturn {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
+  const { t } = useTranslation();
 
   const videoQuery = useQuery(trpc.videos.get.queryOptions({ id: videoId! }, {
-    enabled: !!videoId && !!user,
+    enabled: !!videoId && auth.status === 'authenticated',
     refetchOnWindowFocus: 'always',
     refetchInterval: query => {
       const video = query.state.data;
@@ -105,9 +109,13 @@ export function useVideo(videoId: number | null): UseVideoReturn {
     },
   }));
 
+  if (auth.status === 'unavailable') {
+    return { video: null, isLoading: false, error: t('auth.unavailable.message'), retryAuth: auth.retry };
+  }
   return {
     video: videoQuery.data || null,
-    isLoading: (!!videoId && authLoading) || videoQuery.isLoading,
+    isLoading: (!!videoId && auth.status === 'loading') || videoQuery.isLoading,
     error: videoQuery.error instanceof Error ? videoQuery.error.message : null,
+    retryAuth: null,
   };
 }

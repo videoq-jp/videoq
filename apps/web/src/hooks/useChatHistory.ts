@@ -62,5 +62,7 @@ export function useChatHistory({ courseId, shareToken, enabled, admitted = true 
     historyError: historyQuery.error,
     exportHistoryCsv: () => exportHistoryCsvMutation.mutate(access.current),
     isExportingHistoryCsv: exportHistoryCsvMutation.isPending,
+    /** True after the latest export attempt failed; cleared by the next attempt. */
+    exportHistoryCsvFailed: exportHistoryCsvMutation.isError,
   };
 }
