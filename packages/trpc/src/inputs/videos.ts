@@ -41,6 +41,8 @@ export const videosInputSchemas = {
     title: title.optional(),
     description: textValueSchema.optional(),
     transcript: textValueSchema.optional(),
+    /** Transcript the edit was based on; the update is rejected with CONFLICT when it no longer matches. */
+    expectedTranscript: textValueSchema.optional(),
   }),
   "videos.retryYoutube": z.object({ id }),
   "videos.delete": z.object({ id }),

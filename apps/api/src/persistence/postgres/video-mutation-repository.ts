@@ -37,8 +37,10 @@ export async function updateVideo(
   videoId: number,
   userId: string,
   fields: { title?: string; description?: string; transcript?: string },
+  precondition: { expectedTranscript?: string } = {},
 ): Promise<
   | { notFound: true }
+  | { conflict: true }
   | {
       row: NonNullable<Awaited<ReturnType<typeof readVideoDetail>>>;
       reindexTaskId: number | null;
@@ -61,12 +63,17 @@ export async function updateVideo(
             fields.transcript === undefined
               ? sql<boolean>`false`
               : sql<boolean>`COALESCE(${videos.transcript}, '') IS DISTINCT FROM ${fields.transcript}`,
+          stale:
+            precondition.expectedTranscript === undefined
+              ? sql<boolean>`false`
+              : sql<boolean>`COALESCE(${videos.transcript}, '') IS DISTINCT FROM ${precondition.expectedTranscript}`,
         })
         .from(videos)
         .where(and(eq(videos.id, videoId), eq(videos.userId, userId)))
         .for("update")
         .limit(1);
       if (!changes) return { notFound: true } as const;
+      if (changes.stale) return { conflict: true } as const;
 
       const plan = planVideoPatch(fields, changes);
       const patch = plan.patch;
@@ -246,8 +253,8 @@ export function createPostgresVideoMutationRepository(
       const task = await insertJobTask(tx, { message });
       return { accepted: true, taskId: task.id };
     })),
-    update: (videoId, userId, fields) =>
-      updateVideo(env, videoId, userId, fields),
+    update: (videoId, userId, fields, precondition) =>
+      updateVideo(env, videoId, userId, fields, precondition),
     delete: async (videoId, userId, options = {}) => {
       validateVideoDeletionOptions(options);
       return await deleteVideoCascade(env, videoId, userId, options);

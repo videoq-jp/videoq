@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StatusBadge } from './StatusBadge';
 
-const statuses = ['uploading', 'pending', 'processing', 'indexing', 'completed', 'error'];
+const statuses = ['uploading', 'pending', 'processing', 'indexing', 'completed', 'error'] as const;
 const meta = {
   title: 'Common/StatusBadge',
   component: StatusBadge,

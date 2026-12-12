@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
 import PricingPage from '../PricingPage'
+import { mockLocationAssign } from '@/__tests__/helpers/locationAssign'
 
 const getPlans = vi.fn()
 const getAccount = vi.fn()
@@ -191,5 +192,29 @@ describe('PricingPage', () => {
     await act(async () => rejectPortal(new Error('Portal unavailable')))
     expect(await screen.findByRole('alert')).toHaveTextContent('Portal unavailable')
     expect(manage).toBeEnabled()
+  })
+
+  describe('successful Stripe redirects', () => {
+    let location: ReturnType<typeof mockLocationAssign>
+    beforeEach(() => { location = mockLocationAssign() })
+    afterEach(() => location.restore())
+
+    it('moves free accounts to the checkout URL returned by the API', async () => {
+      checkout.mockResolvedValue({ url: 'https://checkout.stripe.test/session/cs_1' })
+      render(<PricingPage />)
+      fireEvent.click(await screen.findByRole('button', { name: 'pricing.subscribe' }))
+      await waitFor(() => expect(location.assign).toHaveBeenCalledWith('https://checkout.stripe.test/session/cs_1'))
+      expect(checkout).toHaveBeenCalledWith({ lookupKey: 'basic_monthly', locale: 'ja' })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('moves paid accounts to the billing portal URL returned by the API', async () => {
+      getAccount.mockResolvedValue({ id: '1', plan_code: 'basic' })
+      portal.mockResolvedValue({ url: 'https://billing.stripe.test/p/session_1' })
+      render(<PricingPage />)
+      fireEvent.click(await screen.findByRole('button', { name: 'pricing.manage' }))
+      await waitFor(() => expect(location.assign).toHaveBeenCalledWith('https://billing.stripe.test/p/session_1'))
+      expect(checkout).not.toHaveBeenCalled()
+    })
   })
 })

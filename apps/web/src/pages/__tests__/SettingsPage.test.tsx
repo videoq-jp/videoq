@@ -3,6 +3,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import SettingsPage from '../SettingsPage'
 import { apiClient, type IntegrationApiKey } from '@/lib/api'
 import { trpc } from '@/lib/trpc'
+import { mockLocationAssign } from '@/__tests__/helpers/locationAssign'
+
+const authUser = vi.hoisted(() => ({ plan_code: undefined as string | undefined }))
 
 const listApiKeys = vi.fn<() => Promise<IntegrationApiKey[]>>();
 beforeEach(() => {
@@ -20,6 +23,7 @@ vi.mock('@/hooks/useAuth', () => ({
       email: 'alice@example.com',
       video_count: 0,
       max_video_upload_size_mb: 500,
+      plan_code: authUser.plan_code,
     },
     isLoading: false,
     refetch: vi.fn(),
@@ -673,5 +677,25 @@ describe('integration key dialog recovery', () => {
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByText(key.name)).toBeInTheDocument()
+  })
+})
+
+describe('SettingsPage billing portal', () => {
+  afterEach(() => { authUser.plan_code = undefined })
+
+  it('moves paid users to the billing portal URL returned by the API', async () => {
+    authUser.plan_code = 'basic'
+    const portal = vi.fn().mockResolvedValue({ url: 'https://billing.stripe.test/p/session_2' })
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
+    globalThis.__setTrpcHandler('billing.portal', portal)
+    const location = mockLocationAssign()
+    try {
+      render(<SettingsPage />)
+      fireEvent.click(screen.getByRole('button', { name: 'settings.billing.manage' }))
+      await waitFor(() => expect(location.assign).toHaveBeenCalledWith('https://billing.stripe.test/p/session_2'))
+      expect(portal).toHaveBeenCalledTimes(1)
+    } finally {
+      location.restore()
+    }
   })
 })

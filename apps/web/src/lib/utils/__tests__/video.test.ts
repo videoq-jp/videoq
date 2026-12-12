@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { getStatusChipColor, getStatusLabel, formatDate, timeStringToSeconds } from '../video'
+import { getStatusChipColor, getStatusLabel, formatDate, timeStringToSeconds, isInProgress, getVideoDisplayStatus, type DisplayVideoStatus } from '../video'
+import en from '@/i18n/locales/en/translation.json'
+import ja from '@/i18n/locales/ja/translation.json'
 
 describe('video utils', () => {
   it.each([
@@ -17,8 +19,28 @@ describe('video utils', () => {
       expect(getStatusChipColor('pending')).toBe('gray')
       expect(getStatusChipColor('processing')).toBe('orange')
       expect(getStatusChipColor('error')).toBe('red')
-      expect(getStatusChipColor('unknown')).toBe('gray')
+      expect(getStatusChipColor('unknown' as DisplayVideoStatus)).toBe('gray')
     })
+  })
+
+  const ALL_DISPLAY_STATUSES: DisplayVideoStatus[] = ['uploading', 'pending', 'processing', 'indexing', 'completed', 'error', 'visual_processing', 'visual_error']
+
+  it('has a translation for every display status in each locale', () => {
+    for (const locale of [en, ja]) {
+      for (const status of ALL_DISPLAY_STATUSES) {
+        expect(locale.common.status[status], status).toEqual(expect.any(String))
+      }
+    }
+  })
+
+  it('treats queued, running and visual preparation as in progress', () => {
+    expect(ALL_DISPLAY_STATUSES.filter(isInProgress)).toEqual(['uploading', 'pending', 'processing', 'indexing', 'visual_processing'])
+  })
+
+  it('derives the visual display status from a completed video', () => {
+    expect(getVideoDisplayStatus({ status: 'completed', visual_processing: { status: 'error' } } as never)).toBe('visual_error')
+    expect(getVideoDisplayStatus({ status: 'completed', visual_processing: { status: 'processing' } } as never)).toBe('visual_processing')
+    expect(getVideoDisplayStatus({ status: 'indexing', visual_processing: null } as never)).toBe('indexing')
   })
 
   describe('getStatusLabel', () => {

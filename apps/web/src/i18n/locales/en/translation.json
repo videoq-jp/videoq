@@ -462,6 +462,7 @@
       "transcriptSection": "Transcript",
       "editTranscriptButton": "Edit",
       "saveTranscriptButton": "Save transcript",
+      "transcriptConflict": "The transcript was updated while you were editing. Copy your changes if needed, cancel, and edit the latest version.",
       "transcriptSearchPlaceholder": "Search...",
       "statusSection": "Status",
       "transcriptNotFound": "No results found",

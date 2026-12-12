@@ -1,10 +1,9 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { qaCapabilities } from '@/application/qa-access';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, MessageCircle, Pin, ThumbsUp } from 'lucide-react';
 import type { QaQuestion, QaReply } from '@videoq/trpc';
-import { trpc } from '@/lib/trpc';
+import { useCourseQa } from '@/hooks/useCourseQa';
 import { Link, useI18nLocation } from '@/lib/i18n';
 import { useAuthSession } from '@/lib/authSession';
 import { useConfirm } from '@/components/common/feedback';
@@ -78,16 +77,18 @@ function CourseQaController({ courseId, shareSlug, videoId, videoTitle, active, 
   const location = useI18nLocation();
   const id = useId();
   const confirm = useConfirm();
-  const queryClient = useQueryClient();
   const lifetime = useRef({ active: true, admitted, epoch: 0, waiters: new Set<(resume: boolean) => void>() });
-  const cancelReads = useCallback(() => {
-    void queryClient.cancelQueries({ ...trpc.qa.pathFilter(), predicate: query => query.queryKey.some(part => {
-      if (!part || typeof part !== 'object' || !('input' in part)) return false;
-      const input = part.input;
-      return !!input && typeof input === 'object' && 'courseId' in input && input.courseId === courseId
-        && ('shareSlug' in input ? input.shareSlug : undefined) === shareSlug;
-    }) });
-  }, [queryClient, courseId, shareSlug]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState('');
+  const [search, setSearch] = useState('');
+  const [currentLecture, setCurrentLecture] = useState(false);
+  const [unanswered, setUnanswered] = useState(false);
+  const [sort, setSort] = useState<'recent' | 'votes'>('recent');
+  const [page, setPage] = useState(0);
+  const [replyPage, setReplyPage] = useState(0);
+  const qa = useCourseQa({ courseId, shareSlug, videoId, enabled: admitted && active, selected, search, sort, unanswered, currentLecture, page, replyPage });
+  const { access, list, detail, cancelReads } = qa;
+  const { ask, reply, updateQuestion, deleteQuestion, updateReply, deleteReply, vote, feature } = qa.mutations;
   useLayoutEffect(() => {
     const current = lifetime.current;
     if (current.admitted !== admitted) { current.epoch++; current.admitted = admitted; }
@@ -99,14 +100,6 @@ function CourseQaController({ courseId, shareSlug, videoId, videoTitle, active, 
     return () => { current.active = false; current.epoch++; for (const resume of current.waiters) resume(false); current.waiters.clear(); cancelReads(); };
   }, [cancelReads]);
   const canUse = () => lifetime.current.active && lifetime.current.admitted;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [searchText, setSearchText] = useState('');
-  const [search, setSearch] = useState('');
-  const [currentLecture, setCurrentLecture] = useState(false);
-  const [unanswered, setUnanswered] = useState(false);
-  const [sort, setSort] = useState<'recent' | 'votes'>('recent');
-  const [page, setPage] = useState(0);
-  const [replyPage, setReplyPage] = useState(0);
   const [asking, setAsking] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState(false);
   const [editingReply, setEditingReply] = useState<QaReply | null>(null);
@@ -115,23 +108,8 @@ function CourseQaController({ courseId, shareSlug, videoId, videoTitle, active, 
   const [answer, setAnswer] = useState('');
   const [editedAnswer, setEditedAnswer] = useState('');
   const [error, setError] = useState(false);
-  const access = { courseId, ...(shareSlug ? { shareSlug } : {}) };
-  const listOptions = trpc.qa.list.queryOptions({ ...access, search, sort, unanswered,
-    ...(currentLecture && videoId ? { videoId } : {}), offset: page * 20, limit: 20 }, { trpc: { abortOnUnmount: true } });
-  const detailOptions = trpc.qa.get.queryOptions({ ...access,
-    questionId: selected ?? '00000000-0000-4000-8000-000000000000', offset: replyPage * 20, limit: 20 }, { trpc: { abortOnUnmount: true } });
-  const list = useQuery({ ...listOptions, enabled: admitted && active && !selected });
-  const detail = useQuery({ ...detailOptions, enabled: admitted && active && !!selected });
-  const refresh = () => canUse() ? queryClient.invalidateQueries(trpc.qa.pathFilter()) : Promise.resolve();
-  const ask = useMutation(trpc.qa.ask.mutationOptions());
-  const reply = useMutation(trpc.qa.reply.mutationOptions());
-  const updateQuestion = useMutation(trpc.qa.updateQuestion.mutationOptions());
-  const deleteQuestion = useMutation(trpc.qa.deleteQuestion.mutationOptions());
-  const updateReply = useMutation(trpc.qa.updateReply.mutationOptions());
-  const deleteReply = useMutation(trpc.qa.deleteReply.mutationOptions());
-  const vote = useMutation(trpc.qa.vote.mutationOptions());
-  const feature = useMutation(trpc.qa.feature.mutationOptions());
-  const busy = !admitted || [ask, reply, updateQuestion, deleteQuestion, updateReply, deleteReply, vote, feature].some(mutation => mutation.isPending);
+  const refresh = () => canUse() ? qa.invalidate() : Promise.resolve();
+  const busy = !admitted || qa.isMutating;
   const { canPost, canVote, canModerate } = qaCapabilities(selected ? detail.data : list.data);
   const run = async (operation: (scope: { current: () => boolean; complete: (apply: () => void | Promise<void>) => Promise<void> }) => Promise<void>) => {
     if (busy || !canUse()) return;

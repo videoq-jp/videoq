@@ -18,6 +18,8 @@ const trpcTestHandlers = new Map<string, TrpcTestHandler>();
 // Share defaults and cache between tRPC options and React, with a fresh client per test.
 let testQueryClient = createAppQueryClient();
 
+const FORWARDED_TRPC_CODES = { CONFLICT: 409, TOO_MANY_REQUESTS: 429 } as const
+
 function decodeTrpcInput(value: unknown): unknown {
   if (
     value !== null
@@ -60,11 +62,16 @@ async function trpcTestFetch(
       const data = await handler(decodeTrpcInput(batchInput[String(index)]));
       return { result: { data } };
     } catch (error) {
+      // Handlers may throw `{ code: 'CONFLICT' }`-style errors to exercise tRPC error codes.
+      const thrownCode = (error as { code?: unknown } | null)?.code;
+      const code = typeof thrownCode === 'string' && thrownCode in FORWARDED_TRPC_CODES
+        ? thrownCode as keyof typeof FORWARDED_TRPC_CODES
+        : 'INTERNAL_SERVER_ERROR';
       return {
         error: {
           message: error instanceof Error ? error.message : String(error),
           code: -32000,
-          data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500 },
+          data: { code, httpStatus: code === 'INTERNAL_SERVER_ERROR' ? 500 : FORWARDED_TRPC_CODES[code] },
         },
       };
     }

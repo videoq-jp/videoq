@@ -118,9 +118,10 @@ export function mediaLibraryHandlers(
       if (!result.video) return rpcError("INTERNAL_SERVER_ERROR", "Created video could not be loaded");
       return result.video;
     },
-    "videos.update": async ({ id, ...patch }) => {
-      const result = await videoService.patchUserVideo(c.env, id, userId(), patch);
+    "videos.update": async ({ id, expectedTranscript, ...patch }) => {
+      const result = await videoService.patchUserVideo(c.env, id, userId(), patch, expectedTranscript === undefined ? undefined : { expectedTranscript });
       if ("notFound" in result) return rpcError("NOT_FOUND", "Video not found");
+      if ("conflict" in result) return rpcError("CONFLICT", "The transcript was changed after editing started");
       if ("fieldError" in result) {
         return rpcError("BAD_REQUEST", result.fieldError
           ? firstFieldError(result.fieldError)
