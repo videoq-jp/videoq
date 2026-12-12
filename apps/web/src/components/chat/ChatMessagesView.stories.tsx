@@ -32,7 +32,7 @@ function MessagesExample({ height, showScrollControls, ...props }: MessagesExamp
           onFeedback={async (id, value) => {
             await props.onFeedback(id, value);
             setMessages(current => applyChatFeedback(current, id, getNextChatFeedback(
-              current.find(message => message.chatLogId === id)?.feedback,
+              current.flatMap(message => message.role === 'assistant' && message.chatLogId === id ? [message.feedback] : [])[0],
               value,
             )));
           }}

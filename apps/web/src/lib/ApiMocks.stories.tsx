@@ -20,7 +20,7 @@ const createdTag = { ...tagPage.data[0], id: 99, name: '追加したタグ' };
 function ApiExample() {
   const { i18n } = useTranslation();
   const en = i18n.language === 'en';
-  const { user, isLoading } = useAuth();
+  const auth = useAuth();
   const client = useQueryClient();
   const tags = useQuery(trpc.tags.list.queryOptions(listInput));
   const keys = useQuery(trpc.account.integrationApiKeys.queryOptions());
@@ -37,9 +37,10 @@ function ApiExample() {
     <main className="mx-auto max-w-xl space-y-5 rounded-xl border border-gray-200 bg-white p-5 text-gray-900">
       <h1 className="text-xl font-bold">{en ? 'Learning workspace' : '学習ワークスペース'}</h1>
       <section aria-label={en ? 'Account' : 'アカウント'} className="break-words">
-        {isLoading ? <p role="status">{en ? 'Checking account…' : 'アカウントを確認中…'}</p>
-          : user ? <p>{user.username} · {user.is_admin ? (en ? 'Administrator' : '管理者') : (en ? 'Member' : '一般ユーザー')}</p>
-            : <p>{en ? 'Signed out' : '未ログイン'}</p>}
+        {auth.status === 'loading' ? <p role="status">{en ? 'Checking account…' : 'アカウントを確認中…'}</p>
+          : auth.status === 'authenticated' ? <p>{auth.user.username} · {auth.user.is_admin ? (en ? 'Administrator' : '管理者') : (en ? 'Member' : '一般ユーザー')}</p>
+            : auth.status === 'unavailable' ? <p role="alert">{en ? 'Account unavailable' : 'アカウントを読み込めません'}</p>
+              : <p>{en ? 'Signed out' : '未ログイン'}</p>}
       </section>
       <section aria-label={en ? 'Tags' : 'タグ'} className="space-y-2">
         <h2 className="font-semibold">{en ? 'Tags' : 'タグ'}</h2>
@@ -58,7 +59,7 @@ function ApiExample() {
       {create.error && <p role="alert" className="text-red-700">{create.error.message}</p>}
       <div className="flex flex-wrap gap-2">
         <Button disabled={waiting} onClick={() => { void tags.refetch(); void keys.refetch(); }}>{en ? 'Refresh' : '再読み込み'}</Button>
-        <Button disabled={waiting || !user} onClick={() => create.mutate({ name: createdTag.name, color: 'blue' })}>{en ? 'Add tag' : 'タグを追加'}</Button>
+        <Button disabled={waiting || auth.status !== 'authenticated'} onClick={() => create.mutate({ name: createdTag.name, color: 'blue' })}>{en ? 'Add tag' : 'タグを追加'}</Button>
       </div>
     </main>
   );

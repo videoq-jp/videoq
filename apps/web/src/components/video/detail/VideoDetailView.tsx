@@ -21,6 +21,7 @@ import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { DetailLoading } from '@/components/common/DetailLoading';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
 import { TagCreateDialog } from '@/components/video/TagCreateDialog';
 import { TagBadge } from '@/components/video/TagBadge';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
@@ -38,6 +39,8 @@ interface VideoDetailViewProps {
   video: Video | null;
   isLoading: boolean;
   error: string | null;
+  /** Present when the account could not be loaded; offers a retry instead of "not found". */
+  onRetryAuth?: (() => void) | null;
   videoRef: RefObject<HTMLVideoElement | null>;
   youtubeStartSeconds: number | null;
   youtubeSeekId: number;
@@ -192,6 +195,7 @@ export function VideoDetailView({
   video,
   isLoading,
   error,
+  onRetryAuth,
   videoRef,
   youtubeStartSeconds,
   youtubeSeekId,
@@ -242,7 +246,7 @@ export function VideoDetailView({
         <DetailLoading backHref="/videos" isMobile={isMobile} mobileTab={mobileTab} mobileTabs={isMobile && <VideoDetailMobileTabs activeTab={mobileTab} onChange={onMobileTabChange} />} />
       ) : error && !video ? (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
-          <ErrorMessage message={error} />
+          {onRetryAuth ? <AuthUnavailableNotice onRetry={onRetryAuth} /> : <ErrorMessage message={error} />}
           <UtilityLink asChild>
             <Link href="/videos" className="inline-flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" />

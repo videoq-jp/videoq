@@ -3,6 +3,7 @@ import { MeasuredRoot } from './components/common/MeasuredRoot'
 import { BrowserRouter } from 'react-router'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { AppRoot } from './AppRoot'
+import { i18nReady } from './i18n/config'
 import './index.css'
 
 const root = document.getElementById('root')!
@@ -16,5 +17,8 @@ if (measurement) performance.mark(`videoq:root:${mode}:begin`)
 const tree = measurement ? <MeasuredRoot mode={mode}>{app}</MeasuredRoot> : app
 
 // Public pages arrive prerendered. Application routes use the empty shell.
-if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, tree)
-else ReactDOM.createRoot(root).render(tree)
+// Non-default languages load on demand; wait so hydration matches the prerendered text.
+void i18nReady.finally(() => {
+  if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, tree)
+  else ReactDOM.createRoot(root).render(tree)
+})
