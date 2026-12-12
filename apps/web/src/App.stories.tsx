@@ -566,7 +566,7 @@ function videoSaveStory(mode: 'metadata' | 'background' | 'transcript'): Story {
         await waitFor(() => expect(canvas.queryByRole('textbox')).not.toBeInTheDocument());
         await expect(canvas.getByRole('button', { name: /Saved subtitle/ })).toBeVisible();
         await expect(header.getByRole('button', { name: i18n.t('videos.detail.editTranscriptButton') })).toHaveFocus();
-        await expect(videoEditRequests.update).toHaveBeenCalledWith({ id: detailVideo.id, transcript: savedTranscript });
+        await expect(videoEditRequests.update).toHaveBeenCalledWith({ id: detailVideo.id, transcript: savedTranscript, expectedTranscript: detailVideo.transcript });
       } else {
         const manage = canvas.getByRole('button', { name: i18n.t('videos.detail.manage') });
         await userEvent.click(manage);
