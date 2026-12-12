@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { ChipLabel } from '@/components/ui/chip-label';
-import { getStatusChipColor } from '@/lib/utils/video';
+import { getStatusChipColor, isInProgress, type DisplayVideoStatus } from '@/lib/utils/video';
 import { cn } from '@/lib/digital-agency/cn';
 
-function StatusIcon({ status }: { status: string }) {
+function StatusIcon({ status }: { status: DisplayVideoStatus }) {
   if (status === 'completed') {
     return (
       <svg className="mr-1 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -11,7 +11,7 @@ function StatusIcon({ status }: { status: string }) {
       </svg>
     );
   }
-  if (status === 'processing' || status === 'indexing' || status === 'uploading') {
+  if (isInProgress(status)) {
     return (
       <svg className="mr-1 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
         <path d="M6 2v6l2.5 2.5L6 13v6l6-2 6 2v-6l-2.5-2.5L18 8V2l-6 2-6-2z" />
@@ -25,7 +25,7 @@ function StatusIcon({ status }: { status: string }) {
   );
 }
 
-export function StatusBadgeWithIcon({ status, label }: { status: string; label: string }) {
+export function StatusBadgeWithIcon({ status, label }: { status: DisplayVideoStatus; label: string }) {
   return (
     <ChipLabel
       variant="filled-1"
@@ -55,7 +55,7 @@ export function VideoPlaceholder() {
 
 /** Shared video row presentation. */
 export function VideoCardView({ title, thumbnail, date, tags, tagContent, status, statusLabel, statusContent, className, ...props }: Omit<ComponentProps<'div'>, 'title'> & {
-  title: string; thumbnail: ReactNode; date: ReactNode; tags?: ReactNode; tagContent?: ReactNode; status: string; statusLabel: string; statusContent?: ReactNode;
+  title: string; thumbnail: ReactNode; date: ReactNode; tags?: ReactNode; tagContent?: ReactNode; status: DisplayVideoStatus; statusLabel: string; statusContent?: ReactNode;
 }) {
   return <div {...props} data-video-card className={cn('group grid w-full cursor-pointer grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 px-2 py-6 sm:flex sm:items-center md:px-4', className)}>
     <div className="row-span-2 aspect-video w-28 shrink-0 overflow-hidden border border-solid-gray-420 bg-solid-gray-100 sm:w-36">{thumbnail}</div>
@@ -89,7 +89,7 @@ export function MissingVideoPlaceholder() {
   );
 }
 
-export function VideoCardStatus({ status, label }: { status: string; label: string }) {
+export function VideoCardStatus({ status, label }: { status: DisplayVideoStatus; label: string }) {
   return <div className="col-start-2 shrink-0"><StatusBadgeWithIcon status={status} label={label} /></div>;
 }
 

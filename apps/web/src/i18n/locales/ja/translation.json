@@ -460,6 +460,7 @@
       "transcriptSection": "文字起こし",
       "editTranscriptButton": "編集",
       "saveTranscriptButton": "保存",
+      "transcriptConflict": "編集中に文字起こしが更新されました。必要なら変更内容を控えてからキャンセルし、最新の内容で編集し直してください。",
       "transcriptSearchPlaceholder": "検索...",
       "statusSection": "ステータス",
       "transcriptNotFound": "検索結果が見つかりませんでした",

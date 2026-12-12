@@ -7,7 +7,24 @@ import type { VideoStatus, VideoListItem } from '@videoq/trpc';
 /** Subset of ChipLabel colors used for video status */
 export type StatusChipColor = 'gray' | 'green' | 'orange' | 'red';
 
-const STATUS_CHIP_COLORS: Record<VideoStatus | 'visual_processing' | 'visual_error' | 'default', StatusChipColor> = {
+/** Status shown to users: the stored video status plus the visual-preparation states. */
+export type DisplayVideoStatus = VideoStatus | 'visual_processing' | 'visual_error';
+
+/** Stored statuses that mean the pipeline is still working on the video. */
+export const IN_PROGRESS_STATUSES = ['pending', 'processing', 'indexing', 'uploading'] as const satisfies readonly VideoStatus[];
+
+const IN_PROGRESS_DISPLAY_STATUSES: ReadonlySet<DisplayVideoStatus> = new Set<DisplayVideoStatus>([
+  ...IN_PROGRESS_STATUSES,
+  'visual_processing',
+]);
+
+/** Single source of truth for "is this video still being processed?". */
+export function isInProgress(status: DisplayVideoStatus): boolean {
+  return IN_PROGRESS_DISPLAY_STATUSES.has(status);
+}
+
+// Record<DisplayVideoStatus, …> makes typecheck fail when a status is added without a color/label.
+const STATUS_CHIP_COLORS: Record<DisplayVideoStatus, StatusChipColor> = {
   visual_processing: 'orange',
   visual_error: 'red',
   uploading: 'orange',
@@ -16,10 +33,20 @@ const STATUS_CHIP_COLORS: Record<VideoStatus | 'visual_processing' | 'visual_err
   indexing: 'orange',
   completed: 'green',
   error: 'red',
-  default: 'gray',
 };
 
-export function getVideoDisplayStatus(video: Pick<VideoListItem, 'status' | 'visual_processing'>): string {
+const STATUS_LABEL_KEYS: Record<DisplayVideoStatus, `common.status.${DisplayVideoStatus}`> = {
+  visual_processing: 'common.status.visual_processing',
+  visual_error: 'common.status.visual_error',
+  uploading: 'common.status.uploading',
+  pending: 'common.status.pending',
+  processing: 'common.status.processing',
+  indexing: 'common.status.indexing',
+  completed: 'common.status.completed',
+  error: 'common.status.error',
+};
+
+export function getVideoDisplayStatus(video: Pick<VideoListItem, 'status' | 'visual_processing'>): DisplayVideoStatus {
   if (video.status === 'completed' && video.visual_processing && video.visual_processing.status !== 'ready') {
     return video.visual_processing.status === 'error' ? 'visual_error' : 'visual_processing';
   }
@@ -29,15 +56,15 @@ export function getVideoDisplayStatus(video: Pick<VideoListItem, 'status' | 'vis
 /**
  * Map video status to Digital Agency ChipLabel color
  */
-export function getStatusChipColor(status: string): StatusChipColor {
-  return STATUS_CHIP_COLORS[status as keyof typeof STATUS_CHIP_COLORS] ?? STATUS_CHIP_COLORS.default;
+export function getStatusChipColor(status: DisplayVideoStatus): StatusChipColor {
+  return STATUS_CHIP_COLORS[status] ?? 'gray';
 }
 
 /**
  * Get status label translation key
  */
-export function getStatusLabel(status: string): string {
-  return `common.status.${status}`;
+export function getStatusLabel(status: DisplayVideoStatus): string {
+  return STATUS_LABEL_KEYS[status] ?? `common.status.${status}`;
 }
 
 /**

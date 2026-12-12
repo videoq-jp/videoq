@@ -11,6 +11,10 @@ const cases = [
   ['src/pages/ExamplePage.tsx', '../components/layout/AuthLayout', 'AuthLayout'],
   ['src/pages/ExamplePage.tsx', '@/components/layout/AppFooter.tsx', 'AppFooter'],
   ['src/components/video/ExampleView.tsx', '@/components/layout/AppNav', 'AppNav'],
+  // hooks and lib must not depend on components.
+  ['src/hooks/useExample.tsx', '@/components/ui/button', 'Button'],
+  ['src/lib/example.tsx', '../../components/common/MessageAlert', 'MessageAlert'],
+  ['src/hooks/useExample.tsx', '@/components/layout/AppNav', 'AppNav'],
 ]
 
 describe('eslint.config.js', () => {
@@ -41,7 +45,7 @@ describe('eslint.config.js', () => {
   })
 
   it.each(cases.map((entry, index) => [index, ...entry] as const))(
-    'rejects page-owned layout imports in case %i (%s from %s)', (index) => {
+    'rejects restricted imports in case %i (%s from %s)', (index) => {
       expect(results.get(fixtures[index])?.messages).toEqual(expect.arrayContaining([
         expect.objectContaining({ ruleId: 'no-restricted-imports', severity: 2 }),
       ]))

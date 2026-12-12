@@ -111,7 +111,8 @@ export function createD1VideoMutationRepository(
       if (taskId !== null) await notify();
       return { accepted: taskId !== null, taskId };
     },
-    async update(videoId, userId, fields) {
+    async update(videoId, userId, fields, precondition = {}) {
+      const { expectedTranscript } = precondition;
       const token = crypto.randomUUID(),
         transcriptToken = token + ":transcript";
       const message = buildJobMessage(JOB_REINDEX_VIDEO_TRANSCRIPT, {
@@ -135,7 +136,12 @@ export function createD1VideoMutationRepository(
               }),
             )
             .from(videos)
-            .where(and(eq(videos.id, videoId), eq(videos.userId, userId))),
+            .where(and(
+              eq(videos.id, videoId),
+              eq(videos.userId, userId),
+              // A stale edit base writes no receipt, so the whole batch becomes a no-op.
+              expectedTranscript === undefined ? undefined : sql`coalesce(${videos.transcript},'') = ${expectedTranscript}`,
+            )),
         ),
         db
           .update(videos)
@@ -225,7 +231,12 @@ export function createD1VideoMutationRepository(
           .where(inArray(receipts.token, [token, transcriptToken])),
       ]);
       const raw = results[9].results[0];
-      if (!raw) return { notFound: true };
+      if (!raw) {
+        if (expectedTranscript === undefined) return { notFound: true };
+        const exists = await db.select({ id: videos.id }).from(videos)
+          .where(and(eq(videos.id, videoId), eq(videos.userId, userId))).get();
+        return exists ? { conflict: true } : { notFound: true };
+      }
       const row = raw as VideoDetailRow;
       if (typeof row.visual_processing === "string")
         row.visual_processing = JSON.parse(row.visual_processing);

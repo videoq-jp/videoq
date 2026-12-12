@@ -22,8 +22,8 @@ export async function getVideoMetadata(env: Bindings, videoId: number, userId: s
  * 動画メタデータを更新する。タイトルのベクトルメタデータ同期と、
  * transcript再indexのoutbox作成と応答データの取得も同じtransactionに含める。
  */
-export async function updateVideo(env: Bindings,videoId: number,userId: string,fields: {title?: string;description?: string;transcript?: string}) {
-  return (await createVideoMutationRepository(env)).update(videoId,userId,fields);
+export async function updateVideo(env: Bindings,videoId: number,userId: string,fields: {title?: string;description?: string;transcript?: string},precondition?: {expectedTranscript?: string}) {
+  return (await createVideoMutationRepository(env)).update(videoId,userId,fields,precondition);
 }
 
 /**

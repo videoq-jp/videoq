@@ -1,13 +1,14 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { Video, VideoListItem as VideoListType, VideoStatus } from '@videoq/trpc';
+import type { Video, VideoListItem as VideoListType } from '@videoq/trpc';
 import { useAuth } from '@/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
+import { isInProgress } from '@/lib/utils/video';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
 const PAGE_SIZE = 24;
 
-export const IN_PROGRESS_STATUSES: VideoStatus[] = ['pending', 'processing', 'indexing', 'uploading'];
+export { IN_PROGRESS_STATUSES } from '@/lib/utils/video';
 
 export type VideosOrdering = 'uploaded_at_desc' | 'uploaded_at_asc' | 'title_asc' | 'title_desc';
 
@@ -101,7 +102,7 @@ export function useVideo(videoId: number | null): UseVideoReturn {
     refetchOnWindowFocus: 'always',
     refetchInterval: query => {
       const video = query.state.data;
-      return video?.source_type === 'youtube' && (IN_PROGRESS_STATUSES.includes(video.status) || video.youtube_recovery?.automatic_retry_pending === true) ? 5000 : false;
+      return video?.source_type === 'youtube' && (isInProgress(video.status) || video.youtube_recovery?.automatic_retry_pending === true) ? 5000 : false;
     },
   }));
 

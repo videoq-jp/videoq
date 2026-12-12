@@ -7,6 +7,7 @@ import { useI18nNavigate } from '@/lib/i18n';
 import { filterTranscriptSegments, parseSrtTranscript, type TranscriptSegment } from '@/lib/transcript/srt';
 import { seekAndPlay } from '@/lib/video/playback';
 import { trpc } from '@/lib/trpc';
+import { getApiError } from '@/lib/api-error';
 import { useConfirm } from '@/components/common/feedback';
 import { VideoDetailView } from '@/components/video/detail/VideoDetailView';
 import { useTags } from '@/hooks/useTags';
@@ -16,6 +17,11 @@ import { useMobileTab } from '@/hooks/useMobileTab';
 import { invalidateAfterVideoDelete, invalidateAfterVideoUpdate } from '@/lib/cacheInvalidation';
 
 type MobileTab = 'transcript' | 'video';
+
+/** `base` is the transcript the draft started from, so a save can detect a newer server version. */
+export type TranscriptEditState =
+  | { tag: 'viewing' }
+  | { tag: 'editing'; draft: string; base: string; error?: string };
 
 export default function VideoDetailPage() {
   const params = useParams<{ id: string }>();
@@ -31,9 +37,7 @@ export default function VideoDetailPage() {
   const queryClient = useQueryClient();
 
   const [transcriptSearch, setTranscriptSearch] = useState('');
-  const [isTranscriptEditing, setIsTranscriptEditing] = useState(false);
-  const [editedTranscript, setEditedTranscript] = useState('');
-  const [transcriptSaveError, setTranscriptSaveError] = useState<string | null>(null);
+  const [transcriptEdit, setTranscriptEdit] = useState<TranscriptEditState>({ tag: 'viewing' });
   const [activeSegment, setActiveSegment] = useState<TranscriptSegment | null>(null);
   const { mobileTab, setMobileTab, isMobile } = useMobileTab<MobileTab>('video');
 
@@ -91,31 +95,44 @@ export default function VideoDetailPage() {
     });
   }, [requestConfirmation, deleteMutation, navigate, t, videoId]);
 
+  const setTranscriptEditError = (error: string) =>
+    setTranscriptEdit(previous => (previous.tag === 'editing' ? { ...previous, error } : previous));
+
   const transcriptUpdateMutation = useMutation(trpc.videos.update.mutationOptions({
     onSuccess: async (updatedVideo, { id }) => {
       await invalidateAfterVideoUpdate(queryClient, id, { metadataChanged: false, updatedVideo });
-      setIsTranscriptEditing(false);
+      setTranscriptEdit({ tag: 'viewing' });
       setTranscriptSearch('');
-      setTranscriptSaveError(null);
     },
     onError: (err: unknown) => {
-      setTranscriptSaveError(err instanceof Error ? err.message : String(err));
+      setTranscriptEditError(getApiError(err)?.code === 'CONFLICT'
+        ? t('videos.detail.transcriptConflict')
+        : err instanceof Error ? err.message : String(err));
     },
   }));
 
+  const transcript = video?.transcript ?? '';
+
   const startTranscriptEditing = () => {
-    setEditedTranscript(video?.transcript ?? '');
-    setTranscriptSaveError(null);
-    setIsTranscriptEditing(true);
+    setTranscriptEdit({ tag: 'editing', draft: transcript, base: transcript });
   };
 
   const cancelTranscriptEditing = () => {
-    setEditedTranscript(video?.transcript ?? '');
-    setTranscriptSaveError(null);
-    setIsTranscriptEditing(false);
+    setTranscriptEdit({ tag: 'viewing' });
   };
 
-  const transcript = video?.transcript ?? '';
+  const saveTranscript = () => {
+    if (transcriptEdit.tag !== 'editing') return;
+    if (transcriptEdit.draft === transcript) {
+      cancelTranscriptEditing();
+      setTranscriptSearch('');
+    } else if (transcriptEdit.base !== transcript) {
+      // The video was refetched with a newer transcript; saving would overwrite it.
+      setTranscriptEditError(t('videos.detail.transcriptConflict'));
+    } else if (videoId) {
+      transcriptUpdateMutation.mutate({ id: videoId, transcript: transcriptEdit.draft, expectedTranscript: transcriptEdit.base });
+    }
+  };
   const transcriptSegments = useMemo(() => parseSrtTranscript(transcript), [transcript]);
   const isPlainTextTranscript = transcriptSegments.length === 0 && transcript.trim().length > 0;
 
@@ -166,21 +183,14 @@ export default function VideoDetailPage() {
       onDeleteVideo={() => { void handleDeleteVideo(); }}
       transcriptSearch={transcriptSearch}
       onTranscriptSearchChange={setTranscriptSearch}
-      isTranscriptEditing={isTranscriptEditing}
+      isTranscriptEditing={transcriptEdit.tag === 'editing'}
       onStartTranscriptEditing={startTranscriptEditing}
       onCancelTranscriptEditing={cancelTranscriptEditing}
-      editedTranscript={editedTranscript}
-      onEditedTranscriptChange={setEditedTranscript}
-      onSaveTranscript={() => {
-        if (editedTranscript === transcript) {
-          cancelTranscriptEditing();
-          setTranscriptSearch('');
-        } else if (videoId) {
-          transcriptUpdateMutation.mutate({ id: videoId, transcript: editedTranscript });
-        }
-      }}
+      editedTranscript={transcriptEdit.tag === 'editing' ? transcriptEdit.draft : ''}
+      onEditedTranscriptChange={draft => setTranscriptEdit(previous => (previous.tag === 'editing' ? { ...previous, draft } : previous))}
+      onSaveTranscript={saveTranscript}
       isTranscriptSaving={transcriptUpdateMutation.isPending}
-      transcriptSaveError={transcriptSaveError}
+      transcriptSaveError={transcriptEdit.tag === 'editing' ? transcriptEdit.error ?? null : null}
       filteredSegments={filteredSegments}
       activeSegmentIdx={activeSegment ? filteredSegments.indexOf(activeSegment) : null}
       onSeek={handleSeek}
