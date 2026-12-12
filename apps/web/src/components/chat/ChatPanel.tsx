@@ -1,5 +1,5 @@
 import { conversationStorageKey } from '../../application/conversation-selection';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { timeStringToSeconds } from '@/lib/utils/video';
 import { useChatMessages } from '@/hooks/useChatMessages';
@@ -84,7 +84,8 @@ function ChatPanelSession({
     admitted,
   });
 
-  const navigateToVideo = (videoId: number, startTime: string) => {
+  // Stable across stream updates so memoized message bubbles are not re-rendered (#2011).
+  const navigateToVideo = useCallback((videoId: number, startTime: string) => {
     if (!admitted) return;
     if (onVideoPlay) {
       onVideoPlay(videoId, startTime);
@@ -93,7 +94,7 @@ function ChatPanelSession({
 
     const seconds = timeStringToSeconds(startTime);
     window.open(`/videos/${videoId}?t=${seconds}`, '_blank');
-  };
+  }, [admitted, onVideoPlay]);
 
   return (
     <ChatPanelFrame admitted={admitted} courseId={courseId} shareToken={shareToken} showTitle={showTitle} showHistory={showHistory} className={className} tab={tab} onTabChange={admitted ? setTab : undefined}>

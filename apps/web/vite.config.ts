@@ -27,10 +27,15 @@ const javascriptGraph: PluginOption = {
 const onprem = deploymentEdition(process.env.VITE_DEPLOYMENT_EDITION) === 'onprem'
 
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8787'
+// React (and small libraries the shell shares with recharts) must be claimed before
+// recharts' group captures them as dependencies; otherwise every page preloads
+// vendor-charts (#2007). Higher priority wins when groups overlap.
+const chunkPriority: Record<string, number> = { 'vendor-react': 30, 'vendor-ui': 20 }
 const vendorChunks: Record<string, string[]> = {
+  'vendor-react': ['react', 'react-dom', 'scheduler', 'use-sync-external-store', 'react-is'],
   'vendor-router': ['react-router'],
   'vendor-i18n': ['i18next', 'react-i18next'],
-  'vendor-ui': ['lucide-react'],
+  'vendor-ui': ['lucide-react', 'clsx'],
   'vendor-charts': ['recharts'],
   'vendor-dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
   'vendor-query': ['@tanstack/react-query', '@trpc/client', '@trpc/tanstack-react-query'],
@@ -84,10 +89,12 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        manualChunks(id) {
-          return Object.entries(vendorChunks).find(([, packages]) =>
-            packages.some((dependency) => id.includes(`/node_modules/${dependency}/`)),
-          )?.[0]
+        codeSplitting: {
+          groups: Object.entries(vendorChunks).map(([name, packages]) => ({
+            name,
+            test: (id: string) => packages.some(dependency => id.includes(`/node_modules/${dependency}/`)),
+            priority: chunkPriority[name] ?? 10,
+          })),
         },
       },
     },

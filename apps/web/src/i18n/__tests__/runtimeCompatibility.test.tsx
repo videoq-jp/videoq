@@ -1,14 +1,15 @@
 import { act, render, screen } from '@testing-library/react';
 import { createInstance } from 'i18next';
-import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
-import configured from '../config';
+import { I18nextProvider, useTranslation } from 'react-i18next';
+import configured, { i18nReady } from '../config';
 
 vi.unmock('react-i18next');
 
 describe('translation runtime compatibility', () => {
   it('updates rendered Japanese and English through the real React integration', async () => {
-    const instance = createInstance();
-    await instance.use(initReactI18next).init({ ...configured.options, lng: 'ja' });
+    // The configured instance (with its on-demand English backend), not a copy of its options.
+    const instance = configured.cloneInstance({ lng: 'ja' });
+    await instance.changeLanguage('ja');
     function Label() {
       const { t } = useTranslation();
       return <button>{t('common.actions.cancel')}</button>;
@@ -19,6 +20,15 @@ describe('translation runtime compatibility', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
     await act(async () => { await instance.changeLanguage('ja'); });
     expect(screen.getByRole('button', { name: 'キャンセル' })).toBeInTheDocument();
+  });
+
+  it('bundles only Japanese and fetches English when it is first used', async () => {
+    await i18nReady;
+    expect(configured.hasResourceBundle('ja', 'translation')).toBe(true);
+    const instance = configured.cloneInstance({ lng: 'ja' });
+    await instance.changeLanguage('en');
+    expect(instance.hasResourceBundle('en', 'translation')).toBe(true);
+    expect(instance.t('common.actions.cancel')).toBe('Cancel');
   });
 
   it('preserves explicit empty translations, Japanese fallback and text interpolation', async () => {
