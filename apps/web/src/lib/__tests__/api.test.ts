@@ -593,3 +593,89 @@ describe('native tRPC client transport', () => {
     expect(batchSizes).toEqual([TRPC_MAX_BATCH_SIZE, 1]);
   });
 });
+
+describe('ApiClient direct S3 upload (injected)', () => {
+  type Listener = (event?: { lengthComputable: boolean; loaded: number; total: number }) => void;
+  class FakeXhr {
+    status = 0;
+    method = '';
+    url = '';
+    headers: Record<string, string> = {};
+    body: unknown;
+    listeners: Record<string, Listener[]> = {};
+    uploadListeners: Record<string, Listener[]> = {};
+    upload = { addEventListener: (type: string, fn: Listener) => { (this.uploadListeners[type] ??= []).push(fn); } };
+    open(method: string, url: string) { this.method = method; this.url = url; }
+    setRequestHeader(name: string, value: string) { this.headers[name] = value; }
+    addEventListener(type: string, fn: Listener) { (this.listeners[type] ??= []).push(fn); }
+    send(body: unknown) { this.body = body; }
+    emit(type: string) { this.listeners[type]?.forEach(fn => fn()); }
+    progress(loaded: number, total: number, lengthComputable = true) {
+      this.uploadListeners.progress?.forEach(fn => fn({ lengthComputable, loaded, total }));
+    }
+  }
+  const video = { id: 9, title: 'Video', description: '', file: null, source_type: 'uploaded', status: 'pending', uploaded_at: '2026-09-28T00:00:00Z' };
+
+  function setup() {
+    const xhrs: FakeXhr[] = [];
+    const createXhr = () => { const x = new FakeXhr(); xhrs.push(x); return x as unknown as XMLHttpRequest; };
+    return { xhrs, createXhr };
+  }
+
+  async function nextXhr(xhrs: FakeXhr[]): Promise<FakeXhr> {
+    await vi.waitFor(() => expect(xhrs).toHaveLength(1));
+    return xhrs[0];
+  }
+
+  const paths = (fetchFn: ReturnType<typeof vi.fn>) =>
+    fetchFn.mock.calls.map(([url]) => new URL(String(url)).pathname);
+
+  it('reserves, PUTs to the presigned URL with progress, and confirms', async () => {
+    const { xhrs, createXhr } = setup();
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(trpcSuccess({ video, upload_url: 'https://storage.test/put', multipart: null }))
+      .mockResolvedValueOnce(trpcSuccess(video));
+    const client = createApiClient({ baseUrl: BASE_URL, fetchFn, useS3: true, createXhr });
+    const onProgress = vi.fn();
+    const file = new File(['abc'], 'clip.mp4', { type: 'video/mp4' });
+    const pending = client.uploadVideo({ file, title: 'Video' }, onProgress);
+    const xhr = await nextXhr(xhrs);
+    expect(xhr.method).toBe('PUT');
+    expect(xhr.url).toBe('https://storage.test/put');
+    expect(xhr.headers['Content-Type']).toBe('video/mp4');
+    expect(xhr.body).toBe(file);
+    xhr.progress(1, 3);
+    xhr.progress(5, 10, false);
+    xhr.progress(3, 3);
+    xhr.status = 200;
+    xhr.emit('load');
+    await expect(pending).resolves.toMatchObject({ id: 9 });
+    expect(onProgress.mock.calls).toEqual([[33], [100]]);
+    expect(paths(fetchFn)).toEqual(['/api/trpc/videos.requestUpload', '/api/trpc/videos.confirmUpload']);
+  });
+
+  it.each([
+    ['HTTP error', (x: FakeXhr) => { x.status = 403; x.emit('load'); }, 'Upload failed with status 403'],
+    ['network error', (x: FakeXhr) => x.emit('error'), 'Upload failed'],
+    ['abort', (x: FakeXhr) => x.emit('abort'), 'Upload aborted'],
+  ])('rejects on %s without confirming', async (_label, fail, message) => {
+    const { xhrs, createXhr } = setup();
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce(trpcSuccess({ video, upload_url: 'https://storage.test/put', multipart: null }))
+      .mockResolvedValue(trpcSuccess({ message: 'ok' }));
+    const client = createApiClient({ baseUrl: BASE_URL, fetchFn, useS3: true, createXhr });
+    const pending = client.uploadVideo({ file: new File(['abc'], 'clip.mp4', { type: 'video/mp4' }), title: 'Video' });
+    fail(await nextXhr(xhrs));
+    await expect(pending).rejects.toThrow(message);
+    expect(paths(fetchFn)).not.toContain('/api/trpc/videos.confirmUpload');
+  });
+
+  it('uses the multipart form upload when useS3 is false', async () => {
+    const { xhrs, createXhr } = setup();
+    const fetchFn = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(video), { status: 201, headers: { 'content-type': 'application/json' } }));
+    const client = createApiClient({ baseUrl: BASE_URL, fetchFn, useS3: false, createXhr });
+    await expect(client.uploadVideo({ file: new File(['abc'], 'clip.mp4', { type: 'video/mp4' }), title: 'Video' })).resolves.toMatchObject({ id: 9 });
+    expect(fetchFn.mock.calls[0][0]).toBe(`${BASE_URL}/videos`);
+    expect(xhrs).toHaveLength(0);
+  });
+});
