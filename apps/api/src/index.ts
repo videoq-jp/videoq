@@ -12,7 +12,7 @@ const app = createApp();
 
 export default {
   fetch(request, env, ctx) {
-    if (applicationTrafficPaused(env) && isChatExecutionRequest(request)) return migrationPausedResponse();
+    if (applicationTrafficPaused(env) && isChatExecutionRequest(request)) return migrationPausedResponse(env);
     if (isChatExecutionRequest(request)) return dispatchChatExecution(request, env);
     return app.fetch(request, env, ctx);
   },

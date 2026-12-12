@@ -4,6 +4,7 @@ import i18n from '@/i18n/config';
 import App from '@/App';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import { FeedbackProvider } from '@/components/common/FeedbackProvider';
+import { ServicePauseBanner } from '@/components/common/ServicePauseBanner';
 
 /** The tree shared by the browser and the prerenderer. Each supplies its own router. */
 export function AppRoot({ router: Router, devtools }: { router: (props: { children: ReactNode }) => ReactNode; devtools?: ReactNode }) {
@@ -13,6 +14,7 @@ export function AppRoot({ router: Router, devtools }: { router: (props: { childr
         <I18nextProvider i18n={i18n}>
           <AuthProvider>
             <FeedbackProvider>
+              <ServicePauseBanner />
               <App />
             </FeedbackProvider>
             {devtools}

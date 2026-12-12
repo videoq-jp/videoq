@@ -21,6 +21,7 @@ import { useMobileTab } from '@/hooks/useMobileTab';
 import { useSharedCourseQuery } from '@/hooks/useSharePageData';
 import { useI18nNavigate } from '@/lib/i18n';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
+import { VIEWER_GRID_CLASS, VIEWER_PLAYER_FRAME_CLASS } from '@/components/layout/layoutTokens';
 
 // ── Video list item ───────────────────────────────────────────────────────────
 
@@ -132,11 +133,11 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
 
       {intro ? <div className="max-h-[22dvh] shrink-0 overflow-y-auto border-b border-solid-gray-420 px-4 py-1 lg:px-6 lg:py-2">{intro}</div> : null}
 
-      <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(22rem,3fr)]">
+      <main className={VIEWER_GRID_CLASS}>
         {/* LEFT: player, then details that scroll under it */}
         <section ref={contentRef} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
           {isLoading ? <ViewerPlayerLoading expanded={playerExpanded} onExpandedChange={setPlayerExpanded} /> : <ViewerPlayerFrame title={selectedVideo?.title ?? t('videos.shared.playerPlaceholder')} expanded={playerExpanded} onExpandedChange={setPlayerExpanded}>
-          <div className="flex aspect-video max-h-[clamp(4rem,calc(100dvh-27rem),28dvh)] w-full items-center justify-center bg-black lg:max-h-[72dvh]">
+          <div className={`flex items-center justify-center bg-black ${VIEWER_PLAYER_FRAME_CLASS}`}>
             {selectedVideo ? (
               selectedVideo.source_type === 'youtube' && selectedVideo.youtube_embed_url ? (
                 <iframe

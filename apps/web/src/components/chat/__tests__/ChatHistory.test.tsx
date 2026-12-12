@@ -22,7 +22,7 @@ function deferred<T>() {
 }
 
 function openHistory() {
-  fireEvent.click(screen.getByRole('button', { name: 'chat.history' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'chat.history' }));
 }
 
 function expectHistory() {

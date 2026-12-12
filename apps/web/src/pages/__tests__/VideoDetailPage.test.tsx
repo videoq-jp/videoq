@@ -132,17 +132,17 @@ describe('VideoDetailPage', () => {
     window.innerWidth = 375
     try {
       render(<VideoDetailPage />)
-      const videoTab = screen.getByRole('button', { name: 'videos.detail.video' })
-      const transcriptTab = screen.getByRole('button', { name: 'videos.detail.transcriptSection' })
-      expect(videoTab).toHaveAttribute('aria-pressed', 'true')
-      expect(transcriptTab).toHaveAttribute('aria-pressed', 'false')
+      const videoTab = screen.getByRole('tab', { name: 'videos.detail.video' })
+      const transcriptTab = screen.getByRole('tab', { name: 'videos.detail.transcriptSection' })
+      expect(videoTab).toHaveAttribute('aria-selected', 'true')
+      expect(transcriptTab).toHaveAttribute('aria-selected', 'false')
 
       fireEvent.click(transcriptTab)
-      expect(transcriptTab).toHaveAttribute('aria-pressed', 'true')
-      expect(videoTab).toHaveAttribute('aria-pressed', 'false')
+      expect(transcriptTab).toHaveAttribute('aria-selected', 'true')
+      expect(videoTab).toHaveAttribute('aria-selected', 'false')
 
       fireEvent.click(videoTab)
-      expect(videoTab).toHaveAttribute('aria-pressed', 'true')
+      expect(videoTab).toHaveAttribute('aria-selected', 'true')
     } finally {
       window.innerWidth = width
     }
@@ -441,6 +441,42 @@ describe('VideoDetailPage - Transcript save error', () => {
 
     expect(screen.queryByText('Transcript must be in valid SRT format.')).not.toBeInTheDocument()
   })
+
+  it('sends the edit base so the server can reject a stale overwrite', async () => {
+    videoTrpcMocks.update.mockResolvedValue({ ...mockVideo, transcript: 'Edited' })
+    render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Edited' } })
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+    await waitFor(() => expect(videoTrpcMocks.update).toHaveBeenCalledWith(
+      { id: mockVideo.id, transcript: 'Edited', expectedTranscript: mockVideo.transcript },
+    ))
+  })
+
+  it('does not overwrite a transcript that was refetched with newer text while editing', () => {
+    const view = render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+
+    mockUseVideoReturn = { video: { ...mockVideo, transcript: 'Newer server transcript' }, isLoading: false, error: null }
+    view.rerender(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+
+    expect(screen.getByText('videos.detail.transcriptConflict')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+    expect(videoTrpcMocks.update).not.toHaveBeenCalled()
+  })
+
+  it('reports a server-side transcript conflict without leaving edit mode', async () => {
+    videoTrpcMocks.update.mockRejectedValue(new ApiError('The transcript was changed after editing started', 'CONFLICT'))
+    render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+
+    expect(await screen.findByText('videos.detail.transcriptConflict')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+  })
 })
 
 describe('VideoDetailPage - Transcript and playback', () => {
@@ -474,7 +510,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
     }
     expect(videoTrpcMocks.update.mock.calls.map(([input]) => input)).toEqual([
-      { id: 1, transcript: '' }, { id: 1, transcript },
+      { id: 1, transcript: '', expectedTranscript: transcript }, { id: 1, transcript, expectedTranscript: '' },
     ])
     expect(screen.getByText('First segment')).toBeInTheDocument()
   })
@@ -549,7 +585,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
 
     await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
-    expect(videoTrpcMocks.update).toHaveBeenCalledExactlyOnceWith({ id: 1, transcript: editedTranscript })
+    expect(videoTrpcMocks.update).toHaveBeenCalledExactlyOnceWith({ id: 1, transcript: editedTranscript, expectedTranscript: transcript })
   })
 
   it('keeps the selected subtitle attached to the same segment when the search changes', () => {

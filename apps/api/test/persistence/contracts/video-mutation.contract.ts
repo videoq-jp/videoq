@@ -25,6 +25,16 @@ export function videoMutationContract(backend: string, createFixture: () => Prom
       expect(results.filter(result => "reindexTaskId" in result && result.reindexTaskId !== null)).toHaveLength(1);
       expect((await f.snapshot()).externalTasks).toBe(1);
     });
+    it("refuses a transcript edit based on stale text without writing or reindexing", async () => {
+      const f = current(); const id = await f.seed();
+      expect(await f.repository.update(id, "other", { transcript: "Mine" }, { expectedTranscript: "Original" })).toEqual({ notFound: true });
+      expect(await f.repository.update(id, "owner", { transcript: "Mine" }, { expectedTranscript: "Older" })).toEqual({ conflict: true });
+      expect(await f.snapshot()).toMatchObject({ externalTasks: 0, receipts: 0 });
+      expect(await f.repository.update(id, "owner", { title: "Same" }, { expectedTranscript: "Original" })).toMatchObject({ row: { title: "Same", transcript: "Original" }, reindexTaskId: null });
+      expect(await f.repository.update(id, "owner", { transcript: "Mine" }, { expectedTranscript: "Original" })).toMatchObject({ row: { transcript: "Mine" }, reindexTaskId: expect.any(Number) });
+      expect(await f.repository.update(id, "owner", { transcript: "Late" }, { expectedTranscript: "Original" })).toEqual({ conflict: true });
+      expect((await f.snapshot()).externalTasks).toBe(1);
+    });
     it("checks ownership and expected state before deleting and queues one cleanup", async () => {
       const f = current(); const id = await f.seed();
       expect(await f.repository.delete(id, "other")).toEqual({ deleted: false, cleanupTaskId: null });

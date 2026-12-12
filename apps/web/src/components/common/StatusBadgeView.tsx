@@ -1,8 +1,8 @@
 import { ChipLabel } from '@/components/ui/chip-label';
-import { getStatusChipColor } from '@/lib/utils/video';
+import { getStatusChipColor, type DisplayVideoStatus } from '@/lib/utils/video';
 import { cn } from '@/lib/digital-agency/cn';
 
-export interface StatusBadgeViewProps { status: string; label: string; size?: 'xs' | 'sm' | 'md'; className?: string; }
+export interface StatusBadgeViewProps { status: DisplayVideoStatus; label: string; size?: 'xs' | 'sm' | 'md'; className?: string; }
 
 /** Keep the existing badge presentation independent of the translation provider. */
 export function StatusBadgeView({ status, label, size = 'sm', className }: StatusBadgeViewProps) {

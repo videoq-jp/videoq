@@ -1,8 +1,7 @@
-import type { ChipLabelColor } from '@/components/ui/chip-label'
 import { TAG_COLORS } from '@videoq/domain/tag-policy'
 
-/** Digital Agency ChipLabel palette used for tags */
-export const TAG_CHIP_COLORS = TAG_COLORS satisfies readonly ChipLabelColor[]
+/** Digital Agency ChipLabel palette used for tags (ChipLabel's `color` prop type-checks each value). */
+export const TAG_CHIP_COLORS = TAG_COLORS
 
 export type TagChipColor = (typeof TAG_COLORS)[number]
 

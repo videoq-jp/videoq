@@ -2,13 +2,11 @@ import { isValidInvitationEmail } from "@videoq/trpc/course-invitations";
 import { Input } from "@/components/ui/input";
 import { features } from "@/lib/deployment";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { CourseInviteRecipientResult } from '@videoq/trpc';
-import { DELIVERY_POLL_WINDOW_MS, splitInvitationEmails, previewInvitationRecipients, invitationDeliveryPollInterval } from '@/application/course-invitations';
-import { appTrpcClient, trpc } from '@/lib/trpc';
+import { splitInvitationEmails, previewInvitationRecipients } from '@/application/course-invitations';
+import { useCourseParticipants, type ParticipantAction } from '@/hooks/useCourseParticipants';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
-import { refreshQuery } from '@/lib/cacheInvalidation';
 import { ErrorMessage } from '@/components/auth/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
@@ -27,11 +25,6 @@ import {
   DialogScrollArea,
   useDialog,
 } from '@/components/ui/dialog';
-
-type ParticipantAction =
-  | { kind: 'invite'; emails: string[] }
-  | { kind: 'resend' | 'revoke'; invitationId: number }
-  | { kind: 'remove'; userId: string };
 
 type CourseParticipantsDialogProps = {
   courseId: number;
@@ -53,7 +46,6 @@ function ParticipantsDialog({
   onUpdated,
 }: CourseParticipantsDialogProps) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const requestConfirmation = useConfirm();
   const toast = useToast();
   const updated = useRef(onUpdated);
@@ -63,9 +55,6 @@ function ParticipantsDialog({
   const resultsRef = useRef<HTMLUListElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const [focusRequest, setFocusRequest] = useState<{ target: 'results' | 'error' | 'heading' } | null>(null);
-  // メール送信はサーバー側のキューで進むので、送信直後だけ配送状態を追う。
-  // 恒久的なポーリングにしないよう、追跡する期間を明示的に区切る。
-  const [trackDeliveryUntil, setTrackDeliveryUntil] = useState(0);
   const operationPending = useRef(false);
   const lifetime = useRef({ active: true, enabled });
   useLayoutEffect(() => { lifetime.current.enabled = enabled; }, [lifetime, enabled]);
@@ -81,63 +70,31 @@ function ParticipantsDialog({
     catch { if (lifetime.current.active && lifetime.current.enabled) toast({ message: t('common.messages.connectionFailed'), variant: 'error' }); }
   };
 
-  const participantsQuery = useQuery({
-    ...trpc.courseMemberships.participants.queryOptions({ courseId }),
+  const { participantsQuery, operation, syncCache, stopDeliveryTracking } = useCourseParticipants({
+    courseId,
     enabled: isOpen && enabled,
-    refetchInterval: query => invitationDeliveryPollInterval({
-      enabled: isOpen && enabled && features.emailDelivery, now: Date.now(), until: trackDeliveryUntil,
-      invitations: query.state.data?.invitations,
-    }),
-  });
-  const operation = useMutation({
-    mutationFn: async (action: ParticipantAction) => {
-      switch (action.kind) {
-        case 'invite':
-          return { kind: action.kind, courseId, ...await appTrpcClient.courseMemberships.invite.mutate({ courseId, emails: action.emails }) };
-        case 'resend':
-          return { ...action, courseId, ...await appTrpcClient.courseMemberships.resend.mutate({ courseId, invitationId: action.invitationId }) };
-        case 'revoke':
-          await appTrpcClient.courseMemberships.revoke.mutate({ courseId, invitationId: action.invitationId });
-          return { ...action, courseId };
-        case 'remove':
-          await appTrpcClient.courseMemberships.removeMember.mutate({ courseId, userId: action.userId });
-          return { ...action, courseId };
-      }
-    },
-    onSuccess: async (result) => {
-      if (!lifetime.current.active) return;
-      const filter = trpc.courseMemberships.participants.queryFilter({ courseId: result.courseId });
-      if (result.kind === 'invite' || result.kind === 'resend') {
-        if (result.kind === 'resend' && 'invitation_url' in result && result.invitation_url) {
-          const email = participantsQuery.data?.invitations.find(invitation => invitation.id === result.invitationId)?.email || '';
-          setInviteResults([{ email, status: 'queued', invitation_url: result.invitation_url }]);
+    mutation: {
+      onSuccess: async (result) => {
+        if (!lifetime.current.active) return;
+        if (result.kind === 'invite' || result.kind === 'resend') {
+          if (result.kind === 'resend' && 'invitation_url' in result && result.invitation_url) {
+            const email = participantsQuery.data?.invitations.find(invitation => invitation.id === result.invitationId)?.email || '';
+            setInviteResults([{ email, status: 'queued', invitation_url: result.invitation_url }]);
+          }
+          if (result.kind === 'invite') {
+            if (result.results.some(recipient => recipient.status === 'queued')) trackLandingEvent('course_invite_queued');
+            setInviteResults(result.results);
+            setEmailInput('');
+          }
         }
-        if (result.kind === 'invite') {
-          if (result.results.some(recipient => recipient.status === 'queued')) trackLandingEvent('course_invite_queued');
-          setInviteResults(result.results);
-          setEmailInput('');
-        }
-        setTrackDeliveryUntil(Date.now() + DELIVERY_POLL_WINDOW_MS);
-        if (lifetime.current.enabled) await refreshQuery(queryClient, filter);
-        else await queryClient.invalidateQueries({ ...filter, refetchType: 'none' });
+        await syncCache(result, { refetch: lifetime.current.enabled, isActive: () => lifetime.current.active });
         await notifyUpdated();
-        return;
-      }
-      await queryClient.cancelQueries(filter);
-      if (!lifetime.current.active) return;
-      queryClient.setQueryData(trpc.courseMemberships.participants.queryKey({ courseId: result.courseId }), current => {
-        if (!current) return current;
-        return result.kind === 'remove'
-          ? { ...current, members: current.members.filter(member => member.user_id !== result.userId) }
-          : { ...current, invitations: current.invitations.map(invitation => invitation.id === result.invitationId
-            ? { ...invitation, status: 'revoked' as const } : invitation) };
-      });
-      await notifyUpdated();
-    },
-    onSettled: (_, error, action) => {
-      if (!lifetime.current.active) return;
-      operationPending.current = false;
-      setFocusRequest({ target: error ? 'error' : action.kind === 'invite' ? 'results' : 'heading' });
+      },
+      onSettled: (_, error, action) => {
+        if (!lifetime.current.active) return;
+        operationPending.current = false;
+        setFocusRequest({ target: error ? 'error' : action.kind === 'invite' ? 'results' : 'heading' });
+      },
     },
   });
 
@@ -178,7 +135,7 @@ function ParticipantsDialog({
     if (isInviting) return;
     // Restore the opener's focus before the parent can unmount the dialog.
     dialog.dialogProps.ref.current?.close();
-    setTrackDeliveryUntil(0);
+    stopDeliveryTracking();
     onOpenChange(false);
   };
 

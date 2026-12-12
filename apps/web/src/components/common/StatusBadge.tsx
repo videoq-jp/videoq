@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { getStatusLabel } from '@/lib/utils/video';
+import { getStatusLabel, type DisplayVideoStatus } from '@/lib/utils/video';
 import { StatusBadgeView } from './StatusBadgeView';
 
 interface StatusBadgeProps {
-  status: string;
+  status: DisplayVideoStatus;
   size?: 'xs' | 'sm' | 'md';
   className?: string;
 }

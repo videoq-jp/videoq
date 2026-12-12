@@ -460,6 +460,7 @@
       "transcriptSection": "文字起こし",
       "editTranscriptButton": "編集",
       "saveTranscriptButton": "保存",
+      "transcriptConflict": "編集中に文字起こしが更新されました。必要なら変更内容を控えてからキャンセルし、最新の内容で編集し直してください。",
       "transcriptSearchPlaceholder": "検索...",
       "statusSection": "ステータス",
       "transcriptNotFound": "検索結果が見つかりませんでした",
@@ -480,7 +481,8 @@
         "indexing": "インデックス構築中...",
         "error": "文字起こしに失敗しました",
         "unavailable": "文字起こしはまだありません"
-      }
+      },
+      "mobileTabsLabel": "動画と文字起こしの切替"
     },
     "courses": {
       "title": "講座",
@@ -891,7 +893,8 @@
     "errorRateLimited": "短時間に質問が集中しています。しばらくしてからもう一度お試しください。",
     "citationGroup": "参照シーン（{{count}}件）",
     "showSuggestions": "質問例を見る",
-    "hideSuggestions": "質問例を閉じる"
+    "hideSuggestions": "質問例を閉じる",
+    "tabsLabel": "チャットの表示切替"
   },
   "validation": {
     "required": "この項目は必須です"
@@ -1476,5 +1479,15 @@
     "empty": "まだ質問がありません。最初の質問を投稿しましょう。",
     "previous": "前へ",
     "next": "次へ"
+  },
+  "servicePause": {
+    "service": {
+      "preventive": "安全確認のため、予防的にサービスを一時停止しています。攻撃や不正アクセスを確認したための停止ではありません。保存済みのデータはそのまま保持されています。再開の見込みはお知らせでご案内します。",
+      "maintenance": "メンテナンスのため、サービスを一時停止しています。保存済みのデータはそのまま保持されています。しばらくしてから再度お試しください。"
+    },
+    "feature": {
+      "upload": "安全確認のため、動画のアップロードを予防的に一時停止しています。視聴やチャットなど他の機能はご利用いただけます。再開の見込みはお知らせでご案内します。",
+      "chat": "安全確認のため、AIチャットへの質問を予防的に一時停止しています。動画の視聴など他の機能はご利用いただけます。再開の見込みはお知らせでご案内します。"
+    }
   }
 }

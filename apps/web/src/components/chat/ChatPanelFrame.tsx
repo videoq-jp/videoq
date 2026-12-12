@@ -13,7 +13,7 @@ export function ChatPanelFrame({ courseId, shareToken, showTitle = true, showHis
 }) {
   const { t } = useTranslation();
   const showTabs = canReadCourseHistory(courseId, shareToken) && showHistory;
-  return <ChatPanelFrameView title={t('chat.title')} currentConversation={t('chat.currentConversation')} historyLabel={t('chat.history')}
+  return <ChatPanelFrameView title={t('chat.title')} currentConversation={t('chat.currentConversation')} historyLabel={t('chat.history')} tabsLabel={t('chat.tabsLabel')}
     inert={!admitted || undefined} showTitle={showTitle} showTabs={showTabs} headingLevel={shareToken ? 'h3' : 'h2'} className={className} tab={tab} onTabChange={onTabChange}>
     {children}
   </ChatPanelFrameView>;

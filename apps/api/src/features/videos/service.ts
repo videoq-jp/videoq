@@ -84,8 +84,9 @@ export function patchUserVideo(
   videoId: number,
   userId: string,
   fields: { title?: string; description?: string; transcript?: string },
+  precondition?: { expectedTranscript?: string },
 ) {
-  return videoManagementService(env).patchUserVideo(videoId, userId, fields);
+  return videoManagementService(env).patchUserVideo(videoId, userId, fields, precondition);
 }
 export function deleteUserVideo(
   env: Bindings,

@@ -97,6 +97,7 @@ export function createVideoManagementService(
     videoId: number,
     userId: string,
     fields: { title?: string; description?: string; transcript?: string },
+    precondition?: { expectedTranscript?: string },
   ) {
     for (const field of ['description', 'transcript'] as const) {
       const value = fields[field];
@@ -135,8 +136,9 @@ export function createVideoManagementService(
       }
     }
 
-    const res = await deps.update(videoId, userId, fields);
+    const res = precondition ? await deps.update(videoId, userId, fields, precondition) : await deps.update(videoId, userId, fields);
     if ("notFound" in res) return { notFound: true } as const;
+    if ("conflict" in res) return { conflict: true } as const;
 
     if (res.reindexTaskId !== null) {
       await deps.dispatch(res.reindexTaskId);

@@ -52,10 +52,17 @@ export function clearTrpcHandlers(): void {
   transport = 'handlers';
 }
 
+const FORWARDED_TRPC_CODES = { CONFLICT: true, TOO_MANY_REQUESTS: true } as const;
+
 function toTRPCError(error: unknown): TRPCError {
   if (error instanceof TRPCError) return error;
+  // Handlers may reject with `{ code: 'CONFLICT' }`-style errors (e.g. ApiError) to exercise tRPC error codes.
+  const thrownCode = (error as { code?: unknown } | null)?.code;
+  const code = typeof thrownCode === 'string' && thrownCode in FORWARDED_TRPC_CODES
+    ? thrownCode as TRPCError['code']
+    : 'INTERNAL_SERVER_ERROR';
   return new TRPCError({
-    code: 'INTERNAL_SERVER_ERROR',
+    code,
     message: error instanceof Error ? error.message : String(error),
     cause: error,
   });

@@ -11,7 +11,7 @@ import { isChatExecutionRequest } from "../lib/chat-execution";
  */
 export class ChatExecution extends DurableObject<Bindings> {
   async fetch(request: Request): Promise<Response> {
-    if (applicationTrafficPaused(this.env)) return migrationPausedResponse();
+    if (applicationTrafficPaused(this.env)) return migrationPausedResponse(this.env);
     if (!isChatExecutionRequest(request)) {
       return Response.json({ error: { code: "NOT_FOUND", message: "Not found" } }, { status: 404 });
     }

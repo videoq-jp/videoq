@@ -1,17 +1,15 @@
-import { changedFields, saveAdminUserEdits, adminUserActions } from '@/application/admin-user-editing';
+import { changedFields, adminUserActions } from '@/application/admin-user-editing';
 import { isOnprem } from "@/lib/deployment";
 import { OnpremUserProvisioning, ResetUserAccessButton } from "@/components/auth/OnpremUserProvisioning";
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { adminQuotaSettingsSchema, adminUsageSettingsSchema } from '@videoq/trpc/admin-user-limits';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
 import { useI18nNavigate } from '@/lib/i18n';
 import type { AdminUser } from '@/lib/api';
 import { getApiError } from '@/lib/api-error';
-import { appTrpcClient, trpc } from '@/lib/trpc';
-import { refreshQuery } from '@/lib/cacheInvalidation';
+import { useAdminUsers, useDeleteAdminUser, useReindexAll, useSaveAdminUser } from '@/hooks/useAdminUsers';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
@@ -66,10 +64,6 @@ const FIELD_IDS = {
   used_ai_answers: 'admin-used-ai',
 } as const;
 type FieldErrors = Partial<Record<keyof typeof FIELD_IDS, string>>;
-type UserSettingsInput = {
-  quota: ReturnType<typeof quotaFormSchema.parse>;
-  usage: ReturnType<typeof usageFormSchema.parse>;
-};
 
 function numberInput(value: string): number | null {
   return value.trim() === '' ? null : Number(value);
@@ -79,7 +73,6 @@ export default function AdminPage() {
   const auth = useAuth();
   const { t } = useTranslation();
   const navigate = useI18nNavigate();
-  const queryClient = useQueryClient();
   const usersTableId = useId();
   const usersHeadingRef = useRef<HTMLHeadingElement>(null);
   const userActionTriggerRef = useRef<HTMLButtonElement>(null);
@@ -147,37 +140,10 @@ export default function AdminPage() {
     setIsEditOpen(true);
   };
 
-  const usersQuery = useQuery(trpc.admin.listUsers.queryOptions({
-    q: query || undefined,
-    limit: PAGE_SIZE,
-    offset,
-  }, {
-    enabled: isAdmin,
-  }));
+  const { usersQuery } = useAdminUsers({ query, offset, limit: PAGE_SIZE, enabled: isAdmin });
 
-  const saveMutation = useMutation({
+  const saveMutation = useSaveAdminUser({
     onMutate: () => setFormError(null),
-    mutationFn: async (input: UserSettingsInput) => {
-      if (!selectedUser) throw new Error('No user selected');
-
-      const quota = changedFields(selectedUser, input.quota);
-      const usage = changedFields(selectedUser, input.usage);
-      const flags = changedFields(selectedUser, {
-        is_active: isActive,
-        is_admin: isAdminFlag,
-      });
-
-      const id = selectedUser.id;
-      await saveAdminUserEdits<Partial<AdminUser>>({
-        flags: { patch: flags, save: () => appTrpcClient.admin.patchFlags.mutate({ id, ...flags }) },
-        quota: { patch: quota, save: () => appTrpcClient.admin.patchQuota.mutate({ id, ...quota }) },
-        usage: { patch: usage, save: () => appTrpcClient.admin.patchUsage.mutate({ id, ...usage }) },
-      }, {
-        // Do not adopt unrelated server changes when remembering saved edits.
-        acknowledged: patch => setSelectedUser(current => current?.id === id ? { ...current, ...patch } : current),
-        refresh: () => refreshQuery(queryClient, trpc.admin.listUsers.pathFilter()),
-      });
-    },
     onSuccess: () => {
       setStatusMessage({ type: 'success', text: t('admin.users.saveSuccess') });
       setIsEditOpen(false);
@@ -224,11 +190,19 @@ export default function AdminPage() {
     }
     setFieldErrors(errors);
     setFormError(unmatchedIssue ? t('admin.users.errors.invalidSettings') : null);
-    if (!quotaInput.success || !usageInput.success) return;
-    saveMutation.mutate({ quota: quotaInput.data, usage: usageInput.data });
+    if (!quotaInput.success || !usageInput.success || !selectedUser) return;
+    const id = selectedUser.id;
+    saveMutation.mutate({
+      id,
+      quota: changedFields(selectedUser, quotaInput.data),
+      usage: changedFields(selectedUser, usageInput.data),
+      flags: changedFields(selectedUser, { is_active: isActive, is_admin: isAdminFlag }),
+      // Do not adopt unrelated server changes when remembering saved edits.
+      acknowledged: patch => setSelectedUser(current => current?.id === id ? { ...current, ...patch } : current),
+    });
   };
 
-  const reindexMutation = useMutation(trpc.admin.reindexAll.mutationOptions({
+  const reindexMutation = useReindexAll({
     onSuccess: (result) => {
       setStatusMessage({
         type: 'success',
@@ -242,11 +216,10 @@ export default function AdminPage() {
       setStatusMessage({ type: 'error', text: message });
       setIsReindexOpen(false);
     },
-  }));
+  });
 
-  const deleteMutation = useMutation({
-    mutationFn: (target: AdminUser) => appTrpcClient.admin.deleteUser.mutate({ id: target.id }),
-    onSuccess: async (result, target) => {
+  const deleteMutation = useDeleteAdminUser({
+    onSuccess: (result, target) => {
       setStatusMessage({
         type: 'success',
         text: t('admin.users.deleteSuccess', {
@@ -257,7 +230,6 @@ export default function AdminPage() {
       setIsDeleteOpen(false);
       setUserToDelete(null);
       setPendingDeleteIds((prev) => new Set(prev).add(target.id));
-      await refreshQuery(queryClient, trpc.admin.listUsers.pathFilter());
     },
     onError: (error) => {
       const message =
