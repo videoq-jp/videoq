@@ -6,6 +6,10 @@ const sampleVideo = fileURLToPath(new URL('../.storybook/fixtures/media/preview.
 
 test('a user can log in, upload a video and ask about it', async ({ page }) => {
   const api = await installFakeApi(page);
+  // A fake response in the wrong shape surfaces as a console error, not a failed request.
+  const consoleErrors: string[] = [];
+  page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+  page.on('pageerror', error => consoleErrors.push(error.message));
 
   await test.step('log in', async () => {
     await page.goto('/login?next=%2Fvideos');
@@ -38,4 +42,5 @@ test('a user can log in, upload a video and ask about it', async ({ page }) => {
   });
 
   expect(api.unknownProcedures).toEqual([]);
+  expect(consoleErrors).toEqual([]);
 });

@@ -40,7 +40,7 @@ export async function installFakeApi(page: Page): Promise<FakeApi> {
     'videos.get': input => videos.find(item => item.id === (input as { id?: number } | undefined)?.id) ?? videos[0],
     'videos.statusCounts': () => ({ total: videos.length, completed: videos.length, pending: 0, processing: 0,
       indexing: 0, error: 0, uploading: 0 }),
-    'tags.list': () => [],
+    'tags.list': () => page0([]),
     // One course that always contains every uploaded video, so the scenario can chat about the upload.
     'courses.list': () => page0([course()]),
     'courses.get': () => course(),
