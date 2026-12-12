@@ -71,7 +71,7 @@ API Worker の変数 `FEATURE_KILL_SWITCHES` で、コードのデプロイな�
 | 値 | 止まるもの | 止まらないもの |
 |---|---|---|
 | `upload` | `POST /api/videos`、tRPC `videos.requestUpload` / `uploadPartUrl` / `completeMultipartUpload` / `confirmUpload` | 視聴、一覧、`videos.abortUpload`（後片付け）、チャット |
-| `chat` | `POST /api/chat/messages/stream`、tRPC `chat.send` | 会話履歴の閲覧、アップロード |
+| `chat` | `POST /api/chat/messages/stream`、tRPC `chat.send`、LTI・Classroom・Moodle ネイティブの `POST /api/{lti,classroom,lms/native}/messages[/stream]` | 会話履歴の閲覧、アップロード |
 | `upload,chat` | 両方 | それ以外 |
 
 - 止めた要求は 503、`error.code = "FEATURE_PAUSED"`、`error.details.feature` に機能名、`Retry-After: 300`。web は機能ごとの案内を表示する。

@@ -16,6 +16,11 @@ const uploadRequests: Array<[string, string]> = [
 const chatRequests: Array<[string, string]> = [
   ["POST", "/api/chat/messages/stream"],
   ["POST", "/api/trpc/chat.send"],
+  ["POST", "/api/lti/messages"],
+  ["POST", "/api/lti/messages/stream"],
+  ["POST", "/api/classroom/messages/stream"],
+  ["POST", "/api/lms/native/messages"],
+  ["POST", "/api/lms/native/messages/stream"],
 ];
 
 async function expectPaused(env: Bindings, method: string, path: string, feature: string) {

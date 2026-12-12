@@ -32,6 +32,8 @@ export function requestFeatures(method: string, path: string): Set<KillSwitchFea
   const upper = method.toUpperCase();
   if (upper === "POST" && /^\/api\/videos\/?$/.test(path)) found.add("upload");
   if (upper === "POST" && /^\/api\/chat\/messages\/stream\/?$/.test(path)) found.add("chat");
+  // LTI, Google Classroom and Moodle-native learning surfaces share mountLearningRoutes' chat endpoints.
+  if (upper === "POST" && /^\/api\/(lti|classroom|lms\/native)\/messages(\/stream)?\/?$/.test(path)) found.add("chat");
   const trpc = /^\/api\/trpc\/([^/]+)$/.exec(path);
   if (trpc) {
     for (const raw of decodeURIComponent(trpc[1]).split(",")) {
