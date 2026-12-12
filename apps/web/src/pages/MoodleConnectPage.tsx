@@ -5,9 +5,9 @@ import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { InlineLoading } from '@/components/common/InlineLoading';
 import { Button } from '@/components/ui/button';
-import { API_URL } from '@/lib/apiConfig';
 import { useAuthSession } from '@/lib/authSession';
 import { useI18nNavigate } from '@/lib/i18n';
+import { lmsApi } from '@/lib/teachingApi';
 import { moodleConnectCallback, moodleConnectRequest, returnToMoodle } from '@/lib/moodleConnect';
 
 export default function MoodleConnectPage() {
@@ -22,15 +22,11 @@ export default function MoodleConnectPage() {
     if (!request) return;
     setPending(true); setFailed(false);
     try {
-      const response = await fetch(API_URL.replace(/\/+$/, '') + '/lms/pairing', {
-        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ moodleUrl: request.moodleUrl, codeChallenge: request.codeChallenge }),
-      });
-      if (!response.ok) throw new Error();
-      const result = await response.json() as { code?: string };
-      if (!result.code?.startsWith('VIDEOQ2.')) throw new Error();
-      const code = (JSON.parse(atob(result.code.slice(8))) as { secret?: string }).secret;
-      if (!code || !/^[a-f0-9]{64}$/.test(code)) throw new Error();
+      const result = await lmsApi.pair({ moodleUrl: request.moodleUrl, codeChallenge: request.codeChallenge });
+      if (!result.code.startsWith('VIDEOQ2.')) throw new Error();
+      const payload: unknown = JSON.parse(atob(result.code.slice(8)));
+      const code = payload && typeof payload === 'object' && 'secret' in payload ? payload.secret : undefined;
+      if (typeof code !== 'string' || !/^[a-f0-9]{64}$/.test(code)) throw new Error();
       returnToMoodle(moodleConnectCallback(request, { code }));
     } catch { setFailed(true); setPending(false); }
   }

@@ -31,6 +31,7 @@ const trpcApi = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
+    status: 'authenticated',
     user: { id: 1, username: 'testuser' },
     isLoading: false,
   }),

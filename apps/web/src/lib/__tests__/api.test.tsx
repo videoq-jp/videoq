@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { TRPCClientError } from '@trpc/client';
-import { getApiError } from '../api-error';
+import { ApiError, getApiError } from '../api-error';
 import { startLandingVisit, completeSignupTracking } from '../landingAnalytics';
 import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
 
@@ -13,7 +13,10 @@ const { authClientMock } = vi.hoisted(() => {
   return {
     authClientMock: {
       signOut: vi.fn(() => ok()),
+      getSession: vi.fn(() => ok()),
+      resetPassword: vi.fn((_options: { token: string; newPassword: string }): Promise<AuthResult> => ok()),
       signIn: {
+        username: vi.fn((_options: { username: string; password: string }): Promise<AuthResult> => ok()),
         magicLink: vi.fn((_options: { callbackURL: string; newUserCallbackURL: string }) => ok()),
         social: vi.fn(() => ok()),
       },
@@ -271,11 +274,21 @@ describe('ApiClient protocol adapters', () => {
           ? client.exportChatHistoryCsv(1)
           : client.uploadVideo({ file: new File(['video'], 'video.mp4'), title: 'Video' });
 
-      await expect(request).rejects.toThrow('Authentication failed');
+      await expect(request).rejects.toMatchObject({ name: 'ApiError', code: 'UNAUTHORIZED' });
       expect(onUnauthorized).toHaveBeenCalledTimes(1);
       expect(authClientMock.signOut).not.toHaveBeenCalled();
     },
   );
+
+  it('reports a CSV export failure as an ApiError without exposing the response body', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('<!DOCTYPE html><title>Bad gateway</title>', {
+      status: 502, headers: { 'content-type': 'text/html' },
+    }));
+    const error = await client.exportChatHistoryCsv(1).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ code: 'CHAT_HISTORY_EXPORT_FAILED' });
+    expect((error as Error).message).not.toContain('DOCTYPE');
+  });
 
   it('preserves the request authentication error if session revalidation fails', async () => {
     client = createApiClient({
@@ -582,5 +595,33 @@ describe('native tRPC client transport', () => {
         .length
     )).sort((a, b) => b - a);
     expect(batchSizes).toEqual([TRPC_MAX_BATCH_SIZE, 1]);
+  });
+});
+
+describe('password auth adapters', () => {
+  const client = () => createApiClient({ baseUrl: BASE_URL, fetchFn: vi.fn() });
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('signs in with a username and refreshes the session', async () => {
+    await client().login({ username: 'alice', password: 'secret' });
+    expect(authClientMock.signIn.username).toHaveBeenCalledWith({ username: 'alice', password: 'secret' });
+    expect(authClientMock.getSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('surfaces a failed username sign-in as an ApiError without refreshing the session', async () => {
+    authClientMock.signIn.username.mockResolvedValueOnce({ data: null, error: { message: '', code: '' } });
+    await expect(client().login({ username: 'alice', password: 'wrong' })).rejects.toMatchObject({ message: 'Login failed', code: 'LOGIN_FAILED' });
+    expect(authClientMock.getSession).not.toHaveBeenCalled();
+  });
+
+  it('confirms a password reset with the new password', async () => {
+    await client().confirmPasswordReset({ token: 'reset-token', new_password: 'new-secret' });
+    expect(authClientMock.resetPassword).toHaveBeenCalledWith({ token: 'reset-token', newPassword: 'new-secret' });
+  });
+
+  it('surfaces a failed password reset as an ApiError', async () => {
+    authClientMock.resetPassword.mockResolvedValueOnce({ data: null, error: { message: 'Token expired', code: 'INVALID_TOKEN' } });
+    await expect(client().confirmPasswordReset({ token: 'old', new_password: 'x' })).rejects.toMatchObject({ message: 'Token expired', code: 'INVALID_TOKEN' });
   });
 });

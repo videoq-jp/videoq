@@ -8,6 +8,14 @@ import { renderHook, act, waitFor } from '@testing-library/react'
 import { useChatMessages } from '../useChatMessages'
 import { apiClient } from '@/lib/api'
 import type { ChatSource, ChatStreamEvent } from '@videoq/trpc/chat'
+import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo'
+import { trackLandingEvent } from '@/lib/landingAnalytics'
+
+vi.mock('@/lib/landingAnalytics', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/landingAnalytics')>(),
+  trackLandingEvent: vi.fn(),
+}))
+const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
 
 const setFeedback = trpcMock('chat.feedback')
 
@@ -48,7 +56,112 @@ it('pauses new sends while retaining the draft, then permits a send after admiss
   await act(async () => result.current.handleSend()); expect(apiClient.chatStream).not.toHaveBeenCalled(); expect(result.current.input).toBe('Draft');
   rerender({ admitted: true }); await act(async () => result.current.handleSend()); expect(apiClient.chatStream).toHaveBeenCalledTimes(1);
 });
-it('aborts a paused stream and ignores its late events without removing received messages', async () => {
+it('removes the empty answer placeholder when admission cancels a send before any content', async () => {
+  let signal: AbortSignal | undefined;
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
+    signal = requestSignal;
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    await new Promise<void>((_, reject) => requestSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }));
+  });
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(signal).toBeDefined());
+  rerender({ admitted: false }); await act(async () => { await sending; });
+  expect(result.current.isLoading).toBe(false);
+  expect(result.current.messages.at(-1)).toEqual({ role: 'user', content: 'Question' });
+  expect(result.current.messages.some(message => message.role === 'assistant' && message.progress && !['complete', 'error'].includes(message.progress.phase))).toBe(false);
+});
+it('keeps a partial answer, marked cancelled, when admission cancels a send mid-answer', async () => {
+  let signal: AbortSignal | undefined;
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
+    signal = requestSignal;
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Partial' };
+    await new Promise<void>((_, reject) => requestSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }));
+  });
+  const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(signal).toBeDefined());
+  await waitFor(() => expect(messageText(result.current.messages.at(-1))).toBe('Partial'));
+  rerender({ admitted: false }); await act(async () => { await sending; });
+  expect(messageText(result.current.messages.at(-1))).toBe('Partial');
+  expect(assistantOf(result.current.messages.at(-1))?.progress?.phase).toBe('error');
+});
+it('sends on Enter but not while an IME composition is confirming', async () => {
+  vi.mocked(apiClient.chatStream).mockClear();
+  vi.mocked(apiClient.chatStream).mockImplementation(makeStreamMock(['Answer']));
+  const { result } = renderHook(() => useChatMessages({ courseId: 7 }));
+  act(() => result.current.setInput('Question'));
+  const key = (init: { key: string; isComposing?: boolean; shiftKey?: boolean }) => ({
+    key: init.key, shiftKey: init.shiftKey ?? false, preventDefault: vi.fn(), nativeEvent: { isComposing: init.isComposing ?? false },
+  }) as unknown as React.KeyboardEvent<HTMLInputElement>;
+  act(() => result.current.handleKeyPress(key({ key: 'Enter', isComposing: true })));
+  act(() => result.current.handleKeyPress(key({ key: 'Enter', shiftKey: true })));
+  expect(apiClient.chatStream).not.toHaveBeenCalled();
+  const enter = key({ key: 'Enter' });
+  await act(async () => { result.current.handleKeyPress(enter) });
+  expect(enter.preventDefault).toHaveBeenCalled();
+  await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1));
+});
+it('leaves a cleared conversation untouched by stream events that arrive afterwards', async () => {
+  let resume!: () => void
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* () {
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    await new Promise<void>(resolve => { resume = resolve });
+    yield { type: 'source', source: { id: 1, video_id: 2, title: 'Video', start_time: '00:00:01', end_time: '00:00:02' } };
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Late' };
+    yield { type: 'done', chat_log_id: 5, feedback: null };
+  });
+  const { result } = renderHook(() => useChatMessages({ courseId: 7 }));
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(resume).toBeDefined());
+  act(() => result.current.setMessages([]));
+  await act(async () => { resume(); await sending; });
+  expect(result.current.messages).toEqual([]);
+});
+it('shows the error as a new answer when the conversation was cleared before the stream failed', async () => {
+  expectConsoleError()
+  let fail!: () => void
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* () {
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    await new Promise<void>((_, reject) => { fail = () => reject(new Error('Network error')) });
+  });
+  const { result } = renderHook(() => useChatMessages({ courseId: 7 }));
+  let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
+  await waitFor(() => expect(fail).toBeDefined());
+  act(() => result.current.setMessages([]));
+  await act(async () => { fail(); await sending; });
+  expect(result.current.messages).toHaveLength(1);
+  expect(messageText(result.current.messages[0])).toBe('chat.error');
+});
+it('records a demo question when sending from the public demo share', async () => {
+  vi.mocked(trackLandingEvent).mockClear();
+  vi.mocked(apiClient.chatStream).mockImplementation(makeStreamMock(['Answer']));
+  const { result } = renderHook(() => useChatMessages({ shareToken: PUBLIC_DEMO_SHARE_SLUG }));
+  await act(async () => { await result.current.handleSend('Question') });
+  expect(trackLandingEvent).toHaveBeenCalledWith('demo_question');
+});
+it('ignores feedback while chat admission is paused', async () => {
+  setFeedback.mockClear();
+  const initialMessages: Message[] = [{ role: 'assistant', answer: { segments: [], sources: [] }, chatLogId: 42, feedback: null }];
+  const { result } = renderHook(() => useChatMessages({ courseId: 7, admitted: false, initialMessages }));
+  await act(async () => { await result.current.handleFeedback(42, 'good') });
+  expect(setFeedback).not.toHaveBeenCalled();
+  expect(assistantOf(result.current.messages[0])?.feedback).toBeNull();
+});
+it('shows an error when the stream ends without done or error', async () => {
+  vi.mocked(apiClient.chatStream).mockImplementation(async function* () {
+    yield { type: 'searching', query: 'pending', search_id: 1 };
+    yield { type: 'text_delta', segmentIndex: 0, text: 'Partial' };
+  });
+  const { result } = renderHook(() => useChatMessages({ courseId: 7 }));
+  await act(async () => { await result.current.handleSend('Question'); });
+  const last = result.current.messages.at(-1);
+  expect(result.current.isLoading).toBe(false);
+  expect(messageText(last)).toBe('chat.error');
+  expect(last?.role === 'assistant' ? last.progress?.phase : undefined).toBe('error');
+});
+it('aborts a paused stream and ignores its late events', async () => {
   let release!: () => void; let signal: AbortSignal | undefined;
   vi.mocked(apiClient.chatStream).mockImplementation(async function* (_request, requestSignal) {
     signal = requestSignal; await new Promise<void>(resolve => { release = resolve; });
@@ -57,9 +170,10 @@ it('aborts a paused stream and ignores its late events without removing received
   });
   const { result, rerender } = renderHook(({ admitted }) => useChatMessages({ courseId: 7, admitted }), { initialProps: { admitted: true } });
   let sending!: Promise<void>; act(() => { sending = result.current.handleSend('Question'); });
-  await waitFor(() => expect(signal).toBeDefined()); const before = result.current.messages;
+  await waitFor(() => expect(signal).toBeDefined());
   rerender({ admitted: false }); expect(signal?.aborted).toBe(true); expect(result.current.isLoading).toBe(false);
-  await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(before);
+  const settled = result.current.messages; expect(settled.at(-1)).toEqual({ role: 'user', content: 'Question' });
+  await act(async () => { release(); await sending; }); expect(result.current.messages).toBe(settled);
 });
 
 it('does not apply a feedback response from a disposed conversation scope', async () => {
@@ -71,7 +185,7 @@ it('does not apply a feedback response from a disposed conversation scope', asyn
   let pending!: Promise<void>; act(() => { pending = result.current.handleFeedback(42, 'good'); });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1)); rerender({ conversationId: 'new' });
   await act(async () => { finish({ feedback: 'good', chat_log_id: 42, reason: null }); await pending; });
-  expect(result.current.messages[0].feedback).toBeNull();
+  expect(assistantOf(result.current.messages[0])?.feedback).toBeNull();
 });
 
 describe('useChatMessages streaming', () => {
@@ -145,9 +259,9 @@ describe('useChatMessages streaming', () => {
     act(() => { result.current.setInput('回路について') })
     let sending: Promise<void>
     act(() => { sending = result.current.handleSend() })
-    await waitFor(() => expect(result.current.messages.at(-1)?.progress?.phase).toBe('searching'))
+    await waitFor(() => expect(assistantOf(result.current.messages.at(-1))?.progress?.phase).toBe('searching'))
     expect(messageText(result.current.messages.at(-1))).toBe('')
-    expect(result.current.messages.at(-1)?.progress?.searches[0].query).toBe('ドモルガンの定理')
+    expect(assistantOf(result.current.messages.at(-1))?.progress?.searches[0].query).toBe('ドモルガンの定理')
     await act(async () => { resume(); await sending! })
     expect(result.current.messages.at(-1)).toMatchObject({
       answer: { segments: [{ text: '回答', sourceIds: [] }] }, chatLogId: 12,
@@ -211,8 +325,8 @@ describe('useChatMessages streaming', () => {
 
     await waitFor(() => {
       const last = result.current.messages.at(-1)
-      expect(last?.chatLogId).toBe(99)
-      expect(last?.feedback).toBeNull()
+      expect(assistantOf(last)?.chatLogId).toBe(99)
+      expect(assistantOf(last)?.feedback).toBeNull()
     })
   })
 
@@ -224,7 +338,7 @@ describe('useChatMessages streaming', () => {
     const { result } = renderHook(() => useChatMessages({ courseId: 3, shareToken: 'shared' }))
     act(() => result.current.setInput('Hi'))
     await act(async () => { await result.current.handleSend() })
-    expect(result.current.messages.at(-1)?.feedbackToken).toBe('issued-answer-token')
+    expect(assistantOf(result.current.messages.at(-1))?.feedbackToken).toBe('issued-answer-token')
     await act(async () => { await result.current.handleFeedback(42, 'good') })
     expect(setFeedback).toHaveBeenCalledWith({
       chatLogId: 42, feedback: 'good', shareSlug: 'shared', feedbackToken: 'issued-answer-token',
@@ -460,7 +574,7 @@ describe('useChatMessages streaming', () => {
       }
       await act(async () => { await sending })
       expect(messageText(result.current.messages.at(-1))).toBe('First')
-      expect(result.current.messages.at(-1)?.chatLogId).toBe(41)
+      expect(assistantOf(result.current.messages.at(-1))?.chatLogId).toBe(41)
       expect(result.current.isLoading).toBe(false)
 
       act(() => result.current.setInput('Second question'))
@@ -468,7 +582,7 @@ describe('useChatMessages streaming', () => {
       expect(apiClient.chatStream).toHaveBeenCalledTimes(2)
       expect(messageText(result.current.messages.at(-3))).toBe('First')
       expect(messageText(result.current.messages.at(-1))).toBe('Second')
-      expect(result.current.messages.at(-1)?.chatLogId).toBe(42)
+      expect(assistantOf(result.current.messages.at(-1))?.chatLogId).toBe(42)
       expect(result.current.isLoading).toBe(false)
     } finally {
       hidden.mockRestore()
@@ -593,7 +707,7 @@ describe('useChatMessages streaming', () => {
       shareSlug: 'shared',
       feedbackToken: 'issued-answer-token',
     })
-    expect(result.current.messages[0].feedback).toBeNull()
+    expect(assistantOf(result.current.messages[0])?.feedback).toBeNull()
     expect(result.current.feedbackUpdatingIds.size).toBe(0)
   })
 
@@ -614,7 +728,7 @@ describe('useChatMessages streaming', () => {
     act(() => result.current.setInput('hello'))
     let sending!: Promise<void>
     act(() => { sending = result.current.handleSend() })
-    await waitFor(() => expect(result.current.messages.at(-1)?.progress?.phase).toBe('searching'))
+    await waitFor(() => expect(assistantOf(result.current.messages.at(-1))?.progress?.phase).toBe('searching'))
     const lastMessage = result.current.messages.at(-1)
     unmount()
     expect(signal.aborted).toBe(true)

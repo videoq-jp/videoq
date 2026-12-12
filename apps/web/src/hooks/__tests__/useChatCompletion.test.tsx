@@ -8,6 +8,8 @@ import { emptyAnalytics } from '@fixtures/dashboard';
 import { useChatMessages } from '../useChatMessages';
 import { useChatHistory } from '../useChatHistory';
 import { useChatAnalytics } from '../useChatAnalytics';
+import type { Message } from '../useChatMessages';
+const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
 
 /** Placeholder entries only check which caches a save invalidates. */
 const seedCache = (client: QueryClient, key: QueryKey) => client.setQueryData(key, { cached: true });
@@ -118,7 +120,7 @@ describe('chat completion refreshes', () => {
       act(() => result.current.chat.setInput('Question'));
       let sending!: Promise<void>;
       await act(async () => { sending = result.current.chat.handleSend(); });
-      expect(result.current.chat.messages.at(-1)?.progress?.phase).toBe('complete');
+      expect(assistantOf(result.current.chat.messages.at(-1))?.progress?.phase).toBe('complete');
       expect(result.current.chat.isLoading).toBe(true);
       unmount();
       await sending;

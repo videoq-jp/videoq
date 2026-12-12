@@ -133,7 +133,7 @@ export class ApiClient {
 
   private async handleAuthError(): Promise<never> {
     await this.notifyUnauthorized();
-    throw new Error("Authentication failed");
+    throw new ApiError('Authentication failed', 'UNAUTHORIZED');
   }
 
   async login(data: { username: string; password: string }): Promise<void> {
@@ -339,8 +339,9 @@ export class ApiClient {
     }
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(text || `Failed to export CSV: ${response.statusText}`);
+      // The body may be an edge/proxy HTML page; never surface it as a message.
+      await response.body?.cancel().catch(() => {});
+      throw new ApiError(`Failed to export CSV (HTTP ${response.status})`, 'CHAT_HISTORY_EXPORT_FAILED');
     }
 
     const blob = await response.blob();

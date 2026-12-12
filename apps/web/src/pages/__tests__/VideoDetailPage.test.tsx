@@ -127,6 +127,27 @@ describe('VideoDetailPage', () => {
     expect(screen.getByText('Hello world')).toBeInTheDocument()
   })
 
+  it('switches between the video and transcript on a narrow viewport', () => {
+    const width = window.innerWidth
+    window.innerWidth = 375
+    try {
+      render(<VideoDetailPage />)
+      const videoTab = screen.getByRole('button', { name: 'videos.detail.video' })
+      const transcriptTab = screen.getByRole('button', { name: 'videos.detail.transcriptSection' })
+      expect(videoTab).toHaveAttribute('aria-pressed', 'true')
+      expect(transcriptTab).toHaveAttribute('aria-pressed', 'false')
+
+      fireEvent.click(transcriptTab)
+      expect(transcriptTab).toHaveAttribute('aria-pressed', 'true')
+      expect(videoTab).toHaveAttribute('aria-pressed', 'false')
+
+      fireEvent.click(videoTab)
+      expect(videoTab).toHaveAttribute('aria-pressed', 'true')
+    } finally {
+      window.innerWidth = width
+    }
+  })
+
   it('should render video title', () => {
     render(<VideoDetailPage />)
 

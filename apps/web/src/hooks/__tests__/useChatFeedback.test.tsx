@@ -7,6 +7,8 @@ import { trpcMock, type TrpcInput } from '@test/trpc';
 import { emptyAnalytics } from '@fixtures/dashboard';
 import { useChatMessages } from '../useChatMessages';
 import { useChatAnalytics } from '../useChatAnalytics';
+import type { Message } from '../useChatMessages';
+const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
 
 type History = RpcOutputMap['chat.history'];
 const history: History = {
@@ -79,12 +81,12 @@ describe('chat feedback saves', () => {
     expect(result.current.chat.feedbackUpdatingIds).toEqual(new Set([42]));
     await act(async () => { saves.get(42)!.resolve({ chat_log_id: 42, feedback: 'good', reason: null }); await first; });
     expect(result.current.chat.feedbackUpdatingIds.size).toBe(0);
-    expect(result.current.chat.messages.map(message => message.feedback)).toEqual(['good', 'bad']);
+    expect(result.current.chat.messages.map(message => assistantOf(message)?.feedback)).toEqual(['good', 'bad']);
 
     update.mockResolvedValue({ chat_log_id: 42, feedback: null, reason: null });
     await act(() => result.current.chat.handleFeedback(42, 'good'));
     expect(update).toHaveBeenLastCalledWith({ chatLogId: 42, feedback: null });
-    expect(result.current.chat.messages[0].feedback).toBeNull();
+    expect(assistantOf(result.current.chat.messages[0])?.feedback).toBeNull();
   });
 
   it('updates all cached history pages for the course and ignores a late old read', async () => {
@@ -142,7 +144,7 @@ describe('chat feedback saves', () => {
     result.current.client.setQueryData(key, history);
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }, chatLogId: 42, feedback: null }]));
     await act(() => result.current.chat.handleFeedback(42, 'good'));
-    expect(result.current.chat.messages[0].feedback).toBeNull();
+    expect(assistantOf(result.current.chat.messages[0])?.feedback).toBeNull();
     expect(result.current.client.getQueryData(key)).toEqual(history);
     expect(result.current.chat.feedbackUpdatingIds.size).toBe(0);
     await act(() => result.current.chat.handleFeedback(42, 'good'));
@@ -171,7 +173,7 @@ describe('chat feedback saves', () => {
     act(() => result.current.chat.setMessages([{ role: 'assistant', answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }, chatLogId: 42, feedbackToken: 'issued-answer-token' }]));
     await act(() => result.current.chat.handleFeedback(42, 'bad'));
     expect(update).toHaveBeenCalledExactlyOnceWith({ chatLogId: 42, feedback: 'bad', shareSlug: 'shared', feedbackToken: 'issued-answer-token' });
-    expect(result.current.chat.messages[0].feedback).toBe('bad');
+    expect(assistantOf(result.current.chat.messages[0])?.feedback).toBe('bad');
     expect(result.current.client.getQueryData(key)).toEqual(history);
     expect(result.current.client.getQueryState(analyticsKey)?.isInvalidated).toBe(false);
   });

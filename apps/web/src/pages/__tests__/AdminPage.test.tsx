@@ -57,6 +57,7 @@ describe('AdminPage', () => {
     globalThis.__setTrpcHandler('admin.reindexAll', reindexAll)
     globalThis.__setTrpcHandler('admin.deleteUser', deleteUser)
     ;(useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
+      status: 'authenticated',
       user: {
         id: '1',
         username: 'admin',
@@ -239,6 +240,7 @@ describe('AdminPage', () => {
 
   it('redirects non-admins home', async () => {
     ;(useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
+      status: 'authenticated',
       user: {
         id: 2,
         username: 'alice',
@@ -256,6 +258,19 @@ describe('AdminPage', () => {
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith('/')
     })
+    expect(listUsers).not.toHaveBeenCalled()
+  })
+
+  it('shows a retryable account error instead of redirecting when the profile cannot be read', async () => {
+    const retry = vi.fn()
+    ;(useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ status: 'unavailable', error: new Error('down'), retry })
+
+    render(<AdminPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('auth.unavailable.message')
+    fireEvent.click(screen.getByRole('button', { name: 'auth.unavailable.retry' }))
+    expect(retry).toHaveBeenCalledTimes(1)
+    expect(navigateMock).not.toHaveBeenCalled()
     expect(listUsers).not.toHaveBeenCalled()
   })
 

@@ -493,6 +493,21 @@ describe('useVideo', () => {
     expect(result.current.error).toBeNull()
   })
 
+  it('reports an account outage with a retry instead of looking like a missing video', async () => {
+    getAccount.mockReset().mockRejectedValue(new Error('temporary database failure'))
+    getVideo.mockReset()
+    const { result } = renderHook(() => useVideo(1))
+    await waitFor(() => expect(result.current.retryAuth).not.toBeNull())
+    expect(result.current).toMatchObject({ video: null, isLoading: false, error: 'auth.unavailable.message' })
+    expect(getVideo).not.toHaveBeenCalled()
+
+    getAccount.mockResolvedValue(userFixture())
+    getVideo.mockResolvedValue(videoFixture({ id: 1, title: 'Video' }))
+    act(() => result.current.retryAuth?.())
+    await waitFor(() => expect(result.current.video).toMatchObject({ id: 1 }))
+    expect(result.current.retryAuth).toBeNull()
+  })
+
   it('should not load video if videoId is null', async () => {
     const { result } = renderHook(() => useVideo(null))
     await waitFor(() => expect(result.current.isLoading).toBe(false))
@@ -523,7 +538,7 @@ describe('useVideo', () => {
   it('does not fetch private video data without a session', () => {
     globalThis.__setMockAuthSession(null)
     const { result } = renderHook(() => useVideo(1))
-    expect(result.current).toEqual({ video: null, isLoading: false, error: null })
+    expect(result.current).toEqual({ video: null, isLoading: false, error: null, retryAuth: null })
     expect(getAccount).not.toHaveBeenCalled()
     expect(getVideo).not.toHaveBeenCalled()
   })

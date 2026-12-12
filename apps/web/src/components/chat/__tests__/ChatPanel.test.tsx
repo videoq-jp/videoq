@@ -2,6 +2,7 @@ import { expectConsoleError } from '@test/console'
 import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { ChatPanel } from '../ChatPanel'
+import { loadMessageBody } from '../loadMessageBody'
 import { apiClient } from '@/lib/api'
 
 const chatTrpcMocks = vi.hoisted(() => ({
@@ -48,6 +49,8 @@ async function sendMessage(input: HTMLElement, message: string) {
 }
 
 describe('ChatPanel', () => {
+  // Load the on-demand Markdown renderer up front so answers render synchronously.
+  beforeAll(() => loadMessageBody())
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()

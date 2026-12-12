@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link as DesignLink } from '@/components/ui/link';
 import { useTranslation } from 'react-i18next';
-import { API_URL } from '@/lib/apiConfig';
 import { ConnectedAppCard, DisconnectAppDialog } from '@/components/auth/ConnectedAppCard';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
-
-type Connection = { id: string; provider: 'moodle' | 'classroom'; name: string; contextId: string; active: boolean };
-const endpoint = API_URL.replace(/\/+$/, '') + '/teaching';
+import { LmsApiError, teachingApi, type TeachingConnection as Connection } from '@/lib/teachingApi';
 
 export function MoodleConnectionSection({ embedded = false, headingLevel = 'h2', onConnectionCountChange }: { embedded?: boolean; headingLevel?: 'h2' | 'h3' | 'h4'; onConnectionCountChange?: (count: number) => void }) {
   const { t } = useTranslation();
@@ -19,15 +16,19 @@ export function MoodleConnectionSection({ embedded = false, headingLevel = 'h2',
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const wasConfirming = useRef(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
     async function load() {
       try {
-        const response = await fetch(endpoint + '/connections', { credentials: 'include', signal: abort.signal });
-        if (!response.ok) return;
-        const data = await response.json() as { connections: Connection[] };
-        setConnections(data.connections.filter(connection => connection.active));
-      } catch { /* Unconfigured deployments do not expose this optional section. */ }
+        const data = await teachingApi.connections(abort.signal);
+        setConnections(data.filter(connection => connection.active));
+      } catch (error) {
+        if (abort.signal.aborted) return;
+        // Unconfigured deployments do not expose this optional section (404).
+        // Any other failure is shown rather than silently hiding the section.
+        if (!(error instanceof LmsApiError && error.status === 404)) setLoadFailed(true);
+      }
     }
     void load();
     return () => abort.abort();
@@ -40,14 +41,17 @@ export function MoodleConnectionSection({ embedded = false, headingLevel = 'h2',
     else if (!disconnectTarget && wasConfirming.current) triggerRef.current?.focus();
     wasConfirming.current = disconnectTarget !== null;
   }, [disconnectTarget, disconnectError, disconnected]);
-  if (connections === null) return null;
+  if (connections === null) {
+    if (!loadFailed) return null;
+    return <section id="moodle" aria-label={embedded ? t('settings.moodle.title') : undefined} aria-labelledby={embedded ? undefined : 'moodle-heading'} className={embedded ? 'mb-3 scroll-mt-24' : 'scroll-mt-24 pt-6'}>
+      {!embedded && <Heading size="20" className="mb-2"><HeadingTitle id="moodle-heading" level={headingLevel}>{t('settings.moodle.title')}</HeadingTitle></Heading>}
+      <MessageAlert type="error" message={t('settings.moodle.loadError')} />
+    </section>;
+  }
   async function disconnect(id: string) {
     setDisconnectPending(true); setDisconnectError(false); setDisconnected(false);
     try {
-      const response = await fetch(endpoint + '/connections/' + encodeURIComponent(id) + '/disconnect', {
-        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}',
-      });
-      if (!response.ok) throw new Error();
+      await teachingApi.disconnect(id);
       setConnections(current => current?.filter(connection => connection.id !== id) ?? null);
       setDisconnected(true);
     } catch { setDisconnectError(true); }

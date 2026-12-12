@@ -1,6 +1,6 @@
 import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { apiClient } from '@/lib/api';
+import { apiClient, ApiError } from '@/lib/api';
 import { useChatHistory } from '../useChatHistory';
 const history = { data: [], meta: { total: 0, limit: 100, offset: 0 } };
 afterEach(() => vi.restoreAllMocks());
@@ -23,6 +23,19 @@ it('ignores an export callback after its hook is unmounted', async () => {
   const download = vi.spyOn(apiClient, 'exportChatHistoryCsv').mockResolvedValue(undefined);
   const { result, unmount } = renderHook(() => useChatHistory({ courseId: 7, enabled: false })); const exportCsv = result.current.exportHistoryCsv;
   unmount(); await act(async () => exportCsv()); expect(download).not.toHaveBeenCalled();
+});
+it('reports a failed CSV export to the user and clears it on the next attempt', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const download = vi.spyOn(apiClient, 'exportChatHistoryCsv')
+    .mockRejectedValueOnce(new ApiError('Failed to export CSV (HTTP 500)', 'CHAT_HISTORY_EXPORT_FAILED'))
+    .mockResolvedValueOnce(undefined);
+  const { result } = renderHook(() => useChatHistory({ courseId: 7, enabled: false }));
+  expect(result.current.exportHistoryCsvFailed).toBe(false);
+  await act(async () => result.current.exportHistoryCsv());
+  await waitFor(() => expect(result.current.exportHistoryCsvFailed).toBe(true));
+  await act(async () => result.current.exportHistoryCsv());
+  await waitFor(() => expect(download).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(result.current.exportHistoryCsvFailed).toBe(false));
 });
 it('never exports public shared history', async () => {
   const download = vi.spyOn(apiClient, 'exportChatHistoryCsv').mockResolvedValue(undefined);

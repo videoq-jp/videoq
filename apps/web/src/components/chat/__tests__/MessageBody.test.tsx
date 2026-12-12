@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import katex from 'katex'
 import { applyChatPart, answerParts, plainChatAnswer, type ChatAnswer } from '@videoq/trpc/chat'
-import { MessageBody } from '../MessageBody'
+import { MessageBody } from '../MessageBody'; import { loadMessageBody } from '../loadMessageBody'
 import { ChatMessageBubble } from '../ChatMessageBubble'
+// The Markdown renderer is loaded on demand; load it once so these tests render synchronously.
+beforeAll(() => loadMessageBody())
 const source = { id: 1, video_id: 7, title: 'Video', start_time: '00:00:10', end_time: null }
 
 describe('MessageBody', () => {
