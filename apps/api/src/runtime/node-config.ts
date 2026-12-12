@@ -31,7 +31,9 @@ export function integerSetting(source: Environment, key: string, fallback: numbe
   return value;
 }
 
-/** Explicit configuration: never inherit development credentials or CF bindings. */
+/** Explicit configuration: never inherit development credentials or CF bindings.
+ * WORKER_INTERNAL_API_SECRET(_PREVIOUS) are deliberately not mapped: the signed
+ * worker API is a cloud (D1) path, and on-prem workers use PostgreSQL directly. */
 export function nodeBindings(source: Environment): Bindings {
   resolveEmbeddingConfig(source);
   const databaseURL = required(source, "DATABASE_URL");

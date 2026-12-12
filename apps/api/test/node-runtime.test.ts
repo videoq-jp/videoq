@@ -18,6 +18,11 @@ describe("Node runtime configuration and proxy boundary", () => {
       expect(nodeBindings({ ...runtimeEnvironment, MIGRATION_TRAFFIC_STATE: value }).MIGRATION_TRAFFIC_STATE).toBe(value);
     }
   });
+  it("keeps the cloud worker internal keys out of the Node runtime, including the rotation key", () => {
+    const env = nodeBindings({ ...runtimeEnvironment, WORKER_INTERNAL_API_SECRET: "c".repeat(40), WORKER_INTERNAL_API_SECRET_PREVIOUS: "p".repeat(40) });
+    expect(env.WORKER_INTERNAL_API_SECRET).toBeUndefined();
+    expect(env.WORKER_INTERNAL_API_SECRET_PREVIOUS).toBeUndefined();
+  });
   it("passes independent queue overrides and validates every configured endpoint", () => {
     const overrides = {
       SQS_MEDIA_QUEUE_URL: "https://queue.example.edu/media/",
