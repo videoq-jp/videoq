@@ -195,6 +195,7 @@ results. Checkpoints are deleted by foreign-key cascade when the video is delete
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 S3 API token (use these names in Lambda's `APP_PARAM_NAME` JSON; `AWS_ACCESS_KEY_ID` is reserved for the execution role) |
 | `DB_PARAM_NAME` / `APP_PARAM_NAME` | SSM SecureString parameters (JSON), read by production Lambda at startup |
 | `USER_SECRET_ENCRYPTION_KEY` | AES-256-GCM key for decrypting user secrets |
+| `USER_SECRET_ENCRYPTION_KEY_PREVIOUS` | Optional decrypt-only fallback during a key rotation ([procedure](../../docs/operations/user-secret-key-rotation.md)) |
 | `ENABLE_HEAVY_PIPELINE` | Enable heavy processing such as transcription |
 | `FFMPEG_PROCESS_TIMEOUT_SECONDS` | Wall-clock time limit for FFmpeg / ffprobe (default: 600 seconds) |
 | `MEDIA_PROCESS_CPU_TIME_LIMIT_SECONDS` | CPU time limit for media subprocesses (default: 300 seconds) |

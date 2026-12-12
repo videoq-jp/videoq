@@ -31,8 +31,17 @@ export function integerSetting(source: Environment, key: string, fallback: numbe
   return value;
 }
 
-/** Explicit configuration: never inherit development credentials or CF bindings.
- * WORKER_INTERNAL_API_SECRET(_PREVIOUS) are deliberately not mapped: the signed
+/** Explicit configuration: never inherit development credentials or CF bindings. */
+function optionalEncryptionKey(source: Environment, name: string): string | undefined {
+  const value = source[name]?.trim();
+  if (!value) return undefined;
+  if (!/^[A-Za-z0-9_-]+={0,2}$/.test(value) || Buffer.from(value, "base64url").length !== 32) {
+    throw new Error(`${name} must encode 32 bytes as base64url`);
+  }
+  return value;
+}
+
+/** WORKER_INTERNAL_API_SECRET(_PREVIOUS) are deliberately not mapped below: the signed
  * worker API is a cloud (D1) path, and on-prem workers use PostgreSQL directly. */
 export function nodeBindings(source: Environment): Bindings {
   resolveEmbeddingConfig(source);
@@ -67,6 +76,7 @@ export function nodeBindings(source: Environment): Bindings {
     CLASSROOM_CLIENT_SECRET: source.CLASSROOM_CLIENT_SECRET,
     LTI_TOOL_KEYS: source.LTI_TOOL_KEYS,
     USER_SECRET_ENCRYPTION_KEY: encryptionKey,
+    USER_SECRET_ENCRYPTION_KEY_PREVIOUS: optionalEncryptionKey(source, "USER_SECRET_ENCRYPTION_KEY_PREVIOUS"),
     TRANSCRIPTAPI_API_KEY: source.TRANSCRIPTAPI_API_KEY,
     YOUTUBE_DATA_API_KEY: source.YOUTUBE_DATA_API_KEY,
     YOUTUBE_DESCRIPTION_BACKFILL: source.YOUTUBE_DESCRIPTION_BACKFILL,

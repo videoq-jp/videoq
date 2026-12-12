@@ -65,3 +65,33 @@ def test_try_decrypt_returns_none_without_key(monkeypatch) -> None:
     monkeypatch.delenv("USER_SECRET_ENCRYPTION_KEY", raising=False)
 
     assert try_decrypt("v1.AA.AA") is None
+
+
+def test_falls_back_to_previous_key_during_rotation(monkeypatch) -> None:
+    old, new = bytes(range(32)), bytes(range(1, 33))
+    monkeypatch.setenv("USER_SECRET_ENCRYPTION_KEY", _base64url(new))
+    monkeypatch.delenv("USER_SECRET_ENCRYPTION_KEY_PREVIOUS", raising=False)
+    old_envelope = _envelope(old, "old-secret")
+
+    assert try_decrypt(old_envelope) is None
+
+    monkeypatch.setenv("USER_SECRET_ENCRYPTION_KEY_PREVIOUS", _base64url(old))
+    assert try_decrypt(old_envelope) == "old-secret"
+    assert try_decrypt(_envelope(new, "new-secret")) == "new-secret"
+    assert try_decrypt(_envelope(bytes(32), "other")) is None
+
+
+def test_empty_previous_key_is_ignored(monkeypatch) -> None:
+    key = bytes(range(32))
+    monkeypatch.setenv("USER_SECRET_ENCRYPTION_KEY", _base64url(key))
+    monkeypatch.setenv("USER_SECRET_ENCRYPTION_KEY_PREVIOUS", "")
+
+    assert try_decrypt(_envelope(key, "x")) == "x"
+
+
+def test_rejects_malformed_previous_key(monkeypatch) -> None:
+    monkeypatch.setenv("USER_SECRET_ENCRYPTION_KEY", _base64url(bytes(range(32))))
+    monkeypatch.setenv("USER_SECRET_ENCRYPTION_KEY_PREVIOUS", _base64url(b"short"))
+
+    with pytest.raises(ValueError, match="USER_SECRET_ENCRYPTION_KEY_PREVIOUS"):
+        UserSecretEnvelope()
