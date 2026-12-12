@@ -7,6 +7,7 @@ import { getSafeNextPath } from './authRedirect';
 import { trackLandingEvent } from './landingAnalytics';
 import { API_URL } from './apiConfig';
 import { ApiError } from './api-error';
+import { reportServicePause } from './servicePause';
 import { createAppTrpcClient, TRPC_UNAUTHORIZED_EVENT } from './trpc';
 import { MULTIPART_UPLOAD_THRESHOLD, videoUploadContentType } from '@videoq/domain/video-upload';
 import { uploadMultipartFile } from './multipartUpload';
@@ -110,6 +111,7 @@ export class ApiClient {
   }
 
   private async handleError(response: Response): Promise<never> {
+    await reportServicePause(response);
     const errorData = (await response.json().catch(() => ({
       detail: response.statusText,
     }))) as unknown;

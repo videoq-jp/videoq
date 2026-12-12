@@ -72,6 +72,8 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     MIGRATION_ALLOW_CLOUD_POSTGRES?: "true";
     /** Unset/running serves traffic; any other value pauses new application work. */
     MIGRATION_TRAFFIC_STATE?: string;
+    /** Comma-separated `upload`/`chat`; unset keeps all features running. */
+    FEATURE_KILL_SWITCHES?: string;
     /** Only the long-lived Node runtime supplies a shared pool. */
     DATABASE_POOL?: pg.Pool;
     RATE_LIMIT_BACKEND?: RateLimitBackend;
