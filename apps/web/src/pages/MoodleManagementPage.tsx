@@ -2,22 +2,17 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { moodleManagementContext, parseMoodleManagementSearch } from '@videoq/trpc/moodle-management';
+import { parseMoodleManagementSearch } from '@videoq/trpc/moodle-management';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { InlineLoading } from '@/components/common/InlineLoading';
 import { Button } from '@/components/ui/button';
 import { Link as DaLink } from '@/components/ui/link';
-import { API_URL } from '@/lib/apiConfig';
 import { authClient } from '@/lib/auth-client';
+import { LmsApiError, lmsApi } from '@/lib/teachingApi';
 import { useAuthSession } from '@/lib/authSession';
 import { features } from '@/lib/deployment';
 import { Link, useI18nNavigate } from '@/lib/i18n';
-
-class ContextError extends Error {
-  readonly status: number;
-  constructor(status: number) { super('Moodle management context unavailable'); this.status = status; }
-}
 
 export default function MoodleManagementPage() {
   const { t } = useTranslation();
@@ -33,14 +28,7 @@ export default function MoodleManagementPage() {
     enabled: Boolean(request && userId && !session.isPending && !session.error),
     retry: false,
     staleTime: 0,
-    queryFn: async ({ signal }) => {
-      const response = await fetch(API_URL.replace(/\/+$/, '') + '/lms/pairing/management', {
-        method: 'POST', credentials: 'include', signal,
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request),
-      });
-      if (!response.ok) throw new ContextError(response.status);
-      return moodleManagementContext.parse(await response.json());
-    },
+    queryFn: ({ signal }) => lmsApi.managementContext(request, signal),
   });
   const signIn = () => navigate('/login?next=' + encodeURIComponent(location.pathname + location.search));
   async function switchAccount() {
@@ -51,7 +39,7 @@ export default function MoodleManagementPage() {
       signIn();
     } catch { setSwitchFailed(true); setSwitching(false); }
   }
-  const authenticationError = context.error instanceof ContextError && context.error.status === 401;
+  const authenticationError = context.error instanceof LmsApiError &&context.error.status === 401;
   const sessionUnavailable = session.error && ![401, 403].includes(session.error.status);
   const data = !context.isFetching && !switching ? context.data : undefined;
   const links = data?.permissions.account ? [

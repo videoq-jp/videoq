@@ -1,9 +1,18 @@
-import { defineConfig, type PluginOption } from 'vite'
+import { defineConfig, loadEnv, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import path from 'path'
 import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { deploymentEdition } from '../../packages/domain/src/deployment'
 import { deploymentAliases } from './deployment-aliases'
+import { assertProductionApiUrl } from './api-url-env'
+
+// Production builds (Cloudflare and on-premises images alike) must not fall back to localhost.
+const requireApiUrl: PluginOption = {
+  name: 'videoq-require-api-url',
+  config(_config, { command, mode }) {
+    assertProductionApiUrl(command, mode, loadEnv(mode, import.meta.dirname, 'VITE_').VITE_API_URL)
+  },
+}
 
 // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
 const reactPlugin = react() as unknown as PluginOption
@@ -40,7 +49,7 @@ const vendorChunks: Record<string, string[]> = {
 // https://vite.dev/config/
 export default defineConfig({
   publicDir: onprem ? false : 'public',
-  plugins: [reactPlugin, javascriptGraph, ...(onprem ? [{
+  plugins: [requireApiUrl, reactPlugin, javascriptGraph,...(onprem ? [{
     name: 'videoq-onprem-assets',
     transformIndexHtml: {
       order: 'pre' as const,
