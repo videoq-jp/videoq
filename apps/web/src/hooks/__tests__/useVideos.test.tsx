@@ -1,15 +1,19 @@
+import { trpcMock } from '@test/trpc'
+import { courseFixture, userFixture, videoFixture } from '@test/fixtures'
+
+const recovery = { automatic_retry_pending: null, automatic_attempts: 0, manual_attempts_remaining: 5, manual_retry_available_at: null }
 import { focusManager } from '@tanstack/react-query'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { useVideos, useVideo } from '../useVideos'
 import { useVideoCourseDetailQuery } from '../useVideoCourseDetailData'
 
-const listVideos = vi.fn()
-const getVideo = vi.fn()
-const getAccount = vi.fn()
+const listVideos = trpcMock('videos.list')
+const getVideo = trpcMock('videos.get')
+const getAccount = trpcMock('account.me')
 
 beforeEach(() => {
   vi.clearAllMocks()
-  getAccount.mockResolvedValue({ id: 1, username: 'testuser' })
+  getAccount.mockResolvedValue(userFixture())
   listVideos.mockResolvedValue(mockPaginatedResponse([]))
   globalThis.__setTrpcHandler('account.me', getAccount)
   globalThis.__setTrpcHandler('videos.list', listVideos)
@@ -37,10 +41,10 @@ describe.each(['list', 'detail', 'course'] as const)('video queries without poll
   afterEach(() => { vi.useRealTimers() })
   it.each(['pending', 'uploading', 'processing', 'indexing', 'completed', 'error'] as const)('does not periodically fetch %s videos or visuals', async status => {
     vi.useFakeTimers()
-    const video = { id: 1, title: 'Video', status, visual_processing: { status: 'processing', completed_chunks: 24, total_chunks: 155 } }
+    const video = videoFixture({ id: 1, title: 'Video', status, visual_processing: { status: 'processing', completed_chunks: 24, total_chunks: 155 } })
     listVideos.mockResolvedValue(mockPaginatedResponse([video]))
     getVideo.mockResolvedValue(video)
-    const getCourse = vi.fn().mockResolvedValue({ id: 1, videos: [video] })
+    const getCourse = trpcMock('courses.get').mockResolvedValue(courseFixture({ id: 1, videos: [{ ...video, order: 0 }] }))
     globalThis.__setTrpcHandler('courses.get', getCourse)
     renderHook(() => {
       useVideos({ enabled: surface === 'list' })
@@ -496,15 +500,15 @@ describe('useVideo', () => {
   })
 
   it('should load video', async () => {
-    const mockUser = { id: 1, username: 'testuser' }
-    const mockVideo = {
+    const mockUser = userFixture()
+    const mockVideo = videoFixture({
       id: 1,
       title: 'Test Video',
-      user: 1,
+      user: '1',
       file: '',
       uploaded_at: '',
-      status: 'completed' as const,
-    }
+      status: 'completed',
+    })
     getAccount.mockResolvedValue(mockUser)
     getVideo.mockResolvedValue(mockVideo)
 
@@ -525,15 +529,15 @@ describe('useVideo', () => {
   })
 
   it('should use the shared auth query instead of a separate isAuthenticated check', async () => {
-    const mockUser = { id: 1, username: 'testuser' }
-    const mockVideo = {
+    const mockUser = userFixture()
+    const mockVideo = videoFixture({
       id: 1,
       title: 'Test Video',
-      user: 1,
+      user: '1',
       file: '',
       uploaded_at: '',
-      status: 'completed' as const,
-    }
+      status: 'completed',
+    })
     getAccount.mockResolvedValue(mockUser)
     getVideo.mockResolvedValue(mockVideo)
 
@@ -546,7 +550,7 @@ describe('useVideo', () => {
   })
 
   it('should handle loading errors', async () => {
-    getAccount.mockResolvedValue({ id: 1, username: 'testuser' })
+    getAccount.mockResolvedValue(userFixture())
     getVideo.mockRejectedValue(new Error('Failed to load'))
 
     const { result } = renderHook(() => useVideo(1))
@@ -562,10 +566,10 @@ describe('YouTube recovery status updates', () => {
   afterEach(() => { vi.useRealTimers() })
   it('polls an automatic retry and stops once recovery is complete', async () => {
     vi.useFakeTimers()
-    getVideo.mockResolvedValue({ id: 1, source_type: 'youtube', status: 'error', youtube_recovery: { automatic_retry_pending: true } })
+    getVideo.mockResolvedValue(videoFixture({ source_type: 'youtube', status: 'error', youtube_recovery: { ...recovery, automatic_retry_pending: true } }))
     renderHook(() => useVideo(1))
     await act(async () => { await vi.waitFor(() => expect(getVideo).toHaveBeenCalledTimes(1)) })
-    getVideo.mockResolvedValue({ id: 1, source_type: 'youtube', status: 'completed', youtube_recovery: { automatic_retry_pending: false } })
+    getVideo.mockResolvedValue(videoFixture({ source_type: 'youtube', status: 'completed', youtube_recovery: { ...recovery, automatic_retry_pending: false } }))
     await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
     expect(getVideo).toHaveBeenCalledTimes(2)
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })

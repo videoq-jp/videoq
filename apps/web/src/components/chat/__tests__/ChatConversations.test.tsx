@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { plainChatAnswer } from '@videoq/trpc/chat';
 import { ChatPanel } from '../ChatPanel';
@@ -13,9 +14,9 @@ const saved = (conversationId = id, title = 'Inner product') => ({
   turns: [{ id: '1', question: 'What is the inner product?', answer: plainChatAnswer('The inner product compares two vectors.'), chatLogId: null, feedback: null }],
   hasMore: false,
 });
-const mockDetail = vi.fn();
-const mockList = vi.fn();
-const mockDelete = vi.fn();
+const mockDetail = trpcMock('chat.conversation');
+const mockList = trpcMock('chat.conversations');
+const mockDelete = trpcMock('chat.deleteConversation');
 beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();

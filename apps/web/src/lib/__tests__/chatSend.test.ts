@@ -19,7 +19,7 @@ function fixture(events: ChatStreamEvent[]) {
   };
   return { deps, order };
 }
-const done: ChatStreamEvent = { type: 'done' };
+const done: ChatStreamEvent = { type: 'done', chat_log_id: null, feedback: null };
 
 describe('chat send workflow', () => {
   it.each([false, true])('notifies persistence before the paint drain and refreshes only the paying account (shared=%s)', async shared => {

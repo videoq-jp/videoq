@@ -1,3 +1,4 @@
+import { userFixture, videoFixture } from '@test/fixtures';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { QueryClient, QueryObserver, type QueryKey } from '@tanstack/react-query';
 import {
@@ -55,12 +56,12 @@ describe('tRPC cache invalidation', () => {
 
   it.each(['upload', 'delete', 'chat'] as const)('refreshes usage on the next visit after %s without an immediate request', async operation => {
     const key = trpc.account.me.queryKey();
-    const before = { used_storage_bytes: 4096, video_count: 2, monthly_ai_answers_used: 0 };
+    const before = userFixture({ used_storage_bytes: 4096, video_count: 2, used_ai_answers: 0 });
     const after = operation === 'upload'
-      ? { used_storage_bytes: 8192, video_count: 3 }
+      ? { ...before, used_storage_bytes: 8192, video_count: 3 }
       : operation === 'delete'
-        ? { used_storage_bytes: 0, video_count: 1 }
-        : { ...before, monthly_ai_answers_used: 1 };
+        ? { ...before, used_storage_bytes: 0, video_count: 1 }
+        : { ...before, used_ai_answers: 1 };
     const queryFn = vi.fn(async () => after);
     const options = { queryKey: key, queryFn, staleTime: 60_000 };
     queryClient.setQueryData(key, before);
@@ -94,8 +95,8 @@ describe('tRPC cache invalidation', () => {
   });
 
   it('shows the saved video when an older detail poll finishes after the edit', async () => {
-    const before = { id: 42, description: 'imported' };
-    const saved = { id: 42, description: 'imported\nedited' };
+    const before = videoFixture({ id: 42, description: 'imported' });
+    const saved = { ...before, description: 'imported\nedited' };
     let finishOldPoll!: (data: typeof before) => void;
     const queryFn = vi.fn()
       .mockImplementationOnce(() => new Promise(resolve => { finishOldPoll = resolve; }))
@@ -106,7 +107,7 @@ describe('tRPC cache invalidation', () => {
     try {
       const polling = observer.refetch();
       await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1));
-      await invalidateAfterVideoUpdate(queryClient, 42, { updatedVideo: saved as never });
+      await invalidateAfterVideoUpdate(queryClient, 42, { updatedVideo: saved });
       finishOldPoll(before);
       await polling;
       expect(queryClient.getQueryData(videoDetail)).toEqual(saved);
@@ -117,8 +118,8 @@ describe('tRPC cache invalidation', () => {
 
   it.each(['upload', 'delete', 'chat'] as const)('keeps usage stale when a pre-%s account refresh finishes later', async operation => {
     const key = trpc.account.me.queryKey();
-    const before = { used_storage_bytes: 0, monthly_ai_answers_used: 0 };
-    const after = { used_storage_bytes: 4096, monthly_ai_answers_used: 1 };
+    const before = userFixture({ used_storage_bytes: 0, used_ai_answers: 0 });
+    const after = { ...before, used_storage_bytes: 4096, used_ai_answers: 1 };
     let finishOldRead!: (data: typeof before) => void;
     const queryFn = vi.fn()
       .mockImplementationOnce(() => new Promise(resolve => { finishOldRead = resolve; }))

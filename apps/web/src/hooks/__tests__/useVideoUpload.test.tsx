@@ -1,8 +1,10 @@
+import { trpcMock } from '@test/trpc'
+import { videoFixture } from '@test/fixtures'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { useVideoUpload } from '../useVideoUpload'
 import { useTags } from '../useTags'
 import { apiClient } from '@/lib/api'
-import { QueryObserver, useQueryClient } from '@tanstack/react-query'
+import { QueryObserver, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
 import { trackLandingEvent } from '@/lib/landingAnalytics'
 import { compressVideo } from '@/lib/videoCompression'
@@ -17,8 +19,8 @@ const quotaUser = vi.hoisted(() => ({
   monthly_upload_limit_bytes: 200 * 1024 ** 3, used_upload_bytes: 0,
   upload_resets_at: undefined as string | undefined,
 }))
-const createYoutubeVideo = vi.fn()
-const addTagsToVideo = vi.fn()
+const createYoutubeVideo = trpcMock('videos.createYoutube')
+const addTagsToVideo = trpcMock('memberships.addTags')
 
 // Mock apiClient
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -385,7 +387,8 @@ describe('useVideoUpload', () => {
   it('refreshes video data once before completing the upload', async () => {
     const { result } = renderHook(() => ({ ...useVideoUpload(), client: useQueryClient() }))
     const file = new File(['content'], 'test-video.mp4', { type: 'video/mp4' })
-    const queryKey = trpc.videos.list.queryKey({ limit: 24 })
+    // Placeholder data only records whether the list was refetched.
+    const queryKey: QueryKey = trpc.videos.list.queryKey({ limit: 24 })
     const fetchVideos = vi.fn(async () => ({ refreshed: true }))
     result.current.client.setQueryData(queryKey, { refreshed: false })
     const unsubscribe = new QueryObserver(result.current.client, {
@@ -431,7 +434,7 @@ describe('useVideoUpload', () => {
   })
 
   it('retains success and a localized-warning key when the description exceeds its limit', async () => {
-    createYoutubeVideo.mockResolvedValue({ id: 1, youtube_description_import: 'too_large' })
+    createYoutubeVideo.mockResolvedValue({ ...videoFixture({ id: 1, source_type: 'youtube' }), youtube_description_import: 'too_large' })
     const { result } = renderHook(() => useVideoUpload())
     act(() => {
       result.current.setSourceMode('youtube')
@@ -446,7 +449,7 @@ describe('useVideoUpload', () => {
 
   it('should create youtube video when source mode is youtube', async () => {
     const { result } = renderHook(() => useVideoUpload())
-    createYoutubeVideo.mockResolvedValue({ id: 1 })
+    createYoutubeVideo.mockResolvedValue(videoFixture({ id: 1, source_type: 'youtube' }))
 
     act(() => {
       result.current.setSourceMode('youtube')
@@ -507,7 +510,7 @@ describe('useVideoUpload', () => {
       meta: { total: 1, limit: 100, offset: 0 },
     }))
     globalThis.__setTrpcHandler('tags.list', listTags)
-    createYoutubeVideo.mockResolvedValue({ id: 1 })
+    createYoutubeVideo.mockResolvedValue(videoFixture({ id: 1, source_type: 'youtube' }))
     addTagsToVideo.mockImplementation(() => {
       count = 1
       // The write may persist even when its response is lost.

@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import type { VideoStatusCounts } from '@videoq/trpc'
 
@@ -33,7 +34,7 @@ describe('useVideoStatusCounts', () => {
       try {
         const inProgressStats: VideoStatusCounts = { ...EMPTY_VIDEO_STATUS_COUNTS, total: 1, [status]: 1 }
         const settledStats: VideoStatusCounts = { ...EMPTY_VIDEO_STATUS_COUNTS, total: 1, completed: 1 }
-        const getCounts = vi.fn()
+        const getCounts = trpcMock('videos.statusCounts')
           .mockResolvedValueOnce(inProgressStats)
           .mockResolvedValueOnce(settledStats)
         globalThis.__setTrpcHandler('videos.statusCounts', getCounts)
@@ -60,7 +61,7 @@ describe('useVideoStatusCounts', () => {
     vi.useFakeTimers()
     try {
       const settledStats: VideoStatusCounts = { ...EMPTY_VIDEO_STATUS_COUNTS, total: 1, completed: 1 }
-      const getCounts = vi.fn().mockResolvedValueOnce(settledStats).mockResolvedValue(EMPTY_VIDEO_STATUS_COUNTS)
+      const getCounts = trpcMock('videos.statusCounts').mockResolvedValueOnce(settledStats).mockResolvedValue(EMPTY_VIDEO_STATUS_COUNTS)
       globalThis.__setTrpcHandler('videos.statusCounts', getCounts)
 
       const { result } = renderHook(() => useVideoStatusCounts(true))

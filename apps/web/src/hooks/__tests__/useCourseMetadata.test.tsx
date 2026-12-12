@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Course } from '@videoq/trpc';
@@ -12,7 +13,7 @@ const course: Course = {
 const saved: Course = {
   ...course, name: 'Saved name', updated_at: '2026-09-23T01:00:00Z',
   video_count: 1, videos: [{
-    id: 12, title: 'Video', status: 'completed', file: 'fresh-url.mp4',
+    id: 12, title: 'Video', description: '', source_type: 'uploaded', status: 'completed', file: 'fresh-url.mp4',
     uploaded_at: '2026-09-23T00:00:00Z', order: 0,
   }],
 };
@@ -96,7 +97,7 @@ describe('course metadata saves', () => {
   });
 
   it('preserves the cached course on failure and applies a successful retry', async () => {
-    const update = vi.fn().mockRejectedValueOnce(new Error('Update failed')).mockResolvedValue(saved);
+    const update = trpcMock('courses.update').mockRejectedValueOnce(new Error('Update failed')).mockResolvedValue(saved);
     const onUpdate = vi.fn();
     globalThis.__setTrpcHandler('courses.update', update);
     const { result } = renderHook(() => useEditor(onUpdate));

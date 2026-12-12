@@ -8,12 +8,13 @@ import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
 vi.unmock('@/lib/api');
 
 const { authClientMock } = vi.hoisted(() => {
-  const ok = <T,>(data: T = {} as T) => Promise.resolve({ data, error: null });
+  type AuthResult = { data: unknown; error: { message: string; code: string } | null };
+  const ok = (data: unknown = {}): Promise<AuthResult> => Promise.resolve({ data, error: null });
   return {
     authClientMock: {
       signOut: vi.fn(() => ok()),
       signIn: {
-        magicLink: vi.fn(() => ok()),
+        magicLink: vi.fn((_options: { callbackURL: string; newUserCallbackURL: string }) => ok()),
         social: vi.fn(() => ok()),
       },
       verifyEmail: vi.fn(() => ok()),

@@ -1,12 +1,16 @@
+import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import type { RpcOutputMap } from '@videoq/trpc';
 import { apiClient } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
+import { emptyAnalytics } from '@fixtures/dashboard';
 import { useChatMessages } from '../useChatMessages';
 import { useChatHistory } from '../useChatHistory';
 import { useChatAnalytics } from '../useChatAnalytics';
 
+/** Placeholder entries only check which caches a save invalidates. */
+const seedCache = (client: QueryClient, key: QueryKey) => client.setQueryData(key, { cached: true });
 const emptyHistory: RpcOutputMap['chat.history'] = {
   data: [], meta: { total: 0, limit: 100, offset: 0 },
 };
@@ -14,12 +18,12 @@ const savedHistory: RpcOutputMap['chat.history'] = {
   ...emptyHistory,
   data: [{ id: 42, course: 7, question: 'Question',
     answer: { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] },
-    is_shared_origin: false, feedback: null, created_at: '2026-09-28T00:00:00Z' }],
+    is_shared_origin: false, feedback: null, created_at: '2026-09-28T00:00:00Z', asked_by: null }],
   meta: { ...emptyHistory.meta, total: 1 },
 };
 const analytics = (total: number): RpcOutputMap['chat.analytics'] => ({
   summary: { total_questions: total, date_range: { first: null, last: null } },
-  time_series: [], feedback: { good: 0, bad: 0, none: total },
+  time_series: [], feedback: { ...emptyAnalytics.feedback, none: total },
 });
 const keysFor = (courseId: number) => [
   trpc.chat.history.queryKey({ courseId, limit: 100, offset: 0 }),
@@ -36,8 +40,8 @@ describe('chat completion refreshes', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('refreshes open history and recent analytics after a saved answer', async () => {
-    const readHistory = vi.fn().mockResolvedValueOnce(emptyHistory).mockResolvedValue(savedHistory);
-    const readAnalytics = vi.fn().mockResolvedValueOnce(analytics(0)).mockResolvedValue(analytics(1));
+    const readHistory = trpcMock('chat.history').mockResolvedValueOnce(emptyHistory).mockResolvedValue(savedHistory);
+    const readAnalytics = trpcMock('chat.analytics').mockResolvedValueOnce(analytics(0)).mockResolvedValue(analytics(1));
     globalThis.__setTrpcHandler('chat.history', readHistory);
     globalThis.__setTrpcHandler('chat.analytics', readAnalytics);
     vi.spyOn(apiClient, 'chatStream').mockImplementation(async function* () {
@@ -61,7 +65,7 @@ describe('chat completion refreshes', () => {
 
   it('restarts a first history read so its older snapshot cannot hide the saved answer', async () => {
     const pending = deferred<typeof emptyHistory>();
-    const read = vi.fn().mockReturnValueOnce(pending.promise).mockResolvedValue(savedHistory);
+    const read = trpcMock('chat.history').mockReturnValueOnce(pending.promise).mockResolvedValue(savedHistory);
     globalThis.__setTrpcHandler('chat.history', read);
     vi.spyOn(apiClient, 'chatStream').mockImplementation(async function* () {
       yield { type: 'done', chat_log_id: 42, feedback: null };
@@ -92,7 +96,7 @@ describe('chat completion refreshes', () => {
     const courseKeys = keysFor(7);
     const otherKeys = keysFor(8);
     const usageKey = trpc.account.me.queryKey();
-    for (const key of [...courseKeys, ...otherKeys, usageKey]) result.current.client.setQueryData(key, { cached: true });
+    for (const key of [...courseKeys, ...otherKeys, usageKey]) seedCache(result.current.client, key);
     act(() => result.current.chat.setInput('Question'));
     await act(() => result.current.chat.handleSend());
     for (const key of courseKeys) expect(result.current.client.getQueryState(key)?.isInvalidated).toBe(refreshCourse);
@@ -110,7 +114,7 @@ describe('chat completion refreshes', () => {
       const { result, unmount } = renderHook(() => ({ chat: useChatMessages({ courseId: 7 }), client: useQueryClient() }));
       const client = result.current.client;
       const keys = keysFor(7);
-      for (const key of keys) client.setQueryData(key, { cached: true });
+      for (const key of keys) seedCache(client, key);
       act(() => result.current.chat.setInput('Question'));
       let sending!: Promise<void>;
       await act(async () => { sending = result.current.chat.handleSend(); });

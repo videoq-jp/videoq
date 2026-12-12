@@ -1,19 +1,22 @@
+import { trpcMock } from '@test/trpc'
+import { courseFixture, courseVideoFixture } from '@test/fixtures'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
 import SharePage from '../SharePage'
 
-const getSharedCourse = vi.fn()
+const getSharedCourse = trpcMock('courses.shared')
 
-const mockCourse = {
+const mockCourse = courseFixture({
   id: 1,
   name: 'Shared Course',
   description: 'Shared Description',
   videos: [
-    { id: 1, title: 'Shared Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', source_type: 'uploaded', order: 0 },
-    { id: 2, title: 'Shared Video 2', description: '', status: 'completed', file: 'video2.mp4', source_type: 'uploaded', order: 1 },
+    courseVideoFixture({ id: 1, title: 'Shared Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', source_type: 'uploaded', order: 0 }),
+    courseVideoFixture({ id: 2, title: 'Shared Video 2', description: '', status: 'completed', file: 'video2.mp4', source_type: 'uploaded', order: 1 }),
   ],
-}
+})
+const mockVideos = mockCourse.videos!
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual('react-router')
@@ -51,7 +54,7 @@ describe('SharePage', () => {
   it('renders malicious course and video metadata as text', async () => {
     const payload = '<img src=x onerror="alert(1)"><script>alert(1)</script>'
     getSharedCourse.mockResolvedValue({ ...mockCourse, name: payload, description: payload,
-      videos: [{ ...mockCourse.videos[0], title: payload, description: payload }] })
+      videos: [{ ...mockVideos[0], title: payload, description: payload }] })
     const { container } = render(<SharePage />)
     await screen.findByRole('heading', { name: payload, level: 1 })
     expect(screen.getAllByText(payload).length).toBeGreaterThan(1)
@@ -138,7 +141,7 @@ describe('SharePage', () => {
   })
 
   it('keeps the overview and Q&A tabs when descriptions are empty', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, description: '', videos: [{ ...mockCourse.videos[1] }] })
+    getSharedCourse.mockResolvedValue({ ...mockCourse, description: '', videos: [{ ...mockVideos[1] }] })
     try {
       vi.stubGlobal('innerWidth', 390)
       render(<SharePage />)
@@ -152,7 +155,7 @@ describe('SharePage', () => {
   })
 
   it('scrolls the player back into view when a citation is played', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockCourse.videos.map(video => ({
+    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
     const { container } = render(<SharePage />)
@@ -194,7 +197,7 @@ describe('SharePage', () => {
   })
 
   it('clears citation playback when manually selecting another YouTube video', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockCourse.videos.map(video => ({
+    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
     const { container } = render(<SharePage />)
@@ -207,7 +210,7 @@ describe('SharePage', () => {
   })
 
   it('restarts YouTube playback each time the same citation is clicked', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockCourse.videos.map(video => ({
+    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
     const { container, rerender } = render(<SharePage />)
@@ -235,16 +238,16 @@ describe('SharePage', () => {
     const youtubeCourse = {
       ...mockCourse,
       videos: [
-        {
+        courseVideoFixture({
           id: 1,
           title: 'Shared Video 1',
           description: 'Desc 1',
           status: 'completed',
           file: null,
-          source_type: 'youtube' as const,
+          source_type: 'youtube',
           youtube_embed_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
           order: 0,
-        },
+        }),
       ],
     }
     getSharedCourse.mockResolvedValue(youtubeCourse)

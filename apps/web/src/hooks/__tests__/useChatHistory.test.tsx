@@ -1,10 +1,11 @@
+import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { apiClient } from '@/lib/api';
 import { useChatHistory } from '../useChatHistory';
 const history = { data: [], meta: { total: 0, limit: 100, offset: 0 } };
 afterEach(() => vi.restoreAllMocks());
 it('pauses private reads and CSV export until admission resumes', async () => {
-  const read = vi.fn().mockResolvedValue(history), download = vi.spyOn(apiClient, 'exportChatHistoryCsv').mockResolvedValue(undefined);
+  const read = trpcMock('chat.history').mockResolvedValue(history), download = vi.spyOn(apiClient, 'exportChatHistoryCsv').mockResolvedValue(undefined);
   globalThis.__setTrpcHandler('chat.history', read);
   const { result, rerender } = renderHook(({ admitted }) => useChatHistory({ courseId: 7, enabled: true, admitted }), { initialProps: { admitted: false } });
   await act(async () => result.current.exportHistoryCsv()); expect(read).not.toHaveBeenCalled(); expect(download).not.toHaveBeenCalled();

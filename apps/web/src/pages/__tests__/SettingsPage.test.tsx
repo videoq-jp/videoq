@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import SettingsPage from '../SettingsPage'
@@ -208,7 +209,7 @@ describe('SettingsPage interactions', () => {
   })
 
   it('confirms TranscriptAPI deletion before calling the API', async () => {
-    const remove = vi.fn(() => ({ success: true }))
+    const remove = vi.fn(() => ({ success: true }) as const)
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: true }))
     globalThis.__setTrpcHandler('account.deleteSearchApiKey', remove)
     render(<SettingsPage />)
@@ -232,7 +233,7 @@ describe('SettingsPage interactions', () => {
 
   it('keeps one status retry in flight after a background load failure', async () => {
     let finish!: (value: { has_api_key: boolean }) => void
-    const read = vi.fn().mockRejectedValueOnce(new Error('Unavailable'))
+    const read = trpcMock('account.searchApiKeyStatus').mockRejectedValueOnce(new Error('Unavailable'))
       .mockImplementation(() => new Promise(resolve => { finish = resolve }))
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', read)
     const { result } = renderHook(() => useQueryClient())
@@ -278,7 +279,7 @@ describe('SettingsPage interactions', () => {
 
   it('saves a trimmed TranscriptAPI key and collapses the configured editor', async () => {
     let configured = false
-    const save = vi.fn(() => { configured = true; return { success: true } })
+    const save = vi.fn(() => { configured = true; return { success: true } as const })
     const read = vi.fn(() => ({ has_api_key: configured }))
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', read)
     globalThis.__setTrpcHandler('account.saveSearchApiKey', save)
@@ -297,9 +298,9 @@ describe('SettingsPage interactions', () => {
     const initial = { has_api_key: action === 'delete' }
     let finish!: (value: typeof initial) => void
     const pending = new Promise<typeof initial>(resolve => { finish = resolve })
-    const read = vi.fn().mockResolvedValueOnce(initial).mockReturnValueOnce(pending).mockResolvedValue(initial)
+    const read = trpcMock('account.searchApiKeyStatus').mockResolvedValueOnce(initial).mockReturnValueOnce(pending).mockResolvedValue(initial)
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', read)
-    const mutation = vi.fn(() => ({ success: true }))
+    const mutation = vi.fn(() => ({ success: true }) as const)
     globalThis.__setTrpcHandler(`account.${action}SearchApiKey`, mutation)
     const { result } = renderHook(() => useQueryClient())
     render(<SettingsPage />)
@@ -472,7 +473,7 @@ describe('SettingsPage interactions', () => {
 
   it('creates a developer key with the selected permissions', async () => {
     vi.mocked(apiClient.createIntegrationApiKey).mockResolvedValueOnce({
-      id: 'key-1', name: 'Notes', prefix: 'vq_test', access_level: 'read_only',
+      id: 'key-1', config_id: 'default', name: 'Notes', prefix: 'vq_test', access_level: 'read_only',
       last_used_at: null, created_at: '2026-09-01T00:00:00Z', api_key: 'fixture-only-secret',
     })
     render(<SettingsPage />)

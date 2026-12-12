@@ -57,7 +57,7 @@ describe('useAuthForm', () => {
     await act(async () => {
       result.current.handleSubmit({
         preventDefault: vi.fn(),
-      } as unknown as React.FormEvent)
+      } as unknown as React.FormEvent<HTMLFormElement>)
     })
 
     await waitFor(() => {
@@ -79,7 +79,7 @@ describe('useAuthForm', () => {
     await act(async () => {
       result.current.handleSubmit({
         preventDefault: vi.fn(),
-      } as unknown as React.FormEvent)
+      } as unknown as React.FormEvent<HTMLFormElement>)
     })
 
     await waitFor(() => {

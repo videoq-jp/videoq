@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import VideoDetailPage from '../VideoDetailPage';
 import VideoCourseDetailPage from '../VideoCourseDetailPage';
+import { regularUser } from '@fixtures/auth';
+import { trpcFailure } from '@test/trpc';
 
 const route = vi.hoisted(() => ({ id: undefined as string | undefined }));
 vi.mock('react-router', async importOriginal => ({
@@ -12,11 +14,11 @@ vi.mock('react-router', async importOriginal => ({
 describe.each([
   { name: 'video', Page: VideoDetailPage, procedure: 'videos.get', path: '/videos', message: 'videoNotFound' },
   { name: 'course', Page: VideoCourseDetailPage, procedure: 'courses.get', path: '/videos/courses', message: 'courseNotFound' },
-])('$name route IDs', ({ Page, procedure, path, message }) => {
+] as const)('$name route IDs', ({ Page, procedure, path, message }) => {
   const read = vi.fn();
   beforeEach(() => {
-    read.mockReset().mockResolvedValue(null);
-    globalThis.__setTrpcHandler('account.me', () => ({ id: '1', username: 'testuser' }));
+    read.mockReset().mockImplementation(() => trpcFailure('NOT_FOUND'));
+    globalThis.__setTrpcHandler('account.me', () => regularUser);
     globalThis.__setTrpcHandler(procedure, read);
     globalThis.__setMockPathname(path);
   });

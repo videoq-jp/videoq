@@ -1,5 +1,7 @@
+import { trpcMock } from '@test/trpc'
+import type { VideoStatus } from '@videoq/trpc'
 import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import { QueryObserver, useQueryClient } from '@tanstack/react-query'
+import { QueryObserver, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import VideoDetailPage from '../VideoDetailPage'
 import { ApiError } from '@/lib/api'
 import { trpc } from '@/lib/trpc'
@@ -16,9 +18,9 @@ const mockVideo = {
   id: 1,
   title: 'Test Video',
   description: 'Test Description',
-  status: 'completed',
+  status: 'completed' as VideoStatus,
   file: 'test.mp4',
-  source_type: 'uploaded',
+  source_type: 'uploaded' as 'uploaded' | 'youtube',
   youtube_embed_url: null as string | null,
   uploaded_at: '2024-01-01T00:00:00Z',
   transcript: '1\n00:00:00,000 --> 00:00:05,000\nHello world',
@@ -91,7 +93,7 @@ describe('VideoDetailPage', () => {
     ['YOUTUBE_PROVIDER_UNAVAILABLE', 'temporary'], ['legacy error', 'unknown'],
   ])('explains YouTube failure %s and retries the same video', async (error_message, reason) => {
     mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message }
-    const retry = vi.fn().mockResolvedValue({ ...mockVideo, source_type: 'youtube', status: 'pending', error_message: '' })
+    const retry = trpcMock('videos.retryYoutube').mockResolvedValue({ ...mockVideo, source_type: 'youtube', status: 'pending', error_message: '' })
     globalThis.__setTrpcHandler('videos.retryYoutube', retry)
     render(<VideoDetailPage />)
     expect(await screen.findByText(`youtubeRecovery:${reason}`)).toBeInTheDocument()
@@ -102,7 +104,7 @@ describe('VideoDetailPage', () => {
   it('prevents duplicate retries while pending and allows retry after failure', async () => {
     mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message: 'YOUTUBE_AUTH_FAILED' }
     let fail!: (reason: Error) => void
-    const retry = vi.fn().mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject }))
+    const retry = trpcMock('videos.retryYoutube').mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject }))
       .mockResolvedValue({ ...mockVideo, status: 'pending' })
     globalThis.__setTrpcHandler('videos.retryYoutube', retry)
     render(<VideoDetailPage />)
@@ -158,7 +160,7 @@ describe('VideoDetailPage', () => {
 
   it.each([false, true])('finishes deleting the original video without redirecting after leaving=%s', async leave => {
     let finishDelete!: () => void
-    videoTrpcMocks.delete.mockImplementation(() => new Promise<void>(resolve => { finishDelete = resolve }))
+    videoTrpcMocks.delete.mockImplementation(() => new Promise<{ success: true }>(resolve => { finishDelete = () => resolve({ success: true }) }))
     const navigate = useI18nNavigate() as ReturnType<typeof vi.fn>
     const { result } = renderHook(() => useQueryClient())
     const key = trpc.videos.get.queryKey({ id: 1 })
@@ -236,7 +238,7 @@ describe('VideoDetailPage - Edit modal', () => {
       trpc.courses.get.queryKey({ id: 2 }),
     ]
     const fetches = keys.map(() => vi.fn(async () => ({ cached: true })))
-    const unsubscribes = keys.map((queryKey, index) => {
+    const unsubscribes = keys.map((queryKey: QueryKey, index) => {
       result.current.setQueryData(queryKey, { cached: true })
       return new QueryObserver(result.current, {
         queryKey,
@@ -497,7 +499,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
 
   it('closes an unchanged transcript without updating or refetching cached data', async () => {
     const { result } = renderHook(() => useQueryClient())
-    const queryKey = trpc.courses.get.queryKey({ id: 2 })
+    const queryKey: QueryKey = trpc.courses.get.queryKey({ id: 2 })
     const fetch = vi.fn(async () => ({ cached: true }))
     result.current.setQueryData(queryKey, { cached: true })
     const unsubscribe = new QueryObserver(result.current, {

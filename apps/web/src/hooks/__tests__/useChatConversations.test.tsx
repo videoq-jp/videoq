@@ -1,14 +1,19 @@
+import { trpcMock, type TrpcOutput } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useChatConversations } from '../useChatConversations';
 const id = '12345678-1234-4234-8234-123456789012';
 const key = 'conversation-admission-test';
+const conversation = (isGenerating: boolean): TrpcOutput<'chat.conversation'> => ({
+  id, title: 'Conversation', createdAt: '2026-09-01T00:00:00Z', updatedAt: '2026-09-01T00:00:00Z',
+  isGenerating, turns: [], hasMore: false,
+});
 beforeEach(() => {
   localStorage.setItem(key, JSON.stringify({ selected: { id, restore: true }, knownIds: [id] }));
 });
 afterEach(() => localStorage.removeItem(key));
 it('defers list and conversation restoration until admission and retains selection while paused', async () => {
-  const list = vi.fn().mockResolvedValue({ data: [], hasMore: false });
-  const detail = vi.fn().mockResolvedValue({ turns: [], hasMore: false, isGenerating: false });
+  const list = trpcMock('chat.conversations').mockResolvedValue({ items: [], hasMore: false });
+  const detail = trpcMock('chat.conversation').mockResolvedValue(conversation(false));
   globalThis.__setTrpcHandler('chat.conversations', list); globalThis.__setTrpcHandler('chat.conversation', detail);
   const { result, rerender } = renderHook(({ admitted }) => useChatConversations({ courseId: 7, storageKey: key, showList: true, admitted }), { initialProps: { admitted: false } });
   expect(list).not.toHaveBeenCalled(); expect(detail).not.toHaveBeenCalled();
@@ -18,14 +23,14 @@ it('defers list and conversation restoration until admission and retains selecti
   act(() => result.current.remember()); expect(JSON.parse(localStorage.getItem(key)!)).toEqual({ selected: { id, restore: true }, knownIds: [id] });
 });
 it('does not request deletion confirmation or mutate while paused', async () => {
-  const remove = vi.fn(); globalThis.__setTrpcHandler('chat.deleteConversation', remove);
+  const remove = trpcMock('chat.deleteConversation'); globalThis.__setTrpcHandler('chat.deleteConversation', remove);
   const { result } = renderHook(() => useChatConversations({ courseId: 7, storageKey: key, showList: false, admitted: false }));
   await act(async () => result.current.remove(id)); expect(remove).not.toHaveBeenCalled(); expect(result.current.selected.id).toBe(id);
 });
 
 it('blocks manual retry and pagination while paused and permits retry after admission', async () => {
-  const list = vi.fn().mockResolvedValue({ data: [], hasMore: false });
-  const detail = vi.fn().mockResolvedValue({ turns: [], hasMore: false, isGenerating: false });
+  const list = trpcMock('chat.conversations').mockResolvedValue({ items: [], hasMore: false });
+  const detail = trpcMock('chat.conversation').mockResolvedValue(conversation(false));
   globalThis.__setTrpcHandler('chat.conversations', list); globalThis.__setTrpcHandler('chat.conversation', detail);
   const { result, rerender } = renderHook(({ admitted }) => useChatConversations({ courseId: 7, storageKey: key, showList: true, admitted }), { initialProps: { admitted: false } });
   await act(async () => {
@@ -40,22 +45,22 @@ it('blocks manual retry and pagination while paused and permits retry after admi
   await act(async () => { await retry(); }); expect(detail).toHaveBeenCalledTimes(2);
 });
 it('cancels pending scoped reads on pause and restarts restoration on resume', async () => {
-  let finish!: (value: { turns: never[]; hasMore: boolean; isGenerating: boolean }) => void;
-  const detail = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
-    .mockResolvedValue({ turns: [], hasMore: false, isGenerating: false });
+  let finish!: (value: TrpcOutput<'chat.conversation'>) => void;
+  const detail = trpcMock('chat.conversation').mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValue(conversation(false));
   globalThis.__setTrpcHandler('chat.conversation', detail);
   const { result, rerender } = renderHook(({ admitted }) => useChatConversations({ courseId: 7, storageKey: key, showList: false, admitted }), { initialProps: { admitted: true } });
   await waitFor(() => expect(detail).toHaveBeenCalledTimes(1)); expect(result.current.detail.isFetching).toBe(true);
   rerender({ admitted: false }); await waitFor(() => expect(result.current.detail.isFetching).toBe(false));
-  await act(async () => { finish({ turns: [], hasMore: false, isGenerating: true }); });
+  await act(async () => { finish(conversation(true)); });
   expect(result.current.detail.data).toBeUndefined(); expect(result.current.selected.id).toBe(id);
   rerender({ admitted: true }); await waitFor(() => expect(detail).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(result.current.detail.isSuccess).toBe(true)); expect(result.current.remoteBusy).toBe(false);
 });
 it('retains cached transcript when a background retry is cancelled', async () => {
-  let finish!: (value: { turns: never[]; hasMore: boolean; isGenerating: boolean }) => void;
-  const snapshot = { turns: [], hasMore: false, isGenerating: false };
-  const detail = vi.fn().mockResolvedValueOnce(snapshot).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  let finish!: (value: TrpcOutput<'chat.conversation'>) => void;
+  const snapshot = conversation(false);
+  const detail = trpcMock('chat.conversation').mockResolvedValueOnce(snapshot).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   globalThis.__setTrpcHandler('chat.conversation', detail);
   const { result, rerender } = renderHook(({ admitted }) => useChatConversations({ courseId: 7, storageKey: key, showList: false, admitted }), { initialProps: { admitted: true } });
   await waitFor(() => expect(result.current.detail.isSuccess).toBe(true)); const cached = result.current.detail.data;

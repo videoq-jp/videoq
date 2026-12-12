@@ -64,7 +64,7 @@ describe('Google signup completion', () => {
   it('does not count a stale session during an authentication outage', () => {
     const state = authSession.useAuthSession();
     vi.spyOn(authSession, 'useAuthSession').mockReturnValue({
-      ...state, error: { status: 503, statusText: 'Unavailable', message: 'Unavailable' },
+      ...state, error: { status: 503, statusText: 'Unavailable', message: 'Unavailable', name: 'BetterFetchError', error: null },
     });
     render(<SignupCompletePage method="google" />);
     expect(completeSignupTracking).not.toHaveBeenCalled();

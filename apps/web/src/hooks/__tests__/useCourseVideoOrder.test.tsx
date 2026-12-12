@@ -9,7 +9,7 @@ const course = {
   created_at: '2026-09-23T00:00:00Z', updated_at: '2026-09-23T00:00:00Z',
   video_count: 3, access_role: 'owner', share_slug: null,
   videos: [1, 2, 3].map((id) => ({
-    id, title: `Video ${id}`, status: 'completed', file: `${id}.mp4`,
+    id, title: `Video ${id}`, description: '', status: 'completed', file: `${id}.mp4`, source_type: 'uploaded',
     uploaded_at: '2026-09-23T00:00:00Z', order: id * 10,
   })),
 } satisfies Course;
@@ -32,7 +32,7 @@ function useEditor() {
 describe('course video ordering', () => {
   it('updates the order immediately and saves without refetching detail or invalidating lists', async () => {
     let finishSave!: () => void;
-    const save = vi.fn(() => new Promise<void>((resolve) => { finishSave = resolve; }));
+    const save = vi.fn(() => new Promise<{ message: string }>((resolve) => { finishSave = () => resolve({ message: 'Reordered' }); }));
     const get = vi.fn(() => course);
     globalThis.__setTrpcHandler('memberships.reorderVideos', save);
     globalThis.__setTrpcHandler('courses.get', get);
@@ -53,7 +53,7 @@ describe('course video ordering', () => {
     let finishRead!: (value: Course) => void;
     const get = vi.fn(() => new Promise<Course>((resolve) => { finishRead = resolve; }));
     globalThis.__setTrpcHandler('courses.get', get);
-    globalThis.__setTrpcHandler('memberships.reorderVideos', () => undefined);
+    globalThis.__setTrpcHandler('memberships.reorderVideos', () => ({ message: 'Reordered' }));
     const { result } = renderHook(useEditor);
     let read!: Promise<void>;
     act(() => { read = result.current.client.refetchQueries(filter); });
@@ -68,7 +68,7 @@ describe('course video ordering', () => {
   it('restores the previous order on failure and refreshes only the affected detail before allowing a retry', async () => {
     let failSave!: (error: Error) => void;
     let finishRead!: (value: Course) => void;
-    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<void>((_, reject) => { failSave = reject; }));
+    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<never>((_, reject) => { failSave = reject; }));
     const get = vi.fn(() => new Promise<Course>((resolve) => { finishRead = resolve; }));
     globalThis.__setTrpcHandler('courses.get', get);
     const { result } = renderHook(useEditor);
@@ -104,7 +104,7 @@ describe('course video ordering', () => {
 
   it('does not drop newly added videos from a cache that differs from the submitted membership', async () => {
     let failSave!: (error: Error) => void;
-    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<void>((_, reject) => { failSave = reject; }));
+    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<never>((_, reject) => { failSave = reject; }));
     const { result } = renderHook(useEditor);
     const newer = { ...course, videos: [...course.videos, { ...course.videos[0], id: 4 }], video_count: 4 };
     globalThis.__setTrpcHandler('courses.get', () => newer);
@@ -119,7 +119,7 @@ describe('course video ordering', () => {
 
   it('invalidates the original course on a delayed failure after changing scope', async () => {
     let failSave!: (error: Error) => void;
-    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<void>((_, reject) => { failSave = reject; }));
+    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<never>((_, reject) => { failSave = reject; }));
     const { result, rerender } = renderHook(({ courseId }) => ({
       client: useQueryClient(),
       editor: useVideoCourseDetailMutations({ courseId }),
@@ -141,7 +141,7 @@ describe('course video ordering', () => {
 
   it('preserves newer membership data when a delayed save fails', async () => {
     let failSave!: (error: Error) => void;
-    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<void>((_, reject) => { failSave = reject; }));
+    globalThis.__setTrpcHandler('memberships.reorderVideos', () => new Promise<never>((_, reject) => { failSave = reject; }));
     const { result } = renderHook(() => ({
       client: useQueryClient(),
       editor: useVideoCourseDetailMutations({ courseId: 7 }),
@@ -158,7 +158,7 @@ describe('course video ordering', () => {
   });
 
   it('does not create a partial course when detail is not cached', async () => {
-    const save = vi.fn(() => undefined);
+    const save = vi.fn(() => ({ message: 'Reordered' }));
     globalThis.__setTrpcHandler('memberships.reorderVideos', save);
     const { result } = renderHook(() => ({
       client: useQueryClient(),

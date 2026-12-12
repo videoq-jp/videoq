@@ -175,9 +175,10 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
           <div className="relative min-h-0 flex-1">
             {isMobile && <div {...panelProps('details')}><div className="min-h-0 flex-1 overflow-y-auto">{learningDetails}</div></div>}
             <div {...panelProps('videos')}>
-              <p className="shrink-0 px-4 pt-3 text-dns-14N-130 text-solid-gray-600">
+              {/* InlineLoading renders a <div>, which is invalid inside <p>. */}
+              <div className="shrink-0 px-4 pt-3 text-dns-14N-130 text-solid-gray-600">
                 {isLoading ? <InlineLoading /> : t('videos.courseDetail.videoCount', { count: course?.videos?.length ?? 0 })}
-              </p>
+              </div>
               <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
                 {isLoading ? <div className="flex h-full items-center justify-center"><InlineLoading /></div> : course?.videos && course.videos.length > 0 ? (
                   course.videos.map((video) => (

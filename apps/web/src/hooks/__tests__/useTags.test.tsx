@@ -273,7 +273,7 @@ describe('useTags', () => {
     const pagesKey = trpc.videos.list.infiniteQueryKey({ limit: 24 })
     const statsKey = trpc.videos.statusCounts.queryKey()
     result.current.client.setQueryData(pagesKey, { pages: [], pageParams: [] })
-    result.current.client.setQueryData(statsKey, { total: 1 })
+    result.current.client.setQueryData(statsKey, { total: 1, completed: 1, pending: 0, processing: 0, indexing: 0, error: 0, uploading: 0 })
 
     await act(() => result.current.tags.deleteTag(oldTag.id))
 

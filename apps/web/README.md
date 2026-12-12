@@ -255,9 +255,20 @@ Component polling and subscriptions stop on unmount. Always clean up story-speci
 Because stories use the same singleton cache as the app, isolate API-dependent Docs in separate iframes with `inline: false`, as shown above.
 For incremental SSE responses and interruptions, see the [ChatPanel stories](src/components/chat/ChatPanel.stories.tsx) and [dedicated mock](.storybook/mocks/chatPanel.ts).
 
-`npm test` and `test:coverage` run the existing jsdom tests (the unit project).
+`npm test` and `test:coverage` run the unit projects. The file name picks the environment:
+`*.test.ts` runs in node (`unit:node`) and `*.test.tsx` runs in jsdom with `vitest.setup.ts` (`unit:dom`).
+ESLint rejects DOM APIs, Testing Library and `@vitest-environment` comments in `*.test.ts`.
+
+Unit test conventions:
+
+- Mock tRPC with `trpcMock('router.procedure')` and `__setTrpcHandler` from `test/trpc.ts`. Procedure names, inputs and outputs are checked against `AppRouter`, and a thrown `TRPCError` (or `trpcFailure(code)`) returns the same status and error envelope as the server.
+- Build contract-typed data with `test/fixtures.ts`; it reuses `.storybook/fixtures` (`@fixtures/*`) so stories and unit tests share samples.
+- Any `console.error` fails the test. When a test expects one, call `expectConsoleError()` from `test/console.ts`.
+- To exercise real HTTP, call `useNetworkTrpcTransport()` and answer with `msw/node` using the handlers in `.storybook/mocks/trpcHttp.ts` (see `src/pages/__tests__/SharePage.msw.test.tsx`).
+- Coverage includes `src/pages/**`; `vitest.config.ts` sets floors for the whole report, pages and key modules. Do not lower them to land a change.
+
 Storybook runs as a separate browser project and does not reuse the API mocks in `vitest.setup.ts`.
-`typecheck` checks the app and Storybook separately.
+`typecheck` checks the app, Storybook and unit tests separately.
 CI runs a static build and verifies stories in Chromium.
 Accessibility checks are required for the components and pages listed in the workflow guide, including shared notifications, loading indicators, forms, and the landing page; violations fail CI. Other components report findings only. See the [workflow guide](STORYBOOK.md#accessibility-checks) for the covered components and how to add more.
 

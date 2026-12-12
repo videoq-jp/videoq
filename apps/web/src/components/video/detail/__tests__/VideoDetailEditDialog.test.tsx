@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { VideoDetailEditDialog } from '../VideoDetailEditDialog';
 
 function createProps(overrides: Partial<ComponentProps<typeof VideoDetailEditDialog>> = {}): ComponentProps<typeof VideoDetailEditDialog> {
@@ -37,6 +37,6 @@ describe('VideoDetailEditDialog', () => {
 
     expect(descriptionBox()).toHaveAttribute('readonly');
     expect(descriptionBox()).toHaveAttribute('aria-describedby', 'video-edit-description-source');
-    await vi.waitFor(() => expect(document.getElementById('video-edit-description-source')).not.toBeEmptyDOMElement());
+    await waitFor(() => expect(document.getElementById('video-edit-description-source')).not.toBeEmptyDOMElement());
   });
 });

@@ -1,3 +1,5 @@
+import { userFixture } from '@test/fixtures'
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { apiClient } from '@/lib/api'
 import { useQueryClient } from '@tanstack/react-query'
@@ -8,11 +10,11 @@ import * as landingAnalytics from '@/lib/landingAnalytics'
 vi.unmock('@/components/layout/AppNav')
 
 const { AppNav } = await vi.importActual<typeof import('../AppNav')>('../AppNav')
-const getAccount = vi.fn()
+const getAccount = trpcMock('account.me')
 
 beforeEach(() => {
   getAccount.mockReset()
-  getAccount.mockResolvedValue({ id: '1', username: 'testuser' })
+  getAccount.mockResolvedValue(userFixture())
   globalThis.__setTrpcHandler('account.me', getAccount)
   vi.mocked(apiClient.logout).mockReset().mockResolvedValue(undefined)
 })
@@ -193,7 +195,7 @@ describe('AppNav - authenticated user (cache populated)', () => {
   })
 
   it('shows admin nav link for admins', () => {
-    getAccount.mockResolvedValue({ id: 1, username: 'admin', is_admin: true })
+    getAccount.mockResolvedValue(userFixture({ username: 'admin', is_admin: true }))
     render(<AppNav />)
     return waitFor(() => {
       expect(within(getPrimaryNav()).getByText('navigation.admin')).toBeInTheDocument()
@@ -212,7 +214,7 @@ describe('AppNav - auth cache uninitialized (fetches from API)', () => {
   })
 
   it('shows authenticated menu after fetching user from API when cache is empty', async () => {
-    getAccount.mockResolvedValue({ id: '1', username: 'testuser' })
+    getAccount.mockResolvedValue(userFixture())
     render(<AppNav />)
     await waitFor(() => {
       expect(within(getPrimaryNav()).getByText('navigation.videoLibrary')).toBeInTheDocument()

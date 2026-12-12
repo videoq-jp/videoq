@@ -1,11 +1,15 @@
+import { expectConsoleError } from '@test/console'
+import { trpcMock } from '@test/trpc'
 import { chatAnswerText } from "@videoq/trpc/chat";
 import type { Message } from "../useChatMessages";
 const messageText = (message: Message | undefined) => message?.role === "assistant" ? chatAnswerText(message.answer) : message?.content;
+const answerOf = (message: Message | undefined) => message?.role === "assistant" ? message.answer : undefined;
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { useChatMessages } from '../useChatMessages'
 import { apiClient } from '@/lib/api'
+import type { ChatSource, ChatStreamEvent } from '@videoq/trpc/chat'
 
-const setFeedback = vi.fn()
+const setFeedback = trpcMock('chat.feedback')
 
 vi.mock('@/lib/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/api')>()
@@ -20,9 +24,9 @@ vi.mock('@/lib/api', async (importOriginal) => {
 // Helper: create an async generator mock for chatStream
 function makeStreamMock(
   chunks: string[],
-  done?: { chat_log_id?: number | null; feedback?: 'good' | 'bad' | null; feedback_token?: string; citations?: unknown[] },
+  done?: { chat_log_id?: number | null; feedback?: 'good' | 'bad' | null; feedback_token?: string; citations?: ChatSource[] },
 ) {
-  return async function* () {
+  return async function* (): AsyncGenerator<ChatStreamEvent> {
     for (const source of done?.citations ?? []) yield { type: 'source' as const, source };
     for (const text of chunks) {
       yield { type: 'text_delta' as const, segmentIndex: 0, text }
@@ -59,14 +63,14 @@ it('aborts a paused stream and ignores its late events without removing received
 });
 
 it('does not apply a feedback response from a disposed conversation scope', async () => {
-  let finish!: (value: { feedback: 'good'; chat_log_id: number }) => void;
-  const save = vi.fn().mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  let finish!: (value: { feedback: 'good'; chat_log_id: number; reason: null }) => void;
+  const save = trpcMock('chat.feedback').mockImplementation(() => new Promise(resolve => { finish = resolve; }));
   globalThis.__setTrpcHandler('chat.feedback', save);
   const initialMessages: Message[] = [{ role: 'assistant', answer: { segments: [], sources: [] }, chatLogId: 42, feedback: null }];
   const { result, rerender } = renderHook(({ conversationId }) => useChatMessages({ courseId: 7, conversationId, initialMessages }), { initialProps: { conversationId: 'old' } });
   let pending!: Promise<void>; act(() => { pending = result.current.handleFeedback(42, 'good'); });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1)); rerender({ conversationId: 'new' });
-  await act(async () => { finish({ feedback: 'good', chat_log_id: 42 }); await pending; });
+  await act(async () => { finish({ feedback: 'good', chat_log_id: 42, reason: null }); await pending; });
   expect(result.current.messages[0].feedback).toBeNull();
 });
 
@@ -216,7 +220,7 @@ describe('useChatMessages streaming', () => {
     vi.mocked(apiClient.chatStream).mockImplementation(
       makeStreamMock(['Shared answer'], { chat_log_id: 42, feedback_token: 'issued-answer-token' }),
     )
-    setFeedback.mockResolvedValue({ chat_log_id: 42, feedback: 'good' })
+    setFeedback.mockResolvedValue({ chat_log_id: 42, feedback: 'good', reason: null })
     const { result } = renderHook(() => useChatMessages({ courseId: 3, shareToken: 'shared' }))
     act(() => result.current.setInput('Hi'))
     await act(async () => { await result.current.handleSend() })
@@ -305,6 +309,7 @@ describe('useChatMessages streaming', () => {
   })
 
   it('shows error message when chatStream throws', async () => {
+    expectConsoleError()
     ;(apiClient.chatStream as any).mockImplementation(async function* () {
       throw new Error('Network error')
       yield // make it a generator
@@ -339,11 +344,11 @@ describe('useChatMessages streaming', () => {
     let sending!: Promise<void>
     act(() => { sending = result.current.handleSend() })
     await waitFor(() => expect(messageText(result.current.messages.at(-1))).toBe('First'))
-    expect(result.current.messages.at(-1)?.answer.sources).toEqual([source])
+    expect(answerOf(result.current.messages.at(-1))?.sources).toEqual([source])
     await act(async () => { fail(); await sending })
     expect(messageText(result.current.messages.at(-1))).toBe('chat.error')
-    expect(result.current.messages.at(-1)?.answer.segments).toEqual([{ text: "chat.error", sourceIds: [] }])
-    expect(result.current.messages.at(-1)?.answer.sources).toEqual([])
+    expect(answerOf(result.current.messages.at(-1))?.segments).toEqual([{ text: "chat.error", sourceIds: [] }])
+    expect(answerOf(result.current.messages.at(-1))?.sources).toEqual([])
 
     const nextSource = { ...source, video_id: 8, title: 'Next source' }
     vi.mocked(apiClient.chatStream).mockImplementationOnce(async function* () {
@@ -567,6 +572,7 @@ describe('useChatMessages streaming', () => {
     setFeedback.mockResolvedValue({
       chat_log_id: 42,
       feedback: null,
+      reason: null,
     })
 
     const { result } = renderHook(() => useChatMessages({ shareToken: 'shared' }))

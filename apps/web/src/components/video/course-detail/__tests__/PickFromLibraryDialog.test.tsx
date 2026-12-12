@@ -1,3 +1,4 @@
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Course, VideoListItem } from '@videoq/trpc';
 import { useVideos } from '@/hooks/useVideos';
@@ -12,16 +13,17 @@ const course: Course = {
   created_at: '2026-09-23T00:00:00Z', video_count: 0, videos: [], access_role: 'owner',
 };
 const props = { isOpen: true, courseId: course.id, course, onOpenChange: vi.fn() };
-const list = vi.fn();
-const add = vi.fn();
+const list = trpcMock('videos.list');
+const add = trpcMock('memberships.addVideos');
 const intersections = new Set<() => void>();
 const enterViewport = () => act(() => { for (const notify of [...intersections]) notify(); });
 
 function library(videos: VideoListItem[]) {
-  list.mockImplementation((input: { limit: number; cursor?: number; q?: string }) => {
+  list.mockImplementation((input = { limit: 24 }) => {
     const offset = input.cursor ?? 0;
     const data = input.q ? videos.filter(row => row.title.includes(input.q!)) : videos;
-    return { data: data.slice(offset, offset + input.limit), meta: { total: data.length, limit: input.limit, offset } };
+    const limit = input.limit ?? 24;
+    return { data: data.slice(offset, offset + limit), meta: { total: data.length, limit, offset } };
   });
 }
 
@@ -77,7 +79,7 @@ it('reaches videos beyond the first 100 even when every earlier page belongs to 
   expect(screen.queryByRole('button', { name: 'videos.courseDetail.loadMoreVideos' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.add' }));
   await waitFor(() => expect(add).toHaveBeenCalledExactlyOnceWith({ courseId: 7, videoIds: [105] }));
-  expect(list.mock.calls.map(([input]) => input.cursor)).toEqual([0, 24, 48, 72, 96]);
+  expect(list.mock.calls.map(([input]) => input?.cursor)).toEqual([0, 24, 48, 72, 96]);
 });
 
 it('retains selected videos while a later page is pending or failed, then retries that page', async () => {
@@ -107,7 +109,7 @@ it('retains selected videos while a later page is pending or failed, then retrie
   await screen.findByText('Video 25');
   expect(screen.getByRole('checkbox', { name: 'Video 25 Description 25' })).toBeInTheDocument();
   expect(first).toBeChecked();
-  expect(list.mock.calls.map(([input]) => input.cursor)).toEqual([0, 24, 24]);
+  expect(list.mock.calls.map(([input]) => input?.cursor)).toEqual([0, 24, 24]);
   fireEvent.click(screen.getByRole('button', { name: 'videos.courseDetail.selectAll' }));
   expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(25);
 });
