@@ -5,6 +5,12 @@ import testingLibrary from 'eslint-plugin-testing-library'
 import { workspaceConfig } from '../../eslint.shared.mjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// A response body is untrusted input: parse it with a schema instead of asserting its type.
+const uncheckedJsonCasts = [
+  'TSAsExpression:not([typeAnnotation.type="TSUnknownKeyword"]) > AwaitExpression > CallExpression[callee.property.name="json"]',
+  'TSAsExpression:not([typeAnnotation.type="TSUnknownKeyword"]) > CallExpression[callee.property.name="json"]',
+].map(selector => ({ selector, message: 'Do not cast response.json(); receive it as unknown and validate it with a schema.' }))
+
 export default defineConfig([
   ...workspaceConfig({ react: true, tsconfigRootDir: import.meta.dirname, project: ['./worker/tsconfig.json', './tsconfig.eslint.json'] }),
   globalIgnores(['dist', 'build', 'coverage', 'storybook-static', 'test-results', '**/.wrangler/**', 'worker/env.d.ts', '.storybook/public/mockServiceWorker.js']),
@@ -27,6 +33,13 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
+    rules: {
+      'no-restricted-syntax': ['error', ...uncheckedJsonCasts],
+    },
+  },
+  {
     files: ['src/application/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [{
@@ -37,6 +50,7 @@ export default defineConfig([
         { selector: 'ImportExpression', message: 'Inject external capabilities into application workflows.' },
         { selector: 'TSImportType', message: 'Use explicit application contracts.' },
         { selector: 'CallExpression[callee.name="require"]', message: 'Application workflows cannot load external implementations.' },
+        ...uncheckedJsonCasts,
       ],
     },
   },

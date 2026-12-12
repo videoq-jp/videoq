@@ -16,6 +16,7 @@ interface ChatHistoryViewProps {
   historyLoading: boolean;
   historyError?: { message: string } | null;
   isExportingHistoryCsv: boolean;
+  exportHistoryCsvFailed?: boolean;
   onExportHistoryCsv: () => void;
   onVideoNavigate: (videoId: number, startTime: string) => void;
 }
@@ -76,6 +77,7 @@ export function ChatHistoryView({
   historyLoading,
   historyError,
   isExportingHistoryCsv,
+  exportHistoryCsvFailed = false,
   onExportHistoryCsv,
   onVideoNavigate,
 }: ChatHistoryViewProps) {
@@ -102,6 +104,7 @@ export function ChatHistoryView({
       )}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only while it scrolls with nothing focusable inside (useKeyboardScrollable) */}
       <div ref={scrollRef} tabIndex={keyboardScroll ? 0 : undefined} className="app-focus flex-1 overflow-y-auto p-4 space-y-6">
+        {exportHistoryCsvFailed && <ErrorMessage message={t('chat.exportCsvFailed')} />}
         {historyLoading && (
           <LoadingSpinner />
         )}

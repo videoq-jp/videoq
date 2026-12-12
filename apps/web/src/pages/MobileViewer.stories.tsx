@@ -61,8 +61,9 @@ export const Trial: Story = {
     if (window.innerWidth < 1024) {
       await userEvent.click(input);
       await expect(canvas.getByRole('button', { name: i18n.t('videos.shared.showPlayer') })).toHaveAttribute('aria-expanded', 'false');
-      await userEvent.click(citation);
-      await expect(canvas.getByRole('button', { name: i18n.t('videos.shared.hidePlayer') })).toHaveAttribute('aria-expanded', 'true');
+      // The lazily loaded message body replaces the fallback; query the live citation.
+      await userEvent.click(await canvas.findByRole('button', { name: '伝わる説明のつくり方 00:00:23,400' }));
+      await expect(await canvas.findByRole('button', { name: i18n.t('videos.shared.hidePlayer') }, { timeout: 10000 })).toHaveAttribute('aria-expanded', 'true');
       await userEvent.click(canvas.getByRole('tab', { name: tabName('details') }));
       await expect(canvas.getByRole('tab', { name: tabName('qa') })).toBeVisible();
       await expect(canvas.getByText('国語・数学・理科・社会・英語を学び直す講座です。')).toBeVisible();

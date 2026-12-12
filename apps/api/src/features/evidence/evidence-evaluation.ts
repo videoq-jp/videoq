@@ -107,8 +107,8 @@ export function scoreVisualNumbers(item: Extract<EvaluationCase, { kind: "visual
   };
 }
 
-/** Thresholds swept in the report; WEAK_MATCH_RELEVANCE is provisionally 0.5. */
-export const RELEVANCE_THRESHOLDS = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8] as const;
+/** Thresholds swept in the report, including the current WEAK_MATCH_RELEVANCE (0.73). */
+export const RELEVANCE_THRESHOLDS = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.73, 0.75, 0.8] as const;
 
 const ratio = (count: number, total: number) => total ? Math.round(count / total * 1000) / 1000 : null;
 

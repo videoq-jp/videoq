@@ -3,11 +3,10 @@ import { magicLinkClient, usernameClient } from 'better-auth/client/plugins';
 import { apiKeyClient } from '@better-auth/api-key/client';
 import { oauthProviderClient } from '@better-auth/oauth-provider/client';
 import { fetchJsonResponse } from './jsonFetch';
-
-const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8787/api';
+import { API_URL } from './apiConfig';
 
 /** Origin hosting Better Auth (`/api/auth`). */
-const AUTH_BASE_URL = (rawApiUrl.replace(/\/api\/?$/, '') || (globalThis.location?.origin ?? 'http://localhost')).replace(
+const AUTH_BASE_URL = (API_URL.replace(/\/api\/?$/, '') || (globalThis.location?.origin ?? 'http://localhost')).replace(
   /\/+$/,
   '',
 );

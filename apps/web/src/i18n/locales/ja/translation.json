@@ -663,6 +663,10 @@
     }
   },
   "auth": {
+    "unavailable": {
+      "message": "アカウント情報を読み込めませんでした。ログアウトはしていません。通信状況を確認して再試行してください。",
+      "retry": "再試行"
+    },
     "consent": {
       "title": "アプリケーションを認可",
       "body": "{{name}} がVideoQアカウントへのアクセスを要求しています。",
@@ -734,6 +738,24 @@
       "permissions": "学校のMoodleとVideoQの通信を許可します。この操作では教材の所有者や利用枠は設定しません。各先生が担当コースから自分のVideoQアカウントを接続します。",
       "allow": "許可してMoodleへ戻る",
       "cancel": "キャンセルしてMoodleへ戻る",
+      "connecting": "接続しています…"
+    },
+    "teachingConnect": {
+      "title": "担当クラスをVideoQに接続",
+      "invalid": "授業画面から接続を開始してください。",
+      "loading": "確認しています…",
+      "login": "VideoQにログイン",
+      "reviewError": "接続を確認できません。授業画面からやり直してください。",
+      "connectError": "接続できません。授業画面からやり直してください。",
+      "conflict": "このクラスはすでに接続されています。接続した先生に確認してください。",
+      "success": "接続しました。元の授業画面に戻って更新してください。",
+      "class": "{{provider}}：{{title}}",
+      "teacher": "授業側のアカウント：{{name}}",
+      "account": "接続先のVideoQアカウント：{{email}}",
+      "course": "利用する講座",
+      "noCourses": "先にVideoQで講座を作成してください。",
+      "usage": "教材と質問履歴はこのアカウントで管理し、AI・動画処理・保存容量もこのアカウントの利用枠を使用します。",
+      "connect": "このアカウントで接続",
       "connecting": "接続しています…"
     },
     "moodleManagement": {
@@ -854,6 +876,7 @@
     "historyEmpty": "履歴はありません",
     "sharedLinkUser": "共有リンク利用者",
     "exportCsvShort": "CSV",
+    "exportCsvFailed": "質問履歴のCSVを出力できませんでした。時間をおいてもう一度お試しください。",
     "feedbackGood": "Good",
     "feedbackBad": "Bad",
     "feedbackPrompt": "この回答は役に立ちましたか？",
@@ -1247,6 +1270,7 @@
       "disconnectError": "接続を解除できませんでした。ログイン状態と通信を確認して再試行してください。",
       "disconnected": "接続を解除しました。",
       "empty": "接続済みの授業はありません。各授業の画面から接続してください。",
+      "loadError": "接続済みの授業を読み込めませんでした。ログイン状態と通信を確認して、ページを再読み込みしてください。",
       "setupGuide": "Moodleの設定方法"
     }
   },
@@ -1355,7 +1379,8 @@
         "invalidProcessingMinutes": "処理上限は0〜2,147,483,647の整数または空欄にしてください。",
         "invalidAiLimit": "AI回答上限は0〜2,147,483,647の整数または空欄にしてください。",
         "invalidUsage": "利用量は0以上の整数で指定してください。使用ストレージは9,007,199,254,740,991バイトまで、処理時間とAI回答数は2,147,483,647まで指定できます。",
-        "invalidMonthlyUploadGb": "月間アップロード上限は0以上の数値か空欄で指定してください。"
+        "invalidMonthlyUploadGb": "月間アップロード上限は0以上の数値か空欄で指定してください。",
+        "invalidSettings": "入力内容に誤りがあります。各項目を確認してください。"
       }
     },
     "reindex": {
