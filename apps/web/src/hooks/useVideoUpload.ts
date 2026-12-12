@@ -1,6 +1,6 @@
 import type { TranscriptionLanguage } from '@videoq/domain/video-upload';
-import { compressedUploadExceedsBudget, uploadCompressionBudget } from '@/application/video-upload';
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { compressedUploadExceedsBudget, prepareVideoUpload, uploadCompressionBudget } from '@/application/video-upload';
+import { useState, useCallback, useRef, useEffect, useMemo, useReducer } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api';
 import { getApiError } from '@/lib/api-error';
@@ -11,11 +11,17 @@ import { appTrpcClient } from '@/lib/trpc';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
 import { compressVideo, supportsVideoCompression, type CompressionPreset } from '@/lib/videoCompression';
 import {
-  prepareVideoUpload,
   runUploadWorkflow,
   type PreparedUpload,
   type UploadSourceMode,
 } from '@/lib/videoUpload';
+import {
+  compressionError,
+  initialUploadState,
+  uploadErrorMessage,
+  uploadReducer,
+  type UploadError,
+} from '@/lib/videoUploadState';
 
 interface UseVideoUploadReturn {
   transcriptionLanguage: TranscriptionLanguage | 'auto';
@@ -66,14 +72,11 @@ export function useVideoUpload(): UseVideoUploadReturn {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tagIds, setTagIds] = useState<number[]>([]);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [errorParams, setErrorParams] = useState<Record<string, unknown>>({});
-  const [warning, setWarning] = useState<string | null>(null);
-  const [progress, setProgress] = useState(0);
+  // One discriminated stage; the flat fields returned below are derived from it.
+  const [state, dispatch] = useReducer(uploadReducer, initialUploadState);
   const [compressionPreset, setPreset] = useState<CompressionPreset>('1080p');
-  const [isCompressing, setIsCompressing] = useState(false);
-  const [compressedSizes, setCompressedSizes] = useState<{ before: number; after: number } | null>(null);
+  const fail = useCallback((error: UploadError) => dispatch({ type: 'failed', error }), []);
+  const setProgress = useCallback((percent: number) => dispatch({ type: 'progress', percent }), []);
   const compressionAbort = useRef<AbortController | null>(null);
   useEffect(() => () => compressionAbort.current?.abort(), []);
   const uploadInFlight = useRef(false);
@@ -92,31 +95,16 @@ export function useVideoUpload(): UseVideoUploadReturn {
       if (warning?.startsWith('youtubeDescription:')) {
         try { await import('@/i18n/youtube-description'); } catch { /* The modal already loads the same guidance. */ }
       }
-      setSuccess(true);
-      setError(null);
-      setErrorParams({});
-      setWarning(warning);
-      setProgress(100);
+      dispatch({ type: 'accepted', warning });
       await invalidateAfterVideoUpload(queryClient, { tagsChanged: tagIds.length > 0 });
     },
     onError: (err) => {
       trackLandingEvent('video_upload_failed');
       const apiError = getApiError(err);
-      if (apiError?.code === 'FILE_TOO_LARGE') {
-        setError('videos.upload.validation.fileTooLarge');
-        setErrorParams(apiError.params ?? {});
-      } else if (apiError?.code === 'MONTHLY_UPLOAD_LIMIT_EXCEEDED') {
-        setError('videos.upload.validation.monthlyUploadLimitExceeded');
-        setErrorParams({});
-      } else if (apiError?.code === 'STORAGE_LIMIT_EXCEEDED') {
-        setError('videos.upload.validation.storageLimitExceeded');
-        setErrorParams({});
-      } else {
-        setError(err instanceof Error ? err.message : String(err));
-        setErrorParams({});
-      }
-      setWarning(null);
-      setProgress(0);
+      fail(apiError?.code === 'FILE_TOO_LARGE' ? { kind: 'server_file_too_large', params: apiError.params ?? {} }
+        : apiError?.code === 'MONTHLY_UPLOAD_LIMIT_EXCEEDED' ? { kind: 'quota', limit: 'monthly' }
+        : apiError?.code === 'STORAGE_LIMIT_EXCEEDED' ? { kind: 'quota', limit: 'storage' }
+        : { kind: 'unexpected', message: err instanceof Error ? err.message : String(err) });
     },
   });
 
@@ -136,28 +124,21 @@ export function useVideoUpload(): UseVideoUploadReturn {
       if (!validation.isValid) {
         setFile(null);
         setTitle('');
-        setError(validation.error);
-        setErrorParams(validation.errorParams ?? {});
-        setWarning(null);
+        fail({ kind: 'validation', failure: validation.error, maxSizeMb: validation.maxSizeMb });
         return;
       }
 
-      setError(null);
-      setErrorParams({});
-      setWarning(null);
+      dispatch({ type: 'edit' });
       setFile(selectedFile);
-      setCompressedSizes(null);
       // Automatically set filename (without extension) as title
       setTitle(validation.upload.data.title);
     }
-  }, [sourceMode]);
+  }, [sourceMode, fail]);
 
   const setCompressionPreset = useCallback((preset: CompressionPreset) => {
     if (uploadInFlight.current) return;
     setPreset(preset);
-    setCompressedSizes(null);
-    setError(null);
-    setErrorParams({});
+    dispatch({ type: 'edit' });
   }, []);
 
   const reset = useCallback(() => {
@@ -168,83 +149,69 @@ export function useVideoUpload(): UseVideoUploadReturn {
     setTitle('');
     setDescription('');
     setTagIds([]);
-    setSuccess(false);
-    setError(null);
-    setErrorParams({});
-    setWarning(null);
-    setProgress(0);
+    dispatch({ type: 'reset' });
     setPreset('1080p');
-    setCompressedSizes(null);
   }, []);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (uploadInFlight.current) return;
 
-    // Clear any progress left over from a previous submission before the
-    // pending state flips, so the button never flashes a stale percentage.
-    setProgress(0);
-
     const validation = prepareVideoUpload(sourceMode === 'youtube'
       ? { source: 'youtube', youtubeUrl, title, description }
       : { source: 'file', file, title, description, maxSizeMb: Infinity, transcriptionLanguage: transcriptionLanguage === 'auto' ? undefined : transcriptionLanguage });
     if (!validation.isValid) {
-      setError(validation.error);
-      setErrorParams(validation.errorParams ?? {});
-      setWarning(null);
+      fail({ kind: 'validation', failure: validation.error, maxSizeMb: validation.maxSizeMb });
       return;
     }
 
-    setError(null);
-    setErrorParams({});
-    setWarning(null);
-    setSuccess(false);
     // Guard before React renders the pending state, including cache refreshes.
     uploadInFlight.current = true;
     let compressed: Awaited<ReturnType<typeof compressVideo>> | undefined;
+    let upload = validation.upload;
     try {
-      if (validation.upload.source === 'file') {
+      if (upload.source === 'file') {
         const { maxBytes: maxCompressedBytes, blockedBy } = uploadCompressionBudget({
           storageLimitBytes: user?.storage_limit_bytes, storageUsedBytes: user?.used_storage_bytes,
           monthlyLimitBytes: user?.monthly_upload_limit_bytes, monthlyUsedBytes: user?.used_upload_bytes,
           uploadResetsAt: user?.upload_resets_at,
         }, Date.now());
         if (blockedBy) {
-          setError(blockedBy === 'storage' ? 'videos.upload.validation.storageLimitExceeded' : 'videos.upload.validation.monthlyUploadLimitExceeded');
+          fail({ kind: 'quota', limit: blockedBy === 'storage' ? 'storage' : 'monthly' });
           return;
         }
         const controller = new AbortController();
         compressionAbort.current = controller;
-        setIsCompressing(true);
-        setCompressedSizes(null);
+        dispatch({ type: 'compressionStarted' });
         try {
-          compressed = await compressVideo(validation.upload.data.file, compressionPreset, {
+          compressed = await compressVideo(upload.data.file, compressionPreset, {
             signal: controller.signal, onProgress: setProgress, maxBytes: maxCompressedBytes,
           });
           controller.signal.throwIfAborted();
           // The server atomically reserves storage and monthly usage for these actual bytes.
           if (compressedUploadExceedsBudget(compressed.file.size, maxCompressedBytes)) throw new Error('videos.upload.compression.tooLarge');
-          setCompressedSizes({ before: validation.upload.data.file.size, after: compressed.file.size });
-          validation.upload.data.file = compressed.file;
+          dispatch({ type: 'compressionFinished', sizes: { before: upload.data.file.size, after: compressed.file.size } });
+          // Build a new upload instead of mutating the validated value.
+          upload = { source: 'file', data: { ...upload.data, file: compressed.file } };
         } catch (error) {
-          setError(error instanceof DOMException && error.name === 'AbortError'
-            ? 'videos.upload.compression.canceled'
-            : error instanceof Error ? error.message : 'videos.upload.compression.failed');
-          setProgress(0);
+          fail(compressionError(error));
           return;
         } finally {
           compressionAbort.current = null;
-          setIsCompressing(false);
         }
-        setProgress(0);
       }
+      dispatch({ type: 'uploadStarted' });
       trackLandingEvent('video_upload_started');
-      await uploadMutation.mutateAsync({ upload: validation.upload, tagIds });
+      await uploadMutation.mutateAsync({ upload, tagIds });
     } finally {
       await compressed?.dispose();
       uploadInFlight.current = false;
     }
-  }, [sourceMode, youtubeUrl, title, description, file, user, tagIds, uploadMutation, compressionPreset, transcriptionLanguage]);
+  }, [sourceMode, youtubeUrl, title, description, file, user, tagIds, uploadMutation, compressionPreset, transcriptionLanguage, fail, setProgress]);
+
+  const message = useMemo(() => (state.phase === 'editing' && state.error ? uploadErrorMessage(state.error) : null), [state]);
+  const isCompressing = state.phase === 'compressing';
+  const progress = state.phase === 'compressing' || state.phase === 'uploading' ? state.progress : state.phase === 'accepted' ? 100 : 0;
 
   return {
     transcriptionLanguage,
@@ -258,14 +225,14 @@ export function useVideoUpload(): UseVideoUploadReturn {
     isCompressing,
     compressionPreset,
     compressionSupported: supportsVideoCompression(),
-    compressedSizes,
+    compressedSizes: state.phase === 'compressing' ? null : state.compressedSizes,
     setCompressionPreset,
     cancelCompression: () => compressionAbort.current?.abort(),
     progress,
-    error,
-    errorParams,
-    warning,
-    success,
+    error: message?.key ?? null,
+    errorParams: message?.params ?? {},
+    warning: state.phase === 'accepted' ? state.warning : null,
+    success: state.phase === 'accepted',
     setTitle,
     setDescription,
     setYoutubeUrl,
