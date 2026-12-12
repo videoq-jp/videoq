@@ -10,6 +10,8 @@ import type { OptionalSecret } from "../lib/secret-binding";
 
 type SecretBindings = {
   WORKER_INTERNAL_API_SECRET?: string;
+  /** Optional: the previous worker key, accepted only while rotating (#1973). */
+  WORKER_INTERNAL_API_SECRET_PREVIOUS?: string;
   BETTER_AUTH_SECRET?: string;
   AUTH_JWT_SECRET?: string;
   USER_SECRET_ENCRYPTION_KEY: string;

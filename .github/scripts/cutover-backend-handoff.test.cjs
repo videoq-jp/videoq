@@ -11,6 +11,7 @@ function fixture(options={}){
  const profiles=['videoq-worker-prod','videoq-worker-search-prod','videoq-worker-account-prod'].map(name=>({FunctionName:name,FunctionArn:'arn:aws:lambda:ap-northeast-1:257240362763:function:'+name,RevisionId:randomUUID(),CodeSha256:'original-code',State:'Active',LastUpdateStatus:'Successful',PackageType:'Image',Environment:{Variables:{APP_PARAM_NAME:'/videoq/prod/app',DB_PARAM_NAME:'/videoq/prod/worker-db',UNCHANGED:'preserve'}}}));
  let owner=true,writes=0,apiWrites=0,proofs=0;
  const settings={bindings:[{name:'ENVIRONMENT',type:'plain_text',text:'production'},{name:'MIGRATION_TRAFFIC_STATE',type:'plain_text',text:'paused'},{name:'HYPERDRIVE',type:'hyperdrive',id:'original-neon'},{name:'BETTER_AUTH_SECRET',type:'secret_text'},{name:'WORKER_INTERNAL_API_SECRET',type:'secret_text'},{name:'UNCHANGED',type:'plain_text',text:'preserve'}]};
+ if(options.previousKey)settings.bindings.push({name:'WORKER_INTERNAL_API_SECRET_PREVIOUS',type:'secret_text'});
  const args={run,source,sleep:async()=>{},verifyContext:async({expectedBackend})=>{proofs++;if(!owner||settings.bindings.find(v=>v.name==='MIGRATION_TRAFFIC_STATE').text!=='paused')throw Error('SYNTHETIC_OWNER_OR_ADMISSION_LOSS');assert.equal(settings.bindings.find(v=>v.name==='PERSISTENCE_BACKEND')?.text??'postgres',expectedBackend);return{row:structuredClone(row)};},aws:async(service,command,input)=>{
   if(service==='ddb'){
    if(command==='GetItem')return{Item:structuredClone(row)};
@@ -71,4 +72,8 @@ test('D1 fingerprint normalization preserves unknown fields and rejects ambiguou
  const extra=structuredClone(aliased);extra.bindings[0].unrelated='changed';assert.notEqual(apiFingerprint(base),apiFingerprint(extra));
  const wrong=structuredClone(aliased);wrong.bindings[0].database_id='other';assert.throws(()=>apiFingerprint(wrong),/D1_BINDING_ID_ALIAS_MISMATCH/);
  const absent=structuredClone(aliased);delete absent.bindings[0].id;assert.throws(()=>apiFingerprint(absent),/D1_BINDING_ID_ALIAS_MISMATCH/);
+});
+test('an optional rotation-only previous worker key binding is inherited and does not block the handoff',async()=>{
+ const f=fixture({previousKey:true});assert.deepEqual(await handoffBackend(f.args),{backend:'d1',admissionPaused:true,productionSafe:false});
+ assert.equal(f.settings.bindings.filter(v=>v.name==='WORKER_INTERNAL_API_SECRET').length,1);assert.equal(f.settings.bindings.find(v=>v.name==='WORKER_INTERNAL_API_SECRET_PREVIOUS').type,'secret_text');
 });

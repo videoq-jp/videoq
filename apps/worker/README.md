@@ -385,6 +385,7 @@ WorkerはHonoの署名付き業務APIを使います。
 `WORKER_INTERNAL_API_ORIGIN` にAPIのHTTPS origin（パスなし）、
 `WORKER_INTERNAL_API_SECRET` にAPI側と同じ32バイト以上のランダムな秘密値を設定してください。
 Lambdaでは秘密値をAPP_PARAM_NAMEのJSONへ保存できます。
+停止なしの鍵の入れ替えは[Worker内部API秘密値のローテーション](../../docs/operations/worker-internal-secret-rotation.md)を参照してください。
 署名は60秒間有効で、操作・宛先・本文を含み、リダイレクトへ転送しません。
 例外本文は送信せず、失敗コードだけを保存します。
 D1設定時の旧PostgreSQL直接接続は明示的に拒否します。

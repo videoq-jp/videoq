@@ -41,6 +41,8 @@ function optionalEncryptionKey(source: Environment, name: string): string | unde
   return value;
 }
 
+/** WORKER_INTERNAL_API_SECRET(_PREVIOUS) are deliberately not mapped below: the signed
+ * worker API is a cloud (D1) path, and on-prem workers use PostgreSQL directly. */
 export function nodeBindings(source: Environment): Bindings {
   resolveEmbeddingConfig(source);
   const databaseURL = required(source, "DATABASE_URL");
