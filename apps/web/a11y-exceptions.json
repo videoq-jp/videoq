@@ -1,0 +1,20 @@
+[
+  {
+    "file": "src/components/auth/ConnectedAppsSection.stories.tsx",
+    "count": 1,
+    "reason": "color-contrast: the focused 'disconnect' danger button keeps red text (#ec0000) on the yellow focus background (#ffd43d), 3.22:1. Needs a design-system decision on danger button focus colors. MoodleAndClaudeMobile inherits the same parameters.",
+    "issue": 2034
+  },
+  {
+    "file": "src/pages/AdminPage.stories.tsx",
+    "count": 1,
+    "reason": "color-contrast: the focused 'delete' danger button keeps red text (#ce0000) on the yellow focus background (#ffd43d), 4.06:1. Same design-system decision as ConnectedAppsSection.",
+    "issue": 2034
+  },
+  {
+    "file": "src/components/video/course-detail/SortableVideoItem.stories.tsx",
+    "count": 1,
+    "reason": "color-contrast: while a row is being dragged its preview is intentionally faded (opacity), which axe measures as low contrast. Transient visual state only.",
+    "issue": 2034
+  }
+]

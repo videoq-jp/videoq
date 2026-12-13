@@ -39,8 +39,9 @@ const preview: Preview = {
         desktop: { name: 'Desktop (1280px)', styles: { width: '1280px', height: '900px' }, type: 'desktop' },
       },
     },
-    // Report existing accessibility issues while establishing the catalog.
-    a11y: { test: 'todo' },
+    // Accessibility violations fail stories by default. Exceptions must be listed in
+    // a11y-exceptions.json with a reason; scripts/a11y-exceptions.mjs enforces it.
+    a11y: { test: 'error' },
   },
   async beforeEach(context) {
     const { globals } = context;

@@ -1,0 +1,471 @@
+{
+  "scripts/performance-fixtures.test.ts": {
+    "vitest/valid-title": {
+      "count": 1
+    }
+  },
+  "src/__tests__/App.navigation.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 5
+    },
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "src/components/auth/__tests__/AuthFormFooter.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "src/components/auth/__tests__/ConnectedAppsSection.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 3
+    },
+    "vitest/no-conditional-expect": {
+      "count": 1
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 2
+    }
+  },
+  "src/components/auth/__tests__/ErrorMessage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/components/chat/__tests__/ChatConversations.test.tsx": {
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "src/components/chat/__tests__/ChatFeedbackControls.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    },
+    "testing-library/render-result-naming-convention": {
+      "count": 2
+    }
+  },
+  "src/components/chat/__tests__/ChatHistory.test.tsx": {
+    "vitest/no-conditional-expect": {
+      "count": 3
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/components/chat/__tests__/ChatPanel.test.tsx": {
+    "testing-library/no-container": {
+      "count": 2
+    },
+    "testing-library/no-node-access": {
+      "count": 12
+    },
+    "testing-library/no-unnecessary-act": {
+      "count": 23
+    },
+    "testing-library/prefer-find-by": {
+      "count": 1
+    },
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    },
+    "vitest/no-conditional-expect": {
+      "count": 6
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 7
+    }
+  },
+  "src/components/chat/__tests__/ChatProgressView.test.tsx": {
+    "vitest/no-conditional-expect": {
+      "count": 2
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/components/chat/__tests__/MessageBody.test.tsx": {
+    "testing-library/no-container": {
+      "count": 9
+    },
+    "testing-library/no-node-access": {
+      "count": 10
+    }
+  },
+  "src/components/common/__tests__/InlineSpinner.test.tsx": {
+    "testing-library/no-container": {
+      "count": 2
+    },
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/components/landing/__tests__/LandingDemoDocument.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 10
+    }
+  },
+  "src/components/landing/__tests__/LandingDemoVideo.test.tsx": {
+    "testing-library/no-container": {
+      "count": 6
+    },
+    "testing-library/no-node-access": {
+      "count": 11
+    }
+  },
+  "src/components/layout/DocumentNavigation.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 6
+    },
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "src/components/layout/__tests__/AppNav.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 13
+    }
+  },
+  "src/components/ui/__tests__/checkbox.test.tsx": {
+    "testing-library/no-container": {
+      "count": 1
+    },
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/components/ui/__tests__/select.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/components/ui/__tests__/textarea.test.tsx": {
+    "testing-library/no-container": {
+      "count": 1
+    },
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/components/ui/dialog.tsx": {
+    "jsx-a11y/heading-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/video/VideoCourseCreateModal.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/video/VideoLibrarySearchInput.test.tsx": {
+    "testing-library/no-manual-cleanup": {
+      "count": 1
+    }
+  },
+  "src/components/video/VideoLibrarySortTrigger.tsx": {
+    "jsx-a11y/role-has-required-aria-props": {
+      "count": 1
+    }
+  },
+  "src/components/video/__tests__/TagFilterPanel.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    },
+    "vitest/no-conditional-expect": {
+      "count": 1
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/components/video/__tests__/TagManagementModal.test.tsx": {
+    "testing-library/no-container": {
+      "count": 1
+    },
+    "testing-library/no-node-access": {
+      "count": 4
+    }
+  },
+  "src/components/video/__tests__/VideoCard.test.tsx": {
+    "testing-library/no-container": {
+      "count": 7
+    },
+    "testing-library/no-node-access": {
+      "count": 18
+    }
+  },
+  "src/components/video/__tests__/VideoUploadModal.test.tsx": {
+    "testing-library/no-container": {
+      "count": 1
+    },
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "src/components/video/__tests__/ViewerPlayerFrame.test.tsx": {
+    "jsx-a11y/media-has-caption": {
+      "count": 1
+    },
+    "testing-library/no-container": {
+      "count": 3
+    },
+    "testing-library/no-node-access": {
+      "count": 5
+    }
+  },
+  "src/components/video/course-detail/SortableVideoItem.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/components/video/course-detail/VideoCourseDetailView.tsx": {
+    "jsx-a11y/media-has-caption": {
+      "count": 1
+    }
+  },
+  "src/components/video/course-detail/__tests__/CourseParticipantsDialog.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 4
+    },
+    "testing-library/no-unnecessary-act": {
+      "count": 1
+    }
+  },
+  "src/components/video/course-detail/__tests__/ShareLinkDialog.test.tsx": {
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/components/video/detail/TranscriptPanel.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/video/detail/VideoDetailView.tsx": {
+    "jsx-a11y/media-has-caption": {
+      "count": 1
+    }
+  },
+  "src/components/video/detail/__tests__/VideoDetailEditDialog.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 3
+    }
+  },
+  "src/components/video/qa/__tests__/CourseQaPanel.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    },
+    "testing-library/render-result-naming-convention": {
+      "count": 11
+    },
+    "vitest/expect-expect": {
+      "count": 1
+    },
+    "vitest/no-conditional-expect": {
+      "count": 2
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 2
+    }
+  },
+  "src/i18n/__tests__/runtimeCompatibility.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "src/lib/__tests__/architecture-boundaries.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 3
+    },
+    "vitest/valid-expect": {
+      "count": 4
+    }
+  },
+  "src/lib/__tests__/cacheInvalidation.test.ts": {
+    "vitest/expect-expect": {
+      "count": 1
+    },
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/lib/__tests__/onprem-metadata.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/lib/__tests__/trpc.test.tsx": {
+    "vitest/no-conditional-expect": {
+      "count": 1
+    }
+  },
+  "src/lib/document-logout.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 6
+    }
+  },
+  "src/pages/SharePage.tsx": {
+    "jsx-a11y/media-has-caption": {
+      "count": 1
+    }
+  },
+  "src/pages/TeachingConnectPage.test.tsx": {
+    "testing-library/no-manual-cleanup": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/AdminPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 8
+    },
+    "vitest/no-conditional-expect": {
+      "count": 4
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 2
+    }
+  },
+  "src/pages/__tests__/CourseInvitationPage.test.tsx": {
+    "testing-library/no-unnecessary-act": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/HomePage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 11
+    },
+    "testing-library/no-wait-for-multiple-assertions": {
+      "count": 3
+    }
+  },
+  "src/pages/__tests__/LandingPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 6
+    }
+  },
+  "src/pages/__tests__/LoginPage.onprem.test.tsx": {
+    "testing-library/render-result-naming-convention": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/LoginPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/MoodleManagementPage.test.tsx": {
+    "vitest/no-conditional-expect": {
+      "count": 1
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/OnpremEdition.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 6
+    },
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/PricingPage.test.tsx": {
+    "vitest/no-conditional-expect": {
+      "count": 1
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/ResetPasswordPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    },
+    "testing-library/no-unnecessary-act": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/SettingsPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    },
+    "testing-library/no-unnecessary-act": {
+      "count": 2
+    },
+    "vitest/no-conditional-expect": {
+      "count": 2
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 7
+    }
+  },
+  "src/pages/__tests__/SharePage.test.tsx": {
+    "testing-library/no-container": {
+      "count": 14
+    },
+    "testing-library/no-node-access": {
+      "count": 21
+    }
+  },
+  "src/pages/__tests__/SignupPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/TryPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/VideoCourseDetailPage.test.tsx": {
+    "testing-library/no-container": {
+      "count": 13
+    },
+    "testing-library/no-node-access": {
+      "count": 23
+    },
+    "testing-library/prefer-find-by": {
+      "count": 2
+    },
+    "testing-library/prefer-presence-queries": {
+      "count": 1
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  },
+  "src/pages/__tests__/VideoCoursesPage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
+  "src/pages/__tests__/VideoDetailPage.test.tsx": {
+    "testing-library/no-container": {
+      "count": 8
+    },
+    "testing-library/no-node-access": {
+      "count": 14
+    },
+    "testing-library/no-unnecessary-act": {
+      "count": 1
+    },
+    "vitest/no-conditional-expect": {
+      "count": 3
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 4
+    }
+  },
+  "src/pages/__tests__/VideoLibraryUpload.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 1
+    },
+    "vitest/no-conditional-in-test": {
+      "count": 1
+    }
+  }
+}

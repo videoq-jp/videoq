@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 
 const analytics = vi.hoisted(() => ({ startLandingVisit: vi.fn(), trackLandingEvent: vi.fn() }));
 vi.mock('./lib/landingAnalytics', () => analytics);
@@ -21,13 +21,13 @@ it('preserves saved locale and ordinary link navigation while recording only loc
     expect(replace).toHaveBeenCalledExactlyOnceWith('/en/guides?source=locale#questions');
     expect(analytics.startLandingVisit).toHaveBeenCalledOnce();
     localStorage.removeItem('videoq.locale');
-    fireEvent.click(host.querySelector('[data-public-locale]')!);
+    fireEvent.click(within(host).getByRole('link', { name: 'English' }));
     expect(localStorage.getItem('videoq.locale')).toBe('en');
     expect(document.cookie).toContain('videoq.locale=en');
-    fireEvent.click(host.querySelector('span')!);
-    fireEvent.click(host.querySelector('a[href="/signup"]')!);
+    fireEvent.click(within(host).getByText('Demo'));
+    fireEvent.click(within(host).getByRole('link', { name: 'Signup' }));
     expect(analytics.trackLandingEvent.mock.calls).toEqual([['demo_open', 'mobile'], ['signup_click', 'footer']]);
-    fireEvent.click(host.querySelector('a[href^="https:"]')!);
+    fireEvent.click(within(host).getByRole('link', { name: 'External' }));
     expect(analytics.trackLandingEvent).toHaveBeenCalledTimes(2);
     expect(replace).toHaveBeenCalledTimes(1);
   } finally {
