@@ -233,12 +233,6 @@
     },
     "testing-library/no-unnecessary-act": {
       "count": 1
-    },
-    "vitest/no-conditional-expect": {
-      "count": 6
-    },
-    "vitest/no-conditional-in-test": {
-      "count": 3
     }
   },
   "src/components/video/course-detail/__tests__/ShareLinkDialog.test.tsx": {
@@ -278,83 +272,8 @@
       "count": 2
     }
   },
-  "src/hooks/__tests__/mutationCache.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 6
-    },
-    "vitest/no-conditional-in-test": {
-      "count": 2
-    }
-  },
-  "src/hooks/__tests__/useChatHistory.test.ts": {
-    "testing-library/no-unnecessary-act": {
-      "count": 3
-    },
-    "vitest/no-conditional-in-test": {
-      "count": 1
-    }
-  },
-  "src/hooks/__tests__/useChatMessages.test.ts": {
-    "testing-library/no-unnecessary-act": {
-      "count": 1
-    },
-    "testing-library/render-result-naming-convention": {
-      "count": 1
-    },
-    "vitest/no-conditional-expect": {
-      "count": 2
-    },
-    "vitest/no-conditional-in-test": {
-      "count": 2
-    }
-  },
-  "src/hooks/__tests__/useShareLink.test.ts": {
-    "testing-library/no-node-access": {
-      "count": 6
-    },
-    "vitest/no-conditional-expect": {
-      "count": 5
-    },
-    "vitest/no-conditional-in-test": {
-      "count": 3
-    }
-  },
-  "src/hooks/__tests__/useVideoStats.test.ts": {
-    "testing-library/no-unnecessary-act": {
-      "count": 2
-    }
-  },
-  "src/hooks/__tests__/useVideoUpload.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 4
-    },
-    "vitest/no-conditional-in-test": {
-      "count": 1
-    }
-  },
-  "src/hooks/__tests__/useVideos.test.ts": {
-    "testing-library/no-unnecessary-act": {
-      "count": 3
-    },
-    "testing-library/no-wait-for-multiple-assertions": {
-      "count": 1
-    }
-  },
   "src/i18n/__tests__/runtimeCompatibility.test.tsx": {
     "testing-library/no-node-access": {
-      "count": 1
-    }
-  },
-  "src/lib/__tests__/api.stream.test.ts": {
-    "vitest/valid-expect": {
-      "count": 1
-    }
-  },
-  "src/lib/__tests__/api.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 2
-    },
-    "vitest/no-conditional-in-test": {
       "count": 1
     }
   },
@@ -372,16 +291,6 @@
     },
     "vitest/valid-expect": {
       "count": 1
-    }
-  },
-  "src/lib/__tests__/chatStreamController.test.ts": {
-    "vitest/no-conditional-in-test": {
-      "count": 3
-    }
-  },
-  "src/lib/__tests__/multipartUpload.test.ts": {
-    "vitest/no-standalone-expect": {
-      "count": 2
     }
   },
   "src/lib/__tests__/onprem-metadata.test.tsx": {
@@ -557,11 +466,6 @@
     },
     "vitest/no-conditional-in-test": {
       "count": 1
-    }
-  },
-  "src/public-document.test.ts": {
-    "testing-library/no-node-access": {
-      "count": 4
     }
   }
 }
