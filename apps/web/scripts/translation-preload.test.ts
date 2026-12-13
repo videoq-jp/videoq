@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- plain .mjs build helper without type declarations
-import { englishPreloadTag, englishTranslationChunkFile, withEnglishPreload } from './translation-preload.mjs'
+import { assemblePage, englishPreloadTag, englishTranslationChunkFile, loadEnglishPreloadTag, withEnglishPreload } from './translation-preload.mjs'
 
 const graphWith = (...chunks: { file: string; modules: string[] }[]) => ({ chunks })
 const EN = 'src/i18n/locales/en/translation.json'
@@ -41,5 +41,44 @@ describe('withEnglishPreload', () => {
 
   it('fails loudly when the page has no <head> to preload from', () => {
     expect(() => withEnglishPreload('<body></body>', tag, '/en/pricing')).toThrow('/en/pricing')
+  })
+})
+
+describe('loadEnglishPreloadTag', () => {
+  it('reads the bundle graph file and returns the preload for its English chunk', async () => {
+    const { mkdtemp, writeFile, rm } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const dir = await mkdtemp(join(tmpdir(), 'preload-graph-'))
+    try {
+      const file = join(dir, 'graph.json')
+      await writeFile(file, JSON.stringify({ chunks: [{ file: 'assets/translation-z.js', modules: [EN] }] }))
+      expect(await loadEnglishPreloadTag(file)).toBe('<link rel="modulepreload" crossorigin href="/assets/translation-z.js">')
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('assemblePage', () => {
+  const template = '<html><head><title>t</title></head><body><div id="root"></div><noscript>enable js</noscript></body></html>'
+  const root = '<div id="root"></div>'
+  const englishPreload = englishPreloadTag('assets/translation-b.js')
+
+  it('fills the root, drops <noscript>, and leaves Japanese pages without a preload', () => {
+    const html = assemblePage({ template, root, body: '<h1>こんにちは</h1>', locale: 'ja', url: '/', englishPreload })
+    expect(html).toContain('<div id="root"><h1>こんにちは</h1></div>')
+    expect(html).not.toContain('noscript')
+    expect(html).not.toContain('translation-b.js')
+  })
+
+  it('adds the preload to English pages only', () => {
+    const html = assemblePage({ template, root, body: '<h1>Hello</h1>', locale: 'en', url: '/en/', englishPreload })
+    expect(html.match(/translation-b\.js/g)).toHaveLength(1)
+  })
+
+  it('keeps "$&" in a page body literal', () => {
+    const html = assemblePage({ template, root, body: '<h1>US$&amp;</h1>', locale: 'ja', url: '/', englishPreload })
+    expect(html).toContain('<h1>US$&amp;</h1>')
   })
 })
