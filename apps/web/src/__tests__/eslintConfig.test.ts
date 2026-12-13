@@ -133,6 +133,7 @@ const communicationCases: BoundaryCase[] = [
   { name: '*View.tsx imports trpc', directory: 'src/components/chat', file: 'ExampleView.tsx', source: `import { trpc } from '@/lib/trpc'; export const a = trpc`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports auth-client', directory: 'src/components/auth', file: 'ExampleView.tsx', source: `import { authClient } from '@/lib/auth-client'; export const a = authClient`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports react-query', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { useQuery } from '@tanstack/react-query'; export const a = useQuery`, rules: ['no-restricted-imports'] },
+  { name: 'layout *View.tsx imports trpc', directory: 'src/components/layout', file: 'ExampleView.tsx', source: `import { trpc } from '@/lib/trpc'; export const a = trpc`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports the queryClient', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { queryClient } from '@/lib/queryClient'; export const a = queryClient`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports a trpc package', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { createTRPCClient } from '@trpc/client'; export const a = createTRPCClient`, rules: ['no-restricted-imports'] },
   { name: 'ui imports apiClient', directory: 'src/components/ui', file: 'example.tsx', source: `import { apiClient } from '@/lib/api'; export const a = apiClient`, rules: ['no-restricted-imports'] },
@@ -228,21 +229,24 @@ describe('eslint.config.js', () => {
 
   const restrictedMessages = (entry: BoundaryCase) =>
     (results.get(entry)?.messages ?? []).filter(message => restrictedRules.has(message.ruleId ?? ''))
-  const labelled = groups.flatMap(([title, entries]) => entries.map(entry => [`${title} > ${entry.name}`, entry] as const))
 
-  describe('reports violations', () => {
-    it.each(labelled.filter(([, entry]) => entry.rules))('%s', (_name, entry) => {
-      const rules = entry.rules ?? []
+  describe.each(groups)('%s', (_title, entries) => {
+    const rejected = entries.filter((entry): entry is BoundaryCase & { rules: RuleId[] } => entry.rules !== undefined)
+    const hinted = rejected.filter((entry): entry is typeof entry & { hint: string } => entry.hint !== undefined)
+    const allowed = entries.filter(entry => entry.rules === undefined)
+
+    it.each(rejected.map(entry => [entry.name, entry] as const))('reports: %s', (_name, entry) => {
       const messages = restrictedMessages(entry)
-      expect(messages.map(message => message.ruleId).sort()).toEqual(expect.arrayContaining([...rules].sort()))
-      expect(messages.every(message => rules.includes(message.ruleId as RuleId))).toBe(true)
+      expect(messages.map(message => message.ruleId).sort()).toEqual(expect.arrayContaining([...entry.rules].sort()))
+      expect(messages.every(message => entry.rules.includes(message.ruleId as RuleId))).toBe(true)
       expect(messages.every(message => message.severity === 2)).toBe(true)
-      expect(messages.map(message => message.message).join('\n')).toContain(entry.hint ?? '')
     })
-  })
 
-  describe('allows code outside the rules', () => {
-    it.each(labelled.filter(([, entry]) => !entry.rules))('%s', (_name, entry) => {
+    it.each(hinted.map(entry => [entry.name, entry] as const))('explains where to move the code: %s', (_name, entry) => {
+      expect(restrictedMessages(entry).map(message => message.message).join('\n')).toContain(entry.hint)
+    })
+
+    it.each(allowed.map(entry => [entry.name, entry] as const))('allows: %s', (_name, entry) => {
       expect(restrictedMessages(entry)).toEqual([])
     })
   })
