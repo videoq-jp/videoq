@@ -11,7 +11,7 @@ Issue: #2050。脆弱性の修正版が出たときに、どの経路で、誰�
 | オンプレ用 ffmpeg（自前ビルド） | `apps/worker/Dockerfile.onprem:3-4` の `FFMPEG_VERSION=9.1` / `FFMPEG_SHA256` を手で変更（取得元は `https://ffmpeg.org/releases/`、`:5`） | ffmpeg.org の新しいリリースに ARG を更新 | 新リリースの検知はなし（この ARG はイメージ参照ではなく、Dependabot の docker 項目の対象ではない。推論）。未確認: オンプレの worker イメージ自体を定期 scan する仕組みの有無（`OPERATIONS.md:36` の定期 scan は上流の固定イメージが対象）。なお `.github/WORKFLOWS.md:199` は「checksum-pinned 9.0.2 source」と書いていて、`Dockerfile.onprem:3` の 9.1 と食い違う（文書側が古い。本 PR では直さない） | TODO(人の判断) | TODO(人の判断) |
 | whisper.cpp（`apps/inference/whispercpp`） | 上流 `ghcr.io/ggml-org/whisper.cpp` の digest を `apps/inference/whispercpp/Dockerfile:2`（`UPSTREAM_IMAGE`）と `:7-11` の `case`（amd64 と arm64 の許可 digest）で固定。同じ digest が `.github/whisper-runtime-pins.json:14-15`、`apps/inference/whispercpp/provenance.json:8-9`、`.github/workflows/whisper-runtime-candidate.yml:24,27`、`.github/scripts/whisper-candidate-publication.py:19,27`、`apps/inference/whispercpp/security/` 配下の JSON にもある。利用側の pin（`.github/whisper-runtime-pins.json` の `images`）は、このリポジトリが公開した候補イメージ `ghcr.io/videoq-jp/videoq-whispercpp-candidate` の digest | 上流の新 digest を人が選び、上記の箇所をそろえて更新し、候補ビルド（`whisper-runtime-candidate.yml`）と公開（`whisper-candidate-publish.yml`、`ci.yml` の `whisper-candidate-publish` モード）を通してから利用側の pin を替える（`provenance.json` の `verificationRequired` に「利用側 pin の変更前に不変の公開 digest」とある）。この流れは読み取りに基づく推論で、実行していない | 新 digest の検知はなし。`.github/dependabot.yml` の docker 項目は `/apps/api`、`/apps/web`、`/apps/worker`（`:92-95`）、`/apps/inference/whisper`（`:120`）、`/.github/operations-tools`、`/.github/moodle-cpu` で、`/apps/inference/whispercpp` は含まれない。`gitsubmodule`（`:172`）は任意の whisper.cpp チェックアウト用で別物。固定中の digest の既知脆弱性は、毎日の on-prem 上流イメージ scan（`OPERATIONS.md:36`、`operations.yml:308`）が対象にする | TODO(人の判断) | TODO(人の判断) |
 | docker-compose の `pgvector/pgvector:pg17`、`softwaremill/elasticmq:latest`、`caddy:2-alpine` | `docker-compose.yml:15,96,292`。いずれも digest なし（同ファイル `:33` の `dxflrs/garage:v2.6.0` は digest 固定） | タグが動くので、pull し直せば新しいイメージになる。`latest` は意図しない大きな更新も入る | `docker-compose` の Dependabot 項目（`dependabot.yml:134`、`compose-minor-patch` グループ、毎週月曜 09:00 JST）がある。ただし `latest` にはバージョンの比較対象がなく、更新 PR の対象にならない（推論）。digest 固定がないため、どの版を使っているかの再現性もない | TODO(人の判断) | TODO(人の判断) |
-| Node・Python・Lambda ベースイメージ | digest 固定（例: `apps/worker/Dockerfile:3` の `public.ecr.aws/lambda/python:3.14@sha256:...`）。Dependabot の docker 項目（`dependabot.yml:91-112`、毎週月曜 09:00 JST）がイメージのタグと digest を更新する。Runtime Updates（`.github/workflows/runtime-updates.yml:3-4`、毎日 00:13 UTC）は `.github/runtime-versions.json` の版などを更新する | PR 経由 | あり。ただし節 2 のとおり、Node のバージョンはファイルごとにずれていて、自動化が常に最新を保つわけではない | 既存の運用に従う（具体的な担当者は TODO(人の判断)） | 週次（Dependabot）・毎日（Runtime Updates）の自動実行 |
+| Node・Python・Lambda ベースイメージ | digest 固定（例: `apps/worker/Dockerfile:3` の `public.ecr.aws/lambda/python:3.14@sha256:...`）。Dependabot の docker 項目（`dependabot.yml:91-112`、毎週月曜 09:00 JST）が更新する。ただし `dependabot.yml:105-111` の `ignore` が `python`、`public.ecr.aws/lambda/python`、`lambda/python` の semver-major と minor を除外しているため、Python・Lambda ベースイメージで自動 PR になるのは patch と digest の更新だけで、minor 以上の移行は人が別に判断する（同ファイルのコメントも「minor/major の interpreter 移行は別に確認する」としている）。Node は `ignore` の対象外なので、タグと digest の更新が対象になる（推論。節 2 の注記を参照）。Runtime Updates（`.github/workflows/runtime-updates.yml:3-4`、毎日 00:13 UTC）は `.github/runtime-versions.json` の版などを更新する | PR 経由 | あり。ただし節 2 のとおり、Node のバージョンはファイルごとにずれていて、自動化が常に最新を保つわけではない | 担当は [`preventive-stop.md`](preventive-stop.md) §6 が「§1 の判断者」としている。本書では担当者を決めておらず、その割り当ては人が決める（TODO(人の判断)） | 週次（Dependabot）・毎日（Runtime Updates）の自動実行 |
 
 確認頻度の選択肢（決めるのは人）:
 
@@ -21,17 +21,25 @@ Issue: #2050。脆弱性の修正版が出たときに、どの経路で、誰�
 
 TODO(人の判断): 各行の担当者（個人名またはロール）、確認頻度、確認した記録の置き場所。
 
-関連文書: 脆弱性の発表時に止めるかどうかの判断者・事前承認・比較表は、別 Issue（#2045）の [`preventive-stop.md`](preventive-stop.md)（PR #2053、2026-12-12 にマージ済み）にまとめられている。本書の担当・頻度の表とは範囲が異なり、重複する表はない（同文書は判断者、事前承認、停止手段、比較表の雛形で、各更新経路の担当・確認頻度は扱っていない）。担当者や判断者を決めるときは、両文書で同じ人・ロールを使うよう人が整合させる。
+関連文書と重複: [`preventive-stop.md`](preventive-stop.md)（Issue #2045、PR #2053、2026-12-12 にマージ済み）の §6「ffmpeg・whisper.cpp・compose イメージの更新経路」は、本書と同じ範囲を先に扱っている。以前この段落で「重複する表はない」と書いたのは誤りだった。関係は次のとおり。
+
+- 重複する部分: 経路ごとの表（§6 の「現在の固定方法」「修正版の取り込み」「確認頻度（下書き）」）は、本書の節 1 の表と同じ経路を扱う。§6 は担当を「§1 の判断者」、頻度を「下書き」としていて、本書の担当・頻度の列（TODO）と同じく未決定である。Lambda の ffmpeg を自前ビルドに切り替える手順（未検証）と、再ビルドからデプロイまでの時間（未計測）も、§6 に同名の節がある。
+- 本書が足すもの: 各固定箇所のファイル・行番号と、読み取りで確かめた根拠、自動検知の有無とその範囲（Dependabot の `ignore`、Production container scan など）、Node の版のずれ（節 2）、自前ビルドの手順の詳細（検証スクリプトが要求するコーデック、受領書の形式、ARM64 での確認など。節 3）、`workflow_dispatch` の起動条件と各ジョブの `timeout-minutes`、計測の記録欄（節 4）。
+- 本書にだけある見立ての違い: §6 の表は Lambda の ffmpeg の確認を「FFmpeg のセキュリティ告知を週 1 回」とし、本書は頻度の選択肢を並べるだけで決めていない。docker-compose の行について §6 は「月 1 回」を下書きとし、本書は `latest` タグが Dependabot の更新 PR の対象にならない点を根拠つきで書いている。頻度は §6 の下書きを採るか本書の選択肢から選ぶかを人が決める。
+- 担当者の扱い: 担当は、§6 に従い、`preventive-stop.md` §1 の判断者を割り当てる場合はその人・ロールにそろえる。ただし、どの経路をその判断者に割り当てるか、別の担当を置くかは人が決めることで、本書では決めていない。
+- 重複の解消: 同じ内容を 2 か所に持つと食い違うおそれがある。どちらを正本にするか（たとえば §6 の表から本書の節 1 へリンクする、または本書の表を §6 に統合する）は人が決める。本 PR は `preventive-stop.md` を変更しない。
 
 ## 2. 見つかった差異（事実と、未確認の推測）
 
 - 事実（`origin/main` で確認）: `apps/api/Dockerfile:3` と `apps/web/Dockerfile:2` は `node:26.13.1-alpine`。`apps/api/Dockerfile.local:2` と `apps/web/Dockerfile.dev:2` は `node:26.14.0-bookworm-slim`。`.node-version`（1 行目）と `.github/runtime-versions.json:2` は `26.15.0`。
 - 事実: `.github/scripts/runtime-versions.py:24-27` の `NODE_FILES` は上記 4 つの Dockerfile を指す。ただし `:103-107` の処理は、`FROM node:` 行の直後にある npm の管理ブロックを書き換えるだけで、`FROM node:` のタグ自体は書き換えない。Node 26.15.0 への更新コミット `07581c5fe`（2026-12-09）が変えたのは `.github/runtime-versions.json`、`.node-version`、`.nvmrc` の 3 ファイルのみで、Dockerfile は含まれない。
-- 推論: Dockerfile の Node タグ（と digest）の更新は Dependabot の docker 項目（`dependabot.yml:91-112`、`/apps/api`・`/apps/web`）が担い、`ignore` は python と lambda/python のみなので Node は対象に含まれるはずだが、`/apps/api/Dockerfile.local` と `/apps/web/Dockerfile.dev` が Dependabot の走査対象になるかは確認していない。
+- 推論: Dockerfile の Node タグ（と digest）の更新は Dependabot の docker 項目（`dependabot.yml:91-112`、`/apps/api`・`/apps/web`）が担い、`ignore` は python、`public.ecr.aws/lambda/python`、`lambda/python` のみなので Node は対象に含まれるはずだが、`/apps/api/Dockerfile.local` と `/apps/web/Dockerfile.dev` が Dependabot の走査対象になるかは確認していない。
 - 未確認の推測: ずれが残っている原因（更新 PR の保留、Dependabot の対象外、意図的な据え置き）は、リポジトリのコードだけでは分からない。作業時点でオープンな PR 30 件以内に Node 更新の PR は見当たらなかった。Dependabot と Runtime Updates の直近の実行結果を人が確認する。
 - この文書では Dockerfile を変更していない。
 
 ## 3. Lambda の ffmpeg を自前ビルドに切り替える手順
+
+[`preventive-stop.md`](preventive-stop.md) §6 の同名の節（4 段階の短い手順）を、検証スクリプトとワークフローの読み取りで具体化したもの。両者の手順は矛盾しない（§6 の 1〜4 は、本節の 2〜7 に対応する）が、二重管理になっている点は節 1 の「関連文書と重複」を参照。
 
 性能は未検証。以下はビルドの流れを示す案で、実行して計測した結果はない。BtbN の既存ビルドと同じ速度・コーデック構成になる保証はない。
 
@@ -55,6 +63,8 @@ TODO(人の判断): 各行の担当者（個人名またはロール）、確認
 9. 戻し方: 切り替えは `Dockerfile`、`pins.json` 系、検証スクリプトの差分に閉じるので、元のコミットへ戻して、次節の手順で出し直す。
 
 ## 4. `workflow_dispatch` で修正版を再ビルドしてデプロイするまでの流れ
+
+[`preventive-stop.md`](preventive-stop.md) §6 の「修正版で再ビルドしてデプロイするまでの時間（未計測）」と同じ計測課題である。計測結果は 1 か所にだけ記録し、どちらに置くかは人が決める（節 1 の「関連文書と重複」）。
 
 根拠: `.github/workflows/cd.yml`。
 
