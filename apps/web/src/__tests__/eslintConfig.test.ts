@@ -201,10 +201,16 @@ describe('eslint.config.js', () => {
     }
     const eslint = new ESLint({ cwd })
     const linted = new Map((await eslint.lintFiles([...fixtures.values()])).map(result => [result.filePath, result]))
+    // In CI typescript-eslint infers a single run and parses existing files from its cached program on disk,
+    // which would replace the in-memory text below with the real file. Opt out so lintText checks the given source.
+    const textEslint = new ESLint({
+      cwd,
+      overrideConfig: { languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } } },
+    })
     for (const entry of cases) {
       if (entry.path) {
         // Reviewed exceptions match one exact file, so they are linted as in-memory text under their real paths.
-        const [result] = await eslint.lintText(entry.source, { filePath: resolve(cwd, entry.path) })
+        const [result] = await textEslint.lintText(entry.source, { filePath: resolve(cwd, entry.path) })
         results.set(entry, result)
       } else {
         results.set(entry, linted.get(fixtures.get(entry)!)!)
