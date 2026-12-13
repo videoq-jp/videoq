@@ -21,7 +21,13 @@
 
     /* Path Aliases */
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@test/*": ["./test/*"],
+      "@fixtures/*": ["./.storybook/fixtures/*"],
+      "@sb/*": ["./.storybook/*"],
+      "@web/*": ["./*"],
+      "@demo-video/*": ["../demo-video/*"],
+      "@packages/*": ["../../packages/*"]
     },
 
     /* Linting */

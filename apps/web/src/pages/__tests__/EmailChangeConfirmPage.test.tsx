@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import EmailChangeConfirmPage from '../EmailChangeConfirmPage'
+import EmailChangeConfirmPage from '@/pages/EmailChangeConfirmPage'
 import { apiClient } from '@/lib/api'
 
 vi.mock('@/lib/api', () => ({

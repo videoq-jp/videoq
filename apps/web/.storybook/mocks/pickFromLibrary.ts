@@ -1,7 +1,7 @@
 import { fn } from 'storybook/test';
 import type { VideoList } from '@/lib/api';
-import { libraryVideos } from '../fixtures/detail';
-import { tagPage } from '../fixtures/api';
+import { libraryVideos } from '@fixtures/detail';
+import { tagPage } from '@fixtures/api';
 import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from './network';
 
 export const listRequest = fn();

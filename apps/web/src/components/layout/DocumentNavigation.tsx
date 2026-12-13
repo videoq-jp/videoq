@@ -5,8 +5,8 @@ import { AppHeaderView } from './AppHeaderView';
 import { BrandLogo } from './BrandLogo';
 import { SiteMenuIcon, SiteLanguageArrowIcon } from './SiteHeaderIcons';
 import { dropdownLinkClass } from './headerStyles';
-import { HamburgerMenuButton } from '../ui/hamburger-menu-button';
-import { LanguageSelector, LanguageSelectorButton, LanguageSelectorGlobeIcon, LanguageSelectorMenu, LanguageSelectorMenuItem } from '../ui/language-selector';
+import { HamburgerMenuButton } from '@/components/ui/hamburger-menu-button';
+import { LanguageSelector, LanguageSelectorButton, LanguageSelectorGlobeIcon, LanguageSelectorMenu, LanguageSelectorMenuItem } from '@/components/ui/language-selector';
 
 export function DocumentNavigation({ path, locale, search = '', authenticated = false, admin = false }: { path: string; locale: SiteLocale; search?: string; authenticated?: boolean; admin?: boolean }) {
   const { t } = useTranslation();

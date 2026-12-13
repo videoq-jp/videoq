@@ -1,7 +1,7 @@
 import { expectConsoleError } from '@test/console'
 import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
 import type { VideoCourse } from '@/lib/api'
-import { useShareLink } from '../useShareLink'
+import { useShareLink } from '@/hooks/useShareLink'
 import { QueryObserver, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { trpcMock, type TrpcOutput } from '@test/trpc'
 

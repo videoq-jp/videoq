@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { useViewerViewport } from './useViewerViewport';
-import type { PanelTab } from '../lib/video/viewer-tabs';
+import type { PanelTab } from '@/lib/video/viewer-tabs';
 
 /** Shared course-viewer behavior; presentation remains in the original views. */
 export function useCourseViewerLayout(isMobile: boolean) {

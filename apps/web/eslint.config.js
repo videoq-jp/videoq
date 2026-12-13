@@ -17,6 +17,14 @@ const layoutImportPattern = {
   message: 'Layouts belong to parent routes in App.tsx. Pages must render content only so loading and errors cannot remove navigation.',
 }
 
+// Parent-directory imports hide cross-folder dependencies from the path-based boundary rules below,
+// so src imports use the "@/" alias instead (#2030). Same-folder "./x" imports stay allowed.
+// A rule block replaces the previous no-restricted-imports options, so every block must list this pattern.
+const parentImportPattern = {
+  regex: '^(\\./)*\\.\\.(/|$)',
+  message: 'Do not import from a parent directory. Use the "@/" alias (for example "@/lib/api") or a same-folder "./" import.',
+}
+
 // Feature folders under components/ must not import each other, and common/ must not import features.
 const featureFolders = ['auth', 'chat', 'dashboard', 'home', 'landing', 'seo', 'video']
 // Reviewed exceptions to the feature isolation rule. Each needs a reason a human accepted.
@@ -71,25 +79,25 @@ function componentBoundaryBlocks() {
     blocks.push({
       files: [`${folder}/**/*.{ts,tsx}`],
       ignores: [...exceptionFiles, ...testFiles],
-      rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, featureImportPattern(everyone, owner), ...(alwaysPresentational ? [communicationImportPattern] : [])] }] },
+      rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, layoutImportPattern, featureImportPattern(everyone, owner), ...(alwaysPresentational ? [communicationImportPattern] : [])] }] },
     })
     // Tests and stories may reach layouts but not other features.
     blocks.push({
       files: testFiles.map(glob => `${folder}/${glob}`),
-      rules: { 'no-restricted-imports': ['error', { patterns: [featureImportPattern(everyone, owner)] }] },
+      rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, featureImportPattern(everyone, owner)] }] },
     })
     if (!alwaysPresentational) {
       blocks.push({
         files: [`${folder}/**/*View.tsx`],
         ignores: [...exceptionFiles, ...testFiles],
-        rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, featureImportPattern(everyone, owner), communicationImportPattern] }] },
+        rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, layoutImportPattern, featureImportPattern(everyone, owner), communicationImportPattern] }] },
       })
     }
     for (const { file, allow } of exceptions) {
       const forbidden = everyone.filter(name => !allow.includes(name))
       blocks.push({
         files: [file],
-        rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, featureImportPattern(forbidden, owner), communicationImportPattern] }] },
+        rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, layoutImportPattern, featureImportPattern(forbidden, owner), communicationImportPattern] }] },
       })
     }
   }
@@ -97,13 +105,13 @@ function componentBoundaryBlocks() {
   blocks.push({
     files: ['src/components/layout/**/*View.tsx'],
     ignores: testFiles.map(glob => `src/components/layout/${glob}`),
-    rules: { 'no-restricted-imports': ['error', { patterns: [communicationImportPattern] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, communicationImportPattern] }] },
   })
   // ui is presentational but not a feature folder.
   blocks.push({
     files: ['src/components/ui/**/*.{ts,tsx}'],
     ignores: testFiles,
-    rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, communicationImportPattern] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, layoutImportPattern, communicationImportPattern] }] },
   })
   return blocks
 }
@@ -124,6 +132,11 @@ export default defineConfig([
   ...workspaceConfig({ react: true, tsconfigRootDir: import.meta.dirname, project: ['./worker/tsconfig.json', './tsconfig.eslint.json'] }),
   globalIgnores(['dist', 'build', 'coverage', 'storybook-static', 'test-results', '**/.wrangler/**', 'worker/env.d.ts', '.storybook/public/mockServiceWorker.js']),
   {
+    // Every src file (tests and stories included) uses "@/" instead of "../". Later blocks restate this pattern.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern] }] },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [
       reactRefresh.configs.vite,
@@ -134,7 +147,7 @@ export default defineConfig([
     ignores: ['src/App.tsx', 'src/entry-public-document.tsx', 'src/components/layout/**', '**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: [{
+        patterns: [parentImportPattern, {
           group: ['**/AppNav', '**/AppNav.*', '**/AppFooter', '**/AppFooter.*', '**/AppPageShell', '**/AppPageShell.*', '**/AuthLayout', '**/AuthLayout.*', '**/AuthPageFooter', '**/AuthPageFooter.*', '**/AppRouteLayout', '**/AppRouteLayout.*', '**/RouteContent', '**/RouteContent.*'],
           message: 'Layouts belong to parent routes in App.tsx. Pages must render content only so loading and errors cannot remove navigation.',
         }],
@@ -147,7 +160,7 @@ export default defineConfig([
     ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: [{
+        patterns: [parentImportPattern, {
           group: ['**/AppNav', '**/AppNav.*', '**/AppFooter', '**/AppFooter.*', '**/AppPageShell', '**/AppPageShell.*', '**/AuthLayout', '**/AuthLayout.*', '**/AuthPageFooter', '**/AuthPageFooter.*', '**/AppRouteLayout', '**/AppRouteLayout.*', '**/RouteContent', '**/RouteContent.*'],
           message: 'Layouts belong to parent routes in App.tsx. Pages must render content only so loading and errors cannot remove navigation.',
         }, {
@@ -161,11 +174,11 @@ export default defineConfig([
   {
     files: ['src/pages/**/*.{ts,tsx}'],
     ignores: testFiles,
-    rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, pageImportPattern] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, layoutImportPattern, pageImportPattern] }] },
   },
   ...pageImportExceptions.map(({ files }) => ({
     files,
-    rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImportPattern, layoutImportPattern] }] },
   })),
   {
     files: ['src/**/*.{ts,tsx}'],
@@ -270,7 +283,7 @@ export default defineConfig([
     // A test that needs the DOM must be named `.test.tsx`.
     files: ['**/*.test.ts'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [{
+      'no-restricted-imports': ['error', { patterns: [parentImportPattern, {
         group: ['@testing-library/*', '@test/console'],
         message: 'DOM tests run in jsdom only when named *.test.tsx.',
       }] }],

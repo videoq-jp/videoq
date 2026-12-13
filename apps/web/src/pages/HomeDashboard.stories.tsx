@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import HomeDashboard from './HomeDashboard';
 import i18n from '@/i18n/config';
-import { authFixture, regularUser } from '../../.storybook/fixtures/auth';
-import { pending, success, trpcQuery } from '../../.storybook/mocks/network';
-import { uploadedVideo } from '../../.storybook/fixtures/videos';
+import { authFixture, regularUser } from '@fixtures/auth';
+import { pending, success, trpcQuery } from '@sb/mocks/network';
+import { uploadedVideo } from '@fixtures/videos';
 import type { VideoList } from '@/lib/api';
 import type { CourseListItem, VideoStatus } from '@videoq/trpc';
 

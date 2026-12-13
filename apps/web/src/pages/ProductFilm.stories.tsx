@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import App from '@/App';
 import type { VideoCourse, Video as VideoData, ChatHistoryItem } from '@/lib/api';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
-import { installUploadFixture } from '../../.storybook/mocks/videoUpload';
-import english from '../../../demo-video/content/x-ad-en.json';
-import recording from '../../../demo-video/content/answer.json';
-import mathVideo from '../../../demo-video/public/product-film-en/lesson.webm';
+import { authFixtures } from '@fixtures/auth';
+import { success, trpcQuery } from '@sb/mocks/network';
+import { installUploadFixture } from '@sb/mocks/videoUpload';
+import english from '@demo-video/content/x-ad-en.json';
+import recording from '@demo-video/content/answer.json';
+import mathVideo from '@demo-video/public/product-film-en/lesson.webm';
 
 // A translated replay of the captured demo, never a newly generated AI answer.
 // These routes run entirely in Storybook; invitations and uploads are simulated.

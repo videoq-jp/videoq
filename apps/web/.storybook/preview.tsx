@@ -4,14 +4,15 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { sb } from 'storybook/test';
-import { appQueryClient } from '../src/lib/queryClient';
-import { AuthProvider } from '../src/components/auth/AuthProvider';
-import { FeedbackProvider } from '../src/components/common/FeedbackProvider';
+import { appQueryClient } from '@/lib/queryClient';
+import { AuthProvider } from '@/components/auth/AuthProvider';
+import { FeedbackProvider } from '@/components/common/FeedbackProvider';
 import { setupMockWorker } from './mocks/network';
 import { prepareStoryEnvironment } from './mocks/environment';
-import i18n from '../src/i18n/config';
-import '../src/index.css';
+import i18n from '@/i18n/config';
+import '@/index.css';
 
+// sb.mock paths are resolved by Storybook itself, which does not know the "@/" alias, so they stay relative.
 sb.mock(import('../src/lib/authSession.ts'));
 sb.mock(import('../src/lib/moodleConnect.ts'), { spy: true });
 sb.mock(import('../src/hooks/useVideoUpload.ts'));

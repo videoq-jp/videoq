@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useLocation } from 'react-router';
 import { expect, fn, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { englishVideo, longVideo, mediaHandlers, uploadedVideo, youtubeThumbnailUrl, youtubeVideo } from '../../../.storybook/fixtures/videos';
-import { manyTags } from '../../../.storybook/fixtures/tags';
+import { englishVideo, longVideo, mediaHandlers, uploadedVideo, youtubeThumbnailUrl, youtubeVideo } from '@fixtures/videos';
+import { manyTags } from '@fixtures/tags';
 import { VideoCard } from './VideoCard';
 
 function CurrentPath() {

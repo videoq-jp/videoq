@@ -13,8 +13,8 @@ vi.mock('@/lib/auth-client', () => ({
   authClient: authClientMock,
 }))
 
-import { apiClient } from '../api'
-import { TRPC_UNAUTHORIZED_EVENT } from '../trpc'
+import { apiClient } from '@/lib/api'
+import { TRPC_UNAUTHORIZED_EVENT } from '@/lib/trpc'
 import i18n from '@/i18n/config'
 
 // Helper: each entry is a complete SSE event.

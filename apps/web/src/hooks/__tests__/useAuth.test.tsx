@@ -1,7 +1,7 @@
 import { userFixture } from '@test/fixtures'
 import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { useAuth } from '../useAuth'
+import { useAuth } from '@/hooks/useAuth'
 import { useI18nNavigate } from '@/lib/i18n'
 import * as authSession from '@/lib/authSession'
 

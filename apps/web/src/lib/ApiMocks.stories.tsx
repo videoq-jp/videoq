@@ -8,10 +8,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { API_URL, apiClient } from './api';
 import { appQueryClient } from './queryClient';
 import { createAppTrpcClient, trpc } from './trpc';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { integrationApiKeys, emptyTagPage, tagPage } from '../../.storybook/fixtures/api';
-import { englishTags, longTag } from '../../.storybook/fixtures/tags';
-import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { integrationApiKeys, emptyTagPage, tagPage } from '@fixtures/api';
+import { englishTags, longTag } from '@fixtures/tags';
+import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '@sb/mocks/network';
 
 const listInput = { limit: 100, offset: 0 };
 const createdTag = { ...tagPage.data[0], id: 99, name: '追加したタグ' };

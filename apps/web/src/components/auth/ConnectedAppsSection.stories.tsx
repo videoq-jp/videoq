@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { consents, englishClientNames, longClientNames, longConsents, revokeConsentPath } from '../../../.storybook/fixtures/connectedApps';
-import { failure, pending, restPost, success, trpcHandler, trpcQuery } from '../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { consents, englishClientNames, longClientNames, longConsents, revokeConsentPath } from '@fixtures/connectedApps';
+import { failure, pending, restPost, success, trpcHandler, trpcQuery } from '@sb/mocks/network';
 import { ConnectedAppsSection } from './ConnectedAppsSection';
 
 interface AppFixture {

@@ -6,7 +6,11 @@
     "paths": {
       "@/*": ["./src/*"],
       "@test/*": ["./test/*"],
-      "@fixtures/*": ["./.storybook/fixtures/*"]
+      "@fixtures/*": ["./.storybook/fixtures/*"],
+      "@sb/*": ["./.storybook/*"],
+      "@web/*": ["./*"],
+      "@demo-video/*": ["../demo-video/*"],
+      "@packages/*": ["../../packages/*"]
     }
   },
   "include": [

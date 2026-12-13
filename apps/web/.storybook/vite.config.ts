@@ -12,6 +12,13 @@ export default {
   // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
   plugins: [react() as unknown as PluginOption],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) },
+    alias: {
+      '@fixtures': fileURLToPath(new URL('./fixtures', import.meta.url)),
+      '@sb': fileURLToPath(new URL('.', import.meta.url)),
+      '@web': fileURLToPath(new URL('..', import.meta.url)),
+      '@demo-video': fileURLToPath(new URL('../../demo-video', import.meta.url)),
+      '@packages': fileURLToPath(new URL('../../../packages', import.meta.url)),
+      '@': fileURLToPath(new URL('../src', import.meta.url)),
+    },
   },
 } satisfies UserConfig;

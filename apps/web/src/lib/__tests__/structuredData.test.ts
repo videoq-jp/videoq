@@ -1,4 +1,4 @@
-import { articleStructuredData, breadcrumbStructuredData } from '../structuredData'
+import { articleStructuredData, breadcrumbStructuredData } from '@/lib/structuredData'
 
 describe('breadcrumbStructuredData', () => {
   it('numbers the trail from one, in order', () => {

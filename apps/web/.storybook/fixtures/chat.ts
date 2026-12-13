@@ -1,5 +1,5 @@
 import { chatAnswerText, type ChatAnswer, type ChatSource } from '@videoq/trpc/chat';
-import type { ChatProgress } from '../../src/lib/chatProgress';
+import type { ChatProgress } from '@/lib/chatProgress';
 
 export const citations = [
   { id: 1, video_id: 7, title: '線形代数：回転行列', start_time: '00:21:37', end_time: '00:22:20' },

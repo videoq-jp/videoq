@@ -1,5 +1,5 @@
 import { answerParts, type ChatAnswer } from '@videoq/trpc/chat';
-import type { ChatStreamEvent } from '../../src/lib/api';
+import type { ChatStreamEvent } from '@/lib/api';
 import { answerData } from './chat';
 import { englishAnswerData, englishQuestion, historyItem } from './chatHistory';
 

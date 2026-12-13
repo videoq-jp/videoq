@@ -1,4 +1,4 @@
-import { createChatProgress, updateChatProgress } from '../chatProgress';
+import { createChatProgress, updateChatProgress } from '@/lib/chatProgress';
 
 describe('chat progress', () => {
   it('tracks actual model stages around repeated searches and ignores late progress after answer text', () => {

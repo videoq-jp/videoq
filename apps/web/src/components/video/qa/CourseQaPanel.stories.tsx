@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { CourseQaPanel } from './CourseQaPanel';
-import { authFixtures } from '../../../../.storybook/fixtures/auth';
-import { failure, pending, trpcQuery } from '../../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { failure, pending, trpcQuery } from '@sb/mocks/network';
 
 const meta = {
   title: 'Video/Course QA', component: CourseQaPanel,

@@ -1,4 +1,4 @@
-import { getSafeNextPath } from '../authRedirect';
+import { getSafeNextPath } from '@/lib/authRedirect';
 
 describe('getSafeNextPath', () => {
   it.each([

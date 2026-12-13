@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { createInstance } from 'i18next';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import configured, { i18nReady } from '../config';
+import configured, { i18nReady } from '@/i18n/config';
 
 vi.unmock('react-i18next');
 

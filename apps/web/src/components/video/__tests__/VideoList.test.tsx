@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
-import { VideoList } from '../VideoList'
+import { VideoList } from '@/components/video/VideoList'
 
 // Mock VideoCard
-vi.mock('../VideoCard', () => ({
+vi.mock('@/components/video/VideoCard', () => ({
   VideoCard: ({ video }: { video: { id: number; title: string } }) => (
     <div data-testid={`video-card-${video.id}`}>{video.title}</div>
   ),

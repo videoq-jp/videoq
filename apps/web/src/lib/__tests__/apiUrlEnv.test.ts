@@ -1,4 +1,4 @@
-import { assertProductionApiUrl } from '../../../api-url-env'
+import { assertProductionApiUrl } from '@web/api-url-env'
 
 describe('assertProductionApiUrl', () => {
   it.each([undefined, '', '   '])('fails a production build when VITE_API_URL is %j', value => {

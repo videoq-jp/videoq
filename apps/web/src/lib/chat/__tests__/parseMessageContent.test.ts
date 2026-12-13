@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseChatText } from '@videoq/trpc/chat'
-import { parseMessageContent } from '../parseMessageContent'
+import { parseMessageContent } from '@/lib/chat/parseMessageContent'
 const parse = (text: string) => parseMessageContent([{ text, sourceIds: [] }])
 
 describe('structured text and math rendering', () => {

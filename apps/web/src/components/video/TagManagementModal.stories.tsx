@@ -3,9 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { tags, englishTags, longTag, manyTags } from '../../../.storybook/fixtures/tags';
-import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { tags, englishTags, longTag, manyTags } from '@fixtures/tags';
+import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '@sb/mocks/network';
 import { TagManagementModal } from './TagManagementModal';
 
 interface TagScenario { tags?: typeof tags; result?: 'pending' | 'error' | 'retry' }

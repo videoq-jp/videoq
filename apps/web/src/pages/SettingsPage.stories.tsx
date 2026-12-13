@@ -4,10 +4,10 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import SettingsPage from './SettingsPage';
 import { AppPageShell } from '@/components/layout/AppPageShell';
-import { authFixture, regularUser } from '../../.storybook/fixtures/auth';
-import { integrationApiKeys } from '../../.storybook/fixtures/api';
-import { consents } from '../../.storybook/fixtures/connectedApps';
-import { failure, restPost, success, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixture, regularUser } from '@fixtures/auth';
+import { integrationApiKeys } from '@fixtures/api';
+import { consents } from '@fixtures/connectedApps';
+import { failure, restPost, success, trpcMutation, trpcQuery } from '@sb/mocks/network';
 
 const keyListRequest = fn();
 const api = {

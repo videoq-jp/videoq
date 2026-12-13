@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import App from '@/App';
-import { installUploadFixture } from '../../.storybook/mocks/videoUpload';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { course, detailVideo, libraryVideos } from '../../.storybook/fixtures/detail';
-import { tagPage } from '../../.storybook/fixtures/api';
-import { landingCourse } from '../../.storybook/fixtures/landing';
-import { pending, success, trpcQuery } from '../../.storybook/mocks/network';
+import { installUploadFixture } from '@sb/mocks/videoUpload';
+import { authFixtures } from '@fixtures/auth';
+import { course, detailVideo, libraryVideos } from '@fixtures/detail';
+import { tagPage } from '@fixtures/api';
+import { landingCourse } from '@fixtures/landing';
+import { pending, success, trpcQuery } from '@sb/mocks/network';
 
 // Full route previews cover the library and viewers as well as their surrounding
 // navigation. Keep fixtures local so reviewing the UI never needs live accounts.

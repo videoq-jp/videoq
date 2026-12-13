@@ -1,4 +1,4 @@
-import { collectLandingEvent } from '../../../worker/landing-events';
+import { collectLandingEvent } from '@web/worker/landing-events';
 
 const payload = { event: 'demo_source', audience: 'school', locale: 'ja', placement: 'none' };
 const request = (body: string, headers: Record<string, string> = {}) => new Request('https://videoq.jp/__events/landing', {

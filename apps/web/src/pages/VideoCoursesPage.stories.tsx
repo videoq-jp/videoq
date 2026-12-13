@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
 import VideoCoursesPage from './VideoCoursesPage';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { course } from '../../.storybook/fixtures/detail';
-import { success, trpcQuery, trpcMutation } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { course } from '@fixtures/detail';
+import { success, trpcQuery, trpcMutation } from '@sb/mocks/network';
 
 const fixture = [{ ...course, access_role: 'owner' as const, id: 42, name: '線形代数入門' }, { ...course, access_role: 'owner' as const, id: 43, name: '微分積分入門', display_order: 1 }];
 let courses = [...fixture];

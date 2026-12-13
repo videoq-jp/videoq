@@ -1,6 +1,6 @@
 import { fn } from 'storybook/test';
 import type { CourseParticipants, CourseInviteRecipientResult } from '@videoq/trpc';
-import { invitation, participants } from '../fixtures/courseParticipants';
+import { invitation, participants } from '@fixtures/courseParticipants';
 import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from './network';
 
 type Outcome = 'pending' | 'error' | 'retry';

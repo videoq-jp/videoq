@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import App from '@/App';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { success, trpcQuery } from '@sb/mocks/network';
 
 const invitation = {
   course_id: 42, course_name: '線形代数入門', inviter_name: '教材担当者',

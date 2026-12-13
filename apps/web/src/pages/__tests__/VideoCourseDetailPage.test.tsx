@@ -5,7 +5,7 @@ import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@te
 import { useQueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import type { DndContextProps, DragEndEvent } from '@dnd-kit/core'
-import VideoCourseDetailPage from '../VideoCourseDetailPage'
+import VideoCourseDetailPage from '@/pages/VideoCourseDetailPage'
 import { useI18nNavigate } from '@/lib/i18n'
 import { trpc } from '@/lib/trpc'
 

@@ -3,10 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { tags, englishTags, manyTags } from '../../../.storybook/fixtures/tags';
-import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../.storybook/mocks/network';
-import { installUploadFixture, uploadError, uploadRequest, type UploadScenario } from '../../../.storybook/mocks/videoUpload';
+import { authFixtures } from '@fixtures/auth';
+import { tags, englishTags, manyTags } from '@fixtures/tags';
+import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '@sb/mocks/network';
+import { installUploadFixture, uploadError, uploadRequest, type UploadScenario } from '@sb/mocks/videoUpload';
 import { VideoUploadModal } from './VideoUploadModal';
 
 interface ModalScenario extends UploadScenario { tags?: typeof tags; tagResult?: 'pending' | 'retry' }

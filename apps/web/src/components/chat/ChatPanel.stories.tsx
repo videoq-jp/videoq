@@ -7,11 +7,11 @@ import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { useAuthSession } from '@/lib/authSession';
 import { ChatPanel } from './ChatPanel';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { answer, answerData, citations, longAnswer } from '../../../.storybook/fixtures/chat';
-import { englishCitations, englishQuestion, mixedHistory } from '../../../.storybook/fixtures/chatHistory';
-import { answerEvents, contentEvents, courseId, courseHistory, englishHistory, firstTokens, question, reviewedEvents, searchingEvents, searchQuery, shareToken } from '../../../.storybook/fixtures/chatPanel';
-import { chatRequest, createChatPanelMock, csvRequest, feedbackRequest, historyError, historyRequest, type ChatPanelScenario } from '../../../.storybook/mocks/chatPanel';
+import { authFixtures } from '@fixtures/auth';
+import { answer, answerData, citations, longAnswer } from '@fixtures/chat';
+import { englishCitations, englishQuestion, mixedHistory } from '@fixtures/chatHistory';
+import { answerEvents, contentEvents, courseId, courseHistory, englishHistory, firstTokens, question, reviewedEvents, searchingEvents, searchQuery, shareToken } from '@fixtures/chatPanel';
+import { chatRequest, createChatPanelMock, csvRequest, feedbackRequest, historyError, historyRequest, type ChatPanelScenario } from '@sb/mocks/chatPanel';
 
 let network: ReturnType<typeof createChatPanelMock>;
 const label = (key: string) => i18n.t(`chat.${key}`);

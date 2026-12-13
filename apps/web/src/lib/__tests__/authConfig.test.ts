@@ -1,4 +1,4 @@
-import { isPublicAuthPath } from '../authConfig'
+import { isPublicAuthPath } from '@/lib/authConfig'
 
 describe('isPublicAuthPath', () => {
   it('treats the marketing homepage as public', () => {

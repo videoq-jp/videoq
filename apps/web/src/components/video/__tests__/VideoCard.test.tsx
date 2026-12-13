@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { VideoCard } from '../VideoCard'
+import { VideoCard } from '@/components/video/VideoCard'
 
 // Mock IntersectionObserver — immediately report elements as visible
 const mockIntersectionObserver = vi.fn()

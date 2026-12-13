@@ -5,10 +5,10 @@ import type { RpcOutputMap } from '@videoq/trpc';
 import { apiClient } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
 import { emptyAnalytics } from '@fixtures/dashboard';
-import { useChatMessages } from '../useChatMessages';
-import { useChatHistory } from '../useChatHistory';
-import { useChatAnalytics } from '../useChatAnalytics';
-import type { Message } from '../useChatMessages';
+import { useChatMessages } from '@/hooks/useChatMessages';
+import { useChatHistory } from '@/hooks/useChatHistory';
+import { useChatAnalytics } from '@/hooks/useChatAnalytics';
+import type { Message } from '@/hooks/useChatMessages';
 const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
 
 /** Placeholder entries only check which caches a save invalidates. */

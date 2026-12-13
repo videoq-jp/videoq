@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error Build/audit helper is intentionally a Node-only ES module.
-import { htmlText, rootText } from '../../../scripts/html-text.mjs';
+import { htmlText, rootText } from '@web/scripts/html-text.mjs';
 
 describe('SEO HTML text inspection', () => {
   it('reads nested headings and decoded entities using HTML parsing', () => {

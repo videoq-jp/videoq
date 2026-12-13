@@ -112,7 +112,7 @@ const featureCases: BoundaryCase[] = [
   { name: 'feature story imports another feature', directory: 'src/components/video', file: 'Example.stories.tsx', source: jsx('@/components/chat/ChatPanel'), rules: ['no-restricted-imports'] },
   { name: 'video imports common', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/common/ErrorMessage') },
   { name: 'video imports ui', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/ui/button') },
-  { name: 'video imports its own subfolder by relative path', directory: 'src/components/video/detail', file: 'Example.tsx', source: jsx('../ViewerHeader') },
+  { name: 'video imports a sibling by ./ path', directory: 'src/components/video/detail', file: 'Example.tsx', source: jsx('./ViewerHeader') },
   { name: 'video imports its own folder by alias', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/video/ViewerHeader') },
   { name: 'video imports a hook', directory: 'src/components/video', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
   { name: 'a page may compose features', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/chat/ChatPanel') },
@@ -156,8 +156,7 @@ const pageCases: BoundaryCase[] = [
   { name: 'page imports a sibling page', directory: 'src/pages', file: 'Example.tsx', source: jsx('./LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
   { name: 'page imports a page by relative pages path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../pages/LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
   { name: 'page imports a component', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/video/SharedCourseView') },
-  { name: 'page imports a component by relative path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../components/video/SharedCourseView') },
-  { name: 'page imports a hook', directory: 'src/pages', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
+    { name: 'page imports a hook', directory: 'src/pages', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
   { name: 'page test imports its page', directory: 'src/pages', file: 'Example.test.tsx', source: jsx('./LoginPage') },
   { name: 'page story imports its page', directory: 'src/pages', file: 'Example.stories.tsx', source: jsx('./LoginPage') },
   { name: 'non-page code may import pages', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/pages/LoginPage') },
@@ -167,6 +166,36 @@ const pageCases: BoundaryCase[] = [
   { name: 'SignupPage may compose LoginPage', path: 'src/pages/SignupPage.tsx', source: jsx('./LoginPage') },
   { name: 'GuidePage may render NotFoundPage', path: 'src/pages/GuidePage.tsx', source: jsx('@/pages/NotFoundPage') },
   { name: 'exceptions still cannot import layouts', path: 'src/pages/HomePage.tsx', source: jsx('@/components/layout/AppNav', 'AppNav'), rules: ['no-restricted-imports'] },
+]
+
+// Parent-directory imports hide cross-folder dependencies from the path rules, so src uses "@/" (#2030).
+const parentImportCases: BoundaryCase[] = [
+  { name: 'page imports a component by ../', directory: 'src/pages', file: 'Example.tsx', source: jsx('../components/video/SharedCourseView'), rules: ['no-restricted-imports'], hint: '@/' },
+  { name: 'component imports lib by ../../', directory: 'src/components/video', file: 'Example.tsx', source: jsx('../../lib/thing'), rules: ['no-restricted-imports'], hint: '@/' },
+  { name: 'presentational *View.tsx imports by ../', directory: 'src/components/video', file: 'ExampleView.tsx', source: jsx('../ViewerHeader'), rules: ['no-restricted-imports'], hint: '@/' },
+  { name: 'common component imports by ../', directory: 'src/components/common', file: 'Example.tsx', source: jsx('../ui/button'), rules: ['no-restricted-imports'] },
+  { name: 'ui component imports by ../', directory: 'src/components/ui', file: 'example.tsx', source: jsx('../common/Thing'), rules: ['no-restricted-imports'] },
+  { name: 'layout component imports by ../', directory: 'src/components/layout', file: 'Example.tsx', source: jsx('../ui/button'), rules: ['no-restricted-imports'] },
+  { name: 'hook imports by ../', directory: 'src/hooks', file: 'useExample.ts', source: `import { x } from '../lib/thing'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'lib imports by ../', directory: 'src/lib', file: 'Example.ts', source: `import { x } from '../hooks/thing'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'src root file imports by ../', directory: 'src', file: 'Example.ts', source: `import { x } from '../lib/thing'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'App.tsx is not exempt', path: 'src/App.tsx', source: jsx('../components/ui/button'), rules: ['no-restricted-imports'] },
+  { name: 'imports through ./../', directory: 'src/lib', file: 'Example.ts', source: `import { x } from './../hooks/thing'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'imports the parent index with ..', directory: 'src/lib', file: 'Example.ts', source: `import { x } from '..'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 're-exports from ../', directory: 'src/lib', file: 'Example.ts', source: `export * from '../hooks/thing'`, rules: ['no-restricted-imports'] },
+  { name: 'type import from ../', directory: 'src/lib', file: 'Example.ts', source: typeOnly('../hooks/thing'), rules: ['no-restricted-imports'] },
+  { name: 'test imports by ../', directory: 'src/lib/__tests__', file: 'Example.test.ts', source: `import { x } from '../thing'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'DOM test imports by ../', directory: 'src/components/video', file: 'Example.test.tsx', source: jsx('../common/Thing'), rules: ['no-restricted-imports'] },
+  { name: 'story imports by ../', directory: 'src/components/video', file: 'Example.stories.tsx', source: jsx('../common/Thing'), rules: ['no-restricted-imports'] },
+  { name: 'application workflow imports by ../', directory: app, source: `import { x } from '../lib/thing'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'page imports by alias', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/video/SharedCourseView') },
+  { name: 'same-folder ./ import', directory: 'src/lib', file: 'Example.ts', source: `import { x } from './thing'; export const a = x` },
+  { name: 'nested ./ import', directory: 'src/lib', file: 'Example.ts', source: `import { x } from './nested/thing'; export const a = x` },
+  { name: 'file name that merely starts with dots', directory: 'src/lib', file: 'Example.ts', source: `import { x } from './..hidden'; export const a = x` },
+  { name: 'test imports by alias', directory: 'src/lib/__tests__', file: 'Example.test.ts', source: `import { x } from '@/lib/thing'; export const a = x` },
+  // Paths outside src are exempt from the rule.
+  { name: 'e2e code may use ../', directory: 'e2e', file: 'Example.ts', source: `import { x } from '../src/thing'; export const a = x` },
+  { name: 'Storybook config may use ../', path: '.storybook/example.ts', source: `import { x } from '../src/thing'; export const a = x` },
 ]
 
 const restrictedRules = new Set<string>(['no-restricted-imports', 'no-restricted-syntax', 'no-restricted-globals', 'no-warning-comments'])
@@ -179,6 +208,7 @@ const groups: Array<[string, BoundaryCase[]]> = [
   ['feature folder isolation', featureCases],
   ['presentational components and the communication layer', communicationCases],
   ['pages do not import pages', pageCases],
+  ['src does not import parent directories', parentImportCases],
 ]
 const cases = groups.flatMap(([, entries]) => entries)
 

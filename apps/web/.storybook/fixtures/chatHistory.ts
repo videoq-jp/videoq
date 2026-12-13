@@ -1,6 +1,6 @@
 import { type ChatAnswer } from "@videoq/trpc/chat";
-import type { Message } from '../../src/hooks/useChatMessages';
-import type { ChatHistoryItem } from '../../src/lib/api';
+import type { Message } from '@/hooks/useChatMessages';
+import type { ChatHistoryItem } from '@/lib/api';
 import { answer, answerData, citations, mathAnswerData } from './chat';
 
 export const conversation: Message[] = [

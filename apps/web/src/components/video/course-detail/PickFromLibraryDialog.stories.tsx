@@ -3,10 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { authFixtures } from '../../../../.storybook/fixtures/auth';
-import { course, libraryVideos, longText } from '../../../../.storybook/fixtures/detail';
-import { tags } from '../../../../.storybook/fixtures/tags';
-import { addError, addRequest, libraryHandler, listRequest, loadError, type LibraryScenario } from '../../../../.storybook/mocks/pickFromLibrary';
+import { authFixtures } from '@fixtures/auth';
+import { course, libraryVideos, longText } from '@fixtures/detail';
+import { tags } from '@fixtures/tags';
+import { addError, addRequest, libraryHandler, listRequest, loadError, type LibraryScenario } from '@sb/mocks/pickFromLibrary';
 import { PickFromLibraryDialog } from './PickFromLibraryDialog';
 
 const label = (key: string) => i18n.t(`videos.courseDetail.${key}`);

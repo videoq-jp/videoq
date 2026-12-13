@@ -4,9 +4,9 @@ import { SharedCourseView } from '@/components/video/SharedCourseView';
 import { Button } from '@/components/ui/button';
 import { appQueryClient } from '@/lib/queryClient';
 import { trpc } from '@/lib/trpc';
-import { course } from '../.storybook/fixtures/detail';
-import { authFixtures } from '../.storybook/fixtures/auth';
-import { pending, trpcQuery } from '../.storybook/mocks/network';
+import { course } from '@fixtures/detail';
+import { authFixtures } from '@fixtures/auth';
+import { pending, trpcQuery } from '@sb/mocks/network';
 
 const slug = 'layout-review';
 const data = { ...course, updated_at: course.created_at, share_slug: slug, access_role: 'public' as const };

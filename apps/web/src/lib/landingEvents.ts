@@ -1,1 +1,1 @@
-export * from '../application/landing-events';
+export * from '@/application/landing-events';

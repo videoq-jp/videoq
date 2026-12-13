@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { useNavigate } from 'react-router';
-import { useI18nNavigate } from '../i18n';
+import { useI18nNavigate } from '@/lib/i18n';
 
 vi.unmock('@/lib/i18n');
 

@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { setupWorker } from 'msw/browser';
 import { HttpNetworkFrame } from 'msw/experimental';
-import type { AuthFixture } from '../fixtures/auth';
+import type { AuthFixture } from '@fixtures/auth';
 import type { ProcedureMock } from './trpcHttp';
 
 export * from './trpcHttp';

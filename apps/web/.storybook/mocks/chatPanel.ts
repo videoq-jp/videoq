@@ -1,8 +1,8 @@
 import { applyChatPart, type ChatAnswer } from '@videoq/trpc/chat';
 import { http, HttpResponse } from 'msw';
 import { fn } from 'storybook/test';
-import type { ChatHistoryItem, ChatRequest, ChatStreamEvent } from '../../src/lib/api';
-import { answerEvents, courseHistory } from '../fixtures/chatPanel';
+import type { ChatHistoryItem, ChatRequest, ChatStreamEvent } from '@/lib/api';
+import { answerEvents, courseHistory } from '@fixtures/chatPanel';
 import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from './network';
 
 export interface ChatPanelScenario {

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
 import { AuthLayout } from '@/components/layout/AuthLayout';
-import { authFixture, regularUser } from '../../.storybook/fixtures/auth';
+import { authFixture, regularUser } from '@fixtures/auth';
 import MoodleManagementPage from './MoodleManagementPage';
 
 const query = new URLSearchParams({ issuer: 'https://moodle.example:9443/academy', clientId: 'registered-client', deploymentId: '23' });

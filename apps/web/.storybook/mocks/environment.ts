@@ -3,7 +3,7 @@ import type { StoryContext } from '@storybook/react-vite';
 import { http, HttpResponse } from 'msw';
 import { useAuthSession } from '@/lib/authSession';
 import { appQueryClient } from '@/lib/queryClient';
-import { authFixtures } from '../fixtures/auth';
+import { authFixtures } from '@fixtures/auth';
 import { disposeMockRequests, failure, resetMockRequests, success, trpcHandler, trpcQuery } from './network';
 
 export async function prepareStoryEnvironment({ parameters, msw }: StoryContext) {

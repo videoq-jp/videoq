@@ -5,7 +5,7 @@ import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
 import { FeedbackProvider } from '@/components/common/FeedbackProvider';
 import { useShareLink } from '@/hooks/useShareLink';
-import { course, longText, shareLink } from '../../../../.storybook/fixtures/detail';
+import { course, longText, shareLink } from '@fixtures/detail';
 import { ShareLinkDialog } from './ShareLinkDialog';
 
 const label = (key: string) => i18n.t(`videos.courseDetail.${key}`);

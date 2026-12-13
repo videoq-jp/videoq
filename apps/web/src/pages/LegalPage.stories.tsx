@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AppPageShell } from '@/components/layout/AppPageShell';
-import { authFixtures } from '../../.storybook/fixtures/auth';
+import { authFixtures } from '@fixtures/auth';
 import LegalPage from './LegalPage';
 
 const meta = {

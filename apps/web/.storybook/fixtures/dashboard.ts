@@ -1,4 +1,4 @@
-import type { ChatAnalytics } from '../../src/lib/api';
+import type { ChatAnalytics } from '@/lib/api';
 
 export const timeSeries: ChatAnalytics['time_series'] = [
   { date: '2026-09-01', count: 4 },

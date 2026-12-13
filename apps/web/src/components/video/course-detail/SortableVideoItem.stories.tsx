@@ -4,7 +4,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSo
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { courseVideos, longText } from '../../../../.storybook/fixtures/detail';
+import { courseVideos, longText } from '@fixtures/detail';
 import { SortableVideoItem } from './SortableVideoItem';
 
 const reordered = fn();

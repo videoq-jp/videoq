@@ -21,7 +21,7 @@ import { ChatProgressView } from '@/components/chat/ChatProgressView';
 import { MessageBody } from '@/components/chat/MessageBody';
 import { FeedbackProvider } from '@/components/common/FeedbackProvider';
 import { useToast } from '@/components/common/feedback';
-import { tags, englishTags } from '../.storybook/fixtures/tags';
+import { tags, englishTags } from '@fixtures/tags';
 
 function DesignReview() {
   const { i18n } = useTranslation();
