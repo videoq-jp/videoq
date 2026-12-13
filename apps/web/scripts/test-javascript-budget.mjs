@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { htmlJavascript, staticClosure } from './javascript-budget.mjs';
-import { measureBuild } from './javascript-budget.mjs';
+import { loadGraph, measureBuild, mergeGraphs } from './javascript-budget.mjs';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,4 +45,23 @@ test('includes shared static dependencies once, tolerates cycles, excludes inter
   ];
   assert.deepEqual(staticClosure(chunks, ['a.js', 'b.js']), ['a.js', 'b.js', 'shared.js']);
   assert.throws(() => staticClosure(chunks, ['missing.js']), /Missing JavaScript chunk/);
+});
+
+test('merges the public-document graph, tolerates its absence, and rejects bad shapes', async () => {
+  const a = { schemaVersion: 1, chunks: [{ file: 'a.js', imports: [], modules: [] }] };
+  const b = { schemaVersion: 1, chunks: [{ file: 'public.js', imports: [], modules: [] }] };
+  assert.deepEqual(mergeGraphs([a, b]).chunks.map(chunk => chunk.file), ['a.js', 'public.js']);
+  assert.throws(() => mergeGraphs([a, a]), /Duplicate JavaScript chunk/);
+  assert.throws(() => mergeGraphs([a, { schemaVersion: 1 }]), /Unsupported graph schema/);
+  const directory = await mkdtemp(join(tmpdir(), 'videoq-js-graph-'));
+  try {
+    await writeFile(join(directory, 'videoq-javascript-graph.json'), JSON.stringify(a));
+    assert.equal((await loadGraph(directory)).chunks.length, 1);
+    await writeFile(join(directory, 'videoq-javascript-graph-public.json'), JSON.stringify(b));
+    assert.equal((await loadGraph(directory)).chunks.length, 2);
+    await writeFile(join(directory, 'videoq-javascript-graph-public.json'), '{}');
+    await assert.rejects(loadGraph(directory), /Unsupported graph schema/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

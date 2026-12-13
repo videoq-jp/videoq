@@ -49,6 +49,24 @@ function inlineJavascript(html) {
   return scripts.filter(script => script.length > 0);
 }
 
+// The client build writes the main graph; prerender adds the public-document script in a second file.
+export function mergeGraphs(graphs) {
+  if (graphs.some(graph => graph?.schemaVersion !== 1 || !Array.isArray(graph.chunks))) throw new Error('Unsupported graph schema');
+  const files = graphs.flatMap(graph => graph.chunks.map(chunk => chunk.file));
+  const duplicate = files.find((file, index) => files.indexOf(file) !== index);
+  if (duplicate) throw new Error(`Duplicate JavaScript chunk across graphs: ${duplicate}`);
+  return { schemaVersion: 1, chunks: graphs.flatMap(graph => graph.chunks) };
+}
+
+export async function loadGraph(directory) {
+  const read = async name => JSON.parse(await readFile(resolve(directory, name), 'utf8'));
+  const graphs = [await read('videoq-javascript-graph.json')];
+  try { graphs.push(await read('videoq-javascript-graph-public.json')); } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  return mergeGraphs(graphs);
+}
+
 export async function measureBuild({ directory, graph, budgets }) {
   if (graph.schemaVersion !== 1 || budgets.schemaVersion !== 1) throw new Error('Unsupported budget/graph schema');
   const rows = [];
@@ -87,7 +105,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const web = resolve(import.meta.dirname, '..');
   const report = await measureBuild({
     directory: resolve(web, 'dist'),
-    graph: JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-javascript-graph.json'), 'utf8')),
+    graph: await loadGraph(resolve(web, 'node_modules/.cache')),
     budgets: JSON.parse(await readFile(resolve(web, 'javascript-budgets.json'), 'utf8')),
   });
   const outputIndex = process.argv.indexOf('--output');
