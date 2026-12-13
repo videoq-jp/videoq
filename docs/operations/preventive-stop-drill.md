@@ -35,7 +35,7 @@
 | 項目 | 内容 |
 |---|---|
 | 実施者 | TODO（§2。決定者が指名する） |
-| 手段 | `MIGRATION_TRAFFIC_STATE` の変更は Cloudflare ダッシュボードの Worker 設定、または [cutover-api-traffic.md](cutover-api-traffic.md) の仕組み。後者は移行の所有権を要求する（`cutover-owned-api-traffic.cjs`）ため、予防停止での使用可否は [preventive-stop.md](preventive-stop.md) §2 は使わないとしているので、それに従う。Lambda 側は AWS の event source mapping（[cutover-sqs-consumers.md](cutover-sqs-consumers.md)）。preventive-stop.md §2 は workflow を使わずダッシュボードで行うとしている |
+| 手段 | `MIGRATION_TRAFFIC_STATE` の変更は Cloudflare ダッシュボードの Worker 設定、または [cutover-api-traffic.md](cutover-api-traffic.md) の仕組み。後者は移行の所有権を要求する（`cutover-owned-api-traffic.cjs`）ため、予防停止では使わない（[preventive-stop.md](preventive-stop.md) §2 の記載）。Lambda 側は AWS の event source mapping（[cutover-sqs-consumers.md](cutover-sqs-consumers.md)）。preventive-stop.md §2 は workflow を使わずダッシュボードで行うとしている |
 | 所要時間 | 未計測。演習で計測して §4 に記録する。上限は TODO（[preventive-stop.md](preventive-stop.md) §1 の下書きは 24 時間だが未承認） |
 | 注意 | 事実: `apps/api/wrangler.jsonc` は本番 `vars` に `MIGRATION_TRAFFIC_STATE: "running"` を持つ。`.github/scripts/protect-api-deployment.cjs`（`cd.yml` の `api-deploy` が呼ぶ）は、配備済みの値が `running` 以外で配備対象が `running` のとき `PAUSED_SERVICE_REQUIRES_CONTROLLED_RESUME` で失敗する、とコード上は読める。推論: 停止中に CD が走っても値が黙って `running` に戻るのではなく、`api-deploy` が失敗する可能性が高い（実機では未確認）。それでも停止中の main へのマージと CD は止めるのが安全（preventive-stop.md §2 手順 1）。この点は演習の「気づき」に記録する |
 
