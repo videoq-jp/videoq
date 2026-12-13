@@ -30,7 +30,7 @@
 
 ## 2. 停止で止まらない処理（コード読み取りの結果・未実行）
 
-- **事実**: `consumeBackgroundJobs` は停止設定を見ない。`queue.ts` に `applicationTrafficPaused` の参照はなく、`apps/api/src/index.ts` 17 行で `queue` として公開されている。停止中も、すでにキューにあるメッセージは処理される。
+- **事実**: `consumeBackgroundJobs` は停止設定を見ない。`queue.ts` に `applicationTrafficPaused` の参照はなく、`apps/api/src/index.ts` 19 行で `queue` として公開されている。停止中も、すでにキューにあるメッセージは処理される。
 - **事実**: account の consumer は `delete_account_data` を `runBackgroundJob` で直接実行する（`queue.ts` 16 行）。停止中でもキューに入っていたアカウント削除は DB を書き換えうる。search 系は Workflow へ引き渡してから ack する（同 18〜30 行）。
 - **事実**: `search-index.ts` に停止の確認はない。作成済みの Workflow インスタンスは動き続ける。生成が変わった場合は `INDEX_SOURCE_CHANGED` で何もしない扱いになる（122 行）。
 - **事実**: `index.ts` のチャット振り分けと `chat-execution.ts` 14 行、`task-scheduler.ts` 49・70 行は停止を見ている（alarm は 60 秒後に再設定）。
