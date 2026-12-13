@@ -226,21 +226,26 @@ describe('eslint.config.js', () => {
     expect(configContent).toMatch(/globalIgnores\(\[.*'coverage'.*\]\)/s)
   })
 
-  for (const [title, entries] of groups) {
-    describe(title, () => {
-      it.each(entries.map(entry => [entry.name, entry] as const))('%s', (_name, entry) => {
-        const messages = (results.get(entry)?.messages ?? []).filter(message => restrictedRules.has(message.ruleId ?? ''))
-        if (entry.rules) {
-          expect(messages.map(message => message.ruleId).sort()).toEqual(expect.arrayContaining([...entry.rules].sort()))
-          expect(messages.every(message => entry.rules!.includes(message.ruleId as RuleId))).toBe(true)
-          expect(messages.every(message => message.severity === 2)).toBe(true)
-          if (entry.hint) expect(messages.map(message => message.message).join('\n')).toContain(entry.hint)
-        } else {
-          expect(messages).toEqual([])
-        }
-      })
+  const restrictedMessages = (entry: BoundaryCase) =>
+    (results.get(entry)?.messages ?? []).filter(message => restrictedRules.has(message.ruleId ?? ''))
+  const labelled = groups.flatMap(([title, entries]) => entries.map(entry => [`${title} > ${entry.name}`, entry] as const))
+
+  describe('reports violations', () => {
+    it.each(labelled.filter(([, entry]) => entry.rules))('%s', (_name, entry) => {
+      const rules = entry.rules ?? []
+      const messages = restrictedMessages(entry)
+      expect(messages.map(message => message.ruleId).sort()).toEqual(expect.arrayContaining([...rules].sort()))
+      expect(messages.every(message => rules.includes(message.ruleId as RuleId))).toBe(true)
+      expect(messages.every(message => message.severity === 2)).toBe(true)
+      expect(messages.map(message => message.message).join('\n')).toContain(entry.hint ?? '')
     })
-  }
+  })
+
+  describe('allows code outside the rules', () => {
+    it.each(labelled.filter(([, entry]) => !entry.rules))('%s', (_name, entry) => {
+      expect(restrictedMessages(entry)).toEqual([])
+    })
+  })
 
   it('records every reviewed exception with a reason', () => {
     expect(configContent).toMatch(/featureImportExceptions = \[/)

@@ -28,11 +28,6 @@
       "count": 2
     }
   },
-  "src/components/auth/__tests__/ErrorMessage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 2
-    }
-  },
   "src/components/chat/__tests__/ChatConversations.test.tsx": {
     "testing-library/render-result-naming-convention": {
       "count": 1
@@ -91,6 +86,11 @@
     },
     "testing-library/no-node-access": {
       "count": 10
+    }
+  },
+  "src/components/common/__tests__/ErrorMessage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
     }
   },
   "src/components/common/__tests__/InlineSpinner.test.tsx": {
@@ -154,6 +154,9 @@
     }
   },
   "src/components/video/SharedCourseView.tsx": {
+    "jsx-a11y/media-has-caption": {
+      "count": 1
+    },
     "no-restricted-imports": {
       "count": 1
     }
@@ -288,14 +291,6 @@
       "count": 1
     }
   },
-  "src/lib/__tests__/architecture-boundaries.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 3
-    },
-    "vitest/valid-expect": {
-      "count": 4
-    }
-  },
   "src/lib/__tests__/cacheInvalidation.test.ts": {
     "vitest/expect-expect": {
       "count": 1
@@ -317,11 +312,6 @@
   "src/lib/document-logout.test.tsx": {
     "testing-library/no-node-access": {
       "count": 6
-    }
-  },
-  "src/pages/SharePage.tsx": {
-    "jsx-a11y/media-has-caption": {
-      "count": 1
     }
   },
   "src/pages/TeachingConnectPage.test.tsx": {
