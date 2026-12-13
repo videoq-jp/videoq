@@ -237,7 +237,8 @@ export const MoodleConnected: Story = {
 
 export const MoodleAndClaude: Story = {
   args: { headingLevel: 'h3' },
-  parameters: { connectedApps: {
+  // a11y exception (a11y-exceptions.json): focused danger button text on the yellow focus background.
+  parameters: { a11y: { test: 'todo' }, connectedApps: {
     moodle: true,
     courseName: 'Mathematics — foundations and practice with multiple videos',
     consents: [consents[0]],

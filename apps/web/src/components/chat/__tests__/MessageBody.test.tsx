@@ -39,14 +39,14 @@ describe('MessageBody', () => {
   })
   it('keeps small citation groups next to their own passages and counts only usable sources', () => {
     const sources = [source, { ...source, id: 2, start_time: '00:00:55' }, { ...source, id: 3, start_time: null }]
-    const { container } = render(<MessageBody answer={{ segments: [
+    render(<MessageBody answer={{ segments: [
       { text: 'Meeting.', sourceIds: [1, 1, 3, 99] },
       { text: '\n\nEarth.', sourceIds: [2] },
     ], sources }} onVideoNavigate={vi.fn()} />)
     const buttons = screen.getAllByRole('button')
     expect(buttons).toHaveLength(2)
     expect(buttons[0]).not.toHaveAttribute('aria-expanded')
-    expect(Array.from(container.querySelectorAll('p'), p => p.textContent)).toEqual(['Meeting. (0:10)', 'Earth. (0:55)'])
+    expect(screen.getAllByRole('paragraph').map(p => p.textContent)).toEqual(['Meeting. (0:10)', 'Earth. (0:55)'])
   })
   it('shows only the timestamp for visual evidence and seeks to the actual sampled frame', () => {
     const navigate = vi.fn()
@@ -77,7 +77,7 @@ describe('MessageBody', () => {
     const { container } = render(<MessageBody answer={{ segments: [{ text: '[1] [99] [-1] [1.5] `a[1]` [1](url)', sourceIds: [1, 99] }], sources: [source] }} onVideoNavigate={vi.fn()} />)
     expect(screen.getAllByRole('button')).toHaveLength(1)
     expect(container.textContent).toContain('[1] [99] [-1] [1.5] a[1] 1')
-    expect(container.querySelector('code')).toHaveTextContent('a[1]')
+    expect(screen.getByRole('code')).toHaveTextContent('a[1]')
   })
   it.each(['history', 'stream'])('renders Markdown with citations from %s', mode => {
     const saved: ChatAnswer = { segments: [
@@ -87,13 +87,13 @@ describe('MessageBody', () => {
     const streamed: ChatAnswer = { segments: [], sources: [source] }
     for (const part of answerParts(saved)) applyChatPart(streamed, part)
     const navigate = vi.fn()
-    const { container } = render(<MessageBody answer={mode === 'history' ? saved : streamed} onVideoNavigate={navigate} />)
+    render(<MessageBody answer={mode === 'history' ? saved : streamed} onVideoNavigate={navigate} />)
     expect(screen.getByRole('heading', { name: '比較' })).toBeInTheDocument()
-    expect(Array.from(container.querySelectorAll('strong'), n => n.textContent)).toEqual(['SIFT', 'ASIFT'])
+    expect(screen.getAllByRole('strong').map(n => n.textContent)).toEqual(['SIFT', 'ASIFT'])
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByRole('table')).toBeInTheDocument()
-    expect(container.querySelector('code')).toHaveTextContent('x < y')
-    expect(container.querySelector('em')).toHaveTextContent('特徴点')
+    expect(screen.getByRole('code')).toHaveTextContent('x < y')
+    expect(screen.getByRole('emphasis')).toHaveTextContent('特徴点')
     fireEvent.click(screen.getByRole('button'))
     expect(navigate).toHaveBeenCalledWith(7, '00:00:10')
   })
@@ -105,12 +105,12 @@ describe('MessageBody', () => {
     const streamed: ChatAnswer = { segments: [], sources: saved.sources }
     for (const part of answerParts(saved)) applyChatPart(streamed, part)
     const navigate = vi.fn()
-    const { container } = render(<MessageBody answer={mode === 'history' ? saved : streamed} onVideoNavigate={navigate} />)
-    expect(Array.from(container.querySelectorAll('strong'), node => node.textContent)).toEqual([
+    render(<MessageBody answer={mode === 'history' ? saved : streamed} onVideoNavigate={navigate} />)
+    expect(screen.getAllByRole('strong').map(node => node.textContent)).toEqual([
       'ASIFT（講座内の表記ではA-SIFT）', '「特徴点」',
     ])
-    expect(container.querySelectorAll('p')).toHaveLength(2)
-    expect(container.querySelector('code')).toHaveTextContent('**括弧（例）**は')
+    expect(screen.getAllByRole('paragraph')).toHaveLength(2)
+    expect(screen.getByRole('code')).toHaveTextContent('**括弧（例）**は')
     expect(screen.getAllByRole('button')).toHaveLength(2)
     fireEvent.click(screen.getAllByRole('button')[0])
     expect(navigate).toHaveBeenCalledWith(7, '00:00:10')

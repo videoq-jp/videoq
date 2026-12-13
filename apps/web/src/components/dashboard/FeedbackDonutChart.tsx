@@ -60,8 +60,9 @@ export function FeedbackDonutChart({ data }: FeedbackDonutChartProps) {
         </PieChart>
       </ResponsiveContainer>
       {data.bad > 0 && data.bad_reasons && (
-        <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-dns-14N-130 text-solid-gray-800">
-          <dt className="col-span-2 text-solid-gray-600">{t('dashboard.feedback.badReasons')}</dt>
+        <div className="mt-2 text-dns-14N-130 text-solid-gray-800">
+        <p className="text-solid-gray-600">{t('dashboard.feedback.badReasons')}</p>
+        <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
           {BAD_REASON_KEYS.filter(key => (data.bad_reasons?.[key] ?? 0) > 0).map(key => (
             <div key={key} className="contents">
               <dt>{t(`dashboard.feedback.reasons.${key}`)}</dt>
@@ -69,6 +70,7 @@ export function FeedbackDonutChart({ data }: FeedbackDonutChartProps) {
             </div>
           ))}
         </dl>
+        </div>
       )}
     </div>
   );

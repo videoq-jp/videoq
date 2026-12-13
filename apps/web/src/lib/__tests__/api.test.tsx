@@ -314,7 +314,10 @@ describe('ApiClient protocol adapters', () => {
     expect(authClientMock.changeEmail).toHaveBeenCalledWith({ newEmail: 'new@example.com', callbackURL: 'http://frontend.example.com/change-email' });
   });
 
-  it.each([false, true])('counts signup only on the new-user callback (new account: %s)', async newAccount => {
+  it.each([
+    { newAccount: false, callback: 'callbackURL', signupCompletions: 0, extraEvents: [] },
+    { newAccount: true, callback: 'newUserCallbackURL', signupCompletions: 2, extraEvents: ['email_signup_created', 'email_verified'] },
+  ] as const)('counts signup only on the new-user callback (new account: $newAccount)', async ({ newAccount, callback: callbackKey, signupCompletions, extraEvents }) => {
     const send = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubEnv('PROD', true);
     vi.stubGlobal('fetch', send);
@@ -327,16 +330,12 @@ describe('ApiClient protocol adapters', () => {
       const sentEvents = () => send.mock.calls.map(([, init]) => JSON.parse(init.body).event);
       expect(sentEvents()).toEqual(['landing_view', 'email_auth_started']);
       const callback = authClientMock.signIn.magicLink.mock.calls.at(-1)![0];
-      const destination = newAccount ? callback.newUserCallbackURL : callback.callbackURL;
+      const destination = callback[callbackKey];
       Object.defineProperty(window, 'location', { configurable: true, value: new URL(destination) });
-      if (newAccount) {
-        expect(new URL(destination).searchParams.get('next')).toBe(next);
-        completeSignupTracking('email');
-        completeSignupTracking('email');
-      }
-      expect(sentEvents()).toEqual(newAccount
-        ? ['landing_view', 'email_auth_started', 'email_signup_created', 'email_verified']
-        : ['landing_view', 'email_auth_started']);
+      // Only the new-user callback carries the original destination through signup verification.
+      expect(new URL(destination).searchParams.get('next')).toBe(newAccount ? next : null);
+      for (let i = 0; i < signupCompletions; i++) completeSignupTracking('email');
+      expect(sentEvents()).toEqual(['landing_view', 'email_auth_started', ...extraEvents]);
       expect(JSON.stringify(send.mock.calls)).not.toContain('owner@example.com');
     } finally {
       vi.unstubAllEnvs();
@@ -476,8 +475,8 @@ describe('ApiClient protocol adapters', () => {
       headers: { 'Content-Disposition': 'attachment; filename="chat.csv"' },
     }));
 
-    if (clickFails) await expect(client.exportChatHistoryCsv(1)).rejects.toThrow('Download blocked');
-    else await client.exportChatHistoryCsv(1);
+    const outcome = client.exportChatHistoryCsv(1).then(() => 'downloaded', (error: unknown) => (error as Error).message);
+    await expect(outcome).resolves.toBe(clickFails ? 'Download blocked' : 'downloaded');
 
     expect(fetchMock).toHaveBeenCalledWith(
       `${BASE_URL}/chat/courses/1/history.csv`,

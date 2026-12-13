@@ -1,4 +1,7 @@
 import reactRefresh from 'eslint-plugin-react-refresh'
+import jsxA11y from 'eslint-plugin-jsx-a11y'
+import vitest from '@vitest/eslint-plugin'
+import testingLibrary from 'eslint-plugin-testing-library'
 import { workspaceConfig } from '../../eslint.shared.mjs'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
@@ -179,6 +182,39 @@ export default defineConfig([
         { selector: 'CallExpression[callee.name="require"]', message: 'Application workflows cannot load external implementations.' },
         ...uncheckedJsonCasts,
       ],
+    },
+  },
+  {
+    // Controls must expose a role and an accessible name (#2035).
+    // Existing violations are recorded in eslint-suppressions.json; new ones fail.
+    files: ['src/**/*.tsx', '.storybook/**/*.tsx'],
+    extends: [jsxA11y.flatConfigs.recommended],
+    rules: {
+      // A scrolling group of suggestion chips must be keyboard scrollable (axe scrollable-region-focusable).
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'group'] }],
+    },
+  },
+  {
+    files: ['**/__tests__/**/*.{ts,tsx}', '**/*.{test,spec}.{ts,tsx}'],
+    ignores: ['e2e/**'],
+    plugins: { vitest },
+    extends: [testingLibrary.configs['flat/react']],
+    rules: {
+      ...vitest.configs.recommended.rules,
+      'vitest/expect-expect': 'error',
+      'vitest/no-conditional-in-test': 'error',
+      'testing-library/prefer-screen-queries': 'error',
+    },
+  },
+  {
+    // Prefer role/label queries over class or DOM-structure selectors (#2036).
+    // Allowed exceptions are documented in TESTING.md; mark them with an eslint-disable comment and a reason.
+    files: ['**/__tests__/**/*.{ts,tsx}', '**/*.{test,spec}.{ts,tsx}', '**/*.stories.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['warn', {
+        selector: 'MemberExpression[property.name=/^querySelector(All)?$/]',
+        message: 'Use getByRole/getByLabelText. See apps/web/TESTING.md for allowed querySelector exceptions (e.g. <video>, <canvas>, third-party markup).',
+      }],
     },
   },
   {

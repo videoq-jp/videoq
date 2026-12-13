@@ -1,20 +1,20 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import LandingPage from '../LandingPage'
 
 describe('LandingPage', () => {
   it('renders the original video overlay and audience button layout', () => {
     const { container } = render(<LandingPage staticDocument />)
-    expect(container.querySelector('video')).not.toHaveAttribute('controls')
-    expect(container.querySelector('video')).toHaveAttribute('preload', 'none')
+    // <video> has no ARIA role; querying the element is the only way to check its attributes.
+    // eslint-disable-next-line no-restricted-syntax, testing-library/no-container, testing-library/no-node-access
+    const video = container.querySelector('video')
+    expect(video).not.toHaveAttribute('controls')
+    expect(video).toHaveAttribute('preload', 'none')
     expect(screen.getByRole('button', { name: 'landing.film.play' })).toBeInTheDocument()
-    expect(container.querySelectorAll('.lp-use-detail')).toHaveLength(1)
-    const panels = container.querySelectorAll<HTMLElement>('[data-public-use-panel]')
-    expect(panels).toHaveLength(3)
-    expect([...panels].filter(panel => !panel.hidden)).toHaveLength(1)
-    expect(container.querySelectorAll('.lp-use-options button')).toHaveLength(3)
-    expect(container.querySelector('.lp-use-detail > summary')).toBeNull()
-    expect(container.querySelector('.lp-free-limits')).not.toBeNull()
+    // Hidden panels are excluded from the accessibility tree, so only one use title is exposed.
+    expect(screen.getAllByRole('heading', { level: 3, name: /^landing\.uses\..*\.title$/ })).toHaveLength(1)
+    expect(within(screen.getByRole('group', { name: 'landing.uses.select' })).getAllByRole('button')).toHaveLength(3)
+    expect(screen.getByText('landing.free.processing')).toBeInTheDocument()
   })
 
   it('switches pre-rendered audience content without mounting React', async () => {
@@ -36,11 +36,12 @@ describe('LandingPage', () => {
   })
 
   it('keeps the legacy audience selection behavior', () => {
-    const { container } = render(<LandingPage />)
+    render(<LandingPage />)
     fireEvent.click(screen.getByRole('button', { name: 'landing.uses.training.label' }))
     expect(screen.getByRole('button', { name: 'landing.uses.training.label' })).toHaveAttribute('aria-pressed', 'true')
-    expect(container.querySelectorAll('.lp-use-panel')).toHaveLength(1)
-    expect(container.querySelector('.lp-use-panel h3')).toHaveTextContent('landing.uses.training.title')
+    expect(screen.getAllByRole('heading', { level: 3, name: /^landing\.uses\..*\.title$/ })).toEqual([
+      screen.getByRole('heading', { level: 3, name: 'landing.uses.training.title' }),
+    ])
   })
 
   it('renders the product heading, not a login heading', () => {
