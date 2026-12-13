@@ -3,13 +3,13 @@ import { expect, waitFor, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
 import App from './App';
 import i18n from './i18n/config';
-import { authFixtures } from '../.storybook/fixtures/auth';
-import { detailVideo, course, libraryVideos } from '../.storybook/fixtures/detail';
-import { consents } from '../.storybook/fixtures/connectedApps';
-import { tagPage, integrationApiKeys } from '../.storybook/fixtures/api';
-import { success, trpcQuery } from '../.storybook/mocks/network';
-import { installUploadFixture } from '../.storybook/mocks/videoUpload';
-import { landingMedia } from '../.storybook/mocks/landingMedia';
+import { authFixtures } from '@fixtures/auth';
+import { detailVideo, course, libraryVideos } from '@fixtures/detail';
+import { consents } from '@fixtures/connectedApps';
+import { tagPage, integrationApiKeys } from '@fixtures/api';
+import { success, trpcQuery } from '@mocks/network';
+import { installUploadFixture } from '@mocks/videoUpload';
+import { landingMedia } from '@mocks/landingMedia';
 import { GUIDE_CATALOG } from './lib/guideCatalog';
 
 // Full router + shells, rather than isolated page fragments. This catalog covers

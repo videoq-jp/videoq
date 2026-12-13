@@ -2,9 +2,9 @@ import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { Mock } from 'vitest';
 import type { QaQuestion, QaReply } from '@videoq/trpc';
-import { CourseQaPanel } from '../CourseQaPanel';
-import type { CourseQaPresentation } from '../CourseQaPanel';
-import { CourseLearningDetails } from '../../CourseLearningDetails';
+import { CourseQaPanel } from '@/components/video/qa/CourseQaPanel';
+import type { CourseQaPresentation } from '@/components/video/qa/CourseQaPanel';
+import { CourseLearningDetails } from '@/components/video/CourseLearningDetails';
 
 const question: QaQuestion = {
   id: '11111111-1111-4111-8111-111111111111', title: 'Rotation order', body: 'Why does order matter?',

@@ -3,7 +3,7 @@ import { userFixture } from '@test/fixtures'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
-import PricingPage from '../PricingPage'
+import PricingPage from '@/pages/PricingPage'
 import { mockLocationAssign } from '@/__tests__/helpers/locationAssign'
 
 const getPlans = trpcMock('billing.plans')

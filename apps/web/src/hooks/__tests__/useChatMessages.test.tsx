@@ -1,11 +1,11 @@
 import { expectConsoleError } from '@test/console'
 import { trpcMock } from '@test/trpc'
 import { chatAnswerText } from "@videoq/trpc/chat";
-import type { Message } from "../useChatMessages";
+import type { Message } from "@/hooks/useChatMessages";
 const messageText = (message: Message | undefined) => message?.role === "assistant" ? chatAnswerText(message.answer) : message?.content;
 const answerOf = (message: Message | undefined) => message?.role === "assistant" ? message.answer : undefined;
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { useChatMessages } from '../useChatMessages'
+import { useChatMessages } from '@/hooks/useChatMessages'
 import { apiClient } from '@/lib/api'
 import type { ChatSource, ChatStreamEvent } from '@videoq/trpc/chat'
 import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo'

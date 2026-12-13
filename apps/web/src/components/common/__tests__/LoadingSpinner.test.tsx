@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { LoadingSpinner } from '../LoadingSpinner'
+import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 
 describe('LoadingSpinner', () => {
   it('should render spinner', () => {

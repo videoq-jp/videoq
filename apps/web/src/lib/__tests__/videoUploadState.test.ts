@@ -6,7 +6,7 @@ import {
   uploadReducer,
   type UploadAction,
   type UploadState,
-} from '../videoUploadState';
+} from '@/lib/videoUploadState';
 
 const run = (actions: UploadAction[], from: UploadState = initialUploadState) => actions.reduce(uploadReducer, from);
 const sizes = { before: 100, after: 40 };

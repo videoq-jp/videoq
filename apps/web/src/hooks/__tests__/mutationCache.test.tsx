@@ -5,10 +5,10 @@ import type { Video } from '@videoq/trpc';
 import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { trpc } from '@/lib/trpc';
 import { courseFixture, courseListItemFixture } from '@test/fixtures';
-import { useVideoEditing } from '../useVideoEditing';
-import { useTags } from '../useTags';
-import { useAddVideosToCourseMutation, useVideoCourseDetailMutations } from '../useVideoCourseDetailData';
-import { useCreateVideoCourseMutation, useReorderVideoCoursesMutation } from '../useVideoCoursesPageData';
+import { useVideoEditing } from '@/hooks/useVideoEditing';
+import { useTags } from '@/hooks/useTags';
+import { useAddVideosToCourseMutation, useVideoCourseDetailMutations } from '@/hooks/useVideoCourseDetailData';
+import { useCreateVideoCourseMutation, useReorderVideoCoursesMutation } from '@/hooks/useVideoCoursesPageData';
 
 function seedCache(client: QueryClient, keys: QueryKey[]) {
   for (const key of keys) client.setQueryData(key, { cached: true });

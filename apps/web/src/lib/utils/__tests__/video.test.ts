@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getStatusChipColor, getStatusLabel, formatDate, timeStringToSeconds, isInProgress, getVideoDisplayStatus, type DisplayVideoStatus } from '../video'
+import { getStatusChipColor, getStatusLabel, formatDate, timeStringToSeconds, isInProgress, getVideoDisplayStatus, type DisplayVideoStatus } from '@/lib/utils/video'
 import en from '@/i18n/locales/en/translation.json'
 import ja from '@/i18n/locales/ja/translation.json'
 

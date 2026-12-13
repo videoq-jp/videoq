@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { VideoUploadModal } from '../VideoUploadModal'
+import { VideoUploadModal } from '@/components/video/VideoUploadModal'
 import { useVideoUpload } from '@/hooks/useVideoUpload'
 
 vi.mock('@/hooks/useTags', () => ({
@@ -13,7 +13,7 @@ vi.mock('@/hooks/useVideoUpload', () => ({
   useVideoUpload: vi.fn(),
 }))
 
-vi.mock('../VideoUploadFormFields', () => ({
+vi.mock('@/components/video/VideoUploadFormFields', () => ({
   VideoUploadFormFields: (props: any) => (
     <div data-testid="file-fields" data-progress={props.progress}>file fields</div>
   ),

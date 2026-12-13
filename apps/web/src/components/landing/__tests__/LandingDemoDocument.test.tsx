@@ -1,6 +1,6 @@
 import { fireEvent, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LandingDemoVideo } from '../LandingDemoVideo';
+import { LandingDemoVideo } from '@/components/landing/LandingDemoVideo';
 
 it('preserves play, blocked playback, failure and retry on static markup', async () => {
   const host = document.createElement('div');
@@ -9,7 +9,7 @@ it('preserves play, blocked playback, failure and retry on static markup', async
   const playMedia = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   const loadMedia = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
   try {
-    await import('../../../public-document');
+    await import('@/public-document');
     const video = host.querySelector('video')!;
     const play = host.querySelector<HTMLButtonElement>('[data-public-video-play]')!;
     const error = host.querySelector<HTMLElement>('[data-public-video-error]')!;

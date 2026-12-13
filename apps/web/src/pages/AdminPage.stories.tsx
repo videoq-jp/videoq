@@ -4,8 +4,8 @@ import type { AdminUser } from '@/lib/api';
 import i18n from '@/i18n/config';
 import { APP_CONTAINER_CLASS } from '@/components/layout/layoutTokens';
 import AdminPage from './AdminPage';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { failure, pending, success, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { failure, pending, success, trpcMutation, trpcQuery } from '@mocks/network';
 
 const bob: AdminUser = {
   id: 'bob', username: 'Bob', email: 'bob@example.test', is_active: true,

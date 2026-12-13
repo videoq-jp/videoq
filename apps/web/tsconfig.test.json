@@ -6,7 +6,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@test/*": ["./test/*"],
-      "@fixtures/*": ["./.storybook/fixtures/*"]
+      "@fixtures/*": ["./.storybook/fixtures/*"],
+      "@mocks/*": ["./.storybook/mocks/*"]
     }
   },
   "include": [

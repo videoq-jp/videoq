@@ -3,8 +3,8 @@ import { CourseOverviewView } from './CourseOverviewView';
 import { PANEL_TAB_ICONS } from './ViewerTabIcons';
 import { PanelTabsView } from './PanelTabsView';
 
-import type { PanelTab } from '../../lib/video/viewer-tabs';
-export type { PanelTab } from '../../lib/video/viewer-tabs';
+import type { PanelTab } from '@/lib/video/viewer-tabs';
+export type { PanelTab } from '@/lib/video/viewer-tabs';
 
 
 export function PanelTabs({ tabs, activeTab, idPrefix, onChange, label }: {

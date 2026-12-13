@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import LegalPage from '../LegalPage'
+import LegalPage from '@/pages/LegalPage'
 
 describe('LegalPage', () => {
   it('renders terms of service', () => {

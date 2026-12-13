@@ -2,7 +2,7 @@ import { trpcMock } from '@test/trpc'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import type { VideoStatusCounts } from '@videoq/trpc'
 
-import { useVideoStatusCounts, EMPTY_VIDEO_STATUS_COUNTS } from '../useVideoStats'
+import { useVideoStatusCounts, EMPTY_VIDEO_STATUS_COUNTS } from '@/hooks/useVideoStats'
 
 describe('useVideoStatusCounts', () => {
   it('reads server-side status totals through tRPC', async () => {

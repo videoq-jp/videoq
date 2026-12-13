@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { englishVideo, longVideo, mediaHandlers, mixedVideos, uploadedVideo, youtubeVideo } from '../../../.storybook/fixtures/videos';
-import { manyTags } from '../../../.storybook/fixtures/tags';
+import { englishVideo, longVideo, mediaHandlers, mixedVideos, uploadedVideo, youtubeVideo } from '@fixtures/videos';
+import { manyTags } from '@fixtures/tags';
 import { VideoList } from './VideoList';
 
 const meta = {

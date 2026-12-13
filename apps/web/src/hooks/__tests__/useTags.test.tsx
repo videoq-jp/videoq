@@ -10,8 +10,8 @@ const trpcApi = vi.hoisted(() => ({
   updateTag: vi.fn(),
 }))
 
-import { useTags } from '../useTags'
-import { useRenameTag } from '../useRenameTag'
+import { useTags } from '@/hooks/useTags'
+import { useRenameTag } from '@/hooks/useRenameTag'
 
 const tag = (fields: Partial<Tag> & Pick<Tag, 'id' | 'name' | 'color'>): Tag => ({
   created_at: '2023-01-01',

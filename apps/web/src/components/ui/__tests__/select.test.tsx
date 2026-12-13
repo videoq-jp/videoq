@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Dialog, useDialog } from '../dialog'
+import { Dialog, useDialog } from '@/components/ui/dialog'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../select'
+} from '@/components/ui/select'
 
 function DialogSelectHarness() {
   const dialog = useDialog({ open: true, onOpenChange: () => {} })

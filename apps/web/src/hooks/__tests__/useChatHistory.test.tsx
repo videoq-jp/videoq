@@ -1,7 +1,7 @@
 import { trpcMock } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { apiClient, ApiError } from '@/lib/api';
-import { useChatHistory } from '../useChatHistory';
+import { useChatHistory } from '@/hooks/useChatHistory';
 const history = { data: [], meta: { total: 0, limit: 100, offset: 0 } };
 afterEach(() => vi.restoreAllMocks());
 it('pauses private reads and CSV export until admission resumes', async () => {

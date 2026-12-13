@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { uploadPreparedFile, type FileUploadDependencies } from '../../application/file-upload';
+import { uploadPreparedFile, type FileUploadDependencies } from '@/application/file-upload';
 
 function fixture(multipart?: { partSize: number }) {
   return {

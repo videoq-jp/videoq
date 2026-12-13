@@ -104,4 +104,4 @@ export function formatDate(
 }
 
 // Compatibility export for callers of the video utility module.
-export { timeStringToSeconds } from '../video/timestamp';
+export { timeStringToSeconds } from '@/lib/video/timestamp';

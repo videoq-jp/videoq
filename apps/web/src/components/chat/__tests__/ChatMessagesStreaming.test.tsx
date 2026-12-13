@@ -3,8 +3,8 @@ import { render } from '@testing-library/react'
 import { plainChatAnswer } from '@videoq/trpc/chat'
 import type { Message } from '@/hooks/useChatMessages'
 import * as parser from '@/lib/chat/parseMessageContent'
-import { ChatMessagesView } from '../ChatMessagesView'
-import { loadMessageBody } from '../loadMessageBody'
+import { ChatMessagesView } from '@/components/chat/ChatMessagesView'
+import { loadMessageBody } from '@/components/chat/loadMessageBody'
 
 vi.mock('@/lib/chat/parseMessageContent', { spy: true })
 

@@ -1,1 +1,1 @@
-export * from '../../application/transcript';
+export * from '@/application/transcript';

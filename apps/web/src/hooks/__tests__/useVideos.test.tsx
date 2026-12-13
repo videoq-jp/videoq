@@ -4,8 +4,8 @@ import { courseFixture, userFixture, videoFixture } from '@test/fixtures'
 const recovery = { automatic_retry_pending: null, automatic_attempts: 0, manual_attempts_remaining: 5, manual_retry_available_at: null }
 import { focusManager } from '@tanstack/react-query'
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { useVideos, useVideo } from '../useVideos'
-import { useVideoCourseDetailQuery } from '../useVideoCourseDetailData'
+import { useVideos, useVideo } from '@/hooks/useVideos'
+import { useVideoCourseDetailQuery } from '@/hooks/useVideoCourseDetailData'
 
 const listVideos = trpcMock('videos.list')
 const getVideo = trpcMock('videos.get')

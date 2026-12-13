@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import VideoLibraryPage from '../VideoLibraryPage'
+import VideoLibraryPage from '@/pages/VideoLibraryPage'
 
 // Keep the tag modal, useTags, and query client real to exercise their lifecycle.
 vi.mock('@/hooks/useVideos', () => ({

@@ -3,7 +3,7 @@ import en from '@/i18n/locales/en/translation.json'
 import ja from '@/i18n/locales/ja/translation.json'
 import { fetchJsonResponse } from '@/lib/jsonFetch'
 import { parseServicePause, reportServicePause } from '@/lib/servicePause'
-import { ServicePauseBanner } from '../ServicePauseBanner'
+import { ServicePauseBanner } from '@/components/common/ServicePauseBanner'
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { analytics, emptyAnalytics, manyDays } from '../../../.storybook/fixtures/dashboard';
+import { analytics, emptyAnalytics, manyDays } from '@fixtures/dashboard';
 import { AnalyticsDashboard } from './AnalyticsDashboard';
 
 const meta = {

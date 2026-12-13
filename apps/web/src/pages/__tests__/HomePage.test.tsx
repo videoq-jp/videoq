@@ -1,7 +1,7 @@
 import { trpcFailure, trpcMock } from '@test/trpc'
 import { chatHistoryItemFixture, courseListItemFixture, userFixture, videoFixture } from '@test/fixtures'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import HomePage from '../HomePage'
+import HomePage from '@/pages/HomePage'
 import { useI18nNavigate } from '@/lib/i18n'
 
 const mockUseVideoStatusCounts = vi.hoisted(() => vi.fn())

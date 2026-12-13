@@ -1,4 +1,4 @@
-import { oauthAuthorizeResumeUrl, OAUTH_AUTHORIZE_PATH } from '../oauthResume'
+import { oauthAuthorizeResumeUrl, OAUTH_AUTHORIZE_PATH } from '@/lib/oauthResume'
 
 describe('oauthAuthorizeResumeUrl', () => {
   it('resumes a signed authorize query', () => {

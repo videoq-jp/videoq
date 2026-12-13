@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
 import { expect, fn } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { englishTags, longTag, manyTags, tags } from '../../../.storybook/fixtures/tags';
+import { englishTags, longTag, manyTags, tags } from '@fixtures/tags';
 import { TagSelector } from './TagSelector';
 
 function SelectorExample(args: ComponentProps<typeof TagSelector>) {

@@ -10,7 +10,7 @@ it('operates the shared static masthead without mounting React', async () => {
   host.insertAdjacentHTML('beforeend', '<fieldset data-pricing-interval><input type="radio" name="billing-interval" value="year" checked><input type="radio" name="billing-interval" value="month"></fieldset>');
   document.body.append(host);
   try {
-    await import('../../public-document');
+    await import('@/public-document');
     expect(host.querySelector('.site-header-logo')).not.toBeNull();
     const menu = host.querySelector<HTMLButtonElement>('[data-public-header-toggle="menu"]')!;
     const language = host.querySelector<HTMLButtonElement>('[data-public-header-toggle="language"]')!;

@@ -1,4 +1,4 @@
-import { DEFAULT_COPY, resolveFirstByteCopy } from '../pageCopy'
+import { DEFAULT_COPY, resolveFirstByteCopy } from '@/lib/pageCopy'
 import {
   absoluteUrl,
   hreflangEntries,
@@ -9,7 +9,7 @@ import {
   pageMetaKey,
   serializeJsonLd,
   withQueryAndHash,
-} from '../seo'
+} from '@/lib/seo'
 
 describe('isNoindexPath', () => {
   it('keeps the marketing homepage indexable', () => {

@@ -1,1 +1,1 @@
-export * from '../../application/message-content';
+export * from '@/application/message-content';

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { ErrorMessage } from '../ErrorMessage'
+import { ErrorMessage } from '@/components/common/ErrorMessage'
 
 describe('ErrorMessage', () => {
   it('should render error message when message is provided', () => {

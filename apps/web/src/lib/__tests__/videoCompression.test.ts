@@ -1,6 +1,6 @@
-import { compressVideo, supportsVideoCompression } from '../videoCompression';
+import { compressVideo, supportsVideoCompression } from '@/lib/videoCompression';
 import { compressionEncoding, compressionStorageEstimate } from '@/application/video-compression';
-import { compressionDimensions, COMPRESSION_DIRECTORY } from '../videoCompressionSettings';
+import { compressionDimensions, COMPRESSION_DIRECTORY } from '@/lib/videoCompressionSettings';
 
 class FakeWorker {
   static current: FakeWorker;

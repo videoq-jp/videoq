@@ -1,6 +1,6 @@
 import { fireEvent, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DocumentNavigation } from '../components/layout/DocumentNavigation';
+import { DocumentNavigation } from '@/components/layout/DocumentNavigation';
 import { initializeDocumentLogout } from './document-logout';
 
 it('preserves authenticated controls, prevents duplicate logout and permits retry', async () => {

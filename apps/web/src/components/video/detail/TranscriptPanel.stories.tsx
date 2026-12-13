@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { filterTranscriptSegments, parseSrtTranscript } from '@/lib/transcript/srt';
-import { detailVideo, englishVideo, longText, segments, transcript } from '../../../../.storybook/fixtures/detail';
+import { detailVideo, englishVideo, longText, segments, transcript } from '@fixtures/detail';
 import { TranscriptPanel } from './TranscriptPanel';
 
 const label = (key: string) => i18n.t(`videos.detail.${key}`);

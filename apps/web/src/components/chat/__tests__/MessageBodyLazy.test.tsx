@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { plainChatAnswer } from '@videoq/trpc/chat'
-import { MessageBody } from '../MessageBody'
+import { MessageBody } from '@/components/chat/MessageBody'
 
 describe('MessageBody on-demand renderer', () => {
   it('shows the answer text in the message frame until Markdown and KaTeX have loaded', { timeout: 20000 }, async () => {

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { fireEvent, render, screen } from '@testing-library/react'
-import LandingPage from '../LandingPage'
+import LandingPage from '@/pages/LandingPage'
 
 describe('LandingPage', () => {
   it('renders the original video overlay and audience button layout', () => {
@@ -22,7 +22,7 @@ describe('LandingPage', () => {
     host.innerHTML = renderToStaticMarkup(<LandingPage staticDocument />)
     document.body.append(host)
     try {
-      await import('../../public-document')
+      await import('@/public-document')
       const options = host.querySelectorAll<HTMLButtonElement>('[data-public-use]')
       for (const option of options) {
         fireEvent.click(option.querySelector('span')!)

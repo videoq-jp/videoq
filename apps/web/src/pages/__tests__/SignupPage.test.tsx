@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import SignupPage from '../SignupPage';
+import SignupPage from '@/pages/SignupPage';
 it('offers email link signup without password fields', () => {
   render(<SignupPage />);
   expect(screen.getByText('auth.signup.title')).toBeInTheDocument();

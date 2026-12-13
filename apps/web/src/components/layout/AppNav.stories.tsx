@@ -5,8 +5,8 @@ import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { http, HttpResponse } from 'msw';
 import { removeLocalePrefix } from '@/lib/i18n';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { pending, restPost } from '../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { pending, restPost } from '@mocks/network';
 import { AppNav } from './AppNav';
 
 const logout = fn();
