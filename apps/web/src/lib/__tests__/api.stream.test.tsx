@@ -15,6 +15,7 @@ vi.mock('@/lib/auth-client', () => ({
 
 import { apiClient } from '@/lib/api'
 import { TRPC_UNAUTHORIZED_EVENT } from '@/lib/trpc'
+import { SERVICE_PAUSE_EVENT } from '@/lib/servicePause'
 import i18n from '@/i18n/config'
 
 // Helper: each entry is a complete SSE event.
@@ -166,6 +167,24 @@ describe('apiClient.chatStream', () => {
     await expect(collectStreamEvents({
       messages: [{ role: 'user', content: '' }],
     })).rejects.toThrow()
+  })
+
+  it('announces a chat kill switch 503 and rejects the stream', async () => {
+    const listener = vi.fn()
+    window.addEventListener(SERVICE_PAUSE_EVENT, listener)
+    try {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { code: 'FEATURE_PAUSED', message: 'stopped', details: { feature: 'chat' } } }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      await expect(collectStreamEvents({ messages: [{ role: 'user', content: 'hi' }] })).rejects.toThrow()
+      expect(listener).toHaveBeenCalledTimes(1)
+      expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ kind: 'feature', feature: 'chat' })
+    } finally {
+      window.removeEventListener(SERVICE_PAUSE_EVENT, listener)
+    }
   })
 
   it('reports an unauthorized stream without signing out the current session', async () => {
