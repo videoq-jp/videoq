@@ -25,7 +25,7 @@ import type {
   ChatQuestionAuthor,
   CreateChatLogInput,
 } from "../contracts/chat-repository";
-import { checkedLtiSubject } from "../../features/lti/identity";
+import { checkedLtiSubject } from "../../shared/lti-identity";
 import { toUtcIso } from "../../shared/datetime";
 import { nativeCourseExternalAccess } from "./course-access";
 const now = sql<string>`strftime('%Y-%m-%dT%H:%M:%f','now')||'000Z'`;

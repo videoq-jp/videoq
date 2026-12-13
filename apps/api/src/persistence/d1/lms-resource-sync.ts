@@ -1,3 +1,4 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
 import {
   and,
   or,
@@ -63,7 +64,6 @@ import type {
   LmsResource,
   LmsResourceSyncRepository,
 } from "../contracts/lms-resource-repository";
-import { LmsSyncError } from "../../features/lms/resource";
 import {
   buildPendingUploadFileKey,
   fileExtension,

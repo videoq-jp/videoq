@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { resourceManifestSchema } from "./resource";
+import { resourceManifestSchema } from './resource';
 import { toolClientAssertion, type ToolKeyEnvironment } from "../lti/tool-keys";
 import { lmsIdentity, materialsServiceSchema, materialsAccessResponse, type MaterialsService } from './contracts';
 import { materialsSnapshotIssues, MAX_MATERIAL_VIDEOS, MAX_MATERIAL_COURSE_ENTRIES } from '../../domain/lms/materials-snapshot-policy';

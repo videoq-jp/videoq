@@ -1,3 +1,5 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
+import type { ResourceManifest } from '../../domain/lms/lms-resource';
 import {
   sceneEmbeddings,
   ltiCredentials,
@@ -47,10 +49,6 @@ import {
   refundUnconfirmedUpload,
 } from "./storage-quota";
 import { activeLmsOwner } from "./lms-owner-policy";
-import {
-  LmsSyncError,
-  type ResourceManifest,
-} from "../../features/lms/resource";
 import type { Bindings } from "../../types/bindings";
 import { buildJobMessage, JOB_TRANSCRIBE_VIDEO } from "../../lib/job-message";
 import { insertJobTask } from "./external-task-repository";

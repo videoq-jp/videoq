@@ -1,3 +1,4 @@
+import { sha256Hex } from '../src/shared/crypto';
 import pg from 'pg';
 import { Hono } from 'hono';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,6 @@ import { provisionLmsInstallation, provisionLmsServiceInstallation } from '../sr
 import { prepareTeacherFixture, syncTeacherFixture as syncLmsResource } from './helpers/teaching-fixture';
 import { lmsRoutes } from '../src/features/lms/routes';
 import { privacySubject } from '../src/features/lms/privacy-data';
-import { digest } from '../src/features/lti/store';
 import { toolJwks } from '../src/features/lti/tool-keys';
 import { MaterialsClient } from '../src/features/lms/connector-client';
 import { createMemoryRateLimitBackend } from '../src/lib/rate-limit';
@@ -117,8 +117,8 @@ const fileManifest = resourceManifestSchema.parse({ contextId, resourceLinkId: a
     const connector = connectors[index], bytes = JSON.stringify(body), now = Math.floor(Date.now() / 1000);
     const token = await new SignJWT({ iss: connector.issuer, sub: connector.clientId,
       aud: 'https://api.example/api/lms/native/' + operation, deploymentId: connector.deploymentId,
-      subject: actor, contextId, resourceLinkId: entry, sessionId: await digest(JSON.stringify([connector.id, actor])),
-      sessionStartedAt: started, sessionExpiresAt: started + 3500, bodySha256: await digest(bytes),
+      subject: actor, contextId, resourceLinkId: entry, sessionId: await sha256Hex(JSON.stringify([connector.id, actor])),
+      sessionStartedAt: started, sessionExpiresAt: started + 3500, bodySha256: await sha256Hex(bytes),
       locale: 'en', version: 1, iat: now, exp: now + 60, jti: crypto.randomUUID(),
     }).setProtectedHeader({ alg: 'RS256', kid: 'connector-key', typ: 'videoq-native+jwt' }).sign(keys[signingIndex].privateKey);
     return app.request('https://api.example/api/lms/native/' + operation, { method: 'POST',

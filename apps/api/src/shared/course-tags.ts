@@ -1,9 +1,9 @@
+import { sha256Hex as digest } from './crypto';
 import { MAX_COURSE_TAGS, type CourseTagCommand } from '../application/course-tags';
 import {z} from 'zod';
 import {tagColorSchema} from '@videoq/trpc';
 import { asApiError } from './errors';
 import * as policy from '../features/course-tags/policy';
-import {digest} from '../features/lti/store';
 import type {CourseTagScope,CourseTag} from '../persistence/contracts/course-tag-repository';
 const name = z.string().trim().min(1).max(50).refine(value => [...value].every(char => char.charCodeAt(0) > 31 && char.charCodeAt(0) !== 127));
 const operation = { operationId: z.uuid() };

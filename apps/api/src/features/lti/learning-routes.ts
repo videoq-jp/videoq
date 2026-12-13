@@ -1,3 +1,4 @@
+import { sha256Hex, randomSecret } from '../../shared/crypto';
 import { historyForCourse, exportHistoryCsv } from '../../integrations/chat-history';
 import { Hono, type Context } from "hono";
 import { streamSSE } from "hono/streaming";
@@ -16,12 +17,12 @@ import { mountLtiConversations } from "./conversation-routes";
 import { mountLtiManagement } from "./management-routes";
 import { mountLtiTags } from "./tag-routes";
 import { mountLtiReports } from "./report-routes";
-import { ltiSubjectKey } from "./identity";
+import { ltiSubjectKey } from "../../shared/lti-identity";
 import { ltiSessionProof } from "./data-lock";
 import { learningMaterials, prepareLearningChat, authorizeLearningCourse, readLearningTranscript,
   issueLearningFeedback, readLearningHistory, updateLearningFeedback, completeLearningChat,
   ownerLearningHistoryAvailable } from "./learning-service";
-import { digest, randomSecret, readCredential, recordScopeVideos, putLtiFeedback } from "./store";
+import { readCredential, recordScopeVideos, putLtiFeedback } from "./store";
 import type { LearningAuthorization } from "./session-authorization";
 
 export type LearningRefusal = (c: Context<AppEnv>, status?: 400 | 401 | 403) => Response;
@@ -47,7 +48,7 @@ export function mountLearningRoutes(ltiRoutes: Hono<AppEnv>, authorize: Learning
   async function feedbackReference(c: Context<AppEnv>, sessionHash: string, courseId: number, logId: number | null) {
     return issueLearningFeedback(logId, {
       newId: randomSecret,
-      save: async (id, log) => { await putLtiFeedback(c.env, await digest(id), sessionHash, courseId, log); },
+      save: async (id, log) => { await putLtiFeedback(c.env, await sha256Hex(id), sessionHash, courseId, log); },
     });
   }
 
@@ -206,7 +207,7 @@ export function mountLearningRoutes(ltiRoutes: Hono<AppEnv>, authorize: Learning
     const result = await updateLearningFeedback(access, input.data.feedbackId, input.data.feedback, {
       reference: async id => {
         const parsed = z.object({ sessionHash: z.string(), courseId: z.number().int().positive(), logId: z.number().int().positive() })
-          .safeParse(await readCredential(c.env, await digest(id), "lti-feedback"));
+          .safeParse(await readCredential(c.env, await sha256Hex(id), "lti-feedback"));
         return parsed.success ? parsed.data : null;
       },
       current: () => currentContext(access, c.env),

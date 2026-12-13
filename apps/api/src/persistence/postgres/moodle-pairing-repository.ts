@@ -1,3 +1,5 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
+import { sha256Hex as digest } from '../../shared/crypto';
 import { pairingMaterialsUnavailable, pairingSupportsReplay, pairingCanReplay, matchingPairingPayload, pairingConnectionConflict, pairingInstallationFields, pairingSyncTokenHash, pairingExpiry } from '../../domain/lms/pairing-exchange';
 import { pairingBooleanLogic } from '../../domain/lms/pairing-exchange';
 import {and,eq,gt} from 'drizzle-orm';
@@ -5,9 +7,7 @@ import {withDb} from '../../db/pool';
 import {lmsInstallations,ltiCredentials,users} from '../../db/schema';
 import {activeLmsOwner} from './lms-owner-policy';
 import {ensureToolKeys} from './tool-keys';
-import {digest} from '../../features/lti/store';
 import {ltiMaterialsEnabled} from '../../features/lti/config';
-import {LmsSyncError} from '../../features/lms/resource';
 import {pairingPayloadSchema,requireProof} from '../../shared/moodle-pairing-policy';
 import type {Bindings} from '../../types/bindings';
 import type {MoodlePairingRepository} from '../contracts/moodle-pairing-repository';

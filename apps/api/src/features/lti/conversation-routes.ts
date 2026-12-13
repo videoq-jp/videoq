@@ -6,7 +6,7 @@ import type { AppEnv } from '../../types/bindings';
 import { asApiError, toErrorBody } from '../../shared/errors';
 import { listConversations, getConversation, deleteConversation } from '../../integrations/conversations';
 import { ConversationNotFoundError } from '../../repositories/conversation-repository';
-import { ltiSubjectKey } from './identity';
+import { ltiSubjectKey } from '../../shared/lti-identity';
 import { ltiSessionProof } from './data-lock';
 
 const conversation = { conversationId: z.uuid() };

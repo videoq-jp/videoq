@@ -1,6 +1,7 @@
+import { asLmsSyncError } from '../application/lms-sync-error';
+import type { ResourceManifest } from '../domain/lms/lms-resource';
+import { sha256Hex as digest } from '../shared/crypto';
 import {createLmsResourceReadRepository,createLmsResourceSyncRepository} from '../persistence/factory';
-import {digest} from '../features/lti/store';
-import {asLmsSyncError,type ResourceManifest} from '../features/lms/resource';
 import {createLmsResourceService} from '../features/lms/resource-service';
 import {lmsIdentity} from '../features/lms/contracts';
 import {features} from '../lib/deployment';

@@ -1,9 +1,10 @@
+import { sha256Hex, randomSecret } from '../../shared/crypto';
 import { google } from 'better-auth/social-providers';
 import { createAuthorizationURL, type OAuth2Tokens } from 'better-auth/oauth2';
 import { z } from 'zod';
 import type { Bindings } from '../../types/bindings';
 import { encryptServerSecret, decryptServerSecret } from '../../lib/secret-encryption';
-import { digest, putCredential, readCredential, randomSecret, replaceCredentialPayload } from '../lti/store';
+import { putCredential, readCredential, replaceCredentialPayload } from '../lti/store';
 import type { ClassroomConfig } from './config';
 import { verifyLearningIdToken } from '../../lib/learning-oidc';
 import { classroomOAuthTransport } from './oauth-transport';
@@ -58,14 +59,14 @@ export async function exchangeCode(env: Bindings, config: ClassroomConfig, code:
     accessToken: tokens.accessToken, refreshToken: tokens.refreshToken, expiresAt: tokens.accessTokenExpiresAt.getTime() });
 }
 export async function saveAccount(env: Bindings, account: ClassroomAccount): Promise<string> {
-  const token = randomSecret(), id = await digest(token);
+  const token = randomSecret(), id = await sha256Hex(token);
   await putCredential(env, id, 'classroom-account', {
     envelope: await encryptServerSecret(env, JSON.stringify(account), `classroom-account:${id}`),
   }, account.refreshToken ? 30 * 86400 : Math.max(1, Math.floor((account.expiresAt - Date.now()) / 1000)));
   return token;
 }
 export async function readAccount(env: Bindings, token: string) {
-  const id = await digest(token);
+  const id = await sha256Hex(token);
   const stored = z.object({ envelope: z.string() }).parse(await readCredential(env, id, 'classroom-account'));
   let account = accountSchema.parse(JSON.parse(await decryptServerSecret(env, stored.envelope, `classroom-account:${id}`)));
   if (account.clientId !== env.CLASSROOM_CLIENT_ID) throw new Error('Classroom account was revoked');

@@ -1,3 +1,4 @@
+import { sha256Hex } from '../src/shared/crypto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTVerifyGetKey } from "jose";
 import { Hono } from "hono";
@@ -11,7 +12,6 @@ import { deniedCoursePermissions } from "../src/features/lti/course-permissions"
 import { resolvedLtiConfig } from "../src/features/lti/registrations";
 import { getCourseWithMembers } from "../src/repositories/chat-repository";
 import { getVideoEvidence } from "../src/repositories/video-evidence-repository";
-import { digest } from "../src/features/lti/store";
 import { manageLtiMaterial } from "../src/features/lti/material-management";
 import { classroomPlaybackVideo } from '../src/features/classroom/repository';
 import { resolveFileUrl } from '../src/integrations/media';
@@ -78,7 +78,7 @@ async function assertion(operation = "/materials", body = "{}", extra: Record<st
   return new SignJWT({ iss: reg.issuer, sub: reg.clientId, aud: origin + "/api/lms/native" + operation,
     deploymentId: "2", subject: "11", contextId: "42", resourceLinkId: "entry", sessionId: "b".repeat(64),
     sessionStartedAt, sessionExpiresAt: sessionStartedAt + 3505, iat: now, exp: now + 60,
-    locale: "ja", version: 1, jti: crypto.randomUUID(), bodySha256: await digest(body), ...extra,
+    locale: "ja", version: 1, jti: crypto.randomUUID(), bodySha256: await sha256Hex(body), ...extra,
   }).setProtectedHeader({ alg: "RS256", kid: "platform-key", typ }).sign(privateKey);
 }
 async function request(operation = "/materials", body = "{}", headers: Record<string, string> = {}) {
@@ -158,12 +158,12 @@ describe("Moodle server-authenticated learning API", () => {
   });
 
   it("keeps the established LTI subject identity and separates users and Moodle sessions", async () => {
-    const sha = await digest("{}");
+    const sha = await sha256Hex("{}");
     const first = await authorizeNativeRequest(env, await assertion(), "/materials", sha);
     const again = await authorizeNativeRequest(env, await assertion(), "/materials", sha);
     const peer = await authorizeNativeRequest(env, await assertion("/materials", "{}", { subject: "22" }), "/materials", sha);
     const newSession = await authorizeNativeRequest(env, await assertion("/materials", "{}", { sessionId: "c".repeat(64) }), "/materials", sha);
-    expect(first.grant.subjectHash).toBe(await digest(JSON.stringify([reg.issuer, reg.clientId, "2", "11"])));
+    expect(first.grant.subjectHash).toBe(await sha256Hex(JSON.stringify([reg.issuer, reg.clientId, "2", "11"])));
     expect(first.sessionHash).toBe(again.sessionHash);
     expect(peer.sessionHash).not.toBe(first.sessionHash);
     expect(newSession.sessionHash).not.toBe(first.sessionHash);
@@ -178,7 +178,7 @@ describe("Moodle server-authenticated learning API", () => {
     { permissions: { manageContent: true } }, { ownerUserId: "owner" }, { courseId: 12 },
     { bodySha256: "f".repeat(64) }, { sessionId: "short" },
   ])("rejects an altered trust or authority field: %j", async extra => {
-    await expect(verifyNativeAssertion(env, await assertion("/materials", "{}", extra), "/materials", await digest("{}"), keyState.keys))
+    await expect(verifyNativeAssertion(env, await assertion("/materials", "{}", extra), "/materials", await sha256Hex("{}"), keyState.keys))
       .rejects.toMatchObject({ status: 403 });
     expect(ensureNativeSession).not.toHaveBeenCalled();
     expect(courseAccessContext).not.toHaveBeenCalled();
@@ -186,9 +186,9 @@ describe("Moodle server-authenticated learning API", () => {
 
   it("binds the signature to the endpoint and exact request body", async () => {
     const signed = await assertion();
-    await expect(verifyNativeAssertion(env, signed, "/qa", await digest("{}"), keyState.keys)).rejects.toMatchObject({ status: 403 });
-    await expect(verifyNativeAssertion(env, signed, "/materials", await digest("{ }"), keyState.keys)).rejects.toMatchObject({ status: 403 });
-    await expect(verifyNativeAssertion(env, await assertion("/materials", "{}", {}, "videoq-privacy+jwt"), "/materials", await digest("{}"), keyState.keys))
+    await expect(verifyNativeAssertion(env, signed, "/qa", await sha256Hex("{}"), keyState.keys)).rejects.toMatchObject({ status: 403 });
+    await expect(verifyNativeAssertion(env, signed, "/materials", await sha256Hex("{ }"), keyState.keys)).rejects.toMatchObject({ status: 403 });
+    await expect(verifyNativeAssertion(env, await assertion("/materials", "{}", {}, "videoq-privacy+jwt"), "/materials", await sha256Hex("{}"), keyState.keys))
       .rejects.toMatchObject({ status: 403 });
   });
 
@@ -198,16 +198,16 @@ describe("Moodle server-authenticated learning API", () => {
     for (const extra of [{ iat: now - 80, exp: now - 20, sessionStartedAt: now - 100 },
       { iat: now + 20, exp: now + 60 }, { exp: now + 61 },
       { sessionStartedAt: now + 1 }, { sessionStartedAt: now - 200, sessionExpiresAt: now + 3500 }]) {
-      await expect(verifyNativeAssertion(env, await assertion("/materials", "{}", { iat: now, ...extra }), "/materials", await digest("{}"), keyState.keys))
+      await expect(verifyNativeAssertion(env, await assertion("/materials", "{}", { iat: now, ...extra }), "/materials", await sha256Hex("{}"), keyState.keys))
         .rejects.toMatchObject({ status: 403 });
     }
-    await expect(verifyNativeAssertion(env, "x".repeat(16385), "/materials", await digest("{}"), keyState.keys)).rejects.toMatchObject({ status: 403 });
+    await expect(verifyNativeAssertion(env, "x".repeat(16385), "/materials", await sha256Hex("{}"), keyState.keys)).rejects.toMatchObject({ status: 403 });
   });
 
   it("verifies the platform signature with its registered key", async () => {
     const other = await generateKeyPair("RS256");
     const wrong = createLocalJWKSet({ keys: [{ ...await exportJWK(other.publicKey), kid: "platform-key", alg: "RS256" }] });
-    await expect(verifyNativeAssertion(env, await assertion(), "/materials", await digest("{}"), wrong)).rejects.toMatchObject({ status: 403 });
+    await expect(verifyNativeAssertion(env, await assertion(), "/materials", await sha256Hex("{}"), wrong)).rejects.toMatchObject({ status: 403 });
   });
 
   it("denies revoked Moodle access and inactive VideoQ ownership before creating a data session", async () => {

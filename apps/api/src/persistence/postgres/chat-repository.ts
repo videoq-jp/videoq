@@ -28,7 +28,7 @@ import type { Bindings } from "../../types/bindings";
 import {
   checkedLtiSubject,
   type LtiDataSubject,
-} from "../../features/lti/identity";
+} from "../../shared/lti-identity";
 import {
   nativeCourseExternalAccess,
   nativeCourseReadableBy,

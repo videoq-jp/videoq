@@ -1,3 +1,4 @@
+import { randomSecret } from '../../shared/crypto';
 import { toolJwks } from "./tool-keys";
 import { decodeJwt } from "jose";
 import { createAuthorizationURL } from 'better-auth/oauth2';
@@ -11,7 +12,7 @@ import { clientIp, enforceThrottles, throttledResponse } from "../../lib/rate-li
 import { ltiConfig, type LtiRegistration } from "./config";
 import { resolvedLtiConfig } from "./registrations";
 import { loginRecord } from "./protocol";
-import { randomSecret, readCredential } from "./store";
+import { readCredential } from "./store";
 import { loginView, questionView } from "./view";
 import { mountLearningRoutes } from "./learning-routes";
 import { initiateLtiLogin, exchangeLtiLogin, authorizeLtiSession } from './session-service';

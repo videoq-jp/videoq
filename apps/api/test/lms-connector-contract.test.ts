@@ -1,3 +1,4 @@
+import { sha256Hex } from '../src/shared/crypto';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify } from 'jose';
 import type { Bindings } from '../src/types/bindings';
@@ -10,7 +11,6 @@ import { resourceManifestSchema } from '../src/features/lms/resource';
 import { exportStatusSchema } from '../src/features/lms/connector-client';
 import { provisionServiceInstallationSchema } from '../src/features/lms/installation';
 import { materialStateKey } from '../src/features/lms/material-state-key';
-import { digest } from '../src/features/lti/store';
 
 const subject = '8f11307b-c408-4d9f-a361-7b4418af1970';
 const contextId = 'urn:external-course:mathematics/2026';
@@ -123,8 +123,8 @@ describe('Provider-neutral connector contract', () => {
   });
 
   it('keeps deployed synchronization keys while separating delimiter-containing identities', async () => {
-    expect(await materialStateKey('lti-export:', 'school', '42', 1)).toBe(await digest('lti-export:school:42:1'));
-    expect(await materialStateKey('lti-export:', 'school.example', '42', 1)).toBe(await digest('lti-export:school.example:42:1'));
+    expect(await materialStateKey('lti-export:', 'school', '42', 1)).toBe(await sha256Hex('lti-export:school:42:1'));
+    expect(await materialStateKey('lti-export:', 'school.example', '42', 1)).toBe(await sha256Hex('lti-export:school.example:42:1'));
     expect(await materialStateKey('lti-export:', 'tenant:a', 'file', 1))
       .not.toBe(await materialStateKey('lti-export:', 'tenant', 'a:file', 1));
   });

@@ -1,7 +1,7 @@
+import { sha256Hex } from '../../../src/shared/crypto';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {ticketSchema,type TeachingTicket} from '../../../src/shared/teaching';
 import {readTeachingTicket} from '../../../src/features/teaching/service';
-import {digest} from '../../../src/features/lti/store';
 import type {TeachingRepository} from '../../../src/persistence/contracts/teaching-repository';
 import type {Bindings} from '../../../src/types/bindings';
 export type TeachingFixture={env:Bindings;repository:TeachingRepository;execute:(sql:string,args?:unknown[])=>Promise<void>;count:(table:string)=>Promise<number>;failConnect:()=>Promise<void>;dispose:()=>Promise<void>};
@@ -15,7 +15,7 @@ export function teachingContract(name:string,setup:()=>Promise<TeachingFixture>)
   let f:TeachingFixture;beforeEach(async()=>{f=await setup();});afterEach(async()=>{await f?.dispose();});
   const value=(patch:Partial<TeachingTicket>={}):TeachingTicket=>ticketSchema.parse({provider:'moodle',installationId:'school',contextId:'class',teacherSubject:'teacher',teacherName:'Teacher',title:'Class',returnUrl:'https://lms.example/course',resourceLinkId:'entry',...patch});
   async function ticket(patch:Partial<TeachingTicket>={},expires='2099-01-01T00:00:00Z'){
-   const secret=crypto.randomUUID(),id=await digest(secret),verified=value(patch);
+   const secret=crypto.randomUUID(),id=await sha256Hex(secret),verified=value(patch);
    await f.execute('INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES(?,?,?,?)',[id,'teaching-connect',JSON.stringify(verified),expires]);return {id,secret,verified};
   }
   it('consumes a signed bootstrap nonce only once and preserves collisions with other credentials',async()=>{
