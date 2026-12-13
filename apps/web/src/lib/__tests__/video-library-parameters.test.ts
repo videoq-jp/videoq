@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { libraryApiInput, libraryParameters, librarySearch } from '../video-library-parameters';
+import { libraryApiInput, libraryParameters, librarySearch } from '@/lib/video-library-parameters';
 
 describe('video library URL state', () => {
   it('round-trips filters, pagination and direct upload without framework parameters', () => {

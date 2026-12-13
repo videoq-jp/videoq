@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { PLAN_CATALOG } from '@videoq/domain/billing-catalog'
-import { LandingFreePlan, StaticLandingFreePlan } from '../LandingFreePlan'
+import { LandingFreePlan, StaticLandingFreePlan } from '@/components/landing/LandingFreePlan'
 import * as landingAnalytics from '@/lib/landingAnalytics'
 
 describe('LandingFreePlan', () => {

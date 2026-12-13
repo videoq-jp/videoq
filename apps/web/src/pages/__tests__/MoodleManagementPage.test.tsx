@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useAuthSession } from '@/lib/authSession';
 import { authClient } from '@/lib/auth-client';
 import { useI18nNavigate } from '@/lib/i18n';
-import MoodleManagementPage from '../MoodleManagementPage';
+import MoodleManagementPage from '@/pages/MoodleManagementPage';
 
 vi.mock('@/lib/authSession', () => ({ useAuthSession: vi.fn() }));
 vi.mock('@/lib/auth-client', () => ({ authClient: { signOut: vi.fn() } }));

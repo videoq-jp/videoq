@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Course } from '@videoq/trpc';
 import { trpc } from '@/lib/trpc';
-import { useVideoCourseDetailMutations } from '../useVideoCourseDetailData';
+import { useVideoCourseDetailMutations } from '@/hooks/useVideoCourseDetailData';
 
 const course = {
   id: 7, name: 'Course', description: 'Description', display_order: 0,

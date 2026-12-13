@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { useMeasuredPageReady } from '../useMeasuredPageReady';
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 
 const original = Object.getOwnPropertyDescriptor(performance, 'mark');
 const mark = vi.fn();

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
 import { AuthLayout } from '@/components/layout/AuthLayout';
-import { authFixture, regularUser } from '../../.storybook/fixtures/auth';
+import { authFixture, regularUser } from '@fixtures/auth';
 import { returnToMoodle } from '@/lib/moodleConnect';
 import MoodleConnectPage from './MoodleConnectPage';
 

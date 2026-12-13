@@ -17,7 +17,7 @@ vi.mock('@/lib/auth-client', () => ({
   authClient: { useSession: () => sessionState },
 }));
 
-import { useAuthSession } from '../authSession';
+import { useAuthSession } from '@/lib/authSession';
 
 describe('useAuthSession', () => {
   beforeEach(() => {

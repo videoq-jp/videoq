@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { submitChatFeedback, type FeedbackDependencies, type ChatFeedbackValue } from '../../application/chat-feedback';
+import { submitChatFeedback, type FeedbackDependencies, type ChatFeedbackValue } from '@/application/chat-feedback';
 
 function fixture() {
   return {

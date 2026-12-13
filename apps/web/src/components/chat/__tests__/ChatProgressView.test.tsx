@@ -1,8 +1,8 @@
 import { plainChatAnswer } from "@videoq/trpc/chat";
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { ChatMessageBubble } from '../ChatMessageBubble';
+import { ChatMessageBubble } from '@/components/chat/ChatMessageBubble';
 import type { Message } from '@/hooks/useChatMessages';
-import { ChatProgressView } from '../ChatProgressView';
+import { ChatProgressView } from '@/components/chat/ChatProgressView';
 import { createChatProgress, updateChatProgress } from '@/lib/chatProgress';
 
 describe('chat activity display', () => {

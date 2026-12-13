@@ -3,7 +3,7 @@ import { courseFixture, courseVideoFixture } from '@test/fixtures'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
-import SharePage from '../SharePage'
+import SharePage from '@/pages/SharePage'
 
 const getSharedCourse = trpcMock('courses.shared')
 

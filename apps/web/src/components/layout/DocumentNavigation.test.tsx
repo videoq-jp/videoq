@@ -10,7 +10,7 @@ it('operates the shared static masthead without mounting React', async () => {
   host.insertAdjacentHTML('beforeend', '<fieldset data-pricing-interval><input type="radio" name="billing-interval" value="year" checked><input type="radio" name="billing-interval" value="month"></fieldset>');
   document.body.append(host);
   try {
-    await import('../../public-document');
+    await import('@/public-document');
     const view = within(host);
     const localeLinks = () => view.getAllByRole<HTMLAnchorElement>('link', { name: /^(English|日本語)$/, hidden: true });
     expect(view.getAllByRole('link').some(link => new URL(link.getAttribute('href')!, location.origin).pathname === '/en/')).toBe(true);

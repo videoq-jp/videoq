@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
-import { ApiResponseError, fetchJsonResponse } from '../jsonFetch';
+import { ApiResponseError, fetchJsonResponse } from '@/lib/jsonFetch';
 
 const html = (status = 503) => new Response('<!DOCTYPE html><title>CANARY_PRIVATE_DIAGNOSTIC</title>', {
   status, headers: { 'content-type': 'text/html; charset=utf-8' },

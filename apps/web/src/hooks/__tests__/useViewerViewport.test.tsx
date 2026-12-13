@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useViewerViewport } from '../useViewerViewport';
+import { useViewerViewport } from '@/hooks/useViewerViewport';
 
 class Viewport extends EventTarget {
   height = 844;

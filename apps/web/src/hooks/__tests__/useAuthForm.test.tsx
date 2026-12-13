@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { useAuthForm } from '../useAuthForm'
+import { useAuthForm } from '@/hooks/useAuthForm'
 
 describe('useAuthForm', () => {
   const initialData = { username: '', password: '' }

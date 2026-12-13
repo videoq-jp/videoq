@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { FeedbackProvider } from '../FeedbackProvider'
-import { useConfirm, useToast } from '../feedback'
+import { FeedbackProvider } from '@/components/common/FeedbackProvider'
+import { useConfirm, useToast } from '@/components/common/feedback'
 
 function ConfirmHarness({ onResult }: { onResult: (value: boolean) => void }) {
   const confirm = useConfirm()

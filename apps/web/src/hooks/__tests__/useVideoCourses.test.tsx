@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { useVideoCourses } from '../useVideoCourses'
+import { useVideoCourses } from '@/hooks/useVideoCourses'
 import { useAuth } from '@/hooks/useAuth'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'

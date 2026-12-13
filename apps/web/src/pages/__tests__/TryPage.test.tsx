@@ -3,7 +3,7 @@ import { trpcMock } from '@test/trpc'
 import { render, screen } from '@testing-library/react'
 import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo'
 import { startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics'
-import TryPage from '../TryPage'
+import TryPage from '@/pages/TryPage'
 
 const getSharedCourse = trpcMock('courses.shared')
 

@@ -1,4 +1,4 @@
-import { conversationStorageKey } from '../../application/conversation-selection';
+import { conversationStorageKey } from '@/application/conversation-selection';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { timeStringToSeconds } from '@/lib/utils/video';

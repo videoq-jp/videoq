@@ -59,7 +59,8 @@
     },
     "management": {
       "title": "タグ管理",
-      "description": "名前変更は全付与先に反映。選択解除はその動画だけです。"
+      "description": "名前変更は全付与先に反映。選択解除はその動画だけです。",
+      "listLabel": "タグ一覧"
     },
     "selector": {
       "label": "タグ",

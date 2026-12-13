@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterTranscriptSegments, parseSrtTranscript } from '../srt';
+import { filterTranscriptSegments, parseSrtTranscript } from '@/lib/transcript/srt';
 import srtCases from '../../../../../../packages/trpc/test-fixtures/srt.json';
 
 describe('parseSrtTranscript', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock, type MockInstance } from 'vitest'
-import { handleAsyncError } from '../errorHandling'
+import { handleAsyncError } from '@/lib/utils/errorHandling'
 
 describe('handleAsyncError', () => {
   let mockSetError: Mock<(msg: string) => void>

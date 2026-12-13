@@ -3,7 +3,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
 import { useI18nNavigate } from '@/lib/i18n';
-import CourseInvitationPage from '../CourseInvitationPage';
+import CourseInvitationPage from '@/pages/CourseInvitationPage';
 
 const getInvitation = trpcMock('courseMemberships.preview');
 const acceptInvitation = trpcMock('courseMemberships.accept');

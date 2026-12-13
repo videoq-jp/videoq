@@ -3,9 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { authFixtures } from '../../../../.storybook/fixtures/auth';
-import { courseId, participants, emptyParticipants, englishParticipants, historyParticipants, longParticipants, longEmail, manyParticipants, mixedEmails, mixedResults } from '../../../../.storybook/fixtures/courseParticipants';
-import { participantsHandler, participantsRequest, inviteRequest, resendRequest, revokeRequest, removeRequest, loadError, operationError, type ParticipantsScenario } from '../../../../.storybook/mocks/courseParticipants';
+import { authFixtures } from '@fixtures/auth';
+import { courseId, participants, emptyParticipants, englishParticipants, historyParticipants, longParticipants, longEmail, manyParticipants, mixedEmails, mixedResults } from '@fixtures/courseParticipants';
+import { participantsHandler, participantsRequest, inviteRequest, resendRequest, revokeRequest, removeRequest, loadError, operationError, type ParticipantsScenario } from '@mocks/courseParticipants';
 import { CourseParticipantsDialog } from './CourseParticipantsDialog';
 
 function ParticipantsExample(args: ComponentProps<typeof CourseParticipantsDialog>) {

@@ -2,7 +2,7 @@ import {
   ALL_FORMATS, BlobSource, Conversion, Input, Mp4OutputFormat, Output, Quality, StreamTarget,
   type StreamTargetChunk,
 } from 'mediabunny';
-import { compressionEncoding, compressionStorageEstimate } from '../application/video-compression';
+import { compressionEncoding, compressionStorageEstimate } from '@/application/video-compression';
 import { COMPRESSION_DIRECTORY, compressionDimensions, type CompressionMessage, type CompressionPreset } from './videoCompressionSettings';
 
 type Start = { type: 'start'; file: File; preset: CompressionPreset; name: string; maxBytes: number };

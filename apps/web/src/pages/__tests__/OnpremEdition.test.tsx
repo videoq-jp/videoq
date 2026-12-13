@@ -1,9 +1,9 @@
 import { userFixture } from '@test/fixtures';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import LoginPage from '../OnpremLoginPage';
+import LoginPage from '@/pages/OnpremLoginPage';
 import { apiClient } from '@/lib/api';
-import SettingsPage from '../SettingsPage';
+import SettingsPage from '@/pages/SettingsPage';
 import { AppFooter } from '@/components/layout/AppFooter';
 import { AppNav } from '@/components/layout/AppNav';
 import { CourseParticipantsDialog } from '@/components/video/course-detail/CourseParticipantsDialog';

@@ -8,7 +8,7 @@ import {
   StepNavigationStep,
   StepNavigationStepHeader,
   StepNavigationTitle,
-} from '../step-navigation'
+} from '@/components/ui/step-navigation'
 
 type State = 'reached' | 'completed' | 'editing' | 'error' | 'skipped'
 

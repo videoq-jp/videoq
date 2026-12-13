@@ -8,8 +8,8 @@ import {
   invalidateAfterVideoDelete,
   invalidateAfterVideoUpdate,
   invalidateAfterVideoUpload,
-} from '../cacheInvalidation';
-import { trpc } from '../trpc';
+} from '@/lib/cacheInvalidation';
+import { trpc } from '@/lib/trpc';
 
 describe('tRPC cache invalidation', () => {
   let queryClient: QueryClient;

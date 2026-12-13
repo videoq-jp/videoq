@@ -6,7 +6,7 @@ import { ESLint } from 'eslint'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-type RuleId = 'no-restricted-imports' | 'no-restricted-syntax' | 'no-restricted-globals' | 'no-warning-comments'
+type RuleId = 'no-restricted-imports' | '@typescript-eslint/no-restricted-imports' | 'no-restricted-syntax' | 'no-restricted-globals' | 'no-warning-comments'
 type BoundaryCase = {
   name: string
   /** Directory the fixture is written to (a temp folder is created below it) unless `path` is given. */
@@ -29,7 +29,7 @@ const typeOnly = (specifier: string, name = 'Example') =>
 // Layout ownership: pages and components must not import route layouts.
 const layoutCases: BoundaryCase[] = [
   { name: 'page imports AppPageShell via alias', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/layout/AppPageShell', 'AppPageShell'), rules: ['no-restricted-imports'] },
-  { name: 'page imports AuthLayout via relative path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../components/layout/AuthLayout', 'AuthLayout'), rules: ['no-restricted-imports'] },
+  { name: 'page imports AuthLayout via relative path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../components/layout/AuthLayout', 'AuthLayout'), rules: ['no-restricted-imports', '@typescript-eslint/no-restricted-imports'] },
   { name: 'page imports AppFooter with extension', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/layout/AppFooter.tsx', 'AppFooter'), rules: ['no-restricted-imports'] },
   { name: 'page imports AuthPageFooter', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/layout/AuthPageFooter', 'AuthPageFooter'), rules: ['no-restricted-imports'] },
   { name: 'page imports AppRouteLayout', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/layout/AppRouteLayout', 'AppRouteLayout'), rules: ['no-restricted-imports'] },
@@ -50,7 +50,7 @@ const layoutCases: BoundaryCase[] = [
 // hooks and lib sit below components.
 const dependencyDirectionCases: BoundaryCase[] = [
   { name: 'hook imports a ui component', directory: 'src/hooks', file: 'useExample.tsx', source: jsx('@/components/ui/button', 'Button'), rules: ['no-restricted-imports'] },
-  { name: 'lib imports a common component by relative path', directory: 'src/lib', file: 'example.tsx', source: jsx('../../components/common/MessageAlert', 'MessageAlert'), rules: ['no-restricted-imports'] },
+  { name: 'lib imports a common component by relative path', directory: 'src/lib', file: 'example.tsx', source: jsx('../../components/common/MessageAlert', 'MessageAlert'), rules: ['no-restricted-imports', '@typescript-eslint/no-restricted-imports'] },
   { name: 'hook imports another hook', directory: 'src/hooks', file: 'useExample.ts', source: `import { useThing } from './useThing'; export const useExample = useThing` },
   { name: 'hook tests may import components', directory: 'src/hooks', file: 'useExample.test.tsx', source: jsx('@/components/ui/button', 'Button') },
   { name: 'components may import hooks', directory: 'src/components/video', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
@@ -70,7 +70,7 @@ const app = 'src/application'
 const applicationCases: BoundaryCase[] = [
   { name: 'imports React', directory: app, source: `import { useState } from 'react'; export const a = useState`, rules: ['no-restricted-imports'] },
   { name: 'imports through the @ alias', directory: app, source: `import { x } from '@/lib/api'; export const a = x`, rules: ['no-restricted-imports'] },
-  { name: 'imports a parent directory', directory: app, source: `import { x } from '../lib/api'; export const a = x`, rules: ['no-restricted-imports'] },
+  { name: 'imports a parent directory', directory: app, source: `import { x } from '../lib/api'; export const a = x`, rules: ['no-restricted-imports', '@typescript-eslint/no-restricted-imports'] },
   { name: 're-exports from an external package', directory: app, source: `export * from 'react'`, rules: ['no-restricted-imports'] },
   { name: 'named re-export from an external package', directory: app, source: `export { useState } from 'react'`, rules: ['no-restricted-imports'] },
   { name: 'escapes the folder through ./../', directory: app, source: `import { x } from './../lib/api'; export const a = x`, rules: ['no-restricted-imports'] },
@@ -104,7 +104,7 @@ const testEnvironmentCases: BoundaryCase[] = [
 // Feature folders under components/ do not import each other; shared parts live in components/common.
 const featureCases: BoundaryCase[] = [
   { name: 'video imports auth via alias', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/auth/ErrorMessage'), rules: ['no-restricted-imports'], hint: 'components/common' },
-  { name: 'video imports auth via relative path', directory: 'src/components/video/detail', file: 'Example.tsx', source: jsx('../../auth/ErrorMessage'), rules: ['no-restricted-imports'], hint: 'components/common' },
+  { name: 'video imports auth via relative path', directory: 'src/components/video/detail', file: 'Example.tsx', source: jsx('../../auth/ErrorMessage'), rules: ['no-restricted-imports', '@typescript-eslint/no-restricted-imports'], hint: 'components/common' },
   { name: 'chat imports video', directory: 'src/components/chat', file: 'Example.tsx', source: jsx('@/components/video/CourseThing'), rules: ['no-restricted-imports'], hint: 'components/common' },
   { name: 'auth imports home', directory: 'src/components/auth', file: 'Example.tsx', source: jsx('@/components/home/Thing'), rules: ['no-restricted-imports'], hint: 'components/common' },
   { name: 'common imports a feature', directory: 'src/components/common', file: 'Example.tsx', source: jsx('@/components/video/ViewerHeader'), rules: ['no-restricted-imports'], hint: 'components/common' },
@@ -112,7 +112,7 @@ const featureCases: BoundaryCase[] = [
   { name: 'feature story imports another feature', directory: 'src/components/video', file: 'Example.stories.tsx', source: jsx('@/components/chat/ChatPanel'), rules: ['no-restricted-imports'] },
   { name: 'video imports common', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/common/ErrorMessage') },
   { name: 'video imports ui', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/ui/button') },
-  { name: 'video imports its own subfolder by relative path', directory: 'src/components/video/detail', file: 'Example.tsx', source: jsx('../ViewerHeader') },
+  { name: 'video imports its own subfolder by relative path', directory: 'src/components/video/detail', file: 'Example.tsx', source: jsx('../ViewerHeader'), rules: ['@typescript-eslint/no-restricted-imports'] },
   { name: 'video imports its own folder by alias', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/video/ViewerHeader') },
   { name: 'video imports a hook', directory: 'src/components/video', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
   { name: 'a page may compose features', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/chat/ChatPanel') },
@@ -129,7 +129,7 @@ const featureCases: BoundaryCase[] = [
 // Presentational components (*View.tsx, ui, common) must not import the communication layer at runtime.
 const communicationCases: BoundaryCase[] = [
   { name: '*View.tsx imports apiClient', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { apiClient } from '@/lib/api'; export const a = apiClient`, rules: ['no-restricted-imports'] },
-  { name: '*View.tsx imports apiClient by relative path', directory: 'src/components/video/detail', file: 'ExampleView.tsx', source: `import { apiClient } from '../../../lib/api'; export const a = apiClient`, rules: ['no-restricted-imports'] },
+  { name: '*View.tsx imports apiClient by relative path', directory: 'src/components/video/detail', file: 'ExampleView.tsx', source: `import { apiClient } from '../../../lib/api'; export const a = apiClient`, rules: ['no-restricted-imports', '@typescript-eslint/no-restricted-imports'] },
   { name: '*View.tsx imports trpc', directory: 'src/components/chat', file: 'ExampleView.tsx', source: `import { trpc } from '@/lib/trpc'; export const a = trpc`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports auth-client', directory: 'src/components/auth', file: 'ExampleView.tsx', source: `import { authClient } from '@/lib/auth-client'; export const a = authClient`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports react-query', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { useQuery } from '@tanstack/react-query'; export const a = useQuery`, rules: ['no-restricted-imports'] },
@@ -154,9 +154,9 @@ const communicationCases: BoundaryCase[] = [
 const pageCases: BoundaryCase[] = [
   { name: 'page imports another page via alias', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/pages/LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
   { name: 'page imports a sibling page', directory: 'src/pages', file: 'Example.tsx', source: jsx('./LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
-  { name: 'page imports a page by relative pages path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../pages/LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
+  { name: 'page imports a page by relative pages path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../pages/LoginPage'), rules: ['no-restricted-imports', '@typescript-eslint/no-restricted-imports'], hint: 'components' },
   { name: 'page imports a component', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/video/SharedCourseView') },
-  { name: 'page imports a component by relative path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../components/video/SharedCourseView') },
+  { name: 'page imports a component by relative path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../components/video/SharedCourseView'), rules: ['@typescript-eslint/no-restricted-imports'] },
   { name: 'page imports a hook', directory: 'src/pages', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
   { name: 'page test imports its page', directory: 'src/pages', file: 'Example.test.tsx', source: jsx('./LoginPage') },
   { name: 'page story imports its page', directory: 'src/pages', file: 'Example.stories.tsx', source: jsx('./LoginPage') },
@@ -169,7 +169,23 @@ const pageCases: BoundaryCase[] = [
   { name: 'exceptions still cannot import layouts', path: 'src/pages/HomePage.tsx', source: jsx('@/components/layout/AppNav', 'AppNav'), rules: ['no-restricted-imports'] },
 ]
 
-const restrictedRules = new Set<string>(['no-restricted-imports', 'no-restricted-syntax', 'no-restricted-globals', 'no-warning-comments'])
+// Parent-relative imports are banned in src so path-based rules cannot be bypassed (#2030).
+const parentImportCases: BoundaryCase[] = [
+  { name: 'component imports a parent folder', directory: 'src/components/video', file: 'Example.tsx', source: jsx('../ViewerHeader'), rules: ['@typescript-eslint/no-restricted-imports'], hint: '@/' },
+  { name: 'test imports the module under test from its parent', directory: 'src/hooks/__tests__', file: 'example.test.ts', source: `import { useThing } from '../useThing'; export const a = useThing`, rules: ['@typescript-eslint/no-restricted-imports'] },
+  { name: 'story imports a Storybook fixture by relative path', directory: 'src/pages', file: 'Example.stories.tsx', source: `import { course } from '../../.storybook/fixtures/detail'; export const a = course`, rules: ['@typescript-eslint/no-restricted-imports'], hint: '@fixtures/' },
+  { name: 'type-only parent import', directory: 'src/lib', file: 'example.ts', source: typeOnly('../hooks/useThing'), rules: ['@typescript-eslint/no-restricted-imports'] },
+  { name: 're-export from a parent folder', directory: 'src/lib', file: 'example.ts', source: `export * from '../application/transcript'`, rules: ['@typescript-eslint/no-restricted-imports'] },
+  { name: 'alias import', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/components/video/ViewerHeader') },
+  { name: 'sibling import', directory: 'src/components/video', file: 'Example.tsx', source: jsx('./ViewerHeader') },
+  { name: 'Storybook fixture alias', directory: 'src/pages', file: 'Example.stories.tsx', source: `import { course } from '@fixtures/detail'; import { pending } from '@mocks/network'; export const a = [course, pending]` },
+  // Reviewed exceptions (see parentImportExceptions in eslint.config.js) allow only the listed specifier.
+  { name: 'worker test may import the worker module', path: 'src/lib/__tests__/landingCollector.test.ts', source: `import { collectLandingEvent } from '../../../worker/landing-events'; export const a = collectLandingEvent` },
+  { name: 'exception file still cannot import src by parent path', path: 'src/lib/__tests__/landingCollector.test.ts', source: `import { x } from '../../lib/api'; export const a = x`, rules: ['@typescript-eslint/no-restricted-imports'] },
+  { name: 'exception does not allow a longer specifier', path: 'src/lib/__tests__/apiUrlEnv.test.ts', source: `import { x } from '../../../api-url-env-other'; export const a = x`, rules: ['@typescript-eslint/no-restricted-imports'] },
+]
+
+const restrictedRules = new Set<string>(['no-restricted-imports', '@typescript-eslint/no-restricted-imports', 'no-restricted-syntax', 'no-restricted-globals', 'no-warning-comments'])
 const groups: Array<[string, BoundaryCase[]]> = [
   ['layout ownership', layoutCases],
   ['hooks and lib stay below components', dependencyDirectionCases],
@@ -179,6 +195,7 @@ const groups: Array<[string, BoundaryCase[]]> = [
   ['feature folder isolation', featureCases],
   ['presentational components and the communication layer', communicationCases],
   ['pages do not import pages', pageCases],
+  ['no parent-relative imports', parentImportCases],
 ]
 const cases = groups.flatMap(([, entries]) => entries)
 

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { InlineSpinner } from '../InlineSpinner'
+import { InlineSpinner } from '@/components/common/InlineSpinner'
 
 describe('InlineSpinner', () => {
   it('uses the shared spinner decoratively so the surrounding action supplies its name', () => {

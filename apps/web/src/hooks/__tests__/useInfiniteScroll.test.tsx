@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useInfiniteScroll } from '../useInfiniteScroll';
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 
 it('loads the next visible page after a background refresh finishes', async () => {
   let finishRefresh!: (page: number) => void;

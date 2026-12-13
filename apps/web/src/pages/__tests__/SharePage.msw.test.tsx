@@ -6,10 +6,10 @@
 import { setupServer } from 'msw/node'
 import { render, screen } from '@testing-library/react'
 import { course, courseVideos } from '@fixtures/detail'
-import { failure, success, trpcHandler, trpcQuery } from '../../../.storybook/mocks/trpcHttp'
+import { failure, success, trpcHandler, trpcQuery } from '@mocks/trpcHttp'
 import { useNetworkTrpcTransport } from '@test/trpc'
 import { API_URL } from '@/lib/apiConfig'
-import SharePage from '../SharePage'
+import SharePage from '@/pages/SharePage'
 
 vi.mock('react-router', async () => ({
   ...await vi.importActual('react-router'),

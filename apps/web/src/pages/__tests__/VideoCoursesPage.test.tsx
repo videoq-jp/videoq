@@ -2,7 +2,7 @@ import { expectConsoleError } from '@test/console'
 import { act, render, renderHook, screen, fireEvent, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
-import VideoCoursesPage from '../VideoCoursesPage'
+import VideoCoursesPage from '@/pages/VideoCoursesPage'
 import { useI18nNavigate } from '@/lib/i18n'
 
 let mockNavigate: ReturnType<typeof vi.fn>

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { feedback } from '../../../.storybook/fixtures/dashboard';
+import { feedback } from '@fixtures/dashboard';
 import { FeedbackDonutChart } from './FeedbackDonutChart';
 
 const meta = {

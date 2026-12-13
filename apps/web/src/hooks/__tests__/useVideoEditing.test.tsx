@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Video } from '@videoq/trpc';
 import { trpc } from '@/lib/trpc';
-import { useVideoEditing } from '../useVideoEditing';
+import { useVideoEditing } from '@/hooks/useVideoEditing';
 
 const video: Video = {
   id: 7, title: 'Before', description: 'Original description', file: null,

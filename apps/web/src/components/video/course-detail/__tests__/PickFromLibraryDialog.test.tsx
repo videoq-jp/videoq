@@ -2,7 +2,7 @@ import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Course, VideoListItem } from '@videoq/trpc';
 import { useVideos } from '@/hooks/useVideos';
-import { PickFromLibraryDialog } from '../PickFromLibraryDialog';
+import { PickFromLibraryDialog } from '@/components/video/course-detail/PickFromLibraryDialog';
 
 const video = (id: number): VideoListItem => ({
   id, title: `Video ${id}`, description: `Description ${id}`, file: null,

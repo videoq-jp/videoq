@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import { TagManagementModal } from '../TagManagementModal'
+import { TagManagementModal } from '@/components/video/TagManagementModal'
 import { useTags } from '@/hooks/useTags'
 import { useRenameTag } from '@/hooks/useRenameTag'
 import enTranslation from '@/i18n/locales/en/translation.json'

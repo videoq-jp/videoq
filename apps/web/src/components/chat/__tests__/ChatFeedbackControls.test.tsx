@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { ChatMessageBubble } from '../ChatMessageBubble'
+import { ChatMessageBubble } from '@/components/chat/ChatMessageBubble'
 import type { Message } from '@/hooks/useChatMessages'
 
 const answer = { segments: [{ text: 'Answer', sourceIds: [] }], sources: [] }

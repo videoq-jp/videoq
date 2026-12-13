@@ -1,6 +1,6 @@
 import { emptyAnalytics } from '@fixtures/dashboard'
 import { render, screen } from '@testing-library/react'
-import { AnalyticsDashboard } from '../AnalyticsDashboard'
+import { AnalyticsDashboard } from '@/components/dashboard/AnalyticsDashboard'
 
 describe('AnalyticsDashboard', () => {
   it('keeps question analytics and feedback after retiring AI scoring', () => {

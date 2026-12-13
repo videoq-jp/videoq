@@ -12,6 +12,11 @@ export default {
   // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
   plugins: [react() as unknown as PluginOption],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) },
+    alias: {
+      // Stories share contract-typed fixtures and network mocks with unit tests.
+      '@fixtures': fileURLToPath(new URL('./fixtures', import.meta.url)),
+      '@mocks': fileURLToPath(new URL('./mocks', import.meta.url)),
+      '@': fileURLToPath(new URL('../src', import.meta.url)),
+    },
   },
 } satisfies UserConfig;

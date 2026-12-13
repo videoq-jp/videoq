@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { AuthUnavailableNotice } from '../AuthUnavailableNotice'
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice'
 
 it('explains the account outage and retries on request', () => {
   const retry = vi.fn()

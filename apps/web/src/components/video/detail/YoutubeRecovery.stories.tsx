@@ -3,8 +3,8 @@ import type { Video } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
 import i18n from '@/i18n/config';
-import { authFixtures } from '../../../../.storybook/fixtures/auth';
-import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '@mocks/network';
 import { YoutubeRecovery } from './YoutubeRecovery';
 
 const video: Video = { id: 8, title: 'YouTube lecture', description: '', status: 'error', source_type: 'youtube', file: null,

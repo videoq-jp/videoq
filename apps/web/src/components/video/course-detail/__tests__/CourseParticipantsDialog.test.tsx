@@ -4,7 +4,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@te
 import { useQueryClient } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
-import { CourseParticipantsDialog } from '../CourseParticipantsDialog';
+import { CourseParticipantsDialog } from '@/components/video/course-detail/CourseParticipantsDialog';
 
 vi.mock('@/lib/landingAnalytics', () => ({ trackLandingEvent: vi.fn() }));
 

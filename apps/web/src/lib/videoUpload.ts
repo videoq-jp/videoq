@@ -1,7 +1,7 @@
-import { prepareVideoUpload as prepare, runUploadWorkflow as run } from '../application/video-upload';
+import { prepareVideoUpload as prepare, runUploadWorkflow as run } from '@/application/video-upload';
 import { uploadErrorMessage } from './videoUploadState';
-import type { UploadDraft, UploadApi, PreparedUpload as ApplicationUpload } from '../application/video-upload';
-export type { UploadSourceMode } from '../application/video-upload';
+import type { UploadDraft, UploadApi, PreparedUpload as ApplicationUpload } from '@/application/video-upload';
+export type { UploadSourceMode } from '@/application/video-upload';
 
 /** Browser File is adapted at the UI boundary; application contracts are structural. */
 export type PreparedUpload = ApplicationUpload<File>;

@@ -5,8 +5,8 @@ import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TAG_CHIP_COLOR, TAG_CHIP_COLORS } from '@/lib/tagColors';
-import { englishTags, longTag, tags } from '../../../.storybook/fixtures/tags';
-import { createTagError } from '../../../.storybook/fixtures/createDialogs';
+import { englishTags, longTag, tags } from '@fixtures/tags';
+import { createTagError } from '@fixtures/createDialogs';
 import { TagCreateDialog } from './TagCreateDialog';
 
 function TagCreateExample({ isOpen, onClose, onCreate }: ComponentProps<typeof TagCreateDialog>) {

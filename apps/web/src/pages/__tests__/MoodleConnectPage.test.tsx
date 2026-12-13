@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useAuthSession } from '@/lib/authSession';
 import { useI18nNavigate } from '@/lib/i18n';
 import { returnToMoodle } from '@/lib/moodleConnect';
-import MoodleConnectPage from '../MoodleConnectPage';
+import MoodleConnectPage from '@/pages/MoodleConnectPage';
 
 vi.mock('@/lib/authSession', () => ({ useAuthSession: vi.fn() }));
 vi.mock('@/lib/moodleConnect', async original => ({ ...await original<typeof import('@/lib/moodleConnect')>(), returnToMoodle: vi.fn() }));

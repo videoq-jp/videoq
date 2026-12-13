@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { MessageAlert } from '../MessageAlert'
+import { MessageAlert } from '@/components/common/MessageAlert'
 
 describe('MessageAlert', () => {
   it('should render error message', () => {

@@ -1,5 +1,5 @@
 import {isValidUploadPartEtag} from '@videoq/domain/video-upload';
-import { executeMultipartUpload, type UploadedPart } from '../application/multipart-upload';
+import { executeMultipartUpload, type UploadedPart } from '@/application/multipart-upload';
 
 class PartUploadError extends Error {
   readonly retryable: boolean;

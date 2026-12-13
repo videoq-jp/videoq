@@ -4,8 +4,8 @@ import { expect } from 'storybook/test';
 import { OnpremUserProvisioning } from './OnpremUserProvisioning';
 import { ConnectedAppCard } from './ConnectedAppCard';
 import { TrialIntroduction } from '@/pages/TryPage';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { success, trpcMutation } from '../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { success, trpcMutation } from '@mocks/network';
 
 function DisclosureReview() {
   const { i18n } = useTranslation();

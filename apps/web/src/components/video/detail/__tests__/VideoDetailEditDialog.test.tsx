@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
-import { VideoDetailEditDialog } from '../VideoDetailEditDialog';
+import { VideoDetailEditDialog } from '@/components/video/detail/VideoDetailEditDialog';
 
 function createProps(overrides: Partial<ComponentProps<typeof VideoDetailEditDialog>> = {}): ComponentProps<typeof VideoDetailEditDialog> {
   return {
