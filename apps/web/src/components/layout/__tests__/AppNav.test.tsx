@@ -9,7 +9,7 @@ import * as landingAnalytics from '@/lib/landingAnalytics'
 // Unmock AppNav so we can test the real implementation
 vi.unmock('@/components/layout/AppNav')
 
-const { AppNav } = await vi.importActual<typeof import('@/components/layout/AppNav')>('../AppNav')
+const { AppNav } = await vi.importActual<typeof import('@/components/layout/AppNav')>('@/components/layout/AppNav')
 const getAccount = trpcMock('account.me')
 
 beforeEach(() => {

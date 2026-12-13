@@ -156,7 +156,7 @@ const pageCases: BoundaryCase[] = [
   { name: 'page imports a sibling page', directory: 'src/pages', file: 'Example.tsx', source: jsx('./LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
   { name: 'page imports a page by relative pages path', directory: 'src/pages', file: 'Example.tsx', source: jsx('../pages/LoginPage'), rules: ['no-restricted-imports'], hint: 'components' },
   { name: 'page imports a component', directory: 'src/pages', file: 'Example.tsx', source: jsx('@/components/video/SharedCourseView') },
-    { name: 'page imports a hook', directory: 'src/pages', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
+  { name: 'page imports a hook', directory: 'src/pages', file: 'Example.tsx', source: `import { useThing } from '@/hooks/useThing'; export const a = useThing` },
   { name: 'page test imports its page', directory: 'src/pages', file: 'Example.test.tsx', source: jsx('./LoginPage') },
   { name: 'page story imports its page', directory: 'src/pages', file: 'Example.stories.tsx', source: jsx('./LoginPage') },
   { name: 'non-page code may import pages', directory: 'src/components/video', file: 'Example.tsx', source: jsx('@/pages/LoginPage') },
