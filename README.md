@@ -33,7 +33,7 @@ See how students check cited lecture scenes and ask questions, then follow the i
 
 ## Quick Start
 
-Choose the environment you want to run:
+Choose the environment you want to run. On-prem evaluation and use are subject to the [LICENSE](LICENSE).
 
 | Goal | Start here |
 |---|---|
@@ -96,10 +96,12 @@ runtime and private backing services described below.
 | Web API | Hono + tRPC, Zod, Drizzle ORM → Cloudflare Workers |
 | Authentication | Better Auth cookie sessions, API keys, OAuth provider; optional Google sign-in |
 | Async jobs | Python worker → Amazon SQS / AWS Lambda |
-| Database | Neon PostgreSQL + pgvector through Hyperdrive (local: PostgreSQL 17 + pgvector) |
+| Database | Cloud production: Cloudflare D1 + Vectorize (local and on-prem: PostgreSQL 17 + pgvector) |
 | Object storage | Cloudflare R2 (local: Garage) |
 | Edge state | Durable Objects (rate limits, task recovery scheduling, and chat execution) |
 | External services | Workers AI (cloud) / OpenAI-compatible on-premises AI, TranscriptAPI for YouTube transcripts, Mailgun email, Stripe billing |
+
+Users are responsible for complying with the terms of the third-party services they connect (YouTube, TranscriptAPI, Moodle, Google Classroom, Stripe).
 
 Locally, `docker compose` runs Postgres, Garage, ElasticMQ, the Hono API (`wrangler dev`), the Python worker, a static frontend build, and a Caddy gateway on port 80.
 
@@ -249,7 +251,7 @@ and administrator-issued accounts.
 
 ### Hosted service
 
-The hosted topology is Cloudflare Workers (separate frontend, API, and docs) + Hyperdrive, Neon PostgreSQL, Cloudflare R2, and an ARM64 Python Lambda consuming SQS. Follow [`infra/DEPLOY.md`](infra/DEPLOY.md) for provisioning, secrets, migrations, CORS, and deployment checks.
+The hosted topology is Cloudflare Workers (separate frontend, API, and docs) + D1, Vectorize, Cloudflare R2, and an ARM64 Python Lambda consuming SQS. Follow [`infra/DEPLOY.md`](infra/DEPLOY.md) for provisioning, secrets, migrations, CORS, and deployment checks.
 
 - Frontend: `videoq-web` Worker + Static Assets, configured in `apps/web/wrangler.jsonc`; GitHub Actions CD deploys after successful main CI.
 - API and worker: [GitHub Actions CD](.github/workflows/cd.yml) applies database migrations before deployment. Terraform in `infra/` manages AWS resources.
@@ -409,4 +411,4 @@ For frontend UI changes, follow the [Storybook change and review workflow](apps/
 
 ## License
 
-See the [LICENSE](LICENSE) file for details.
+This repository is licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE). Use is limited to the permitted purposes defined there. The installation guides describe technical procedures only and do not grant additional rights. For uses outside LICENSE, contact support@videoq.jp. Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
