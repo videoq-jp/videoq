@@ -24,7 +24,7 @@
 | 項目 | 状態 |
 |---|---|
 | 演習の実施者 | TODO（決定者が指名する。氏名はここに推測で書かない） |
-| 演習の対象環境 | TODO。注意: `apps/api/wrangler.d1-staging.jsonc` はアプリ本体ではなく `scripts/migrations/d1/staging-proxy.ts` を動かす移行検証用の設定で、冒頭に「アプリのデプロイに使わない」旨があり、workers.dev・preview URL・routes も無効（[d1-staging-environment.md](d1-staging-environment.md)）。したがって `preventive` の 503 を確認できる公開 route 付きの staging API Worker は、リポジトリからは確認できない（存在しないとまでは言えない）。選択肢: (a) 演習用に公開 route を持つ staging Worker を用意する（Cloudflare の変更を伴うため承認が必要）、(b) ローカルの `wrangler dev` または Node API で `MIGRATION_TRAFFIC_STATE` を切り替える（本番相当ではないと明記する） |
+| 演習の対象環境 | TODO。注意: `apps/api/wrangler.d1-staging.jsonc` はアプリ本体ではなく `apps/api/scripts/migrations/d1/staging-proxy.ts` を動かす移行検証用の設定で、冒頭に「アプリのデプロイに使わない」旨があり、workers.dev・preview URL・routes も無効（[d1-staging-environment.md](d1-staging-environment.md)）。したがって `preventive` の 503 を確認できる公開 route 付きの staging API Worker は、リポジトリからは確認できない（存在しないとまでは言えない）。選択肢: (a) 演習用に公開 route を持つ staging Worker を用意する（Cloudflare の変更を伴うため承認が必要）、(b) ローカルの `wrangler dev` または Node API で `MIGRATION_TRAFFIC_STATE` を切り替える（本番相当ではないと明記する） |
 | 停止時間の上限・承認 | TODO（[preventive-stop.md](preventive-stop.md) §1 の下書きに従う。承認者が確定する） |
 | Lambda 停止の演習方法 | TODO。本番 mapping は演習で触らない。選択肢: 手順の読み合わせのみ、または隔離した fixture（cutover-sqs-consumers.md の検証と同様） |
 
