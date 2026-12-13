@@ -4,6 +4,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { englishPreloadTag, englishTranslationChunkFile, withEnglishPreload } from './translation-preload.mjs';
 
 if (process.env.VITE_DEPLOYMENT_EDITION === 'onprem') process.exit(0);
 
@@ -32,9 +33,7 @@ await rename(resolve(dist, 'index.html'), resolve(dist, 'app-shell.html'));
 // the entry runs. Preloading it from the English pages' HTML removes that serial
 // round trip before hydration.
 const graph = JSON.parse(await readFile(resolve(web, 'node_modules/.cache/videoq-javascript-graph.json'), 'utf8'));
-const englishChunks = graph.chunks.filter(chunk => chunk.modules.includes('src/i18n/locales/en/translation.json'));
-if (englishChunks.length !== 1) throw new Error(`Expected one English translation chunk, got ${englishChunks.length}`);
-const englishPreload = `<link rel="modulepreload" crossorigin href="/${englishChunks[0].file}">`;
+const englishPreload = englishPreloadTag(englishTranslationChunkFile(graph));
 
 const pageFile = url => url.endsWith('/') ? `${url}index.html` : `${url}.html`;
 for (const path of publicPaths()) {
@@ -45,10 +44,7 @@ for (const path of publicPaths()) {
     // The CSP blocks inline scripts, so one here would break hydration in production.
     if (/<script(?![^>]*type="application\/ld\+json")/.test(body)) throw new Error(`Prerendered ${url} has an inline script`);
     let html = template.replace(ROOT, () => `<div id="root">${body}</div>`).replace(/\s*<noscript>[\s\S]*?<\/noscript>/, '');
-    if (locale === 'en') {
-      html = html.replace('</head>', () => `  ${englishPreload}\n  </head>`);
-      if (!html.includes(englishPreload)) throw new Error(`Prerendered ${url} lost its translation preload`);
-    }
+    if (locale === 'en') html = withEnglishPreload(html, englishPreload, url);
     const file = resolve(dist, `.${pageFile(url)}`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, html);
