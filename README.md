@@ -33,7 +33,7 @@ See how students check cited lecture scenes and ask questions, then follow the i
 
 ## Quick Start
 
-Choose the environment you want to run:
+Choose the environment you want to run. On-prem evaluation and use are subject to the [LICENSE](LICENSE).
 
 | Goal | Start here |
 |---|---|
@@ -100,6 +100,8 @@ runtime and private backing services described below.
 | Object storage | Cloudflare R2 (local: Garage) |
 | Edge state | Durable Objects (rate limits, task recovery scheduling, and chat execution) |
 | External services | Workers AI (cloud) / OpenAI-compatible on-premises AI, TranscriptAPI for YouTube transcripts, Mailgun email, Stripe billing |
+
+Users are responsible for complying with the terms of the third-party services they connect (YouTube, TranscriptAPI, Moodle, Google Classroom, Stripe).
 
 Locally, `docker compose` runs Postgres, Garage, ElasticMQ, the Hono API (`wrangler dev`), the Python worker, a static frontend build, and a Caddy gateway on port 80.
 
@@ -409,4 +411,4 @@ For frontend UI changes, follow the [Storybook change and review workflow](apps/
 
 ## License
 
-See the [LICENSE](LICENSE) file for details.
+This repository is licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE). Use is limited to the permitted purposes defined there. The installation guides describe technical procedures only and do not grant additional rights. For uses outside LICENSE, contact support@videoq.jp. Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
