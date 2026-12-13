@@ -90,6 +90,12 @@ function componentBoundaryBlocks() {
       })
     }
   }
+  // layout is not a feature folder, but its *View.tsx files are presentational too.
+  blocks.push({
+    files: ['src/components/layout/**/*View.tsx'],
+    ignores: testFiles.map(glob => `src/components/layout/${glob}`),
+    rules: { 'no-restricted-imports': ['error', { patterns: [communicationImportPattern] }] },
+  })
   // ui is presentational but not a feature folder.
   blocks.push({
     files: ['src/components/ui/**/*.{ts,tsx}'],

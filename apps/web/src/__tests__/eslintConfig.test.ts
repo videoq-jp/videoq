@@ -133,6 +133,7 @@ const communicationCases: BoundaryCase[] = [
   { name: '*View.tsx imports trpc', directory: 'src/components/chat', file: 'ExampleView.tsx', source: `import { trpc } from '@/lib/trpc'; export const a = trpc`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports auth-client', directory: 'src/components/auth', file: 'ExampleView.tsx', source: `import { authClient } from '@/lib/auth-client'; export const a = authClient`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports react-query', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { useQuery } from '@tanstack/react-query'; export const a = useQuery`, rules: ['no-restricted-imports'] },
+  { name: 'layout *View.tsx imports trpc', directory: 'src/components/layout', file: 'ExampleView.tsx', source: `import { trpc } from '@/lib/trpc'; export const a = trpc`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports the queryClient', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { queryClient } from '@/lib/queryClient'; export const a = queryClient`, rules: ['no-restricted-imports'] },
   { name: '*View.tsx imports a trpc package', directory: 'src/components/video', file: 'ExampleView.tsx', source: `import { createTRPCClient } from '@trpc/client'; export const a = createTRPCClient`, rules: ['no-restricted-imports'] },
   { name: 'ui imports apiClient', directory: 'src/components/ui', file: 'example.tsx', source: `import { apiClient } from '@/lib/api'; export const a = apiClient`, rules: ['no-restricted-imports'] },
