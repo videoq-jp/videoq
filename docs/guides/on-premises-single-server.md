@@ -5,6 +5,8 @@ description: Install and evaluate VideoQ on one Linux server, then back up, upda
 
 # Install VideoQ on one server
 
+> This guide covers installation only. Use of the software is governed by [LICENSE](../../LICENSE).
+
 The installer downloads signed public Releases without a GitHub account, token or `gh` CLI. Sigstore verification remains mandatory.
 
 

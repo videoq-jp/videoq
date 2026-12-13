@@ -5,6 +5,8 @@ description: Install VideoQ on a single Linux server or an existing Kubernetes c
 
 # Run VideoQ on-premises
 
+> This guide covers installation only. Use of the software is governed by [LICENSE](../../LICENSE).
+
 Start with a single server to evaluate video processing, Q&A, backups and
 updates. Use the results to decide whether services need separate hosts.
 

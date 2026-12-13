@@ -885,7 +885,12 @@
     "feedbackPrompt": "Was this answer helpful?",
     "feedbackThanks": "Thanks for your feedback",
     "feedbackReasonLabel": "What went wrong? (optional)",
-    "feedbackReasons": {"wrong_evidence": "Wrong evidence", "not_answered": "Did not answer", "incorrect": "Incorrect content or numbers", "other": "Other"},
+    "feedbackReasons": {
+      "wrong_evidence": "Wrong evidence",
+      "not_answered": "Did not answer",
+      "incorrect": "Incorrect content or numbers",
+      "other": "Other"
+    },
     "placeholder": "Type a message...",
     "suggestedQuestions": "Suggested questions",
     "assistantGreeting": "Hello! Ask me anything about your videos.",
@@ -955,7 +960,7 @@
   "legal": {
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 9, 2026",
+      "updated": "Last updated: December 13, 2026",
       "sections": {
         "scope": {
           "title": "1. Scope",
@@ -963,7 +968,7 @@
         },
         "account": {
           "title": "2. Accounts",
-          "body": "You must register with accurate information and keep your credentials secure. Accounts are not transferable. We may suspend an account for abuse or a breach of these terms.\nCloud sign-in uses an emailed link or an available external provider. Do not share sign-in links."
+          "body": "You must register with accurate information and keep your credentials secure. Accounts are not transferable. We may suspend an account for conduct prohibited in section 6 or other abuse.\nCloud sign-in uses an emailed link or an available external provider. Do not share sign-in links."
         },
         "plans": {
           "title": "3. Plans and quotas",
@@ -975,11 +980,11 @@
         },
         "cancel": {
           "title": "5. Cancellation",
-          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel a paid plan. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end, and paid-plan quotas remain available until then. Unused time is not refunded except as described in the Refund and Cancellation Policy. Account deletion is a separate process: contact support@videoq.jp. Deleting an account also ends its paid subscriptions. To use the remaining paid period, cancel the paid plan first and request account deletion after the period ends."
+          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel a paid plan. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end, and paid-plan quotas remain available until then. On annual plans, canceling mid-term stops renewal, and you keep access until the end of the paid year. Unused time is not refunded except as described in the Refund and Cancellation Policy or where required by law. Account deletion is a separate process: contact support@videoq.jp. Deleting an account also ends its paid subscriptions. To use the remaining paid period, cancel the paid plan first and request account deletion after the period ends."
         },
         "acceptableUse": {
           "title": "6. Acceptable use",
-          "body": "You may not break the law, infringe others’ rights, disrupt the service, attempt unauthorized access, send abusive automated traffic, or otherwise misuse the service. You must have the rights needed for the videos and questions you submit. For personal data about people in videos or other third parties, you must have the consents or other legal basis needed for submission and use, including processing by external services. Remove sensitive information such as national identification numbers, card numbers, passwords and medical information from videos and questions before submitting them.\nWhen registering or watching a YouTube video, ensure you have the required rights and access. VideoQ uses YouTube API Services. By using YouTube features, you agree to be bound by the YouTube Terms of Service at https://www.youtube.com/t/terms."
+          "body": "The following are prohibited: violating the law; infringing others’ rights; disrupting the service or other users’ use of it; attempting unauthorized access; sending abusive automated traffic; uploading content you do not have the rights to; and other conduct comparable to the above that causes concrete harm to the operation of the service or to other users. You must have the rights needed for the videos and questions you submit. For personal data about people in videos or other third parties, you must secure the consent or other legal basis needed to submit it to the service. We may entrust handling of such data to the external providers listed in the Privacy Policy, to the extent necessary to provide the service. Remove sensitive information such as national identification numbers, card numbers, passwords and medical information from videos and questions before submitting them.\nDo not use VideoQ to download, copy or redistribute YouTube or other third-party content without the right to do so.\nWhen registering or watching a YouTube video, ensure you have the required rights and access. VideoQ uses YouTube API Services. By using YouTube features, you agree to be bound by the YouTube Terms of Service at https://www.youtube.com/t/terms."
         },
         "data": {
           "title": "7. Data",
@@ -1001,7 +1006,7 @@
     },
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: December 9, 2026",
+      "updated": "Last updated: December 13, 2026",
       "sections": {
         "controller": {
           "title": "1. Controller",
@@ -1021,19 +1026,19 @@
         },
         "share": {
           "title": "5. External services and sharing",
-          "body": "We do not sell personal data. We use the following external services as needed to provide VideoQ.\n• Cloudflare: app delivery, API execution, storage of videos and images (R2), database storage of accounts, transcripts, chat history, and other records (D1), and storage and querying of vectors used for search (Vectorize). AWS: processing queues, video processing, database maintenance and backup/restore verification, and operational logs.\n• Cloudflare Workers AI: Segmented audio extracted from uploaded videos is sent to Cloudflare Workers AI for transcription, which returns a transcript. The complete video, account email address and chat history are not sent for this transcription. Workers AI also processes embeddings of captions and search queries; answers based on questions, relevant captions, and course information; and, when needed, analysis of still frames extracted from videos. Answer generation sends the current question and conversation context, including recent messages and summaries of older exchanges.\n• TranscriptAPI: YouTube video IDs and related parameters for caption retrieval. Google: authentication if you choose Google sign-in. Mailgun: recipient address, subject, and body for verification, invitation, and other service emails. Stripe's handling of payment data is described in section 3.\nThese providers may process or route data outside Japan, including in the United States. Apart from disclosures required by law, we limit what we share to the data needed for each operation.\nShared videos and course information are shown according to your sharing settings. Questions and replies published to course Q&A, with displayed author information, are visible to users permitted to view them in that course. Private AI chats are not automatically published to shared Q&A. When you authorize an external application, it receives information within the scope you authorize.\nEmail providers such as Mailgun may also process information under their own privacy policies for message transmission, spam and fraud prevention, network security and legal compliance. Do not include passwords, payment card details or sensitive information in emails.\nConnected learning services exchange information needed to check access and display materials. The connected Google Classroom course owner can view and export questions, answers, citations, feedback, learner identifiers and available names and email addresses as CSV. Disconnecting does not itself delete stored learning history or posts. You can separately revoke Google permissions in your Google account.\nYouTube (Google) may collect browser, device and viewing information through its embedded player. See https://policies.google.com/privacy for Google’s practices.\nVideoQ uses YouTube API Services (the YouTube Data API). When you register a YouTube video, we send the video ID to Google to retrieve its description, store it as the video description, and show it to users who can view that video. We retrieve it again within 30 days and delete it if we cannot. This retrieval does not use information from your Google or YouTube account. See the Google Privacy Policy at https://policies.google.com/privacy."
+          "body": "We do not sell personal data. We use the following external services as needed to provide VideoQ.\n• Cloudflare: app delivery, API execution, storage of videos and images (R2), database storage of accounts, transcripts, chat history, and other records (D1), and storage and querying of vectors used for search (Vectorize). AWS: processing queues, video processing, database maintenance and backup/restore verification, and operational logs.\n• Cloudflare Workers AI: Segmented audio extracted from uploaded videos is sent to Cloudflare Workers AI for transcription, which returns a transcript. The complete video, account email address and chat history are not sent for this transcription. Workers AI also processes embeddings of captions and search queries; answers based on questions, relevant captions, and course information; and, when needed, analysis of still frames extracted from videos. Answer generation sends the current question and conversation context, including recent messages and summaries of older exchanges.\n• TranscriptAPI: YouTube video IDs and related parameters for caption retrieval. Google: authentication if you choose Google sign-in. Mailgun: recipient address, subject, and body for verification, invitation, and other service emails. Stripe's handling of payment data is described in section 3.\nData may be processed or routed outside Japan, including in the United States, for the following. AWS video processing runs in the Tokyo region. Cloudflare: videos and images, records such as accounts, transcripts and chat history, and search vectors. Cloudflare Workers AI: audio extracted and segmented from videos, question text, caption and course text, conversation context including recent messages and summaries, and still frames extracted from videos. TranscriptAPI: video IDs and related parameters. Google: identifiers needed for sign-in, and video IDs sent to the YouTube Data API. Mailgun: recipient address, subject and body of emails. Stripe: name, email, billing address, customer ID and plan (section 3). The specific countries or regions may differ by provider and route, and we provide information on overseas handling on request. Apart from disclosures required by law, we limit what we share to the data needed for each operation.\nShared videos and course information are shown according to your sharing settings. Questions and replies published to course Q&A, with displayed author information, are visible to users permitted to view them in that course. Private AI chats are not automatically published to shared Q&A. When you authorize an external application, it receives information within the scope you authorize.\nEmail providers such as Mailgun may also process information under their own privacy policies for message transmission, spam and fraud prevention, network security and legal compliance. Do not include passwords, payment card details or sensitive information in emails.\nConnected learning services exchange information needed to check access and display materials. The connected Google Classroom course owner can view and export questions, answers, citations, feedback, learner identifiers and available names and email addresses as CSV. Disconnecting does not itself delete stored learning history or posts. You can separately revoke Google permissions in your Google account.\nYouTube (Google) may collect browser, device and viewing information through its embedded player. See https://policies.google.com/privacy for Google’s practices.\nVideoQ uses YouTube API Services (the YouTube Data API). When you register a YouTube video, we send the video ID to Google to retrieve its description, store it as the video description, and show it to users who can view that video. We retrieve it again within 30 days and delete it if we cannot. This retrieval does not use information from your Google or YouTube account. See the Google Privacy Policy at https://policies.google.com/privacy."
         },
         "retention": {
           "title": "6. Retention",
-          "body": "We retain videos, transcripts and chat history while an account is active for as long as needed to provide the service. Canceling a paid plan or returning to Free does not delete your account or stored data. Request account deletion at support@videoq.jp. After verifying your identity, we process deletion of videos, derived images, transcripts, search data, chat history and account information controlled by VideoQ. Payment-provider coordination and deletion run asynchronously; acceptance of a request is not completion, and failed processing is retried.\nQuestions and replies you publish to shared Q&A in courses owned by others may remain in the course after their account link is removed. Personal information within the text is not automatically anonymized. If you also want those posts or personal information in them deleted, include their URLs or other identifying details in your deletion request.\nWe retain records needed for fraud prevention, troubleshooting or legal obligations only for the necessary period. Operational logs and backup or restore data may not disappear at the same time as data removed from the application; they follow their respective retention periods and deletion procedures. Contact us about retention or deletion progress.\nData sent to external services follows their retention policies. Current AI inference is processed by Cloudflare Workers AI under its data-usage terms: https://developers.cloudflare.com/workers-ai/platform/data-usage/. Data sent before a routing change may remain subject to the policies that applied when it was sent. Payment records held by Stripe follow its retention policy."
+          "body": "We retain videos, transcripts and chat history while an account is active for as long as needed to provide the service. Canceling a paid plan or returning to Free does not delete your account or stored data. Request account deletion at support@videoq.jp. After verifying your identity, we process deletion of videos, derived images, transcripts, search data, chat history and account information controlled by VideoQ. Payment-provider coordination and deletion run asynchronously; acceptance of a request is not completion, and failed processing is retried.\nQuestions and replies you publish to shared Q&A in courses owned by others may remain in the course after their account link is removed. Personal information within the text is not automatically anonymized. If you also want those posts or personal information in them deleted, include their URLs or other identifying details in your deletion request.\nWe retain records needed for fraud prevention, troubleshooting or legal obligations only for the necessary period. Operational logs are kept for the retention period configured for them. Backup and restore data, and storage such as R2, are not cleared at the same moment as a deletion in the app; retention and propagation times differ by data type and provider. Contact us for the current status of retention or the progress of a deletion.\nData sent to external services follows their retention policies. Current AI inference is processed by Cloudflare Workers AI under its data-usage terms: https://developers.cloudflare.com/workers-ai/platform/data-usage/. Data sent before a routing change may remain subject to the policies that applied when it was sent. Payment records held by Stripe follow its retention policy."
         },
         "rights": {
           "title": "7. Your rights",
-          "body": "You may request notification of purposes, access, correction, suspension or deletion of your personal data, and disclosure of third-party disclosure records where provided by law. Email support@videoq.jp with the relevant account and request. We verify your identity, respond as required by law and explain if we cannot fulfill a request. The same contact handles questions about business details, overseas processing and security measures."
+          "body": "You may request notification of purposes, access, correction, suspension or deletion of your personal data, and disclosure of third-party disclosure records where provided by law. Email support@videoq.jp with the account email address, the type of request (notice of purpose, disclosure, correction, suspension of use or deletion, suspension of third-party provision, or disclosure of third-party provision records) and details. We verify your identity, respond as required by law and explain if we cannot fulfill a request. Disclosure is generally provided as electronic records, or by another method we will explain if that is difficult. If we do not act on a request or no such data exists, we will notify you without delay. Complaints about our handling of personal information are also accepted at the same address. The same contact handles questions about business details, overseas processing and security measures."
         },
         "cookies": {
           "title": "8. Cookies",
-          "body": "We use cookies to keep you signed in and protect the service, and browser local storage to remember your display language. To measure landing-page actions and referral sources, we use browser session storage and send limited event data to Cloudflare logs. These events do not contain questions, videos, or email addresses. This measurement is disabled when Do Not Track or Global Privacy Control is enabled in your browser. Blocking cookies may stop some features from working."
+          "body": "We use cookies to keep you signed in and protect the service, and browser local storage to remember your display language. To measure landing-page actions and referral sources, we use browser session storage and send the event name, placement, visitor classification, referral-source classification and display language to the VideoQ server, whose logs are held at Cloudflare. The referrer is classified in your browser and only the classification is sent. These events do not contain questions, videos, or email addresses. This measurement is disabled when Do Not Track or Global Privacy Control is enabled in your browser. Blocking cookies may stop some features from working."
         },
         "security": {
           "title": "9. Overseas processing and security",
@@ -1047,7 +1052,7 @@
     },
     "refund": {
       "title": "Refund and Cancellation Policy",
-      "updated": "Last updated: November 11, 2026",
+      "updated": "Last updated: December 13, 2026",
       "sections": {
         "summary": {
           "title": "Overview",
@@ -1059,7 +1064,7 @@
         },
         "cancel": {
           "title": "Cancellation",
-          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel anytime. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end. You keep paid access until then and return to Free afterward. Cancellation alone does not delete videos or chat history. Unused time is not refunded by default, except where required by law or otherwise described here.\nFor account deletion, contact support@videoq.jp. Ending subscriptions through account deletion differs from ordinary period-end cancellation. To use the remaining paid period, cancel the plan and request deletion after the period ends. Account deletion does not automatically issue a refund."
+          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel anytime. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end. You keep paid access until then and return to Free afterward. Cancellation alone does not delete videos or chat history. Unused time is not refunded, except in the cases described under “If you want a refund” and where required by law. On annual plans, canceling mid-term stops renewal, and you keep access until the end of the paid year.\nFor account deletion, contact support@videoq.jp. Ending subscriptions through account deletion differs from ordinary period-end cancellation. To use the remaining paid period, cancel the plan and request deletion after the period ends. Account deletion does not automatically issue a refund."
         },
         "upgrade": {
           "title": "Plan changes",
@@ -1122,7 +1127,7 @@
         },
         "cancel": {
           "label": "Returns and cancellation",
-          "value": "There are no physical returns for this digital service. To prevent renewal, complete cancellation through Settings and the Stripe Customer Portal before the billing period ends. Ordinary cancellation takes effect at period end, followed by Free quotas. Account deletion is a separate process. Unused time is not refunded by default; we address duplicate charges, payment errors, failure to provide the service and refunds required by law. See the Refund and Cancellation Policy."
+          "value": "There are no physical returns for this digital service. To prevent renewal, complete cancellation through Settings and the Stripe Customer Portal before the billing period ends. Ordinary cancellation takes effect at period end and you keep access until then, followed by Free quotas. Account deletion is a separate process. Unused time is not refunded except as described in the Refund and Cancellation Policy or where required by law, which explains the details."
         }
       }
     }
@@ -1297,7 +1302,13 @@
       "none": "Not rated",
       "rate": "Rated {{rate}}% ({{rated}} of {{total}})",
       "badReasons": "Reasons for bad ratings",
-      "reasons": {"wrong_evidence": "Wrong evidence", "not_answered": "Did not answer", "incorrect": "Incorrect content or numbers", "other": "Other", "unspecified": "No reason given"}
+      "reasons": {
+        "wrong_evidence": "Wrong evidence",
+        "not_answered": "Did not answer",
+        "incorrect": "Incorrect content or numbers",
+        "other": "Other",
+        "unspecified": "No reason given"
+      }
     }
   },
   "quota": {

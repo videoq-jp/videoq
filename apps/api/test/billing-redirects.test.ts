@@ -58,9 +58,9 @@ describe.each([
       adaptive_pricing: { enabled: false },
       line_items: [{ price: "price_basic", quantity: 1 }],
       consent_collection: { terms_of_service: "required" },
-      metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-11-11" },
+      metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-13" },
       subscription_data: {
-        metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-11-11" },
+        metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-13" },
       },
     }));
     const params = checkoutCreate.mock.calls[0][0];

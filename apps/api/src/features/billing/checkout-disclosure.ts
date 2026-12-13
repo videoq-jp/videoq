@@ -1,8 +1,10 @@
 import type Stripe from "stripe";
 import { PLAN_CATALOG, planCodeFromLookupKey, type PaidLookupKey } from "./catalog";
 
-// Update alongside the dated legal pages when the purchase terms change.
-export const LEGAL_POLICY_VERSION = "2026-11-11";
+// Date (YYYY-MM-DD) of the latest revision across the terms, privacy and refund pages.
+// Update it together with the "updated" strings of legal.terms / legal.privacy / legal.refund
+// in the web locale files; test/legal-policy-version.test.ts checks that they agree.
+export const LEGAL_POLICY_VERSION = "2026-12-13";
 
 /** Keep the last confirmation screen consistent with the actual plan allowances. */
 export function checkoutDisclosure(
@@ -26,8 +28,8 @@ export function checkoutDisclosure(
     custom_text: {
       submit: {
         message: english
-          ? `Renews ${yearly ? "yearly" : "monthly"} until canceled. Storage: ${quota.storageLimitGb} GB. Monthly allowances: ${quota.processingLimitMinutes} transcription minutes, ${quota.aiAnswersLimit} AI answers, ${quota.monthlyUploadLimitGb} GB uploads. Monthly usage resets on the first day of each month (UTC), including annual plans. Cancel in Settings before renewal; access continues to period end. Unused time is not refunded except under the [refund policy](${refund}). Support: support@videoq.jp.`
-          : `解約まで${yearly ? "毎年" : "毎月"}自動更新します。ストレージ${quota.storageLimitGb}GB、月間利用枠は文字起こし${quota.processingLimitMinutes}分・AI回答${quota.aiAnswersLimit}回・アップロード${quota.monthlyUploadLimitGb}GBです。年額契約でも月間利用量は毎月1日（UTC）にリセットします。次回更新前に設定から解約すると、期間末まで利用できます。未使用分は[返金ポリシー](${refund})に定める場合を除き返金しません。問い合わせ: support@videoq.jp。`,
+          ? `Renews ${yearly ? "yearly" : "monthly"} until canceled. Storage: ${quota.storageLimitGb} GB. Monthly allowances: ${quota.processingLimitMinutes} transcription minutes, ${quota.aiAnswersLimit} AI answers, ${quota.monthlyUploadLimitGb} GB uploads. Monthly usage resets on the first day of each month (UTC), including annual plans. Cancel in Settings before renewal; access continues to period end. Unused time is not refunded except where required by law or under the [refund policy](${refund}). Support: support@videoq.jp.`
+          : `解約まで${yearly ? "毎年" : "毎月"}自動更新します。ストレージ${quota.storageLimitGb}GB、月間利用枠は文字起こし${quota.processingLimitMinutes}分・AI回答${quota.aiAnswersLimit}回・アップロード${quota.monthlyUploadLimitGb}GBです。年額契約でも月間利用量は毎月1日（UTC）にリセットします。次回更新前に設定から解約すると、期間末まで利用できます。未使用分は、法令上必要な場合および[返金ポリシー](${refund})に定める場合を除き返金しません。問い合わせ: support@videoq.jp。`,
       },
       terms_of_service_acceptance: {
         message: english

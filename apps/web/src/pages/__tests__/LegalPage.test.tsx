@@ -27,3 +27,24 @@ describe('LegalPage', () => {
     }
   })
 })
+
+describe('legal copy parity', () => {
+  const keyPaths = (value: unknown, prefix = ''): string[] =>
+    value && typeof value === 'object'
+      ? Object.entries(value).flatMap(([k, v]) => keyPaths(v, `${prefix}${k}.`))
+      : [prefix.slice(0, -1)]
+
+  it('keeps the ja and en legal keys identical', async () => {
+    const ja = (await import('../../i18n/locales/ja/translation.json')).default
+    const en = (await import('../../i18n/locales/en/translation.json')).default
+    expect(keyPaths(en.legal).sort()).toEqual(keyPaths(ja.legal).sort())
+  })
+
+  it('has terms section titles numbered in order in both locales', async () => {
+    for (const locale of ['ja', 'en']) {
+      const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
+      const titles = Object.values(copy.legal.terms.sections).map((s) => (s as { title: string }).title)
+      titles.forEach((title, i) => expect(title.startsWith(`${i + 1}.`)).toBe(true))
+    }
+  })
+})
