@@ -1,7 +1,7 @@
 import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
-import SettingsPage from '../SettingsPage'
+import SettingsPage from '@/pages/SettingsPage'
 import { apiClient, type IntegrationApiKey } from '@/lib/api'
 import { trpc } from '@/lib/trpc'
 import { mockLocationAssign } from '@/__tests__/helpers/locationAssign'

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import type { VideoInCourse } from '@videoq/trpc';
-import { useVideoPlayback } from '../useVideoPlayback';
+import { useVideoPlayback } from '@/hooks/useVideoPlayback';
 
 function video(id: number, source_type: VideoInCourse['source_type'] = 'uploaded') {
   return { id, source_type };

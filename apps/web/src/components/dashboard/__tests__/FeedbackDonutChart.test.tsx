@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { FeedbackDonutChart } from '../FeedbackDonutChart'
+import { FeedbackDonutChart } from '@/components/dashboard/FeedbackDonutChart'
 
 describe('FeedbackDonutChart', () => {
   it('shows the rated share and only the bad-rating reasons that occurred', () => {

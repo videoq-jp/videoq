@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRPC_MAX_BATCH_SIZE } from '@videoq/trpc/schema';
 import { TRPCClientError } from '@trpc/client';
-import { ApiError, getApiError } from '../api-error';
-import { startLandingVisit, completeSignupTracking } from '../landingAnalytics';
-import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '../session-events';
+import { ApiError, getApiError } from '@/lib/api-error';
+import { startLandingVisit, completeSignupTracking } from '@/lib/landingAnalytics';
+import { SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from '@/lib/session-events';
 
 vi.unmock('@/lib/api');
 
@@ -45,8 +45,8 @@ vi.mock('@/lib/auth-client', () => ({
   authClient: authClientMock,
 }));
 
-import { apiPath, createApiClient, type ApiClient } from '../api';
-import { createAppTrpcClient, TRPC_UNAUTHORIZED_EVENT } from '../trpc';
+import { apiPath, createApiClient, type ApiClient } from '@/lib/api';
+import { createAppTrpcClient, TRPC_UNAUTHORIZED_EVENT } from '@/lib/trpc';
 
 const BASE_URL = 'http://localhost:8000/api';
 
@@ -103,7 +103,7 @@ describe('presigned upload content types', () => {
   ])('uses the same MIME type for signing and PUT: %s (%s)', async (name, type, contentType) => {
     vi.stubEnv('VITE_USE_S3_STORAGE', 'true');
     vi.resetModules();
-    const { createApiClient } = await import('../api');
+    const { createApiClient } = await import('@/lib/api');
     const video = { id: 7, title: 'Video', description: '', file: null, source_type: 'uploaded', status: 'pending', uploaded_at: '2026-09-28T00:00:00Z' };
     const fetchFn = vi.fn().mockResolvedValueOnce(trpcSuccess({ video, upload_url: 'https://objects.example.test/upload' })).mockResolvedValueOnce(trpcSuccess(video));
     const client = createApiClient({ baseUrl: BASE_URL, fetchFn });
@@ -118,7 +118,7 @@ describe('presigned upload content types', () => {
   it.each(['ja', undefined] as const)('sends optional language in local upload form (%s)', async transcriptionLanguage => {
     vi.stubEnv('VITE_USE_S3_STORAGE', 'false');
     vi.resetModules();
-    const { createApiClient } = await import('../api');
+    const { createApiClient } = await import('@/lib/api');
     const video = { id: 7, title: 'Video', description: '', file: null, source_type: 'uploaded', status: 'pending', uploaded_at: '2026-09-28T00:00:00Z' };
     const fetchFn = vi.fn().mockResolvedValue(rawJson(video));
     const client = createApiClient({ baseUrl: BASE_URL, fetchFn });
@@ -129,8 +129,8 @@ describe('presigned upload content types', () => {
   it('requests multipart for a 45.16 GB video and routes part signing and completion through tRPC', async () => {
     vi.stubEnv('VITE_USE_S3_STORAGE', 'true');
     vi.resetModules();
-    const { createApiClient } = await import('../api');
-    const transfer = await import('../multipartUpload');
+    const { createApiClient } = await import('@/lib/api');
+    const transfer = await import('@/lib/multipartUpload');
     const video = { id: 7, title: 'Video', description: '', file: null, source_type: 'uploaded', status: 'pending', uploaded_at: '2026-09-28T00:00:00Z' };
     const session = { part_size: 64 * 1024 ** 2, part_count: 673 };
     const fetchFn = vi.fn()
@@ -156,8 +156,8 @@ describe('presigned upload content types', () => {
   it('cleans up a failed upload and starts a fresh reservation when the same file is submitted again', async () => {
     vi.stubEnv('VITE_USE_S3_STORAGE', 'true');
     vi.resetModules();
-    const { createApiClient } = await import('../api');
-    const transfer = await import('../multipartUpload');
+    const { createApiClient } = await import('@/lib/api');
+    const transfer = await import('@/lib/multipartUpload');
     const video = { id: 7, title: 'Video', description: '', file: null, source_type: 'uploaded', status: 'pending', uploaded_at: '2026-09-28T00:00:00Z' };
     const fresh = { ...video, id: 8 };
     const session = { part_size: 64 * 1024 ** 2, part_count: 673 };

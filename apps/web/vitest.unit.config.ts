@@ -12,6 +12,7 @@ export default defineConfig({
     alias: {
       // Storybook and unit tests share one set of contract-typed fixtures.
       '@fixtures': path.resolve(import.meta.dirname, './.storybook/fixtures'),
+      '@mocks': path.resolve(import.meta.dirname, './.storybook/mocks'),
       '@test': path.resolve(import.meta.dirname, './test'),
       '@': path.resolve(import.meta.dirname, './src'),
     },

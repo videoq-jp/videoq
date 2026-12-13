@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { saveVideoEdits } from '../../application/video-editing';
+import { saveVideoEdits } from '@/application/video-editing';
 
 function dependencies() {
   return {

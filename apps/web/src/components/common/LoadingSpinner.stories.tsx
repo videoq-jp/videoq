@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { LoadingSpinner } from './LoadingSpinner';
 import { AppPageShell } from '@/components/layout/AppPageShell';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
+import { authFixtures } from '@fixtures/auth';
 
 const meta = {
   title: 'Common/LoadingSpinner',

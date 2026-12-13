@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
 
 vi.unmock('@/lib/auth-client');
-import { authClient } from '../auth-client';
+import { authClient } from '@/lib/auth-client';
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { multipartPartSize } from '@videoq/domain/video-upload';
-import { uploadMultipartFile } from '../multipartUpload';
+import { uploadMultipartFile } from '@/lib/multipartUpload';
 
 const etag = 'a'.repeat(32);
 class TestXhr extends EventTarget {

@@ -2,8 +2,8 @@ import { userFixture } from '@test/fixtures'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { apiClient } from '@/lib/api'
 import { useAuthSession } from '@/lib/authSession'
-import VideoLibraryPage from '../VideoLibraryPage'
-import HomePage from '../HomePage'
+import VideoLibraryPage from '@/pages/VideoLibraryPage'
+import HomePage from '@/pages/HomePage'
 
 vi.mock('@/lib/videoCompression', () => ({
   supportsVideoCompression: () => true,

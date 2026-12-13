@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import App from '@/App';
 import i18n from '@/i18n/config';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { course, courseVideos } from '../../.storybook/fixtures/detail';
-import { landingCourse, landingDemoEvents } from '../../.storybook/fixtures/landing';
-import { createChatPanelMock } from '../../.storybook/mocks/chatPanel';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { course, courseVideos } from '@fixtures/detail';
+import { landingCourse, landingDemoEvents } from '@fixtures/landing';
+import { createChatPanelMock } from '@mocks/chatPanel';
+import { success, trpcQuery } from '@mocks/network';
 
 const demo = {
   ...landingCourse,

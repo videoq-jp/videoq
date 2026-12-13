@@ -3,8 +3,8 @@ import { expect, fn, waitFor } from 'storybook/test';
 import type { BillingPlan } from '@videoq/trpc';
 import i18n from '@/i18n/config';
 import PricingPage from './PricingPage';
-import { authFixture, authFixtures, regularUser } from '../../.storybook/fixtures/auth';
-import { failure, success, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixture, authFixtures, regularUser } from '@fixtures/auth';
+import { failure, success, trpcMutation, trpcQuery } from '@mocks/network';
 
 const plans: BillingPlan[] = [
   { code: 'free', interval: null, lookup_key: null, unit_amount: 0, currency: 'jpy',

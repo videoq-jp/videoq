@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moodleConnectCallback, moodleConnectRequest } from '../moodleConnect';
+import { moodleConnectCallback, moodleConnectRequest } from '@/lib/moodleConnect';
 
 const state = 'a'.repeat(64);
 const challenge = 'b'.repeat(43);

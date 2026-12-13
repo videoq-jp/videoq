@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { ChatMessageBubble } from './ChatMessageBubble';
-import { answerData, citations, interrupted, longAnswerData, mathAnswerData, searching } from '../../../.storybook/fixtures/chat';
+import { answerData, citations, interrupted, longAnswerData, mathAnswerData, searching } from '@fixtures/chat';
 
 const meta = {
   title: 'Chat/ChatMessageBubble',

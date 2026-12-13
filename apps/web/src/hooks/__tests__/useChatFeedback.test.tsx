@@ -5,9 +5,9 @@ import type { RpcOutputMap } from '@videoq/trpc';
 import { trpc } from '@/lib/trpc';
 import { trpcMock, type TrpcInput } from '@test/trpc';
 import { emptyAnalytics } from '@fixtures/dashboard';
-import { useChatMessages } from '../useChatMessages';
-import { useChatAnalytics } from '../useChatAnalytics';
-import type { Message } from '../useChatMessages';
+import { useChatMessages } from '@/hooks/useChatMessages';
+import { useChatAnalytics } from '@/hooks/useChatAnalytics';
+import type { Message } from '@/hooks/useChatMessages';
 const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
 
 type History = RpcOutputMap['chat.history'];

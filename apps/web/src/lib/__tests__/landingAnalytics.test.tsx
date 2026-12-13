@@ -1,4 +1,4 @@
-import { completeSignupTracking, getLandingAcquisition, getLandingAudience, startLandingVisit, trackLandingEvent } from '../landingAnalytics';
+import { completeSignupTracking, getLandingAcquisition, getLandingAudience, startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics';
 
 const originalLocation = window.location;
 

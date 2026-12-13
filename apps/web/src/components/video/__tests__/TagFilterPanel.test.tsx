@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { TagFilterPanel } from '../TagFilterPanel'
+import { TagFilterPanel } from '@/components/video/TagFilterPanel'
 
 // Mock icons
 vi.mock('lucide-react', () => ({

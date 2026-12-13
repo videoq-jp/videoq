@@ -6,9 +6,9 @@ import { expect, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
 import LandingPage from './LandingPage';
 import { APP_CONTAINER_CLASS } from '@/components/layout/layoutTokens';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { failure, success, trpcQuery } from '../../.storybook/mocks/network';
-import { landingMedia } from '../../.storybook/mocks/landingMedia';
+import { authFixtures } from '@fixtures/auth';
+import { failure, success, trpcQuery } from '@mocks/network';
+import { landingMedia } from '@mocks/landingMedia';
 
 const freePlan = {
   code: 'free', interval: null, lookup_key: null, unit_amount: 0, currency: 'jpy',

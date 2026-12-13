@@ -1,7 +1,7 @@
 import { trpcMock } from '@test/trpc'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { plainChatAnswer } from '@videoq/trpc/chat';
-import { ChatPanel } from '../ChatPanel';
+import { ChatPanel } from '@/components/chat/ChatPanel';
 import { apiClient } from '@/lib/api';
 
 vi.mock('@/lib/api', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/api')>(),

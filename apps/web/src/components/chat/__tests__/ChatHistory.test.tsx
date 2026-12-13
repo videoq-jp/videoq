@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { RpcOutputMap } from '@videoq/trpc';
 import { apiClient } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
-import { ChatPanel } from '../ChatPanel';
+import { ChatPanel } from '@/components/chat/ChatPanel';
 
 const input = { courseId: 7, limit: 100, offset: 0 };
 const historyKey = trpc.chat.history.queryKey(input);

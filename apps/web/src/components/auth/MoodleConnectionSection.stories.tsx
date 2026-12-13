@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
-import { failure, restPost, success } from '../../../.storybook/mocks/network';
-import { authFixture, regularUser } from '../../../.storybook/fixtures/auth';
+import { failure, restPost, success } from '@mocks/network';
+import { authFixture, regularUser } from '@fixtures/auth';
 import { MoodleConnectionSection } from './MoodleConnectionSection';
 
 const endpoint = '/api/teaching/connections';

@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { detailVideo, longText } from '../../../../.storybook/fixtures/detail';
-import { tags, englishTags, longTag } from '../../../../.storybook/fixtures/tags';
+import { detailVideo, longText } from '@fixtures/detail';
+import { tags, englishTags, longTag } from '@fixtures/tags';
 import { VideoDetailEditDialog } from './VideoDetailEditDialog';
 
 const label = (key: string) => i18n.t(key);

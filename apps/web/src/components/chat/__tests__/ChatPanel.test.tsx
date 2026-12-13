@@ -1,8 +1,8 @@
 import { expectConsoleError } from '@test/console'
 import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
-import { ChatPanel } from '../ChatPanel'
-import { loadMessageBody } from '../loadMessageBody'
+import { ChatPanel } from '@/components/chat/ChatPanel'
+import { loadMessageBody } from '@/components/chat/loadMessageBody'
 import { apiClient } from '@/lib/api'
 
 const chatTrpcMocks = vi.hoisted(() => ({

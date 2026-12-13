@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { ChatHistoryView } from './ChatHistoryView';
-import { citations, longAnswer, mathAnswer } from '../../../.storybook/fixtures/chat';
-import { englishAnswerData, englishQuestion, historyItem, mixedHistory } from '../../../.storybook/fixtures/chatHistory';
+import { citations, longAnswer, mathAnswer } from '@fixtures/chat';
+import { englishAnswerData, englishQuestion, historyItem, mixedHistory } from '@fixtures/chatHistory';
 
 const meta = {
   title: 'Chat/ChatHistoryView',

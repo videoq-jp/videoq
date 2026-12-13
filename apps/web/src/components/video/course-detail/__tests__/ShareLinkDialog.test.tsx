@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ShareLinkDialog } from '../ShareLinkDialog';
+import { ShareLinkDialog } from '@/components/video/course-detail/ShareLinkDialog';
 
 function createProps(): ComponentProps<typeof ShareLinkDialog> {
   return {

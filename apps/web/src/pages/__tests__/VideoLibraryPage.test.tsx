@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import VideoLibraryPage from '../VideoLibraryPage'
+import VideoLibraryPage from '@/pages/VideoLibraryPage'
 
 const mockVideos = [
   { id: 1, title: 'Video 1', status: 'completed', file: 'test1.mp4', uploaded_at: '2024-01-01' },

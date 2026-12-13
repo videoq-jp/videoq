@@ -1,4 +1,4 @@
-import type { UploadFailure } from '../application/video-upload';
+import type { UploadFailure } from '@/application/video-upload';
 
 /** Reasons a browser-side compression can stop; each maps to one i18n key. */
 export type CompressionFailure = 'unsupported' | 'unsupportedFile' | 'failed' | 'noSpace' | 'tooLarge' | 'canceled';

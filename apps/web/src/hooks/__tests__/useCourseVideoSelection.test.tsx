@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { useCourseVideoSelection } from '../useCourseVideoSelection';
+import { useCourseVideoSelection } from '@/hooks/useCourseVideoSelection';
 
 describe('course selection with server-owned video records', () => {
   it('keeps the initial automatic video across reordering and transient empty lists', () => {

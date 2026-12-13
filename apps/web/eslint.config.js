@@ -120,6 +120,24 @@ const pageImportExceptions = [
   { files: ['src/pages/GuidePage.tsx'], reason: 'An unknown guide slug renders the app\'s not-found route.' },
 ]
 
+// Parent-relative paths hide which folder a module belongs to, so path-based boundary rules can miss them.
+// Import src modules through `@/`, Storybook fixtures through `@fixtures/` and mocks through `@mocks/`.
+// The typescript-eslint copy of the rule is used so these options do not replace the boundary blocks above.
+const parentImportMessage = 'Do not import with a parent-relative path (../). Use @/ for src, and @fixtures/ or @mocks/ for Storybook data.'
+// Reviewed exceptions: modules outside src and .storybook that no alias covers. Only the listed specifiers are allowed.
+const parentImportExceptions = [
+  { file: 'src/lib/transcript/__tests__/srt.test.ts', allow: ['../../../../../../packages/trpc/test-fixtures/srt.json'], reason: 'Shares the SRT cases owned by packages/trpc.' },
+  { file: 'src/lib/__tests__/landingCollector.test.ts', allow: ['../../../worker/landing-events'], reason: 'Tests the Cloudflare worker module, which sits beside src.' },
+  { file: 'src/lib/__tests__/apiUrlEnv.test.ts', allow: ['../../../api-url-env'], reason: 'Tests the build-time env check, which sits beside src.' },
+  { file: 'src/lib/__tests__/htmlInspection.test.ts', allow: ['../../../scripts/html-text.mjs'], reason: 'Tests a build script, which sits beside src.' },
+  { file: 'src/pages/ProductFilm.stories.tsx', allow: ['../../../demo-video/content/x-ad-en.json', '../../../demo-video/content/answer.json', '../../../demo-video/public/product-film-en/lesson.webm'], reason: 'Renders the product film assets owned by apps/demo-video.' },
+]
+const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function parentImportRule(allow = []) {
+  const allowed = allow.length ? `(?!(${allow.map(escapeRegex).join('|')})$)` : ''
+  return ['error', { patterns: [{ regex: `^${allowed}\\.\\.(/|$)`, message: parentImportMessage }] }]
+}
+
 export default defineConfig([
   ...workspaceConfig({ react: true, tsconfigRootDir: import.meta.dirname, project: ['./worker/tsconfig.json', './tsconfig.eslint.json'] }),
   globalIgnores(['dist', 'build', 'coverage', 'storybook-static', 'test-results', '**/.wrangler/**', 'worker/env.d.ts', '.storybook/public/mockServiceWorker.js']),
@@ -166,6 +184,15 @@ export default defineConfig([
   ...pageImportExceptions.map(({ files }) => ({
     files,
     rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern] }] },
+  })),
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: parentImportExceptions.map(entry => entry.file),
+    rules: { '@typescript-eslint/no-restricted-imports': parentImportRule() },
+  },
+  ...parentImportExceptions.map(({ file, allow }) => ({
+    files: [file],
+    rules: { '@typescript-eslint/no-restricted-imports': parentImportRule(allow) },
   })),
   {
     files: ['src/**/*.{ts,tsx}'],

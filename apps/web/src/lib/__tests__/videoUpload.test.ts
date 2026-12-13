@@ -1,5 +1,5 @@
-import { prepareVideoUpload, runUploadWorkflow } from '../videoUpload'
-import type { Video } from '../api'
+import { prepareVideoUpload, runUploadWorkflow } from '@/lib/videoUpload'
+import type { Video } from '@/lib/api'
 
 const baseVideo: Video = {
   id: 42,

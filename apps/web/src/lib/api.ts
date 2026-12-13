@@ -1,6 +1,6 @@
 import { createParser } from 'eventsource-parser';
-import { createChatStreamAdmission } from '../application/chat-stream-admission';
-import { uploadPreparedFile } from '../application/file-upload';
+import { createChatStreamAdmission } from '@/application/chat-stream-admission';
+import { uploadPreparedFile } from '@/application/file-upload';
 import { authClient } from './auth-client';
 import { notifySession, SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from './session-events';
 import { getSafeNextPath } from './authRedirect';

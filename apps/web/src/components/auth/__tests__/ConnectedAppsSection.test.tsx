@@ -2,7 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@te
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient, type AuthorizedOAuthToken } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
-import { ConnectedAppsSection } from '../ConnectedAppsSection';
+import { ConnectedAppsSection } from '@/components/auth/ConnectedAppsSection';
 
 type Tokens = AuthorizedOAuthToken[];
 const tokens: Tokens = [

@@ -4,7 +4,7 @@ import {
   isTagChipColor,
   resolveTagChipColor,
   TAG_CHIP_COLORS,
-} from '../tagColors'
+} from '@/lib/tagColors'
 
 describe('tagColors', () => {
   it('includes the Digital Agency ChipLabel palette', () => {

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { GettingStartedGuide, type GettingStartedProgress } from '../GettingStartedGuide'
+import { GettingStartedGuide, type GettingStartedProgress } from '@/components/home/GettingStartedGuide'
 
 const noProgress: GettingStartedProgress = {
   hasVideos: false,

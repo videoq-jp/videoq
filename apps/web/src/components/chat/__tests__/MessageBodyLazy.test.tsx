@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { plainChatAnswer } from '@videoq/trpc/chat'
-import { MessageBody } from '../MessageBody'
+import { MessageBody } from '@/components/chat/MessageBody'
 
 // KaTeX output is third-party markup without a usable role in jsdom (TESTING.md exception).
 // eslint-disable-next-line no-restricted-syntax, testing-library/no-node-access -- KaTeX markup

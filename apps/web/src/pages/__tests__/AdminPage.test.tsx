@@ -2,7 +2,7 @@ import { trpcMock, type TrpcOutput } from '@test/trpc'
 
 type UserPage = TrpcOutput<'admin.listUsers'>
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import AdminPage from '../AdminPage'
+import AdminPage from '@/pages/AdminPage'
 
 const listUsers = trpcMock('admin.listUsers')
 const patchFlags = trpcMock('admin.patchFlags')

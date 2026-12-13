@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { MessageBody } from './MessageBody';
-import { answerData, citations, longAnswerData, mathAnswerData, syntaxAnswerData } from '../../../.storybook/fixtures/chat';
+import { answerData, citations, longAnswerData, mathAnswerData, syntaxAnswerData } from '@fixtures/chat';
 
 const meta = {
   title: 'Chat/MessageBody',

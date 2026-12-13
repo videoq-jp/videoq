@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import VideoDetailPage from '../VideoDetailPage';
-import VideoCourseDetailPage from '../VideoCourseDetailPage';
+import VideoDetailPage from '@/pages/VideoDetailPage';
+import VideoCourseDetailPage from '@/pages/VideoCourseDetailPage';
 import { regularUser } from '@fixtures/auth';
 import { trpcFailure } from '@test/trpc';
 

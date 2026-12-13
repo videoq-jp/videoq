@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { PanelTabs, type PanelTab } from '../ViewerPanels';
+import { PanelTabs, type PanelTab } from '@/components/video/ViewerPanels';
 
 it('keeps keyboard focus, selection and panel associations together across desktop and mobile tabs', () => {
   function Panels({ mobile }: { mobile: boolean }) {

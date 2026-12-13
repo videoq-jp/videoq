@@ -1,4 +1,4 @@
-import { classifyLandingAudience, classifyLandingAcquisition } from '../application/landing-attribution';
+import { classifyLandingAudience, classifyLandingAcquisition } from '@/application/landing-attribution';
 import { features } from "./deployment";
 import { LANDING_ACQUISITIONS, LANDING_AUDIENCES, LANDING_EVENTS, type LandingAcquisition, type LandingAudience, type LandingEvent, type LandingEventPayload, type LandingPlacement } from './landingEvents';
 

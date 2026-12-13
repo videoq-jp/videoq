@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { LandingDemoVideo } from '../LandingDemoVideo';
+import { LandingDemoVideo } from '@/components/landing/LandingDemoVideo';
 
 describe('LandingDemoVideo',()=>{
   beforeEach(()=>{

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ViewerPlayerFrame } from '../ViewerPlayerFrame';
+import { ViewerPlayerFrame } from '@/components/video/ViewerPlayerFrame';
 
 it('collapses and reopens playback without replacing the video or losing its position', () => {
   function Player() {

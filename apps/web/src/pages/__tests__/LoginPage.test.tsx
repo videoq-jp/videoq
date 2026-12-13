@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import LoginPage from '../LoginPage';
+import LoginPage from '@/pages/LoginPage';
 import { apiClient } from '@/lib/api';
 vi.mock('@/lib/api', () => ({ apiClient: { requestMagicLink: vi.fn(), loginWithGoogle: vi.fn() } }));
 beforeEach(() => { vi.clearAllMocks(); globalThis.__setMockSearchParams(''); });

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
 import { AuthLayout } from '@/components/layout/AuthLayout';
-import { authFixture, regularUser } from '../../.storybook/fixtures/auth';
+import { authFixture, regularUser } from '@fixtures/auth';
 import TeachingConnectPage from './TeachingConnectPage';
 const review = { provider: 'classroom', title: 'Classroom 中学数学', teacherName: '山田先生', contextId: 'math-a',
   courses: [{ id: 12, name: '中学数学 基礎講座' }, { id: 13, name: '数学 応用講座' }] };

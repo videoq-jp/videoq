@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatStreamEvent } from '@videoq/domain/chat';
-import { sendChatAnswer, type ChatSendDependencies } from '../../application/chat-send';
+import { sendChatAnswer, type ChatSendDependencies } from '@/application/chat-send';
 
 function fixture(events: ChatStreamEvent[]) {
   const order: string[] = [];

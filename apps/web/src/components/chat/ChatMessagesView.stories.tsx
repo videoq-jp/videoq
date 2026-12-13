@@ -6,8 +6,8 @@ import i18n from '@/i18n/config';
 import { applyChatFeedback, getNextChatFeedback } from '@/lib/chatFeedback';
 import { Button } from '@/components/ui/button';
 import { ChatMessagesView } from './ChatMessagesView';
-import { citations, longAnswer, mathAnswer, searching } from '../../../.storybook/fixtures/chat';
-import { conversation, englishAnswerData, englishQuestion, longConversation } from '../../../.storybook/fixtures/chatHistory';
+import { citations, longAnswer, mathAnswer, searching } from '@fixtures/chat';
+import { conversation, englishAnswerData, englishQuestion, longConversation } from '@fixtures/chatHistory';
 
 type MessagesExampleProps = Omit<ComponentProps<typeof ChatMessagesView>, 'messagesContainerRef' | 'messagesEndRef'> & {
   height: number;

@@ -1,6 +1,6 @@
 import { trpcMock, type TrpcOutput } from '@test/trpc'
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { useChatConversations } from '../useChatConversations';
+import { useChatConversations } from '@/hooks/useChatConversations';
 const id = '12345678-1234-4234-8234-123456789012';
 const key = 'conversation-admission-test';
 const conversation = (isGenerating: boolean): TrpcOutput<'chat.conversation'> => ({
