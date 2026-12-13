@@ -69,7 +69,17 @@
     "glob": "^14.0.6",
     "ws@8": "8.23.0",
     "ws@7": "7.5.14",
-    "websocket-driver": "^0.8.2"
+    "websocket-driver": "^0.8.2",
+    "eslint-plugin-jsx-a11y": {
+      "eslint": {
+        ".": "$eslint",
+        "minimatch": "$minimatch"
+      },
+      "@eslint/config-array": {
+        "minimatch": "$minimatch"
+      },
+      "minimatch": "3.1.5"
+    }
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

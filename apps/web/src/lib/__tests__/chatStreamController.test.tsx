@@ -97,16 +97,19 @@ describe('structured answer render queue', () => {
     expect(append).toHaveBeenCalledWith([{ type: 'text', segmentIndex: 0, text: '' }])
     expect(onDone).toHaveBeenCalledOnce()
   })
-  it.each(['error', 'abort', 'restart', 'dispose'])('clears queued text and pending completion on %s', async action => {
+  const interrupt = {
+    error: (controller: ChatStreamController) => controller.handleEvent({ type: 'error', code: 'FAILED', message: 'failed' }),
+    abort: (controller: ChatStreamController) => controller.abort(),
+    restart: (controller: ChatStreamController) => controller.start(),
+    dispose: (controller: ChatStreamController) => controller.dispose(),
+  }
+  it.each(['error', 'abort', 'restart', 'dispose'] as const)('clears queued text and pending completion on %s', async action => {
     const append = vi.fn(), onDone = vi.fn(), onError = vi.fn()
     const controller = new ChatStreamController({ onAppendParts: append, onDone, onError })
     controller.start()
     controller.handleEvent({ type: 'text_delta', segmentIndex: 0, text: 'old content' })
     const waiting = controller.waitForDrainCompletion()
-    if (action === 'error') controller.handleEvent({ type: 'error', code: 'FAILED', message: 'failed' })
-    else if (action === 'abort') controller.abort()
-    else if (action === 'restart') controller.start()
-    else controller.dispose()
+    interrupt[action](controller)
     await waiting
     vi.advanceTimersToNextFrame()
     expect(append).not.toHaveBeenCalled()
@@ -114,7 +117,10 @@ describe('structured answer render queue', () => {
     expect(controller.getSnapshot().queuedParts).toEqual([])
     expect(controller.getSnapshot().framePending).toBe(false)
   })
-  it.each(['done', 'complete'])('finishes in a hidden tab on %s without an animation frame', async terminal => {
+  it.each([
+    { terminal: 'done', events: [done], doneCalls: 1 },
+    { terminal: 'complete', events: [], doneCalls: 0 },
+  ])('finishes in a hidden tab on $terminal without an animation frame', async ({ events, doneCalls }) => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
     const answer: ChatAnswer = { segments: [], sources: [source] }
     const append = vi.fn((parts: ChatContentPart[]) => parts.forEach(part => applyChatPart(answer, part)))
@@ -127,11 +133,11 @@ describe('structured answer render queue', () => {
     controller.handleEvent({ type: 'citation', segmentIndex: 0, sourceId: 1 })
     expect(append).not.toHaveBeenCalled()
 
-    if (terminal === 'done') controller.handleEvent(done)
+    for (const event of events) controller.handleEvent(event)
     await controller.complete()
     expect(append).toHaveBeenCalledTimes(1)
     expect(answer.segments).toEqual([{ text: 'Hidden answer', sourceIds: [1] }])
-    expect(onDone).toHaveBeenCalledTimes(terminal === 'done' ? 1 : 0)
+    expect(onDone).toHaveBeenCalledTimes(doneCalls)
     expect(controller.getSnapshot().framePending).toBe(false)
     vi.advanceTimersToNextFrame()
     expect(append).toHaveBeenCalledTimes(1)
@@ -176,7 +182,7 @@ describe('structured answer render queue', () => {
     expect(append).toHaveBeenLastCalledWith([{ type: 'text', segmentIndex: 0, text: ' second' }])
     expect(onDone).toHaveBeenCalledExactlyOnceWith(done)
   })
-  it.each(['abort', 'restart', 'dispose'])('does not apply pending completion after %s when visibility changes', async action => {
+  it.each(['abort', 'restart', 'dispose'] as const)('does not apply pending completion after %s when visibility changes', async action => {
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
     const append = vi.fn(), onDone = vi.fn()
     const controller = new ChatStreamController({ onAppendParts: append, onDone, onError: vi.fn() })
@@ -184,9 +190,7 @@ describe('structured answer render queue', () => {
     controller.handleEvent({ type: 'text_delta', segmentIndex: 0, text: 'Old answer' })
     controller.handleEvent(done)
     const complete = controller.complete()
-    if (action === 'restart') controller.start()
-    else if (action === 'dispose') controller.dispose()
-    else controller.abort()
+    interrupt[action](controller)
 
     hidden.mockReturnValue(true)
     document.dispatchEvent(new Event('visibilitychange'))

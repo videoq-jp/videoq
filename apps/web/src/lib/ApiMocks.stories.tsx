@@ -45,18 +45,18 @@ function ApiExample() {
       <section aria-label={en ? 'Tags' : 'タグ'} className="space-y-2">
         <h2 className="font-semibold">{en ? 'Tags' : 'タグ'}</h2>
         {tags.isPending ? <p role="status">{en ? 'Loading tags…' : 'タグを読み込み中…'}</p>
-          : tags.error ? <p role="alert" className="text-red-700">{tags.error.message}</p>
+          : tags.error ? <p role="alert" className="text-red-900">{tags.error.message}</p>
             : tags.data.data.length ? <ul className="space-y-1 break-words">{tags.data.data.map((tag) => <li key={tag.id}>{tag.name}</li>)}</ul>
               : <p>{en ? 'No tags yet' : 'タグはまだありません'}</p>}
       </section>
       <section aria-label={en ? 'Integrations' : '連携'} className="space-y-2">
         <h2 className="font-semibold">{en ? 'Integrations' : '連携'}</h2>
         {keys.isPending ? <p role="status">{en ? 'Loading integrations…' : '連携を読み込み中…'}</p>
-          : keys.error ? <p role="alert" className="text-red-700">{keys.error.message}</p>
+          : keys.error ? <p role="alert" className="text-red-900">{keys.error.message}</p>
             : keys.data.length ? <ul className="break-words">{keys.data.map((key) => <li key={key.id}>{key.name}</li>)}</ul>
               : <p>{en ? 'No integrations yet' : '連携はまだありません'}</p>}
       </section>
-      {create.error && <p role="alert" className="text-red-700">{create.error.message}</p>}
+      {create.error && <p role="alert" className="text-red-900">{create.error.message}</p>}
       <div className="flex flex-wrap gap-2">
         <Button disabled={waiting} onClick={() => { void tags.refetch(); void keys.refetch(); }}>{en ? 'Refresh' : '再読み込み'}</Button>
         <Button disabled={waiting || auth.status !== 'authenticated'} onClick={() => create.mutate({ name: createdTag.name, color: 'blue' })}>{en ? 'Add tag' : 'タグを追加'}</Button>

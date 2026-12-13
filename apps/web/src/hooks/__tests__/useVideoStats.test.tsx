@@ -41,9 +41,9 @@ describe('useVideoStatusCounts', () => {
 
         renderHook(() => useVideoStatusCounts(true))
 
-        await act(async () => {
-          await vi.waitFor(() => expect(getCounts).toHaveBeenCalledTimes(1))
-        })
+        // Flush the initial request under fake timers before asserting on it.
+        await act(() => vi.advanceTimersByTimeAsync(100))
+        expect(getCounts).toHaveBeenCalledTimes(1)
 
         await act(async () => {
           await vi.advanceTimersByTimeAsync(3000)
@@ -66,9 +66,9 @@ describe('useVideoStatusCounts', () => {
 
       const { result } = renderHook(() => useVideoStatusCounts(true))
 
-      await act(async () => {
-        await vi.waitFor(() => expect(getCounts).toHaveBeenCalledTimes(1))
-      })
+      // Flush the initial request under fake timers before asserting on it.
+      await act(() => vi.advanceTimersByTimeAsync(100))
+      expect(getCounts).toHaveBeenCalledTimes(1)
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(30_000)

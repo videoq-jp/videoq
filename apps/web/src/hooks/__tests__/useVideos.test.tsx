@@ -52,7 +52,9 @@ describe.each(['list', 'detail', 'course'] as const)('video queries without poll
       useVideoCourseDetailQuery(surface === 'course' ? 1 : null)
     })
     const request = surface === 'list' ? listVideos : surface === 'course' ? getCourse : getVideo
-    await act(async () => { await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1)) })
+    // Flush the initial request under fake timers before asserting on it.
+    await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(request).toHaveBeenCalledTimes(1)
     await act(async () => { await vi.advanceTimersByTimeAsync(120_000) })
     expect(request).toHaveBeenCalledTimes(1)
   })
@@ -81,7 +83,9 @@ describe('useVideos', () => {
       let serverVideos = [{ id: 1, title: 'Moodle video', status: 'completed' }]
       listVideos.mockImplementation(async () => mockPaginatedResponse(serverVideos))
       const { result } = renderHook(() => useVideos())
-      await act(async () => { await vi.waitFor(() => expect(result.current.videos).toHaveLength(1)) })
+      // Flush the initial request under fake timers before asserting on it.
+      await act(() => vi.advanceTimersByTimeAsync(100))
+      expect(result.current.videos).toHaveLength(1)
       serverVideos = []
       await act(async () => { await vi.advanceTimersByTimeAsync(30_000) })
       expect(result.current.videos).toHaveLength(1)
@@ -279,16 +283,14 @@ describe('useVideos', () => {
       void result.current.fetchNextPage()
     })
 
-    await waitFor(() => {
-      expect(result.current.videos).toHaveLength(25)
-      expect(listVideos).toHaveBeenCalledWith(
-        expect.objectContaining({ limit: 24 }),
-      )
-      expect(listVideos.mock.calls[0]?.[0]).toHaveProperty('cursor', 0)
-      expect(listVideos).toHaveBeenCalledWith(
-        expect.objectContaining({ limit: 24, cursor: 24 }),
-      )
-    })
+    await waitFor(() => expect(result.current.videos).toHaveLength(25))
+    expect(listVideos).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 24 }),
+    )
+    expect(listVideos.mock.calls[0]?.[0]).toHaveProperty('cursor', 0)
+    expect(listVideos).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 24, cursor: 24 }),
+    )
   })
 
   it('should flatten videos from multiple pages', async () => {
@@ -583,7 +585,9 @@ describe('YouTube recovery status updates', () => {
     vi.useFakeTimers()
     getVideo.mockResolvedValue(videoFixture({ source_type: 'youtube', status: 'error', youtube_recovery: { ...recovery, automatic_retry_pending: true } }))
     renderHook(() => useVideo(1))
-    await act(async () => { await vi.waitFor(() => expect(getVideo).toHaveBeenCalledTimes(1)) })
+    // Flush the initial request under fake timers before asserting on it.
+    await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(getVideo).toHaveBeenCalledTimes(1)
     getVideo.mockResolvedValue(videoFixture({ source_type: 'youtube', status: 'completed', youtube_recovery: { ...recovery, automatic_retry_pending: false } }))
     await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
     expect(getVideo).toHaveBeenCalledTimes(2)

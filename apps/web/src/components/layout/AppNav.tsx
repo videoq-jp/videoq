@@ -329,7 +329,7 @@ export function AppNav({ activePage }: AppNavProps) {
               >
                 <nav
                   className="site-header-dropdown-content"
-                  aria-label={t('navigation.menu')}
+                  aria-label={t('navigation.menuPanel')}
                 >
                   <div className="site-header-dropdown-grid">
                     <ul className="site-header-dropdown-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">

@@ -45,17 +45,24 @@ it('never exports public shared history', async () => {
 it('does not export a queued old course operation after the course changes', async () => {
   const download = vi.spyOn(apiClient, 'exportChatHistoryCsv').mockResolvedValue(undefined);
   const { result, rerender } = renderHook(({ courseId }) => useChatHistory({ courseId, enabled: false }), { initialProps: { courseId: 7 } });
-  act(() => { result.current.exportHistoryCsv(); rerender({ courseId: 8 }); });
-  await act(async () => {}); expect(download).not.toHaveBeenCalled();
+  act(() => { void result.current.exportHistoryCsv(); });
+  rerender({ courseId: 8 });
+  await act(() => Promise.resolve()); expect(download).not.toHaveBeenCalled();
 });
 
-it.each(['pause', 'course', 'unmount'])('aborts an active CSV request on %s', async reason => {
+type HistoryHook = { rerender: (props: { admitted: boolean; courseId: number }) => void; unmount: () => void };
+const interruptExport: Record<'pause' | 'course' | 'unmount', (hook: HistoryHook) => void> = {
+  pause: hook => hook.rerender({ admitted: false, courseId: 7 }),
+  course: hook => hook.rerender({ admitted: true, courseId: 8 }),
+  unmount: hook => hook.unmount(),
+};
+it.each(['pause', 'course', 'unmount'] as const)('aborts an active CSV request on %s', async reason => {
   let signal: AbortSignal | undefined;
   vi.spyOn(apiClient, 'exportChatHistoryCsv').mockImplementation((_id, requestSignal) => new Promise((_, reject) => {
     signal = requestSignal; requestSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
   }));
   const { result, rerender, unmount } = renderHook(({ admitted, courseId }) => useChatHistory({ courseId, admitted, enabled: false }), { initialProps: { admitted: true, courseId: 7 } });
   act(() => result.current.exportHistoryCsv()); await waitFor(() => expect(signal).toBeDefined());
-  if (reason === 'unmount') unmount(); else rerender({ admitted: reason !== 'pause', courseId: reason === 'course' ? 8 : 7 });
-  expect(signal?.aborted).toBe(true); await act(async () => {});
+  interruptExport[reason]({ rerender, unmount });
+  expect(signal?.aborted).toBe(true); await act(() => Promise.resolve());
 });

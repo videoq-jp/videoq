@@ -227,21 +227,29 @@ describe('eslint.config.js', () => {
     expect(configContent).toMatch(/globalIgnores\(\[.*'coverage'.*\]\)/s)
   })
 
-  for (const [title, entries] of groups) {
-    describe(title, () => {
-      it.each(entries.map(entry => [entry.name, entry] as const))('%s', (_name, entry) => {
-        const messages = (results.get(entry)?.messages ?? []).filter(message => restrictedRules.has(message.ruleId ?? ''))
-        if (entry.rules) {
-          expect(messages.map(message => message.ruleId).sort()).toEqual(expect.arrayContaining([...entry.rules].sort()))
-          expect(messages.every(message => entry.rules!.includes(message.ruleId as RuleId))).toBe(true)
-          expect(messages.every(message => message.severity === 2)).toBe(true)
-          if (entry.hint) expect(messages.map(message => message.message).join('\n')).toContain(entry.hint)
-        } else {
-          expect(messages).toEqual([])
-        }
-      })
+  const restrictedMessages = (entry: BoundaryCase) =>
+    (results.get(entry)?.messages ?? []).filter(message => restrictedRules.has(message.ruleId ?? ''))
+
+  describe.each(groups)('%s', (_title, entries) => {
+    const rejected = entries.filter((entry): entry is BoundaryCase & { rules: RuleId[] } => entry.rules !== undefined)
+    const hinted = rejected.filter((entry): entry is typeof entry & { hint: string } => entry.hint !== undefined)
+    const allowed = entries.filter(entry => entry.rules === undefined)
+
+    it.each(rejected.map(entry => [entry.name, entry] as const))('reports: %s', (_name, entry) => {
+      const messages = restrictedMessages(entry)
+      expect(messages.map(message => message.ruleId).sort()).toEqual(expect.arrayContaining([...entry.rules].sort()))
+      expect(messages.every(message => entry.rules.includes(message.ruleId as RuleId))).toBe(true)
+      expect(messages.every(message => message.severity === 2)).toBe(true)
     })
-  }
+
+    it.each(hinted.map(entry => [entry.name, entry] as const))('explains where to move the code: %s', (_name, entry) => {
+      expect(restrictedMessages(entry).map(message => message.message).join('\n')).toContain(entry.hint)
+    })
+
+    it.each(allowed.map(entry => [entry.name, entry] as const))('allows: %s', (_name, entry) => {
+      expect(restrictedMessages(entry)).toEqual([])
+    })
+  })
 
   it('records every reviewed exception with a reason', () => {
     expect(configContent).toMatch(/featureImportExceptions = \[/)

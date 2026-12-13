@@ -1076,6 +1076,10 @@ jobs:
       - name: Report sanitized install phases
         if: always()
         run: python3 .github/scripts/observe-storybook-install.py summary "${{ runner.temp }}/storybook-npm-observation"
+      - name: Check recorded accessibility exceptions
+        run: |
+          npm run test:a11y-exceptions --workspace @videoq/web
+          npm run check:a11y-exceptions --workspace @videoq/web
       - name: Build Storybook
         run: npm run build:storybook
       - name: Install Chromium
