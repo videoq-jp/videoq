@@ -8,6 +8,109 @@ const uncheckedJsonCasts = [
   'TSAsExpression:not([typeAnnotation.type="TSUnknownKeyword"]) > CallExpression[callee.property.name="json"]',
 ].map(selector => ({ selector, message: 'Do not cast response.json(); receive it as unknown and validate it with a schema.' }))
 
+const testFiles = ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*']
+const layoutImportPattern = {
+  group: ['**/AppNav', '**/AppNav.*', '**/AppFooter', '**/AppFooter.*', '**/AppPageShell', '**/AppPageShell.*', '**/AuthLayout', '**/AuthLayout.*', '**/AuthPageFooter', '**/AuthPageFooter.*', '**/AppRouteLayout', '**/AppRouteLayout.*', '**/RouteContent', '**/RouteContent.*'],
+  message: 'Layouts belong to parent routes in App.tsx. Pages must render content only so loading and errors cannot remove navigation.',
+}
+
+// Feature folders under components/ must not import each other, and common/ must not import features.
+const featureFolders = ['auth', 'chat', 'dashboard', 'home', 'landing', 'seo', 'video']
+// Reviewed exceptions to the feature isolation rule. Each needs a reason a human accepted.
+const featureImportExceptions = [
+  {
+    file: 'src/components/video/course-detail/VideoCourseDetailView.tsx',
+    feature: 'video',
+    allow: ['chat', 'dashboard'],
+    reason: 'The course detail screen composes the chat panel and analytics dialog; this is screen assembly, not a shared part.',
+  },
+  {
+    file: 'src/components/video/SharedCourseView.tsx',
+    feature: 'video',
+    allow: ['chat'],
+    reason: 'The shared course screen composes the chat panel next to the player; it is shared by SharePage and TryPage so it cannot live in a page.',
+  },
+]
+// Matches both `@/components/<feature>` and relative `../<feature>` specifiers.
+function featureImportPattern(forbidden, owner) {
+  return {
+    regex: `^(@/components/|(\\.\\./)+)(${forbidden.join('|')})(/|$)`,
+    message: `components/${owner} must not import from another feature folder (${forbidden.join(', ')}). Move the shared part to components/common, or compose features in a page.`,
+  }
+}
+
+// Presentational components (*View.tsx, ui, common) receive data and callbacks as props.
+// Runtime imports of the communication layer belong in hooks (type imports stay allowed).
+// Existing violations are recorded in eslint-suppressions.json; only new ones fail.
+// Plan to shrink the suppressions: move the communication calls out of the suppressed files
+// into hooks (#2020), then run `eslint --prune-suppressions` so the entries are removed and cannot return.
+const communicationImportPattern = {
+  group: [
+    '@/lib/api', '@/lib/trpc', '@/lib/auth-client', '@/lib/queryClient', '@/lib/jsonFetch',
+    '**/lib/api', '**/lib/trpc', '**/lib/auth-client', '**/lib/queryClient', '**/lib/jsonFetch',
+    '@tanstack/react-query', '@trpc/**',
+  ],
+  allowTypeImports: true,
+  message: 'Presentational components must not import the communication layer at runtime. Fetch data in a hook and pass it as props (type imports are allowed).',
+}
+
+// A rule block replaces the previous no-restricted-imports options for the same files, so every
+// block lists the full pattern set that applies to its files.
+function componentBoundaryBlocks() {
+  const blocks = []
+  for (const owner of [...featureFolders, 'common']) {
+    const everyone = featureFolders.filter(name => name !== owner)
+    const exceptions = featureImportExceptions.filter(entry => entry.feature === owner)
+    const exceptionFiles = exceptions.map(entry => entry.file)
+    const folder = `src/components/${owner}`
+    const alwaysPresentational = owner === 'common'
+    // Feature isolation and layouts for every non-test file of the folder.
+    blocks.push({
+      files: [`${folder}/**/*.{ts,tsx}`],
+      ignores: [...exceptionFiles, ...testFiles],
+      rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, featureImportPattern(everyone, owner), ...(alwaysPresentational ? [communicationImportPattern] : [])] }] },
+    })
+    // Tests and stories may reach layouts but not other features.
+    blocks.push({
+      files: testFiles.map(glob => `${folder}/${glob}`),
+      rules: { 'no-restricted-imports': ['error', { patterns: [featureImportPattern(everyone, owner)] }] },
+    })
+    if (!alwaysPresentational) {
+      blocks.push({
+        files: [`${folder}/**/*View.tsx`],
+        ignores: [...exceptionFiles, ...testFiles],
+        rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, featureImportPattern(everyone, owner), communicationImportPattern] }] },
+      })
+    }
+    for (const { file, allow } of exceptions) {
+      const forbidden = everyone.filter(name => !allow.includes(name))
+      blocks.push({
+        files: [file],
+        rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, featureImportPattern(forbidden, owner), communicationImportPattern] }] },
+      })
+    }
+  }
+  // ui is presentational but not a feature folder.
+  blocks.push({
+    files: ['src/components/ui/**/*.{ts,tsx}'],
+    ignores: testFiles,
+    rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, communicationImportPattern] }] },
+  })
+  return blocks
+}
+
+// Pages are route entry points and must not import each other; shared UI belongs in components/.
+const pageImportPattern = {
+  group: ['@/pages/**', '**/pages/**', './*'],
+  message: 'Pages must not import other pages. Move shared UI into components/.',
+}
+// Reviewed exceptions: route-level composition of one page by another.
+const pageImportExceptions = [
+  { files: ['src/pages/HomePage.tsx', 'src/pages/HomeDashboard.tsx'], reason: 'The landing page is the signed-out face of the "/" route, so HomePage and HomeDashboard compose it.' },
+  { files: ['src/pages/SignupPage.tsx'], reason: 'Signup is the login screen in signup mode, a route-level alias rather than shared UI.' },
+  { files: ['src/pages/GuidePage.tsx'], reason: 'An unknown guide slug renders the app\'s not-found route.' },
+]
+
 export default defineConfig([
   ...workspaceConfig({ react: true, tsconfigRootDir: import.meta.dirname, project: ['./worker/tsconfig.json', './tsconfig.eslint.json'] }),
   globalIgnores(['dist', 'build', 'coverage', 'storybook-static', 'test-results', '**/.wrangler/**', 'worker/env.d.ts', '.storybook/public/mockServiceWorker.js']),
@@ -45,6 +148,16 @@ export default defineConfig([
       }],
     },
   },
+  ...componentBoundaryBlocks(),
+  {
+    files: ['src/pages/**/*.{ts,tsx}'],
+    ignores: testFiles,
+    rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern, pageImportPattern] }] },
+  },
+  ...pageImportExceptions.map(({ files }) => ({
+    files,
+    rules: { 'no-restricted-imports': ['error', { patterns: [layoutImportPattern] }] },
+  })),
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/__tests__/**', '**/*.test.*', '**/*.spec.*', '**/*.stories.*'],
@@ -56,7 +169,8 @@ export default defineConfig([
     files: ['src/application/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [{
-        regex: '^(?!(@videoq/domain/|\\./))',
+        // './' siblings only; a './../' path would escape the application folder.
+        regex: '^(?!(@videoq/domain/|\\./(?!(.*/)?\\.\\.(/|$))))',
         message: 'Application workflows must not depend on React, browser adapters, RPC or API clients.',
       }] }],
       'no-restricted-syntax': ['error',

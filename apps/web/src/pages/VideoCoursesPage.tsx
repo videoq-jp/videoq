@@ -22,7 +22,7 @@ import type { CourseListItem } from '@videoq/trpc';
 import { Link, useI18nNavigate } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useVideoCourses } from '@/hooks/useVideoCourses';
 import {
   useCreateVideoCourseMutation,
@@ -40,7 +40,7 @@ import {
   ArrowUp,
   GripVertical,
   Plus,
-} from '@/components/video/CourseIcons';
+} from '@/components/common/CourseIcons';
 
 interface SortableCourseRowProps {
   course: CourseListItem;

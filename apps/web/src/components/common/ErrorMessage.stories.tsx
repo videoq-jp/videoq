@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import { ErrorMessage } from './ErrorMessage';
 
 const meta = {
-  title: 'Auth/ErrorMessage',
+  title: 'Common/ErrorMessage',
   component: ErrorMessage,
   parameters: { a11y: { test: 'error' } },
   args: { message: 'ユーザー名またはパスワードが正しくありません。' },

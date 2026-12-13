@@ -9,7 +9,7 @@ import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { apiClient } from '@/lib/api';
 import { PASSWORD_MIN_LENGTH } from '@/lib/authConfig';
 import { FormField } from '@/components/auth/FormField';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { Button } from '@/components/ui/button';
 import { UtilityLink } from '@/components/ui/utility-link';

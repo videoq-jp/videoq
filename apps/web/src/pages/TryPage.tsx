@@ -5,7 +5,7 @@ import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/lib/i18n';
 import { startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics';
-import { SharedCourseView } from '@/pages/SharePage';
+import { SharedCourseView } from '@/components/video/SharedCourseView';
 
 const QUESTION_KEYS = ['derivative', 'dna', 'price'] as const;
 
