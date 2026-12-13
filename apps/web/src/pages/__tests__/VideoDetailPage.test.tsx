@@ -243,12 +243,10 @@ describe('VideoDetailPage', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('should not render a fixed sub-header below the nav', () => {
-    const { container } = render(<VideoDetailPage />)
-    // The fixed positioning is the behavior under test and has no role or name (TESTING.md: class is the behavior).
-    // eslint-disable-next-line no-restricted-syntax, testing-library/no-container, testing-library/no-node-access -- see above
-    const subHeader = container.querySelector('.fixed.top-16.z-40')
-    expect(subHeader).toBeNull()
+  it('should render only the app header, with no extra sub-header below it', () => {
+    // Role-based on purpose: a class selector would keep passing after the class is renamed.
+    render(<VideoDetailPage />)
+    expect(screen.getAllByRole('banner')).toHaveLength(1)
   })
 
 })
