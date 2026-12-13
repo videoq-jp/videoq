@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { TagManagementModal } from '../TagManagementModal'
 import { useTags } from '@/hooks/useTags'
 import { useRenameTag } from '@/hooks/useRenameTag'
@@ -219,16 +219,15 @@ describe('TagManagementModal', () => {
             error: 'Failed to delete tag',
         })
 
-        const { container } = render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
+        render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         const alert = screen.getByRole('alert')
         expect(alert).toHaveTextContent('Failed to delete tag')
         // The tag list scrolls; an error placed inside it would be unreachable
         // once the user has scrolled down to the tag they acted on.
-        // eslint-disable-next-line no-restricted-syntax, testing-library/no-node-access -- the scroll container has no landmark or name
-        const scrollArea = container.querySelector('.overflow-y-auto')
-        expect(scrollArea).not.toBeNull()
-        expect(scrollArea!.contains(alert)).toBe(false)
+        const tagList = screen.getByRole('region', { name: 'Tag list' })
+        expect(within(tagList).getByRole('button', { name: 'Delete: Tag 1' })).toBeInTheDocument()
+        expect(within(tagList).queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('should not render an alert when there is no error', () => {

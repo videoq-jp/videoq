@@ -8,13 +8,15 @@ import SharePage from '../SharePage'
 const getSharedCourse = trpcMock('courses.shared')
 
 // <video> has no role or accessible name, so the player is looked up by tag (TESTING.md exception).
-/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- see TESTING.md "When querySelector is allowed" */
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video>/<iframe> player has no role or accessible name */
 const playerVideo = (container: HTMLElement) => container.querySelector('video')
 // The YouTube player is an embedded <iframe> (third-party content) that shares its title with the video list.
 const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
-// The course details column is an unnamed scroll container checked for scrollTop.
-const detailsColumn = (container: HTMLElement) => container.querySelector('main > section')
 /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+// The course details column is an unnamed scroll container checked for scrollTop (TESTING.md exception);
+// it is reached from the main landmark instead of by tag.
+// eslint-disable-next-line testing-library/no-node-access -- unnamed scroll column inside the main landmark, checked via scrollTop
+const detailsColumn = () => screen.getByRole('main').firstElementChild!
 
 const mockCourse = courseFixture({
   id: 1,
@@ -169,9 +171,9 @@ describe('SharePage', () => {
     getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
-    const { container } = render(<SharePage />)
+    render(<SharePage />)
     const citation = await screen.findByRole('button', { name: 'Play citation' })
-    const details = detailsColumn(container)!
+    const details = detailsColumn()
     details.scrollTop = 300
     fireEvent.click(citation)
     expect(details.scrollTop).toBe(0)

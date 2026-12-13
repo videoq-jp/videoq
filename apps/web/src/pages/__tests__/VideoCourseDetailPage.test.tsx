@@ -21,15 +21,18 @@ const courseTrpcMocks = vi.hoisted(() => ({
 }))
 
 // <video> and the YouTube <iframe> player have no role or accessible name that a user could find
-// (TESTING.md exceptions), and the page and player columns are unnamed scroll containers whose scrollTop is checked.
-/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- see TESTING.md "When querySelector is allowed" */
+// (TESTING.md exceptions).
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video>/<iframe> player has no role or accessible name */
 const playerVideo = (container: HTMLElement) => container.querySelector('video')
 const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
-const scrollContainers = (container: HTMLElement) => ({
-  page: container.querySelector('main')!.parentElement!,
-  playerRegion: container.querySelector('main > div')!,
-})
 /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+// The page and player columns are unnamed scroll containers whose scrollTop is checked (TESTING.md exception);
+// they are reached from the main landmark instead of by tag or class.
+const scrollContainers = () => {
+  const main = screen.getByRole('main')
+  // eslint-disable-next-line testing-library/no-node-access -- unnamed scroll containers around the main landmark, checked via scrollTop
+  return { page: main.parentElement!, playerRegion: main.firstElementChild! }
+}
 
 const dragEvents = vi.hoisted(() => ({ onDragEnd: undefined as DndContextProps['onDragEnd'] }))
 vi.mock('@dnd-kit/core', async (importOriginal) => {
@@ -139,7 +142,7 @@ describe('VideoCourseDetailPage', () => {
       const { container } = render(<VideoCourseDetailPage />)
       const citation = await screen.findByRole('button', { name: 'Play citation' })
       const chat = screen.getByRole('region', { name: 'chat-panel' })
-      const { page, playerRegion } = scrollContainers(container)
+      const { page, playerRegion } = scrollContainers()
       page.scrollTop = 250
       playerRegion.scrollTop = 150
       fireEvent.click(citation)

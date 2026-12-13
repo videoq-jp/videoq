@@ -188,9 +188,6 @@
     }
   },
   "src/components/video/__tests__/TagManagementModal.test.tsx": {
-    "testing-library/no-container": {
-      "count": 1
-    },
     "testing-library/no-node-access": {
       "count": 1
     }

@@ -58,7 +58,7 @@ vi.mock('@/hooks/useTags', () => ({
 }))
 
 // <video> and the YouTube <iframe> player have no role or accessible name (TESTING.md exceptions).
-/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- see TESTING.md "When querySelector is allowed" */
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video>/<iframe> player has no role or accessible name */
 const playerVideo = (container: HTMLElement) => container.querySelector('video')
 const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
 /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
