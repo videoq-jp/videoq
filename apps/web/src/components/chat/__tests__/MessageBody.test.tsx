@@ -65,13 +65,13 @@ describe('MessageBody', () => {
     const streamed: ChatAnswer = { segments: [], sources: [source] }
     for (const part of answerParts(saved)) applyChatPart(streamed, part)
     const navigate = vi.fn()
-    const { container } = render(<MessageBody answer={mode === 'history' ? saved : streamed} onVideoNavigate={navigate} />)
-    expect(Array.from(container.querySelectorAll('annotation'), node => node.textContent)).toEqual([' x[01] ', 'y', 'z'])
+    render(<MessageBody answer={mode === 'history' ? saved : streamed} onVideoNavigate={navigate} />)
+    expect(texAnnotations()).toEqual([' x[01] ', 'y', 'z'])
     const buttons = screen.getAllByRole('button', { name: 'Video 00:00:10' })
     expect(buttons).toHaveLength(2)
     fireEvent.click(buttons[1])
     expect(navigate).toHaveBeenCalledExactlyOnceWith(7, '00:00:10')
-    expect(container.textContent).toContain('const ticks = "```";\n[1]\n')
+    expect(screen.getByRole('code').textContent).toContain('const ticks = "```";\n[1]\n')
   })
   it('treats all reference-like prose literally and drops unknown source links', () => {
     const { container } = render(<MessageBody answer={{ segments: [{ text: '[1] [99] [-1] [1.5] `a[1]` [1](url)', sourceIds: [1, 99] }], sources: [source] }} onVideoNavigate={vi.fn()} />)
@@ -117,26 +117,25 @@ describe('MessageBody', () => {
   })
   it('renders a matrix and normalizes millisecond timestamps', () => {
     const text = String.raw`回転行列: \[R = \begin{pmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{pmatrix}\]`
-    const { container } = render(<MessageBody answer={{ segments: [{ text, sourceIds: [1] }], sources: [{ ...source, start_time: '00:06:37,480', end_time: '00:07:47,900' }] }} onVideoNavigate={vi.fn()} />)
-    expect(container.querySelector('.katex-display')).toBeInTheDocument()
-    expect(container.querySelector('annotation')?.textContent).toContain('pmatrix')
+    render(<MessageBody answer={{ segments: [{ text, sourceIds: [1] }], sources: [{ ...source, start_time: '00:06:37,480', end_time: '00:07:47,900' }] }} onVideoNavigate={vi.fn()} />)
+    expect(texAnnotations('math[display="block"] annotation')[0]).toContain('pmatrix')
     expect(screen.getByRole('button')).toHaveTextContent('(6:37-7:47)')
   })
   it('reuses unchanged math while text streams and updates changed formulas', () => {
     const renderMath = vi.spyOn(katex, 'renderToString')
     const props = { answer: plainChatAnswer('Formula: \\(a+b\\)'), onVideoNavigate: vi.fn() }
-    const { container, rerender } = render(<MessageBody {...props} />)
+    const { rerender } = render(<MessageBody {...props} />)
     for (const suffix of ['', ' is', ' is explained', ' is explained here.']) {
       rerender(<MessageBody {...props} answer={plainChatAnswer('Formula: \\(a+b\\)' + suffix)} />)
       expect(renderMath).toHaveBeenCalledTimes(1)
     }
     rerender(<MessageBody {...props} answer={plainChatAnswer('Formula: \\[a-b\\]')} />)
     expect(renderMath).toHaveBeenCalledTimes(2)
-    expect(container.querySelector('.katex-display')).toBeInTheDocument()
+    expect(texAnnotations('math[display="block"] annotation')).toEqual(['a-b'])
   })
   it('joins text segments without adding whitespace or breaking a split formula', () => {
     const { container } = render(<MessageBody answer={{ segments: [{ text: 'Hello  \\(a', sourceIds: [] }, { text: '+b\\)\n', sourceIds: [1] }], sources: [source] }} onVideoNavigate={vi.fn()} />)
-    expect(container.querySelector('annotation')).toHaveTextContent('a+b')
+    expect(texAnnotations()).toEqual(['a+b'])
     expect(container.textContent).toContain('Hello  ')
   })
 })
@@ -151,12 +150,20 @@ const xssPayloads = [
   '[open](javascript:window.__xss=true)',
   '<a href="data:text/html,<script>alert(1)</script>">open</a>',
 ]
+// KaTeX's <math> is third-party MathML that jsdom exposes with no role, so read the TeX source
+// from its <annotation> through a text query instead of walking the DOM.
+function texAnnotations(selector = 'annotation') {
+  return screen.getAllByText(/^/, { selector, normalizer: text => text }).map(node => node.textContent)
+}
+
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- security check that must scan all markup */
 function expectInert(container: HTMLElement) {
   expect(container.querySelector('script,img,iframe,object,embed,a[href],form')).toBeNull()
   for (const element of container.querySelectorAll('*')) {
     expect(element.getAttributeNames().filter(name => /^on/i.test(name))).toEqual([])
   }
 }
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
 
 describe('untrusted chat content', () => {
   it.each(xssPayloads)('keeps a user question inert: %s', content => {
@@ -189,8 +196,9 @@ describe('untrusted chat content', () => {
     String.raw`\invalid{</span><img src=x onerror=alert(1)>}`,
   ])('rejects active HTML and URLs from untrusted TeX: %s', tex => {
     const { container } = render(<MessageBody answer={plainChatAnswer(`\\(${tex}\\)`)} onVideoNavigate={vi.fn()} />)
-    expect(container.querySelector('.katex')).toBeInTheDocument()
+    expect(texAnnotations()).toHaveLength(1)
     expectInert(container)
+    // eslint-disable-next-line no-restricted-syntax, testing-library/no-node-access, testing-library/no-container -- security check: no element may carry the class TeX tried to inject
     expect(container.querySelector('.attacker')).toBeNull()
   })
 })

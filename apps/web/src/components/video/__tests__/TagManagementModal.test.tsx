@@ -153,23 +153,23 @@ describe('TagManagementModal', () => {
     it('should show delete confirmation when trash icon is clicked', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        const deleteButton = screen.getByTestId('delete-tag-1')
+        const deleteButton = screen.getByRole('button', { name: 'Delete: Tag 1' })
         fireEvent.click(deleteButton)
 
         expect(screen.queryByText('Confirm?')).not.toBeInTheDocument()
-        expect(screen.getByTestId('confirm-delete-1')).toBeInTheDocument()
-        expect(screen.getByTestId('cancel-delete-1')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
     })
 
     it('should delete tag when confirmed', async () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        fireEvent.click(screen.getByTestId('confirm-delete-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
         await waitFor(() => {
             expect(mockDeleteTag).toHaveBeenCalledWith(1)
-            expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
+            expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
         })
     })
 
@@ -177,7 +177,7 @@ describe('TagManagementModal', () => {
         const { rerender } = render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         // Reveal the confirm/cancel pair first, the way a user reaches it.
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
 
         ; (useTags as any).mockReturnValue({
             tags: mockTags,
@@ -186,28 +186,29 @@ describe('TagManagementModal', () => {
         })
         rerender(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        const confirmButton = screen.getByTestId('confirm-delete-1')
+        const confirmButton = screen.getByRole('button', { name: 'Delete' })
         expect(confirmButton).toBeDisabled()
         expect(confirmButton).toHaveAttribute('aria-busy', 'true')
         // aria-busy alone would still pass if the spinner itself were dropped.
+        // eslint-disable-next-line no-restricted-syntax, testing-library/no-node-access -- the spinner is an aria-hidden decoration with no role or name
         expect(confirmButton.querySelector('[data-slot=progress-indicator-spinner]')).toBeInTheDocument()
         // Cancelling mid-flight would swap the confirm UI back to the trash icon
         // and let the same tag be deleted twice.
-        expect(screen.getByTestId('cancel-delete-1')).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
         // Switching the confirm UI to another tag would orphan the spinner.
-        expect(screen.getByTestId('delete-tag-2')).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Delete: Tag 2' })).toBeDisabled()
     })
 
     it('should leave the delete controls enabled when no deletion is in flight', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
 
-        const confirmButton = screen.getByTestId('confirm-delete-1')
+        const confirmButton = screen.getByRole('button', { name: 'Delete' })
         expect(confirmButton).not.toBeDisabled()
         expect(confirmButton).not.toHaveAttribute('aria-busy', 'true')
-        expect(screen.getByTestId('cancel-delete-1')).not.toBeDisabled()
-        expect(screen.getByTestId('delete-tag-2')).not.toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).not.toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Delete: Tag 2' })).not.toBeDisabled()
     })
 
     it('should surface a tag operation error outside the scrollable list', () => {
@@ -224,6 +225,7 @@ describe('TagManagementModal', () => {
         expect(alert).toHaveTextContent('Failed to delete tag')
         // The tag list scrolls; an error placed inside it would be unreachable
         // once the user has scrolled down to the tag they acted on.
+        // eslint-disable-next-line no-restricted-syntax, testing-library/no-node-access -- the scroll container has no landmark or name
         const scrollArea = container.querySelector('.overflow-y-auto')
         expect(scrollArea).not.toBeNull()
         expect(scrollArea!.contains(alert)).toBe(false)
@@ -238,8 +240,8 @@ describe('TagManagementModal', () => {
     it('should cancel delete when cancel is clicked', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        fireEvent.click(screen.getByTestId('cancel-delete-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
         expect(screen.queryByText('Confirm?')).not.toBeInTheDocument()
         expect(mockDeleteTag).not.toHaveBeenCalled()
@@ -247,31 +249,31 @@ describe('TagManagementModal', () => {
 
     it('focuses cancel when asking to delete and restores the original button on cancellation', () => {
         render(<TagManagementModal isOpen onClose={vi.fn()} />)
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        expect(screen.getByTestId('cancel-delete-1')).toHaveFocus()
-        fireEvent.click(screen.getByTestId('cancel-delete-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
         expect(screen.getByRole('button', { name: 'Delete: Tag 1' })).toHaveFocus()
     })
 
     it('closes the native dialog and clears the confirmation before reopening', () => {
         const onClose = vi.fn()
         const { rerender } = render(<TagManagementModal isOpen onClose={onClose} />)
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
         const dialog = screen.getByRole<HTMLDialogElement>('dialog')
         fireEvent.click(screen.getByRole('button', { name: 'Close' }))
         expect(dialog.open).toBe(false)
         expect(onClose).toHaveBeenCalledTimes(1)
         rerender(<TagManagementModal isOpen={false} onClose={onClose} />)
         rerender(<TagManagementModal isOpen onClose={onClose} />)
-        expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
     })
 
     it('focuses a deletion error outside the list after the pending state ends', () => {
         const { rerender } = render(<TagManagementModal isOpen onClose={vi.fn()} />)
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
         vi.mocked(useTags).mockReturnValue({ tags: mockTags, deleteTag: mockDeleteTag, deletingTagId: null, error: 'Failed to delete tag' } as unknown as ReturnType<typeof useTags>)
         rerender(<TagManagementModal isOpen onClose={vi.fn()} />)
         expect(screen.getByRole('alert').closest('[tabindex="-1"]')).toHaveFocus()
-        expect(screen.getByTestId('confirm-delete-1')).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
     })
 })

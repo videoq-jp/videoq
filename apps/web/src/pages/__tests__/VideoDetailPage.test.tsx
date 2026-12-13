@@ -57,6 +57,12 @@ vi.mock('@/hooks/useTags', () => ({
   }),
 }))
 
+// <video> and the YouTube <iframe> player have no role or accessible name (TESTING.md exceptions).
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- see TESTING.md "When querySelector is allowed" */
+const playerVideo = (container: HTMLElement) => container.querySelector('video')
+const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+
 beforeEach(() => {
   mockSearchParams = new URLSearchParams()
   globalThis.__setTrpcHandler('videos.update', videoTrpcMocks.update)
@@ -71,7 +77,9 @@ describe('VideoDetailPage', () => {
     mockUseVideoReturn = { video: { ...mockVideo, description }, isLoading: false, error: null };
     const { container } = render(<VideoDetailPage />);
     const paragraph = screen.getByText((_text, node) => node?.tagName === 'P' && node.textContent === description);
+    // jsdom has no CSS, so the white-space class is the only signal that line breaks are preserved.
     expect(paragraph).toHaveClass('whitespace-pre-wrap', 'break-words');
+    // eslint-disable-next-line no-restricted-syntax, testing-library/no-container, testing-library/no-node-access -- security check that must scan all markup
     expect(container.querySelector('script')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'videos.detail.manage' }));
     fireEvent.click(screen.getByText('videos.detail.editButton'));
@@ -237,6 +245,8 @@ describe('VideoDetailPage', () => {
 
   it('should not render a fixed sub-header below the nav', () => {
     const { container } = render(<VideoDetailPage />)
+    // The fixed positioning is the behavior under test and has no role or name (TESTING.md: class is the behavior).
+    // eslint-disable-next-line no-restricted-syntax, testing-library/no-container, testing-library/no-node-access -- see above
     const subHeader = container.querySelector('.fixed.top-16.z-40')
     expect(subHeader).toBeNull()
   })
@@ -519,7 +529,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     mockUseVideoReturn.video = { ...mockVideo, transcript: '1\n00:00:05,250 --> 00:00:10,000\nFractional segment' }
     if (trigger === 'link') mockSearchParams = new URLSearchParams('t=5.25')
     const { container } = render(<VideoDetailPage />)
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     await act(async () => {
       if (trigger === 'link') fireEvent.loadedMetadata(player)
       else fireEvent.click(screen.getByRole('button', { name: /Fractional segment/ }))
@@ -535,20 +545,20 @@ describe('VideoDetailPage - Transcript and playback', () => {
     }
     const { container } = render(<VideoDetailPage />)
     for (let attempt = 0; attempt < 3; attempt++) {
-      const previous = container.querySelector('iframe')
+      const previous = playerIframe(container)
       fireEvent.click(screen.getByRole('button', { name: /Second segment/ }))
-      const current = container.querySelector('iframe')
+      const current = playerIframe(container)
       expect(current).not.toBe(previous)
       expect(current).toHaveAttribute('src', 'https://www.youtube.com/embed/video1?autoplay=1&start=5')
       fireEvent.change(screen.getByRole('searchbox'), { target: { value: attempt % 2 ? '' : 'Second' } })
-      expect(container.querySelector('iframe')).toBe(current)
+      expect(playerIframe(container)).toBe(current)
     }
   })
 
   it.each(['-1', 'Infinity', '30junk'])('ignores an invalid playback query (%s)', async value => {
     mockSearchParams = new URLSearchParams({ t: value })
     const { container } = render(<VideoDetailPage />)
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     await act(async () => fireEvent.loadedMetadata(player))
     expect(player.currentTime).toBe(0)
     expect(player.play).not.toHaveBeenCalled()
@@ -609,7 +619,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     }
     if (trigger === 'link') mockSearchParams = new URLSearchParams('t=30')
     const { container } = render(<VideoDetailPage />)
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     await act(async () => {
       if (trigger === 'link') fireEvent.loadedMetadata(player)
       else fireEvent.click(screen.getByRole('button', { name: /Second segment/ }))

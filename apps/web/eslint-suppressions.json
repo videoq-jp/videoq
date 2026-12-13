@@ -82,10 +82,10 @@
   },
   "src/components/chat/__tests__/MessageBody.test.tsx": {
     "testing-library/no-container": {
-      "count": 9
+      "count": 2
     },
     "testing-library/no-node-access": {
-      "count": 10
+      "count": 2
     }
   },
   "src/components/common/__tests__/ErrorMessage.test.tsx": {
@@ -192,7 +192,7 @@
       "count": 1
     },
     "testing-library/no-node-access": {
-      "count": 4
+      "count": 1
     }
   },
   "src/components/video/__tests__/VideoCard.test.tsx": {
@@ -405,11 +405,8 @@
     }
   },
   "src/pages/__tests__/SharePage.test.tsx": {
-    "testing-library/no-container": {
-      "count": 14
-    },
     "testing-library/no-node-access": {
-      "count": 21
+      "count": 1
     }
   },
   "src/pages/__tests__/SignupPage.test.tsx": {
@@ -423,17 +420,11 @@
     }
   },
   "src/pages/__tests__/VideoCourseDetailPage.test.tsx": {
-    "testing-library/no-container": {
-      "count": 13
-    },
     "testing-library/no-node-access": {
-      "count": 23
+      "count": 1
     },
     "testing-library/prefer-find-by": {
       "count": 2
-    },
-    "testing-library/prefer-presence-queries": {
-      "count": 1
     },
     "vitest/no-conditional-in-test": {
       "count": 1
@@ -445,12 +436,6 @@
     }
   },
   "src/pages/__tests__/VideoDetailPage.test.tsx": {
-    "testing-library/no-container": {
-      "count": 8
-    },
-    "testing-library/no-node-access": {
-      "count": 14
-    },
     "testing-library/no-unnecessary-act": {
       "count": 1
     },

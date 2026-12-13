@@ -20,6 +20,17 @@ const courseTrpcMocks = vi.hoisted(() => ({
   leave: vi.fn(),
 }))
 
+// <video> and the YouTube <iframe> player have no role or accessible name that a user could find
+// (TESTING.md exceptions), and the page and player columns are unnamed scroll containers whose scrollTop is checked.
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- see TESTING.md "When querySelector is allowed" */
+const playerVideo = (container: HTMLElement) => container.querySelector('video')
+const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
+const scrollContainers = (container: HTMLElement) => ({
+  page: container.querySelector('main')!.parentElement!,
+  playerRegion: container.querySelector('main > div')!,
+})
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+
 const dragEvents = vi.hoisted(() => ({ onDragEnd: undefined as DndContextProps['onDragEnd'] }))
 vi.mock('@dnd-kit/core', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@dnd-kit/core')>()
@@ -57,7 +68,7 @@ vi.mock('@/hooks/useTags', () => ({
 
 vi.mock('@/components/chat/ChatPanel', () => ({
   ChatPanel: ({ onVideoPlay, onComposerFocus }: { onVideoPlay?: (id: number, time: string) => void; onComposerFocus?: () => void }) => (
-    <div data-testid="chat-panel">Chat Panel<button onFocus={onComposerFocus}>Question composer</button><button onClick={() => onVideoPlay?.(2, '00:02:00')}>Play citation</button></div>
+    <div role="region" aria-label="chat-panel">Chat Panel<button onFocus={onComposerFocus}>Question composer</button><button onClick={() => onVideoPlay?.(2, '00:02:00')}>Play citation</button></div>
   ),
 }))
 
@@ -127,20 +138,19 @@ describe('VideoCourseDetailPage', () => {
     try {
       const { container } = render(<VideoCourseDetailPage />)
       const citation = await screen.findByRole('button', { name: 'Play citation' })
-      const chat = screen.getByTestId('chat-panel')
-      const page = container.querySelector('main')!.parentElement!
-      const playerRegion = container.querySelector('main > div')!
+      const chat = screen.getByRole('region', { name: 'chat-panel' })
+      const { page, playerRegion } = scrollContainers(container)
       page.scrollTop = 250
       playerRegion.scrollTop = 150
       fireEvent.click(citation)
-      const video = container.querySelector('video')!
+      const video = playerVideo(container)!
       expect(new URL(video.src).pathname).toBe('/api/video2.mp4')
       fireEvent.canPlay(video)
       expect(video.currentTime).toBe(120)
       expect(play).toHaveBeenCalledOnce()
       expect(page.scrollTop).toBe(0)
       expect(playerRegion.scrollTop).toBe(0)
-      expect(screen.getByTestId('chat-panel')).toBe(chat)
+      expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(chat)
     } finally {
       play.mockRestore()
     }
@@ -151,16 +161,16 @@ describe('VideoCourseDetailPage', () => {
     try {
       const { container } = render(<VideoCourseDetailPage />)
       await screen.findByRole('heading', { level: 1, name: 'Test Course' })
-      const originalVideo = container.querySelector('video')!
+      const originalVideo = playerVideo(container)!
       originalVideo.currentTime = 37
       fireEvent.focus(screen.getByRole('button', { name: 'Question composer' }))
       const toggle = screen.getByRole('button', { name: width < 1024 ? 'videos.shared.showPlayer' : 'videos.shared.hidePlayer' })
       expect(toggle).toHaveAttribute('aria-expanded', String(width >= 1024))
-      expect(container.querySelector('video')).toBe(originalVideo)
+      expect(playerVideo(container)).toBe(originalVideo)
       expect(originalVideo.currentTime).toBe(37)
       fireEvent.click(screen.getByRole('button', { name: 'Play citation' }))
       expect(screen.getByRole('button', { name: 'videos.shared.hidePlayer' })).toHaveAttribute('aria-expanded', 'true')
-      expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video2.mp4')
+      expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video2.mp4')
     } finally {
       vi.unstubAllGlobals()
     }
@@ -185,7 +195,7 @@ describe('VideoCourseDetailPage', () => {
       fireEvent.click(await screen.findByRole('button', { name: question.title }))
       fireEvent.click(await screen.findByRole('button', { name: 'Video 2' }))
       expect(screen.getByRole('button', { name: 'videos.shared.hidePlayer' })).toHaveAttribute('aria-expanded', 'true')
-      expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video2.mp4')
+      expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video2.mp4')
     } finally {
       vi.unstubAllGlobals()
     }
@@ -354,7 +364,7 @@ describe('VideoCourseDetailPage', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('link', { name: 'VideoQ' })).toHaveAttribute('href', '/videos/courses')
-      expect(screen.getByRole('link', { name: 'VideoQ' }).querySelector('img')).toBeNull()
+      expect(within(screen.getByRole('link', { name: 'VideoQ' })).queryByRole('img')).toBeNull()
       expect(screen.getAllByText('Test Course').length).toBeGreaterThan(0)
     })
   })
@@ -429,7 +439,7 @@ describe('VideoCourseDetailPage', () => {
     await act(async () => { resolveRemove() })
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1]).not.toBeDisabled())
     expect(screen.getByRole('button', { name: /^Video 3/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(container.querySelector('video')?.getAttribute('src')).toContain('video3.mp4')
+    expect(playerVideo(container)?.getAttribute('src')).toContain('video3.mp4')
   })
 
   it('blocks reordering, editing, adding and deleting the course while a video removal is in flight', async () => {
@@ -495,7 +505,7 @@ describe('VideoCourseDetailPage', () => {
 
     const removeButtons = await screen.findAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })
     await waitFor(() => {
-      expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video1.mp4')
+      expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video1.mp4')
     })
 
     fireEvent.click(removeButtons[0])
@@ -510,7 +520,7 @@ describe('VideoCourseDetailPage', () => {
     // swallowed by the wrapper instead of falling through to the row.
     fireEvent.click(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1])
 
-    expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video1.mp4')
+    expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video1.mp4')
 
     await act(async () => { resolveRemove() })
     // Finish the mutation and its refetch before the next test replaces handlers.
@@ -548,7 +558,7 @@ describe('VideoCourseDetailPage', () => {
     expect(courseTrpcMocks.reorderVideos).toHaveBeenCalledTimes(1)
     // Watching a video is still allowed while order is being saved.
     fireEvent.click(screen.getByRole('button', { name: /Video 2/, pressed: false }))
-    expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video2.mp4')
+    expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video2.mp4')
     act(() => { finishSave() })
     await waitFor(() => { for (const button of editButtons()) expect(button).toBeEnabled() })
     for (const handle of handles()) expect(handle).toHaveAttribute('aria-disabled', 'false')
@@ -597,16 +607,16 @@ describe('VideoCourseDetailPage', () => {
   it('keeps one chat panel mounted across responsive layouts and mobile tabs', async () => {
     render(<VideoCourseDetailPage />)
 
-    const panel = await screen.findByTestId('chat-panel')
+    const panel = await screen.findByRole('region', { name: 'chat-panel' })
     try {
       for (const width of [390, 1280, 390]) {
         vi.stubGlobal('innerWidth', width)
         fireEvent(window, new Event('resize'))
-        expect(screen.getByTestId('chat-panel')).toBe(panel)
+        expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(panel)
       }
       for (const tab of ['videos', 'overview', 'assistant']) {
         fireEvent.click(screen.getByRole('tab', { name: `videos.shared.tabs.${tab}` }))
-        expect(screen.getByTestId('chat-panel')).toBe(panel)
+        expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(panel)
       }
     } finally {
       vi.unstubAllGlobals()
@@ -729,9 +739,7 @@ describe('VideoCourseDetailPage', () => {
     const { container } = render(<VideoCourseDetailPage />)
 
     await waitFor(() => {
-      const iframe = container.querySelector('iframe')
-      expect(iframe).not.toBeNull()
-      expect(iframe?.getAttribute('src')).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+      expect(playerIframe(container)).toHaveAttribute('src', 'https://www.youtube.com/embed/dQw4w9WgXcQ')
     })
   })
 
@@ -924,6 +932,7 @@ describe('VideoCourseDetailPage - Delete', () => {
 
     expect(removeButtons).toHaveLength(2)
     removeButtons.forEach((button) => {
+      // No accessible-tree signal exists for hover-only reveal (jsdom has no CSS), so the class is the behavior under test (TESTING.md: toHaveClass allowed then).
       expect(button).not.toHaveClass('opacity-0')
       expect(button).not.toHaveClass('group-hover:opacity-100')
       expect(button).toHaveTextContent('')
@@ -1044,7 +1053,7 @@ describe('VideoCourseDetailPage - Delete', () => {
     //   selectedVideo → V2 (from autoVideoId)
     //   Player must show video2.mp4, NOT video3.mp4
     await waitFor(() => {
-      const videoEl = container.querySelector('video')
+      const videoEl = playerVideo(container)
       expect(new URL(videoEl!.src).pathname).toBe('/api/video2.mp4')
     })
   })
