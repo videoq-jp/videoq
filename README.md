@@ -96,7 +96,7 @@ runtime and private backing services described below.
 | Web API | Hono + tRPC, Zod, Drizzle ORM → Cloudflare Workers |
 | Authentication | Better Auth cookie sessions, API keys, OAuth provider; optional Google sign-in |
 | Async jobs | Python worker → Amazon SQS / AWS Lambda |
-| Database | Neon PostgreSQL + pgvector through Hyperdrive (local: PostgreSQL 17 + pgvector) |
+| Database | Cloud production: Cloudflare D1 + Vectorize (local and on-prem: PostgreSQL 17 + pgvector) |
 | Object storage | Cloudflare R2 (local: Garage) |
 | Edge state | Durable Objects (rate limits, task recovery scheduling, and chat execution) |
 | External services | Workers AI (cloud) / OpenAI-compatible on-premises AI, TranscriptAPI for YouTube transcripts, Mailgun email, Stripe billing |
@@ -251,7 +251,7 @@ and administrator-issued accounts.
 
 ### Hosted service
 
-The hosted topology is Cloudflare Workers (separate frontend, API, and docs) + Hyperdrive, Neon PostgreSQL, Cloudflare R2, and an ARM64 Python Lambda consuming SQS. Follow [`infra/DEPLOY.md`](infra/DEPLOY.md) for provisioning, secrets, migrations, CORS, and deployment checks.
+The hosted topology is Cloudflare Workers (separate frontend, API, and docs) + D1, Vectorize, Cloudflare R2, and an ARM64 Python Lambda consuming SQS. Follow [`infra/DEPLOY.md`](infra/DEPLOY.md) for provisioning, secrets, migrations, CORS, and deployment checks.
 
 - Frontend: `videoq-web` Worker + Static Assets, configured in `apps/web/wrangler.jsonc`; GitHub Actions CD deploys after successful main CI.
 - API and worker: [GitHub Actions CD](.github/workflows/cd.yml) applies database migrations before deployment. Terraform in `infra/` manages AWS resources.
