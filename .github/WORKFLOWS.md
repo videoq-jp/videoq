@@ -33,6 +33,7 @@ flowchart LR
 | `terraform-apply.yml` | Production Terraform apply and approval |
 | `cloudflare-resources.yml` | Cloudflare resource sync |
 | `onprem-release.yml` | Signed public container and chart releases |
+| `web-scenario.yml` | Real-browser login, upload and chat scenario with a fake API, after main pushes and daily; see [apps/web/e2e](../apps/web/e2e/README.md) |
 | `seo-monitor.yml` | Read-only daily audit of public pages; see [search engine visibility](../docs/operations/seo.md) |
 | `api-aws-key-rotation.yml` | Weekly read-only key-age audit and staged rotation of the production API AWS key; see [the runbook](../docs/operations/api-aws-key-rotation.md) |
 

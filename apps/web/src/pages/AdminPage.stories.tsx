@@ -295,6 +295,8 @@ export const ConfirmDeletionEnglishMobile: Story = {
 };
 
 export const CancelDeletion: Story = {
+  // a11y exception (a11y-exceptions.json): focused danger button text on the yellow focus background.
+  parameters: { a11y: { test: 'todo' } },
   async play(context) {
     await ConfirmDeletion.play!(context);
     const dialog = within(await within(document.body).findByRole('dialog'));

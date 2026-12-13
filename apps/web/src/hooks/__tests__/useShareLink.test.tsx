@@ -1,5 +1,5 @@
 import { expectConsoleError } from '@test/console'
-import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
 import type { VideoCourse } from '@/lib/api'
 import { useShareLink } from '@/hooks/useShareLink'
 import { QueryObserver, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
@@ -32,6 +32,19 @@ function useCachedShareLink() {
   }))
   return useShareLink(data ?? null)
 }
+
+type ShareOperation = 'create' | 'delete'
+type ShareActions = Pick<ReturnType<typeof useShareLink>, 'generateShareLink' | 'deleteShareLink'>
+
+/** Start a share create/delete; a delete also confirms its dialog. Wrapped so awaiting this does not await the action. */
+async function startShareOperation(operation: ShareOperation, share: () => ShareActions): Promise<{ action: Promise<void> }> {
+  let action!: Promise<void>
+  act(() => { action = operation === 'create' ? share().generateShareLink('new-link') : share().deleteShareLink() })
+  if (operation === 'delete') fireEvent.click(await screen.findByRole('button', { name: 'common.actions.disable' }))
+  return { action }
+}
+
+const expectedShareLink = (operation: ShareOperation) => operation === 'create' ? `${window.location.origin}/share/new-link` : null
 
 describe('useShareLink', () => {
   beforeEach(() => {
@@ -155,9 +168,7 @@ describe('useShareLink', () => {
     globalThis.__setTrpcHandler(`courses.${operation}Share`, handler)
     const { result } = renderHook(useCachedShareLink)
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      let action!: Promise<void>
-      act(() => { action = operation === 'create' ? result.current.generateShareLink('new-link') : result.current.deleteShareLink() })
-      if (operation === 'delete') fireEvent.click(await screen.findByRole('button', { name: 'common.actions.disable' }))
+      const { action } = await startShareOperation(operation, () => result.current)
       await act(() => action)
     }
     expect(handler).toHaveBeenCalledTimes(2)
@@ -173,13 +184,7 @@ describe('useShareLink', () => {
     const cancel = vi.spyOn(result.current.client, 'cancelQueries').mockImplementationOnce(
       () => new Promise(resolve => { finishCacheUpdate = resolve }),
     )
-    let action!: Promise<void>
-    act(() => {
-      action = operation === 'create'
-        ? result.current.share.generateShareLink('new-link')
-        : result.current.share.deleteShareLink()
-    })
-    if (operation === 'delete') fireEvent.click(await screen.findByRole('button', { name: 'common.actions.disable' }))
+    const { action } = await startShareOperation(operation, () => result.current.share)
     await waitFor(() => expect(finishCacheUpdate).toBeDefined())
     const isPending = () => operation === 'create' ? result.current.share.isGeneratingLink : result.current.share.isDeletingLink
     expect(isPending()).toBe(true)
@@ -208,20 +213,9 @@ describe('useShareLink', () => {
       }).subscribe(() => {})
     })
     try {
-      let action!: Promise<void>
-      act(() => {
-        action = operation === 'create'
-          ? result.current.share.generateShareLink('new-link')
-          : result.current.share.deleteShareLink()
-      })
-      if (operation === 'delete') {
-        fireEvent.click(await screen.findByRole('button', { name: 'common.actions.disable' }))
-      }
+      const { action } = await startShareOperation(operation, () => result.current.share)
       await act(() => action)
-      await waitFor(() => {
-        if (operation === 'create') expect(result.current.share.shareLink).toContain('/share/new-link')
-        else expect(result.current.share.shareLink).toBeNull()
-      })
+      await waitFor(() => expect(result.current.share.shareLink).toBe(expectedShareLink(operation)))
       for (const fetch of fetches) expect(fetch).not.toHaveBeenCalled()
       for (const queryKey of keys) expect(result.current.client.getQueryState(queryKey)?.isInvalidated).toBe(false)
     } finally {
@@ -233,15 +227,7 @@ describe('useShareLink', () => {
     expectConsoleError()
     globalThis.__setTrpcHandler(`courses.${operation}Share`, () => { throw new Error('Sharing unavailable') })
     const { result } = renderHook(useCachedShareLink)
-    let action!: Promise<void>
-    act(() => {
-      action = operation === 'create'
-        ? result.current.generateShareLink('new-link')
-        : result.current.deleteShareLink()
-    })
-    if (operation === 'delete') {
-      fireEvent.click(await screen.findByRole('button', { name: 'common.actions.disable' }))
-    }
+    const { action } = await startShareOperation(operation, () => result.current)
     await act(() => action)
     expect(screen.getByRole('alert')).toHaveTextContent('Sharing unavailable')
     expect(result.current.shareLink).toContain('/share/share-token')
@@ -256,15 +242,7 @@ describe('useShareLink', () => {
     let read!: Promise<void>
     act(() => { read = result.current.client.refetchQueries(trpc.courses.get.queryFilter({ id: course.id })) })
     await waitFor(() => expect(finishRead).toBeDefined())
-    let action!: Promise<void>
-    act(() => {
-      action = operation === 'create'
-        ? result.current.share.generateShareLink('new-link')
-        : result.current.share.deleteShareLink()
-    })
-    if (operation === 'delete') {
-      fireEvent.click(await screen.findByRole('button', { name: 'common.actions.disable' }))
-    }
+    const { action } = await startShareOperation(operation, () => result.current.share)
     await act(() => action)
     await act(async () => {
       finishRead(course)
@@ -272,10 +250,7 @@ describe('useShareLink', () => {
     })
     expect(result.current.client.getQueryData(trpc.courses.get.queryKey({ id: course.id }))?.share_slug)
       .toBe(operation === 'create' ? 'new-link' : null)
-    await waitFor(() => {
-      if (operation === 'create') expect(result.current.share.shareLink).toContain('/share/new-link')
-      else expect(result.current.share.shareLink).toBeNull()
-    })
+    await waitFor(() => expect(result.current.share.shareLink).toBe(expectedShareLink(operation)))
   })
 
   it('does not replace another course URL when an earlier creation finishes', async () => {
@@ -375,7 +350,7 @@ describe('useShareLink', () => {
     try {
       const { result } = renderHook(() => useShareLink(course))
       await act(() => result.current.copyShareLink())
-      expect(document.querySelector('textarea')).toBeNull()
+      expect(screen.queryByRole('textbox', { hidden: true })).not.toBeInTheDocument()
       expect(screen.getByRole('alert')).toHaveTextContent('common.messages.copyFailed')
     } finally {
       if (original) Object.defineProperty(document, 'execCommand', original)
@@ -384,20 +359,19 @@ describe('useShareLink', () => {
   })
 
   it.each([false, true])('copies inside the modal and restores focus (failure=%s)', async (fails) => {
-    if (fails) expectConsoleError()
+    const consoleError = expectConsoleError()
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
     const original = Object.getOwnPropertyDescriptor(document, 'execCommand')
     const dialog = document.createElement('dialog')
     const button = document.createElement('button')
     dialog.appendChild(button)
     let selectedText: string | null = null
-    let selectionContainer: Element | null = null
+    let focusedInDialog = false
     const copy = vi.fn(() => {
-      const target = document.activeElement
-      if (target instanceof HTMLTextAreaElement) {
-        selectedText = target.value.slice(target.selectionStart, target.selectionEnd)
-        selectionContainer = target.parentElement
-      }
+      // The fallback textarea must be focused and selected inside the modal, or the copy cannot reach it.
+      const textarea = within(dialog).queryByRole<HTMLTextAreaElement>('textbox', { hidden: true })
+      focusedInDialog = textarea?.matches(':focus') ?? false
+      selectedText = textarea ? textarea.value.slice(textarea.selectionStart, textarea.selectionEnd) : null
       if (fails) throw new Error('Copy not supported')
       return true
     })
@@ -412,11 +386,12 @@ describe('useShareLink', () => {
 
       expect(copy).toHaveBeenCalledExactlyOnceWith('copy')
       expect(selectedText).toBe(result.current.shareLink)
-      expect(selectionContainer).toBe(dialog)
-      expect(dialog.querySelector('textarea')).toBeNull()
+      expect(focusedInDialog).toBe(true)
+      expect(within(dialog).queryByRole('textbox', { hidden: true })).not.toBeInTheDocument()
       expect(button).toHaveFocus()
       expect(result.current.isCopied).toBe(!fails)
-      if (fails) expect(screen.getByRole('alert')).toHaveTextContent('common.messages.copyFailed')
+      expect(screen.queryAllByRole('alert').map(alert => alert.textContent?.includes('common.messages.copyFailed'))).toEqual(fails ? [true] : [])
+      expect(consoleError.mock.calls.length > 0).toBe(fails)
     } finally {
       dialog.close()
       dialog.remove()

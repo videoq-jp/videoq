@@ -90,8 +90,9 @@ describe('mutation cache updates', () => {
 
     for (const key of keys) expect(result.current.client.getQueryState(key)?.isInvalidated).toBe(true);
     expect(result.current.client.getQueryState(otherCourse)?.isInvalidated).toBe(false);
-    if (operation === 'add') expect(add).toHaveBeenCalledExactlyOnceWith({ courseId: 7, videoIds: [12] });
-    else expect(remove).toHaveBeenCalledExactlyOnceWith({ courseId: 7, videoId: 12 });
+    const sent = { add: [add, { courseId: 7, videoIds: [12] }], remove: [remove, { courseId: 7, videoId: 12 }] } as const;
+    const [handler, input] = sent[operation];
+    expect(handler).toHaveBeenCalledExactlyOnceWith(input);
   });
 
   it.each([false, true])('skips unchanged video metadata when saving (tags changed: %s)', async (tagsChanged) => {
@@ -298,9 +299,9 @@ describe('mutation cache updates', () => {
     });
 
     await act(async () => {
-      const save = result.current.editor.updateMutation.mutateAsync();
-      if (failRemoval) await expect(save).rejects.toThrow('Removal failed');
-      else await save;
+      const outcome = result.current.editor.updateMutation.mutateAsync()
+        .then(() => 'saved', (error: unknown) => (error as Error).message);
+      await expect(outcome).resolves.toBe(failRemoval ? 'Removal failed' : 'saved');
     });
 
     await waitFor(() => expect(result.current.tags.tags.map(tag => tag.video_count))
@@ -382,10 +383,8 @@ describe('mutation cache updates', () => {
     });
     await waitFor(() => expect(result.current.updateMutation.isPending).toBe(false));
     expect(result.current.isEditing).toBe(fail);
-    if (fail) {
-      expect(result.current.updateMutation.error?.message).toBe('Tag removal failed');
-      expect(result.current.editedTitle).toBe('After');
-      expect(result.current.editedTagIds).toEqual([2, 4]);
-    }
+    expect(result.current.updateMutation.error?.message).toBe(fail ? 'Tag removal failed' : undefined);
+    // A failed save keeps the draft open for another attempt.
+    expect(result.current).toMatchObject(fail ? { editedTitle: 'After', editedTagIds: [2, 4] } : {});
   });
 });

@@ -85,6 +85,7 @@
     "logout": "Log out",
     "logoutFailed": "Could not log out. You may still be signed in. Please try again.",
     "menu": "All menus",
+    "menuPanel": "Expanded menu",
     "closeMenu": "Close menu",
     "admin": "Admin",
     "guides": "Guides"
@@ -953,6 +954,7 @@
     }
   },
   "legal": {
+    "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
       "updated": "Last updated: December 9, 2026",

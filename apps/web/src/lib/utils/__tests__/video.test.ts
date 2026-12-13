@@ -28,7 +28,7 @@ describe('video utils', () => {
   it('has a translation for every display status in each locale', () => {
     for (const locale of [en, ja]) {
       for (const status of ALL_DISPLAY_STATUSES) {
-        expect(locale.common.status[status], status).toEqual(expect.any(String))
+        expect(locale.common.status).toHaveProperty(status, expect.any(String))
       }
     }
   })

@@ -371,11 +371,12 @@ describe('apiClient.chatStream', () => {
     })
     const stream = apiClient.chatStream({ messages: [{ role: 'user', content: 'hi' }] }, request.signal)
     const next = stream.next()
-    const rejected = expect(next).rejects.toThrow('Aborted')
+    // Observe the rejection now so it is not reported as unhandled before the assertion below.
+    next.catch(() => {})
     await vi.waitFor(() => expect(body.locked).toBe(true))
     expect(fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ signal: request.signal }))
     request.abort()
-    await rejected
+    await expect(next).rejects.toThrow('Aborted')
     expect(body.locked).toBe(false)
   })
 })

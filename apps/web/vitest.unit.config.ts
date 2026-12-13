@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react-swc';
 import path from 'node:path';
 
@@ -18,6 +18,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Playwright scenario tests run with `npm run test:e2e`, not Vitest.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
     globals: true,
     env: { VITE_USE_S3_STORAGE: 'false' },
   },

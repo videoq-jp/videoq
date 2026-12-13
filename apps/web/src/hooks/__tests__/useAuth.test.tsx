@@ -7,6 +7,12 @@ import * as authSession from '@/lib/authSession'
 
 const getAccount = trpcMock('account.me')
 
+/** The retry action of an unavailable auth state; fails the test for any other state. */
+function retryOf(auth: ReturnType<typeof useAuth>) {
+  if (auth.status !== 'unavailable') throw new Error(`Expected unavailable auth, got ${auth.status}`)
+  return auth.retry
+}
+
 describe('useAuth profile reads', () => {
   afterEach(() => vi.restoreAllMocks())
   beforeEach(() => {
@@ -69,9 +75,8 @@ describe('useAuth profile reads', () => {
 
     const user = userFixture()
     getAccount.mockResolvedValueOnce(user)
-    const auth = result.current
-    if (auth.status !== 'unavailable') throw new Error('expected unavailable')
-    act(() => auth.retry())
+    const retry = retryOf(result.current)
+    act(() => retry())
     await waitFor(() => expect(result.current).toEqual({ status: 'authenticated', user }))
   })
 
@@ -83,7 +88,7 @@ describe('useAuth profile reads', () => {
     } as unknown as ReturnType<typeof authSession.useAuthSession>)
     const { result } = renderHook(() => useAuth())
     expect(result.current.status).toBe('unavailable')
-    if (result.current.status === 'unavailable') result.current.retry()
+    retryOf(result.current)()
     expect(refetch).toHaveBeenCalledTimes(1)
   })
 

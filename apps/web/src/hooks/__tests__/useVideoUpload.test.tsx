@@ -141,31 +141,45 @@ describe('useVideoUpload', () => {
     } finally { vi.useRealTimers() }
   })
 
-  it.each(['canceled', 'unsupported'])('does not send the original or reserve an upload when compression is %s', async reason => {
+  /** Submit an MKV that must be compressed; the compressor never succeeds. */
+  function submitUncompressibleSource(rejectCompression: (signal: AbortSignal, reject: (error: unknown) => void) => void) {
     const source = new File(['original'], 'game.mkv', { type: 'video/matroska' })
-    vi.mocked(compressVideo).mockImplementation((_file, _preset, { signal }) => new Promise((_resolve, reject) => {
-      if (reason === 'unsupported') reject(new Error('videos.upload.compression.unsupportedFile'))
-      else signal.addEventListener('abort', () => reject(new DOMException('Canceled', 'AbortError')), { once: true })
-    }))
+    vi.mocked(compressVideo).mockImplementation((_file, _preset, { signal }) => new Promise((_resolve, reject) => rejectCompression(signal, reject)))
     const { result } = renderHook(() => useVideoUpload())
     act(() => {
       result.current.handleFileChange({ target: { files: [source] } } as unknown as React.ChangeEvent<HTMLInputElement>)
       result.current.setCompressionPreset('720p')
     })
-    let pending: Promise<void>
+    let pending!: Promise<void>
     act(() => { pending = result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent) })
-    if (reason === 'canceled') {
-      expect(result.current.isCompressing).toBe(true)
-      await act(() => result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent))
-      expect(compressVideo).toHaveBeenCalledTimes(1)
-      act(() => result.current.cancelCompression())
-    }
-    await act(() => pending!)
+    return { result, pending }
+  }
+
+  function expectNothingSent(result: { current: ReturnType<typeof useVideoUpload> }, errorKey: string) {
     expect(apiClient.uploadVideo).not.toHaveBeenCalled()
     expect(result.current.isUploading).toBe(false)
     expect(result.current.success).toBe(false)
     expect(result.current.title).toBe('game')
-    expect(result.current.error).toBe(`videos.upload.compression.${reason === 'canceled' ? 'canceled' : 'unsupportedFile'}`)
+    expect(result.current.error).toBe(`videos.upload.compression.${errorKey}`)
+  }
+
+  it('does not send the original or reserve an upload when compression is canceled', async () => {
+    const { result, pending } = submitUncompressibleSource((signal, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('Canceled', 'AbortError')), { once: true })
+    })
+    expect(result.current.isCompressing).toBe(true)
+    await act(() => result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent))
+    expect(compressVideo).toHaveBeenCalledTimes(1)
+    act(() => result.current.cancelCompression())
+    await act(() => pending)
+    expectNothingSent(result, 'canceled')
+  })
+
+  it('does not send the original or reserve an upload when compression is unsupported', async () => {
+    const { result, pending } = submitUncompressibleSource((_signal, reject) => reject(new Error('videos.upload.compression.unsupportedFile')))
+    await act(() => pending)
+    expect(compressVideo).toHaveBeenCalledTimes(1)
+    expectNothingSent(result, 'unsupportedFile')
   })
 
   it('disposes compressed output on transport failure, retaining the original for a new attempt', async () => {
@@ -189,7 +203,10 @@ describe('useVideoUpload', () => {
     expect(compressVideo).toHaveBeenCalledTimes(2)
   })
 
-  it.each(['file', 'youtube'] as const)('does not create duplicate %s videos during one upload', async mode => {
+  it.each([
+    { mode: 'file', reportedProgress: 46 },
+    { mode: 'youtube', reportedProgress: 0 },
+  ] as const)('does not create duplicate $mode videos during one upload', async ({ mode, reportedProgress }) => {
     const { result } = renderHook(() => useVideoUpload())
     let finish!: (video: { id: number }) => void
     const pending = new Promise<{ id: number }>(resolve => { finish = resolve })
@@ -212,13 +229,12 @@ describe('useVideoUpload', () => {
     try {
       await waitFor(() => expect(transport).toHaveBeenCalledTimes(1))
       await waitFor(() => expect(result.current.isUploading).toBe(true))
-      if (mode === 'file') {
-        act(() => vi.mocked(apiClient.uploadVideo).mock.calls[0][1]?.(46))
-        expect(result.current.progress).toBe(46)
-      }
+      // Only file uploads report transfer progress; a YouTube import has none to report.
+      act(() => vi.mocked(apiClient.uploadVideo).mock.calls[0]?.[1]?.(46))
+      expect(result.current.progress).toBe(reportedProgress)
       await act(() => result.current.handleSubmit(event))
       expect(transport).toHaveBeenCalledTimes(1)
-      if (mode === 'file') expect(result.current.progress).toBe(46)
+      expect(result.current.progress).toBe(reportedProgress)
     } finally {
       await act(async () => {
         finish({ id: 1 })

@@ -18,9 +18,15 @@ class TestXhr extends EventTarget {
   settled = false;
   timeout = 0;
   headers = new Map<string, string>();
-  open(method: string, url: string) { expect(method).toBe('PUT'); this.url = url; }
+  open(method: string, url: string) {
+    if (method !== 'PUT') throw new Error(`Unexpected ${method} upload request`);
+    this.url = url;
+  }
   setRequestHeader(name: string, value: string) { this.headers.set(name, value); }
-  getResponseHeader(name: string) { expect(name).toBe('ETag'); return this.responseEtag; }
+  getResponseHeader(name: string) {
+    if (name !== 'ETag') throw new Error(`Unexpected response header read: ${name}`);
+    return this.responseEtag;
+  }
   send(body: Blob) {
     this.body = body;
     TestXhr.requests.push(this);

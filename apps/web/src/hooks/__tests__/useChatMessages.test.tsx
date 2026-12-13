@@ -16,6 +16,10 @@ vi.mock('@/lib/landingAnalytics', async importOriginal => ({
   trackLandingEvent: vi.fn(),
 }))
 const assistantOf = (message: Message | undefined) => message?.role === 'assistant' ? message : undefined
+const expectAssistant = (message: Message | undefined) => {
+  if (message?.role !== 'assistant') throw new Error(`Expected an assistant answer, got ${message?.role}`)
+  return message
+}
 
 const setFeedback = trpcMock('chat.feedback')
 
@@ -364,8 +368,7 @@ describe('useChatMessages streaming', () => {
     let sending!: Promise<void>
     act(() => { sending = result.current.handleSend() })
     await waitFor(() => expect(messageText(result.current.messages.at(-1))).toBe('AB'))
-    const previous = result.current.messages.at(-1)!
-    if (previous.role !== 'assistant') throw new Error('Expected assistant answer')
+    const previous = expectAssistant(result.current.messages.at(-1))
     for (const segment of previous.answer.segments) {
       Object.freeze(segment.sourceIds)
       Object.freeze(segment)
@@ -374,8 +377,7 @@ describe('useChatMessages streaming', () => {
     Object.freeze(previous.answer.sources)
     Object.freeze(previous.answer)
     await act(async () => { resume(); await sending })
-    const current = result.current.messages.at(-1)!
-    if (current.role !== 'assistant') throw new Error('Expected assistant answer')
+    const current = expectAssistant(result.current.messages.at(-1))
     expect(current.answer.segments).toEqual([
       { text: 'A', sourceIds: [1] }, { text: 'BC', sourceIds: [1] },
     ])
@@ -542,7 +544,7 @@ describe('useChatMessages streaming', () => {
       act(() => { void result.current.handleSend() })
 
       // Let the async generator deliver its events without advancing a frame.
-      await act(async () => {})
+      await act(() => Promise.resolve())
       expect(messageText(result.current.messages.at(-1))).toBe('')
       expect(result.current.isLoading).toBe(true)
       await act(async () => {
@@ -555,23 +557,21 @@ describe('useChatMessages streaming', () => {
     }
   })
 
-  it.each(['before request', 'after done'])('allows another question without a frame when hidden %s', async hiddenAt => {
-    vi.useFakeTimers()
-    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(hiddenAt === 'before request')
+  /** Send a first question while the tab is visible or hidden; the second send is checked by the caller. */
+  async function sendFirstQuestion(hiddenInitially: boolean) {
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(hiddenInitially)
+    vi.mocked(apiClient.chatStream)
+      .mockImplementationOnce(makeStreamMock(['First'], { chat_log_id: 41 }))
+      .mockImplementationOnce(makeStreamMock(['Second'], { chat_log_id: 42 }))
+    const { result } = renderHook(() => useChatMessages({}))
+    act(() => result.current.setInput('First question'))
+    let sending!: Promise<void>
+    await act(async () => { sending = result.current.handleSend() })
+    return { hidden, result, sending }
+  }
+
+  async function expectSecondQuestionWithoutFrame({ hidden, result, sending }: Awaited<ReturnType<typeof sendFirstQuestion>>) {
     try {
-      vi.mocked(apiClient.chatStream)
-        .mockImplementationOnce(makeStreamMock(['First'], { chat_log_id: 41 }))
-        .mockImplementationOnce(makeStreamMock(['Second'], { chat_log_id: 42 }))
-      const { result } = renderHook(() => useChatMessages({}))
-      act(() => result.current.setInput('First question'))
-      let sending!: Promise<void>
-      await act(async () => { sending = result.current.handleSend() })
-      if (hiddenAt === 'after done') {
-        expect(result.current.isLoading).toBe(true)
-        expect(messageText(result.current.messages.at(-1))).toBe('')
-        hidden.mockReturnValue(true)
-        await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
-      }
       await act(async () => { await sending })
       expect(messageText(result.current.messages.at(-1))).toBe('First')
       expect(assistantOf(result.current.messages.at(-1))?.chatLogId).toBe(41)
@@ -588,6 +588,23 @@ describe('useChatMessages streaming', () => {
       hidden.mockRestore()
       vi.useRealTimers()
     }
+  }
+
+  it('allows another question without a frame when hidden before request', async () => {
+    vi.useFakeTimers()
+    const first = await sendFirstQuestion(true)
+    expect(apiClient.chatStream).toHaveBeenCalledTimes(1)
+    await expectSecondQuestionWithoutFrame(first)
+  })
+
+  it('allows another question without a frame when hidden after done', async () => {
+    vi.useFakeTimers()
+    const first = await sendFirstQuestion(false)
+    expect(first.result.current.isLoading).toBe(true)
+    expect(messageText(first.result.current.messages.at(-1))).toBe('')
+    first.hidden.mockReturnValue(true)
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    await expectSecondQuestionWithoutFrame(first)
   })
 
   it('calls chatStream with courseId when provided', async () => {
@@ -644,8 +661,8 @@ describe('useChatMessages streaming', () => {
     expect(calls[1][0].conversation_id).toBe(calls[0][0].conversation_id)
     expect(calls[1][0].messages).toEqual([{ role: 'user', content: 'Follow-up' }])
     unmount()
-    const next = renderHook(() => useChatMessages({ courseId: 5 }))
-    await act(async () => { await next.result.current.handleSend('New chat') })
+    const { result: remounted } = renderHook(() => useChatMessages({ courseId: 5 }))
+    await act(async () => { await remounted.current.handleSend('New chat') })
     expect(calls[2][0].conversation_id).not.toBe(calls[0][0].conversation_id)
   })
 

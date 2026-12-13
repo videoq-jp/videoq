@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DocumentNavigation } from './DocumentNavigation';
 
@@ -11,11 +11,13 @@ it('operates the shared static masthead without mounting React', async () => {
   document.body.append(host);
   try {
     await import('@/public-document');
-    expect(host.querySelector('.site-header-logo')).not.toBeNull();
-    const menu = host.querySelector<HTMLButtonElement>('[data-public-header-toggle="menu"]')!;
-    const language = host.querySelector<HTMLButtonElement>('[data-public-header-toggle="language"]')!;
-    const menuPanel = host.querySelector<HTMLElement>('[data-public-header-panel="menu"]')!;
-    const languagePanel = host.querySelector<HTMLElement>('[data-public-header-panel="language"]')!;
+    const view = within(host);
+    const localeLinks = () => view.getAllByRole<HTMLAnchorElement>('link', { name: /^(English|日本語)$/, hidden: true });
+    expect(view.getAllByRole('link').some(link => new URL(link.getAttribute('href')!, location.origin).pathname === '/en/')).toBe(true);
+    const menu = view.getByRole('button', { name: 'navigation.menu', expanded: false });
+    const language = view.getByRole('button', { name: 'Language' });
+    const menuPanel = document.getElementById(menu.getAttribute('aria-controls')!)!;
+    const languagePanel = document.getElementById(language.getAttribute('aria-controls')!)!;
     expect(menuPanel.hidden).toBe(true);
     fireEvent.click(menu);
     expect(menu).toHaveAttribute('aria-expanded', 'true');
@@ -28,36 +30,38 @@ it('operates the shared static masthead without mounting React', async () => {
     fireEvent.mouseDown(document.body);
     expect(languagePanel.hidden).toBe(true);
     fireEvent.click(menu);
-    fireEvent.click(host.querySelector('[data-public-header-backdrop]')!);
+    // The backdrop shares the open menu button's name; pick the one that is not the toggle.
+    fireEvent.click(view.getAllByRole('button', { name: 'navigation.closeMenu' }).find(button => button !== menu)!);
     expect(menuPanel.hidden).toBe(true);
     expect(document.activeElement).toBe(menu);
     fireEvent.click(language);
     fireEvent(window, new Event('pageshow'));
     expect(languagePanel.hidden).toBe(true);
-    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+    for (const link of localeLinks()) {
       expect(new URL(link.href).searchParams.get('interval')).toBe('year');
       expect(new URL(link.href).searchParams.get('source')).toBe('header-test');
       expect(new URL(link.href).searchParams.get('billing')).toBe('cancel');
       expect(new URL(link.href).hash).toBe('#plans');
     }
-    fireEvent.click(host.querySelector('input[value="month"]')!);
-    fireEvent.change(host.querySelector('input[value="month"]')!);
-    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+    const month = view.getAllByRole('radio')[1];
+    fireEvent.click(month);
+    fireEvent.change(month);
+    for (const link of localeLinks()) {
       expect(new URL(link.href).searchParams.get('interval')).toBe('month');
       expect(new URL(link.href).searchParams.get('source')).toBe('header-test');
       expect(new URL(link.href).searchParams.get('billing')).toBe('cancel');
     }
     history.replaceState(null, '', '/en/pricing?source=history&interval=month#usage');
     fireEvent(window, new Event('popstate'));
-    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) {
+    for (const link of localeLinks()) {
       expect(new URL(link.href).searchParams.get('source')).toBe('history');
       expect(new URL(link.href).hash).toBe('#usage');
     }
     history.replaceState(null, '', '/en/pricing?source=history&interval=month#details');
     fireEvent(window, new Event('hashchange'));
-    for (const link of host.querySelectorAll<HTMLAnchorElement>('[data-public-locale]')) expect(new URL(link.href).hash).toBe('#details');
-    expect(host.querySelectorAll('[aria-controls="document-main-menu"]')).toHaveLength(1);
-    expect(host.querySelectorAll('#document-main-menu')).toHaveLength(1);
+    for (const link of localeLinks()) expect(new URL(link.href).hash).toBe('#details');
+    expect(view.getAllByRole('button', { hidden: true }).filter(button => button.getAttribute('aria-controls') === 'document-main-menu')).toHaveLength(1);
+    expect(menuPanel.id).toBe('document-main-menu');
   } finally { host.remove(); history.replaceState(null, '', previousUrl); }
 });
 
