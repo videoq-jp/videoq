@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ChatHistoryItem } from '@/lib/api';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageBody } from '@/components/chat/MessageBody';
 import { Button } from '@/components/ui/button';
 import { ChipLabel } from '@/components/ui/chip-label';

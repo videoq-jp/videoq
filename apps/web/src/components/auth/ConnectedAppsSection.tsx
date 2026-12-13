@@ -3,12 +3,12 @@ import { remainingConnectedAppGrants } from '@/application/account-editing';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
-import { MoodleConnectionSection } from '@/components/settings/MoodleConnectionSection';
+import { MoodleConnectionSection } from './MoodleConnectionSection';
 import { apiClient, type AuthorizedOAuthToken } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { MessageAlert } from '@/components/common/MessageAlert';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { ConnectedAppCard, DisconnectAppDialog } from './ConnectedAppCard';
 

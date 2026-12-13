@@ -44,7 +44,7 @@ import { ChatPanelLoading } from '@/components/chat/ChatPanelFrame';
 import { DashboardDialog } from '@/components/dashboard/DashboardDialog';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Button } from '@/components/ui/button';
 import { MenuList, MenuListItem, MenuListItemButton } from '@/components/ui/menu-list';
 import { ChipLabel } from '@/components/ui/chip-label';

@@ -28,11 +28,6 @@
       "count": 2
     }
   },
-  "src/components/auth/__tests__/ErrorMessage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 2
-    }
-  },
   "src/components/chat/__tests__/ChatConversations.test.tsx": {
     "testing-library/render-result-naming-convention": {
       "count": 1
@@ -93,6 +88,11 @@
       "count": 10
     }
   },
+  "src/components/common/__tests__/ErrorMessage.test.tsx": {
+    "testing-library/no-node-access": {
+      "count": 2
+    }
+  },
   "src/components/common/__tests__/InlineSpinner.test.tsx": {
     "testing-library/no-container": {
       "count": 2
@@ -150,6 +150,14 @@
   },
   "src/components/ui/dialog.tsx": {
     "jsx-a11y/heading-has-content": {
+      "count": 1
+    }
+  },
+  "src/components/video/SharedCourseView.tsx": {
+    "jsx-a11y/media-has-caption": {
+      "count": 1
+    },
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -225,6 +233,9 @@
   "src/components/video/course-detail/VideoCourseDetailView.tsx": {
     "jsx-a11y/media-has-caption": {
       "count": 1
+    },
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/components/video/course-detail/__tests__/CourseParticipantsDialog.test.tsx": {
@@ -247,6 +258,9 @@
   },
   "src/components/video/detail/VideoDetailView.tsx": {
     "jsx-a11y/media-has-caption": {
+      "count": 1
+    },
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -277,14 +291,6 @@
       "count": 1
     }
   },
-  "src/lib/__tests__/architecture-boundaries.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 3
-    },
-    "vitest/valid-expect": {
-      "count": 4
-    }
-  },
   "src/lib/__tests__/cacheInvalidation.test.ts": {
     "vitest/expect-expect": {
       "count": 1
@@ -306,11 +312,6 @@
   "src/lib/document-logout.test.tsx": {
     "testing-library/no-node-access": {
       "count": 6
-    }
-  },
-  "src/pages/SharePage.tsx": {
-    "jsx-a11y/media-has-caption": {
-      "count": 1
     }
   },
   "src/pages/TeachingConnectPage.test.tsx": {

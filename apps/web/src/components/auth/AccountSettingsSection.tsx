@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
-import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { apiClient } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
 import { refreshQuery } from '@/lib/cacheInvalidation';

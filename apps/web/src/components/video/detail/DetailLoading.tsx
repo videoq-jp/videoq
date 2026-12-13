@@ -6,7 +6,7 @@ import { useViewerViewport } from '@/hooks/useViewerViewport';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { InlineLoading } from './InlineLoading';
+import { InlineLoading } from '@/components/common/InlineLoading';
 import { VIEWER_GRID_CLASS } from '@/components/layout/layoutTokens';
 
 /** Reserve the real player and transcript columns while video metadata loads. */

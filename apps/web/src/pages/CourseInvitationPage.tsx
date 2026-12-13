@@ -8,7 +8,7 @@ import { useAuthSession } from '@/lib/authSession';
 import { invalidateAfterCourseUpdate } from '@/lib/cacheInvalidation';
 import { Link, useI18nNavigate } from '@/lib/i18n';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { MessageAlert } from '@/components/common/MessageAlert';

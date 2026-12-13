@@ -6,7 +6,7 @@ import { useLocale } from '@/lib/i18n';
 import { trpc } from '@/lib/trpc';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

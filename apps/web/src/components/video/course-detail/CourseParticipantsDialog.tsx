@@ -7,7 +7,7 @@ import type { CourseInviteRecipientResult } from '@videoq/trpc';
 import { splitInvitationEmails, previewInvitationRecipients } from '@/application/course-invitations';
 import { useCourseParticipants, type ParticipantAction } from '@/hooks/useCourseParticipants';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { useConfirm, useToast } from '@/components/common/feedback';

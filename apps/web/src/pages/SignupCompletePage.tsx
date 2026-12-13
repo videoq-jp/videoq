@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Link, useLocale } from '@/lib/i18n';
 import { useAuthSession } from '@/lib/authSession';
 import { OAUTH_AUTHORIZE_PATH } from '@/lib/oauthResume';

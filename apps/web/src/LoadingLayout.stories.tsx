@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
-import { SharedCourseView } from '@/pages/SharePage';
+import { SharedCourseView } from '@/components/video/SharedCourseView';
 import { Button } from '@/components/ui/button';
 import { appQueryClient } from '@/lib/queryClient';
 import { trpc } from '@/lib/trpc';

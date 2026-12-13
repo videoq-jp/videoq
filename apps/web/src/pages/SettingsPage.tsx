@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
-import { AuthUnavailableNotice } from '@/components/auth/AuthUnavailableNotice';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { Link, useLocale } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -28,7 +28,7 @@ import { Button } from '@/components/ui/button';
 import { AccountSettingsSection } from '@/components/auth/AccountSettingsSection';
 import { IntegrationApiKeysSection } from '@/components/auth/IntegrationApiKeysSection';
 import { ConnectedAppsSection } from '@/components/auth/ConnectedAppsSection';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { trpc } from '@/lib/trpc';
 

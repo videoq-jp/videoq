@@ -7,7 +7,7 @@ import { Link } from '@/lib/i18n';
 import { trpc } from '@/lib/trpc';
 import { invalidateAfterVideoUpdate } from '@/lib/cacheInvalidation';
 import { Button } from '@/components/ui/button';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useToast } from '@/components/common/feedback';
 
 const reasons: Record<string, string> = {

@@ -5,7 +5,7 @@ import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { VideoCourse } from '@/lib/api';
 import { Link } from '@/lib/i18n';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { handleAsyncError } from '@/lib/utils/errorHandling';
 import { useToast } from '@/components/common/feedback';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';

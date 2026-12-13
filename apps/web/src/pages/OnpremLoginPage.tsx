@@ -9,7 +9,7 @@ import { getSafeNextPath } from '@/lib/authRedirect';
 import { oauthAuthorizeResumeUrl } from '@/lib/oauthResume';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { FormField } from '@/components/auth/FormField';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Button } from '@/components/ui/button';
 
 export default function OnpremLoginPage() {
