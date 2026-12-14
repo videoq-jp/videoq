@@ -1,7 +1,8 @@
+import { syncLmsResource } from '../../../src/integrations/lms-resource';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {createMaterialsSyncRepository} from '../../../src/persistence/factory';
 import {materialStateKey} from '../../../src/features/lms/material-state-key';
-import {getLmsResource,syncLmsResource} from '../../../src/repositories/lms-resource-repository';
+import { getLmsResource } from '../../../src/repositories/lms-resource-repository';
 import { resourceManifestSchema } from '../../../src/features/lms/resource';
 import type {Bindings} from '../../../src/types/bindings';
 import type {MaterialsLease} from '../../../src/persistence/contracts/materials-sync-repository';

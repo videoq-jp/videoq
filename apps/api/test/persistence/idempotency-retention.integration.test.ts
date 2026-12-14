@@ -1,7 +1,7 @@
+import { pruneMcpIdempotencyRecords } from '../../src/integrations/mcp-idempotency';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateDrizzleJson, generateMigration } from 'drizzle-kit/api';
 import { users, mcpIdempotencyRecords } from '../../src/db/schema';
-import { pruneMcpIdempotencyRecords } from '../../src/repositories/mcp-idempotency-repository';
 import { createD1Fixture } from './d1-fixture';
 import { isolatedPostgres } from './isolated-postgres';
 import type { Bindings } from '../../src/types/bindings';

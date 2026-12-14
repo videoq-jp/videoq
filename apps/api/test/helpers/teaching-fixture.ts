@@ -1,8 +1,9 @@
+import { syncLmsResource as synchronize } from '../../src/integrations/lms-resource';
 import type { ResourceManifest } from '../../src/domain/lms/lms-resource';
 import { and, eq, sql } from 'drizzle-orm';
 import { withDb } from '../../src/db/pool';
 import { lmsCourses, teachingConnections, users, videoCourses } from '../../src/db/schema';
-import { syncLmsResource as synchronize, type LmsGrant } from '../../src/repositories/lms-resource-repository';
+import { type LmsGrant } from '../../src/repositories/lms-resource-repository';
 import type { Bindings } from '../../src/types/bindings';
 /** Explicitly seed a teacher's connection for existing learning/management fixtures. */
 export async function prepareTeacherFixture(env: Bindings, grant: LmsGrant & { ownerUserId: string }, contextId: string, name = 'LMS ' + contextId) {

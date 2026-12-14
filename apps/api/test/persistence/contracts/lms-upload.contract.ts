@@ -1,3 +1,4 @@
+import { syncLmsResource } from '../../../src/integrations/lms-resource';
 import { expectPersistenceFailure } from "../../helpers/persistence-error";
 import { seedSyncContext } from "./lms-resource-sync.contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,10 +9,7 @@ import {
   uploadLmsContent,
   confirmLmsUpload,
 } from "../../../src/features/lms/content-upload";
-import {
-  getLmsResource,
-  syncLmsResource,
-} from "../../../src/repositories/lms-resource-repository";
+import { getLmsResource } from "../../../src/repositories/lms-resource-repository";
 import { resourceManifestSchema } from '../../../src/features/lms/resource';
 import { createLmsUploadRepository } from "../../../src/persistence/factory";
 import { buildPendingUploadFileKey } from "../../../src/lib/upload";

@@ -1,6 +1,7 @@
+import { updateTag } from '../src/integrations/tags';
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTag, EMPTY_NAME_MESSAGE, getTagDetail, INVALID_COLOR_MESSAGE, listTagsPage, updateTag } from "../src/repositories/tag-repository";
+import { createTag, EMPTY_NAME_MESSAGE, getTagDetail, INVALID_COLOR_MESSAGE, listTagsPage } from "../src/repositories/tag-repository";
 import * as media from "../src/integrations/media";
 import type { Bindings } from "../src/types/bindings";
 import { createUserTag, updateUserTag } from "../src/features/tags/service";
