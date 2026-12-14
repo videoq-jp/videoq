@@ -139,6 +139,8 @@ API の 503 本文を web が読み取り、画面上部に警告を出す（`ap
 
 担当は §1 の判断者（下書き。代理が決まれば併記する）。確認頻度は下書き。
 
+詳細版（経路ごとの根拠・担当・確認頻度の草案、Node のずれの確認結果）は [`image-update-paths.md`](./image-update-paths.md)。この表は停止時の要点だけを載せる。
+
 | 経路 | 現在の固定方法 | 修正版の取り込み | 確認頻度（下書き） |
 |---|---|---|---|
 | Node / Python / Lambda ベースイメージ | digest 固定 | Dependabot（docker、週 1 月曜）と Runtime Updates（毎日） | 自動 PR を週 1 回確認 |
