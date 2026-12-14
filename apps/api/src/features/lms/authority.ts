@@ -2,7 +2,7 @@ import type { Bindings } from '../../types/bindings';
 import { MaterialsClient } from './connector-client';
 import type { CourseAuthorityResponse, MaterialsService } from '../../shared/lms-contracts';
 import { resolveMoodleAuthority } from './providers/moodle/authority';
-import { defaultLegacyAuthority } from './provider-registry';
+import { defaultLegacyAuthority } from '../../shared/lms-contracts';
 
 // Provider registration is separate from normalized learning authorization.
 type Registration = { issuer: string; clientId: string; deploymentId?: string;

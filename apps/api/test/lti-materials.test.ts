@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify } from "jose";
 import { toolClientAssertion, toolJwks } from "../src/features/lti/tool-keys";
-import { MaterialsClient, MATERIALS_SCOPE, materialsManifestSchema } from "../src/features/lti/materials-client";
+import { MaterialsClient, MATERIALS_SCOPE, materialsManifestSchema } from "../src/features/lms/connector-client";
 import { resourceManifestSchema } from '../src/features/lms/resource';
 import { courseAccessContext } from "../src/features/lti/course-access";
 import type { Bindings } from "../src/types/bindings";

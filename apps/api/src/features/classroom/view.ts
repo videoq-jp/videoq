@@ -1,5 +1,5 @@
 import type { ClassroomLaunch } from '../../shared/classroom-launch';
-import { classroomPageStyles, classroomMark } from './styles';
+import { classroomPageStyles, classroomMark } from '../lti/classroom-styles';
 import { scriptJson } from '../lti/view';
 
 export function page(nonce: string, title: string, markup: string, script: string) {
