@@ -4,8 +4,6 @@
 #
 # CSP の各 origin は実際の読み込み元を確認して決めている。増やすときは
 # 「どこで読み込んでいるか」を必ず確認すること。
-#   fonts.googleapis.com  : index.html の Google Fonts スタイルシート
-#   fonts.gstatic.com     : 上記が参照するフォント本体
 #   www.youtube.com       : YouTube 埋め込み iframe（API が embed URL を生成）
 #   img.youtube.com       : YouTube サムネイル（VideoCard）
 #   *.r2.cloudflarestorage.com : 署名付き URL の相手先。動画アップロードの
@@ -17,7 +15,7 @@
 # style-src の 'unsafe-inline' は Radix / Tailwind が実行時に差し込む
 # インラインスタイルに必要。外すとダイアログとポップオーバーが壊れる。
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://img.youtube.com; media-src 'self' blob: https://*.r2.cloudflarestorage.com; frame-src https://www.youtube.com; connect-src 'self' https://*.r2.cloudflarestorage.com
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://img.youtube.com; media-src 'self' blob: https://*.r2.cloudflarestorage.com; frame-src https://www.youtube.com; connect-src 'self' https://*.r2.cloudflarestorage.com
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
