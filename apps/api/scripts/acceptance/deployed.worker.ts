@@ -4,12 +4,12 @@ import { observeOperationalPolicy } from '../../src/integrations/operational-pol
 import { processExternalTasks } from '../../src/lib/external-tasks';
 import { createApp } from '../../src/app';
 import { createD1Auth } from '../../src/persistence/d1/auth';
-import { maintainSceneIndex } from '../../src/persistence/factory';
+import { maintainSceneIndex } from '../../src/integrations/worker-maintenance';
 import { openSceneSearch } from '../../src/persistence/scene-search';
 import { createD1VideoMutationRepository } from '../../src/persistence/d1/video-mutation-repository';
 import { resolveEmbeddingConfig,embeddingFingerprint } from '../../src/lib/embedding-contract';
 import { embedTexts } from '../../src/lib/embeddings';
-import { streamRag } from '../../src/lib/rag';
+import { streamRag } from '../../src/features/chat/rag';
 import { traces,timed,measuredD1,type Trace } from './trace';
 import type {VectorizeVector} from '@cloudflare/workers-types';
 import type { Bindings } from '../../src/types/bindings';

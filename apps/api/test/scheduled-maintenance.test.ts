@@ -1,6 +1,7 @@
+import { INVITATION_QUEUED_STALE_MS, RETENTION_CRON } from '../src/features/maintenance/service';
 import { inspect } from "node:util";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as persistence from "../src/persistence/factory";
+import * as persistence from "../src/integrations/worker-maintenance";
 
 const tasks = vi.hoisted(() => ({ processExternalTasks: vi.fn() }));
 const uploads = vi.hoisted(() => ({
@@ -31,13 +32,7 @@ vi.mock("../src/integrations/youtube-description-refresh", () => youtube);
 vi.mock("../src/features/lti/audit-retention", () => audit);
 vi.mock("../src/repositories/conversation-repository", () => conversations);
 
-import {
-  INVITATION_QUEUED_STALE_MS,
-  MAINTENANCE_WINDOWS,
-  RETENTION_CRON,
-  runMaintenanceSweep,
-  runScheduledMaintenance,
-} from "../src/lib/scheduled-maintenance";
+import { MAINTENANCE_WINDOWS, runMaintenanceSweep, runScheduledMaintenance } from "../src/lib/scheduled-maintenance";
 
 const env = {} as never;
 

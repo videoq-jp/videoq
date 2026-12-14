@@ -1,4 +1,4 @@
-import { createD1SceneIndexTaskRepository } from "./scene-index-tasks";
+import { createD1SceneIndexTaskRepository } from "../../persistence/d1/scene-index-tasks";
 import { synchronizeD1SceneIndex, type SceneIndexes } from "./scene-index-sync";
 import { reconcileMissingSceneVectors } from "./scene-index-reconciliation";
 

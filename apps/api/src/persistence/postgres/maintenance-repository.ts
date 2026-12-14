@@ -6,7 +6,6 @@ import {
   videos,
   videoCourseInvitations as invitations,
 } from "../../db/schema";
-import { ltiMaterialsEnabled } from "../../features/lti/config";
 import type { Bindings } from "../../types/bindings";
 import type {
   MaintenanceWindows,
@@ -18,6 +17,7 @@ import type {
 export async function getNextMaintenanceWakeup(
   env: Bindings,
   windows: MaintenanceWindows,
+  materialsEnabled: boolean,
 ): Promise<MaintenanceWakeup> {
   return withDb(env, async (db) => {
     const lease = sql`make_interval(secs => ${windows.leaseMs / 1000}::double precision)`;
@@ -29,7 +29,7 @@ export async function getNextMaintenanceWakeup(
       .where(
         and(isNull(externalTasks.completedAt), isNull(externalTasks.deadAt)),
       );
-    const initial = ltiMaterialsEnabled(env)
+    const initial = materialsEnabled
       ? tasks.unionAll(
           db
             .select({
@@ -105,6 +105,7 @@ export async function getNextMaintenanceWakeup(
 }
 export function createPostgresMaintenanceRepository(
   env: Bindings,
+  materialsEnabled: boolean,
 ): MaintenanceRepository {
-  return { getNextWakeup: (windows) => getNextMaintenanceWakeup(env, windows) };
+  return { getNextWakeup: (windows) => getNextMaintenanceWakeup(env, windows, materialsEnabled) };
 }

@@ -4,7 +4,7 @@ import { materialCapabilities } from '../src/domain/media/material-management';
 import { materialMutationKind, MaterialMutationError } from '../src/domain/media/material-mutation';
 import { materialMutationKind as applicationMutationKind } from '../src/application/material-mutation';
 import { checkTagMutation, CourseTagConflict } from '../src/domain/learning/course-tags';
-import { checkTagMutation as applicationTagMutation } from '../src/features/course-tags/policy';
+import { checkTagMutation as applicationTagMutation } from '../src/application/course-tags-policy';
 import { ApplicationError } from '../src/application/errors';
 
 it('owns calendar validity and the exclusive 366-day report boundary in learning', () => {

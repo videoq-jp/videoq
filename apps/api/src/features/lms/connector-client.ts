@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { resourceManifestSchema } from './resource';
 import { toolClientAssertion, type ToolKeyEnvironment } from "../lti/tool-keys";
-import { lmsIdentity, materialsServiceSchema, materialsAccessResponse, type MaterialsService } from './contracts';
+import { lmsIdentity, materialsServiceSchema, materialsAccessResponse, type MaterialsService } from '../../shared/lms-contracts';
 import { materialsSnapshotIssues, MAX_MATERIAL_VIDEOS, MAX_MATERIAL_COURSE_ENTRIES } from '../../domain/lms/materials-snapshot-policy';
 
 export const MATERIALS_SCOPE = "https://videoq.org/spec/lti-materials/v1";
-export { materialsServiceSchema, materialManagementSchema, courseEntryAccessSchema, type MaterialsService } from './contracts';
+export { materialsServiceSchema, materialManagementSchema, courseEntryAccessSchema, type MaterialsService } from '../../shared/lms-contracts';
 const identity = lmsIdentity;
 export const materialsManifestSchema = z.object({ contextId: identity,
   // A complete snapshot is explicit; missing entries are never interpreted as tombstones.

@@ -3,7 +3,7 @@ import type { ResourceManifest } from '../domain/lms/lms-resource';
 import { sha256Hex as digest } from '../shared/crypto';
 import {createLmsResourceReadRepository,createLmsResourceSyncRepository} from '../persistence/factory';
 import {createLmsResourceService} from '../features/lms/resource-service';
-import {lmsIdentity} from '../features/lms/contracts';
+import {lmsIdentity} from '../shared/lms-contracts';
 import {features} from '../lib/deployment';
 import type {LmsGrant} from '../persistence/contracts/lms-resource-repository';
 import type {Bindings} from '../types/bindings';

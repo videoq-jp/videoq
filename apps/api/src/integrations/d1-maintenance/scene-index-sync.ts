@@ -4,8 +4,8 @@ import { CloudflareVectorize } from "@videoq-jp/langchainjs-cloudflare";
 import { Document } from "@langchain/core/documents";
 import type { EmbeddingsInterface } from "@langchain/core/embeddings";
 import type { D1Database, Vectorize } from "@cloudflare/workers-types";
-import { createD1SceneIndexTaskRepository } from "./scene-index-tasks";
-import { isSceneVectorQueryable } from "./scene-index-readiness";
+import { createD1SceneIndexTaskRepository } from "../../persistence/d1/scene-index-tasks";
+import { isSceneVectorQueryable } from "../../persistence/d1/scene-index-readiness";
 
 export type SceneIndexes = { 768?: Vectorize; 1536?: Vectorize };
 const noEmbeddings: EmbeddingsInterface = {

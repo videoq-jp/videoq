@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { applyChatPart, type ChatAnswer } from "@videoq/trpc/chat";
-import { AnswerContentStream } from "../src/lib/answer-content-stream";
+import { AnswerContentStream } from "../src/features/chat/answer-content-stream";
 import { validateChatAnswer } from "../src/lib/chat-citations";
 
 const sources = [1, 12].map(id => ({ id, video_id: 60, title: "Video", start_time: "00:01:00", end_time: "00:01:30" }));

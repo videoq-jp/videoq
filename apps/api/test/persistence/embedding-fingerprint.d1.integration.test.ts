@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { Vectorize } from '@cloudflare/workers-types';
 import { createD1Fixture } from './d1-fixture';
 import { createD1SceneIndexWriter } from '../../src/persistence/d1/scene-index-writer';
-import { synchronizeD1SceneIndex } from '../../src/persistence/d1/scene-index-sync';
+import { synchronizeD1SceneIndex } from '../../src/integrations/d1-maintenance/scene-index-sync';
 import { createD1SceneSearchRepository } from '../../src/persistence/d1/scene-search';
 import { embeddingFingerprint, embeddingIdentity, resolveEmbeddingConfig } from '../../src/lib/embedding-contract';
 

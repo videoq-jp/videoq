@@ -1,4 +1,4 @@
-import { createVisualObjectCleanup } from './visual-objects';
+import { createVisualObjectCleanup } from '../../persistence/d1/visual-objects';
 import { maintainVisualObjects } from '../../features/maintenance/visual-object-service';
 export { visualObjectKeys } from '../../features/maintenance/visual-object-service';
 

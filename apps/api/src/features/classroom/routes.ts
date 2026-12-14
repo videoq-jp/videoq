@@ -1,3 +1,4 @@
+import { launchSchema } from '../../shared/classroom-launch';
 import { sha256Hex, randomSecret } from '../../shared/crypto';
 import { ClassroomAccessDeniedError } from '../../application/classroom';
 import { Hono, type Context } from 'hono';
@@ -10,7 +11,7 @@ import { clientIp, enforceThrottles, throttledResponse } from '../../lib/rate-li
 import { putCredential, readCredential, consumeCredential } from '../lti/store';
 import { mountLearningRoutes } from '../lti/learning-routes';
 import { questionView, scriptJson } from '../lti/view';
-import { classroomConfig, launchSchema } from './config';
+import { classroomConfig } from './config';
 import { classroomAuthorizationURL, exchangeCode, readAccount, saveAccount } from './oauth';
 import { configFingerprint } from './authorization';
 import { classroomWorkflow } from '../../integrations/classroom-workflow';

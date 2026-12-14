@@ -26,7 +26,7 @@ export default [
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['langchain', 'langchain/**', '@langchain/*', '@langchain/**', '@videoq-jp/langchainjs-cloudflare', '@videoq-jp/langchainjs-cloudflare/**', '**/rag', '**/rag-*', '**/lib/conversation', '**/lib/conversation-*'],
+          group: ['langchain', 'langchain/**', '@langchain/*', '@langchain/**', '@videoq-jp/langchainjs-cloudflare', '@videoq-jp/langchainjs-cloudflare/**', '**/rag', '**/rag-*', '**/chat/conversation', '**/chat/conversation-*'],
           message: 'Tool definitions must remain independent of agent frameworks and answer state. Adapt them on the consumer side.',
         }],
       }],
@@ -63,12 +63,12 @@ export default [
   },
   {
     files: [
-      'src/application/**/*.ts', 'src/features/*/use-cases/**/*.ts', 'src/features/account/service.ts', 'src/features/billing/cost-ledger.ts', 'src/features/chat/evidence-registry.ts', 'src/features/material-management/service.ts', 'src/features/course-reports/service.ts', 'src/features/lti/operation-policy.ts',
+      'src/application/**/*.ts', 'src/features/*/use-cases/**/*.ts', 'src/features/account/service.ts', 'src/application/answer-cost-ledger-state.ts', 'src/features/chat/evidence-registry.ts', 'src/features/material-management/service.ts', 'src/features/course-reports/service.ts', 'src/features/lti/operation-policy.ts',
       'src/features/worker-internal/{transcription,reindex}-service.ts',
-      'src/features/course-memberships/{core,ports}.ts', 'src/persistence/contracts/invitation-{create,read,write}-repository.ts', 'src/features/course-memberships/delivery-service.ts', 'src/persistence/contracts/invitation-delivery-repository.ts', 'src/features/evidence/*-service.ts', 'src/features/classroom/{authorization,workflow}-service.ts', 'src/features/lti/session-service.ts', 'src/features/chat/execution-service.ts', 'src/features/lms/privacy-authorization-service.ts', 'src/features/lms/materials-sync-{service,ports}.ts', 'src/features/lms/native-session-policy.ts', 'src/features/course-reports/policy.ts', 'src/features/course-history/service.ts', 'src/features/course-history/policy.ts', 'src/features/course-tags/policy.ts', 'src/features/material-management/policy.ts', 'src/features/maintenance/{service,policy,ports,upload-reconcile-service,audit-retention-service,idempotency-retention-service,visual-object-service,scene-index-service,youtube-description-refresh-service}.ts', 'src/features/tasks/{service,ports}.ts', 'src/persistence/contracts/external-task-repository.ts', 'src/features/lti/registration-service.ts', 'src/persistence/contracts/lti-registration-repository.ts', 'src/features/lti/course-access-service.ts', 'src/persistence/contracts/linked-learning-repository.ts', 'src/features/lti/launch-service.ts', 'src/features/lti/learning-service.ts', 'src/features/lti/credential-service.ts', 'src/persistence/contracts/credential-repository.ts', 'src/features/media/core.ts', 'src/features/tags/core.ts', 'src/features/admin/core.ts', 'src/features/lms/native-learning-service.ts', 'src/persistence/contracts/native-session-repository.ts',
+      'src/features/course-memberships/{core,ports}.ts', 'src/persistence/contracts/invitation-{create,read,write}-repository.ts', 'src/features/course-memberships/delivery-service.ts', 'src/persistence/contracts/invitation-delivery-repository.ts', 'src/features/evidence/*-service.ts', 'src/features/classroom/{authorization,workflow}-service.ts', 'src/features/lti/session-service.ts', 'src/features/chat/execution-service.ts', 'src/features/lms/privacy-authorization-service.ts', 'src/features/lms/materials-sync-{service,ports}.ts', 'src/application/native-session-policy.ts', 'src/application/course-report-policy.ts', 'src/features/course-history/service.ts', 'src/application/course-history-policy.ts', 'src/application/course-tags-policy.ts', 'src/application/material-management-policy.ts', 'src/features/maintenance/{service,policy,ports,upload-reconcile-service,audit-retention-service,idempotency-retention-service,visual-object-service,scene-index-service,youtube-description-refresh-service}.ts', 'src/features/tasks/{service,ports}.ts', 'src/persistence/contracts/external-task-repository.ts', 'src/features/lti/registration-service.ts', 'src/persistence/contracts/lti-registration-repository.ts', 'src/features/lti/course-access-service.ts', 'src/persistence/contracts/linked-learning-repository.ts', 'src/features/lti/launch-service.ts', 'src/features/lti/learning-service.ts', 'src/features/lti/credential-service.ts', 'src/persistence/contracts/credential-repository.ts', 'src/features/media/core.ts', 'src/features/tags/core.ts', 'src/features/admin/core.ts', 'src/features/lms/native-learning-service.ts', 'src/persistence/contracts/native-session-repository.ts',
       'src/features/media/learning-playback-service.ts', 'src/features/lms/materials-snapshot-policy.ts', 'src/features/lms/installation-service.ts', 'src/features/lms/native-teacher-service.ts', 'src/features/lms/resource-service.ts', 'src/features/lms/pairing-service.ts', 'src/persistence/contracts/moodle-pairing-repository.ts',
       'src/features/qa/core.ts', 'src/features/teaching/core.ts', 'src/features/lms/upload-service.ts',
-      'src/features/chat/{citation-policy,answer-content-service,answer-text-service}.ts', 'src/features/chat/generation-{service,ports}.ts',
+      'src/features/chat/{citation-policy,answer-content-service}.ts', 'src/features/chat/generation-{service,ports}.ts',
       'src/features/videos/management-{service,ports}.ts',
       'src/features/membership/core.ts', 'src/features/billing/account-deletion-service.ts',
       'src/features/videos/upload-service.ts', 'src/features/courses/service.ts',
@@ -138,6 +138,21 @@ export default [
         { selector: 'TSImportType', message: 'Use explicit domain imports.' },
         { selector: 'CallExpression[callee.name="require"]', message: 'Domain rules cannot load adapters.' },
       ],
+    },
+  },
+
+  {
+    // Persistence implementations, shared code and lib sit below features: features depend on them,
+    // never the reverse. The typescript-eslint copy of the rule is used so these options do not
+    // replace the no-restricted-imports blocks above for the same files.
+    files: ['src/persistence/**/*.ts', 'src/shared/**/*.ts', 'src/lib/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/features', '**/features/**'],
+          message: 'Persistence, shared and lib must not depend on features. Move the shared helper, schema or policy to shared, lib or application, and let integrations compose features.',
+        }],
+      }],
     },
   },
 ]

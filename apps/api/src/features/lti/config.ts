@@ -1,4 +1,4 @@
-import { materialsServiceSchema } from '../lms/contracts';
+import { materialsServiceSchema } from '../../shared/lms-contracts';
 import { legacyAuthoritySchema } from '../lms/provider-registry';
 import { isS3Storage } from "../../integrations/media";
 import { hasSecretEncryptionKey } from "../../lib/secret-encryption";

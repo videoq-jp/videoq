@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { SceneCollector, extractLatestUserQuery } from '../src/features/chat/evidence-registry';
-import { AnswerCostLedgerState } from '../src/features/billing/cost-ledger';
+import { AnswerCostLedgerState } from '../src/application/answer-cost-ledger-state';
 import { createAccountCredentialService } from '../src/features/account/service';
 
 it('keeps restored citation IDs reserved while filtering current allowed sources', () => {

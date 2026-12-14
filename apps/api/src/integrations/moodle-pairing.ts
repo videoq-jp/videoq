@@ -10,8 +10,8 @@ export function moodlePairingService(env: Bindings) {
   // Keep repository creation lazy: rejected commands must not touch persistence.
   return createMoodlePairingService({
     repository: {
-      issue: async input => (await createMoodlePairingRepository(env)).issue(input),
-      exchange: async (input, hash, receipt) => (await createMoodlePairingRepository(env)).exchange(input, hash, receipt),
+      issue: async input => (await createMoodlePairingRepository(env, ltiMaterialsEnabled(env))).issue(input),
+      exchange: async (input, hash, receipt) => (await createMoodlePairingRepository(env, ltiMaterialsEnabled(env))).exchange(input, hash, receipt),
     },
     get mode() { return ltiMaterialsEnabled(env) ? 'materials' : 'legacy'; },
     now: Date.now, randomSecret, digest,

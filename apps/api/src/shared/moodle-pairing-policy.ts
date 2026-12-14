@@ -1,7 +1,7 @@
 import { LmsSyncError } from '../application/lms-sync-error';
 import { pairingProofMatches, validPairingAuthentication } from '../domain/lms/pairing-exchange';
 import {z} from 'zod';
-import {materialsServiceSchema} from '../features/lms/contracts';
+import {materialsServiceSchema} from './lms-contracts';
 export const moodleUrlSchema = z.url().max(2048).refine(value => {
   const url = new URL(value);
   return url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash;

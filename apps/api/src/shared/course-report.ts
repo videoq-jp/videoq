@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { asApiError } from './errors';
-import * as policy from '../features/course-reports/policy';
+import * as policy from '../application/course-report-policy';
 import { validReportDay, validReportPeriod } from '../domain/learning/course-report';
 import type { CourseReportScope, ReportPeriod } from '../persistence/contracts/course-report-repository';
 const day = z.string().refine(validReportDay);

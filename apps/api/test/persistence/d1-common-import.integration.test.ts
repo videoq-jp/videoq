@@ -4,7 +4,7 @@ import {verifyArchiveSceneDelivery} from '../../scripts/migrations/d1/verify-sce
 import type {R2Bucket} from '@cloudflare/workers-types';
 import {r2VisualMigrationStorage} from '../../scripts/migrations/d1/r2-visual-storage';
 import type {Vectorize} from '@cloudflare/workers-types';
-import {synchronizeD1SceneIndex} from '../../src/persistence/d1/scene-index-sync';
+import {synchronizeD1SceneIndex} from '../../src/integrations/d1-maintenance/scene-index-sync';
 import {createD1SceneSearchRepository} from '../../src/persistence/d1/scene-search';
 import {hashPassword} from 'better-auth/crypto';
 import {drizzle} from 'drizzle-orm/node-postgres';

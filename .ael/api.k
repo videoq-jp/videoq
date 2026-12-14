@@ -158,6 +158,8 @@ ael.Component("api_lib") {
     forbids = [
         ael.Forbid(ref.component(c)) { per = [ref.decision("database_behind_persistence")] }
         for c in ["api_db", "api_persistence_d1", "api_persistence_postgres"]
+    ] + [
+        ael.Forbid(ref.component("api_features")) { per = [ref.decision("shared_code_does_not_depend_on_features")] },
     ]
 }
 
@@ -168,6 +170,8 @@ ael.Component("api_shared") {
     forbids = [
         ael.Forbid(ref.component(c)) { per = [ref.decision("database_behind_persistence")] }
         for c in ["api_db", "api_persistence_d1", "api_persistence_postgres"]
+    ] + [
+        ael.Forbid(ref.component("api_features")) { per = [ref.decision("shared_code_does_not_depend_on_features")] },
     ]
 }
 
@@ -216,6 +220,16 @@ ael.Decision("persistence_does_not_depend_on_features") {
         ref.component("api_persistence_core"),
         ref.component("api_persistence_d1"),
         ref.component("api_persistence_postgres"),
+    ]
+}
+
+ael.Decision("shared_code_does_not_depend_on_features") {
+    title = "Shared code does not depend on features"
+    statement = "lib and shared are used by features, integrations and persistence, so they must not import feature code. Reusable schemas, helpers and pure policies live in shared, lib or application."
+    rationale = "Inferred from apps/api/README.md, which describes lib and shared as common code and features as the per-domain layer above them. ESLint does not enforce it yet."
+    governs = [
+        ref.component("api_lib"),
+        ref.component("api_shared"),
     ]
 }
 

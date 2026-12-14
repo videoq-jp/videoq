@@ -10,7 +10,8 @@ import { embedTexts } from "../../lib/embeddings";
 import { embeddingFingerprint, resolveEmbeddingConfig } from "../../lib/embedding-contract";
 import { armMaintenance } from "../../lib/task-scheduler";
 import type { AppEnv } from "../../types/bindings";
-import { createJobRepository, createWorkerScenePersistence, createProcessingQuotaRepository, createWorkerTranscriptionRepository, createTranscriptionCheckpoints, finishWorkerTranscriptionRun, createVisualCheckpoints, readWorkerReindexPage } from "../../persistence/factory";
+import { createJobRepository, createWorkerScenePersistence, createProcessingQuotaRepository, createWorkerTranscriptionRepository, createTranscriptionCheckpoints, createVisualCheckpoints } from "../../persistence/factory";
+import { finishWorkerTranscriptionRun, readWorkerReindexPage } from "../../integrations/worker-maintenance";
 
 const identity = z.object({
   jobId: z.string().min(1).max(128),

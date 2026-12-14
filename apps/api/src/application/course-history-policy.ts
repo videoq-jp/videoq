@@ -1,6 +1,6 @@
-import { forbidden } from '../../application/errors';
-import { createLtiSessionProof } from '../../application/lti-session-proof';
-import type { CourseHistoryScope } from '../../persistence/contracts/course-history-repository';
+import { forbidden } from './errors';
+import { createLtiSessionProof } from './lti-session-proof';
+import type { CourseHistoryScope } from './course-history';
 
 export const historyDenied = () => forbidden('The Moodle session is unavailable.');
 export function checkHistoryScope(scope: CourseHistoryScope): void {

@@ -7,11 +7,10 @@ import {withDb} from '../../db/pool';
 import {lmsInstallations,ltiCredentials,users} from '../../db/schema';
 import {activeLmsOwner} from './lms-owner-policy';
 import {ensureToolKeys} from './tool-keys';
-import {ltiMaterialsEnabled} from '../../features/lti/config';
 import {pairingPayloadSchema,requireProof} from '../../shared/moodle-pairing-policy';
 import type {Bindings} from '../../types/bindings';
 import type {MoodlePairingRepository} from '../contracts/moodle-pairing-repository';
-export function createPostgresMoodlePairingRepository(env:Bindings):MoodlePairingRepository {
+export function createPostgresMoodlePairingRepository(env:Bindings,materialsEnabled:boolean):MoodlePairingRepository {
   return {
     async issue(input){
       const {ownerUserId,ownerKey,codeHash,payload}=input;
@@ -27,7 +26,7 @@ export function createPostgresMoodlePairingRepository(env:Bindings):MoodlePairin
     },
     async exchange(input,codeHash,receiptId){
       return withDb(env, db => db.transaction(async tx => {
-        if(pairingMaterialsUnavailable(input.mode,ltiMaterialsEnabled(env)))throw new LmsSyncError(403,'LTI_MATERIALS_DISABLED');
+        if(pairingMaterialsUnavailable(input.mode,materialsEnabled))throw new LmsSyncError(403,'LTI_MATERIALS_DISABLED');
         const replay=async()=>{
           if(!pairingSupportsReplay(input.mode))return null;
           const [receipt] = await tx.select().from(ltiCredentials).where(and(eq(ltiCredentials.id, receiptId),

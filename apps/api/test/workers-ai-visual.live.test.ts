@@ -56,7 +56,7 @@ vi.mock("../src/integrations/media", () => ({ readMediaBytes: async (_env: Bindi
     })),
   }));
 } }));
-const { runRag, streamRag } = await import("../src/lib/rag");
+const { runRag, streamRag } = await import("../src/features/chat/rag");
 afterEach(() => vi.clearAllMocks());
 
 describe.skipIf(!enabled)("Workers AI real Gemma visual tool round trip", () => {

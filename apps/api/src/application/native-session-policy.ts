@@ -1,6 +1,6 @@
-import { nativeSessionInputAllowed, nativeSessionMatches } from '../../domain/lms/native-session-policy';
-import { forbidden } from '../../application/errors';
-import type { LearningGrant, NativeSessionInput } from '../../domain/lms/native-learning';
+import { nativeSessionInputAllowed, nativeSessionMatches } from '../domain/lms/native-session-policy';
+import { forbidden } from './errors';
+import type { LearningGrant, NativeSessionInput } from '../domain/lms/native-learning';
 
 export interface NativeSessionPolicyDependencies {
   decode(value: unknown): LearningGrant | null;

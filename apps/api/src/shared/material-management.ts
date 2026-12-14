@@ -2,7 +2,7 @@ import { sha256Hex as digest } from './crypto';
 import { textValueSchema } from '@videoq/trpc/text-value';
 import {z} from 'zod';
 import { asApiError } from './errors';
-import * as policy from '../features/material-management/policy';
+import * as policy from '../application/material-management-policy';
 import {validateTranscriptSrt} from '../lib/srt';
 import type {ManagedMaterialScope,ManagedVideo,MaterialJob} from '../persistence/contracts/material-management-repository';
 const identity = { videoId: z.number().int().positive().safe() };

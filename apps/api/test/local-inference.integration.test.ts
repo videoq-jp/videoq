@@ -7,7 +7,7 @@ import { generateReply, streamReply } from "../src/lib/llm";
 import { embedQuery } from "../src/lib/embeddings";
 import { embeddingDimensions, resolveEmbeddingConfig } from "../src/lib/embedding-contract";
 import { createChatModel } from "../src/lib/chat-model";
-import { streamRag } from "../src/lib/rag";
+import { streamRag } from "../src/features/chat/rag";
 import { openSceneSearch } from "../src/repositories/vector-repository";
 import type { Bindings } from "../src/types/bindings";
 

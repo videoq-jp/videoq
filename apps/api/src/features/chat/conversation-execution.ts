@@ -1,8 +1,8 @@
-import { openConversation } from '../repositories/conversation-repository';
+import { openConversation } from '../../repositories/conversation-repository';
 import { runRag, streamRag, type RagParams, type RagStreamChunk } from './rag';
-import { runConversation, streamConversation, type ConversationRequest, type ConversationExecutionDependencies } from '../features/chat/execution-service';
-import type { Bindings } from '../types/bindings';
-export { ConversationCommitError } from '../features/chat/execution-service';
+import { runConversation, streamConversation, type ConversationRequest, type ConversationExecutionDependencies } from './execution-service';
+import type { Bindings } from '../../types/bindings';
+export { ConversationCommitError } from './execution-service';
 
 type Memory = Awaited<ReturnType<typeof openConversation>>['saver'];
 function dependencies(env: Bindings, params: RagParams, signal?: AbortSignal): ConversationExecutionDependencies<Memory, RagStreamChunk> {

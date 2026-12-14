@@ -19,7 +19,7 @@ import {
   runChatRag,
   streamChatRag,
   ConversationCommitError,
-} from "../lib/conversation-execution";
+} from "../features/chat/conversation-execution";
 import {
   ConversationBusyError,
   ConversationNotFoundError,

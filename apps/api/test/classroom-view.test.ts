@@ -1,8 +1,8 @@
+import type { ClassroomLaunch } from '../src/shared/classroom-launch';
 import { Script } from 'node:vm';
 import { expect, it } from 'vitest';
 import { questionView } from '../src/features/lti/view';
 import { authenticationScript, discoveryScript, page, playerScript, popupScript } from '../src/features/classroom/view';
-import type { ClassroomLaunch } from '../src/features/classroom/config';
 const launch: ClassroomLaunch = { courseId: 'course', itemId: 'item', itemType: 'courseWork', view: 'student', attachmentId: 'attachment', login_hint: '</script><img src=x onerror=alert(1)>' };
 function scripts(html: string) {
   const found = [...html.matchAll(/<script nonce="nonce">([\s\S]*?)<\/script>/g)];

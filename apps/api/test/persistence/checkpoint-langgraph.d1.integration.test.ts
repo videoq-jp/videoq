@@ -1,6 +1,6 @@
 import { createAgent } from 'langchain';
 import { createChatModel } from '../../src/lib/chat-model';
-import { runRag } from '../../src/lib/rag';
+import { runRag } from '../../src/features/chat/rag';
 import { chatCompletionResponse } from '../helpers/chat-completion-response';
 import { requestBodyText } from '../helpers/request-body';
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";

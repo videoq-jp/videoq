@@ -9,7 +9,7 @@ import { createD1JobRepository } from '../../src/persistence/d1/job-repository';
 import { createD1ExternalTaskRepository } from '../../src/persistence/d1/external-task-repository';
 import { createD1SceneSearchRepository } from '../../src/persistence/d1/scene-search';
 import { embeddingFingerprint, resolveEmbeddingConfig } from '../../src/lib/embedding-contract';
-import { streamRag } from '../../src/lib/rag';
+import { streamRag } from '../../src/features/chat/rag';
 import { chatCompletionResponse } from '../helpers/chat-completion-response';
 import { requestBodyText } from '../helpers/request-body';
 import { digest, distribution, frozenIdentity, measuredD1, timed, traces, type Trace } from '../../scripts/acceptance/measurement';

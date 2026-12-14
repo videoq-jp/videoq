@@ -1,3 +1,4 @@
+import { sessionRecord } from '../src/shared/lti-session-record';
 import { expectPersistenceFailure } from "./helpers/persistence-error";
 import pg from 'pg';
 import { Hono } from 'hono';
@@ -10,7 +11,6 @@ import { resolvedLtiConfig } from '../src/features/lti/registrations';
 import { courseReport, type CourseReportScope } from '../src/features/lti/course-reports';
 import { mountLtiReports } from '../src/features/lti/report-routes';
 import { coursePermissionsSchema } from '../src/features/lti/course-permissions';
-import { sessionRecord } from '../src/features/lti/protocol';
 import { privacySubject, type PrivacyInstallation } from '../src/features/lms/privacy-data';
 import { executePrivacyRequest } from '../src/features/lms/privacy-routes';
 import { pruneLtiAudit } from '../src/features/lti/audit-retention';

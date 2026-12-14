@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { SceneCollector } from '../src/features/chat/evidence-registry';
 import { answerSchemaForSources } from '../src/lib/chat-citations';
-import { AnswerContentStream } from '../src/lib/answer-content-stream';
+import { AnswerContentStream } from '../src/features/chat/answer-content-stream';
 
 const historical = Array.from({ length: 171 }, (_, index) => ({
   id: index + 1, video_id: 569, title: 'TypeScript',

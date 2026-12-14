@@ -1,5 +1,5 @@
+import type { ClassroomLaunch } from '../../shared/classroom-launch';
 import { z } from 'zod';
-import type { ClassroomLaunch } from './config';
 
 const apiOrigin = 'https://classroom.googleapis.com';
 /** Fixed Google endpoints, bounded network time, no redirects or upstream error bodies in logs. */

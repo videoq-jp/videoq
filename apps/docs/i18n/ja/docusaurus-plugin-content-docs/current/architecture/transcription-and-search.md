@@ -131,6 +131,6 @@ APIの編集・削除も同じ行ロックを使うため、古い生成結果�
 | [scene_otsu/](https://github.com/videoq-jp/videoq/tree/main/apps/worker/worker_python/pipeline/scene_otsu) | 分割、トークン数の計算、元SRTへのフォールバック |
 | [vector_index.py](https://github.com/videoq-jp/videoq/blob/main/apps/worker/worker_python/pipeline/vector_index.py) | 場面の埋め込みとメタデータの保存 |
 | [vector-repository.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/repositories/vector-repository.ts) | 検索範囲と取得件数 |
-| [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/rag.ts) | ツール実行、場面の重複除去、引用番号 |
+| [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/features/chat/rag.ts) | ツール実行、場面の重複除去、引用番号 |
 
 **次に読む:** [Q&Aのプロンプトと回答の保存](prompt-engineering.md)。

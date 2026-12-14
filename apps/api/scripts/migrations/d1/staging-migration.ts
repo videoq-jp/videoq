@@ -6,7 +6,7 @@ import type {buildMigrationManifest} from './manifest';
 import {prepareCommonImport} from './prepare-import';
 import {importCommonTables} from './import-common';
 import {verifyMigratedSceneVectors} from './verify-scene-delivery';
-import {synchronizeD1SceneIndex} from '../../../src/persistence/d1/scene-index-sync';
+import {synchronizeD1SceneIndex} from '../../../src/integrations/d1-maintenance/scene-index-sync';
 export type StagingBindings={DB:D1Database;SCENE_VECTORIZE_768:Vectorize;SCENE_VECTORIZE_1536:Vectorize};
 export class StagingMigrationError extends Error {readonly name='StagingMigrationError';}
 export function parseStagingMigrationArguments(args:string[]){

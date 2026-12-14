@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Vectorize, VectorizeVector } from "@cloudflare/workers-types";
 import { createD1Fixture } from "./d1-fixture";
-import { synchronizeD1SceneIndex } from "../../src/persistence/d1/scene-index-sync";
+import { synchronizeD1SceneIndex } from "../../src/integrations/d1-maintenance/scene-index-sync";
 import { finishD1WorkerSceneIndex } from "../../src/persistence/d1/scene-index-writer";
 
 let fixture: Awaited<ReturnType<typeof createD1Fixture>>;

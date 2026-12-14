@@ -3,7 +3,7 @@ import { MAX_COURSE_TAGS, type CourseTagCommand } from '../application/course-ta
 import {z} from 'zod';
 import {tagColorSchema} from '@videoq/trpc';
 import { asApiError } from './errors';
-import * as policy from '../features/course-tags/policy';
+import * as policy from '../application/course-tags-policy';
 import type {CourseTagScope,CourseTag} from '../persistence/contracts/course-tag-repository';
 const name = z.string().trim().min(1).max(50).refine(value => [...value].every(char => char.charCodeAt(0) > 31 && char.charCodeAt(0) !== 127));
 const operation = { operationId: z.uuid() };
@@ -24,7 +24,7 @@ function adapt<T>(operation: () => T): T {
 export const tagDenied = () => asApiError(policy.tagDenied())!;
 export const tagConflict = (message?: string) => asApiError(policy.tagConflict(message))!;
 export const assignmentRevision = (scope: CourseTagScope, videoId: number, ids: string[]) => policy.assignmentRevision(scope, videoId, ids, digest);
-export { visible, refineTagScope, type TagResource } from '../features/course-tags/policy';
+export { visible, refineTagScope, type TagResource } from '../application/course-tags-policy';
 export async function tagCatalog(all: CourseTag[], scope: CourseTagScope, reused = false) {
   try { return await policy.tagCatalog(all, scope, digest, reused); }
   catch (error) { throw asApiError(error) ?? error; }

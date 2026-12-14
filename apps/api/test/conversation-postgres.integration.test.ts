@@ -9,12 +9,12 @@ import { openConversation, pruneConversations, ConversationBusyError, Conversati
 import { listConversations, getConversation, deleteConversation, conversationScope } from '../src/integrations/conversations';
 import { setupConversationCheckpoints } from '../scripts/migrations/conversation/setup';
 import { withDb } from '../src/db/pool';
-import { runRag, type RagResult } from '../src/lib/rag';
+import { runRag, type RagResult } from '../src/features/chat/rag';
 import { chatCompletionResponse } from './helpers/chat-completion-response';
 import { requestBodyText } from './helpers/request-body';
 import { lockConversationTestRoles } from './helpers/conversation-role-lock';
 import * as vectors from '../src/repositories/vector-repository';
-import { runChatRag, streamChatRag } from '../src/lib/conversation-execution';
+import { runChatRag, streamChatRag } from '../src/features/chat/conversation-execution';
 import type { Bindings } from '../src/types/bindings';
 
 const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;

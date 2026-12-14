@@ -1,5 +1,5 @@
 import { LmsSyncError } from '../../application/lms-sync-error';
-import { lmsIdentity } from './contracts';
+import { lmsIdentity } from '../../shared/lms-contracts';
 import { moodlePairingRoutes } from "./providers/moodle/routes";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

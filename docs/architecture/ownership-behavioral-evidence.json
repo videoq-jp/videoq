@@ -3481,7 +3481,7 @@
       "id": "ts-38",
       "issue": 1721,
       "owner": "apps/api/src/domain/lms/native-session-policy.ts",
-      "consumer": "apps/api/src/features/lms/native-session-policy.ts",
+      "consumer": "apps/api/src/application/native-session-policy.ts",
       "symbols": [
         "nativeSessionInputAllowed",
         "nativeSessionMatches"
@@ -3505,7 +3505,7 @@
           "failed": 0,
           "skipped": 0,
           "transformed": {
-            "consumer": "apps/api/src/features/lms/native-session-policy.ts",
+            "consumer": "apps/api/src/application/native-session-policy.ts",
             "mode": "baseline",
             "sites": 2
           },
@@ -3519,7 +3519,7 @@
           "failed": 35,
           "skipped": 0,
           "transformed": {
-            "consumer": "apps/api/src/features/lms/native-session-policy.ts",
+            "consumer": "apps/api/src/application/native-session-policy.ts",
             "mode": "bypass",
             "sites": 2
           },
@@ -3542,7 +3542,7 @@
           "failed": 35,
           "skipped": 0,
           "transformed": {
-            "consumer": "apps/api/src/features/lms/native-session-policy.ts",
+            "consumer": "apps/api/src/application/native-session-policy.ts",
             "mode": "ignore-result",
             "sites": 2
           },
@@ -3565,7 +3565,7 @@
           "failed": 0,
           "skipped": 0,
           "transformed": {
-            "consumer": "apps/api/src/features/lms/native-session-policy.ts",
+            "consumer": "apps/api/src/application/native-session-policy.ts",
             "mode": "baseline",
             "sites": 2
           },

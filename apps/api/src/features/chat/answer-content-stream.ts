@@ -1,6 +1,6 @@
 import type { ChatAnswer, ChatContentPart, ChatSource } from '@videoq/domain/chat';
-import { AnswerContentService } from '../features/chat/answer-content-service';
-import { AnswerTextStream, adaptStructuredAnswerFailure } from './structured-answer';
+import { AnswerContentService } from './answer-content-service';
+import { AnswerTextStream, adaptStructuredAnswerFailure } from '../../lib/structured-answer';
 
 /** SDK parser composition and provider failure formatting. */
 export class AnswerContentStream {
