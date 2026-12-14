@@ -46,7 +46,8 @@
 - `MIGRATION_TRAFFIC_STATE` は `running` 以外のどの値でも、`/health` 以外を認証より前に 503 `MIGRATION_PAUSED` にする（`apps/api/src/app.ts`、`apps/api/src/lib/migration-traffic.ts`）。チャットの Durable Object、エッジのチャット振り分け、定期処理、task-scheduler の alarm も同じ設定で止まる（[d1-application-pause.md](d1-application-pause.md)）。
 - アプリ側の判定は値だけを見ており、DB 移行の調整役や所有権（DynamoDB / maintenance coordinator）には依存しない。所有権に結び付いているのは、設定を書き換える運用スクリプト `cutover-owned-api-traffic.cjs` 側である。したがって **仕組み自体は予防停止に再利用できる**。ただしその運用スクリプトは移行の所有権を要求するため、予防停止では使わない。
 - 予防停止では値に `preventive` を使う。挙動は他の停止値と同じで、応答に `details.reason = "preventive"` が加わり、web は「予防的な停止で、攻撃を確認したためではない」と表示する（§5）。コードは `MIGRATION_PAUSED` のままなので、既存の停止確認（`verifyProductionTraffic`）はそのまま使える。
-- `apps/api/wrangler.jsonc` は本番の `vars` に `MIGRATION_TRAFFIC_STATE: "running"` を持ち、`keep_vars` を設定していない。停止中に `cd.yml` の api-deploy が走ると値は `running` に戻る。**停止中は main へのマージと CD を止める。**
+- `apps/api/wrangler.jsonc` は本番の `vars` に `MIGRATION_TRAFFIC_STATE: "running"` を持つ（132 行目）。ただし `cd.yml` の api-deploy は、反映の前に `.github/scripts/protect-api-deployment.cjs` を実行する。**コードから読み取った挙動（実機未確認）**: 実際に動いている API Worker の値が `running` 以外（`paused`、`preventive`、空文字、綴りの誤りを含む）で、デプロイ対象の値が `running` のとき、このスクリプトは `PAUSED_SERVICE_REQUIRES_CONTROLLED_RESUME` で失敗し（20 行目）、api-deploy は Terraform の反映に進まない。したがって、停止中に CD が走っても値が自動で `running` に戻るのではなく、api-deploy が失敗して停止が維持される。`d1-resource-deployment-config.cjs` の手前の確認も同じ判定を呼ぶ。値が設定されていない場合は停止中とみなされない。テスト（`protect-api-deployment.test.cjs`）は `paused` などで同じ拒否を確認しているが、`preventive` の値そのものはテストされていない。
+- 停止中でも **main へのマージと CD は止める。** 理由はガードが api-deploy にしかかからないためである。コードから読み取った挙動（実機未確認）として、web-deploy・docs-deploy・worker-deploy・db-migrate には同じガードがなく、変更の内容によっては停止中でも走る。また api-deploy が失敗すると、API の修正版も停止中のままではデプロイできない（下の再開手順）。
 
 ### 手順（下書き。staging での演習は未実施）
 
@@ -58,7 +59,7 @@
 4. 確認: `curl -sS -o /dev/null -w '%{http_code}' https://videoq.jp/health` が 200、`/ready` と `/api/auth/get-session` が 503 で、本文の `error.code` が `MIGRATION_PAUSED`、`error.details.reason` が `preventive`。
 5. AWS の SQS → Lambda を止める場合: 3 つの event source mapping（`videoq-worker-prod`、`videoq-worker-search-prod`、`videoq-worker-account-prod`）の `Enabled` を false にする（`aws lambda update-event-source-mapping --uuid <uuid> --no-enabled`）。元が無効だったものは触らない。キューの purge や reserved concurrency 0 は使わない（[cutover-sqs-consumers.md](cutover-sqs-consumers.md)）。SQS のメッセージは保持期間内であれば再開後に処理される。
 6. Cloudflare Queues の consumer（`consumeBackgroundJobs`）と Workflow は、コード上 `MIGRATION_TRAFFIC_STATE` を見ていない。手順 3 は新しい要求の受け付けを止めるだけで、すでにキューに入ったジョブや実行中の Workflow は動き続ける（§4）。止める必要がある場合の方法（consumer の一時停止など）は未整備で、残課題とする。
-7. 再開: 修正版を取り込んでデプロイした後、`MIGRATION_TRAFFIC_STATE` を `running` に戻す → `/ready` が 200 → event source mapping を元の状態に戻す → CD を再開 → 告知（§5「再開時」）。
+7. 再開: コードから読み取った挙動（実機未確認）として、api-deploy は停止中の API Worker を `running` に戻す通常のデプロイを拒否するため、API の修正版を CD で出すには先に手で再開する必要がある。手順は、修正版を main に取り込む（CD は止めたまま）→ 判断者が API の修正が必要かを確認する → ダッシュボードで `MIGRATION_TRAFFIC_STATE` を `running` に戻す → CD を再開して API をデプロイする。`running` に戻した時点から修正版のデプロイ完了までは、未修正の API が公開される。この間隔を許容できない場合の代替（修正版のデプロイ対象値を一時的に `running` 以外にするなど）は未検討で、演習前に判断者が決める。その後 `/ready` が 200 → event source mapping を元の状態に戻す → 告知（§5「再開時」）。リポジトリ内に、予防停止用の「制御された再開」の手順書は見つからなかった。`cutover-owned-api-traffic.cjs` は移行の所有権を要求するため使わない。
 
 ### 演習（人が行う手順・未実施）
 
@@ -78,7 +79,7 @@ API Worker の変数 `FEATURE_KILL_SWITCHES` で、コードのデプロイな�
 - 綴りの誤りなど未知の値が含まれると、両方の機能を止める（安全側）。
 - 発行済みのアップロード URL や、すでに始まっている回答の配信は取り消さない。
 - オンプレ版は環境変数 `FEATURE_KILL_SWITCHES` で同じように動く（プロセスの再起動が必要）。
-- 全体停止と同じく、停止中に CD が走ると wrangler の設定に戻る（`FEATURE_KILL_SWITCHES` は wrangler.jsonc に書いていないため、ダッシュボードで足した値は残らない可能性がある）。停止中は CD を止める。
+- 上のガード（`protect-api-deployment.cjs`）は `MIGRATION_TRAFFIC_STATE` などだけを見ており、`FEATURE_KILL_SWITCHES` は対象外である。`FEATURE_KILL_SWITCHES` は wrangler.jsonc に書いていないため、停止中に CD が走ると、ダッシュボードで足した値は残らない可能性がある（反映方法は未確認）。停止中は CD を止める。
 
 ## 4. 停止中と再開後のデータ整合
 
