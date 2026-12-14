@@ -1,3 +1,4 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
 import { lmsIdentity } from './contracts';
 import { moodlePairingRoutes } from "./providers/moodle/routes";
 import { Hono, type Context } from "hono";
@@ -10,7 +11,7 @@ import { getLmsResource } from "../../repositories/lms-resource-repository";
 import { syncLmsResourceWithRecovery } from '../../integrations/lms-resource';
 import { isS3Storage, presignR2Put } from "../../integrations/media";
 import { ltiConfig } from "../lti/config";
-import { LmsSyncError, resourceManifestSchema } from "./resource";
+import { resourceManifestSchema } from './resource';
 import {lmsUploadResource,lmsUploadSnapshot,uploadLmsContent,confirmLmsUpload} from './content-upload';
 import { lmsPrivacyRoutes } from './privacy-routes';
 import { nativeLearningRoutes } from './native-routes';

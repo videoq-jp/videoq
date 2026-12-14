@@ -1,9 +1,9 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
 import { canReadLearningReports, learningReportScope, type LearningOperationAccess } from './operation-policy';
 import type { Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../../types/bindings';
 import { ApiError, toErrorBody } from '../../shared/errors';
-import { LmsSyncError } from '../lms/resource';
 import { ltiSessionProof } from './data-lock';
 import { courseReport, courseReportInput } from './course-reports';
 

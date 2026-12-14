@@ -1,6 +1,6 @@
+import { sha256Hex, randomSecret } from '../../../src/shared/crypto';
 import {issueMoodlePairing,exchangeMoodlePairing} from '../../../src/features/lms/pairing';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
-import {digest,randomSecret} from '../../../src/features/lti/store';
 import {pairingCodeChallenge} from '../../../src/shared/moodle-pairing-policy';
 import {createMoodlePairingRepository} from '../../../src/persistence/factory';
 import {toolJwks} from '../../../src/features/lti/tool-keys';
@@ -13,7 +13,7 @@ export function moodlePairingContract(name:string,setup:()=>Promise<Fixture>){
     const issuer='https://lms.example';
     const verifier='v'.repeat(43);
     const issue=async(ownerUserId='owner',mode:PairingMode='materials',challenge?:string)=>{
-      const secret=randomSecret(),codeHash=await digest('moodle-pairing:'+secret),ownerKey=await digest('moodle-pairing-owner:'+ownerUserId),receiptId=await digest('lti-materials-pairing:'+secret);
+      const secret=randomSecret(),codeHash=await sha256Hex('moodle-pairing:'+secret),ownerKey=await sha256Hex('moodle-pairing-owner:'+ownerUserId),receiptId=await sha256Hex('lti-materials-pairing:'+secret);
       await (await createMoodlePairingRepository(f.env)).issue({ownerUserId,codeHash,ownerKey,payload:{ownerUserId,moodleUrl:issuer,mode,...(challenge?{codeChallenge:challenge}:{})},expiresAt:Date.now()+600_000});
       const input:PairingExchangeInput={secret,issuer,clientId:'client',deploymentId:'2',mode,...(mode==='materials'?{materialsService:{tokenEndpoint:issuer+'/token',endpoint:issuer+'/materials'}}:{syncToken:'a'.repeat(64)})};
       return {secret,codeHash,ownerKey,receiptId,input};
@@ -41,7 +41,7 @@ export function moodlePairingContract(name:string,setup:()=>Promise<Fixture>){
       expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);
       const rejected=results.find(r=>r.status==='rejected');expect(rejected?.status==='rejected'?rejected.reason:undefined).toMatchObject({status:401,code:'INVALID_PAIRING_CODE'});
       expect(await f.count('lms_installations')).toBe(1);expect(await f.credential(code.codeHash)).toBeNull();expect(await f.credential(code.ownerKey)).toBeNull();
-      expect(await f.count('lti_tool_keys')).toBe(0);expect(await f.syncHash()).toBe(await digest(code.input.syncToken!));
+      expect(await f.count('lti_tool_keys')).toBe(0);expect(await f.syncHash()).toBe(await sha256Hex(code.input.syncToken!));
     });
     it('replays materials exchange after commit and safely handles overlapping replicas',async()=>{
       const code=await issue('owner','materials',await pairingCodeChallenge(verifier));

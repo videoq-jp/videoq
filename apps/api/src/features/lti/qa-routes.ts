@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { canUseLearningQa, learningQaAuthorIdentity, learningQaPrincipal, type LearningQaAccess } from './operation-policy';
 import { Hono, type Context } from "hono";
 import { z } from "zod";
@@ -5,7 +6,6 @@ import { qaInputSchemas, qaOutputSchemas } from "@videoq/trpc";
 import type { AppEnv } from "../../types/bindings";
 import { asApiError, toErrorBody } from "../../shared/errors";
 import { getQuestion, listQuestions, mutate } from "../../integrations/qa";
-import { digest } from "./store";
 import { ltiSessionProof } from './data-lock';
 
 export const ltiQaInput = z.discriminatedUnion("action", [
@@ -35,7 +35,7 @@ export function mountLtiQa(routes: Hono<AppEnv>, authorize: AuthorizeCourse, ref
     if (!canUseLearningQa(access, data.action)) return refuse(c, 403);
     const { grant } = access, courseId = grant.courseId;
     const proof = ltiSessionProof(grant, access.sessionHash);
-    const principal = learningQaPrincipal(access, await digest(learningQaAuthorIdentity(grant)), proof);
+    const principal = learningQaPrincipal(access, await sha256Hex(learningQaAuthorIdentity(grant)), proof);
     const result = (body: unknown, schema: z.ZodType) => c.json({ data: schema.parse(body), permissions,
       videos: access.current.videos.filter(video => principal.videoIds.includes(video.videoId)) });
     try {

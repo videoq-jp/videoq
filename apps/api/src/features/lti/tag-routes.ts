@@ -1,9 +1,9 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
 import { canUseLearningTags, canChangeLearningTags, learningTagScope, type LearningOperationAccess } from './operation-policy';
 import type { Context, Hono } from 'hono';
 import type { AppEnv } from '../../types/bindings';
 import { ApiError, toErrorBody } from '../../shared/errors';
-import { LmsSyncError } from '../lms/resource';
-import { ltiSubjectKey } from './identity';
+import { ltiSubjectKey } from '../../shared/lti-identity';
 import { courseTagInput, courseTags } from './course-tags';
 import { ltiSessionProof } from './data-lock';
 

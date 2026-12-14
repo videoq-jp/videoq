@@ -26,7 +26,7 @@ import {
 } from "../repositories/conversation-repository";
 import { createChatFeedbackToken } from "../lib/chat-feedback-token";
 import type { Bindings } from "../types/bindings";
-import { checkedLtiSubject } from "../features/lti/identity";
+import { checkedLtiSubject } from "../shared/lti-identity";
 
 import { createChatGenerationService } from "../features/chat/generation-service";
 import type { ChatFailure } from "../features/chat/generation-ports";

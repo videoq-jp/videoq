@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { and, eq, gt, isNotNull, sql } from "drizzle-orm";
 import { union } from "drizzle-orm/sqlite-core";
 import { runD1Batch, type D1Query } from "../../db/d1/query-builders";
@@ -27,7 +28,6 @@ import {
   type PrivacySubject,
   type PrivacyInstallation,
 } from "../../shared/privacy";
-import { digest } from "../../features/lti/store";
 import {
   privacyReadQueries,
   binaryNames,
@@ -324,7 +324,7 @@ export function createD1PrivacyReader(database: D1Database) {
           if (typeof data !== "string")
             throw new Error("Invalid privacy export data");
           const characters = Array.from(data),
-            revision = await digest(data),
+            revision = await sha256Hex(data),
             offset = point?.offset ?? 0;
           const result = privacyExportPage(
             {

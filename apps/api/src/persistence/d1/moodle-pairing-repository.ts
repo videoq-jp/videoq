@@ -1,3 +1,5 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
+import { sha256Hex as digest } from '../../shared/crypto';
 import {
   and,
   or,
@@ -37,9 +39,7 @@ import { pairingDrizzleLogic as logic } from "../pairing-policy-sql";
 import { activeD1LmsOwner } from "./lms-owner-policy";
 import type { Bindings } from "../../types/bindings";
 import type { MoodlePairingRepository } from "../contracts/moodle-pairing-repository";
-import { LmsSyncError } from "../../features/lms/resource";
 import { ltiMaterialsEnabled } from "../../features/lti/config";
-import { digest } from "../../features/lti/store";
 import { hasSecretEncryptionKey } from "../../lib/secret-encryption";
 import {
   identity,

@@ -40,7 +40,7 @@ import {
   ltiChatLogSubjects as subjects,
 } from "../../db/schema";
 import type { Bindings } from "../../types/bindings";
-import { checkedLtiSubject } from "../../features/lti/identity";
+import { checkedLtiSubject } from "../../shared/lti-identity";
 import { lockLtiDataSessionWithDb } from "./lti-session-lock";
 import { conversationThreadId } from "../../shared/conversation-scope";
 import {

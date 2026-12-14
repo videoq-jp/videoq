@@ -1,3 +1,4 @@
+import { sha256Hex as digest } from '../shared/crypto';
 import { classroomAccess as access, authorizeAttachment as authorize } from '../features/classroom/authorization-service';
 import type { ClassroomAuthorizationDependencies } from '../features/classroom/authorization-service';
 import type { ClassroomLaunch } from '../application/classroom';
@@ -8,8 +9,7 @@ import { getContext, getAttachment } from '../features/classroom/client';
 import { teachingConnection } from '../features/teaching/service';
 import { getCourseWithMembers } from '../repositories/chat-repository';
 import { classroomVideoSummaries } from '../features/classroom/repository';
-import { digest } from '../features/lti/store';
-import { ltiSubjectKey } from '../features/lti/identity';
+import { ltiSubjectKey } from '../shared/lti-identity';
 
 export function classroomAuthorizationDependencies(env: Bindings): ClassroomAuthorizationDependencies {
   return {

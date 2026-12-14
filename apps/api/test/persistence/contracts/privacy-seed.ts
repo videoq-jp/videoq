@@ -1,6 +1,6 @@
+import { sha256Hex } from '../../../src/shared/crypto';
 import {seedHistory} from './course-history.contract';
 import {privacySubject,type PrivacyInstallation} from '../../../src/shared/privacy';
-import {digest} from '../../../src/features/lti/store';
 import {getLmsResource} from '../../../src/repositories/lms-resource-repository';
 import type {Bindings} from '../../../src/types/bindings';
 export const privacyFixtureInstallation:PrivacyInstallation={id:'school',ownerUserId:'installer',issuer:'https://lms.example',clientId:'client',deploymentId:'2',jwksUrl:'https://lms.example/jwks'};
@@ -10,7 +10,7 @@ export async function seedPrivacyFixture(env:Bindings,execute:(sql:string,args?:
 
  const resource=(await getLmsResource(env,{id:'school',ownerUserId:'owner'},'first'))!.resource;
  for(const [index,subject,label] of [[1,'11','own'],[2,'22','peer']] as const){
-  const s=await privacySubject(installation,subject),qa=await digest(JSON.stringify(['lti-course-qa-v1',s.registrationId,s.subjectHash,courseId])),question=crypto.randomUUID(),reply=crypto.randomUUID(),conversation=crypto.randomUUID();
+  const s=await privacySubject(installation,subject),qa=await sha256Hex(JSON.stringify(['lti-course-qa-v1',s.registrationId,s.subjectHash,courseId])),question=crypto.randomUUID(),reply=crypto.randomUUID(),conversation=crypto.randomUUID();
   Object.assign(people[label],{question,reply,conversation});
   const answer=JSON.stringify({segments:[{text:`${label}-private-answer`,sourceIds:[]}],sources:[]}),now=new Date().toISOString();
   await execute('INSERT INTO chat_logs(id,user_id,course_id,question,response,is_shared_origin,created_at,retrieved_contexts) VALUES(?,\'owner\',?,?,?,true,?,?)',[index,courseId,`${label}-private-question`,answer,now,JSON.stringify([`${label}-private-evidence`])]);
@@ -27,7 +27,7 @@ export async function seedPrivacyFixture(env:Bindings,execute:(sql:string,args?:
   await execute("INSERT INTO lti_material_operations(id,resource_id,course_id,source_generation,actor_key,action,request_hash,before_revision,after_revision) VALUES(?,?,?,1,?,'update',?,?,?)",[crypto.randomUUID(),resource.id,courseId,s.subjectKey,'a'.repeat(64),'b'.repeat(64),'c'.repeat(64)]);
   await execute("INSERT INTO lti_course_tag_operations(id,course_id,actor_key,action,request_hash) VALUES(?,?,?,'create',?)",[crypto.randomUUID(),courseId,s.subjectKey,'a'.repeat(64)]);
   await execute("INSERT INTO lti_report_accesses(id,installation_id,course_id,context_id,actor_key,from_date,to_date,resource_count,scope_hash) VALUES(?,'school',?,'context',?,'2026-11-01','2026-11-02',1,?)",[crypto.randomUUID(),courseId,s.subjectKey,'a'.repeat(64)]);
-  await execute("INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES(?,'lti-history',?,?)",[await digest(label+'history'),JSON.stringify({registrationId:s.registrationId,subjectHash:s.subjectHash,courseId,contextId:'context',turns:[{question:`${label}-private-recent-history`}]}),new Date(Date.now()+86400000).toISOString()]);
+  await execute("INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES(?,'lti-history',?,?)",[await sha256Hex(label+'history'),JSON.stringify({registrationId:s.registrationId,subjectHash:s.subjectHash,courseId,contextId:'context',turns:[{question:`${label}-private-recent-history`}]}),new Date(Date.now()+86400000).toISOString()]);
  }
  await execute("INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES('secret','session',?,?)",[JSON.stringify({secret:'NEVER EXPORT AUTH'}),new Date(Date.now()+86400000).toISOString()]);
  return {courseId,...people};

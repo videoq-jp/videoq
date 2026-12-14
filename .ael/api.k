@@ -120,18 +120,27 @@ ael.Component("api_persistence_core") {
     parent = ref.component("api")
     title = "Persistence factory and shared SQL policy"
     statement = "Backend selection and SQL policy fragments shared by the D1 and PostgreSQL implementations."
+    forbids = [
+        ael.Forbid(ref.component("api_features")) { per = [ref.decision("persistence_does_not_depend_on_features")] },
+    ]
 }
 
 ael.Component("api_persistence_d1") {
     parent = ref.component("api")
     title = "D1 persistence"
     statement = "Cloudflare D1 implementations of the persistence contracts."
+    forbids = [
+        ael.Forbid(ref.component("api_features")) { per = [ref.decision("persistence_does_not_depend_on_features")] },
+    ]
 }
 
 ael.Component("api_persistence_postgres") {
     parent = ref.component("api")
     title = "PostgreSQL persistence"
     statement = "PostgreSQL implementations of the persistence contracts."
+    forbids = [
+        ael.Forbid(ref.component("api_features")) { per = [ref.decision("persistence_does_not_depend_on_features")] },
+    ]
 }
 
 ael.Component("api_db") {
@@ -196,6 +205,17 @@ ael.Decision("application_depends_inward") {
         ref.component("api_application"),
         ref.component("api_persistence_contracts"),
         ref.component("api_integrations"),
+    ]
+}
+
+ael.Decision("persistence_does_not_depend_on_features") {
+    title = "Persistence implementations do not depend on features"
+    statement = "Persistence implementations and the persistence factory must not import feature code. Features depend on persistence contracts, and integrations select the implementation."
+    rationale = "Inferred from apps/api/README.md, which says source dependencies point inward and services import contracts while integrations select implementations. Unlike the other decisions, ESLint does not enforce it today. Existing violations are waived in .ael/changes/persistence-features-imports.k until the shared helpers move."
+    governs = [
+        ref.component("api_persistence_core"),
+        ref.component("api_persistence_d1"),
+        ref.component("api_persistence_postgres"),
     ]
 }
 

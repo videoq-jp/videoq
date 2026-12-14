@@ -1,6 +1,6 @@
+import { LmsSyncError } from '../../../../application/lms-sync-error';
 import { moodlePairingService } from '../../../../integrations/moodle-pairing';
 import { ApplicationError } from '../../../../application/errors';
-import { LmsSyncError } from '../../resource';
 import { pairingExchangeSchema } from '../../../../shared/moodle-pairing-policy';
 import type { Bindings } from '../../../../types/bindings';
 import type { z } from 'zod';

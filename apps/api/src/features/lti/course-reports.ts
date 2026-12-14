@@ -1,7 +1,7 @@
 import {createCourseReportRepository} from '../../persistence/factory';
 import {summarizeCourseReport} from '../course-reports/service';
 import {asApiError} from '../../shared/errors';
-import {ltiSubjectKey} from './identity';
+import {ltiSubjectKey} from '../../shared/lti-identity';
 import type {Bindings} from '../../types/bindings';
 import type {CourseReportScope,ReportPeriod} from '../../persistence/contracts/course-report-repository';
 export {courseReportInput} from '../../shared/course-report';

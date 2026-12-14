@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import {
   assertMaterialGeneration,
   assertMaterialReferences,
@@ -31,7 +32,6 @@ import { insertJobTask } from "./external-task-repository";
 import { buildJobMessage, type JobMessage } from "../../lib/job-message";
 import { apiNotFound, asApiError } from "../../shared/errors";
 import type { ReadableManagedVideo } from "../../application/material-management";
-import { digest } from "../../features/lti/store";
 import {
   materialConflict as conflict,
   revisionOf,
@@ -219,7 +219,7 @@ export function createPostgresMaterialManagementRepository(
             await client.query("COMMIT");
             return { material, externalTaskId: null, reused: false };
           }
-          const requestHash = await digest(JSON.stringify(input));
+          const requestHash = await sha256Hex(JSON.stringify(input));
           const freshOperation = await reserveLtiOperation(
             client,
             "material",

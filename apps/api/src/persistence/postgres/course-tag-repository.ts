@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { withDb, type Db } from "../../db/pool";
 import { isUniqueViolation } from "../../db/errors";
@@ -25,7 +26,6 @@ import {
   tagCatalog,
   checkCourseTags,
 } from "../../shared/course-tags";
-import { digest } from "../../features/lti/store";
 import type { Bindings } from "../../types/bindings";
 import type {
   CourseTagRepository,
@@ -136,7 +136,7 @@ export function createPostgresCourseTagRepository(
             await client.query("COMMIT");
             return result;
           }
-          const hash = await digest(JSON.stringify(input));
+          const hash = await sha256Hex(JSON.stringify(input));
           const freshOperation = await reserveLtiOperation(
             client,
             "tag",

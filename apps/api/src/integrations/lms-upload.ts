@@ -1,3 +1,4 @@
+import { asLmsSyncError } from '../application/lms-sync-error';
 import { createLmsUploadRepository } from '../persistence/factory';
 import type { OwnedLmsGrant, LmsUploadSnapshot } from '../domain/lms/lms-upload';
 import { createLmsUploadService } from '../features/lms/upload-service';
@@ -8,7 +9,6 @@ import { processExternalTaskById } from '../lib/external-tasks';
 import { getR2ObjectSize, putMediaObject } from './media';
 import type { Bindings } from '../types/bindings';
 import { lmsUploadStream } from '../features/lms/upload';
-import { asLmsSyncError } from '../features/lms/resource';
 
 async function service(env: Bindings) {
   const repository = await createLmsUploadRepository(env);

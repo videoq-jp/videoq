@@ -1,3 +1,4 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import { classroomConfig } from '../features/classroom/config';
 import { getContext } from '../features/classroom/client';
 import { readAccount } from '../features/classroom/oauth';
@@ -6,7 +7,7 @@ import { ltiConfig } from '../features/lti/config';
 import { MaterialsClient } from '../features/lms/connector-client';
 import { ApiError } from '../shared/errors';
 import type { Bindings } from '../types/bindings';
-import { digest, putCredential, randomSecret, readCredential } from '../features/lti/store';
+import { putCredential, readCredential } from '../features/lti/store';
 
 import {ticketSchema,type TeachingTicket} from '../shared/teaching';
 

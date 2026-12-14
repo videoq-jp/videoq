@@ -59,7 +59,8 @@
     },
     "management": {
       "title": "Manage Tags",
-      "description": "Renames apply to all videos. Unselecting only detaches."
+      "description": "Renames apply to all videos. Unselecting only detaches.",
+      "listLabel": "Tag list"
     },
     "selector": {
       "label": "Tags",
@@ -962,7 +963,7 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 13, 2026",
+      "updated": "Last updated: December 14, 2026",
       "sections": {
         "scope": {
           "title": "1. Scope",
@@ -982,7 +983,7 @@
         },
         "cancel": {
           "title": "5. Cancellation",
-          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel a paid plan. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end, and paid-plan quotas remain available until then. On annual plans, canceling mid-term stops renewal, and you keep access until the end of the paid year. Unused time is not refunded except as described in the Refund and Cancellation Policy or where required by law. Account deletion is a separate process: contact support@videoq.jp. Deleting an account also ends its paid subscriptions. To use the remaining paid period, cancel the paid plan first and request account deletion after the period ends."
+          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel a paid plan. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end, and paid-plan quotas remain available until then. On annual plans, canceling mid-term stops renewal, and you keep access until the end of the paid year. Unused time is not refunded except as described in the Refund and Cancellation Policy or where required by law. Account deletion is a separate process: contact support@videoq.jp. Deleting an account also ends its paid subscriptions. To use the remaining paid period, cancel the paid plan first and request account deletion after the period ends. If you want immediate deletion during a paid period, we proceed after you confirm that you will lose access for the remaining period and that unused time is not refunded except where required by law."
         },
         "acceptableUse": {
           "title": "6. Acceptable use",
@@ -1040,11 +1041,11 @@
         },
         "cookies": {
           "title": "8. Cookies",
-          "body": "We use cookies to keep you signed in and protect the service, and browser local storage to remember your display language. To measure landing-page actions and referral sources, we use browser session storage and send the event name, placement, visitor classification, referral-source classification and display language to the VideoQ server, whose logs are held at Cloudflare. The referrer is classified in your browser and only the classification is sent. These events do not contain questions, videos, or email addresses. This measurement is disabled when Do Not Track or Global Privacy Control is enabled in your browser. Blocking cookies may stop some features from working."
+          "body": "We use cookies to keep you signed in and protect the service, and browser local storage to remember your display language. To measure landing-page actions and referral sources, we use browser session storage and send the event name, placement, visitor classification, referral-source classification and display language to the VideoQ server, whose logs are held at Cloudflare. The referrer is classified in your browser and only the classification is sent. These events do not contain questions, videos, or email addresses. This measurement is disabled when Do Not Track or Global Privacy Control is enabled in your browser. On pages that play YouTube videos, such as shared-link courses, the embedded YouTube player may send browser, device and viewing information to Google LLC (YouTube) in order to play the video. Blocking cookies may stop some features from working."
         },
         "security": {
           "title": "9. Overseas processing and security",
-          "body": "We use external services including US providers such as Cloudflare. AWS video processing runs in the Tokyo region. Not all data is stored or processed exclusively in Japan. The actual AI inference provider and processing location may vary by model and route.\nWe use encrypted communications, authentication and access restrictions, credential management, and access and error records to help prevent unauthorized access and disclosure. We also review providers’ data-processing agreements and published terms. Cloudflare’s agreement is at https://www.cloudflare.com/cloudflare-customer-dpa/.\nContact support@videoq.jp for details about overseas processing, provider safeguards and our security measures. We respond as required by law, except for information whose disclosure would compromise security.\nInformation about foreign privacy laws is also available from Japan’s Personal Information Protection Commission at https://www.ppc.go.jp/enforcement/infoprovision/laws/. We review data handling and safeguards when providers or processing routes change."
+          "body": "We use external services including US providers such as Cloudflare. AWS video processing runs in the Tokyo region. Not all data is stored or processed exclusively in Japan. The actual AI inference provider and processing location may vary by model and route.\nWe use encrypted communications, authentication and access restrictions, credential management, and access and error records to help prevent unauthorized access and disclosure. We also review providers’ data-processing agreements and published terms. Cloudflare’s agreement is at https://www.cloudflare.com/cloudflare-customer-dpa/.\nWhen we provide personal data to a business located abroad, we rely on the individual’s consent or on a contractual or similar arrangement that ensures measures in line with the purpose of Japan’s Act on the Protection of Personal Information. In the latter case, we check at least once a year, and when our setup changes, how the recipient implements those measures and whether foreign laws may affect them. If a problem arises we take the necessary action, and if continued implementation becomes difficult we stop providing data to that recipient. On request, and as required by law, we promptly tell you how the recipient’s arrangement is set up, a summary of its measures, how often and how we check, the country and its legal system, and whether any problem exists. Where the processing country cannot be identified, for example for AI inference, we tell you that and why.\nContact support@videoq.jp for details about overseas processing, provider safeguards and our security measures. We respond as required by law, except for information whose disclosure would compromise security.\nInformation about foreign privacy laws is also available from Japan’s Personal Information Protection Commission at https://www.ppc.go.jp/enforcement/infoprovision/laws/. We review data handling and safeguards when providers or processing routes change."
         },
         "contact": {
           "title": "10. Contact",
@@ -1054,7 +1055,7 @@
     },
     "refund": {
       "title": "Refund and Cancellation Policy",
-      "updated": "Last updated: December 13, 2026",
+      "updated": "Last updated: December 14, 2026",
       "sections": {
         "summary": {
           "title": "Overview",
@@ -1066,7 +1067,7 @@
         },
         "cancel": {
           "title": "Cancellation",
-          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel anytime. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end. You keep paid access until then and return to Free afterward. Cancellation alone does not delete videos or chat history. Unused time is not refunded, except in the cases described under “If you want a refund” and where required by law. On annual plans, canceling mid-term stops renewal, and you keep access until the end of the paid year.\nFor account deletion, contact support@videoq.jp. Ending subscriptions through account deletion differs from ordinary period-end cancellation. To use the remaining paid period, cancel the plan and request deletion after the period ends. Account deletion does not automatically issue a refund."
+          "body": "Open the Stripe Customer Portal using Manage billing and cancellation in Settings to cancel anytime. Complete cancellation before the current billing period ends to prevent renewal. Cancellation takes effect at period end. You keep paid access until then and return to Free afterward. Cancellation alone does not delete videos or chat history. Unused time is not refunded, except in the cases described under “If you want a refund” and where required by law. On annual plans, canceling mid-term stops renewal, and you keep access until the end of the paid year.\nFor account deletion, contact support@videoq.jp. Ending subscriptions through account deletion differs from ordinary period-end cancellation. To use the remaining paid period, cancel the plan and request deletion after the period ends. If you want immediate deletion during a paid period, we proceed after you confirm that you will lose access for the remaining period. Account deletion does not automatically issue a refund."
         },
         "upgrade": {
           "title": "Plan changes",
