@@ -119,7 +119,13 @@
 
 **実装で確認した事実（2026-12-14 時点の main）**
 - 共有リンク（`/share/:token`）の画面は `SharedCourseView` で、YouTube の動画では `www.youtube.com` の埋め込み iframe を読み込む（`apps/web/public/_headers` の CSP コメントとも一致）。
-- 解消済み: Google Fonts は同一オリジンからの自前配信（`apps/web/public/fonts/`）に切り替えた。`apps/web/index.html` から `fonts.googleapis.com` / `fonts.gstatic.com` への参照はなく、CSP からも外した。共有リンクを含む全ての画面で、フォントのための Google への接続はなくなる（配信の反映は、デプロイ後に本番で確認する）。
+- 解消済み: Google Fonts は同一オリジンからの自前配信（`apps/web/public/fonts/`）に切り替えた。`apps/web/index.html` から `fonts.googleapis.com` / `fonts.gstatic.com` への参照はなく、CSP からも外した。共有リンクを含む全ての画面で、フォントのための Google への接続はなくなる。
+- 本番での確認（2026-12-14、読み取りのみ、ログイン・データ変更・フォーム送信なし）:
+  - `https://videoq.jp/`: HTML に `fonts.googleapis.com` / `fonts.gstatic.com` の参照が 0 件。レスポンスの CSP は `style-src 'self' 'unsafe-inline'`、`font-src 'self' data:` で、2つのドメインを含まない。
+  - `/fonts/fonts.css`: 200（`text/css`、411,313 バイト、`@font-face` 510 個）。参照される woff2 131 ファイルは全て 200（`font/woff2`）。`/fonts/OFL-NotoSansJP.txt` も 200。
+  - ブラウザでの表示（トップページ）: Google への通信 0 件。通信の失敗 0 件。コンソールと CSP 違反の記録 0 件。読み込まれたフォントは Noto Sans JP 400・700 と Noto Sans Mono 400。読み込みエラー 0 件。本文の `font-family` は Noto Sans JP。
+  - ブラウザでの表示（公開デモの共有リンク `/share/videoq-campus-basics-v1`）: Google への通信 0 件。通信先は `videoq.jp` と、動画の保存先（R2）のみ。コンソールと CSP 違反の記録 0 件。読み込まれたフォントは Noto Sans JP 400・700。読み込みエラー 0 件。通信の失敗は、動画の Media リクエストの `ERR_ABORTED` が 1 件で、フォントとは無関係。
+  - 未実施: 字形・重みの目視での比較（移行前との並べての比較）。YouTube 動画を埋め込んだ共有リンクでの確認（公開のデモ用リンクがないため）。
 - 日本語のプライバシーポリシー本文に、Google Fonts への言及はなかった（自前配信により、記載は不要になった。YouTube 埋め込みは第8項に追記済み）。
 - 共有リンクの画面から、広告・解析用の第三者スクリプトを読み込む実装は、今回の確認範囲では見つかっていない（コード検索の範囲に限る。ビルド後の配信物は未確認）。
 
