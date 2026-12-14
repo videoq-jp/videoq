@@ -1,6 +1,6 @@
 # Production on-prem Node runtime. The Cloudflare entrypoint remains separate.
 # BEGIN shared OpenSSL security
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS openssl-security-base
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS openssl-security-base
 ARG OPENSSL_SECURITY_REFRESH=2026-12-05
 RUN test -n "$OPENSSL_SECURITY_REFRESH" && apk upgrade --no-cache zlib
 # Keep the stable BusyBox TLS client while using signed official OpenSSL packages.
