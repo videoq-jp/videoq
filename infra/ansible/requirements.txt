@@ -1,2 +1,2 @@
-ansible-core==2.22.0
+ansible-core==2.22.1
 sigstore==4.6.0
