@@ -147,12 +147,17 @@ test('signed-in visitors opening the home page get the app shell, anonymous ones
     const html = await response.text();
     assert.match(html, /<div id="root"><\/div>/, path);
     assert.match(html, /name="robots" content="noindex, nofollow"/, path);
+    // Fixed hint for the first paint; never derived from the cookie value.
+    assert.match(html, /<html[^>]*\sdata-signed-in="1"/, path);
+    assert.doesNotMatch(html, /abc\.def/, path);
   }
   // No cookie, an empty value, or an unrelated cookie keeps the static landing page.
   for (const cookie of [undefined, 'better-auth.session_token=', 'xbetter-auth.session_token=abc', 'theme=dark']) {
     const response = await worker.fetch('/', cookie ? { headers: { cookie } } : undefined);
     assert.match(response.headers.get('vary') ?? '', /cookie/i, String(cookie));
-    assert.doesNotMatch(await response.text(), /<div id="root"><\/div>/, String(cookie));
+    const html = await response.text();
+    assert.doesNotMatch(html, /<div id="root"><\/div>/, String(cookie));
+    assert.doesNotMatch(html, /data-signed-in/, String(cookie));
   }
   // Only GET/HEAD of "/" switch; other pages are unaffected.
   const post = await worker.fetch('/pricing', { headers: { cookie: 'better-auth.session_token=abc' } });

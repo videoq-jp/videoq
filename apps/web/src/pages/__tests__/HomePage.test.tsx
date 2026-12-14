@@ -360,6 +360,49 @@ describe('HomePage - Data Loading', () => {
     expect(screen.queryByText('landing.title')).not.toBeInTheDocument()
   })
 
+  describe('signed-in hint from the Worker', () => {
+    const landingHeading = () => screen.queryByRole('heading', { level: 1, name: /landing\.title.*landing\.titleAccent/ })
+    afterEach(() => { delete document.documentElement.dataset.signedIn })
+
+    it('shows the dashboard skeleton, not the landing page, while the session is checked', () => {
+      document.documentElement.dataset.signedIn = '1'
+      globalThis.__setMockAuthSession(null, true)
+      render(<HomePage />)
+      expect(landingHeading()).not.toBeInTheDocument()
+      expect(screen.getByText('home.actions.library.title')).toBeInTheDocument()
+      // The hint carries no identity, so the skeleton greets without a username.
+      expect(screen.getByText('home.welcome.greeting {}')).toBeInTheDocument()
+    })
+
+    it('falls back to the landing page and drops the hint when the check ends without a session', async () => {
+      document.documentElement.dataset.signedIn = '1'
+      globalThis.__setMockAuthSession(null, true)
+      const view = render(<HomePage />)
+      expect(landingHeading()).not.toBeInTheDocument()
+
+      globalThis.__setMockAuthSession(null, false)
+      view.rerender(<HomePage />)
+      expect(await screen.findByRole('heading', { level: 1, name: /landing\.title.*landing\.titleAccent/ })).toBeInTheDocument()
+      expect(document.documentElement.dataset.signedIn).toBeUndefined()
+    })
+
+    it('does nothing without the hint', () => {
+      globalThis.__setMockAuthSession(null, true)
+      render(<HomePage />)
+      expect(landingHeading()).toBeInTheDocument()
+    })
+
+    it('shows the dashboard once the session resolves, and drops the hint', async () => {
+      document.documentElement.dataset.signedIn = '1'
+      globalThis.__setMockAuthSession(null, true)
+      const view = render(<HomePage />)
+      globalThis.__setMockAuthSession({ user: { id: '1', name: 'testuser' } })
+      view.rerender(<HomePage />)
+      await screen.findByText('home.welcome.greeting {"username":"testuser"}')
+      expect(document.documentElement.dataset.signedIn).toBeUndefined()
+    })
+  })
+
   it('keeps actions, usage and loaded videos available while courses are pending', async () => {
     listCourses.mockImplementation(() => new Promise(() => {}))
     render(<HomePage />)

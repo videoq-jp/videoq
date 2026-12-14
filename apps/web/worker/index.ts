@@ -129,6 +129,9 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
     .on('html', {
       element(el) {
         el.setAttribute('lang', locale);
+        // Fixed value only, never derived from the cookie. A rendering hint for
+        // the SPA's first paint, not an authentication decision.
+        if (signedInHome) el.setAttribute('data-signed-in', '1');
       },
     })
     .on('title', {
