@@ -1,8 +1,8 @@
-import { forbidden } from '../../application/errors';
-import { createLtiSessionProof } from '../../application/lti-session-proof';
-import type { CourseReportScope, ReportPeriod } from '../../application/course-report';
+import { forbidden } from './errors';
+import { createLtiSessionProof } from './lti-session-proof';
+import type { CourseReportScope, ReportPeriod } from './course-report';
 
-import { validReportPeriod } from '../../domain/learning/course-report';
+import { validReportPeriod } from '../domain/learning/course-report';
 export const reportDenied = () => forbidden('Course reports are unavailable.');
 export function checkCourseReport(scope: CourseReportScope, input: ReportPeriod): void {
   createLtiSessionProof(scope.sessionProof, scope.sessionProof.sessionHash);

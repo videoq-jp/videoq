@@ -1,8 +1,9 @@
+import { launchSchema } from '../../shared/classroom-launch';
+import { sessionRecord } from '../../shared/lti-session-record';
 import { sha256Hex } from '../../shared/crypto';
 import { z } from 'zod';
 import type { Bindings } from '../../types/bindings';
-import { sessionRecord } from '../lti/protocol';
-import { launchSchema, type ClassroomConfig } from './config';
+import { type ClassroomConfig } from './config';
 export { classroomAccess, authorizeAttachment } from '../../integrations/classroom-authorization';
 export { materialUri, attachmentMaterial } from './authorization-service';
 

@@ -1,5 +1,5 @@
 import { normalizeAnswerTexts } from "../domain/conversation/answer-normalization";
-import { AnswerTextService } from "../features/chat/answer-text-service";
+import { AnswerTextService } from "../application/answer-text-service";
 import { StructuredAnswerError, assertAnswerHasText } from "../domain/conversation/answer-generation";
 import { z } from "zod";
 import { parsePartialJson } from "@langchain/core/output_parsers";

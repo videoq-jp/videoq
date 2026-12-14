@@ -1,9 +1,9 @@
 import { textValueFailure } from '@videoq/domain/text-value';
-import { materialCapabilities } from '../../domain/media/material-management';
-import { MAX_INLINE_TRANSCRIPT_BYTES, MAX_MATERIAL_DESCRIPTION_BYTES } from '../../domain/media/content-read';
-import { conflict, notFound, tooLarge, validationFailure } from '../../application/errors';
-import { createLtiSessionProof } from '../../application/lti-session-proof';
-import type { MaterialCommand, ManagedMaterialScope, ManagedVideo, MaterialJob } from '../../application/material-management';
+import { materialCapabilities } from '../domain/media/material-management';
+import { MAX_INLINE_TRANSCRIPT_BYTES, MAX_MATERIAL_DESCRIPTION_BYTES } from '../domain/media/content-read';
+import { conflict, notFound, tooLarge, validationFailure } from './errors';
+import { createLtiSessionProof } from './lti-session-proof';
+import type { MaterialCommand, ManagedMaterialScope, ManagedVideo, MaterialJob } from './material-management';
 
 export interface MaterialPolicyDependencies {
   digest(value: string): Promise<string>;

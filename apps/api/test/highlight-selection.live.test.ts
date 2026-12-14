@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "dotenv";
 import { beforeAll, expect, it, vi } from "vitest";
-import { streamRag } from "../src/lib/rag";
+import { streamRag } from "../src/features/chat/rag";
 import { chatAnswerText, type ChatToolProgressEvent } from "@videoq/trpc/chat";
 import type { Bindings } from "../src/types/bindings";
 

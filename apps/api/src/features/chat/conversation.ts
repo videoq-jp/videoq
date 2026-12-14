@@ -20,4 +20,4 @@ export async function requireConversationCheckpoint(memory?: ConversationMemory)
   }
 }
 
-export { ConversationCommitError } from '../features/chat/execution-service';
+export { ConversationCommitError } from './execution-service';

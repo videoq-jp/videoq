@@ -30,7 +30,7 @@ Patrick Lewis et al. **“Retrieval-Augmented Generation for Knowledge-Intensive
 
 VideoQ retrieves subtitle scenes and supplies them as evidence to an answer model. This follows the paper's retrieval-augmented generation idea. VideoQ uses independently configured embeddings, PGVector search, and a chat model; it does not reproduce the paper's jointly trained retriever/generator or RAG-Sequence/RAG-Token formulations.
 
-Implementation: [vector-repository.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/repositories/vector-repository.ts), [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/rag.ts). See [transcription and scene search](../architecture/transcription-and-search.md).
+Implementation: [vector-repository.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/repositories/vector-repository.ts), [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/features/chat/rag.ts). See [transcription and scene search](../architecture/transcription-and-search.md).
 
 ### ReAct — tool selection and observation {#react}
 
@@ -38,7 +38,7 @@ Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, an
 
 VideoQ lets the model select a tool, read its result, and select another action or answer within enforced limits. It uses LangChain's `createAgent` and native function tools. This is a ReAct-style control loop, not a reproduction of the paper's prompts, training, or benchmarks. VideoQ does not require or display a textual chain-of-thought trace.
 
-Implementation: [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/rag.ts), [prompts.json](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/prompts/prompts.json). See [Q&A prompts](../architecture/prompt-engineering.md) and [LangChain's agent documentation](https://docs.langchain.com/oss/javascript/langchain/agents).
+Implementation: [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/features/chat/rag.ts), [prompts.json](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/prompts/prompts.json). See [Q&A prompts](../architecture/prompt-engineering.md) and [LangChain's agent documentation](https://docs.langchain.com/oss/javascript/langchain/agents).
 
 ### Whisper — speech recognition {#whisper}
 

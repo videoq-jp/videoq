@@ -1,6 +1,6 @@
 import { textValueSchema } from '@videoq/trpc/text-value';
 import { validResourceManifestSource } from '../../domain/lms/lms-resource';
-import { lmsIdentity, sourceRevision } from './contracts';
+import { lmsIdentity, sourceRevision } from '../../shared/lms-contracts';
 import { z } from "zod";
 import { fileExtension, isAllowedContentType, isAllowedExtension } from "../../lib/upload";
 import { MAX_SINGLE_UPLOAD_BYTES, TRANSCRIPTION_LANGUAGES } from "@videoq/domain/video-upload";

@@ -19,7 +19,7 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
   id, title: "CNN LeNet", fileKey: "fixture", sourceType: "uploaded", transcriptTooLarge: false,
   transcript: "1\n00:01:00,000 --> 00:01:30,000\nWINDOW_EVIDENCE: LeNet uses convolutions.",
 }) }));
-const { runRag, streamRag } = await import("../src/lib/rag");
+const { runRag, streamRag } = await import("../src/features/chat/rag");
 const { planInitialSceneSearch, retrieveInitialScenes } = await import("../src/lib/initial-scene-search");
 const providerFetch = globalThis.fetch;
 const env = { OPENAI_API_KEY: "sk-test", OPENAI_BASE_URL: "https://openai.test/v1" } as Bindings;

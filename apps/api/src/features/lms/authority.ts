@@ -1,6 +1,6 @@
 import type { Bindings } from '../../types/bindings';
 import { MaterialsClient } from './connector-client';
-import type { CourseAuthorityResponse, MaterialsService } from './contracts';
+import type { CourseAuthorityResponse, MaterialsService } from '../../shared/lms-contracts';
 import { resolveMoodleAuthority } from './providers/moodle/authority';
 import { defaultLegacyAuthority } from './provider-registry';
 

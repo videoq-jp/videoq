@@ -1,5 +1,6 @@
+import { ABANDONED_UPLOAD_MS } from '../features/maintenance/upload-reconcile-service';
 import { applicationTrafficPaused } from "../lib/migration-traffic";
-import { maintainSceneIndex, maintainVisualObjects } from "../persistence/factory";
+import { maintainSceneIndex, maintainVisualObjects } from "./worker-maintenance";
 import { pruneLtiAudit } from '../features/lti/audit-retention';
 import { sweepMaterials } from "../features/lti/materials-sync";
 import { pruneLtiCredentials } from "../features/lti/store";
@@ -14,10 +15,7 @@ import type { Bindings } from "../types/bindings";
 import {
   processExternalTasks,
 } from "../lib/external-tasks";
-import {
-  ABANDONED_UPLOAD_MS,
-  reconcileAbandonedUploads,
-} from "../lib/upload-reconcile";
+import { reconcileAbandonedUploads } from "../lib/upload-reconcile";
 import { pruneMcpIdempotencyRecords } from "../repositories/mcp-idempotency-repository";
 import { pruneConversations } from "../repositories/conversation-repository";
 import { refreshMaintenanceSchedule } from "../lib/task-scheduler";

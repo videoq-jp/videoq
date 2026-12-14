@@ -22,7 +22,7 @@ vi.mock("../src/repositories/course-repository", () => ({ getCourseInfo: async (
   id: 3, name: "Matrices and Python", description: "", video_count: 2,
   videos: scenes.map((s, order) => ({ id: s.videoId, title: s.videoTitle, description: "", order, status: "completed" })),
 }) }));
-const { streamRag } = await import("../src/lib/rag");
+const { streamRag } = await import("../src/features/chat/rag");
 const cases = [
   { id: "rotation-ja", course: true, locale: "ja", query: "回転行列はベクトルに何をしますか？簡潔に説明してください。" },
   { id: "rotation-en", course: true, locale: "en", query: "What does a rotation matrix do to a vector? Explain briefly." },

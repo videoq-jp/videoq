@@ -3,7 +3,7 @@ vi.mock("../src/lib/initial-scene-search", () => ({ retrieveInitialScenes: async
 import { requestBodyText } from "./helpers/request-body";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bindings } from "../src/types/bindings";
-import { runRag, streamRag } from "../src/lib/rag";
+import { runRag, streamRag } from "../src/features/chat/rag";
 import { openSceneSearch } from "../src/repositories/vector-repository";
 import { chatCompletionResponse } from "./helpers/chat-completion-response";
 import { focusCacheFixture } from "./helpers/focus-cache";

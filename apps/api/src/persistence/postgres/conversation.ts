@@ -27,7 +27,7 @@ import { apiConflict, apiNotFound } from "../../shared/errors";
 import type { ConversationRepository } from "../contracts/conversation";
 import pg from "pg";
 import { chatAnswerSchema } from "@videoq/trpc/chat";
-import type { RagResult } from "../../lib/rag";
+import type { GenerationResult as RagResult } from "../../domain/conversation/answer-generation";
 import { databaseConnectionString, withDb, type Db } from "../../db/pool";
 import {
   chatConversations as conversations,

@@ -1,3 +1,4 @@
+import { ABANDONED_UPLOAD_MS } from '../features/maintenance/upload-reconcile-service';
 import { buildPendingUploadFileKey } from "../lib/upload";
 import { createVideoUploadService } from "../features/videos/upload-service";
 import type { Bindings } from "../types/bindings";
@@ -9,7 +10,6 @@ import { initializeMultipartUpload, completeMultipartVideoUpload } from "../repo
 import { getR2ObjectSize, isS3Storage, putMediaObject, presignR2Put } from "./media";
 import { processExternalTaskById } from "../lib/external-tasks";
 import { armMaintenance } from "../lib/task-scheduler";
-import { ABANDONED_UPLOAD_MS } from "../lib/upload-reconcile";
 
 /** Request-local composition shared by HTTP, tRPC and MCP entrypoints. */
 export function videoUploadService(env: Bindings) {

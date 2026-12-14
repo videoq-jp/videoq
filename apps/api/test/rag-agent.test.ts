@@ -10,7 +10,7 @@ import { MAX_COURSE_INFO_CALLS, COURSE_DESCRIPTION_LIMIT, VIDEO_DESCRIPTION_LIMI
 import type { SceneHit } from "../src/repositories/vector-repository";
 import type { Bindings } from "../src/types/bindings";
 import { LlmConfigurationError, LlmProviderError } from "../src/lib/openai";
-import type { RagStreamChunk } from "../src/lib/rag";
+import type { RagStreamChunk } from "../src/features/chat/rag";
 import { LLM_STREAM_TIMEOUT_MS } from "../src/lib/llm";
 import { chatCompletionFrames, chatCompletionResponse } from "./helpers/chat-completion-response";
 import { stalledChatResponse } from "./helpers/stalled-chat-response";
@@ -48,7 +48,7 @@ vi.mock("../src/repositories/vector-repository", () => ({
 
 vi.mock("../src/repositories/course-repository", () => ({ getCourseInfo: vi.fn() }));
 
-const { runRag, streamRag, MAX_SCENE_SEARCHES, MAX_TOOL_ROUNDS } = await import("../src/lib/rag");
+const { runRag, streamRag, MAX_SCENE_SEARCHES, MAX_TOOL_ROUNDS } = await import("../src/features/chat/rag");
 
 const ENV = {
   OPENAI_API_KEY: "sk-test",

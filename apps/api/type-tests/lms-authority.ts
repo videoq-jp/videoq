@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { courseAuthorityResponse, coursePermissionsSchema } from '../src/features/lms/contracts';
+import type { courseAuthorityResponse, coursePermissionsSchema } from '../src/shared/lms-contracts';
 import type { CourseAuthorityResponse, CoursePermissions } from '../src/domain/lms/lms-authority';
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -9,7 +9,7 @@ export type PermissionsContractMatchesTransport = Assert<Equal<CoursePermissions
 
 import type { LtiRegistration, MaterialsService } from '../src/domain/lms/lti-registration';
 import type { LtiConfig } from '../src/features/lti/config';
-import type { materialsServiceSchema } from '../src/features/lms/contracts';
+import type { materialsServiceSchema } from '../src/shared/lms-contracts';
 export type RegistrationContractMatchesTransport = Assert<Equal<LtiRegistration, LtiConfig['registrations'][number]>>;
 export type ServiceContractMatchesTransport = Assert<Equal<MaterialsService, z.infer<typeof materialsServiceSchema>>>;
 

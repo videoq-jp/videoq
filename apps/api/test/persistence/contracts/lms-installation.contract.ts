@@ -1,3 +1,4 @@
+import { ltiMaterialsEnabled } from '../../../src/features/lti/config';
 import { sha256Hex, randomSecret } from '../../../src/shared/crypto';
 import {managementContext} from '../../../src/features/lms/providers/moodle/management-context';
 import {features} from '../../../src/lib/deployment';
@@ -13,7 +14,7 @@ export function lmsInstallationContract(name:string,setup:()=>Promise<Fixture>){
   const service={tokenEndpoint:'https://lms.example/token',endpoint:'https://lms.example/materials'};
   async function pending(){
    const secret=randomSecret(),codeHash=await sha256Hex('moodle-pairing:'+secret),ownerKey=await sha256Hex('moodle-pairing-owner:owner'),receiptId=await sha256Hex('lti-materials-pairing:'+secret);
-   const repository=await createMoodlePairingRepository(f.env);
+   const repository=await createMoodlePairingRepository(f.env,ltiMaterialsEnabled(f.env));
    await repository.issue({ownerUserId:'owner',codeHash,ownerKey,payload:{ownerUserId:'owner',moodleUrl:'https://lms.example',mode:'materials'},expiresAt:Date.now()+600_000});
    return {repository,codeHash,ownerKey,receiptId,input:{secret,issuer:'https://lms.example',clientId:'school',deploymentId:'2',mode:'materials' as const,materialsService:service}};
   }

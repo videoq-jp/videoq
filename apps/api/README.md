@@ -208,7 +208,7 @@ an identical set of layers:
   errors. Existing `ApiError` callers keep their existing response envelopes.
 - `features/chat/evidence-registry.ts` owns restored citation identities, source
   deduplication and allowed-video projection; LangChain state/callbacks remain in
-  `lib/rag.ts`. `features/billing/cost-ledger.ts` owns numeric-only usage and call
+  `features/chat/rag.ts`. `application/answer-cost-ledger-state.ts` owns numeric-only usage and call
   lifecycle through injected clock/identity capabilities. Its runtime compatibility
   adapter still supplies UUID/time and persists anonymous attempt outcomes.
 - `features/account/service.ts` owns search-credential status/save/removal.
@@ -300,7 +300,7 @@ an identical set of layers:
   Missing or already consumed credentials still defer to the native provider;
   narrowed scopes are checked against current consent without caching it.
 - `application/agent-execution.ts` owns per-answer tool-round budgets and capability
-  selection from an already-authorized course/video scope. `lib/rag.ts` retains
+  selection from an already-authorized course/video scope. `features/chat/rag.ts` retains
   LangGraph-specific step accounting and middleware composition. Visible-text
   acceptance is in `domain/conversation/answer-generation.ts`; SDK schema decoding and
   provider error translation stay in `lib/structured-answer.ts`.

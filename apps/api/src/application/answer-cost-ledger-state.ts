@@ -1,4 +1,4 @@
-import type { ProviderCallKind, ProviderCallStatus, ProviderCallRecord } from '../../persistence/contracts/answer-cost-repository';
+import type { ProviderCallKind, ProviderCallStatus, ProviderCallRecord } from './answer-cost';
 
 /** Keep numeric billing counters only; never persist prompts, responses, or request headers. */
 function numericUsage(value: unknown, depth = 0): Record<string, unknown> | null {

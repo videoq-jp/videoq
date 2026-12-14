@@ -16,7 +16,7 @@ import {
   users,
 } from "../../db/schema";
 import { insertJobTask } from "./external-task-repository";
-import { entitlementsForSubscription } from "../../features/billing/catalog";
+import { entitlementsForSubscription } from "../../domain/billing/billing-catalog";
 import {
   buildJobMessage,
   JOB_DELETE_ACCOUNT_DATA,

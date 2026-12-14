@@ -4,7 +4,7 @@ import {fileURLToPath,URL} from 'node:url';
 import {getPlatformProxy} from 'wrangler';
 import type {D1Database,Vectorize} from '@cloudflare/workers-types';
 import {createD1SceneIndexWriter} from '../src/persistence/d1/scene-index-writer';
-import {synchronizeD1SceneIndex} from '../src/persistence/d1/scene-index-sync';
+import {synchronizeD1SceneIndex} from '../src/integrations/d1-maintenance/scene-index-sync';
 import {createD1SceneSearchRepository} from '../src/persistence/d1/scene-search';
 type Env={DB:D1Database;SCENE_VECTORIZE_1536:Vectorize;SCENE_VECTORIZE_768:Vectorize};
 

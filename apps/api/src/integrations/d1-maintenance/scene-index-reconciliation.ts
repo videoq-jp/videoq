@@ -22,8 +22,8 @@ import {
   buildJobMessage,
   JOB_REINDEX_VIDEO_TRANSCRIPT,
 } from "../../lib/job-message";
-import { SCENE_INDEX_VERIFY_INTERVAL_MS } from "../contracts/scene-index";
-import type { SceneVectorIdentity } from "../contracts/scene-index-verification";
+import { SCENE_INDEX_VERIFY_INTERVAL_MS } from "../../persistence/contracts/scene-index";
+import type { SceneVectorIdentity } from "../../persistence/contracts/scene-index-verification";
 import { reconcileSceneVectors } from "../../features/maintenance/scene-index-service";
 
 /** SQL retains source checks and the unique outbox insert; policy owns paging and repair selection. */

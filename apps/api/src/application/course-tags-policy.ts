@@ -1,8 +1,8 @@
-import * as tags from '../../domain/learning/course-tags';
-import { forbidden, conflict, tooLarge } from '../../application/errors';
-import { createLtiSessionProof } from '../../application/lti-session-proof';
-import type { CourseTagCommand, CourseTagScope } from '../../application/course-tags';
-export { visible, refineTagScope, assignmentRevision, type TagResource } from '../../domain/learning/course-tags';
+import * as tags from '../domain/learning/course-tags';
+import { forbidden, conflict, tooLarge } from './errors';
+import { createLtiSessionProof } from './lti-session-proof';
+import type { CourseTagCommand, CourseTagScope } from './course-tags';
+export { visible, refineTagScope, assignmentRevision, type TagResource } from '../domain/learning/course-tags';
 
 export const tagDenied = () => forbidden('Course tags are unavailable.');
 export const tagConflict = (message = 'Tags changed. Refresh before saving.') => conflict(message);

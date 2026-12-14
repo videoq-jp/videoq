@@ -135,6 +135,6 @@ database and provider failures remain retryable.
 | [scene_otsu/](https://github.com/videoq-jp/videoq/tree/main/apps/worker/worker_python/pipeline/scene_otsu) | Segmentation, token counting, and fallback to the original SRT |
 | [vector_index.py](https://github.com/videoq-jp/videoq/blob/main/apps/worker/worker_python/pipeline/vector_index.py) | Scene embeddings and metadata storage |
 | [vector-repository.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/repositories/vector-repository.ts) | Search scope and result count |
-| [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/rag.ts) | Tool loop, scene deduplication, and citation numbering |
+| [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/features/chat/rag.ts) | Tool loop, scene deduplication, and citation numbering |
 
 **Read next:** [Q&A prompts and answer persistence](prompt-engineering.md).

@@ -6,7 +6,7 @@ import type {D1PreparedStatement,Vectorize,VectorizeVector} from '@cloudflare/wo
 import {createD1Fixture} from './d1-fixture';
 import {importSceneTables} from '../../scripts/migrations/d1/import-scenes';
 import {verifyMigratedSceneVectors} from '../../scripts/migrations/d1/verify-scene-delivery';
-import {synchronizeD1SceneIndex} from '../../src/persistence/d1/scene-index-sync';
+import {synchronizeD1SceneIndex} from '../../src/integrations/d1-maintenance/scene-index-sync';
 import {sceneVectorId} from '../../src/persistence/d1/scene-index-writer';
 describe('offline migrated Vectorize delivery verification',()=>{
  let fixture:Awaited<ReturnType<typeof createD1Fixture>>,directory:string,path:string,indexes:{768:Vectorize;1536:Vectorize},vectors:Map<number,Map<string,VectorizeVector>>,hook:((items:VectorizeVector[])=>Promise<VectorizeVector[]>)|undefined;

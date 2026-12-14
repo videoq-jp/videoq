@@ -1,5 +1,3 @@
-import { readReindexPage } from '../features/worker-internal/reindex-service';
-import { finishTranscriptionRun } from '../features/worker-internal/transcription-service';
 import type { Bindings } from "../types/bindings";
 import type { UserSecretsRepository } from "./contracts/user-secrets";
 import { persistenceBackend } from "./backend";
@@ -95,19 +93,19 @@ export async function createExternalTaskRepository(env: Bindings): Promise<impor
   return createPostgresExternalTaskRepository(env);
 }
 
-export async function createMaintenanceRepository(env: Bindings): Promise<import("./contracts/maintenance-repository").MaintenanceRepository> {
+export async function createMaintenanceRepository(env: Bindings, materialsEnabled: boolean): Promise<import("./contracts/maintenance-repository").MaintenanceRepository> {
   if (persistenceBackend(env) === "d1") {
     if (!env.DB) throw new Error("D1 DB binding is required");
-    const [{ createD1MaintenanceRepository }, { ltiMaterialsEnabled }, embedding] = await Promise.all([
-      import("./d1/maintenance-repository"), import("../features/lti/config"), import("../lib/embedding-contract"),
+    const [{ createD1MaintenanceRepository }, embedding] = await Promise.all([
+      import("./d1/maintenance-repository"), import("../lib/embedding-contract"),
     ]);
     const dimensions = embedding.embeddingDimensions(embedding.resolveEmbeddingConfig(env)) as 768 | 1536;
-    const repository = createD1MaintenanceRepository(env.DB, ltiMaterialsEnabled(env), dimensions);
+    const repository = createD1MaintenanceRepository(env.DB, materialsEnabled, dimensions);
     const { policyMaintenanceWakeup } = await import("./d1/policy-wakeup");
     return { getNextWakeup: async windows => policyMaintenanceWakeup(env, await repository.getNextWakeup(windows)) };
   }
   const { createPostgresMaintenanceRepository } = await import("./postgres/maintenance-repository");
-  return createPostgresMaintenanceRepository(env);
+  return createPostgresMaintenanceRepository(env, materialsEnabled);
 }
 
 export async function createMediaRepository(env: Bindings): Promise<import("./contracts/media-repository").MediaRepository> {
@@ -154,15 +152,6 @@ export async function createVideoMutationRepository(env: Bindings): Promise<impo
   return createPostgresVideoMutationRepository(env);
 }
 
-export async function maintainSceneIndex(env: Bindings) {
-  if (persistenceBackend(env) !== "d1") return { claimed: 0, completed: 0, pending: 0, failed: 0, leaseLost: 0, reconciled: 0, verified: 0, repairQueued: 0 };
-  if (!env.DB) throw new Error("D1 DB binding is required");
-  const [{ maintainD1SceneIndex }, embedding] = await Promise.all([
-    import("./d1/scene-index-maintenance"), import("../lib/embedding-contract"),
-  ]);
-  const dimensions = embedding.embeddingDimensions(embedding.resolveEmbeddingConfig(env)) as 768 | 1536;
-  return maintainD1SceneIndex(env.DB, { 1536: env.SCENE_VECTORIZE_1536, 768: env.SCENE_VECTORIZE_768 }, dimensions, await embedding.embeddingFingerprint(embedding.resolveEmbeddingConfig(env)));
-}
 
 /** Staged scene ingestion is cloud-only; on-prem workers retain pgvector. */
 export async function createWorkerScenePersistence(env: Bindings) {
@@ -200,11 +189,6 @@ export async function createTranscriptionCheckpoints(env: Bindings): Promise<imp
   return createD1TranscriptionCheckpoints(env.DB);
 }
 
-export async function finishWorkerTranscriptionRun(env: Bindings, videoId: number, runId: string, transcript: string | null) {
-  const checkpoints = await createTranscriptionCheckpoints(env);
-  const transcription = await createWorkerTranscriptionRepository(env);
-  return finishTranscriptionRun(checkpoints, transcription, videoId, runId, transcript);
-}
 
 export async function createVisualCheckpoints(env: Bindings): Promise<import("./contracts/visual-checkpoints").VisualCheckpoints> {
   if (persistenceBackend(env) !== "d1") throw new Error("Worker visual API requires D1");
@@ -213,14 +197,6 @@ export async function createVisualCheckpoints(env: Bindings): Promise<import("./
   return createD1VisualCheckpoints(env.DB);
 }
 
-export async function maintainVisualObjects(env: Bindings) {
-  if (persistenceBackend(env)!=="d1") return {claimed:0,cleaned:0,failed:0};
-  if (!env.DB) throw new Error("D1 DB binding is required");
-  const [{maintainD1VisualObjects},{deleteR2Object}]=await Promise.all([
-    import("./d1/visual-object-maintenance"),import("../integrations/media"),
-  ]);
-  return maintainD1VisualObjects(env.DB,key=>deleteR2Object(env,key));
-}
 
 export async function createReindexRepository(env:Bindings):Promise<import("./contracts/reindex-repository").ReindexRepository> {
   if (persistenceBackend(env)==="d1") {
@@ -232,21 +208,6 @@ export async function createReindexRepository(env:Bindings):Promise<import("./co
   return createPostgresReindexRepository(env);
 }
 
-export async function readWorkerReindexPage(env:Bindings,input:{afterId:number;dimensions:768|1536;profile:string;model:string}) {
-  if (persistenceBackend(env)!=="d1") throw new Error("Worker reindex API requires D1");
-  return readReindexPage({
-    repository: () => createReindexRepository(env),
-    configuration: async () => {
-      const embedding = await import('../lib/embedding-contract');
-      const config = embedding.resolveEmbeddingConfig(env);
-      return { dimensions: embedding.embeddingDimensions(config), profile: config.profile ?? 'openai', model: config.model };
-    },
-    indexDimensions: async dimensions => {
-      const index = dimensions === 768 ? env.SCENE_VECTORIZE_768 : env.SCENE_VECTORIZE_1536;
-      return index ? (await index.describe()).dimensions : null;
-    },
-  }, input);
-}
 
 export async function createAiQuotaRepository(env:Bindings):Promise<import("./contracts/ai-quota").AiQuotaRepository> {
   if (persistenceBackend(env)==="d1") {
@@ -331,12 +292,12 @@ export async function createToolKeyRepository(env:Bindings):Promise<import('./co
   const {createPostgresToolKeyRepository}=await import('./postgres/tool-keys');return createPostgresToolKeyRepository(env);
 }
 
-export async function createMoodlePairingRepository(env:Bindings):Promise<import('./contracts/moodle-pairing-repository').MoodlePairingRepository> {
+export async function createMoodlePairingRepository(env:Bindings,materialsEnabled:boolean):Promise<import('./contracts/moodle-pairing-repository').MoodlePairingRepository> {
   if(persistenceBackend(env)==='d1'){
     if(!env.DB)throw new Error('D1 DB binding is required');
-    const {createD1MoodlePairingRepository}=await import('./d1/moodle-pairing-repository');return createD1MoodlePairingRepository(env.DB,env);
+    const {createD1MoodlePairingRepository}=await import('./d1/moodle-pairing-repository');return createD1MoodlePairingRepository(env.DB,env,materialsEnabled);
   }
-  const {createPostgresMoodlePairingRepository}=await import('./postgres/moodle-pairing-repository');return createPostgresMoodlePairingRepository(env);
+  const {createPostgresMoodlePairingRepository}=await import('./postgres/moodle-pairing-repository');return createPostgresMoodlePairingRepository(env,materialsEnabled);
 }
 
 export async function createLmsInstallationRepository(env:Bindings):Promise<import('./contracts/lms-installation-repository').LmsInstallationRepository> {

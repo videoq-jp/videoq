@@ -1,3 +1,4 @@
+import { ltiMaterialsEnabled } from '../src/features/lti/config';
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -89,7 +90,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
   });
 
   it("回復対象が無ければ起床しない（DBが無音になる条件）", async () => {
-    await expect(getNextMaintenanceWakeup(env, WINDOWS)).resolves.toEqual({
+    await expect(getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env))).resolves.toEqual({
       nextAt: null,
       nextFutureAt: null,
     });
@@ -103,7 +104,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       VALUES ('sqs_job', '{}', 'dead', now(), now() + interval '2 minutes');
     `);
 
-    await expect(getNextMaintenanceWakeup(env, WINDOWS)).resolves.toEqual({
+    await expect(getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env))).resolves.toEqual({
       nextAt: null,
       nextFutureAt: null,
     });
@@ -116,7 +117,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
     `);
 
     expectFutureWakeup(
-      await getNextMaintenanceWakeup(env, WINDOWS),
+      await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)),
       Date.now() + 10 * 60_000,
     );
   });
@@ -127,7 +128,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       VALUES ('sqs_job', '{}', 'overdue', now() - interval '3 hours')
     `);
 
-    const schedule = await getNextMaintenanceWakeup(env, WINDOWS);
+    const schedule = await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env));
     expectAbout(schedule.nextAt, Date.now());
     expect(schedule.nextFutureAt).toBeNull();
   });
@@ -139,7 +140,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       VALUES ('sqs_job', '{}', 'leased', now() - interval '1 hour', now())
     `);
 
-    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS), Date.now() + WINDOWS.leaseMs);
+    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)), Date.now() + WINDOWS.leaseMs);
   });
 
   it("リースが切れたタスクは即座に回収対象になる", async () => {
@@ -149,7 +150,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       VALUES ('sqs_job', '{}', 'expired', now() - interval '1 hour', now() - interval '6 minutes')
     `);
 
-    const schedule = await getNextMaintenanceWakeup(env, WINDOWS);
+    const schedule = await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env));
     expectAbout(schedule.nextAt, Date.now());
     expect(schedule.nextFutureAt).toBeNull();
   });
@@ -162,7 +163,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
     `);
 
     expectFutureWakeup(
-      await getNextMaintenanceWakeup(env, WINDOWS),
+      await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)),
       Date.now() + WINDOWS.abandonedUploadMs - 30 * 60_000,
     );
   });
@@ -174,7 +175,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
     `);
 
     expectFutureWakeup(
-      await getNextMaintenanceWakeup(env, WINDOWS),
+      await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)),
       Date.now() + WINDOWS.staleInvitationMs - 5 * 60_000,
     );
   });
@@ -184,7 +185,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       INSERT INTO ${quotedSchema}.videos (status, uploaded_at, upload_heartbeat_at)
       VALUES ('uploading', now() - interval '4 hours', now() - interval '10 minutes')
     `);
-    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS), Date.now() + 110 * 60_000);
+    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)), Date.now() + 110 * 60_000);
   });
 
   it("生きた配送タスクがある招待では起床しない（空振りループを作らない）", async () => {
@@ -203,7 +204,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       [invitation.rows[0].id],
     );
 
-    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS), Date.now() + 86_400_000);
+    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)), Date.now() + 86_400_000);
   });
 
   it("対象が複数あれば最も早い期限を返す", async () => {
@@ -217,7 +218,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
     `);
 
     // タスク +90分 / 放棄アップロード uploaded_at+2h = +10分 / 招待 +15分。
-    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS), Date.now() + 10 * 60_000);
+    expectFutureWakeup(await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env)), Date.now() + 10 * 60_000);
   });
 
   it("期限切れアップロードが残っても、別タスクのリース満了までに起こす", async () => {
@@ -232,7 +233,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
       RETURNING locked_at + interval '5 minutes' AS expires_at
     `);
 
-    const schedule = await getNextMaintenanceWakeup(env, WINDOWS);
+    const schedule = await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env));
     const now = Date.now();
     const expiresAt = leased.rows[0].expires_at.getTime();
     expect(schedule.nextAt!.getTime()).toBeLessThan(now);
@@ -275,7 +276,7 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
         `);
       }
 
-      const schedule = await getNextMaintenanceWakeup(env, WINDOWS);
+      const schedule = await getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env));
       // Compare DB-derived deadlines with the same clock; Docker's clock can
       // lead the host by a few milliseconds even on a healthy local run.
       const clock = await admin.query<{ now: Date }>("SELECT clock_timestamp() AS now");
@@ -319,25 +320,25 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
     afterEach(async () => { await admin.query(`TRUNCATE ${quotedSchema}.lms_installations, ${quotedSchema}.users`); });
 
     it("wakes a configured deployment for its next active materials synchronization", async () => {
-      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS), Date.now() + 4 * 60_000);
+      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv())), Date.now() + 4 * 60_000);
     });
     it("keeps an unconfigured deployment silent even if old connections remain", async () => {
-      await expect(getNextMaintenanceWakeup(env, WINDOWS)).resolves.toEqual({ nextAt: null, nextFutureAt: null });
+      await expect(getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env))).resolves.toEqual({ nextAt: null, nextFutureAt: null });
     });
     it.each(["LTI_TOOL_KEYS", "LTI_CONFIG", "USE_S3_STORAGE"] as const)("stops wakeups when %s is removed", async key => {
-      await expect(getNextMaintenanceWakeup({ ...enabledEnv(), [key]: undefined }, WINDOWS)).resolves.toEqual({ nextAt: null, nextFutureAt: null });
+      await expect(getNextMaintenanceWakeup({ ...enabledEnv(), [key]: undefined }, WINDOWS, ltiMaterialsEnabled({ ...enabledEnv(), [key]: undefined }))).resolves.toEqual({ nextAt: null, nextFutureAt: null });
     });
     it.each(["is_active=false", "deactivated_at=now()", "banned=true", "banned=true,ban_expires=now()+interval '1 day'"])("keeps the installation scheduled independently of installer state %s", async change => {
       await admin.query(`UPDATE ${quotedSchema}.users SET ${change}`);
-      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS), Date.now() + 4 * 60_000);
+      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv())), Date.now() + 4 * 60_000);
     });
     it.each(["active=false", "materials_service=NULL"])("ignores a connection with %s", async change => {
       await admin.query(`UPDATE ${quotedSchema}.lms_installations SET ${change}`);
-      await expect(getNextMaintenanceWakeup(enabledEnv(), WINDOWS)).resolves.toEqual({ nextAt: null, nextFutureAt: null });
+      await expect(getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv()))).resolves.toEqual({ nextAt: null, nextFutureAt: null });
     });
     it("allows an owner again once a timed ban expires", async () => {
       await admin.query(`UPDATE ${quotedSchema}.users SET banned=true,ban_expires=now()-interval '1 minute'`);
-      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS), Date.now() + 4 * 60_000);
+      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv())), Date.now() + 4 * 60_000);
     });
   });
 });

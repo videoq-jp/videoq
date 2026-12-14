@@ -1,3 +1,4 @@
+import { RETENTION_CRON } from '../features/maintenance/service';
 import { assertPostgresEmbeddingAdmission } from "./embedding-admission";
 import { sql, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -9,11 +10,7 @@ import { createNodeApp } from "./node-app";
 import { postgresRateLimitBackend } from "./postgres-rate-limit";
 import { createNodeLlmTransport } from "./llm-transport";
 import { llmTimeoutMs } from "../lib/llm";
-import {
-  RETENTION_CRON,
-  runMaintenanceSweep,
-  runScheduledMaintenance,
-} from "../lib/scheduled-maintenance";
+import { runMaintenanceSweep, runScheduledMaintenance } from "../lib/scheduled-maintenance";
 
 const env = nodeBindings(process.env);
 const llmTransport = createNodeLlmTransport(Math.max(llmTimeoutMs(env), llmTimeoutMs(env, true)));

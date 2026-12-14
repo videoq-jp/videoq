@@ -1,4 +1,4 @@
-import { AnswerCostLedgerState } from '../features/billing/cost-ledger';
+import { AnswerCostLedgerState } from '../application/answer-cost-ledger-state';
 import { createAnswerCostRepository } from "../persistence/factory";
 import type { Bindings } from "../types/bindings";
 import type {AnswerAttemptStatus} from '../persistence/contracts/answer-cost-repository';

@@ -114,7 +114,7 @@ it('records completed-status manual reindex readiness only after actual source/f
  const db=f.database;
  const {createD1VideoMutationRepository}=await import('../../src/persistence/d1/video-mutation-repository');
  const {createD1SceneIndexWriter}=await import('../../src/persistence/d1/scene-index-writer');
- const {synchronizeD1SceneIndex}=await import('../../src/persistence/d1/scene-index-sync');
+ const {synchronizeD1SceneIndex}=await import('../../src/integrations/d1-maintenance/scene-index-sync');
  const {createD1OperationalPolicyRepository}=await import('../../src/persistence/d1/operational-policy');
  const {policyMaintenanceWakeup}=await import('../../src/persistence/d1/policy-wakeup');
  const {embeddingFingerprint,embeddingIdentity,resolveEmbeddingConfig}=await import('../../src/lib/embedding-contract');

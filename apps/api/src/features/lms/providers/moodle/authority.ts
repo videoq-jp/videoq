@@ -1,4 +1,4 @@
-import { courseAuthorityResponse } from '../../contracts';
+import { courseAuthorityResponse } from '../../../../shared/lms-contracts';
 import { readServiceJson } from '../../connector-client';
 
 export async function resolveMoodleAuthority(issuer: string, request: {

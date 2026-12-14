@@ -2,7 +2,7 @@ import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
 import { createD1Fixture } from "./d1-fixture";
 import { createD1VisualCheckpoints } from "../../src/persistence/d1/visual-checkpoints";
 import { createVisualObjectCleanup } from "../../src/persistence/d1/visual-objects";
-import { maintainD1VisualObjects,visualObjectKeys } from "../../src/persistence/d1/visual-object-maintenance";
+import { maintainD1VisualObjects,visualObjectKeys } from "../../src/integrations/d1-maintenance/visual-object-maintenance";
 import { createD1MaintenanceRepository } from "../../src/persistence/d1/maintenance-repository";
 let f:Awaited<ReturnType<typeof createD1Fixture>>;
 let repo:ReturnType<typeof createD1VisualCheckpoints>;

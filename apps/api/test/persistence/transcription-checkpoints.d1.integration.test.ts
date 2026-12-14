@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createD1Fixture } from "./d1-fixture";
 import { createD1TranscriptionCheckpoints } from "../../src/persistence/d1/transcription-checkpoints";
 import { createD1WorkerTranscriptionRepository } from "../../src/persistence/d1/worker-transcription";
-import { finishWorkerTranscriptionRun } from "../../src/persistence/factory";
+import { finishWorkerTranscriptionRun } from "../../src/integrations/worker-maintenance";
 import type { Bindings } from "../../src/types/bindings";
 import type { WorkerTranscriptionSource } from "../../src/persistence/contracts/worker-transcription";
 let f: Awaited<ReturnType<typeof createD1Fixture>>;

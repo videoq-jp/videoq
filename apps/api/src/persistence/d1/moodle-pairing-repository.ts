@@ -39,7 +39,6 @@ import { pairingDrizzleLogic as logic } from "../pairing-policy-sql";
 import { activeD1LmsOwner } from "./lms-owner-policy";
 import type { Bindings } from "../../types/bindings";
 import type { MoodlePairingRepository } from "../contracts/moodle-pairing-repository";
-import { ltiMaterialsEnabled } from "../../features/lti/config";
 import { hasSecretEncryptionKey } from "../../lib/secret-encryption";
 import {
   identity,
@@ -54,6 +53,7 @@ import {
 export function createD1MoodlePairingRepository(
   database: D1Database,
   env: Bindings,
+  materialsEnabled: boolean,
 ): MoodlePairingRepository {
   const db = createD1Connection(database);
   const activeOwner = (id: string | null) =>
@@ -218,7 +218,7 @@ export function createD1MoodlePairingRepository(
       throw new Error("LTI signing-key initialization failed");
     },
     async exchange(input, codeHash, receiptId) {
-      if (pairingMaterialsUnavailable(input.mode, ltiMaterialsEnabled(env)))
+      if (pairingMaterialsUnavailable(input.mode, materialsEnabled))
         throw new LmsSyncError(403, "LTI_MATERIALS_DISABLED");
       const snapshots = await db.batch([
         db

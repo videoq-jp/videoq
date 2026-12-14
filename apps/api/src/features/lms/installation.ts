@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { materialsServiceSchema } from './contracts';
+import { materialsServiceSchema } from '../../shared/lms-contracts';
 
 const identifier = z.string().trim().min(1).max(255);
 const httpsUrl = z.url().max(2048).refine(value => {

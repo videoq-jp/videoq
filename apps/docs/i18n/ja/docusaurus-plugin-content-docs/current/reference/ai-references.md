@@ -30,7 +30,7 @@ Patrick Lewis et al. **“Retrieval-Augmented Generation for Knowledge-Intensive
 
 VideoQは字幕の場面を検索し、回答モデルへ根拠として渡します。この構成は論文の検索拡張生成の考え方に対応します。実装では埋め込み、PGVector検索、チャットモデルをそれぞれ設定します。論文の検索器と生成器の共同学習や、RAG-Sequence / RAG-Tokenを再現するものではありません。
 
-対応実装: [vector-repository.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/repositories/vector-repository.ts)、[rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/rag.ts)。[文字起こしとシーン検索](../architecture/transcription-and-search.md)も参照してください。
+対応実装: [vector-repository.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/repositories/vector-repository.ts)、[rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/features/chat/rag.ts)。[文字起こしとシーン検索](../architecture/transcription-and-search.md)も参照してください。
 
 ### ReAct — ツールの選択と結果の観察 {#react}
 
@@ -38,7 +38,7 @@ Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, an
 
 VideoQは、モデルがツールを選択し、実行結果を読み、制限の範囲で次の行動または回答を選ぶループを使います。実装はLangChainの `createAgent` とネイティブの関数ツールです。ReAct型の制御であり、論文のプロンプト・学習・ベンチマークの再現ではありません。文章化した思考過程の出力や表示も必須にしていません。
 
-対応実装: [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/rag.ts)、[prompts.json](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/prompts/prompts.json)。[Q&Aのプロンプト](../architecture/prompt-engineering.md)、[LangChain公式のエージェント解説](https://docs.langchain.com/oss/javascript/langchain/agents)も参照してください。
+対応実装: [rag.ts](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/features/chat/rag.ts)、[prompts.json](https://github.com/videoq-jp/videoq/blob/main/apps/api/src/lib/prompts/prompts.json)。[Q&Aのプロンプト](../architecture/prompt-engineering.md)、[LangChain公式のエージェント解説](https://docs.langchain.com/oss/javascript/langchain/agents)も参照してください。
 
 ### Whisper — 音声認識 {#whisper}
 

@@ -3,33 +3,33 @@ import { SystemMessage, HumanMessage, RemoveMessage } from "@langchain/core/mess
 import { BaseCallbackHandler } from "@langchain/core/callbacks/base";
 import type { ChatModelStreamEvent } from "@langchain/core/language_models/event";
 import { z } from "zod";
-import { createChatModel, toLlmError } from "./chat-model";
-import { deadlineSignal } from "./request-timeout";
-import { assertCompletedAnswer } from "./structured-answer";
-import { conversationCompaction } from "./conversation-compaction";
+import { createChatModel, toLlmError } from "../../lib/chat-model";
+import { deadlineSignal } from "../../lib/request-timeout";
+import { assertCompletedAnswer } from "../../lib/structured-answer";
+import { conversationCompaction } from "../../lib/conversation-compaction";
 import { REMOVE_ALL_MESSAGES, StateSchema } from "@langchain/langgraph";
 import { conversationConfig, requireConversationCheckpoint, ConversationCommitError, type ConversationMemory } from "./conversation";
 import { AnswerContentStream } from "./answer-content-stream";
-import { LlmProviderError } from "./openai";
-import { answerSchemaForSources, validateChatAnswer } from "./chat-citations";
+import { LlmProviderError } from "../../lib/openai";
+import { answerSchemaForSources, validateChatAnswer } from "../../lib/chat-citations";
 import { chatSourceSchema, modelAnswerSchema, chatToolNameSchema, chatToolProgressEventSchema, chatGenerationProgressEventSchema, type ChatGenerationProgressEvent, type ChatSource, type ChatContentPart } from "@videoq/trpc/chat";
-import { MAX_COURSE_INFO_CALLS, MAX_SCENE_SEARCHES } from '../domain/conversation/evidence';
-import { MAX_TOOL_ROUNDS, AnswerAgentBudget, hasAgentContext } from '../domain/conversation/agent-execution';
-export { MAX_TOOL_ROUNDS } from '../domain/conversation/agent-execution';
-export { MAX_SCENE_SEARCHES } from "../tools/contract";
-import { retrieveInitialScenes } from "./initial-scene-search";
-import { loadRagMcpTools } from "./rag-mcp-tools";
-import { evidenceProgressSchema as searchProgressSchema } from "../tools/contract";
-import { connectEvidenceMcp } from "../integrations/evidence-mcp";
+import { MAX_COURSE_INFO_CALLS, MAX_SCENE_SEARCHES } from '../../domain/conversation/evidence';
+import { MAX_TOOL_ROUNDS, AnswerAgentBudget, hasAgentContext } from '../../domain/conversation/agent-execution';
+export { MAX_TOOL_ROUNDS } from '../../domain/conversation/agent-execution';
+export { MAX_SCENE_SEARCHES } from "../../tools/contract";
+import { retrieveInitialScenes } from "../../lib/initial-scene-search";
+import { loadRagMcpTools } from "../../lib/rag-mcp-tools";
+import { evidenceProgressSchema as searchProgressSchema } from "../../tools/contract";
+import { connectEvidenceMcp } from "../../integrations/evidence-mcp";
 import {
   llmTimeoutMs,
   MAX_TOKENS,
   conversationMessages,
-} from "./llm";
-import { buildAgentSystemPrompt, buildNoCourseSystemPrompt } from "./prompts";
-import { SceneCollector, extractLatestUserQuery } from '../features/chat/evidence-registry';
-import type { Bindings } from "../types/bindings";
-import type { AnswerCostLedger } from "./answer-cost-ledger";
+} from "../../lib/llm";
+import { buildAgentSystemPrompt, buildNoCourseSystemPrompt } from "../../lib/prompts";
+import { SceneCollector, extractLatestUserQuery } from './evidence-registry';
+import type { Bindings } from "../../types/bindings";
+import type { AnswerCostLedger } from "../../lib/answer-cost-ledger";
 
 /**
  * QA モードの RAG 本体（ReAct）。
@@ -39,8 +39,8 @@ import type { AnswerCostLedger } from "./answer-cost-ledger";
  */
 type ChatMessageInput = { role: string; content: string };
 
-export type { GenerationResult as RagResult } from '../domain/conversation/answer-generation';
-import type { GenerationResult as RagResult } from '../domain/conversation/answer-generation';
+export type { GenerationResult as RagResult } from '../../domain/conversation/answer-generation';
+import type { GenerationResult as RagResult } from '../../domain/conversation/answer-generation';
 
 /**
  * 暴走時の保険。1 検索あたり model → tools の 2 ステップ進むので、
