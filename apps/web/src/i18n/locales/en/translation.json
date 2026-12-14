@@ -59,7 +59,8 @@
     },
     "management": {
       "title": "Manage Tags",
-      "description": "Renames apply to all videos. Unselecting only detaches."
+      "description": "Renames apply to all videos. Unselecting only detaches.",
+      "listLabel": "Tag list"
     },
     "selector": {
       "label": "Tags",

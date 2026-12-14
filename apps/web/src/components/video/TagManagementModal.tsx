@@ -110,7 +110,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
             </div>
           ) : null}
 
-          <div className="max-h-[60vh] space-y-4 overflow-y-auto py-2">
+          <div role="region" aria-label={t('tags.management.listLabel', 'Tag list')} className="max-h-[60vh] space-y-4 overflow-y-auto py-2">
             {tags.length === 0 ? (
               <div className="py-8 text-center text-std-17N-170 text-solid-gray-600">
                 {t('tags.selector.noTags', 'No tags available')}
