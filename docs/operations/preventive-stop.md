@@ -62,7 +62,7 @@
 
 ### 演習（人が行う手順・未実施）
 
-本番では行わない。staging（[d1-staging-environment.md](d1-staging-environment.md)）で、`preventive` 設定 → `/ready` が 503 → `running` に戻す → `/ready` が 200 を行い、各段階の時刻を記録してこの節に追記する。Lambda の停止は本番相当の mapping がないため、staging では手順書の読み合わせにとどめるか、隔離した fixture で行う。
+本番では行わない。staging（[d1-staging-environment.md](d1-staging-environment.md)）で、`preventive` 設定 → `/ready` が 503 → `running` に戻す → `/ready` が 200 を行い、各段階の時刻を記録してこの節に追記する（演習の手順書と記録欄は [preventive-stop-drill.md](preventive-stop-drill.md)）。Lambda の停止は本番相当の mapping がないため、staging では手順書の読み合わせにとどめるか、隔離した fixture で行う。
 
 ## 3. 機能ごとの停止（アップロード・チャット）
 
