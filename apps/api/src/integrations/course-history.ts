@@ -1,8 +1,8 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import { chatAnswerSchema } from '@videoq/trpc/chat';
 import { createCourseHistoryRepository } from '../persistence/factory';
 import type { CourseHistoryScope } from '../persistence/contracts/course-history-repository';
 import { savedCourseHistory } from '../shared/course-history';
-import { digest, randomSecret } from '../features/lti/store';
 import * as workflow from '../features/course-history/service';
 import type { CourseHistoryDependencies } from '../features/course-history/service';
 import type { Bindings } from '../types/bindings';

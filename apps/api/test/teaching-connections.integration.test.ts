@@ -1,10 +1,10 @@
+import { sha256Hex } from '../src/shared/crypto';
 import { resolvedLtiConfig } from '../src/features/lti/registrations';
 import { courseAccessContext } from '../src/features/lti/course-access';
 import { Hono } from 'hono';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import { nativeLearningRoutes } from '../src/features/lms/native-routes';
 import { teachingRoutes } from '../src/features/teaching/routes';
-import { digest } from '../src/features/lti/store';
 import type { AppEnv } from '../src/types/bindings';
 import pg from 'pg';
 import { beforeAll, afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -128,7 +128,7 @@ const url = process.env.QUOTA_TEST_DATABASE_URL;
     async function operation(operation: string, input: object, subject = 'student') {
       const body = JSON.stringify(input), now = Math.floor(Date.now()/1000);
       const assertion = await new SignJWT({deploymentId:'1',subject,author:{name:'Learner '+subject,email:subject+'@school.example'},contextId:'class-a',resourceLinkId:'entry',
-        sessionId:'a'.repeat(64),sessionStartedAt,sessionExpiresAt,bodySha256:await digest(body),locale:'ja',version:1})
+        sessionId:'a'.repeat(64),sessionStartedAt,sessionExpiresAt,bodySha256:await sha256Hex(body),locale:'ja',version:1})
         .setProtectedHeader({alg:'RS256',kid:'playback-key',typ:'videoq-native+jwt'}).setIssuer(site.issuer).setSubject(site.clientId)
         .setAudience('https://api.example/api/lms/native/' + operation).setIssuedAt(now).setExpirationTime(now+60).setJti(crypto.randomUUID()).sign(pair.privateKey);
       return app.request('https://api.example/api/lms/native/' + operation,{method:'POST',headers:{Authorization:'Bearer '+assertion,'Content-Type':'application/json'},body},env);
@@ -188,7 +188,7 @@ const url = process.env.QUOTA_TEST_DATABASE_URL;
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ keys: [{ ...await exportJWK(pair.publicKey), kid: 'teacher-key' }] }));
     const now = Math.floor(Date.now()/1000);
     const assertion = await new SignJWT({ deploymentId:'1',subject:'teacher-a',contextId:'class-a',resourceLinkId:'entry',
-      sessionId:'a'.repeat(64),sessionStartedAt:now-1,sessionExpiresAt:now+3599,bodySha256:await digest('{}'),locale:'ja',version:1 })
+      sessionId:'a'.repeat(64),sessionStartedAt:now-1,sessionExpiresAt:now+3599,bodySha256:await sha256Hex('{}'),locale:'ja',version:1 })
       .setProtectedHeader({ alg:'RS256',kid:'teacher-key',typ:'videoq-native+jwt' }).setIssuer(site.issuer).setSubject(site.clientId)
       .setAudience('https://api.example/api/lms/native/teacher/connect').setIssuedAt(now).setExpirationTime(now+60).setJti(crypto.randomUUID()).sign(pair.privateKey);
     const app = new Hono<AppEnv>().route('/api/lms/native', nativeLearningRoutes);

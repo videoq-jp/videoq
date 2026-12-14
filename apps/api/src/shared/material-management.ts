@@ -1,9 +1,9 @@
+import { sha256Hex as digest } from './crypto';
 import { textValueSchema } from '@videoq/trpc/text-value';
 import {z} from 'zod';
 import { asApiError } from './errors';
 import * as policy from '../features/material-management/policy';
 import {validateTranscriptSrt} from '../lib/srt';
-import {digest} from '../features/lti/store';
 import type {ManagedMaterialScope,ManagedVideo,MaterialJob} from '../persistence/contracts/material-management-repository';
 const identity = { videoId: z.number().int().positive().safe() };
 const mutation = { ...identity, operationId: z.uuid(), revision: z.string().regex(/^[a-f0-9]{64}$/) };

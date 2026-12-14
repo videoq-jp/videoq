@@ -1,7 +1,7 @@
+import { sha256Hex, randomSecret } from '../../src/shared/crypto';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {createD1Fixture} from './d1-fixture';
 import {createD1MoodlePairingRepository} from '../../src/persistence/d1/moodle-pairing-repository';
-import {digest,randomSecret} from '../../src/features/lti/store';
 import {pairingCodeChallenge} from '../../src/shared/moodle-pairing-policy';
 import type {PairingExchangeInput} from '../../src/persistence/contracts/moodle-pairing-repository';
 import type {Bindings} from '../../src/types/bindings';
@@ -22,7 +22,7 @@ function beforeBatch(number:number,operation:()=>Promise<void>):D1Database {
   });
 }
 async function prepared(){
-  const secret=randomSecret(),codeHash=await digest('moodle-pairing:'+secret),ownerKey=await digest('moodle-pairing-owner:owner'),receiptId=await digest('lti-materials-pairing:'+secret);
+  const secret=randomSecret(),codeHash=await sha256Hex('moodle-pairing:'+secret),ownerKey=await sha256Hex('moodle-pairing-owner:owner'),receiptId=await sha256Hex('lti-materials-pairing:'+secret);
   const codeVerifier='v'.repeat(43),codeChallenge=await pairingCodeChallenge(codeVerifier);
   const issue={ownerUserId:'owner',ownerKey,codeHash,payload:{ownerUserId:'owner',moodleUrl:'https://lms.example',mode:'materials' as const,codeChallenge},expiresAt:Date.now()+600_000};
   const input:PairingExchangeInput={secret,issuer:'https://lms.example',clientId:'client',deploymentId:'2',mode:'materials',codeVerifier,materialsService:{tokenEndpoint:'https://lms.example/token',endpoint:'https://lms.example/materials'}};

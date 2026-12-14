@@ -1,3 +1,4 @@
+import { sha256Hex } from '../src/shared/crypto';
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import type { AppEnv, Bindings } from "../src/types/bindings";
@@ -5,14 +6,13 @@ import { ltiRoutes } from "../src/features/lti/routes";
 import { securityHeaders } from "../src/middleware/security-headers";
 import { createMemoryRateLimitBackend, setRateLimitBackendForTests } from "../src/lib/rate-limit";
 import { appendCourseHistory, readCourseHistory } from "../src/features/lti/history";
-import { digest } from "../src/features/lti/store";
 import { verifyLaunch } from "../src/features/lti/protocol";
 import { getVideoEvidence } from "../src/repositories/video-evidence-repository";
 import { getCourseWithMembers, updateChatLogFeedback } from "../src/repositories/chat-repository";
 import { sendChatMessage, streamChatMessage } from "../src/features/chat/message-service";
 import { getQuestion, listQuestions, mutate } from "../src/integrations/qa";
 import { getConversation, listConversations, deleteConversation } from '../src/integrations/conversations';
-import { ltiSubjectKey } from '../src/features/lti/identity';
+import { ltiSubjectKey } from '../src/shared/lti-identity';
 import { manageLtiMaterial } from '../src/features/lti/material-management';
 import { processExternalTaskById } from '../src/lib/external-tasks';
 import { courseTags } from '../src/features/lti/course-tags';
@@ -74,7 +74,7 @@ function request(path: string, data: unknown, token?: string, origin = "https://
 }
 async function login() {
   records.set(state, { kind: "login", payload: {
-    registrationId: "moodle", nonce: "nonce", browserHash: await digest(secret), target: "https://api.example/api/lti/launch",
+    registrationId: "moodle", nonce: "nonce", browserHash: await sha256Hex(secret), target: "https://api.example/api/lti/launch",
   } });
 }
 async function session() {
@@ -85,7 +85,7 @@ async function session() {
 
 it.each(['native', 'classroom'])('rejects a %s session through the browser LTI authentication path', async transport => {
   const token = await session();
-  const record = records.get(await digest(token))!;
+  const record = records.get(await sha256Hex(token))!;
   record.payload.transport = transport;
   expect((await request('materials', {}, token)).status).toBe(401);
 });
@@ -141,9 +141,9 @@ describe("LTI transport boundaries", () => {
       const response=await run();expect(response.status).toBe(202);
       expect(await response.json()).toEqual({material,reused:false});
       expect(manageLtiMaterial).toHaveBeenCalledWith(bindings,{installationId:'school',ownerUserId:'owner',courseId:12,
-        contextId:'ctx',resourceLinkId:'res',videoId:1,generation:1,sessionProof:{sessionHash:await digest(session.token),registrationId:'db:school',
-          subjectHash:await digest(JSON.stringify([dbReg.issuer,dbReg.clientId,'dep','teacher']))},actorKey:await ltiSubjectKey({registrationId:'db:school',
-          subjectHash:await digest(JSON.stringify([dbReg.issuer,dbReg.clientId,'dep','teacher']))})},input);
+        contextId:'ctx',resourceLinkId:'res',videoId:1,generation:1,sessionProof:{sessionHash:await sha256Hex(session.token),registrationId:'db:school',
+          subjectHash:await sha256Hex(JSON.stringify([dbReg.issuer,dbReg.clientId,'dep','teacher']))},actorKey:await ltiSubjectKey({registrationId:'db:school',
+          subjectHash:await sha256Hex(JSON.stringify([dbReg.issuer,dbReg.clientId,'dep','teacher']))})},input);
       expect(processExternalTaskById).toHaveBeenCalledWith(bindings,17);
       vi.mocked(courseTags).mockResolvedValue({tags:[],videos:[],canManage:true,reused:false});
       const tags=(data:unknown={action:'list'},origin='https://api.example')=>request('tags',data,session.token,origin,bindings);
@@ -263,7 +263,7 @@ describe("LTI transport boundaries", () => {
     const token = await session();
     expect(records.has(state)).toBe(false);
     expect(records.has(token)).toBe(false);
-    expect(records.has(await digest(token))).toBe(true);
+    expect(records.has(await sha256Hex(token))).toBe(true);
     expect((await request("session", { state, browserSecret: secret, id_token: "signed-token" })).status).toBe(401);
   });
   it("allows only one concurrent exchange", async () => {
@@ -397,10 +397,10 @@ describe("Moodle course permission checks", () => {
     try {
       const { token } = await scopedSession();
       expect((await request('conversations', { action: 'list' }, token, 'https://api.example', bindings)).status).toBe(200);
-      const key = await ltiSubjectKey({ registrationId: 'moodle', subjectHash: await digest(JSON.stringify([registration.issuer, registration.clientId, 'dep', 'learner'])) });
+      const key = await ltiSubjectKey({ registrationId: 'moodle', subjectHash: await sha256Hex(JSON.stringify([registration.issuer, registration.clientId, 'dep', 'learner'])) });
       expect(listConversations).toHaveBeenCalledWith(bindings, { ownerUserId: 'owner', actorUserId: null, courseId: 12, shareSlug: null,
-        ltiSubject: { subjectKey: key, resourceVideoIds: [1], sessionProof: { sessionHash: await digest(token), registrationId: 'moodle',
-          subjectHash: await digest(JSON.stringify([registration.issuer, registration.clientId, 'dep', 'learner'])) } } }, { action: 'list', limit: 20, offset: 0 });
+        ltiSubject: { subjectKey: key, resourceVideoIds: [1], sessionProof: { sessionHash: await sha256Hex(token), registrationId: 'moodle',
+          subjectHash: await sha256Hex(JSON.stringify([registration.issuer, registration.clientId, 'dep', 'learner'])) } } }, { action: 'list', limit: 20, offset: 0 });
       const detail = await request('conversations', { action: 'get', conversationId: qaId }, token, 'https://api.example', bindings);
       expect(detail.status).toBe(200);
       const saved = await detail.json<{ turns: { feedbackId: string }[] }>();
@@ -484,11 +484,11 @@ describe("Moodle course permission checks", () => {
       const ask = { action: "ask", title: "Human question", body: "Shared question", videoId: 1 };
       const response = await request("qa", ask, token, "https://api.example", bindings);
       expect(response.status).toBe(200);
-      const grant = records.get(await digest(token))!.payload;
-      const authorId = await digest(JSON.stringify(["lti-course-qa-v1", "moodle", grant.subjectHash, 12]));
+      const grant = records.get(await sha256Hex(token))!.payload;
+      const authorId = await sha256Hex(JSON.stringify(["lti-course-qa-v1", "moodle", grant.subjectHash, 12]));
       expect(mutate).toHaveBeenCalledWith(bindings, {
         kind: "lti", ownerUserId: "owner", courseId: 12, authorId, videoIds: [1],
-        sessionProof: { sessionHash: await digest(token), registrationId: 'moodle', subjectHash: grant.subjectHash },
+        sessionProof: { sessionHash: await sha256Hex(token), registrationId: 'moodle', subjectHash: grant.subjectHash },
         permissions: { view: true, post: true, vote: true, deleteOwn: true, moderate: false, instructor: false },
       }, { name: "qa.ask", input: expect.objectContaining({ courseId: 12, title: ask.title, body: ask.body }) });
       expect(await response.text()).not.toContain(authorId);
@@ -513,7 +513,7 @@ describe("Moodle course permission checks", () => {
       const calls = vi.mocked(mutate).mock.calls.length;
       expect((await send({ action: "reply", questionId: qaId, body: "No posting permission" })).status).toBe(403);
       expect((await send({ action: "vote", questionId: qaId, voted: true })).status).toBe(403);
-      records.get(await digest(token))!.payload.roles = ["Instructor", "Administrator"];
+      records.get(await sha256Hex(token))!.payload.roles = ["Instructor", "Administrator"];
       expect((await send({ action: "feature", questionId: qaId, featured: true })).status).toBe(403);
       expect(mutate).toHaveBeenCalledTimes(calls);
       permissions = { ...permissions, moderateQa: true };
@@ -549,7 +549,7 @@ describe("Moodle course permission checks", () => {
     try {
       const { token } = await scopedSession();
       // A browser or launch role cannot supply the server's missing capability.
-      records.get(await digest(token))!.payload.roles = ["Instructor", "Administrator"];
+      records.get(await sha256Hex(token))!.payload.roles = ["Instructor", "Administrator"];
       expect((await request("transcript", { videoId: 1 }, token, "https://api.example", bindings)).status).toBe(403);
       expect(getVideoEvidence).not.toHaveBeenCalled();
       await login();

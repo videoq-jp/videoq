@@ -1,3 +1,4 @@
+import { sha256Hex } from '../src/shared/crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
@@ -8,7 +9,7 @@ import { setupConversationCheckpoints } from '../scripts/migrations/conversation
 import { syncTeacherFixture as syncLmsResource } from './helpers/teaching-fixture';
 import { executePrivacyRequest, verifyPrivacyAssertion, moodlePrivacyRoutes } from '../src/features/lms/privacy-routes';
 import { privacyCollections, privacyRequest, privacySubject, type PrivacyInstallation } from '../src/features/lms/privacy-data';
-import { digest, putLtiFeedback } from '../src/features/lti/store';
+import { putLtiFeedback } from '../src/features/lti/store';
 import { courseTags } from '../src/features/lti/course-tags';
 import { appendCourseHistory } from '../src/features/lti/history';
 import { lockLtiDataSession } from '../src/persistence/postgres/lti-session-lock';
@@ -64,7 +65,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       await pool.query("INSERT INTO chat_memory.checkpoints(thread_id,checkpoint_id,checkpoint) VALUES($1,'checkpoint','{\"messages\":[\"own memory\"]}')", [thread]);
       await pool.query("INSERT INTO chat_memory.checkpoint_blobs(thread_id,channel,version,type,blob) VALUES($1,'messages','v1','json',$2)", [thread, Buffer.from('own model messages')]);
       await pool.query("INSERT INTO chat_memory.checkpoint_writes(thread_id,checkpoint_id,task_id,idx,channel,type,blob) VALUES($1,'checkpoint','task',0,'messages','json',$2)", [thread, Buffer.from('own pending model writes')]);
-      const qa = await digest(JSON.stringify(['lti-course-qa-v1', subject.registrationId, subject.subjectHash, course]));
+      const qa = await sha256Hex(JSON.stringify(['lti-course-qa-v1', subject.registrationId, subject.subjectHash, course]));
       const q = await pool.query("INSERT INTO course_questions(course_id,title,body,lti_author_id) VALUES($1,$2::text,$2::text,$3) RETURNING id", [course, thread + ' published question', qa]);
       if (thread === 'own') question = q.rows[0].id;
       await pool.query("INSERT INTO course_question_replies(question_id,body,lti_author_id) VALUES($1,$2,$3)", [q.rows[0].id, thread + ' reply', qa]);
@@ -75,7 +76,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
         VALUES('school',$1,$2,$3,'2026-11-01','2026-11-02',1,$4)`,
       [course, course === resource.courseId ? '2' : '3', subject.subjectKey, 'e'.repeat(64)]);
     }
-    const peerQa = await digest(JSON.stringify(['lti-course-qa-v1', peer.registrationId, peer.subjectHash, resource.courseId!]));
+    const peerQa = await sha256Hex(JSON.stringify(['lti-course-qa-v1', peer.registrationId, peer.subjectHash, resource.courseId!]));
     await pool.query("INSERT INTO course_question_replies(question_id,body,lti_author_id) VALUES($1,'peer reply must survive',$2)", [question, peerQa]);
     await pool.query("INSERT INTO course_question_lti_votes(question_id,lti_author_id) VALUES($1,$2)", [question, peerQa]);
     const source = (await pool.query('SELECT id FROM lms_resources WHERE video_id=$1', [resource.videoId])).rows[0].id;
@@ -153,7 +154,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
     }
     expect(JSON.parse(combined).question).toBe(text);
     expect(JSON.parse(combined).questionAuthor).toEqual(questionAuthor);
-    expect(await digest(combined)).toBe(first.part!.revision);
+    expect(await sha256Hex(combined)).toBe(first.part!.revision);
     expect([...first.part!.chunk]).toHaveLength(65536);
     await pool.query("UPDATE chat_logs SET question=question||'changed' WHERE id=$1", [ownLog]);
     await expect(run({ ...request, cursor: first.next })).rejects.toMatchObject({ status: 409 });

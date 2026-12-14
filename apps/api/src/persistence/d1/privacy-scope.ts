@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import {
   and,
   or,
@@ -20,7 +21,6 @@ import { privacyHistoryNeedsUpgrade } from '../../domain/lms/privacy-policy';
 import { privacyDrizzleLogic } from "../privacy-policy-sql";
 import { assertPrivacyRecovery } from "../../shared/privacy";
 import { ApiError } from "../../shared/errors";
-import { digest } from "../../features/lti/store";
 import type { PrivacySubject, PrivacyInstallation } from "../../shared/privacy";
 function subjectScope(
   database: D1Database,
@@ -164,7 +164,7 @@ export async function prepareD1PrivacyScope(
             .slice(offset, offset + 100)
             .map(async (id) => ({
               id: Number(id),
-              author: await digest(
+              author: await sha256Hex(
                 courseQaAuthorInput({ ...subject, courseId: Number(id) }),
               ),
             })),

@@ -1,6 +1,6 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import { createMoodlePairingService } from '../features/lms/pairing-service';
 import { ltiConfig, ltiMaterialsEnabled } from '../features/lti/config';
-import { digest, randomSecret } from '../features/lti/store';
 import { createMoodlePairingRepository } from '../persistence/factory';
 import { armMaintenance } from '../lib/task-scheduler';
 import { presignR2Put } from './media';

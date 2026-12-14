@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { and, eq, exists, notExists, sql, type SQL } from "drizzle-orm";
 import { createD1Connection } from "../../db/d1/connection";
 import { insertSelectValues, runD1Batch } from "../../db/d1/query-builders";
@@ -22,7 +23,6 @@ import {
 import { reportDrizzleLogic as logic } from "../course-report-policy-sql";
 import { activeD1LmsOwner } from "./lms-owner-policy";
 import { checkCourseReport, reportDenied } from "../../shared/course-report";
-import { digest } from "../../features/lti/store";
 import type {
   CourseReportRepository,
   ReportDay,
@@ -129,7 +129,7 @@ export function createD1CourseReportRepository(
         const ids = (await idsQuery.get())?.ids;
         if (!ids) throw reportDenied();
         const auditId = crypto.randomUUID(),
-          scopeHash = await digest(ids),
+          scopeHash = await sha256Hex(ids),
           count = (JSON.parse(ids) as number[]).length;
         const response = safeJson(sql`${chatLogs.response}`),
           original = safeJson(sql`${ltiChatLogSubjects.resourceVideoIds}`);

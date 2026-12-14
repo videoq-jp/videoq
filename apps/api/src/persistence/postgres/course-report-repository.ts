@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { and, eq, notExists, sql } from "drizzle-orm";
 import { withDb } from "../../db/pool";
 import {
@@ -23,7 +24,6 @@ import {
   reportDenied as denied,
   checkCourseReport,
 } from "../../shared/course-report";
-import { digest } from "../../features/lti/store";
 import type { Bindings } from "../../types/bindings";
 import type { CourseReportRepository } from "../contracts/course-report-repository";
 
@@ -177,7 +177,7 @@ export function createPostgresCourseReportRepository(
               fromDate: input.from,
               toDate: input.to,
               resourceCount: ids.length,
-              scopeHash: await digest(encoded),
+              scopeHash: await sha256Hex(encoded),
             });
           return days;
         }),

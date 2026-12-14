@@ -1,8 +1,8 @@
+import { sha256Hex } from '../../src/shared/crypto';
 import {afterEach,beforeEach,expect,it} from 'vitest';
 import {createD1PrivacyFixture} from './privacy-fixture.d1';
 import {createD1PrivacyReader} from '../../src/persistence/d1/privacy-reader';
 import {privacyCollections,privacySubject,type PrivacyInstallation} from '../../src/shared/privacy';
-import {digest} from '../../src/features/lti/store';
 let f:Awaited<ReturnType<typeof createD1PrivacyFixture>>,courseId:number,reader:ReturnType<typeof createD1PrivacyReader>;
 const installation:PrivacyInstallation={id:'school',ownerUserId:'installer',issuer:'https://lms.example',clientId:'client',deploymentId:'2',jwksUrl:'https://lms.example/jwks'};
 const execute=async(sql:string,args:unknown[]=[])=>{await f.database.prepare(sql).bind(...args).run();};
@@ -76,7 +76,7 @@ function beforeReadBatch(database:D1Database,hook:()=>Promise<void>):D1Database{
 }
 it('recomputes author identities when an owned course appears during scope preparation',async()=>{
  reader=createD1PrivacyReader(beforeReadBatch(f.database,async()=>{
-  const id=courseId+1000,at=new Date().toISOString(),s=await privacySubject(installation,'11'),qa=await digest(JSON.stringify(['lti-course-qa-v1',s.registrationId,s.subjectHash,id]));
+  const id=courseId+1000,at=new Date().toISOString(),s=await privacySubject(installation,'11'),qa=await sha256Hex(JSON.stringify(['lti-course-qa-v1',s.registrationId,s.subjectHash,id]));
   await execute("INSERT INTO video_courses(id,name,description,created_at,updated_at,user_id,display_order) VALUES(?,'New private course','',?,?,'owner',1)",[id,at,at]);
   await execute("INSERT INTO course_questions(id,course_id,title,body,lti_author_id) VALUES(?,?,'Own new question','Own new body',?)",[crypto.randomUUID(),id,qa]);
  }));

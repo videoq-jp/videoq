@@ -1,10 +1,10 @@
+import { LmsSyncError } from '../../../../application/lms-sync-error';
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { AppEnv } from "../../../../types/bindings";
 import { requireAuth, sessionMethod } from "../../../../middleware/auth";
 import { clientIp, enforceThrottles, throttledResponse } from "../../../../lib/rate-limit";
 import { ltiConfig, ltiMaterialsEnabled } from "../../../lti/config";
-import { LmsSyncError } from "../../resource";
 import { exchangeMoodlePairing, issueMoodlePairing, pairingExchangeSchema, pairingRequestSchema } from "./pairing";
 import { moodleManagementRequest } from '@videoq/trpc/moodle-management';
 import { managementContext } from './management-context';

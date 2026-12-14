@@ -1,6 +1,6 @@
+import { sha256Hex } from '../../src/shared/crypto';
 import {expect,it} from 'vitest';
 import {courseReport} from '../../src/features/lti/course-reports';
-import {digest} from '../../src/features/lti/store';
 import {createD1Fixture} from './d1-fixture';
 import {courseReportContract,seedReport,reportPeriod} from './contracts/course-report.contract';
 import {seedHistory} from './contracts/course-history.contract';
@@ -27,7 +27,7 @@ it('retries a D1 scope changed between preparation and the audit batch without s
   const scope=await seedReport(f);
   f.env.DB=beforeNextBatch(f.env.DB!,()=>f.execute('DELETE FROM video_course_members WHERE course_id=? AND video_id=?',[f.courseId,f.videoIds[1]]));
   expect((await courseReport(f.env,scope,reportPeriod)).totals.questions).toBe(0);
-  expect(await f.audits()).toEqual([{actorKey:expect.any(String),resourceCount:1,scopeHash:await digest(JSON.stringify([f.videoIds[0]]))}]);
+  expect(await f.audits()).toEqual([{actorKey:expect.any(String),resourceCount:1,scopeHash:await sha256Hex(JSON.stringify([f.videoIds[0]]))}]);
  }finally{await f.dispose();}
 });
 it('rejects D1 session revocation immediately before the audit batch',async()=>{

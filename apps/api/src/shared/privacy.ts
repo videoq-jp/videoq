@@ -1,8 +1,8 @@
+import { sha256Hex as digest } from './crypto';
 import { assertPrivacyRecovery as checkRecovery } from '../application/privacy-policy';
 import { asApiError } from './errors';
 import {z} from 'zod';
 import {lmsIdentity} from '../features/lms/contracts';
-import {digest} from '../features/lti/store';
 import { derivePrivacySubject } from '../application/subject-identity';
 import { privacyCollections } from '../domain/lms/privacy';
 import type { PrivacyInstallation, PrivacySubject } from '../domain/lms/privacy';

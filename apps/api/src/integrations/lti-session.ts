@@ -1,6 +1,7 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import type { LtiSessionDependencies } from '../features/lti/session-service';
 import { loginRecord, sessionRecord, verifyLaunch } from '../features/lti/protocol';
-import { consumeLogin, digest, putCredential, randomSecret, readCredential } from '../features/lti/store';
+import { consumeLogin, putCredential, readCredential } from '../features/lti/store';
 import { registrationFingerprint } from '../features/lti/session-authorization';
 import { courseAccessContext } from '../features/lti/course-access';
 import { getCourseWithMembers } from '../repositories/chat-repository';

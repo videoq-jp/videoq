@@ -1,9 +1,9 @@
+import { sha256Hex, randomSecret } from '../../../src/shared/crypto';
 import {managementContext} from '../../../src/features/lms/providers/moodle/management-context';
 import {features} from '../../../src/lib/deployment';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {provisionLmsInstallation,provisionLmsServiceInstallation,authenticateLmsInstallation,rotateLmsSyncToken,disconnectLmsInstallation,listActiveLmsInstallations} from '../../../src/repositories/lms-installation-repository';
 import {createMoodlePairingRepository} from '../../../src/persistence/factory';
-import {digest,randomSecret} from '../../../src/features/lti/store';
 import type {Bindings} from '../../../src/types/bindings';
 type Fixture={env:Bindings;execute:(sql:string,args?:unknown[])=>Promise<void>;count:(table:string)=>Promise<number>;hash:(id:string)=>Promise<string|null>;failDisconnect:()=>Promise<void>;dispose:()=>Promise<void>};
 export function lmsInstallationContract(name:string,setup:()=>Promise<Fixture>){
@@ -12,7 +12,7 @@ export function lmsInstallationContract(name:string,setup:()=>Promise<Fixture>){
   const registration=(id='school',ownerUserId='owner')=>({id,ownerUserId,name:'School',issuer:'https://lms.example',clientId:id,deploymentId:'2',authorizationUrl:'https://lms.example/authorize',jwksUrl:'https://lms.example/jwks'});
   const service={tokenEndpoint:'https://lms.example/token',endpoint:'https://lms.example/materials'};
   async function pending(){
-   const secret=randomSecret(),codeHash=await digest('moodle-pairing:'+secret),ownerKey=await digest('moodle-pairing-owner:owner'),receiptId=await digest('lti-materials-pairing:'+secret);
+   const secret=randomSecret(),codeHash=await sha256Hex('moodle-pairing:'+secret),ownerKey=await sha256Hex('moodle-pairing-owner:owner'),receiptId=await sha256Hex('lti-materials-pairing:'+secret);
    const repository=await createMoodlePairingRepository(f.env);
    await repository.issue({ownerUserId:'owner',codeHash,ownerKey,payload:{ownerUserId:'owner',moodleUrl:'https://lms.example',mode:'materials'},expiresAt:Date.now()+600_000});
    return {repository,codeHash,ownerKey,receiptId,input:{secret,issuer:'https://lms.example',clientId:'school',deploymentId:'2',mode:'materials' as const,materialsService:service}};
@@ -38,7 +38,7 @@ export function lmsInstallationContract(name:string,setup:()=>Promise<Fixture>){
   });
   it('provisions and authenticates with only hashed tokens and lists only active owned connections',async()=>{
    const created=await provisionLmsInstallation(f.env,registration());expect(created.token).toMatch(/^[a-f0-9]{64}$/);
-   expect(await f.hash('school')).toBe(await digest(created.token));expect(await f.hash('school')).not.toBe(created.token);
+   expect(await f.hash('school')).toBe(await sha256Hex(created.token));expect(await f.hash('school')).not.toBe(created.token);
    expect(await authenticateLmsInstallation(f.env,created.token)).toEqual({id:'school',issuer:'https://lms.example',clientId:'school',deploymentId:'2'});
    expect(await listActiveLmsInstallations(f.env,'owner')).toEqual([{id:'school',moodleUrl:'https://lms.example',active:true}]);
    expect(await listActiveLmsInstallations(f.env,'other')).toEqual([]);expect(await authenticateLmsInstallation({} as Bindings,'malformed')).toBeNull();

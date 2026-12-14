@@ -19,7 +19,7 @@ import { users, videos, chatLogs, videoCourses, videoCourseMembers, tags, videoT
 import { provisionLmsInstallation, authenticateLmsInstallation, rotateLmsSyncToken, disconnectLmsInstallation } from "../src/repositories/lms-installation-repository";
 import { getLmsResource } from "../src/repositories/lms-resource-repository";
 import { resolvedLtiConfig } from "../src/features/lti/registrations";
-import { resourceManifestSchema } from "../src/features/lms/resource";
+import { resourceManifestSchema } from '../src/features/lms/resource';
 import { lmsRoutes } from "../src/features/lms/routes";
 import { sweepMaterials } from '../src/features/lti/materials-sync';
 import { putCredential, recordScopeVideos, readCredential } from "../src/features/lti/store";

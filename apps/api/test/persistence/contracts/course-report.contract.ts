@@ -1,8 +1,8 @@
+import { sha256Hex } from '../../../src/shared/crypto';
 import { expectPersistenceFailure } from "../../helpers/persistence-error";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { courseReport } from "../../../src/features/lti/course-reports";
-import { digest } from "../../../src/features/lti/store";
-import { ltiSubjectKey } from "../../../src/features/lti/identity";
+import { ltiSubjectKey } from "../../../src/shared/lti-identity";
 import type { CourseReportScope } from "../../../src/persistence/contracts/course-report-repository";
 import type { HistoryFixture } from "./course-history.contract";
 export type ReportFixture = HistoryFixture & {
@@ -115,7 +115,7 @@ export function courseReportContract(
         {
           actorKey: await ltiSubjectKey(scope.sessionProof),
           resourceCount: 2,
-          scopeHash: await digest(JSON.stringify(f.videoIds)),
+          scopeHash: await sha256Hex(JSON.stringify(f.videoIds)),
         },
       ]);
     });

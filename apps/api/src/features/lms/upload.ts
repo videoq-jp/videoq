@@ -1,4 +1,4 @@
-import { LmsSyncError } from "./resource";
+import { LmsSyncError } from '../../application/lms-sync-error';
 
 /** Bound bytes as they arrive and retain the known length required by R2.put. */
 export function lmsUploadStream(body: ReadableStream<Uint8Array>, expected: number, signal?: AbortSignal): ReadableStream<Uint8Array> {
