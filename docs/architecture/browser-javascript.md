@@ -1,6 +1,6 @@
 # Browser JavaScript architecture
 
-Updated: 2026-12-05. Related: #1922–#1925.
+Updated: 2026-12-15. Related: #1922–#1925.
 
 ## Rendering and delivery
 
@@ -15,6 +15,20 @@ Cloudflare's `worker/index.ts` selects assets or the application shell and rewri
 localized SEO metadata. The on-premises web image serves `dist` through nginx,
 with an SPA fallback. API and health traffic are routed to the API service by the
 gateway. Neither web deployment needs a request-time Node renderer.
+
+The home page `/` (and `/en/`) is the exception to "public page = prerendered
+HTML". When a GET or HEAD request carries a Better Auth session cookie
+(`better-auth.session_token`, `__Secure-` prefixed in production), the Worker
+serves the application shell instead, so a signed-in visitor lands on the
+dashboard rather than the landing page. The response is `noindex`,
+`Cache-Control: private, no-store` and `Vary: Cookie`, and its `<html>` carries
+the fixed attribute `data-signed-in="1"`. That attribute is only a first-paint
+hint: `HomePage` shows the dashboard skeleton instead of the landing page while
+the session is verified, and falls back to the landing page if verification ends
+without a session (for example an expired cookie). The Worker checks only that
+the cookie exists; it makes no authorization decision, and the API remains
+authoritative. Requests without the cookie, including crawlers, still receive the
+prerendered landing page.
 
 Pricing is an application page: current plans, authentication and billing actions
 use the API. A prerendered page must not be interpreted as a live authorized
