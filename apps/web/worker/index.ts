@@ -27,6 +27,11 @@ function isHtml(response: Response): boolean {
   return (response.headers.get('content-type') ?? '').includes('text/html');
 }
 
+// Better Auth session cookie: `__Secure-` prefixed when served over HTTPS in production.
+function hasSessionCookie(request: Request): boolean {
+  return /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=[^;]/.test(request.headers.get('cookie') ?? '');
+}
+
 async function serve(request: Request, env: WebEnv): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
@@ -95,7 +100,13 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
   // HTMLRewriter cannot transform the bodyless response to HEAD. Render as GET;
   // the response wrapper below drops the body again.
   const assetRequest = request.method === 'HEAD' ? new Request(request, { method: 'GET' }) : request;
-  const isApp = !isPublicPath(path) && isNoindexPath(path) && isKnownPath(path);
+  // The static landing document has no session runtime. A signed-in visitor
+  // opening "/" directly (e.g. right after OAuth/magic-link sign-in) must get
+  // the SPA so HomeDashboard renders. Only the cookie's presence is checked;
+  // the app validates it, and an expired cookie falls back to the landing page.
+  const signedInHome = path === '/' && (request.method === 'GET' || request.method === 'HEAD') &&
+    hasSessionCookie(request);
+  const isApp = signedInHome || (!isPublicPath(path) && isNoindexPath(path) && isKnownPath(path));
   let response = isApp ? await shell() : await env.ASSETS.fetch(assetRequest);
   // Unknown paths answer 404 and the same React app renders the message. The
   // shell's own URL lands here too, so it cannot be indexed as a page.
@@ -109,7 +120,7 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
   }
 
   const copy = notFound ? NOT_FOUND_COPY[locale] : resolveFirstByteCopy(locale, path);
-  const robots = env.ENVIRONMENT !== 'production' || notFound || isNoindexPath(path)
+  const robots = env.ENVIRONMENT !== 'production' || notFound || signedInHome || isNoindexPath(path)
     ? 'noindex, nofollow' : 'index, follow';
   const canonical = absoluteUrl(path, locale);
   const alternates = hreflangEntries(path);
@@ -183,6 +194,8 @@ export default {
       if (env.VERSION?.id) response.headers.set("X-VideoQ-Release", env.VERSION.id);
       response.headers.set("X-VideoQ-Profile", "spa");
       response.headers.set("Cache-Control", "private, no-store");
+      // "/" is the landing page or the app depending on the session cookie.
+      if (/^\/(?:en\/)?$/.test(new URL(request.url).pathname)) response.headers.append("Vary", "Cookie");
       response.headers.delete("ETag");
       response.headers.delete("Last-Modified");
     }
