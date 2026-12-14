@@ -1,5 +1,17 @@
 import { workspaceConfig } from '../../eslint.shared.mjs'
 
+const featureFolders = [
+  'account', 'admin', 'billing', 'chat', 'classroom', 'course-history', 'course-memberships', 'course-reports',
+  'courses', 'evidence', 'health', 'lms', 'lti', 'maintenance', 'material-management', 'mcp', 'media',
+  'membership', 'qa', 'tags', 'tasks', 'teaching', 'videos', 'worker-internal',
+]
+const featureDependencies = {
+  classroom: ['lti', 'media'],
+  lms: ['lti'],
+  lti: ['chat', 'course-reports', 'maintenance', 'material-management'],
+  maintenance: ['tasks'],
+}
+
 const databaseImports = [
   'drizzle-orm', 'drizzle-orm/**', '@better-auth/drizzle-adapter', '@better-auth/drizzle-adapter/**', 'pg', 'pg/**', '@neondatabase/**',
   '@videoq-jp/langchainjs-cloudflare', '@videoq-jp/langchainjs-cloudflare/**', '@cloudflare/**',
@@ -155,4 +167,18 @@ export default [
       }],
     },
   },
+
+  // Feature folders are separate components. A feature may import another feature only where the
+  // edge is listed here; the same graph is declared in .ael/api.k (features_depend_one_way).
+  ...featureFolders.map(feature => ({
+    files: [`src/features/${feature}/**/*.ts`],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [{
+          regex: `^(?:(?:\\.\\./)+|(?:\\.\\./)*features/)(?:${featureFolders.filter(other => other !== feature && !(featureDependencies[feature] ?? []).includes(other)).join('|')})(?:/|$)`,
+          message: `features/${feature} must not import this feature. Allowed feature dependencies: ${(featureDependencies[feature] ?? []).join(', ') || 'none'}. Move shared code to shared, lib or application, or compose the features in integrations.`,
+        }],
+      }],
+    },
+  })),
 ]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transcriptPage } from "../src/features/lti/transcript";
-import { readServiceJson } from "../src/features/lti/materials-client";
+import { readServiceJson } from "../src/features/lms/connector-client";
 import { coursePermissionsSchema } from "../src/features/lti/course-permissions";
 
 describe("LTI transcript pagination", () => {

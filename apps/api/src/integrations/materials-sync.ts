@@ -9,7 +9,7 @@ import { getLmsResource, syncLmsResource } from '../repositories/lms-resource-re
 import { getR2ObjectSize, presignR2Put } from './media';
 import { processExternalTaskById } from '../lib/external-tasks';
 import { armMaintenance } from '../lib/task-scheduler';
-import { MaterialsClient } from '../features/lti/materials-client';
+import { MaterialsClient } from '../features/lms/connector-client';
 import type { Bindings } from '../types/bindings';
 
 function dependencies(env: Bindings): MaterialsSyncDependencies {

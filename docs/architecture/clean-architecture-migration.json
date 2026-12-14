@@ -1835,11 +1835,11 @@
       "apps/api/src/features/classroom/authorization.ts",
       "apps/api/src/features/classroom/client.ts",
       "apps/api/src/features/classroom/config.ts",
-      "apps/api/src/features/classroom/layout.ts",
+      "apps/api/src/features/lti/classroom-layout.ts",
       "apps/api/src/features/classroom/oauth.ts",
       "apps/api/src/features/classroom/repository.ts",
       "apps/api/src/features/classroom/routes.ts",
-      "apps/api/src/features/classroom/styles.ts",
+      "apps/api/src/features/lti/classroom-styles.ts",
       "apps/api/src/features/classroom/view.ts",
       "apps/api/src/features/classroom/workflow-service.ts",
       "apps/api/src/application/course-history-policy.ts",
@@ -1881,9 +1881,7 @@
       "apps/api/src/features/lms/privacy-authorization-service.ts",
       "apps/api/src/features/lms/privacy-data.ts",
       "apps/api/src/features/lms/privacy-routes.ts",
-      "apps/api/src/features/lms/provider-registry.ts",
       "apps/api/src/features/lms/providers/moodle/authority.ts",
-      "apps/api/src/features/lms/providers/moodle/contracts.ts",
       "apps/api/src/features/lms/providers/moodle/management-context.ts",
       "apps/api/src/features/lms/providers/moodle/pairing.ts",
       "apps/api/src/features/lms/providers/moodle/routes.ts",
@@ -1913,7 +1911,6 @@
       "apps/api/src/features/lti/management-routes.ts",
       "apps/api/src/features/lti/management-view.ts",
       "apps/api/src/features/lti/material-management.ts",
-      "apps/api/src/features/lti/materials-client.ts",
       "apps/api/src/features/lti/materials-sync.ts",
       "apps/api/src/features/lti/materials-view.ts",
       "apps/api/src/features/lti/operation-policy.ts",
@@ -7875,29 +7872,27 @@
         "apps/api/src/features/lms/material-state-key.ts",
         "apps/api/src/features/lms/native-session.ts",
         "apps/api/src/features/lms/privacy-routes.ts",
-        "apps/api/src/features/lms/provider-registry.ts",
+        "apps/api/src/shared/lms-contracts.ts",
         "apps/api/src/features/lms/providers/moodle/authority.ts",
         "apps/api/src/features/lms/providers/moodle/management-context.ts",
         "apps/api/src/features/lms/providers/moodle/pairing.ts",
         "apps/api/src/features/lms/providers/moodle/routes.ts",
         "apps/api/src/features/lms/resource.ts",
-        "apps/api/src/features/lms/installation.ts",
-        "apps/api/src/shared/lms-contracts.ts"
+        "apps/api/src/features/lms/installation.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/lms/authority.ts": "c8b6d5ba9da7733bdad363c19e3bccbc6517afb206864d9f2adbac061f3415b8",
+        "apps/api/src/features/lms/authority.ts": "662720db6e0b5f70cc9d4ab13254ee297cf52363f7e4fb2774748e794423f369",
         "apps/api/src/features/lms/connector-client.ts": "7519667e9b06b6d6e6ff56785c475b027288ee5b9aeeab22d98de62f9777bc94",
         "apps/api/src/features/lms/material-state-key.ts": "3247fcd603280c1826fe1034d2c37d9885c1bc57b3bf0d641532b2ec6c0e94b3",
         "apps/api/src/features/lms/native-session.ts": "0d69414197bd2a428396f4aa9d44c0612bd34e8ead7a446bffcd7bce4e21ac16",
         "apps/api/src/features/lms/privacy-routes.ts": "8d65a997df6c13efebb02ae897cad5b7edbc3f8521862c3aa48a99579a646c55",
-        "apps/api/src/features/lms/provider-registry.ts": "2a5f812f5e473dc1ee0657f27938c983d7bb1935a23bc36ebc1bcd135018cbb9",
+        "apps/api/src/shared/lms-contracts.ts": "4af0595220c5c5c498ba85b996cacbb1e1ad7872943fee9c5db8fbcd55fe4b1f",
         "apps/api/src/features/lms/providers/moodle/authority.ts": "0dca35fc7b78e0ecbcc16d9a9da53e5b70a8a34259dc50b53f8bcdb577adcf79",
         "apps/api/src/features/lms/providers/moodle/management-context.ts": "c22308c0a3c5d6c3d875cc18b1abc37c69436b0cab16aa4e1e1d369f07563ca7",
         "apps/api/src/features/lms/providers/moodle/pairing.ts": "a76092190777047ee44a23f3904794f177d3dfb53a9dfc73a750f0600d64862c",
         "apps/api/src/features/lms/providers/moodle/routes.ts": "88ca124ee524814762b546523988d3d50db60a912dfdae75a84bd4720b73a279",
         "apps/api/src/features/lms/resource.ts": "1548fb36aa689a8fccc2509e6c312afa2f822cf3d09255a573d45e58572d3b81",
-        "apps/api/src/features/lms/installation.ts": "ae5ca7905367cda021baeb860734a84b8a6bea274cbb07ddd0d876c02d9ebd9f",
-        "apps/api/src/shared/lms-contracts.ts": "c5c87f17ac9e62501d1ce1aa873d50f14f2c662aa1375d2869b3e4a78178e394"
+        "apps/api/src/features/lms/installation.ts": "ae5ca7905367cda021baeb860734a84b8a6bea274cbb07ddd0d876c02d9ebd9f"
       },
       "finding": "Provider selection, registered endpoint/deployment/access-proof requirements, bounded JSON/body decoding, OAuth client assertions and short token cache, context-bound remote receipts, canonical persisted state-key hashing, native session persistence delegation, privacy assertion ingress and pairing HTTP/origin/throttle/credential protections stay outer. Provider management and pairing decisions delegate to protected inner policies. Snapshot identity/count and source-kind/state coherence decisions now call pure policies; schemas retain shape/byte/endpoint/identity decoding and existing messages."
     },
@@ -7916,7 +7911,7 @@
         "apps/api/src/features/lms/pairing.ts",
         "apps/api/src/features/lms/privacy-auth.ts",
         "apps/api/src/features/lms/privacy-data.ts",
-        "apps/api/src/features/lms/providers/moodle/contracts.ts",
+        "apps/api/src/shared/lms-contracts.ts",
         "apps/api/src/features/lti/audit-retention.ts",
         "apps/api/src/features/lti/course-access.ts",
         "apps/api/src/features/lti/course-permissions.ts",
@@ -7926,7 +7921,7 @@
         "apps/api/src/features/lti/history.ts",
         "apps/api/src/shared/lti-identity.ts",
         "apps/api/src/features/lti/material-management.ts",
-        "apps/api/src/features/lti/materials-client.ts",
+        "apps/api/src/features/lms/connector-client.ts",
         "apps/api/src/features/lti/materials-sync.ts",
         "apps/api/src/features/lti/registrations.ts",
         "apps/api/src/features/lti/session-authorization.ts",
@@ -7946,7 +7941,7 @@
         "apps/api/src/features/lms/pairing.ts": "38f3234b66bd86d7b1aad5024a5d18cca2abbe70e99f04689bad821cf01f59a1",
         "apps/api/src/features/lms/privacy-auth.ts": "ee0ae3ff267d1f8b66ab4d03dcac5c1312ca106827959e0b29b7e721089a0e9b",
         "apps/api/src/features/lms/privacy-data.ts": "7e2eb431f4496d405a75a33caf30371cf4d09d5898526e9f2294f2961fbcb0f7",
-        "apps/api/src/features/lms/providers/moodle/contracts.ts": "b9479196828a976b5bb779bdb0e0a41866e257fc68957548948a500edb165333",
+        "apps/api/src/shared/lms-contracts.ts": "4af0595220c5c5c498ba85b996cacbb1e1ad7872943fee9c5db8fbcd55fe4b1f",
         "apps/api/src/features/lti/audit-retention.ts": "c4eaf67e9db86dead72e22f643ed0029da2d82b99a2c5b522f039429530e5990",
         "apps/api/src/features/lti/course-access.ts": "038f37a20dbd0062c119007e0e3176129b2f55c45779fae37de54a9bc91fa5e7",
         "apps/api/src/features/lti/course-permissions.ts": "61c0603556198afcab86d88399ed3ba0cd068379ceff33ecd647922722917ca3",
@@ -7956,7 +7951,7 @@
         "apps/api/src/features/lti/history.ts": "3ac921fa92c0dfbafe7cde6366d28071642ce3580a5889d298b4e1dc2e12e1d4",
         "apps/api/src/shared/lti-identity.ts": "64995000c2dc58519669f0f22e6f084652b93d4f9c061a3fa0237bb8dd647427",
         "apps/api/src/features/lti/material-management.ts": "ff4ff15e441b738d2ea89b3af5970296de1ae7f8c99a50957c42adaceb352859",
-        "apps/api/src/features/lti/materials-client.ts": "327c697ea0f1e6a055fcd56a14e2aafa439d57e809d0059af5c9b14f8f22f2e4",
+        "apps/api/src/features/lms/connector-client.ts": "851d372826907998f2d3d37ae5c06aae52ef5817265313255bdd96c7c60877fa",
         "apps/api/src/features/lti/materials-sync.ts": "f02de18b71e273455601c6481c74473adf7673e1d3d16de07c74792e84fbcea1",
         "apps/api/src/features/lti/registrations.ts": "1f836834108d4310a91d8787e4fd1424d51731bfaccaccf9b3f7d80db69b38b9",
         "apps/api/src/features/lti/session-authorization.ts": "cbc45cfbbaa816b49e14ae7a9d191d69bc76fbd1dd608f53931a24b94f74f5e6",
@@ -8067,7 +8062,7 @@
         "apps/api/src/features/lti/locale.ts",
         "apps/api/src/features/lti/course-history-view.ts",
         "apps/api/src/features/lti/view-styles.ts",
-        "apps/api/src/features/classroom/styles.ts"
+        "apps/api/src/features/lti/classroom-styles.ts"
       ],
       "source_sha256": {
         "apps/api/src/features/lti/course-history-client.ts": "df97ccdecffd0a010ae32ce8517eb4120d3b9249a902fc3027db8330169e4955",
@@ -8075,7 +8070,7 @@
         "apps/api/src/features/lti/locale.ts": "5ef99d48537619adcb45729494afc50c8aef2abfb481006aca7836b6ac3746c5",
         "apps/api/src/features/lti/course-history-view.ts": "c2aff21c9ce6fc24b520b286fe371175d48d714dcbef28c3eaf968984cc35800",
         "apps/api/src/features/lti/view-styles.ts": "bce432a1b6d58ca9ae811e9d45a874bd1af656af6c595f9ca6950140dfd8b033",
-        "apps/api/src/features/classroom/styles.ts": "c30515c502f8720b17d6db34ce0491e2b07b645996989bb5026d4bac36a4bda9"
+        "apps/api/src/features/lti/classroom-styles.ts": "c30515c502f8720b17d6db34ce0491e2b07b645996989bb5026d4bac36a4bda9"
       },
       "finding": "History scripts own DOM tabs, stale-response suppression, text rendering and CSV object URLs. Stream client decodes/normalizes SSE frames, renders indexed segments/sources and keeps feedback bearer references inside the API frame; availability controls are UI only and server capability checks remain authoritative. Locale parsing chooses supported presentation copy, including unverified launch hints only for UI. Styles modules were also AST-checked: all top-level exports are static string/template literals or concatenations of preceding static strings, with no calls or interpolation."
     },
@@ -8083,8 +8078,8 @@
       "scope": "Remaining LMS/Classroom browser presenters and frame clients",
       "role": "Current source-reviewed rendering, DOM state and browser protocol adaptation",
       "evidence": [
-        "apps/api/src/features/classroom/layout.ts",
         "apps/api/src/features/classroom/view.ts",
+        "apps/api/src/features/lti/classroom-layout.ts",
         "apps/api/src/features/lti/management-view.ts",
         "apps/api/src/features/lti/materials-view.ts",
         "apps/api/src/features/lti/personal-history-view.ts",
@@ -8094,15 +8089,15 @@
         "apps/api/src/features/lti/view.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/classroom/layout.ts": "987123e1f3d432b3bdc8d5c199140fe650c5b59e204bf3f736f602ade89f0063",
-        "apps/api/src/features/classroom/view.ts": "803490277ea3fe9f3fe0d0cbfc646d3f2ed2bcbf386b5c8c33946b2f32f2b90b",
+        "apps/api/src/features/lti/classroom-layout.ts": "579bc01f0acc22224a92d8d6b7519b97a50cdf6d4e5e2f31d735919ff86d4a49",
+        "apps/api/src/features/classroom/view.ts": "80726efc62005942f3f2900f932a1a4948c46b3da770bb5554f21d8c135963ba",
         "apps/api/src/features/lti/management-view.ts": "b525db134e648234c753c8ea92646ec644481a046fdb5e7608d0fa86e4ca1b28",
         "apps/api/src/features/lti/materials-view.ts": "49513c45d0c9a1c29da9acd932c65080588e4a9ed8b17295e8bac54b623b7a27",
         "apps/api/src/features/lti/personal-history-view.ts": "da3295561737719a44646e0a28397c0c88661579b294622d2b14b6878eadab8d",
         "apps/api/src/features/lti/qa-view.ts": "68a17336c6683ba23e163b411002ecd495974fd558ffaf2c4623da30f9042ccc",
         "apps/api/src/features/lti/report-view.ts": "cc429406480bdddf43497b5cd3cf3907781e68e8ddd462822da011007a64b621",
         "apps/api/src/features/lti/tag-view.ts": "410565e388f60c58ab862c4f281aa59e40a17a7268f83925631073daa1a4bb61",
-        "apps/api/src/features/lti/view.ts": "80fb1551b6b05ff6f9f5334f632634c01c509ae4f260f32d9c8f79fb64056720"
+        "apps/api/src/features/lti/view.ts": "b7a29ce4496322612b5a1f796c1368f15f224811634d2556d9c9db789feb531e"
       },
       "finding": "All nine modules read, including embedded scripts. Own literal-text rendering, accessible responsive tabs/player placement, popup/frame origin/channel binding, bearer/session storage, view availability from server capabilities, stale-response suppression, draft preservation, revision/operation-ID request encoding, bounded polling, HTTP paging and CSV/NDJSON downloads. Q&A edit/moderation and material/tag permissions are server-supplied display flags; every mutation/read is reauthorized by the protected server workflow/atomic persistence adapter. No browser-supplied account/role grants authority. No business quota, owner selection or source lifecycle transition remains here."
     },
@@ -10420,7 +10415,7 @@
         "apps/api/test/lti-view.test.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/lti/view.ts": "80fb1551b6b05ff6f9f5334f632634c01c509ae4f260f32d9c8f79fb64056720",
+        "apps/api/src/features/lti/view.ts": "b7a29ce4496322612b5a1f796c1368f15f224811634d2556d9c9db789feb531e",
         "apps/api/test/lti-view.test.ts": "fa1e21e5f3c56ced939620826890f25dc49e3a9e5f6407f0516ac227e1a15059"
       },
       "result": "Inspected question renderer and first two original browser scenarios. Real ego-browser operations reproduce proof/render/history/mobile/English behavior with current renderer and local HTTP fixture. No source changes; browser proof does not establish complete UI or full role audit."

@@ -1,5 +1,5 @@
-import { courseHistoryMarkup } from '../lti/course-history-view';
-import type { LtiLocale } from '../lti/locale';
+import { courseHistoryMarkup } from './course-history-view';
+import type { LtiLocale } from './locale';
 
 const copy = {
   ja: { videos: '動画一覧', assistant: 'AIアシスタント', details: '詳細', overview: '概要', qa: 'Q&A',

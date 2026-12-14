@@ -46,3 +46,10 @@ export const materialsAccessResponse = courseAuthorityResponse.extend({
   resources: z.array(authorityResource.extend({ externalId: lmsIdentity }).strict()).max(1000),
 }).strict();
 export type { CourseAuthorityResponse } from "../domain/lms/lms-authority";
+
+// The deployed legacy adapter name is part of the existing registration format.
+export const moodleAuthorityKind = 'moodle' as const;
+export const moodleAuthoritySchema = z.literal(moodleAuthorityKind);
+// Existing token-based installations predate the common connector service.
+export const defaultLegacyAuthority = moodleAuthorityKind;
+export const legacyAuthoritySchema = moodleAuthoritySchema;
