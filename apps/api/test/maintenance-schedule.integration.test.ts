@@ -320,25 +320,25 @@ describeWithPostgres("next maintenance wakeup on PostgreSQL", () => {
     afterEach(async () => { await admin.query(`TRUNCATE ${quotedSchema}.lms_installations, ${quotedSchema}.users`); });
 
     it("wakes a configured deployment for its next active materials synchronization", async () => {
-      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS), Date.now() + 4 * 60_000);
+      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv())), Date.now() + 4 * 60_000);
     });
     it("keeps an unconfigured deployment silent even if old connections remain", async () => {
       await expect(getNextMaintenanceWakeup(env, WINDOWS, ltiMaterialsEnabled(env))).resolves.toEqual({ nextAt: null, nextFutureAt: null });
     });
     it.each(["LTI_TOOL_KEYS", "LTI_CONFIG", "USE_S3_STORAGE"] as const)("stops wakeups when %s is removed", async key => {
-      await expect(getNextMaintenanceWakeup({ ...enabledEnv(), [key]: undefined }, WINDOWS)).resolves.toEqual({ nextAt: null, nextFutureAt: null });
+      await expect(getNextMaintenanceWakeup({ ...enabledEnv(), [key]: undefined }, WINDOWS, ltiMaterialsEnabled({ ...enabledEnv(), [key]: undefined }))).resolves.toEqual({ nextAt: null, nextFutureAt: null });
     });
     it.each(["is_active=false", "deactivated_at=now()", "banned=true", "banned=true,ban_expires=now()+interval '1 day'"])("keeps the installation scheduled independently of installer state %s", async change => {
       await admin.query(`UPDATE ${quotedSchema}.users SET ${change}`);
-      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS), Date.now() + 4 * 60_000);
+      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv())), Date.now() + 4 * 60_000);
     });
     it.each(["active=false", "materials_service=NULL"])("ignores a connection with %s", async change => {
       await admin.query(`UPDATE ${quotedSchema}.lms_installations SET ${change}`);
-      await expect(getNextMaintenanceWakeup(enabledEnv(), WINDOWS)).resolves.toEqual({ nextAt: null, nextFutureAt: null });
+      await expect(getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv()))).resolves.toEqual({ nextAt: null, nextFutureAt: null });
     });
     it("allows an owner again once a timed ban expires", async () => {
       await admin.query(`UPDATE ${quotedSchema}.users SET banned=true,ban_expires=now()-interval '1 minute'`);
-      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS), Date.now() + 4 * 60_000);
+      expectFutureWakeup(await getNextMaintenanceWakeup(enabledEnv(), WINDOWS, ltiMaterialsEnabled(enabledEnv())), Date.now() + 4 * 60_000);
     });
   });
 });
