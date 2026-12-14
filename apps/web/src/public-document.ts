@@ -1,6 +1,7 @@
 import { initializeDocumentLogout } from './lib/document-logout';
 import { LANDING_PLACEMENTS } from './lib/landingEvents';
 import { startLandingVisit, trackLandingEvent } from './lib/landingAnalytics';
+import { initPricing } from './pricing-island-dom';
 
 // Preserve the existing saved-language behavior without hydrating the document.
 try {
@@ -130,6 +131,7 @@ if (header) {
 }
 
 initializeDocumentLogout(document);
+initPricing(document);
 
 syncLocaleLinks();
 for (const event of ['hashchange', 'popstate', 'pageshow']) window.addEventListener(event, syncLocaleLinks);
