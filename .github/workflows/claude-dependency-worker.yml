@@ -65,7 +65,7 @@ jobs:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
       - uses: ./.github/actions/setup-claude-sandbox
-      - uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
         id: authentication
         env:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
@@ -203,7 +203,7 @@ jobs:
           fi
       - name: Repair with Claude subscription (read-only GitHub access)
         id: claude
-        uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1
         env:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
         with:
