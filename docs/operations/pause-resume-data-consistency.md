@@ -36,7 +36,7 @@ Stripe の行（自動再送の最長 3 日、手動再送の 15 日・30 日、
 - **推論（実行して確かめていない）**: 上のコードから、停止中も、すでにキューにあるメッセージは処理されると考えられる。
 - **事実**: account の consumer は `delete_account_data` を `runBackgroundJob` で直接実行する（`queue.ts` 16 行）。search 系は Workflow へ引き渡してから ack する（同 18〜30 行）。
 - **推論（実行して確かめていない）**: 停止中でも、キューに入っていたアカウント削除は DB を書き換えうる。
-- **事実**: `search-index.ts` に停止の確認はない。生成が変わった場合は `INDEX_SOURCE_CHANGED` で何もしない扱いになる（122 行）。
+- **事実**: `search-index.ts` に停止の確認はない。生成（generation）が変わった場合の扱いは 2 通りある。実行の開始時に変わっていれば、後始末（`superseded-job-cleanup`）をして何もせず戻る（103〜106 行）。実行の途中（lease の更新時）に変わると、再試行しないエラー `INDEX_SOURCE_CHANGED` で失敗する（122 行）。
 - **推論（実行して確かめていない）**: 作成済みの Workflow インスタンスは、停止中も動き続けると考えられる。
 - **事実**: `apps/api/src/index.ts` のチャット振り分けと、`apps/api/src/durable-objects/chat-execution.ts` 14 行、`apps/api/src/durable-objects/task-scheduler.ts` 49・70 行は停止を見ている（alarm は 60 秒後に再設定）。
 - **事実**: Lambda 側の consumer が現行かは `infra/variables.tf` の `cloudflare_background_jobs_enabled`（既定 false、`infra/worker_groups.tf` 5 行で Lambda グループの有無を切り替える）で決まる。本番でどちらの値かは tfvars を確認していないため、**未確認**。停止前に現行のバックエンドを確認する。
