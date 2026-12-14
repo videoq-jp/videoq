@@ -66,7 +66,8 @@ export function initPricing(root: Document, deps: PricingDeps = {}): void {
       for (const name of ACTIONS) {
         const control = section.querySelector<HTMLElement>(`[data-action="${name}"]`)!;
         control.hidden = name !== active;
-        if (name === 'checkout' || name === 'portal-manage' || name === 'portal-change') (control as HTMLButtonElement).disabled = pending;
+        if (name === 'checkout') (control as HTMLButtonElement).disabled = pending || !plan.lookup_key;
+        if (name === 'portal-manage' || name === 'portal-change') (control as HTMLButtonElement).disabled = pending;
         if (name === 'signup') (control as HTMLAnchorElement).href = signupHref(plan, locale, interval);
       }
     }
@@ -122,10 +123,12 @@ export function initPricing(root: Document, deps: PricingDeps = {}): void {
     }
     pending = false; render();
   };
-  // Restoring a page from the back-forward cache must not keep a stale selection (see public-document.ts).
-  window.addEventListener('pageshow', () => {
+  // Restoring a page from the back-forward cache must not keep a stale selection or plan.
+  window.addEventListener('pageshow', event => {
     const selected = radios.find(radio => radio.checked);
     if (selected && selected.value !== interval) { interval = selected.value === 'year' ? 'year' : 'month'; render(); }
+    // A restored page may predate a purchase made on another page: read the account again.
+    if (event.persisted) void loadAccount();
   });
 
   render();

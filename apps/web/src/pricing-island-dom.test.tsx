@@ -156,3 +156,26 @@ it('treats a failed session lookup as signed out, without an error', async () =>
   await waitFor(() => expect(shown('basic', 'signup')).toBe(true));
   expect(document.querySelector<HTMLElement>('[data-pricing-error]')!.hidden).toBe(true);
 });
+
+it('disables the subscribe button for a plan without a lookup key', async () => {
+  const noKey = catalog.map(item => item.code === 'basic' ? { ...item, lookup_key: null } : item);
+  const { assign } = await setup({ session, plans: () => trpc(noKey) });
+  await ready();
+  await waitFor(() => expect(shown('basic', 'checkout')).toBe(true));
+  const button = card('basic').querySelector<HTMLButtonElement>('[data-action="checkout"]')!;
+  expect(button.disabled).toBe(true);
+  expect(card('pro').querySelector<HTMLButtonElement>('[data-action="checkout"]')!.disabled).toBe(false);
+  fireEvent.click(button);
+  expect(assign).not.toHaveBeenCalled();
+});
+
+it('reads the account again when the page is restored from the back-forward cache', async () => {
+  let plan = 'free';
+  await setup({ session, account: () => trpc({ plan_code: plan }) });
+  await ready();
+  await waitFor(() => expect(shown('basic', 'checkout')).toBe(true));
+  plan = 'basic';
+  fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
+  await waitFor(() => expect(shown('basic', 'portal-manage')).toBe(true));
+  expect(shown('free', 'portal-change')).toBe(true);
+});
