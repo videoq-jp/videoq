@@ -49,6 +49,7 @@ export async function buildPublicDocuments({ build, load, web, dist, bundle }) {
 
   const output = buildOutput(await build({
     configFile: false, root: web, publicDir: false, logLevel: 'error',
+    resolve: { alias },
     build: { outDir: dist, emptyOutDir: false, minify: true, rolldownOptions: { input: { public: resolve(web, 'src/public-document.ts') } } },
   }));
   const entry = publicEntryChunk(output);

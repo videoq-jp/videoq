@@ -1,6 +1,7 @@
 import { initializeDocumentLogout } from './lib/document-logout';
 import { LANDING_PLACEMENTS } from './lib/landingEvents';
 import { startLandingVisit, trackLandingEvent } from './lib/landingAnalytics';
+import { initPricing } from './pricing-island-dom';
 
 // Preserve the existing saved-language behavior without hydrating the document.
 try {
@@ -75,10 +76,11 @@ if (intervals) {
   intervals.addEventListener('change', event => {
     if (event.target instanceof HTMLInputElement && event.target.name === 'billing-interval') syncLinks(event.target.value);
   });
-  // Native radio selection, prices and purchase inputs work without this URL aid.
+  // Native radio selection, prices and purchase inputs work without this URL aid. The default
+  // (monthly, no ?interval) leaves the URL as the visitor wrote it.
   window.addEventListener('pageshow', () => {
     const selected = intervals.querySelector<HTMLInputElement>('input[name="billing-interval"]:checked');
-    if (selected) syncLinks(selected.value);
+    if (selected && (selected.value !== 'month' || new URL(location.href).searchParams.has('interval'))) syncLinks(selected.value);
   });
 }
 
@@ -130,6 +132,7 @@ if (header) {
 }
 
 initializeDocumentLogout(document);
+initPricing(document);
 
 syncLocaleLinks();
 for (const event of ['hashchange', 'popstate', 'pageshow']) window.addEventListener(event, syncLocaleLinks);

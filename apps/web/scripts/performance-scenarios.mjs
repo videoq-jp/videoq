@@ -24,9 +24,9 @@ export function performanceScenario(name, { web, repetitions = 3 }) {
     ] },
     pricing: { ...common, baseUrl: anonymous, path: '/pricing', ready: textReady('1,480'), interactions: [
       { name: 'toggle-yearly-and-monthly-pricing', run: async page => {
-        await page.click('loc=role:button[name="年額"]', { label: 'Show annual prices' });
+        await page.click('label:has-text("年額")', { label: 'Show annual prices' });
         await textReady('14,800')(page);
-        await page.click('loc=role:button[name="月額"]', { label: 'Show monthly prices' });
+        await page.click('label:has-text("月額")', { label: 'Show monthly prices' });
         await textReady('1,480')(page);
       } },
     ] },
