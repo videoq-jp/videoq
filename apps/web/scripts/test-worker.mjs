@@ -136,6 +136,29 @@ test('application routes start from the empty shell', async () => {
   }
 });
 
+test('signed-in visitors opening the home page get the app shell, anonymous ones the landing page', async () => {
+  for (const [path, cookie] of [
+    ['/', 'better-auth.session_token=abc.def'],
+    ['/en/', 'theme=dark; __Secure-better-auth.session_token=abc.def'],
+  ]) {
+    const response = await worker.fetch(path, { headers: { cookie } });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('vary') ?? '', /cookie/i, path);
+    const html = await response.text();
+    assert.match(html, /<div id="root"><\/div>/, path);
+    assert.match(html, /name="robots" content="noindex, nofollow"/, path);
+  }
+  // No cookie, an empty value, or an unrelated cookie keeps the static landing page.
+  for (const cookie of [undefined, 'better-auth.session_token=', 'xbetter-auth.session_token=abc', 'theme=dark']) {
+    const response = await worker.fetch('/', cookie ? { headers: { cookie } } : undefined);
+    assert.match(response.headers.get('vary') ?? '', /cookie/i, String(cookie));
+    assert.doesNotMatch(await response.text(), /<div id="root"><\/div>/, String(cookie));
+  }
+  // Only GET/HEAD of "/" switch; other pages are unaffected.
+  const post = await worker.fetch('/pricing', { headers: { cookie: 'better-auth.session_token=abc' } });
+  assert.match(await post.text(), /料金/);
+});
+
 test('unknown paths answer 404 with noindex, and the shell has no URL of its own', async () => {
   for (const path of ['/no-such-page', '/en/no-such-page', '/guides/unknown', '/en/guides/unknown', '/a/b/c', '/app-shell']) {
     const response = await worker.fetch(path);
