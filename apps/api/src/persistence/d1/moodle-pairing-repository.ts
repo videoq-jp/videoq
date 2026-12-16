@@ -248,7 +248,7 @@ export function createD1MoodlePairingRepository(
       const challenge = canReplay
         ? receipt!.codeChallenge
         : payload!.codeChallenge;
-      await requireProof(challenge, input.codeVerifier);
+      await requireProof(challenge, input.codeVerifier, input.mode);
       const ownerId = payload?.ownerUserId ?? null,
         ownerKey = ownerId
           ? await digest("moodle-pairing-owner:" + ownerId)

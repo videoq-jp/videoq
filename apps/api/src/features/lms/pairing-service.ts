@@ -21,6 +21,9 @@ export function createMoodlePairingService(deps: MoodlePairingDependencies) {
       if (codeChallenge !== undefined && (mode !== 'materials' || !/^[A-Za-z0-9_-]{43}$/.test(codeChallenge))) {
         throw new ApplicationError('forbidden', 'LTI_MATERIALS_DISABLED', 'LTI_MATERIALS_DISABLED');
       }
+      if (mode === 'materials' && codeChallenge === undefined) {
+        throw new ApplicationError('validation', 'PAIRING_PROOF_REQUIRED', 'A PKCE code challenge is required');
+      }
       const secret = deps.randomSecret();
       const expiresAt = pairingExpiry(deps.now());
       await deps.repository.issue({

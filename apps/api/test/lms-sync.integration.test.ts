@@ -33,6 +33,9 @@ vi.mock("../src/lib/external-tasks", async original => ({
   ...await original<typeof import("../src/lib/external-tasks")>(), processExternalTaskById: vi.fn(),
 }));
 
+// `materials` pairing requires a PKCE proof: issue with this challenge and redeem with the verifier.
+const PAIRING_VERIFIER = "integration-pairing-verifier-" + "a".repeat(32);
+const PAIRING_CHALLENGE = createHash("sha256").update(PAIRING_VERIFIER).digest("base64url");
 const databaseUrl = process.env.LMS_TEST_DATABASE_URL;
 const describePostgres = databaseUrl ? describe : describe.skip;
 const manifest = (generation = 1, overrides = {}) => resourceManifestSchema.parse({
@@ -254,12 +257,12 @@ describePostgres("Moodle synchronization using existing VideoQ accounts", () => 
     expect(listing.status).toBe(200);
     expect((await pool.query("SELECT count(*)::int AS n FROM lti_tool_keys")).rows[0].n).toBe(0);
     const anonymous = await app.request("https://api.example/api/lms/pairing", { method: "POST",
-      headers: { Origin: "https://api.example", "Content-Type": "application/json" }, body: JSON.stringify({ moodleUrl: registration.issuer }) }, automatic);
+      headers: { Origin: "https://api.example", "Content-Type": "application/json" }, body: JSON.stringify({ moodleUrl: registration.issuer, codeChallenge: PAIRING_CHALLENGE }) }, automatic);
     expect(anonymous.status).toBe(401);
     expect((await pool.query("SELECT count(*)::int AS n FROM lti_tool_keys")).rows[0].n).toBe(0);
     const issued = await app.request("http://localhost/api/lms/pairing", { method: "POST",
       headers: { "X-VideoQ-Test-User-Id": "account-a", Origin: "https://api.example", "Content-Type": "application/json" },
-      body: JSON.stringify({ moodleUrl: registration.issuer }) }, automatic);
+      body: JSON.stringify({ moodleUrl: registration.issuer, codeChallenge: PAIRING_CHALLENGE }) }, automatic);
     expect(issued.status).toBe(200);
     const pairing = await issued.json<{ code: string }>();
     expect(pairing.code).toMatch(/^VIDEOQ2\./);
@@ -277,7 +280,7 @@ describePostgres("Moodle synchronization using existing VideoQ accounts", () => 
     const verified = await jwtVerify(assertion, createLocalJWKSet(jwks), { issuer: "client", audience: registration.issuer + "/token", algorithms: ["RS256"] });
     expect(verified.payload.sub).toBe("client");
     const connected = await exchangeMoodlePairing(automatic, { secret: JSON.parse(atob(pairing.code.slice(8))).secret,
-      issuer: registration.issuer, clientId: "automatic-client", deploymentId: "7", mode: "materials",
+      issuer: registration.issuer, clientId: "automatic-client", deploymentId: "7", mode: "materials", codeVerifier: PAIRING_VERIFIER,
       materialsService: { tokenEndpoint: registration.issuer + "/local/videoq/token.php", endpoint: registration.issuer + "/local/videoq/materials.php" } });
     expect(connected.toolOrigin).toBe("https://api.example");
     expect((await pool.query("SELECT sync_token_hash FROM lms_installations WHERE id=$1", [connected.installationId])).rows[0].sync_token_hash).toBeNull();
@@ -296,18 +299,18 @@ describePostgres("Moodle synchronization using existing VideoQ accounts", () => 
     try {
       const automatic = { ...automaticEnv(), DATABASE_POOL: replicas[0] };
       const codes = await Promise.all(Array.from({ length: 6 }, (_, index) => issueMoodlePairing({ ...automatic, DATABASE_POOL: replicas[index % 2] },
-        index % 2 ? "account-a" : "account-b", registration.issuer, "https://api.example")));
+        index % 2 ? "account-a" : "account-b", registration.issuer, "https://api.example", PAIRING_CHALLENGE)));
       expect(codes.every(code => code.code.startsWith("VIDEOQ2."))).toBe(true);
       expect((await pool.query("SELECT count(*)::int AS n FROM lti_tool_keys")).rows[0].n).toBe(1);
       const first = await toolJwks(automatic);
-      await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example");
+      await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
       expect(await toolJwks(automatic)).toEqual(first);
       for (const replica of replicas) expect(replica.totalCount).toBe(1);
     } finally { await Promise.all(replicas.map(replica => replica.end())); }
   });
 
   it("reuses persisted keys in a fresh process", async () => {
-    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example");
+    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
     const expected = await toolJwks(automatic);
     const url = new URL(databaseUrl!); url.searchParams.set("options", `-c search_path=${schema}`);
     const published = await new Promise<string>((resolve, reject) => {
@@ -323,7 +326,7 @@ describePostgres("Moodle synchronization using existing VideoQ accounts", () => 
   });
 
   it("preserves its identity when encrypted database state is restored", async () => {
-    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example");
+    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
     const expected = await toolJwks(automatic);
     const backup = (await pool.query("SELECT id,encrypted_key_ring,created_at FROM lti_tool_keys")).rows[0];
     await pool.query("DELETE FROM lti_tool_keys");
@@ -332,26 +335,26 @@ describePostgres("Moodle synchronization using existing VideoQ accounts", () => 
   });
 
   it("does not replace an existing identity when decryption fails", async () => {
-    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example");
+    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
     const before = (await pool.query("SELECT * FROM lti_tool_keys")).rows;
     const wrong = { ...automatic, USER_SECRET_ENCRYPTION_KEY: Buffer.alloc(32, 20).toString("base64url") };
     await expect(toolJwks(wrong)).rejects.toThrow("could not be loaded");
-    await expect(issueMoodlePairing(wrong, "account-a", registration.issuer, "https://api.example")).rejects.toThrow("initialization failed");
+    await expect(issueMoodlePairing(wrong, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE)).rejects.toThrow("initialization failed");
     expect((await pool.query("SELECT * FROM lti_tool_keys")).rows).toEqual(before);
     expect((await toolJwks(automatic)).keys).toHaveLength(1);
   });
 
   it("does not initialize keys for an inactive owner", async () => {
     const automatic = automaticEnv(); await pool.query("UPDATE users SET is_active=false WHERE id='account-a'");
-    await expect(issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example")).rejects.toThrow();
+    await expect(issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE)).rejects.toThrow();
     expect((await pool.query("SELECT count(*)::int AS n FROM lti_tool_keys")).rows[0].n).toBe(0);
   });
 
   it("retains the application identity when one owning account is deleted", async () => {
-    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example");
+    const automatic = automaticEnv(); await issueMoodlePairing(automatic, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
     const expected = await toolJwks(automatic);
     await pool.query("DELETE FROM users WHERE id='account-a'");
-    await issueMoodlePairing(automatic, "account-b", registration.issuer, "https://api.example");
+    await issueMoodlePairing(automatic, "account-b", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
     expect(await toolJwks(automatic)).toEqual(expected);
   });
 
@@ -486,10 +489,10 @@ describePostgres("Moodle synchronization using existing VideoQ accounts", () => 
     const serviceEnv = { ...env, USE_S3_STORAGE: "true", LTI_TOOL_KEYS: manualKeyRing,
       R2_ACCESS_KEY_ID: "fixture", R2_SECRET_ACCESS_KEY: "fixture", R2_S3_ENDPOINT: "https://storage.example",
       R2_BUCKET_NAME: "fixture", R2_S3_REGION: "auto" } as Bindings;
-    const pairing = await issueMoodlePairing(serviceEnv, "account-a", registration.issuer, "https://api.example");
+    const pairing = await issueMoodlePairing(serviceEnv, "account-a", registration.issuer, "https://api.example", PAIRING_CHALLENGE);
     expect(pairing.code.startsWith("VIDEOQ2.")).toBe(true);
     const { secret } = JSON.parse(atob(pairing.code.slice(8)));
-    const request = { secret, issuer: registration.issuer, clientId: registration.clientId, deploymentId: "7", mode: "materials" as const,
+    const request = { secret, issuer: registration.issuer, clientId: registration.clientId, deploymentId: "7", mode: "materials" as const, codeVerifier: PAIRING_VERIFIER,
       materialsService: { tokenEndpoint: registration.issuer + "/local/videoq/token.php", endpoint: registration.issuer + "/local/videoq/materials.php" } };
     const connected = await exchangeMoodlePairing(serviceEnv, request);
     expect(connected).toMatchObject({ installationId: grant.id, toolOrigin: "https://api.example",

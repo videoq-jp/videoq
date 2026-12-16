@@ -24,9 +24,11 @@ describe("schemas", () => {
     expect(materialsServiceSchema.safeParse({ tokenEndpoint: ok, endpoint: ok }).success).toBe(true);
     expect(materialsServiceSchema.safeParse({ tokenEndpoint: ok, endpoint: "https://10.0.0.1/x" }).success).toBe(false);
   });
-  it("pairing requests require a PKCE challenge", () => {
-    expect(pairingRequestSchema.safeParse({ moodleUrl: "https://moodle.example.com" }).success).toBe(false);
+  it("pairing requests validate the Moodle URL and any PKCE challenge (materials pairing requires one at issue time)", () => {
+    expect(pairingRequestSchema.safeParse({ moodleUrl: "https://moodle.example.com" }).success).toBe(true);
     expect(pairingRequestSchema.safeParse({ moodleUrl: "https://moodle.example.com", codeChallenge: "a".repeat(43) }).success).toBe(true);
+    expect(pairingRequestSchema.safeParse({ moodleUrl: "https://moodle.example.com", codeChallenge: "short" }).success).toBe(false);
+    expect(pairingRequestSchema.safeParse({ moodleUrl: "https://10.0.0.5", codeChallenge: "a".repeat(43) }).success).toBe(false);
   });
 });
 

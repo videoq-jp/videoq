@@ -28,7 +28,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
     await admin.query(`
       CREATE TABLE video_courses (id integer PRIMARY KEY, user_id text NOT NULL, share_slug varchar(64));
       CREATE UNIQUE INDEX video_courses_share_slug_ci_uniq ON video_courses (lower(share_slug)) WHERE share_slug IS NOT NULL;
-      INSERT INTO video_courses VALUES (1, 'owner', 'original-link'), (2, 'owner', 'TaKeN-LiNk'), (3, 'outsider', 'private-link');
+      INSERT INTO video_courses VALUES (1, 'owner', 'original-link'), (2, 'owner', 'AlReAdY-TaKeN-LiNk'), (3, 'outsider', 'private-link');
       CREATE TABLE share_updates (id integer);
       CREATE FUNCTION track_share_update() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN INSERT INTO share_updates VALUES (NEW.id); RETURN NEW; END;
@@ -46,23 +46,23 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
   it("normalizes and saves a link with one query and connection", async () => {
     const query = vi.spyOn(pg.Client.prototype, "query");
     const connect = vi.spyOn(pg.Client.prototype, "connect");
-    await expect(saveShareLink(env, 1, "owner", "  NEW-Link  ")).resolves.toEqual({ share_slug: "new-link" });
+    await expect(saveShareLink(env, 1, "owner", "  Brand-New-Link  ")).resolves.toEqual({ share_slug: "brand-new-link" });
     expect(query).toHaveBeenCalledTimes(1);
     expect(connect).toHaveBeenCalledTimes(1);
     query.mockRestore();
     expect((await admin.query("SELECT share_slug FROM video_courses WHERE id = 1")).rows)
-      .toEqual([{ share_slug: "new-link" }]);
-    await expect(saveShareLink(env, 1, "owner", "new-link")).resolves.toEqual({ share_slug: "new-link" });
+      .toEqual([{ share_slug: "brand-new-link" }]);
+    await expect(saveShareLink(env, 1, "owner", "brand-new-link")).resolves.toEqual({ share_slug: "brand-new-link" });
   });
 
   it("reports case-insensitive conflicts without replacing the existing link", async () => {
-    await expect(saveShareLink(env, 1, "owner", "taken-link")).resolves.toEqual({ conflict: SLUG_ALREADY_EXISTS_MESSAGE });
+    await expect(saveShareLink(env, 1, "owner", "already-taken-link")).resolves.toEqual({ conflict: SLUG_ALREADY_EXISTS_MESSAGE });
     expect((await admin.query("SELECT share_slug FROM video_courses WHERE id = 1")).rows)
       .toEqual([{ share_slug: "original-link" }]);
   });
 
   it.each([3, 99])("keeps missing or foreign course %s hidden even for invalid slugs", async id => {
-    for (const slug of ["new-link", "!"]) {
+    for (const slug of ["brand-new-link", "!"]) {
       await expect(saveShareLink(env, id, "owner", slug)).resolves.toEqual({ notFound: true });
     }
     await expect(clearShareLink(env, id, "owner")).resolves.toEqual({ notFound: true });
@@ -96,7 +96,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
 
   it.each([
     { initial: "original-link", next: null, expected: { notConfigured: true }, updates: 1 },
-    { initial: null, next: "new-link", expected: { ok: true }, updates: 2 },
+    { initial: null, next: "brand-new-link", expected: { ok: true }, updates: 2 },
   ])("uses the current link after a concurrent change from $initial to $next", async ({ initial, next, expected, updates }) => {
     await admin.query("UPDATE video_courses SET share_slug = $1 WHERE id = 1", [initial]);
     await admin.query("TRUNCATE share_updates");
@@ -138,7 +138,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
         ? "DELETE FROM video_courses WHERE id = 1"
         : "UPDATE video_courses SET user_id = 'outsider' WHERE id = 1");
       update = (operation === "save"
-        ? saveShareLink(env, 1, "owner", "new-link")
+        ? saveShareLink(env, 1, "owner", "brand-new-link")
         : clearShareLink(env, 1, "owner")).catch(error => error);
       await vi.waitFor(async () => {
         const result = await admin.query("SELECT 1 FROM pg_stat_activity WHERE application_name = $1 AND wait_event_type = 'Lock'", [schema]);
@@ -161,7 +161,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       BEGIN RAISE EXCEPTION 'update rejected'; END $$;
       CREATE TRIGGER reject_update BEFORE UPDATE ON video_courses FOR EACH ROW EXECUTE FUNCTION reject_update();
     `);
-    await expect(operation === "save" ? saveShareLink(env, 1, "owner", "new-link") : clearShareLink(env, 1, "owner")).rejects.toThrow();
+    await expect(operation === "save" ? saveShareLink(env, 1, "owner", "brand-new-link") : clearShareLink(env, 1, "owner")).rejects.toThrow();
     expect((await admin.query("SELECT share_slug FROM video_courses WHERE id = 1")).rows)
       .toEqual([{ share_slug: "original-link" }]);
     expect((await admin.query("SELECT id FROM share_updates")).rows).toEqual([]);
