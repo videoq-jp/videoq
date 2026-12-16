@@ -8,7 +8,7 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
     && cd "/tmp/ffmpeg-${FFMPEG_VERSION}" \
     && printf '%s\n' "--package-metadata='{\"type\":\"generic\",\"name\":\"ffmpeg\",\"version\":\"${FFMPEG_VERSION}\",\"vendor\":\"FFmpeg\",\"license\":\"LGPL-2.1-or-later\",\"sourceRepo\":\"https://git.ffmpeg.org/ffmpeg.git\"}'" > /tmp/ffmpeg-package.rsp \
     && ./configure --extra-ldflags=-Wl,@/tmp/ffmpeg-package.rsp --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-debug \
-       --disable-ffplay --disable-network --disable-demuxer=rtsp --disable-protocols \
+       --disable-ffplay --disable-network --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform --disable-demuxer=rtsp --disable-protocols \
        --enable-protocol=file,pipe --enable-libmp3lame --enable-zlib --disable-shared --enable-static --enable-small \
     && make -j2 && make install \
     && mkdir -p /opt/ffmpeg/share/doc \
@@ -16,6 +16,7 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
     && printf 'Source: https://ffmpeg.org/releases/ffmpeg-%s.tar.xz\nSHA256: %s\n' "$FFMPEG_VERSION" "$FFMPEG_SHA256" > /opt/ffmpeg/share/doc/source
 
 RUN test ! -e "/tmp/ffmpeg-${FFMPEG_VERSION}/libavformat/rtsp.o"
+RUN cd "/tmp/ffmpeg-${FFMPEG_VERSION}" && for o in libavfilter/f_drawgraph.o libavfilter/vf_v360.o libavfilter/vf_stereo3d.o libavfilter/avf_showfreqs.o libavfilter/avf_showvolume.o libavfilter/vf_removelogo.o libavfilter/vf_waveform.o libavfilter/af_headphone.o libavfilter/vf_dctdnoiz.o; do test -e "${o%.o}.c" && test ! -e "$o" || exit 1; done
 
 FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
 FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS dependencies

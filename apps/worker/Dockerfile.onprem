@@ -8,9 +8,9 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
     && cd "/tmp/ffmpeg-${FFMPEG_VERSION}" \
     && printf '%s\n' "--package-metadata='{\"type\":\"generic\",\"name\":\"ffmpeg\",\"version\":\"${FFMPEG_VERSION}\",\"vendor\":\"FFmpeg\",\"license\":\"LGPL-3.0-or-later\",\"sourceRepo\":\"https://git.ffmpeg.org/ffmpeg.git\"}'" > /tmp/ffmpeg-package.rsp \
     && ./configure --extra-ldflags=-Wl,@/tmp/ffmpeg-package.rsp --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-debug \
-       --disable-ffplay --disable-demuxer=rtsp,sdp,rtp --disable-muxer=rtsp,rtp,rtp_mpegts --disable-protocols \
+       --disable-ffplay --disable-demuxer=rtsp,sdp,rtp --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform --disable-muxer=rtsp,rtp,rtp_mpegts --disable-protocols \
        --enable-protocol=file,pipe,http,https,tcp,tls --enable-openssl --enable-libmp3lame --enable-version3 --enable-zlib --disable-shared --enable-static --enable-small \
-    && make -j2 && test ! -e libavformat/rtsp.o && make install \
+    && make -j2 && test ! -e libavformat/rtsp.o && for o in libavfilter/f_drawgraph.o libavfilter/vf_v360.o libavfilter/vf_stereo3d.o libavfilter/avf_showfreqs.o libavfilter/avf_showvolume.o libavfilter/vf_removelogo.o libavfilter/vf_waveform.o libavfilter/af_headphone.o libavfilter/vf_dctdnoiz.o; do test -e "${o%.o}.c" && test ! -e "$o" || exit 1; done && make install \
     && mkdir -p /opt/ffmpeg/share/doc \
     && cp COPYING.LGPLv3 /opt/ffmpeg/share/doc/LICENSE \
     && printf 'Source: https://ffmpeg.org/releases/ffmpeg-%s.tar.xz\nSHA256: %s\n' "$FFMPEG_VERSION" "$FFMPEG_SHA256" > /opt/ffmpeg/share/doc/source
