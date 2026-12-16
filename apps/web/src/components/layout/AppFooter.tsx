@@ -4,7 +4,12 @@ import { Link } from '@/lib/i18n';
 import { UtilityLink } from '@/components/ui/utility-link';
 import { AppFooterView } from './AppFooterView';
 
-export function AppFooter() {
+/**
+ * `showAuthLinks` hides login/signup for visitors who are already signed in.
+ * It defaults to true because the static public documents cannot know the
+ * session; only the app shell, which already reads it, passes a value.
+ */
+export function AppFooter({ showAuthLinks = true }: { showAuthLinks?: boolean }) {
   const { t } = useTranslation();
   return <AppFooterView tagline={t('layout.authBranding.tagline')} links={(
 <>
@@ -31,10 +36,10 @@ export function AppFooter() {
               <Link href="/legal">{t('legal.scta.shortTitle')}</Link>
             </UtilityLink></li>
             </>}
-            <li><UtilityLink asChild>
+            {showAuthLinks && <li><UtilityLink asChild>
               <Link href="/login">{t('auth.login.submit')}</Link>
-            </UtilityLink></li>
-            {features.publicSignup && <li><UtilityLink asChild>
+            </UtilityLink></li>}
+            {showAuthLinks && features.publicSignup && <li><UtilityLink asChild>
               <Link href="/signup">{t('auth.signup.submit')}</Link>
             </UtilityLink></li>}
 </>
