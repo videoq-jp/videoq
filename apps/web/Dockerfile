@@ -1,5 +1,5 @@
 # BEGIN shared OpenSSL security
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS openssl-security-base
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS openssl-security-base
 ARG OPENSSL_SECURITY_REFRESH=2026-12-05
 RUN test -n "$OPENSSL_SECURITY_REFRESH" && apk upgrade --no-cache zlib
 # Keep the stable BusyBox TLS client while using signed official OpenSSL packages.
