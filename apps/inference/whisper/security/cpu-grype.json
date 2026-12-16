@@ -1,4 +1,8 @@
 {
+  "vex": [
+    "apps/inference/whisper/security/ffmpeg-filters.openvex.json"
+  ],
+  "expiresAt": "2027-03-16T00:00:00Z",
   "requiredPackages": [
     {
       "name": "ffmpeg",

@@ -14,6 +14,12 @@ import wave
 
 VERSION = '9.1'
 SOURCE_SHA256 = '1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433'
+# FFmpeg 9.1 filters with unfixed heap writes (CVE-2026-151019/151021/151025/151029/151034/
+# 151035/151036/151040/151041/151042). The worker never builds them into a filter graph.
+DISABLED_FILTERS = ('adrawgraph', 'dctdnoiz', 'drawgraph', 'headphone', 'removelogo',
+                    'showfreqs', 'showvolume', 'stereo3d', 'v360', 'waveform')
+# Filters the media pipeline uses; removing them would break processing.
+REQUIRED_FILTERS = ('aresample', 'scale', 'select', 'settb')
 
 
 def require(condition, message):
@@ -25,7 +31,13 @@ def run(binary, *args, input=None):
     return subprocess.check_output([binary, '-hide_banner', '-v', 'error', *args], input=input, timeout=30)
 
 
-def check_inventory(protocols, demuxers, configuration, source, versions):
+def filter_names(filters):
+    """Names from `ffmpeg -filters` rows such as ` T.C select  V->V  Select video frames`."""
+    return {parts[1] for parts in (line.split() for line in filters.splitlines())
+            if len(parts) >= 3 and '->' in parts[2]}
+
+
+def check_inventory(protocols, demuxers, configuration, source, versions, filters=None):
     enabled = {line.strip() for line in protocols.splitlines()}
     require(enabled <= {
         'Supported file protocols:', 'Input:', 'Output:', 'file', 'pipe', 'http', 'https', 'tcp', 'tls', ''
@@ -36,6 +48,10 @@ def check_inventory(protocols, demuxers, configuration, source, versions):
     flags = shlex.split(configuration)
     require('--disable-demuxer=rtsp,sdp,rtp' in flags and '--disable-muxer=rtsp,rtp,rtp_mpegts' in flags,
             'Missing bounded media build configuration')
+    require('--disable-filter=' + ','.join(DISABLED_FILTERS) in flags, 'Missing disabled-filter build configuration')
+    present = filter_names(filters or '')
+    require(set(REQUIRED_FILTERS) <= present, 'Missing required media filter')
+    require(not present & set(DISABLED_FILTERS), 'Filters with unfixed vulnerabilities must remain disabled')
     require('Source: https://ffmpeg.org/releases/ffmpeg-' + VERSION + '.tar.xz' in source
             and 'SHA256: ' + SOURCE_SHA256 in source, 'Unreviewed FFmpeg source')
     for binary in ['ffmpeg', 'ffprobe']:
@@ -103,8 +119,9 @@ def verify():
     protocols = subprocess.check_output(['ffmpeg', '-hide_banner', '-protocols'], text=True, timeout=30)
     demuxers = subprocess.check_output(['ffmpeg', '-hide_banner', '-demuxers'], text=True, timeout=30)
     configuration = subprocess.check_output(['ffmpeg', '-hide_banner', '-buildconf'], text=True, timeout=30)
+    filters = subprocess.check_output(['ffmpeg', '-hide_banner', '-filters'], text=True, timeout=30)
     source = Path('/usr/share/doc/videoq-ffmpeg/source').read_text()
-    check_inventory(protocols, demuxers, configuration, source, versions)
+    check_inventory(protocols, demuxers, configuration, source, versions, filters)
     binaries = {}
     for name in ['ffmpeg', 'ffprobe']:
         path = Path(shutil.which(name)).resolve()

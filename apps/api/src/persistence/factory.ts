@@ -93,19 +93,19 @@ export async function createExternalTaskRepository(env: Bindings): Promise<impor
   return createPostgresExternalTaskRepository(env);
 }
 
-export async function createMaintenanceRepository(env: Bindings, materialsEnabled: boolean): Promise<import("./contracts/maintenance-repository").MaintenanceRepository> {
+export async function createMaintenanceRepository(env: Bindings): Promise<import("./contracts/maintenance-repository").MaintenanceRepository> {
   if (persistenceBackend(env) === "d1") {
     if (!env.DB) throw new Error("D1 DB binding is required");
     const [{ createD1MaintenanceRepository }, embedding] = await Promise.all([
       import("./d1/maintenance-repository"), import("../lib/embedding-contract"),
     ]);
     const dimensions = embedding.embeddingDimensions(embedding.resolveEmbeddingConfig(env)) as 768 | 1536;
-    const repository = createD1MaintenanceRepository(env.DB, materialsEnabled, dimensions);
+    const repository = createD1MaintenanceRepository(env.DB, dimensions);
     const { policyMaintenanceWakeup } = await import("./d1/policy-wakeup");
     return { getNextWakeup: async windows => policyMaintenanceWakeup(env, await repository.getNextWakeup(windows)) };
   }
   const { createPostgresMaintenanceRepository } = await import("./postgres/maintenance-repository");
-  return createPostgresMaintenanceRepository(env, materialsEnabled);
+  return createPostgresMaintenanceRepository(env);
 }
 
 export async function createMediaRepository(env: Bindings): Promise<import("./contracts/media-repository").MediaRepository> {

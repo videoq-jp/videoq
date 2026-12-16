@@ -10,29 +10,44 @@ PATH = Path(__file__).resolve().parents[1] / 'security/verify_ffmpeg.py'
 spec = importlib.util.spec_from_file_location('gateway_ffmpeg_probe', PATH)
 probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
+VEX_PATH = 'apps/inference/whisper/security/ffmpeg-filters.openvex.json'
+DISABLED_FILTER_CVES = ['CVE-2026-151019', 'CVE-2026-151021', 'CVE-2026-151025', 'CVE-2026-151029', 'CVE-2026-151034',
+                        'CVE-2026-151035', 'CVE-2026-151036', 'CVE-2026-151040', 'CVE-2026-151041', 'CVE-2026-151042']
 
 
 def inventory():
     return {'protocols': 'Supported file protocols:\nInput:\nfile\npipe\nOutput:\nfile\npipe\n',
-            'demuxers': ' D wav WAV / WAVE', 'configuration': '--disable-network --disable-demuxer=rtsp',
+            'demuxers': ' D wav WAV / WAVE', 'configuration': '--disable-network --disable-demuxer=rtsp --disable-filter=' + ','.join(probe.DISABLED_FILTERS),
             'source': f'Source: https://ffmpeg.org/releases/ffmpeg-{probe.VERSION}.tar.xz\nSHA256: {probe.SOURCE_SHA256}\n',
-            'versions': {name: f'{name} version {probe.VERSION} Copyright' for name in ['ffmpeg', 'ffprobe']}}
+            'versions': {name: f'{name} version {probe.VERSION} Copyright' for name in ['ffmpeg', 'ffprobe']},
+            'filters': 'Filters:\n  T.. = Timeline support\n ------\n' + ''.join(
+                f' ... {name:<16} A->A       Filter\n' for name in probe.REQUIRED_FILTERS)}
 
 
 def test_gateway_build_probe_and_required_inventory_share_the_fixed_source_identity():
     docker = PATH.parents[1].joinpath('Dockerfile').read_text()
     assert f'ARG FFMPEG_VERSION={probe.VERSION}\n' in docker
     assert f'ARG FFMPEG_SHA256={probe.SOURCE_SHA256}\n' in docker
+    assert ' --disable-filter=' + ','.join(probe.DISABLED_FILTERS) + ' ' in docker
     assert tuple(map(int, probe.VERSION.split('.'))) >= (9, 1)
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('cpu-grype.json').read_text())
-    assert not policy.get('vex') and not policy.get('expiresAt')
+    assert policy['expiresAt'] == '2027-03-16T00:00:00Z'
+    assert policy['vex'] == [VEX_PATH]
+    statements = json.loads(PATH.parents[4].joinpath(VEX_PATH).read_text())['statements']
+    # The assessment covers exactly the filters the build removes, for this one version only.
+    assert sorted(s['vulnerability']['name'] for s in statements) == sorted(DISABLED_FILTER_CVES)
+    for statement in statements:
+        assert statement['products'] == [{'@id': 'pkg:generic/ffmpeg@' + probe.VERSION}]
+        assert (statement['status'], statement['justification']) == ('not_affected', 'vulnerable_code_not_present')
+        assert ' --disable-filter=' + ','.join(probe.DISABLED_FILTERS) + ', ' in statement['impact_statement']
     assert policy['requiredPackages'] == [{'name': 'ffmpeg', 'version': probe.VERSION, 'type': 'binary',
         'purl': 'pkg:generic/ffmpeg@' + probe.VERSION, 'foundBy': 'elf-binary-package-cataloger',
         'locations': ['/usr/local/bin/ffmpeg', '/usr/local/bin/ffprobe']}]
 
 
-@pytest.mark.parametrize('change', ['network_protocol', 'missing_protocol', 'rtsp', 'flags', 'source', 'version'])
+@pytest.mark.parametrize('change', ['network_protocol', 'missing_protocol', 'rtsp', 'flags', 'source', 'version',
+                                    'filter_flag', 'disabled_filter', 'required_filter', 'no_filters'])
 def test_network_capabilities_and_unreviewed_gateway_binaries_are_rejected(change):
     values = inventory()
     if change == 'network_protocol': values['protocols'] += 'https\n'
@@ -41,6 +56,10 @@ def test_network_capabilities_and_unreviewed_gateway_binaries_are_rejected(chang
     elif change == 'flags': values['configuration'] = '--enable-network --disable-demuxer=rtsp'
     elif change == 'source': values['source'] = values['source'].replace(probe.SOURCE_SHA256, '0' * 64)
     elif change == 'version': values['versions']['ffprobe'] = 'ffprobe version 9.0.2 Copyright'
+    elif change == 'filter_flag': values['configuration'] = values['configuration'].replace(',waveform', '')
+    elif change == 'disabled_filter': values['filters'] += ' T.. waveform         V->V       Video waveform monitor.\n'
+    elif change == 'required_filter': values['filters'] = values['filters'].replace(' dynaudnorm ', ' dynaudnormx ')
+    elif change == 'no_filters': del values['filters']
     with pytest.raises(RuntimeError):
         probe.check_inventory(**values)
 
