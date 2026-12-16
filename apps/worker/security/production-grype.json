@@ -1,8 +1,10 @@
 {
   "workerRuntimeProof": "worker-runtime-proof.json",
   "vex": [
-    "apps/worker/security/python-hashlib-backport.openvex.json"
+    "apps/worker/security/python-hashlib-backport.openvex.json",
+    "apps/worker/security/ffmpeg-filters-lambda.openvex.json"
   ],
+  "expiresAt": "2027-03-16T00:00:00Z",
   "requiredPackages": [
     {
       "name": "ffmpeg",

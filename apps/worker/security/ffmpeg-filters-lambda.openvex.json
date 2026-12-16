@@ -1,0 +1,139 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-lambda-ffmpeg-filters-2026-12-16",
+  "author": "VideoQ",
+  "timestamp": "2026-12-16T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151019"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the drawgraph and adrawgraph filter in FFmpeg libavfilter (libavfilter/f_drawgraph.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151021"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the v360 filter in FFmpeg libavfilter (libavfilter/vf_v360.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151025"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the stereo3d filter in FFmpeg libavfilter (libavfilter/vf_stereo3d.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151029"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the showfreqs filter in FFmpeg libavfilter (libavfilter/avf_showfreqs.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151034"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the showvolume filter in FFmpeg libavfilter (libavfilter/avf_showvolume.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151035"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the removelogo filter in FFmpeg libavfilter (libavfilter/vf_removelogo.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151036"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the waveform filter in FFmpeg libavfilter (libavfilter/vf_waveform.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151040"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the headphone filter in FFmpeg libavfilter (libavfilter/af_headphone.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151041"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the dctdnoiz filter in FFmpeg libavfilter (libavfilter/vf_dctdnoiz.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151042"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns the dctdnoiz filter in FFmpeg libavfilter (libavfilter/vf_dctdnoiz.c). The Lambda worker image ships the prebuilt FFmpeg 9.1 binary pinned in apps/worker/security/ffmpeg-lambda/pins.json, which still contains this filter, but VideoQ never runs it. Every ffmpeg command in apps/worker/worker_python uses a filter graph fixed in code (select, scale, settb and aresample only) and takes no filter text from users or media. Inputs are restricted by -format_whitelist mov,matroska,webm,avi,mpeg,mpegvideo,mpegts,m4v,mp3, so lavfi and movie-style inputs cannot build a filter graph. This assessment expires on 2027-03-16 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, other versions, other filters, changes to the worker's ffmpeg commands or unknown CVEs."
+    }
+  ]
+}

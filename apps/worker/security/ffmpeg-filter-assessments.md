@@ -36,7 +36,27 @@ How the assessment is enforced:
   filters and findings remain blocking. `grype.json` expires the assessment on
   2027-03-16 so it is revisited; upgrade FFmpeg and remove it once a fixed
   release exists.
-- The prebuilt Lambda worker binary keeps these filters and is not covered.
+- The prebuilt Lambda worker binary keeps these filters and is not covered by
+  this on-prem assessment. See the Lambda section below.
+
+## Lambda worker image
+
+The Lambda image ships the prebuilt FFmpeg 9.1 binary pinned in
+`ffmpeg-lambda/pins.json`, which still contains these filters.
+`ffmpeg-filters-lambda.openvex.json` marks the same CVEs as `not_affected`
+(`vulnerable_code_not_in_execute_path`), referenced from `candidate-grype.json`
+and `production-grype.json` with the same 2027-03-16 expiry:
+
+- Every ffmpeg command in `worker_python` uses a filter graph fixed in code
+  (`select`, `scale`, `settb`, `aresample`) and takes no filter text from users
+  or media.
+- Inputs are limited by `-format_whitelist`, so `lavfi` and movie-style inputs
+  cannot build a filter graph.
+- `tests/test_ffmpeg_runtime_probe.py` fails if worker code names any of these
+  filters, so a new command using them cannot keep this assessment silently.
+
+This is weaker than the on-prem build, where the code is absent. Replace the
+pinned binary with a fixed release as soon as one exists.
 
 Original scan evidence: CI run `49767349304`, job `153317141450`
 (`On-prem Validation / Lifecycle rehearsal`).

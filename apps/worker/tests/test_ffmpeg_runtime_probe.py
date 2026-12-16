@@ -52,6 +52,38 @@ def test_source_pin_matches_the_actual_build_and_excludes_the_affected_release()
     }]
 
 
+LAMBDA_VEX_PATH = 'apps/worker/security/ffmpeg-filters-lambda.openvex.json'
+
+
+def test_lambda_assessment_is_scoped_to_the_prebuilt_binary_and_expires():
+    root = PATH.parents[3]
+    statements = json.loads(root.joinpath(LAMBDA_VEX_PATH).read_text())['statements']
+    assert sorted(s['vulnerability']['name'] for s in statements) == sorted(DISABLED_FILTER_CVES)
+    for statement in statements:
+        assert statement['products'] == [{'@id': 'pkg:generic/ffmpeg@' + probe.VERSION}]
+        assert (statement['status'], statement['justification']) == ('not_affected', 'vulnerable_code_not_in_execute_path')
+    for name in ['candidate-grype.json', 'production-grype.json']:
+        policy = json.loads(PATH.with_name(name).read_text())
+        assert LAMBDA_VEX_PATH in policy['vex']
+        assert policy['expiresAt'] == '2027-03-16T00:00:00Z'
+    # The on-prem build removes the filters, so it must not rely on the weaker execute-path assessment.
+    assert LAMBDA_VEX_PATH not in json.loads(PATH.with_name('grype.json').read_text())['vex']
+
+
+def test_worker_code_never_names_a_filter_covered_by_the_execute_path_assessment():
+    """The Lambda assessment holds only while no worker command can build these filters."""
+    import re
+    worker = PATH.parents[1]
+    pattern = re.compile(r'\b(' + '|'.join(probe.DISABLED_FILTERS) + r')\b', re.IGNORECASE)
+    sources = [path for path in worker.rglob('*.py')
+               if not path.is_relative_to(worker / 'tests') and not path.is_relative_to(worker / 'security')
+               and '.venv' not in path.parts]
+    assert any(path.name == 'visual_frames.py' for path in sources)
+    hits = [f'{path.relative_to(worker)}:{number}' for path in sources
+            for number, line in enumerate(path.read_text().splitlines(), 1) if pattern.search(line)]
+    assert hits == []
+
+
 @pytest.mark.parametrize('change', ['extra_protocol', 'missing_protocol', 'rtsp', 'flags', 'source', 'version',
                                     'filter_flag', 'disabled_filter', 'required_filter', 'no_filters'])
 def test_incomplete_or_unreviewed_native_media_inventory_is_rejected(change):
