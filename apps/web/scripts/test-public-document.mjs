@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { htmlJavascript } from './javascript-budget.mjs';
 import { isStaticPublicDocument, publicDocumentTemplate, prerenderDocument } from './public-document.mjs';
 
-test('display documents exclude pricing, interactive demo and authenticated routes', () => {
-  for (const path of ['/', '/guides', '/guides/course-questions', '/terms', '/privacy', '/refund', '/legal']) {
+test('display documents include pricing and exclude the interactive demo and authenticated routes', () => {
+  for (const path of ['/', '/pricing', '/guides', '/guides/course-questions', '/terms', '/privacy', '/refund', '/legal']) {
     assert.equal(isStaticPublicDocument(path), true, path);
   }
-  for (const path of ['/pricing', '/try', '/library', '/login']) {
+  for (const path of ['/try', '/library', '/login']) {
     assert.equal(isStaticPublicDocument(path), false, path);
   }
 });

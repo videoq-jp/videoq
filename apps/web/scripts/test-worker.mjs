@@ -147,16 +147,61 @@ test('signed-in visitors opening the home page get the app shell, anonymous ones
     const html = await response.text();
     assert.match(html, /<div id="root"><\/div>/, path);
     assert.match(html, /name="robots" content="noindex, nofollow"/, path);
+    // Fixed hint for the first paint; never derived from the cookie value.
+    assert.match(html, /<html[^>]*\sdata-signed-in="1"/, path);
+    assert.doesNotMatch(html, /abc\.def/, path);
   }
   // No cookie, an empty value, or an unrelated cookie keeps the static landing page.
   for (const cookie of [undefined, 'better-auth.session_token=', 'xbetter-auth.session_token=abc', 'theme=dark']) {
     const response = await worker.fetch('/', cookie ? { headers: { cookie } } : undefined);
     assert.match(response.headers.get('vary') ?? '', /cookie/i, String(cookie));
-    assert.doesNotMatch(await response.text(), /<div id="root"><\/div>/, String(cookie));
+    const html = await response.text();
+    assert.doesNotMatch(html, /<div id="root"><\/div>/, String(cookie));
+    assert.doesNotMatch(html, /data-signed-in/, String(cookie));
   }
-  // Only GET/HEAD of "/" switch; other pages are unaffected.
-  const post = await worker.fetch('/pricing', { headers: { cookie: 'better-auth.session_token=abc' } });
-  assert.match(await post.text(), /料金/);
+  // Other public documents ignore the session cookie.
+  for (const path of ['/guides', '/terms', '/en/privacy', '/refund', '/legal']) {
+    const response = await worker.fetch(path, { headers: { cookie: 'better-auth.session_token=abc' } });
+    const html = await response.text();
+    assert.doesNotMatch(html, /<div id="root"><\/div>/, path);
+    assert.doesNotMatch(html, /data-signed-in/, path);
+  }
+});
+
+test('signed-in visitors opening pricing get the app shell, anonymous ones and crawlers the static document', async () => {
+  const cookies = ['better-auth.session_token=abc.def', 'theme=dark; __Secure-better-auth.session_token=abc.def'];
+  for (const path of ['/pricing', '/en/pricing']) {
+    for (const method of ['GET', 'HEAD']) {
+      for (const cookie of cookies) {
+        const response = await worker.fetch(path, { method, headers: { cookie } });
+        const label = `${method} ${path} ${cookie}`;
+        assert.equal(response.status, 200, label);
+        assert.match(response.headers.get('vary') ?? '', /cookie/i, label);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store', label);
+        if (method === 'HEAD') { assert.equal(await response.text(), '', label); continue; }
+        const html = await response.text();
+        assert.match(html, /<div id="root"><\/div>/, label);
+        assert.doesNotMatch(html, /data-pricing-cards/, label);
+        // Stays indexable and carries no first-paint hint (that is only for "/").
+        assert.match(html, /name="robots" content="index, follow"/, label);
+        assert.doesNotMatch(html, /data-signed-in/, label);
+        assert.doesNotMatch(html, /abc\.def/, label);
+      }
+    }
+    // No cookie, an empty value, or an unrelated cookie keeps the static document.
+    for (const cookie of [undefined, 'better-auth.session_token=', 'xbetter-auth.session_token=abc', 'theme=dark']) {
+      const response = await worker.fetch(path, cookie ? { headers: { cookie } } : undefined);
+      const label = `${path} ${String(cookie)}`;
+      assert.match(response.headers.get('vary') ?? '', /cookie/i, label);
+      const html = await response.text();
+      assert.doesNotMatch(html, /<div id="root"><\/div>/, label);
+      assert.match(html, /data-pricing-cards/, label);
+      assert.match(html, /name="robots" content="index, follow"/, label);
+    }
+  }
+  // Only GET/HEAD switch; a POST with a cookie is not served the shell.
+  const post = await worker.fetch('/pricing', { method: 'POST', headers: { cookie: 'better-auth.session_token=abc' } });
+  assert.doesNotMatch(await post.text(), /<div id="root"><\/div>/);
 });
 
 test('unknown paths answer 404 with noindex, and the shell has no URL of its own', async () => {

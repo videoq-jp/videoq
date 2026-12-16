@@ -104,9 +104,16 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
   // opening "/" directly (e.g. right after OAuth/magic-link sign-in) must get
   // the SPA so HomeDashboard renders. Only the cookie's presence is checked;
   // the app validates it, and an expired cookie falls back to the landing page.
-  const signedInHome = path === '/' && (request.method === 'GET' || request.method === 'HEAD') &&
-    hasSessionCookie(request);
-  const isApp = signedInHome || (!isPublicPath(path) && isNoindexPath(path) && isKnownPath(path));
+  const readsSession = request.method === 'GET' || request.method === 'HEAD';
+  const signedInHome = path === '/' && readsSession && hasSessionCookie(request);
+  // The static pricing document renders the signed-out header and has no app
+  // navigation. A signed-in visitor gets the SPA, whose PricingPage keeps the
+  // account-aware header and sign-out. Anonymous visitors and crawlers (no
+  // cookie) still receive the static document. Unlike "/", this carries no
+  // noindex or first-paint hint: the page stays indexable and PricingPage
+  // does not read the hint.
+  const signedInPricing = path === '/pricing' && readsSession && hasSessionCookie(request);
+  const isApp = signedInHome || signedInPricing || (!isPublicPath(path) && isNoindexPath(path) && isKnownPath(path));
   let response = isApp ? await shell() : await env.ASSETS.fetch(assetRequest);
   // Unknown paths answer 404 and the same React app renders the message. The
   // shell's own URL lands here too, so it cannot be indexed as a page.
@@ -129,6 +136,9 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
     .on('html', {
       element(el) {
         el.setAttribute('lang', locale);
+        // Fixed value only, never derived from the cookie. A rendering hint for
+        // the SPA's first paint, not an authentication decision.
+        if (signedInHome) el.setAttribute('data-signed-in', '1');
       },
     })
     .on('title', {
@@ -194,8 +204,8 @@ export default {
       if (env.VERSION?.id) response.headers.set("X-VideoQ-Release", env.VERSION.id);
       response.headers.set("X-VideoQ-Profile", "spa");
       response.headers.set("Cache-Control", "private, no-store");
-      // "/" is the landing page or the app depending on the session cookie.
-      if (/^\/(?:en\/)?$/.test(new URL(request.url).pathname)) response.headers.append("Vary", "Cookie");
+      // "/" and "/pricing" are the static document or the app depending on the session cookie.
+      if (/^\/(?:en\/)?(?:pricing)?$/.test(new URL(request.url).pathname)) response.headers.append("Vary", "Cookie");
       response.headers.delete("ETag");
       response.headers.delete("Last-Modified");
     }
