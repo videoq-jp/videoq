@@ -1,5 +1,6 @@
 import { textValueSchema } from '@videoq/trpc/text-value';
 import { z } from 'zod';
+import { isPublicHttpsUrl } from './public-https-url';
 
 /** Connector identities are opaque. Never coerce, trim or case-fold a subject. */
 export const lmsIdentity = textValueSchema.min(1).max(255);
@@ -9,7 +10,7 @@ export const sourceRevision = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/
 
 const httpsEndpoint = z.url().max(2048).refine(value => {
   const url = new URL(value);
-  return url.protocol === 'https:' && !url.username && !url.password && !url.hash;
+  return url.protocol === 'https:' && !url.username && !url.password && !url.hash && isPublicHttpsUrl(value);
 });
 export const materialsServiceSchema = z.object({ tokenEndpoint: httpsEndpoint, endpoint: httpsEndpoint }).strict();
 export type { MaterialsService } from "../domain/lms/lti-registration";

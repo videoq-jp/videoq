@@ -39,7 +39,7 @@ it('requires live code, owner and pointer without replay or connection conflict'
 
 it('checks optional proof without hashing missing or malformed proof', async () => {
   const derive = vi.fn(async () => 'challenge');
-  expect(await pairingProofMatches(undefined, undefined, derive)).toBe(true);
+  expect(await pairingProofMatches(undefined, undefined, derive)).toBe(false);
   expect(await pairingProofMatches(undefined, 'verifier', derive)).toBe(false);
   expect(await pairingProofMatches(1, 'verifier', derive)).toBe(false);
   expect(await pairingProofMatches('challenge', '', derive)).toBe(false);

@@ -1,5 +1,6 @@
 import { ltiMaterialsEnabled } from '../../../src/features/lti/config';
 import { sha256Hex, randomSecret } from '../../../src/shared/crypto';
+import { pairingCodeChallenge } from '../../../src/shared/moodle-pairing-policy';
 import {managementContext} from '../../../src/features/lms/providers/moodle/management-context';
 import {features} from '../../../src/lib/deployment';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
@@ -12,11 +13,12 @@ export function lmsInstallationContract(name:string,setup:()=>Promise<Fixture>){
   let f:Fixture;beforeEach(async()=>{f=await setup();});afterEach(async()=>{await f?.dispose();});
   const registration=(id='school',ownerUserId='owner')=>({id,ownerUserId,name:'School',issuer:'https://lms.example',clientId:id,deploymentId:'2',authorizationUrl:'https://lms.example/authorize',jwksUrl:'https://lms.example/jwks'});
   const service={tokenEndpoint:'https://lms.example/token',endpoint:'https://lms.example/materials'};
+  const verifier='v'.repeat(43);
   async function pending(){
    const secret=randomSecret(),codeHash=await sha256Hex('moodle-pairing:'+secret),ownerKey=await sha256Hex('moodle-pairing-owner:owner'),receiptId=await sha256Hex('lti-materials-pairing:'+secret);
    const repository=await createMoodlePairingRepository(f.env,ltiMaterialsEnabled(f.env));
-   await repository.issue({ownerUserId:'owner',codeHash,ownerKey,payload:{ownerUserId:'owner',moodleUrl:'https://lms.example',mode:'materials'},expiresAt:Date.now()+600_000});
-   return {repository,codeHash,ownerKey,receiptId,input:{secret,issuer:'https://lms.example',clientId:'school',deploymentId:'2',mode:'materials' as const,materialsService:service}};
+   await repository.issue({ownerUserId:'owner',codeHash,ownerKey,payload:{ownerUserId:'owner',moodleUrl:'https://lms.example',mode:'materials',codeChallenge:await pairingCodeChallenge(verifier)},expiresAt:Date.now()+600_000});
+   return {repository,codeHash,ownerKey,receiptId,input:{secret,issuer:'https://lms.example',clientId:'school',deploymentId:'2',mode:'materials' as const,materialsService:service,codeVerifier:verifier}};
   }
   it('separates management navigation ownership from connection activity and admin permissions',async()=>{
    const input={issuer:'https://lms.example',clientId:'school',deploymentId:'2'};

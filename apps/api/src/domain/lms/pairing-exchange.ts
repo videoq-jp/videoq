@@ -16,8 +16,8 @@ export function matchingPairingPayload(payload: PairingCodePayload | null, input
 
 export async function pairingProofMatches(challenge: unknown, verifier: string | undefined,
   deriveChallenge: (value: string) => Promise<string>): Promise<boolean> {
-  return challenge === undefined ? verifier === undefined
-    : typeof challenge === 'string' && Boolean(verifier) && await deriveChallenge(verifier!) === challenge;
+  // PKCE is mandatory in every mode: the pairing secret alone must never be enough to exchange.
+  return typeof challenge === 'string' && Boolean(verifier) && await deriveChallenge(verifier!) === challenge;
 }
 
 export function validPairingAuthentication(input: Pick<PairingExchangeInput, 'mode' | 'syncToken' | 'materialsService' | 'issuer'>,

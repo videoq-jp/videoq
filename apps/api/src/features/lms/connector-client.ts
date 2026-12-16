@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { resourceManifestSchema } from './resource';
 import { toolClientAssertion, type ToolKeyEnvironment } from "../lti/tool-keys";
+import { assertPublicDestination } from '../../shared/public-https-url';
 import { lmsIdentity, materialsServiceSchema, materialsAccessResponse, type MaterialsService } from '../../shared/lms-contracts';
 import { materialsSnapshotIssues, MAX_MATERIAL_VIDEOS, MAX_MATERIAL_COURSE_ENTRIES } from '../../domain/lms/materials-snapshot-policy';
 
@@ -53,6 +54,7 @@ export class MaterialsClient {
     if (this.credential && this.credential.until > Date.now()) return this.credential.value;
     const { tokenEndpoint } = this.registration.materialsService;
     const assertion = await toolClientAssertion(this.env, this.registration.clientId, this.registration.deploymentId, tokenEndpoint);
+    await assertPublicDestination(tokenEndpoint);
     const response = await this.request(tokenEndpoint, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
       body: new URLSearchParams({ grant_type: "client_credentials",
@@ -65,6 +67,7 @@ export class MaterialsClient {
   }
   private async call(action: string, body: Record<string, unknown>) {
     const token = await this.token();
+    await assertPublicDestination(this.registration.materialsService.endpoint);
     const response = await this.request(this.registration.materialsService.endpoint, { method: "POST", redirect: "manual",
       signal: AbortSignal.timeout(10000), headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
       // Older Moodle versions ignore unknown request fields and keep their
