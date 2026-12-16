@@ -252,7 +252,7 @@ export const MoodleAndClaude: Story = {
     await expect(cards).toHaveLength(2);
     for (const card of cards) {
       await userEvent.click(within(card).getByText(/連携の詳細|Connection details/));
-      await expect(card.querySelector('details')).toHaveAttribute('open');
+      await expect(within(card).getByRole('group')).toHaveAttribute('open');
       const button = within(card).getByRole('button', { name: /連携を解除|Disconnect/ });
       await userEvent.click(button);
       const dialog = canvas.getByRole('dialog');

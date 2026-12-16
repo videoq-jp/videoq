@@ -92,6 +92,7 @@ async function assertBusy(context: Context) {
   const dialog = within(element);
   await waitFor(() => expect(dialog.getByRole('button', { name: i18n.t('common.actions.cancel') })).toBeDisabled());
   for (const button of dialog.getAllByRole('button')) await expect(button).toBeDisabled();
+  // eslint-disable-next-line no-restricted-syntax -- every form control, including unlabelled ones, must be disabled while busy
   for (const input of element.querySelectorAll('input, textarea')) await expect(input).toBeDisabled();
   element.dispatchEvent(new Event('cancel', { cancelable: true }));
   await expect(element).toBeVisible();
