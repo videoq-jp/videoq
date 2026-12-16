@@ -1,1 +1,1 @@
-export { MAINTENANCE_WINDOWS, runMaintenanceSweep, runScheduledMaintenance } from '../integrations/scheduled-maintenance';
+export { MAINTENANCE_WINDOWS, runMaintenanceSweep, runMaterialsSweep, runScheduledMaintenance } from '../integrations/scheduled-maintenance';

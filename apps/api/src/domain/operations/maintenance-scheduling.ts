@@ -74,3 +74,31 @@ export function chooseWakeup(params: {
   return target;
 }
 
+
+/** null を「期限なし」として、最も早い時刻を返す。 */
+export function earliestWakeup(...values: (number | null)[]): number | null {
+  let earliest: number | null = null;
+  for (const value of values) {
+    if (value !== null && (earliest === null || value < earliest)) earliest = value;
+  }
+  return earliest;
+}
+
+/**
+ * 起床時に回す範囲。
+ *
+ * 教材ポーリングは 10〜30 秒おきに期限が来る。そのたびに全体の回復処理
+ * （シーン索引の全件走査や起床時刻の再計算）を回すと、対象が無くても D1 の
+ * 読み取り行数が膨らみ続ける。全体側の期限がまだ来ていなければ教材同期だけを回す。
+ *
+ * `undefined` は全体側の期限が未記録（デプロイ直後など）を表し、安全側に倒して
+ * 全体を回す。`null` は全体側に対象が無いことを表す。
+ */
+export function sweepScope(
+  generalDueAt: number | null | undefined,
+  now: number,
+): "full" | "materials" {
+  if (generalDueAt === undefined) return "full";
+  if (generalDueAt !== null && generalDueAt <= now + ARM_FLOOR_MS) return "full";
+  return "materials";
+}

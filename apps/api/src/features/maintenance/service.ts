@@ -101,6 +101,21 @@ export async function runMaintenanceSweep(
 }
 
 /**
+ * 教材ポーリングだけの期限で起きたときの回復。全体の回復処理（シーン索引の
+ * 全件走査など）は回さない。全体側の期限は TASK_SCHEDULER が別に持ち、
+ * 期限が来たときや armAt で起こされたときに runMaintenanceSweep が回る。
+ */
+export async function runMaterialsSweep(
+  deps: MaintenanceDependencies,
+): Promise<MaintenanceSweepResult> {
+  if (deps.paused) return { progressed: false };
+  const results = await settleAndReport(deps, "scheduled_materials_poll", {
+    ltiMaterials: deps.sweepMaterials(),
+  });
+  return { progressed: sweepProgressed(results) };
+}
+
+/**
  * 残った唯一の cron。保持期間の掃除に加えて、アラームを張り損ねた回復対象を
  * 拾い直す最終防衛線を兼ねる。5分ポーリングは TASK_SCHEDULER が置き換えた。
  */

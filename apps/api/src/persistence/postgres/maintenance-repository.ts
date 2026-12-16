@@ -107,5 +107,22 @@ export function createPostgresMaintenanceRepository(
   env: Bindings,
   materialsEnabled: boolean,
 ): MaintenanceRepository {
-  return { getNextWakeup: (windows) => getNextMaintenanceWakeup(env, windows, materialsEnabled) };
+  return {
+    getNextWakeup: (windows) => getNextMaintenanceWakeup(env, windows, materialsEnabled),
+    getNextMaterialsWakeup: async () => {
+      if (!materialsEnabled) return null;
+      return withDb(env, async (db) => {
+        const [row] = await db
+          .select({ nextAt: sql<string | null>`min(${lmsInstallations.nextMaterialsSyncAt})` })
+          .from(lmsInstallations)
+          .where(
+            and(
+              eq(lmsInstallations.active, true),
+              isNotNull(lmsInstallations.materialsService),
+            ),
+          );
+        return row?.nextAt == null ? null : new Date(row.nextAt);
+      });
+    },
+  };
 }

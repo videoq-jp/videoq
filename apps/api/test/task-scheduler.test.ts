@@ -3,11 +3,13 @@ import {
   ARM_FLOOR_MS,
   armMaintenance,
   chooseWakeup,
+  earliestWakeup,
   IDLE_BACKOFF_BASE_MS,
   IDLE_BACKOFF_CAP_MS,
   idleBackoffMs,
   nextIdleStrikes,
   refreshMaintenanceSchedule,
+  sweepScope,
 } from "../src/lib/task-scheduler";
 import type { Bindings } from "../src/types/bindings";
 
@@ -257,5 +259,32 @@ describe("refreshMaintenanceSchedule", () => {
 
     await expect(refreshMaintenanceSchedule(env, false)).resolves.toBeUndefined();
     expect(String(errorSpy.mock.calls[0][0])).toContain("maintenance_reschedule_failed");
+  });
+});
+
+describe("sweepScope", () => {
+  const now = 1_700_000_000_000;
+
+  it("全体側の期限が未記録なら安全側に倒して全体を回す", () => {
+    expect(sweepScope(undefined, now)).toBe("full");
+  });
+
+  it("全体側の期限が来ていれば全体を回す", () => {
+    expect(sweepScope(now - 1, now)).toBe("full");
+    expect(sweepScope(now + ARM_FLOOR_MS, now)).toBe("full");
+  });
+
+  it("教材ポーリングだけが期限なら教材同期だけを回す", () => {
+    // ここで全体を回すと、10秒ごとにシーン索引を全件走査してしまう。
+    expect(sweepScope(null, now)).toBe("materials");
+    expect(sweepScope(now + 60_000, now)).toBe("materials");
+  });
+});
+
+describe("earliestWakeup", () => {
+  it("期限の無い系統を無視して最も早い時刻を返す", () => {
+    expect(earliestWakeup(null, null)).toBeNull();
+    expect(earliestWakeup(null, 5)).toBe(5);
+    expect(earliestWakeup(7, 3, null)).toBe(3);
   });
 });

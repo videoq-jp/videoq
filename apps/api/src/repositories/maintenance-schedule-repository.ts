@@ -6,3 +6,7 @@ export type { MaintenanceWindows, MaintenanceWakeup } from "../persistence/contr
 export async function getNextMaintenanceWakeup(env: Bindings, windows: MaintenanceWindows, materialsEnabled: boolean) {
   return (await createMaintenanceRepository(env, materialsEnabled)).getNextWakeup(windows);
 }
+
+export async function getNextMaterialsWakeup(env: Bindings, materialsEnabled: boolean) {
+  return (await createMaintenanceRepository(env, materialsEnabled)).getNextMaterialsWakeup();
+}

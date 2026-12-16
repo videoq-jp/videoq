@@ -36,9 +36,12 @@ it("schedules active materials polling independently of installer state", async 
       VALUES ('installation','owner','LMS','https://lms.example','client','1','https://lms.example/auth','https://lms.example/jwks','{}','2030-01-01T00:00:00.000Z')`).run();
     expect((await createD1MaintenanceRepository(database, false).getNextWakeup(windows)).nextAt).toBeNull();
     expect((await createD1MaintenanceRepository(database, true).getNextWakeup(windows)).nextAt).toEqual(new Date("2030-01-01"));
+    expect(await createD1MaintenanceRepository(database, false).getNextMaterialsWakeup()).toBeNull();
+    expect(await createD1MaintenanceRepository(database, true).getNextMaterialsWakeup()).toEqual(new Date("2030-01-01"));
     await database.prepare("UPDATE users SET banned=1 WHERE id='owner'").run();
     expect((await createD1MaintenanceRepository(database, true).getNextWakeup(windows)).nextAt).toEqual(new Date("2030-01-01"));
     await database.prepare("UPDATE lms_installations SET active=0").run();
     expect((await createD1MaintenanceRepository(database, true).getNextWakeup(windows)).nextAt).toBeNull();
+    expect(await createD1MaintenanceRepository(database, true).getNextMaterialsWakeup()).toBeNull();
   } finally { await dispose(); }
 }, 20_000);

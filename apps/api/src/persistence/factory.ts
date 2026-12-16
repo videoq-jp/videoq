@@ -102,7 +102,10 @@ export async function createMaintenanceRepository(env: Bindings, materialsEnable
     const dimensions = embedding.embeddingDimensions(embedding.resolveEmbeddingConfig(env)) as 768 | 1536;
     const repository = createD1MaintenanceRepository(env.DB, materialsEnabled, dimensions);
     const { policyMaintenanceWakeup } = await import("./d1/policy-wakeup");
-    return { getNextWakeup: async windows => policyMaintenanceWakeup(env, await repository.getNextWakeup(windows)) };
+    return {
+      getNextWakeup: async windows => policyMaintenanceWakeup(env, await repository.getNextWakeup(windows)),
+      getNextMaterialsWakeup: () => repository.getNextMaterialsWakeup(),
+    };
   }
   const { createPostgresMaintenanceRepository } = await import("./postgres/maintenance-repository");
   return createPostgresMaintenanceRepository(env, materialsEnabled);

@@ -49,6 +49,9 @@ function dependencies(env: Bindings): MaintenanceDependencies {
 export function runMaintenanceSweep(env: Bindings, now = new Date()) {
   return workflow.runMaintenanceSweep(dependencies(env), now);
 }
+export function runMaterialsSweep(env: Bindings) {
+  return workflow.runMaterialsSweep(dependencies(env));
+}
 export function runScheduledMaintenance(env: Bindings, cron: string, now = new Date()) {
   return workflow.runScheduledMaintenance(dependencies(env), cron, now);
 }

@@ -166,5 +166,21 @@ export function createD1MaintenanceRepository(
             : new Date(Math.round(row.nextFutureAt)),
       };
     },
+    async getNextMaterialsWakeup() {
+      if (!materialsEnabled) return null;
+      const row = await db
+        .select({
+          nextAt: sql<number | null>`min(${millis(sql`${lmsInstallations.nextMaterialsSyncAt}`)})`,
+        })
+        .from(lmsInstallations)
+        .where(
+          and(
+            eq(lmsInstallations.active, true),
+            isNotNull(lmsInstallations.materialsService),
+          ),
+        )
+        .get();
+      return row?.nextAt == null ? null : new Date(Math.round(row.nextAt));
+    },
   };
 }

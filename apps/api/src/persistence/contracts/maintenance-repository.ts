@@ -17,4 +17,9 @@ export type MaintenanceWakeup = {
 
 export interface MaintenanceRepository {
   getNextWakeup(windows: MaintenanceWindows): Promise<MaintenanceWakeup>;
+  /**
+   * 教材ポーリングだけの次の期限。教材同期が無効なら null。
+   * 頻繁に呼ばれるので、全体の期限計算（getNextWakeup）とは分けて軽く保つ。
+   */
+  getNextMaterialsWakeup(): Promise<Date | null>;
 }

@@ -32,7 +32,7 @@ vi.mock("../src/integrations/youtube-description-refresh", () => youtube);
 vi.mock("../src/features/lti/audit-retention", () => audit);
 vi.mock("../src/repositories/conversation-repository", () => conversations);
 
-import { MAINTENANCE_WINDOWS, runMaintenanceSweep, runScheduledMaintenance } from "../src/lib/scheduled-maintenance";
+import { MAINTENANCE_WINDOWS, runMaintenanceSweep, runMaterialsSweep, runScheduledMaintenance } from "../src/lib/scheduled-maintenance";
 
 const env = {} as never;
 
@@ -146,6 +146,21 @@ describe("maintenance sweep", () => {
     }
 
     await expect(runMaintenanceSweep(env)).resolves.toEqual({ progressed: expected });
+  });
+});
+
+describe("runMaterialsSweep", () => {
+  it("教材同期以外の回復処理を回さない", async () => {
+    const maintainScenes = vi.spyOn(persistence, "maintainSceneIndex");
+    const maintainVisuals = vi.spyOn(persistence, "maintainVisualObjects");
+    try {
+      await expect(runMaterialsSweep(env)).resolves.toEqual({ progressed: false });
+      expect(maintainScenes).not.toHaveBeenCalled();
+      expect(maintainVisuals).not.toHaveBeenCalled();
+      expect(tasks.processExternalTasks).not.toHaveBeenCalled();
+      expect(uploads.reconcileAbandonedUploads).not.toHaveBeenCalled();
+      expect(repository.getExternalTaskHealth).not.toHaveBeenCalled();
+    } finally { maintainScenes.mockRestore(); maintainVisuals.mockRestore(); }
   });
 });
 
