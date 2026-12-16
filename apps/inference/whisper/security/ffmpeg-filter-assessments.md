@@ -11,6 +11,17 @@ from the checksum-pinned source with
 so these filters are not compiled into the shipped `ffmpeg` and `ffprobe`.
 The image only uses `aresample` and `dynaudnorm` in its fixed filter graphs.
 
+The build additionally uses an allowlist, so a filter that gets its own CVE later is not
+compiled in unless the gateway needs it:
+
+```
+--disable-filters --enable-filter=abuffer,abuffersink,aformat,anull,aresample,buffer,buffersink,color,dynaudnorm,format,null,scale,sine,testsrc
+```
+
+This leaves 22 of FFmpeg's roughly 445 filters (the 14 above plus `alphamerge`, `atrim`, `crop`,
+`hflip`, `rotate`, `transpose`, `trim` and `vflip`, which FFmpeg's configure enables as their
+dependencies). `sine`, `color` and `testsrc` exist only so `verify_ffmpeg.py` can create test media.
+
 | CVE | Filter | Source |
 |---|---|---|
 | [CVE-2026-151019](https://www.cve.org/CVERecord?id=CVE-2026-151019) | drawgraph, adrawgraph | `libavfilter/f_drawgraph.c` |
@@ -29,8 +40,9 @@ How the assessment is enforced:
 - The image build (`apps/inference/whisper/Dockerfile`) fails if any of these filters' object files exists,
   or if a listed source file is missing (a renamed filter cannot pass silently).
 - `verify_ffmpeg.py` runs in the final image and fails unless the build configuration
-  carries the flag, `ffmpeg -filters` lists none of these filters, and the
-  filters the pipeline needs are still present.
+  carries the flags (the disabled list and the allowlist), `ffmpeg -filters` lists none of
+  these filters and nothing outside the allowlist, and the filters the pipeline needs are
+  still present.
 - `ffmpeg-filters.openvex.json` marks only these CVEs as `not_affected`
   (`vulnerable_code_not_present`) for `pkg:generic/ffmpeg@9.1`. Other versions,
   filters and findings remain blocking. `cpu-grype.json` expires the assessment on
