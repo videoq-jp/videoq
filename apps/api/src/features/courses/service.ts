@@ -2,7 +2,7 @@ import { textValueFailure } from '@videoq/domain/text-value';
 import { normalizeCourseName } from '@videoq/domain/course-name';
 import { validationFailure } from '../../application/errors';
 import {
-  normalizeShareSlug,
+  normalizeNewShareSlug,
   SLUG_ALREADY_EXISTS_MESSAGE,
 } from "@videoq/domain/share-slug";
 import type { CourseRepository } from "../../persistence/contracts/course-repository";
@@ -67,7 +67,7 @@ export function createCourseService(courses: CourseRepository) {
     userId: string,
     rawSlug: string,
   ) {
-    const norm = normalizeShareSlug(rawSlug);
+    const norm = normalizeNewShareSlug(rawSlug);
     if ("error" in norm) {
       const owned = await courses.ownedBy(courseId, userId);
       return owned ? { error: norm.error } as const : { notFound: true } as const;

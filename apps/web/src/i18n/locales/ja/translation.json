@@ -568,7 +568,7 @@
       "editDescription": "講座名と説明を更新します。",
       "shareLinkLabel": "共有リンク:",
       "shareSlugPlaceholder": "共有リンクを入力",
-      "shareSlugHelp": "3〜64文字。英小文字、数字、ハイフンのみ使えます",
+      "shareSlugHelp": "12〜64文字。英小文字、数字、ハイフンのみ使えます。このリンクを知っている人は誰でも閲覧できるため、推測されにくい文字列をお勧めします",
       "copyButton": "コピー",
       "removeFromCourse": "講座から削除",
       "deleteError": "講座の削除に失敗しました",

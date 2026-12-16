@@ -1,3 +1,4 @@
+import { generateShareSlug } from '@videoq/domain/share-slug';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,7 +36,8 @@ export function ShareLinkDialog({
   onCopy: () => void;
 }) {
   const { t } = useTranslation();
-  const [inputValue, setInputValue] = useState(shareSlug);
+  // A new link starts from a random, hard-to-guess value; the link is also its access token.
+  const [inputValue, setInputValue] = useState(() => shareSlug || generateShareSlug());
   const isUpdatingLink = isGeneratingLink || isDeletingLink;
 
   const dialog = useDialog({

@@ -152,3 +152,34 @@ describe("共有スラッグの総当り", () => {
     expect((await probe()).status).toBe(429);
   });
 });
+
+describe("共有スラッグの存在確認オラクル", () => {
+  const slugExists = (sql: MatchableSql) =>
+    sql.includes("video_courses") && sql.includes("share_slug") ? [{ allowed: false, slug_exists: true, id: 10 }] : [];
+
+  it("スラッグが実在しても動画がコース外なら、不明なスラッグと同じ 401 になる（404 で区別させない）", async () => {
+    const request = (slug: string) =>
+      mediaRoutes.request(`/videos/not-in-course.mp4?share_slug=${slug}`, { headers: { "CF-Connecting-IP": "8.8.8.8" } }, ENV);
+    rowsFor = () => [];
+    const unknown = await request("unknown-slug");
+    rowsFor = slugExists;
+    const known = await request("known-slug");
+    expect(unknown.status).toBe(401);
+    expect(known.status).toBe(unknown.status);
+  });
+
+  it("制限を超えた後も、実在するスラッグだけが 404 のまま通ることはない", async () => {
+    const { limit } = THROTTLE_RATES.share_slug_probe_ip;
+    const request = (slug: string) =>
+      mediaRoutes.request(`/videos/not-in-course.mp4?share_slug=${slug}`, { headers: { "CF-Connecting-IP": "7.7.7.7" } }, ENV);
+    rowsFor = () => [];
+    for (let i = 0; i < limit; i++) await request(`guess-${i}`);
+    expect((await request("guess-over")).status).toBe(429);
+    rowsFor = slugExists;
+    expect((await request("known-slug")).status).toBe(429);
+  });
+
+  it("共有スラッグなしの未認証要求は、従来どおり認証を求める", async () => {
+    expect((await mediaRoutes.request("/videos/a.mp4", {}, ENV)).status).toBe(401);
+  });
+});
