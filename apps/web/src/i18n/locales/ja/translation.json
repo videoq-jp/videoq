@@ -673,6 +673,9 @@
     "consent": {
       "title": "アプリケーションを認可",
       "body": "{{name}} がVideoQアカウントへのアクセスを要求しています。",
+      "unverifiedTitle": "確認されていないアプリケーション",
+      "unverifiedBody": "VideoQはこのアプリケーションを確認していません。名前は登録した人が自由に付けたものです。ご自身で開始した操作の場合のみ許可してください。",
+      "destination": "操作後の移動先: {{destination}}",
       "permissions": "要求されている権限",
       "readPermission": "動画、講座、チャット履歴、分析結果の閲覧",
       "writePermission": "動画のアップロード・登録、講座の作成・動画追加",

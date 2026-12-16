@@ -675,6 +675,9 @@
     "consent": {
       "title": "Authorize application",
       "body": "{{name}} is requesting access to your VideoQ account.",
+      "unverifiedTitle": "Unverified application",
+      "unverifiedBody": "VideoQ has not verified this application, and its name was chosen by whoever registered it. Allow access only if you started this request yourself.",
+      "destination": "After you decide, you will be sent to: {{destination}}",
       "permissions": "Requested permissions",
       "readPermission": "View your videos, courses, chat history, and analytics",
       "writePermission": "Upload or register videos and create or update course membership",
