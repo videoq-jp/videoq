@@ -1,0 +1,139 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-ffmpeg-filters-2026-12-16",
+  "author": "VideoQ",
+  "timestamp": "2026-12-16T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151019"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the drawgraph and adrawgraph filter in FFmpeg libavfilter (libavfilter/f_drawgraph.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151021"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the v360 filter in FFmpeg libavfilter (libavfilter/vf_v360.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151025"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the stereo3d filter in FFmpeg libavfilter (libavfilter/vf_stereo3d.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151029"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the showfreqs filter in FFmpeg libavfilter (libavfilter/avf_showfreqs.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151034"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the showvolume filter in FFmpeg libavfilter (libavfilter/avf_showvolume.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151035"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the removelogo filter in FFmpeg libavfilter (libavfilter/vf_removelogo.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151036"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the waveform filter in FFmpeg libavfilter (libavfilter/vf_waveform.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151040"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the headphone filter in FFmpeg libavfilter (libavfilter/af_headphone.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151041"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the dctdnoiz filter in FFmpeg libavfilter (libavfilter/vf_dctdnoiz.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151042"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE concerns the dctdnoiz filter in FFmpeg libavfilter (libavfilter/vf_dctdnoiz.c). The on-prem worker image builds FFmpeg 9.1 from the pinned source with --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform, so this filter is not compiled into the shipped ffmpeg/ffprobe binaries. The image build (apps/worker/Dockerfile.onprem) fails if the filter's object file exists, and apps/worker/security/verify_ffmpeg.py fails unless the build configuration carries that flag and `ffmpeg -filters` lists none of these filters. VideoQ also never places this filter in a filter graph. It does not assess other FFmpeg builds (including the prebuilt Lambda worker binary), other versions, other filters or unknown CVEs."
+    }
+  ]
+}
