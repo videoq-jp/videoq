@@ -162,7 +162,7 @@ const moodleTables=['lti_credentials','lti_tool_keys','lms_installations','lms_c
     expect((await resolvedLtiConfig(env))?.registrations[0].resources[0]).toMatchObject({videoId:resource.videoId,learningAvailable:true});
     await putCredential(env,'c'.repeat(64),'test-role-proof',{checked:true},60);
     expect(await readCredential(env,'c'.repeat(64),'test-role-proof')).toEqual({checked:true});
-    await issueMoodlePairing(env,'owner','https://moodle.example','https://videoq.example');
+    await issueMoodlePairing(env,'owner','https://moodle.example','https://videoq.example','a'.repeat(43));
     expect((await toolJwks(env)).keys).toHaveLength(1);
     const identity=await privacySubject({id:'school',ownerUserId:'owner',issuer:'https://moodle.example',clientId:'client',deploymentId:'deployment'},'11');
     const sessionProof={sessionHash:'9'.repeat(64),registrationId:identity.registrationId,subjectHash:identity.subjectHash};
