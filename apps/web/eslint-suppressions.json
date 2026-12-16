@@ -404,9 +404,6 @@
     }
   },
   "src/pages/__tests__/VideoCourseDetailPage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    },
     "testing-library/prefer-find-by": {
       "count": 2
     },

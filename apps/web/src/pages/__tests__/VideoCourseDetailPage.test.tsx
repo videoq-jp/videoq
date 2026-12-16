@@ -26,12 +26,12 @@ const courseTrpcMocks = vi.hoisted(() => ({
 const playerVideo = (container: HTMLElement) => container.querySelector('video')
 const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
 /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
-// The page and player columns are unnamed scroll containers whose scrollTop is checked (TESTING.md exception);
-// they are reached from the main landmark instead of by tag or class.
+// The player column is a named region. The page wrapper around the header and main landmark is not a
+// landmark itself, so it stays the one unnamed scroll container whose scrollTop is checked (TESTING.md exception).
 const scrollContainers = () => {
-  const main = screen.getByRole('main')
-  // eslint-disable-next-line testing-library/no-node-access -- unnamed scroll containers around the main landmark, checked via scrollTop
-  return { page: main.parentElement!, playerRegion: main.firstElementChild! }
+  // eslint-disable-next-line testing-library/no-node-access -- the viewer root is an unnamed scroll container around the main landmark
+  const page = screen.getByRole('main').parentElement!
+  return { page, playerRegion: screen.getByRole('region', { name: 'videos.courseDetail.playerRegion' }) }
 }
 
 const dragEvents = vi.hoisted(() => ({ onDragEnd: undefined as DndContextProps['onDragEnd'] }))
@@ -354,7 +354,13 @@ describe('VideoCourseDetailPage', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'videos.courseDetail.add' }))
     const error = await dialog.findByRole('alert')
     expect(error).toHaveTextContent('Add failed')
-    await waitFor(() => expect(error.parentElement).toHaveFocus())
+    // Focus moves to the wrapper around the alert: a focusable element (tabindex -1) that contains it,
+    // and neither the dialog itself nor the page body.
+    /* eslint-disable testing-library/no-node-access -- the focus target is an unnamed wrapper with no role, so activeElement is the only way to observe it */
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('tabindex', '-1'))
+    expect(document.activeElement).toContainElement(error)
+    /* eslint-enable testing-library/no-node-access */
+    expect(element).not.toHaveFocus()
     expect(dialog.getByRole('checkbox')).toBeChecked()
     fireEvent.click(dialog.getByRole('button', { name: 'videos.courseDetail.add' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

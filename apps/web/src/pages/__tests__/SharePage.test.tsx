@@ -13,10 +13,8 @@ const playerVideo = (container: HTMLElement) => container.querySelector('video')
 // The YouTube player is an embedded <iframe> (third-party content) that shares its title with the video list.
 const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
 /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
-// The course details column is an unnamed scroll container checked for scrollTop (TESTING.md exception);
-// it is reached from the main landmark instead of by tag.
-// eslint-disable-next-line testing-library/no-node-access -- unnamed scroll column inside the main landmark, checked via scrollTop
-const detailsColumn = () => screen.getByRole('main').firstElementChild!
+// The player and details column is a named region and the scroll container whose scrollTop is checked.
+const detailsColumn = () => screen.getByRole('region', { name: 'videos.shared.playerRegion' })
 
 const mockCourse = courseFixture({
   id: 1,
