@@ -455,7 +455,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await reconcileMissingSceneVectors(fixture.database, index, 1536)).toEqual({ verified: 0, repairQueued: 0 });
     await fixture.database.prepare("UPDATE scene_index_tasks SET completed_at='2000-01-01T00:00:00.000Z' WHERE operation='upsert'").run();
     const windows = { leaseMs: 300000, abandonedUploadMs: 3600000, staleInvitationMs: 60000 };
-    const maintenance = createD1MaintenanceRepository(fixture.database, false);
+    const maintenance = createD1MaintenanceRepository(fixture.database);
     expect((await maintenance.getNextWakeup(windows)).nextAt!.getTime()).toBeLessThan(Date.now());
     vectors.clear();
     expect(await reconcileMissingSceneVectors(fixture.database, index, 1536)).toEqual({ verified: 1, repairQueued: 1 });

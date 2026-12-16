@@ -2,7 +2,6 @@ import { ABANDONED_UPLOAD_MS } from '../features/maintenance/upload-reconcile-se
 import { applicationTrafficPaused } from "../lib/migration-traffic";
 import { maintainSceneIndex, maintainVisualObjects } from "./worker-maintenance";
 import { pruneLtiAudit } from '../features/lti/audit-retention';
-import { sweepMaterials } from "../features/lti/materials-sync";
 import { pruneLtiCredentials } from "../features/lti/store";
 import {
   EXTERNAL_TASK_LEASE_MS,
@@ -35,7 +34,7 @@ function dependencies(env: Bindings): MaintenanceDependencies {
     get paused() { return applicationTrafficPaused(env); },
     recoverTasks: () => processExternalTasks(env, { limit: 50, arm: false }),
     maintainScenes: () => maintainSceneIndex(env), maintainVisuals: () => maintainVisualObjects(env),
-    sweepMaterials: () => sweepMaterials(env), reconcileUploads: () => reconcileAbandonedUploads(env),
+    reconcileUploads: () => reconcileAbandonedUploads(env),
     failInvitations: (now, grace) => failInvitationsWithoutLiveDelivery(env, now, grace),
     observePolicy: now => observeOperationalPolicy(env, now),
     health: () => getExternalTaskHealth(env), pruneHistory: () => pruneDeliveryHistory(env),

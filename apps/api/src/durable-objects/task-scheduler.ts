@@ -71,15 +71,13 @@ export class TaskScheduler extends DurableObject<Bindings> {
       await this.armAt(Date.now() + 60_000);
       return;
     }
-    const [{ MAINTENANCE_WINDOWS }, { getNextMaintenanceWakeup }, { ltiMaterialsEnabled }] = await Promise.all([
+    const [{ MAINTENANCE_WINDOWS }, { getNextMaintenanceWakeup }] = await Promise.all([
       import("../lib/scheduled-maintenance"),
       import("../repositories/maintenance-schedule-repository"),
-      import("../features/lti/config"),
     ]);
     const { nextAt, nextFutureAt } = await getNextMaintenanceWakeup(
       this.env,
       MAINTENANCE_WINDOWS,
-      ltiMaterialsEnabled(this.env),
     );
 
     // ここから先は await の合間に他のイベントを挟まない（input gate 内で完結）。

@@ -3,7 +3,6 @@ export interface MaintenanceDependencies {
   recoverTasks(): Promise<unknown>;
   maintainScenes(): Promise<unknown>;
   maintainVisuals(): Promise<unknown>;
-  sweepMaterials(): Promise<unknown>;
   reconcileUploads(): Promise<unknown>;
   failInvitations(now: Date, graceMs: number): Promise<unknown>;
   observePolicy?(now: Date): Promise<unknown>;
