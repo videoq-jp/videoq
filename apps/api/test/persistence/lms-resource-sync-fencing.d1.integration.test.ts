@@ -1,9 +1,10 @@
+import { syncLmsResource } from '../../src/integrations/lms-resource';
 import { sha256Hex } from '../../src/shared/crypto';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {createD1Fixture} from './d1-fixture';
 import {seedSyncOwner} from './contracts/lms-resource-sync.contract';
 import {createD1LmsResourceSyncRepository} from '../../src/persistence/d1/lms-resource-sync';
-import {syncLmsResource,getLmsResource} from '../../src/repositories/lms-resource-repository';
+import { getLmsResource } from '../../src/repositories/lms-resource-repository';
 import { resourceManifestSchema } from '../../src/features/lms/resource';
 import {createD1SceneIndexWriter} from '../../src/persistence/d1/scene-index-writer';
 import type {Bindings} from '../../src/types/bindings';

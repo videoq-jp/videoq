@@ -1,3 +1,4 @@
+import { provisionLmsInstallation } from '../src/integrations/lms-installation';
 import { runBackgroundJob } from '../src/integrations/background-jobs/execute';
 import { pruneLtiAudit } from '../src/features/lti/audit-retention';
 import pg from 'pg';
@@ -5,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { migrateDatabase } from '../scripts/migrate-database';
 import { lockConversationTestRoles } from './helpers/conversation-role-lock';
-import { provisionLmsInstallation } from '../src/repositories/lms-installation-repository';
 import { syncTeacherFixture as syncLmsResource } from './helpers/teaching-fixture';
 import { manageLtiMaterial, type ManagedMaterialScope } from '../src/features/lti/material-management';
 import { courseTags, type CourseTagScope } from '../src/features/lti/course-tags';

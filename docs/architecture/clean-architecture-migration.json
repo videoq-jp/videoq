@@ -7654,7 +7654,7 @@
         "apps/api/src/integrations/native-learning.ts": "fca38a58ada060af8da5622f412288c7bc3532d12a86758b080402bb160edbf5",
         "apps/api/src/integrations/qa.ts": "30c2cb8bcb87e84f13194c27d8260aec56e70f95d32000da0a45adb832ff8969",
         "apps/api/src/integrations/scheduled-maintenance.ts": "26dd5eb702cc14ce345920c143b840e2683aa7191c41c82d3d2ee935dcbcf96f",
-        "apps/api/src/integrations/tags.ts": "d434c07c01ed0f7d66dc9adc9684e4001d70a6cf1d007d86b398dfc5f99b537e",
+        "apps/api/src/integrations/tags.ts": "6fd2a23165abb40842cfd04bac878793d29f2eb27a91d0d4bdcc51c294398fe8",
         "apps/api/src/integrations/upload-reconcile.ts": "318507821dbfaf4ab84f9c57f0fb5cf9a1c1f83c64d5c2be7612daec826fbe6e",
         "apps/api/src/integrations/video-management.ts": "80d11a1700db8600418e0c7c38d2dad3aa4b94c2bdeeb6586e0f0ea26279c7c2",
         "apps/api/src/integrations/video-upload.ts": "53261485610d7bf86cccd58175d852e3b552b3f6039d53e2c00a5664b824c6ad"
@@ -7764,12 +7764,12 @@
         "apps/api/src/repositories/linked-learning-repository.ts": "48f0b0315bd84253fcee8d6bd9b978dbd1e78c8d040dab780adc464cda04b667",
         "apps/api/src/repositories/lms-resource-repository.ts": "113ccfd8504446f1f310317bc328ce059c870921be6b93e8ae926c16728c913a",
         "apps/api/src/repositories/maintenance-schedule-repository.ts": "ce175a8b2fca3f3152b3fcb3f418f7b8357dad58a1f4d56a64bedcd5a6173b57",
-        "apps/api/src/repositories/mcp-idempotency-repository.ts": "b3a0ddc5ba545d8fea381d99b7ab0bcd1831b9e4833633a500c5f5ed37c33d74",
+        "apps/api/src/repositories/mcp-idempotency-repository.ts": "e4378a995b12b15576747be7b85a2bb43c228bff8a3f5790091274dcbc273b78",
         "apps/api/src/repositories/media-repository.ts": "3d599c4d6acc6b47a554b474bf1cffa2e3cd8f22097d2974bd250644e75bb67c",
         "apps/api/src/repositories/membership-repository.ts": "dbcdcfe92a29474215cefd954245a531390a433b2c0cb599bde0a38d352d1810",
         "apps/api/src/repositories/multipart-upload-repository.ts": "8064945bbf3b525451882afb5a739d103a5099575f510530a42b6f401269cff2",
         "apps/api/src/repositories/quota-repository.ts": "bf25c50d0358dfe20758c4b9b2b0aa275525d94cd804773bc5d4b4381663a810",
-        "apps/api/src/repositories/tag-repository.ts": "6037d10081158337e0572db116365892da579a8a99bd3c5508c842e5334637f1",
+        "apps/api/src/repositories/tag-repository.ts": "4b716424163f424b23796936ad6af7248c5fde806d248c01702a0e0958ac4f27",
         "apps/api/src/repositories/user-repository.ts": "254356dcae0cf26dd203f8691555d0ee622aa1e40fa195aae70fdbe7ec37c2a9",
         "apps/api/src/repositories/vector-repository.ts": "2b1769a1856744b2d0477c82a64d04d8f9d9e520031909753c722b3264a5f3fd",
         "apps/api/src/repositories/video-evidence-repository.ts": "8ef085da040eee80f9e0403997502abe7dabe2f39e62d978779d54fe57b38fac",
@@ -7785,7 +7785,7 @@
         "apps/api/src/repositories/lms-installation-repository.ts"
       ],
       "source_sha256": {
-        "apps/api/src/repositories/lms-installation-repository.ts": "6e901571155af176ba0c715af82bccf7139e525f8c622fc5d8322d8d946ccf15"
+        "apps/api/src/repositories/lms-installation-repository.ts": "8639d4716b1eb9a778228c04b4f96c9aa8aaec8ff61d5e9ff5ff6192b7085099"
       },
       "finding": "Schema decoding and cryptographic implementation remain outer; provision/authenticate/rotate order delegates to the protected installation service. Disconnect and active list remain simple persistence port delegation."
     },
@@ -8190,7 +8190,7 @@
       "source_sha256": {
         "apps/api/src/durable-objects/chat-execution.ts": "7e5d98596fbc4baf31155a9d17a8f88eff91f149f055b658a6280862fb49cb88",
         "apps/api/src/durable-objects/rate-limiter.ts": "cf8aed0d5d6765bf774d371f1eefefc9be5f5d66aeae34ca62dac55bb788e61a",
-        "apps/api/src/durable-objects/task-scheduler.ts": "ed932a4559699972f0445128d1f2fa010345c300f897e30235a3072afe408e00"
+        "apps/api/src/durable-objects/task-scheduler.ts": "c27533a977e46e203b0fa94ec1d110ea06ca4d03c4ab49c88879f655dd7d9278"
       },
       "finding": "Read all three modules. Chat DO re-enters the complete HTTP pipeline; scheduler delegates wake/backoff choices to application policy while retaining storage/alarm/input-gate operations and paused traffic handling. RateLimiter implements external per-key sliding-window storage/eviction/alarm behavior. Current Workers tests cover actual alarm storage, eviction and paused scheduler paths; unpaused scheduler DB path uses separate inner-policy and DB regression evidence. Corrected stale test-coverage comments without changing execution."
     },
@@ -9532,7 +9532,7 @@
         "apps/api/src/persistence/d1/tag-repository.ts": "b8405faf41fe38304f59fa8bba8698cbfbcdcb90ec476758c9471e90b0186d16",
         "apps/api/src/features/tags/core.ts": "93c9d70a3c7711459dabd5de00f035583a90e34c80c4fc73fb0095ed29b93f18",
         "apps/api/src/persistence/contracts/tag-repository.ts": "938436debb7d295e5fe0ab58e1a67f44870c90c76d1f453e701fe5c215aee62b",
-        "apps/api/src/integrations/tags.ts": "d434c07c01ed0f7d66dc9adc9684e4001d70a6cf1d007d86b398dfc5f99b537e"
+        "apps/api/src/integrations/tags.ts": "6fd2a23165abb40842cfd04bac878793d29f2eb27a91d0d4bdcc51c294398fe8"
       },
       "finding": "Read complete current modules. Core already owns name/color validation, no-partial-write admission, notFound precedence and conflict translation. Repositories implement owned CRUD, pagination/count projections, stable association order, signed media mapping and exact named unique-constraint normalization. Empty patch performs an owned read as required by the port. No new implementation change or separate fresh test claim for this group."
     },
@@ -10074,7 +10074,7 @@
         "apps/api/src/lib/chat-execution.ts": "df7877b85553e9fb6db21ee57187d3288be7ea9304f2cf0811ab13cee5604792",
         "apps/api/src/lib/chat-feedback-token.ts": "1a0200b807d6a92cda9f37b3ae608eee72001c2bbb8511d9dc2001cadd23233d",
         "apps/api/src/lib/answer-cost-ledger.ts": "f3cf58ead7a33fe01e26c7740489cdcdbacbaa91ffd583a8c9b45e093a7b32f7",
-        "apps/api/src/lib/scheduled-maintenance.ts": "e99a5b3f60bf82c8497d567c1aeb32d534bf5ff1564a49b5f0ae4e425b2b9ddb",
+        "apps/api/src/lib/scheduled-maintenance.ts": "8601aba81341f979d9b09486843bb37c02087c625185af04fb861482e6e1b612",
         "apps/api/src/lib/auth-security.ts": "37dc92f6a69c773b2124774974c2d4af8231934048235bda5dee2c9fb3913332",
         "apps/api/src/lib/auth-error-log.ts": "2e25f6357ff84df619222d1bd8e2707f42f02a2adc2b83428256e5bd5e72e84e",
         "apps/api/src/lib/migration-traffic.ts": "8e32e55b2a6b42ce9b3561d911a5668564e6062a26d1879ae699011a055ed027",

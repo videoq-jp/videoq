@@ -1,3 +1,4 @@
+import { pruneMcpIdempotencyRecords } from './mcp-idempotency';
 import { ABANDONED_UPLOAD_MS } from '../features/maintenance/upload-reconcile-service';
 import { applicationTrafficPaused } from "../lib/migration-traffic";
 import { maintainSceneIndex, maintainVisualObjects } from "./worker-maintenance";
@@ -15,7 +16,6 @@ import {
   processExternalTasks,
 } from "../lib/external-tasks";
 import { reconcileAbandonedUploads } from "../lib/upload-reconcile";
-import { pruneMcpIdempotencyRecords } from "../repositories/mcp-idempotency-repository";
 import { pruneConversations } from "../repositories/conversation-repository";
 import { refreshMaintenanceSchedule } from "../lib/task-scheduler";
 
@@ -50,4 +50,9 @@ export function runMaintenanceSweep(env: Bindings, now = new Date()) {
 }
 export function runScheduledMaintenance(env: Bindings, cron: string, now = new Date()) {
   return workflow.runScheduledMaintenance(dependencies(env), cron, now);
+}
+
+/** The daily retention run, for hosts that must not know the feature's cron expression. */
+export function runRetentionMaintenance(env: Bindings, now = new Date()) {
+  return runScheduledMaintenance(env, workflow.RETENTION_CRON, now);
 }

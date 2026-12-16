@@ -1,9 +1,10 @@
+import { provisionLmsInstallation, provisionLmsServiceInstallation, authenticateLmsInstallation, rotateLmsSyncToken } from '../../../src/integrations/lms-installation';
 import { ltiMaterialsEnabled } from '../../../src/features/lti/config';
 import { sha256Hex, randomSecret } from '../../../src/shared/crypto';
 import {managementContext} from '../../../src/features/lms/providers/moodle/management-context';
 import {features} from '../../../src/lib/deployment';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
-import {provisionLmsInstallation,provisionLmsServiceInstallation,authenticateLmsInstallation,rotateLmsSyncToken,disconnectLmsInstallation,listActiveLmsInstallations} from '../../../src/repositories/lms-installation-repository';
+import { disconnectLmsInstallation, listActiveLmsInstallations } from '../../../src/repositories/lms-installation-repository';
 import {createMoodlePairingRepository} from '../../../src/persistence/factory';
 import type {Bindings} from '../../../src/types/bindings';
 type Fixture={env:Bindings;execute:(sql:string,args?:unknown[])=>Promise<void>;count:(table:string)=>Promise<number>;hash:(id:string)=>Promise<string|null>;failDisconnect:()=>Promise<void>;dispose:()=>Promise<void>};

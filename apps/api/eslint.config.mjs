@@ -168,6 +168,24 @@ export default [
     },
   },
 
+  {
+    // Repository facades, bindings types, middleware and runtime hosts do not import feature code.
+    // They reach features through integrations. tRPC handlers and agent tools may call feature
+    // services as interface adapters, and app.ts and integrations compose them.
+    files: [
+      'src/repositories/**/*.ts', 'src/types/**/*.ts', 'src/middleware/**/*.ts',
+      'src/runtime/**/*.ts', 'src/durable-objects/**/*.ts', 'src/workflows/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/features', '**/features/**'],
+          message: 'Repository facades, bindings types, middleware and runtime hosts must not import feature code. Compose the feature in integrations and call it from there, or move the shared type or constant to application, lib or shared.',
+        }],
+      }],
+    },
+  },
+
   // Feature folders are separate components. A feature may import another feature only where the
   // edge is listed here; the same graph is declared in .ael/api.k (features_depend_one_way).
   ...featureFolders.map(feature => ({
