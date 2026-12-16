@@ -11,6 +11,7 @@ import { requestId } from "./middleware/request-id";
 import { accessLogger } from "./middleware/logger";
 import { corsMiddleware } from "./middleware/cors";
 import { securityHeaders } from "./middleware/security-headers";
+import { csrfOriginCheck } from "./middleware/csrf-origin";
 import { onError } from "./middleware/error-handler";
 import { toErrorBody } from "./shared/errors";
 import { workerInternalRoutes } from "./features/worker-internal/routes";
@@ -64,6 +65,11 @@ export function createApp() {
   });
   for (const path of ["/api/auth/*", "/api/trpc/*", "/api/mcp/*", "/api/billing/*"]) {
     app.use(path, limitProtocolBody);
+  }
+
+  // Cookie-authenticated state-changing routes: defense in depth beyond SameSite=Lax.
+  for (const path of ["/api/trpc/*", "/api/videos", "/api/videos/*", "/api/chat/*"]) {
+    app.use(path, csrfOriginCheck);
   }
 
   app.onError(onError);

@@ -85,4 +85,10 @@ ENV VIDEOQ_CSP_STORAGE_ORIGINS=""
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
 COPY LICENSE /usr/share/licenses/videoq/LICENSE
 
-EXPOSE 80
+# Run as the unprivileged nginx user (uid 101) on a non-privileged port. The entrypoint
+# renders templates into conf.d, and nginx needs writable cache and pid locations.
+RUN sed -i -e 's|^pid .*|pid /tmp/nginx.pid;|' -e '/^user /d' /etc/nginx/nginx.conf \
+ && chown -R nginx:nginx /etc/nginx/conf.d /var/cache/nginx
+USER 101
+
+EXPOSE 8080

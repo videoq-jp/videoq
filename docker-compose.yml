@@ -17,7 +17,7 @@ services:
     env_file:
       - .env
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -96,8 +96,8 @@ services:
     image: softwaremill/elasticmq:latest
     container_name: videoq-elasticmq
     ports:
-      - "9324:9324"
-      - "9325:9325"
+      - "127.0.0.1:9324:9324"
+      - "127.0.0.1:9325:9325"
     volumes:
       - ./infra/elasticmq.conf:/opt/elasticmq.conf:ro
     networks:
@@ -154,7 +154,7 @@ services:
       AWS_ACCESS_KEY_ID: local
       AWS_SECRET_ACCESS_KEY: local
     ports:
-      - "8787:8787"
+      - "127.0.0.1:8787:8787"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -273,7 +273,7 @@ services:
       VITE_API_PROXY_TARGET: http://api:8787
       VITE_DEV_HOST: "0.0.0.0"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./apps/web:/workspace/apps/web
       - ./packages/trpc:/workspace/packages/trpc:ro

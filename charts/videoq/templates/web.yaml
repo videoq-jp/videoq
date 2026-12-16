@@ -17,6 +17,13 @@ spec:
         app.kubernetes.io/component: web
     spec:
       automountServiceAccountToken: false
+      # The nginx image's unprivileged user (uid/gid 101); see apps/web/Dockerfile.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets: {{ toYaml . | nindent 8 }}
       {{- end }}
@@ -29,8 +36,10 @@ spec:
             - name: VIDEOQ_CSP_STORAGE_ORIGINS
               {{- $storage := urlParse (required "storage.endpoint is required" .Values.storage.endpoint) }}
               value: {{ printf "%s://%s" $storage.scheme $storage.host | quote }}
+          securityContext:
+            {{- include "videoq.containerSecurity" . | nindent 12 }}
           ports:
-            - { name: http, containerPort: 80 }
+            - { name: http, containerPort: 8080 }
           readinessProbe:
             httpGet: { path: /, port: http }
             timeoutSeconds: 5
