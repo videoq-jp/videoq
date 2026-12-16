@@ -28,6 +28,7 @@ export const DisplayMath: Story = { args: { answer: mathAnswerData } };
 export const MathAndCodeWithCitations: Story = {
   args: { answer: syntaxAnswerData },
   async play({ canvas, canvasElement, userEvent, args }) {
+    // eslint-disable-next-line no-restricted-syntax -- KaTeX annotation is third-party markup we do not control (TESTING.md exception)
     await expect(Array.from(canvasElement.querySelectorAll('annotation'), node => node.textContent)).toEqual([' x[01] ', 'y', 'z']);
     await expect(canvas.getAllByRole('button')).toHaveLength(2);
     const button = canvas.getByRole('button', { name: '具体例で学ぶベクトル 00:03:10' });

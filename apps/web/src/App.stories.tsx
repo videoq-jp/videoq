@@ -317,6 +317,7 @@ export const CourseViewerLayout: Story = {
     await expect(await canvas.findByRole('heading', { level: 1, name: course.name })).toBeVisible();
     await expect(canvas.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
     const brand = canvas.getByRole('link', { name: 'VideoQ' });
+    // eslint-disable-next-line no-restricted-syntax -- an <img> inside the brand link and the embedded <iframe> player have no role or accessible name (TESTING.md exception)
     await expect(brand.querySelector('img')).toBeNull();
     await expect(brand).toHaveAttribute('href', i18n.language.startsWith('en') ? '/en/videos/courses' : '/videos/courses');
     await expect(canvas.getByRole('tab', { name: i18n.t('videos.shared.tabs.assistant') })).toHaveAttribute('aria-selected', 'true');
@@ -420,6 +421,7 @@ function youtubeReplayStory(scope: 'video' | 'course' | 'share'): Story {
         replay = await canvas.findByRole('button', { name: `${video.title} 00:00:05` });
         await waitFor(() => expect(input).toBeEnabled());
       }
+      // eslint-disable-next-line no-restricted-syntax -- an <img> inside the brand link and the embedded <iframe> player have no role or accessible name (TESTING.md exception)
       const player = () => canvasElement.querySelector('iframe');
       await expect(player()).toHaveAttribute('src', 'about:blank');
       for (let attempt = 0; attempt < 3; attempt++) {

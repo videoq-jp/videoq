@@ -61,7 +61,9 @@ export const HoverTooltip: Story = {
     },
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
+    // eslint-disable-next-line no-restricted-syntax -- recharts sectors are third-party SVG markup we do not control (TESTING.md exception)
     await waitFor(() => expect(canvasElement.querySelectorAll('.recharts-pie-sector')).toHaveLength(3), { timeout: 3000 });
+    // eslint-disable-next-line no-restricted-syntax -- recharts sectors are third-party SVG markup we do not control (TESTING.md exception)
     const sector = canvasElement.querySelectorAll('.recharts-pie-sector')[1];
     const hover = async () => {
       await userEvent.hover(sector);

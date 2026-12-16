@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { detailVideo, longText } from '@fixtures/detail';
 import { tags, englishTags, longTag } from '@fixtures/tags';
 import { VideoDetailEditDialog } from './VideoDetailEditDialog';
+/* eslint-disable no-restricted-syntax -- every control must be disabled while busy, and the dialog content is measured for overflow */
 
 const label = (key: string) => i18n.t(key);
 const saveError = '動画情報を保存できませんでした / Could not save video information.';

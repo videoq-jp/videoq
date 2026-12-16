@@ -316,6 +316,7 @@ export const FeedbackToggleAndHistory: Story = { async play(context) {
   }
   await expect(bad).toHaveAttribute('aria-pressed', 'true');
   await openHistory(context); await context.canvas.findByText((english() ? englishHistory[0] : courseHistory[0]).question);
+  // eslint-disable-next-line no-restricted-syntax -- decorative icon, scroll container and loading frame have no role or accessible name; only their position, scroll or presence is checked
   await expect(context.canvasElement.querySelector('.lucide-thumbs-down')).toBeInTheDocument();
 } };
 export const FeedbackPending: Story = { parameters: { chat: { feedback: 'pending' } satisfies ChatPanelScenario }, async play(context) {
@@ -358,6 +359,7 @@ export const EnglishMobile: Story = { globals: { locale: 'en', viewport: { value
 } };
 export const LongAnswerMobile: Story = { globals: { viewport: { value: 'mobile', isRotated: false } }, parameters: { chat: { events: [{ type: 'text_delta', segmentIndex: 0, text: longAnswer }, { type: 'done', chat_log_id: 101, feedback: null }] } satisfies ChatPanelScenario }, async play(context) {
   await complete(context);
+  // eslint-disable-next-line no-restricted-syntax -- decorative icon, scroll container and loading frame have no role or accessible name; only their position, scroll or presence is checked
   const scroller = context.canvasElement.querySelector('.overflow-y-auto')!;
   await expect(scroller.scrollTop).toBeGreaterThan(0);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
@@ -411,9 +413,9 @@ export const AutomaticConversationContinuityEnglishMobile: Story = { ...Automati
 
 export const ConstrainedSuggestions: Story = {
   args: { showTitle: false, showHistory: false, className: 'h-[150px]', suggestedQuestions: [question, '回転行列を使った練習問題を出してください。'] },
-  async play({ canvas, canvasElement }) {
+  async play({ canvas }) {
     const composer = await canvas.findByRole('textbox', { name: label('placeholder') });
-    const frame = canvasElement.querySelector('[data-testid="chat-panel-frame"]')!;
+    const frame = canvas.getByTestId('chat-panel-frame');
     await expect(composer.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.getBoundingClientRect().bottom);
   },
 };
@@ -436,6 +438,7 @@ export const LoadingToReady: Story = {
     mocked(useAuthSession).mockReturnValue({ ...session, isPending: true });
   },
   async play({ canvas, canvasElement, userEvent }) {
+    // eslint-disable-next-line no-restricted-syntax -- decorative icon, scroll container and loading frame have no role or accessible name; only their position, scroll or presence is checked
     const frame = () => canvasElement.querySelector('[data-chat-frame]')!.getBoundingClientRect();
     const composer = () => canvas.getByRole('textbox', { name: label('placeholder') }).getBoundingClientRect();
     await expect(canvas.getByRole('progressbar', { name: label('restoringConversation') })).toBeVisible();
