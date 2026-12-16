@@ -10,6 +10,8 @@ import { apiClient, type VideoInCourse } from '@/lib/api';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SharedVideoItemView } from '@/components/video/SharedVideoItemView';
 import { Button } from '@/components/ui/button';
+import { UtilityLink } from '@/components/ui/utility-link';
+import { Link } from '@/lib/i18n';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
 import { PanelTabs, type PanelTab } from '@/components/video/ViewerPanels';
@@ -218,6 +220,11 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
           </div>
         </aside>
       </main>
+      <footer className="shrink-0 border-t border-solid-gray-420 px-4 py-1 text-center lg:px-6">
+        <UtilityLink asChild>
+          <Link href="/privacy" target="_blank" rel="noopener">{t('legal.privacy.title')}</Link>
+        </UtilityLink>
+      </footer>
     </div>
   );
 }
