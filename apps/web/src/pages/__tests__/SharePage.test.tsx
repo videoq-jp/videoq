@@ -126,7 +126,8 @@ describe('SharePage', () => {
     expect(videos).toHaveAttribute('aria-selected', 'true')
     expect(videos).toHaveFocus()
     expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.videos' })).not.toHaveClass('invisible')
-    expect(screen.getByRole('region', { name: 'chat-panel' }).parentElement).toHaveClass('invisible')
+    // The hidden panel stays mounted (the answer and scroll survive tab switches); jsdom has no CSS, so `invisible` is the signal (TESTING.md).
+    expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.assistant' })).toHaveClass('invisible')
     fireEvent.keyDown(videos, { key: 'End' })
     expect(assistant).toHaveFocus()
   })
