@@ -3,7 +3,7 @@ import { TagNameConflictError } from "../contracts/tag-repository";
 import { and, asc, count, eq, sql } from "drizzle-orm";
 import { createD1Connection } from "../../db/d1/connection";
 import { tags, videos, videoTags } from "../../db/schema/sqlite";
-import { mapVideoListRow } from "../../repositories/video-mapping";
+import { mapVideoListRow } from "../video-mapping";
 import { toUtcIso } from "../../shared/datetime";
 import type { Bindings } from "../../types/bindings";
 import type { TagListItem, TagRepository } from "../contracts/tag-repository";
