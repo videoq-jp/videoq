@@ -10,7 +10,7 @@ vi.mock("../src/repositories/video-repository", () => ({
   deleteVideoCascade: (...a: unknown[]) => deleteCascade(...a),
 }));
 
-vi.mock("../src/integrations/media", () => ({
+vi.mock("../src/lib/media", () => ({
   getR2ObjectSize: (...a: unknown[]) => getSize(...a),
 }));
 vi.mock("../src/lib/external-tasks", () => ({

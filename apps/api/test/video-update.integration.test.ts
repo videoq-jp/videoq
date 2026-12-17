@@ -3,7 +3,7 @@ import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getVideoDetail, updateVideo } from "../src/repositories/video-repository";
 import { patchUserVideo } from "../src/features/videos/service";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
 
 const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;

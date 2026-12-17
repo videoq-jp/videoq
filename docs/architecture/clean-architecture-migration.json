@@ -2366,6 +2366,7 @@
       "apps/api/src/lib/jobs.ts",
       "apps/api/src/lib/llm.ts",
       "apps/api/src/lib/mail.ts",
+      "apps/api/src/lib/media.ts",
       "apps/api/src/lib/mcp-auth.ts",
       "apps/api/src/lib/migration-traffic.ts",
       "apps/api/src/lib/openai.ts",
@@ -7701,13 +7702,13 @@
       "scope": "API storage, stream and internal tool transport adapters",
       "role": "Source-reviewed external implementation and composition",
       "evidence": [
-        "apps/api/src/integrations/media.ts",
+        "apps/api/src/lib/media.ts",
         "apps/api/src/integrations/r2-media-response.ts",
         "apps/api/src/integrations/lms-upload.ts",
         "apps/api/src/integrations/evidence-mcp.ts"
       ],
       "source_sha256": {
-        "apps/api/src/integrations/media.ts": "bd9d1bedb04a2a545f3505590876c7edba02267b449870c155fefebefbdb2512",
+        "apps/api/src/lib/media.ts": "f4e64873e26286685c97133e38740db8d30a7c979de2e39de3359944ac97b1c7",
         "apps/api/src/integrations/r2-media-response.ts": "5632c4008ca35dc3e9d9b67e8c2e325181aeadcd85eba285cb595a5280fb3ef9",
         "apps/api/src/integrations/lms-upload.ts": "e29234849b6c4be62a9ea76cc08f88712ea20c7b21858fe7693f9367d4545be2",
         "apps/api/src/integrations/evidence-mcp.ts": "358016bbcb6a246ade3e40ca4620e4a7bb15728d917431615bbedabefe08d674"
@@ -7774,7 +7775,7 @@
         "apps/api/src/repositories/vector-repository.ts": "2b1769a1856744b2d0477c82a64d04d8f9d9e520031909753c722b3264a5f3fd",
         "apps/api/src/repositories/video-evidence-repository.ts": "8ef085da040eee80f9e0403997502abe7dabe2f39e62d978779d54fe57b38fac",
         "apps/api/src/repositories/video-repository.ts": "8b0dd6965ecb26993f6329de7a7bd3b9635a8f091ab5c9b2be0803b2df3901a3",
-        "apps/api/src/persistence/video-mapping.ts": "0385ecb462f7fc0b22ec11470762f935641412c243143ceb89f7c5cc9cdc0e06"
+        "apps/api/src/persistence/video-mapping.ts": "5c2b3e877efb8cc6dad020a02bfa7c1113311914870bbab4232698dddfbe7d50"
       },
       "finding": "All 22 files reread in the current source. Atomic writes, ownership/lease checks and DB paging stay in persistence ports/implementations. Cursor iteration is streaming I/O, video mapping decodes public schemas and resolves media URLs, API-key scope projection is display metadata and does not grant permissions. Tag, idempotency-retention and LMS sync decisions delegate to inner services. LMS installation provisioning is tracked separately for remaining orchestration."
     },
@@ -9591,7 +9592,7 @@
         "apps/api/src/features/videos/management-service.ts": "5e51db603254724bb4a81935c3d7cfd04d62bf50842e95adc45b48e3467f8b77",
         "apps/api/src/features/videos/management-ports.ts": "a4901eb916ec610b50293c49338c791c45acf95617a10744d3db325e69c593cf",
         "apps/api/src/persistence/postgres/video-upload-repository.ts": "741e1ceb657ae622218c60c9396774305751933b71cbe5a7f95b26dcdbc67892",
-        "apps/api/src/persistence/video-mapping.ts": "0385ecb462f7fc0b22ec11470762f935641412c243143ceb89f7c5cc9cdc0e06"
+        "apps/api/src/persistence/video-mapping.ts": "5c2b3e877efb8cc6dad020a02bfa7c1113311914870bbab4232698dddfbe7d50"
       },
       "finding": "Read current complete modules (recovered actual PG read header/filter separately). Native mutation adapters retain change-driven title metadata/reindex effects, conditional deletion admission, cleanup byte fallback and unconfirmed current-period upload refund selection. Read adapters retain status filter normalization, accepted sort choice/default, named status-count projection and metadata availability projection. PG keyword search uses escaped literal ILIKE; D1 uses bounded pages and Unicode/literal JS matching, so do not infer an absent PG filter from partial output. SQL comparisons/row locks, D1 snapshots, byte discovery outside transaction, generated URLs and codecs stay outer. PG upload creation/confirmation also encodes pending transition plus once-only job effects; inspect matching already-reviewed D1 adapter before extraction."
     },

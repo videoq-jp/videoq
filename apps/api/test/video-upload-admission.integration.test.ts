@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { confirmVideoUpload, patchUserVideo } from "../src/features/videos/service";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import * as externalTasks from "../src/lib/external-tasks";
 import { INVALID_SRT_MESSAGE } from "../src/lib/srt";
 import type { Bindings } from "../src/types/bindings";

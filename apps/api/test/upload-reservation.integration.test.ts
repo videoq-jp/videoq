@@ -4,7 +4,7 @@ import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { requestPresignedUpload } from "../src/features/videos/service";
 import { createVideoFromMultipart } from "../src/features/videos/upload-http";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import * as externalTasks from "../src/lib/external-tasks";
 import { reserveAndCreatePendingVideo, deleteVideoCascade, listStaleUploadingVideos } from "../src/repositories/video-repository";
 import { completeMultipartVideoUpload, getMultipartUploadPartUrl } from "../src/repositories/multipart-upload-repository";
