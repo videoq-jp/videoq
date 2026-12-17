@@ -27,3 +27,8 @@ export function createUserTag(env: Bindings, userId: string, rawName: string, co
 export function updateUserTag(env: Bindings, tagId: number, userId: string, fields: { name?: string; color?: string }) {
   return transportResult(async () => (await service(env)).updateUserTag(tagId, userId, fields));
 }
+
+/** Unwrapped variant kept for callers that handle service errors themselves. */
+export async function updateTag(env: Bindings, tagId: number, userId: string, fields: { name?: string; color?: string }) {
+  return (await service(env)).updateUserTag(tagId, userId, fields);
+}

@@ -18,6 +18,24 @@ ael.Component("api_entry") {
     statement = "Assembles Hono, tRPC and raw transports, and exposes the fetch / scheduled entrypoint and runtime bindings types."
 }
 
+ael.Component("api_types") {
+    parent = ref.component("api")
+    title = "Runtime bindings types"
+    statement = "Environment and bindings types shared by every layer. They describe the runtime and must not import feature code."
+    forbids = [
+        ael.Forbid(ref.component(c)) { per = [ref.decision("lower_layers_reach_features_only_through_integrations")] }
+        for c in [
+            "api_feature_account", "api_feature_admin", "api_feature_billing", "api_feature_chat",
+            "api_feature_classroom", "api_feature_course_history", "api_feature_course_memberships",
+            "api_feature_course_reports", "api_feature_courses", "api_feature_evidence",
+            "api_feature_health", "api_feature_lms", "api_feature_lti", "api_feature_maintenance",
+            "api_feature_material_management", "api_feature_mcp", "api_feature_media",
+            "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
+            "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
+        ]
+    ]
+}
+
 ael.Component("api_trpc") {
     parent = ref.component("api")
     title = "tRPC adapters"
@@ -35,6 +53,17 @@ ael.Component("api_middleware") {
     forbids = [
         ael.Forbid(ref.component(c)) { per = [ref.decision("database_behind_persistence")] }
         for c in ["api_db", "api_persistence_d1", "api_persistence_postgres"]
+    ] + [
+        ael.Forbid(ref.component(c)) { per = [ref.decision("lower_layers_reach_features_only_through_integrations")] }
+        for c in [
+            "api_feature_account", "api_feature_admin", "api_feature_billing", "api_feature_chat",
+            "api_feature_classroom", "api_feature_course_history", "api_feature_course_memberships",
+            "api_feature_course_reports", "api_feature_courses", "api_feature_evidence",
+            "api_feature_health", "api_feature_lms", "api_feature_lti", "api_feature_maintenance",
+            "api_feature_material_management", "api_feature_mcp", "api_feature_media",
+            "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
+            "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
+        ]
     ]
 }
 
@@ -42,6 +71,18 @@ ael.Component("api_runtime") {
     parent = ref.component("api")
     title = "Runtime hosts"
     statement = "Node.js host, background worker, prototype app, Durable Objects and Cloudflare workflows that run the same app in each environment."
+    forbids = [
+        ael.Forbid(ref.component(c)) { per = [ref.decision("lower_layers_reach_features_only_through_integrations")] }
+        for c in [
+            "api_feature_account", "api_feature_admin", "api_feature_billing", "api_feature_chat",
+            "api_feature_classroom", "api_feature_course_history", "api_feature_course_memberships",
+            "api_feature_course_reports", "api_feature_courses", "api_feature_evidence",
+            "api_feature_health", "api_feature_lms", "api_feature_lti", "api_feature_maintenance",
+            "api_feature_material_management", "api_feature_mcp", "api_feature_media",
+            "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
+            "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
+        ]
+    ]
 }
 
 # ---- Business layers ----------------------------------------------------------------
@@ -636,6 +677,17 @@ ael.Component("api_repositories") {
     forbids = [
         ael.Forbid(ref.component(c)) { per = [ref.decision("database_behind_persistence")] }
         for c in ["api_db", "api_persistence_d1", "api_persistence_postgres"]
+    ] + [
+        ael.Forbid(ref.component(c)) { per = [ref.decision("lower_layers_reach_features_only_through_integrations")] }
+        for c in [
+            "api_feature_account", "api_feature_admin", "api_feature_billing", "api_feature_chat",
+            "api_feature_classroom", "api_feature_course_history", "api_feature_course_memberships",
+            "api_feature_course_reports", "api_feature_courses", "api_feature_evidence",
+            "api_feature_health", "api_feature_lms", "api_feature_lti", "api_feature_maintenance",
+            "api_feature_material_management", "api_feature_mcp", "api_feature_media",
+            "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
+            "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
+        ]
     ]
 }
 
@@ -803,6 +855,18 @@ ael.Decision("features_depend_one_way") {
     governs = [ref.component("api_features")]
 }
 
+ael.Decision("lower_layers_reach_features_only_through_integrations") {
+    title = "Repository facades, bindings types, middleware and runtime hosts reach features only through integrations"
+    statement = "These layers sit below or beside features. Repository facades are pass-throughs over persistence contracts. Bindings types, middleware and runtime hosts (Node host, Durable Objects, workflows) take what they need from integrations, lib, shared or application. Building feature services from a runtime configuration happens in integrations or app.ts. tRPC handlers and agent tools may still call feature services as interface adapters."
+    rationale = "Moving the service-building functions out of repositories, the LearningAuthorization type import to application, RETENTION_CRON to the integrations re-export and the maintenance wakeup lookup into integrations left no import from these layers to features."
+    governs = [
+        ref.component("api_repositories"),
+        ref.component("api_types"),
+        ref.component("api_middleware"),
+        ref.component("api_runtime"),
+    ]
+}
+
 ael.Decision("domain_depends_only_on_domain") {
     title = "Domain rules depend only on domain"
     statement = "Domain rules depend only on their own context, explicitly published domain policies and the shared kernel (@videoq/domain)."
@@ -816,9 +880,9 @@ impl.Bind(ref.component("api_entry")) {
     owns = [
         impl.glob("apps/api/src/app.ts"),
         impl.glob("apps/api/src/index.ts"),
-        impl.glob("apps/api/src/types/**"),
     ]
 }
+impl.Bind(ref.component("api_types")) { owns = [impl.glob("apps/api/src/types/**")] }
 impl.Bind(ref.component("api_trpc")) { owns = [impl.glob("apps/api/src/trpc/**")] }
 impl.Bind(ref.component("api_middleware")) { owns = [impl.glob("apps/api/src/middleware/**")] }
 impl.Bind(ref.component("api_runtime")) {

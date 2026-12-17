@@ -33,7 +33,7 @@ export const Uploaded: Story = {
     await userEvent.tab();
     await expect(link).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(canvas.getByTestId('current-path')).toHaveTextContent(path);
+    await expect(canvas.getByRole('status')).toHaveTextContent(path);
     const date = new Date(args.video.uploaded_at).toLocaleString(i18n.language, {
       year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
     });
@@ -77,7 +77,9 @@ export const KeyboardClick: Story = {
 };
 export const HoverPreview: Story = {
   play: async ({ canvas, canvasElement, userEvent, args }) => {
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     await waitFor(() => expect(canvasElement.querySelector('video')).not.toBeNull());
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     const video = canvasElement.querySelector('video')!;
     await expect(video.src).toBe(args.video.file);
     await expect(video.muted).toBe(true);

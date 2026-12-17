@@ -82,6 +82,7 @@ export const LongConversation: Story = {
   args: { messages: longConversation, showScrollControls: true, height: 360 },
   globals: { locale: 'ja' },
   play: async ({ canvas, userEvent, args }) => {
+    // eslint-disable-next-line no-restricted-syntax -- unnamed scroll container checked for scrollTop
     const scroller = canvas.getByTestId('messages-frame').querySelector<HTMLDivElement>('.overflow-y-auto')!;
     await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
     await userEvent.click(canvas.getByRole('button', { name: '末尾へ' }));

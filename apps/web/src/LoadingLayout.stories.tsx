@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { SharedCourseView } from '@/components/video/SharedCourseView';
 import { Button } from '@/components/ui/button';
 import { appQueryClient } from '@/lib/queryClient';
@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>;
 export const Loading: Story = {
   async play({ canvas, canvasElement }) {
     await expect(canvas.getByRole('textbox')).toBeDisabled();
+    // eslint-disable-next-line no-restricted-syntax -- loading placeholders and the player frame are measured for layout shift and have no role or accessible name
     const player = canvasElement.querySelector('[data-player-loading]')!;
     await expect(player.getBoundingClientRect().height).toBeGreaterThan(100);
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth);
@@ -33,9 +34,10 @@ export const LoadingMobile: Story = { ...Loading, globals: { viewport: { value: 
 export const LoadingEnglishMobile: Story = { ...Loading, globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } } };
 export const ReceiveData: Story = {
   async play({ canvas, canvasElement, userEvent }) {
-    const main = () => canvasElement.querySelector('main')!.getBoundingClientRect();
-    const aside = () => canvasElement.querySelector('main > aside')!.getBoundingClientRect();
+    const main = () => canvas.getByRole('main').getBoundingClientRect();
+    const aside = () => within(canvas.getByRole('main')).getByRole('complementary').getBoundingClientRect();
     const composer = () => canvas.getByRole('textbox').getBoundingClientRect();
+    // eslint-disable-next-line no-restricted-syntax -- loading placeholders and the player frame are measured for layout shift and have no role or accessible name
     const playerBefore = canvasElement.querySelector('[data-player-loading]')!.getBoundingClientRect();
     const before = [main(), aside(), composer()];
     await userEvent.click(canvas.getByRole('button', { name: 'Receive data' }));
@@ -46,6 +48,7 @@ export const ReceiveData: Story = {
         await expect(Math.abs(before[index][dimension] - after[index][dimension])).toBeLessThan(1);
       }
     }
+    // eslint-disable-next-line no-restricted-syntax -- loading placeholders and the player frame are measured for layout shift and have no role or accessible name
     const playerAfter = canvasElement.querySelector('main > section .aspect-video')!.getBoundingClientRect();
     for (const dimension of ['x', 'y', 'width', 'height'] as const) {
       await expect(Math.abs(playerBefore[dimension] - playerAfter[dimension])).toBeLessThan(1);

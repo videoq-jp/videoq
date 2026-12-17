@@ -47,8 +47,9 @@ const meta = {
   globals: { viewport: { value: 'desktop', isRotated: false } },
   beforeEach() { return installUploadFixture({}); },
   async play({ canvasElement, parameters }) {
-    await waitFor(() => expect(canvasElement.querySelector('main')).toBeInTheDocument(), { timeout: 15000 });
-    await waitFor(() => expect(canvasElement.querySelector('h1')).toBeInTheDocument(), { timeout: 15000 });
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getAllByRole('main')[0]).toBeInTheDocument(), { timeout: 15000 });
+    await waitFor(() => expect(canvas.getAllByRole('heading', { level: 1 })[0]).toBeInTheDocument(), { timeout: 15000 });
     const doc = canvasElement.ownerDocument;
     const win = doc.defaultView!;
     const bodyStyle = win.getComputedStyle(doc.body);
@@ -58,17 +59,19 @@ const meta = {
     await expect(bodyStyle.getPropertyValue('--color-key-900').trim()).toBe('#0017c1');
     await expect(bodyStyle.getPropertyValue('--color-solid-gray-800').trim()).toBe('#333333');
     await waitFor(() => expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(win.innerWidth));
-    const title = canvasElement.querySelector('main h1');
+    const title = within(canvas.getAllByRole('main')[0]).queryAllByRole('heading', { level: 1 })[0];
     if (title && !parameters.compactTitle) {
       await expect(win.getComputedStyle(title).fontSize).toBe(win.innerWidth < 768 ? '28px' : '45px');
     }
     // Values measured on digital.go.jp at 390 / 1024 / 1280px (2026-11-13).
     // Test computed layout and interaction states, including authenticated shells.
+    // eslint-disable-next-line no-restricted-syntax -- the design-coverage story asserts computed styles of the design-system classes (.site-header, .site-header-toggle, footer.site-footer)
     const header = canvasElement.querySelector<HTMLElement>('.site-header');
     if (header) {
       await expect(header.getBoundingClientRect().height).toBe(win.innerWidth < 1024 ? 72 : 80);
       await expect(win.getComputedStyle(header).borderBottomWidth).toBe('0px');
     }
+    // eslint-disable-next-line no-restricted-syntax -- the design-coverage story asserts computed styles of the design-system classes (.site-header, .site-header-toggle, footer.site-footer)
     const menu = canvasElement.querySelector<HTMLElement>('.site-header-toggle');
     if (menu) {
       const style = win.getComputedStyle(menu);
@@ -76,10 +79,11 @@ const meta = {
       await expect(style.fontSize).toBe('14px');
       await expect(style.paddingInlineStart).toBe(win.innerWidth < 1024 ? '8px' : win.innerWidth < 1280 ? '12px' : '16px');
     }
+    // eslint-disable-next-line no-restricted-syntax -- the design-coverage story asserts computed styles of the design-system classes (.site-header, .site-header-toggle, footer.site-footer)
     const footer = canvasElement.querySelector('footer.site-footer');
     if (footer) await expect(win.getComputedStyle(footer).borderTopWidth).toBe('0px');
     // Exclude loading placeholders: exercise real content for authenticated routes.
-    await expect(canvasElement.querySelector('main')!.textContent.trim().length).toBeGreaterThan(10);
+    await expect(canvas.getAllByRole('main')[0].textContent.trim().length).toBeGreaterThan(10);
   },
 } satisfies Meta<typeof App>;
 export default meta;

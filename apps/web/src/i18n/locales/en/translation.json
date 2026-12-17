@@ -513,6 +513,7 @@
       "videoCount_other": "{{count}} videos"
     },
     "courseDetail": {
+      "playerRegion": "Video player",
       "pickFromLibrary": "Choose from library",
       "pickFromLibraryDescription": "Select videos from your library to add to this course.",
       "loadMoreVideos": "Load more videos",
@@ -616,6 +617,7 @@
       }
     },
     "shared": {
+      "playerRegion": "Video and details",
       "tabs": {
         "videos": "Videos",
         "assistant": "Ask AI",

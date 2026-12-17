@@ -81,7 +81,7 @@ describe('D1 durable visual object recovery',()=>{
   });
   it('schedules expired writes but stops waking for current published objects',async()=>{
     const windows={leaseMs:300000,abandonedUploadMs:900000,staleInvitationMs:900000};
-    const maintenance=createD1MaintenanceRepository(f.database,false);
+    const maintenance=createD1MaintenanceRepository(f.database);
     const version=crypto.randomUUID(); await repo.beginObject(1,runId,version,0);
     const wake=await maintenance.getNextWakeup(windows);
     expect(wake.nextAt!.getTime()).toBeGreaterThan(Date.now()+3_500_000);

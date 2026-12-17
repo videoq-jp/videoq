@@ -85,6 +85,7 @@ export const FallbackCopy: Story = {
     await expect(fallbackCopy).toHaveBeenCalledTimes(1);
     await expect(fallbackCopy).toHaveBeenCalledWith('copy', url);
     await expect(dialog.getByRole('button', { name: label('copied') })).toHaveFocus();
+    // eslint-disable-next-line no-restricted-syntax -- the fallback copy uses a transient <textarea> with no role or accessible name; the visible share-link input is also a textbox
     await expect(context.canvasElement.querySelector('textarea')).toBeNull();
   },
 };
@@ -109,6 +110,7 @@ export const KeyboardClose: Story = { async play(context) { const dialog = await
 export const EscapeClose: Story = { async play(context) { await open(context); context.canvas.getByRole('dialog').dispatchEvent(new Event('cancel', { cancelable: true })); await waitFor(() => expect(context.canvas.queryByRole('dialog')).not.toBeInTheDocument()); await expect(context.args.onOpenChange).toHaveBeenCalledWith(false); } };
 export const LongUrlMobile: Story = { globals: { viewport: { value: 'mobile', isRotated: false } }, args: { shareSlug: 'lesson'.repeat(10), shareLink: shareLink + longText }, async play(context) {
   const dialog = await open(context);
+  // eslint-disable-next-line no-restricted-syntax -- the fallback copy uses a transient <textarea> with no role or accessible name; the visible share-link input is also a textbox
   const content = context.canvas.getByRole('dialog').querySelector('[data-slot="dialog-content"]')!;
   await expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
   await expectCloseWithinViewport(context);

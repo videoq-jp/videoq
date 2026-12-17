@@ -104,6 +104,7 @@ async function expectDirectoryLayout(canvasElement: HTMLElement, allowWrappedChi
       await expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
     }
   }
+  // eslint-disable-next-line no-restricted-syntax -- chip label slots and <label for> elements are measured for layout
   for (const chip of table.querySelectorAll('[data-slot="chip-label"]')) {
     const text = document.createRange();
     text.selectNodeContents(chip);
@@ -175,6 +176,7 @@ export const EditUserLayout: Story = {
     const dialog = within(element);
     const inputs = dialog.getAllByRole('textbox');
     for (const input of inputs) {
+      // eslint-disable-next-line no-restricted-syntax -- chip label slots and <label for> elements are measured for layout
       const label = element.querySelector(`label[for="${input.id}"]`)!;
       const inputBounds = input.getBoundingClientRect();
       const labelBounds = label.getBoundingClientRect();

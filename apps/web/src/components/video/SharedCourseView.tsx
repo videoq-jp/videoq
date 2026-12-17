@@ -10,6 +10,8 @@ import { apiClient, type VideoInCourse } from '@/lib/api';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SharedVideoItemView } from '@/components/video/SharedVideoItemView';
 import { Button } from '@/components/ui/button';
+import { UtilityLink } from '@/components/ui/utility-link';
+import { Link } from '@/lib/i18n';
 import { ChipLabel } from '@/components/ui/chip-label';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
 import { PanelTabs, type PanelTab } from '@/components/video/ViewerPanels';
@@ -134,7 +136,7 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
 
       <main className={VIEWER_GRID_CLASS}>
         {/* LEFT: player, then details that scroll under it */}
-        <section ref={contentRef} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
+        <section ref={contentRef} aria-label={t('videos.shared.playerRegion')} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
           {isLoading ? <ViewerPlayerLoading expanded={playerExpanded} onExpandedChange={setPlayerExpanded} /> : <ViewerPlayerFrame title={selectedVideo?.title ?? t('videos.shared.playerPlaceholder')} expanded={playerExpanded} onExpandedChange={setPlayerExpanded}>
           <div className={`flex items-center justify-center bg-black ${VIEWER_PLAYER_FRAME_CLASS}`}>
             {selectedVideo ? (
@@ -218,6 +220,11 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
           </div>
         </aside>
       </main>
+      <footer className="shrink-0 border-t border-solid-gray-420 px-4 py-1 text-center lg:px-6">
+        <UtilityLink asChild>
+          <Link href="/privacy" target="_blank" rel="noopener">{t('legal.privacy.title')}</Link>
+        </UtilityLink>
+      </footer>
     </div>
   );
 }

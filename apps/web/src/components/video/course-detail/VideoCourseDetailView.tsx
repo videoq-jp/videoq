@@ -414,7 +414,7 @@ export function VideoCourseDetailView({
             {deleteError ? <div className="shrink-0"><ErrorMessage message={deleteError} /></div> : null}
 
             <main className={VIEWER_GRID_CLASS}>
-              <div ref={playerRef} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
+              <div ref={playerRef} role="region" aria-label={t('videos.courseDetail.playerRegion')} className="shrink-0 lg:min-h-0 lg:overflow-y-auto">
                 {course ? <GroupPlayerPanel
                   selectedVideo={selectedVideo}
                   videoRef={videoRef}

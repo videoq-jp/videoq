@@ -192,14 +192,6 @@
       "count": 1
     }
   },
-  "src/components/video/__tests__/VideoCard.test.tsx": {
-    "testing-library/no-container": {
-      "count": 7
-    },
-    "testing-library/no-node-access": {
-      "count": 18
-    }
-  },
   "src/components/video/__tests__/VideoUploadModal.test.tsx": {
     "testing-library/no-container": {
       "count": 1
@@ -401,11 +393,6 @@
       "count": 7
     }
   },
-  "src/pages/__tests__/SharePage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    }
-  },
   "src/pages/__tests__/SignupPage.test.tsx": {
     "testing-library/no-node-access": {
       "count": 1
@@ -417,9 +404,6 @@
     }
   },
   "src/pages/__tests__/VideoCourseDetailPage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    },
     "testing-library/prefer-find-by": {
       "count": 2
     },
