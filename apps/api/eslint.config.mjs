@@ -169,6 +169,23 @@ export default [
   },
 
   {
+    // Repository facades pass through to persistence, so persistence must not import them back.
+    // This block replaces the options above for persistence files, so it repeats the features ban.
+    files: ['src/persistence/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/features', '**/features/**'],
+          message: 'Persistence, shared and lib must not depend on features. Move the shared helper, schema or policy to shared, lib or application, and let integrations compose features.',
+        }, {
+          group: ['**/repositories', '**/repositories/**'],
+          message: 'Persistence must not import repository facades; they pass through to persistence. Put the shared helper in persistence (as persistence/video-mapping.ts does) and let the facade re-export it.',
+        }],
+      }],
+    },
+  },
+
+  {
     // Repository facades, bindings types, middleware and runtime hosts do not import feature code.
     // They reach features through integrations. tRPC handlers and agent tools may call feature
     // services as interface adapters, and app.ts and integrations compose them.
