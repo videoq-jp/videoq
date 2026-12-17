@@ -123,9 +123,8 @@ export const EnglishAdministratorTablet: Story = {
     // At 1024px the real site shows desktop navigation; it must still fit.
     await expect(trigger.getBoundingClientRect().right).toBeLessThanOrEqual(viewportWidth);
     await expect(canvas.getByRole('button', { name: logoutName })).toBeVisible();
-    // eslint-disable-next-line no-restricted-syntax -- header logo and nav wrappers are measured for overlap and have no role of their own
-    const brand = canvasElement.querySelector('.site-header-logo')!;
-    // eslint-disable-next-line no-restricted-syntax -- header logo and nav wrappers are measured for overlap and have no role of their own
+    const brand = canvas.getByRole('link', { name: 'VideoQ' });
+    // eslint-disable-next-line no-restricted-syntax -- the nav wrapper <div> is measured for overlap and has no role of its own
     const nav = canvasElement.querySelector('.site-header-nav')!;
     await expect(nav.getBoundingClientRect().left).toBeGreaterThanOrEqual(brand.getBoundingClientRect().right);
     await userEvent.click(trigger);
