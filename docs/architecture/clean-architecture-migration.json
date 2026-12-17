@@ -2111,7 +2111,6 @@
       "apps/api/src/repositories/user-repository.ts",
       "apps/api/src/repositories/vector-repository.ts",
       "apps/api/src/repositories/video-evidence-repository.ts",
-      "apps/api/src/repositories/video-mapping.ts",
       "apps/api/src/repositories/video-repository.ts"
     ],
     "apps/api/src/persistence": [
@@ -2336,7 +2335,8 @@
       "apps/api/src/persistence/scene-retrieval-policy-sql.ts",
       "apps/api/src/persistence/scene-search.ts",
       "apps/api/src/persistence/video-mutation-policy-sql.ts",
-      "apps/api/src/persistence/video-read-policy-sql.ts"
+      "apps/api/src/persistence/video-read-policy-sql.ts",
+      "apps/api/src/persistence/video-mapping.ts"
     ],
     "apps/api/src/lib": [
       "apps/api/src/features/chat/answer-content-stream.ts",
@@ -7432,7 +7432,7 @@
       "evidence": [
         "apps/api/src/persistence/factory.ts",
         "apps/api/src/persistence/contracts",
-        "apps/api/src/repositories/video-mapping.ts",
+        "apps/api/src/persistence/video-mapping.ts",
         "apps/api/src/shared"
       ],
       "finding": "Conditional authorization plus writes stay in one transaction/batch. Public schema decoding, URL formatting and SDK projection in adapters do not introduce reverse dependencies into business workflows. Shared policy compatibility modules delegate to inner policies."
@@ -7749,7 +7749,7 @@
         "apps/api/src/repositories/user-repository.ts",
         "apps/api/src/repositories/vector-repository.ts",
         "apps/api/src/repositories/video-evidence-repository.ts",
-        "apps/api/src/repositories/video-mapping.ts",
+        "apps/api/src/persistence/video-mapping.ts",
         "apps/api/src/repositories/video-repository.ts"
       ],
       "source_sha256": {
@@ -7773,8 +7773,8 @@
         "apps/api/src/repositories/user-repository.ts": "254356dcae0cf26dd203f8691555d0ee622aa1e40fa195aae70fdbe7ec37c2a9",
         "apps/api/src/repositories/vector-repository.ts": "2b1769a1856744b2d0477c82a64d04d8f9d9e520031909753c722b3264a5f3fd",
         "apps/api/src/repositories/video-evidence-repository.ts": "8ef085da040eee80f9e0403997502abe7dabe2f39e62d978779d54fe57b38fac",
-        "apps/api/src/repositories/video-mapping.ts": "356940143e48f03b23bba45a60fcd6ddbd54ea1d613dfb8d9be15603579a1c9a",
-        "apps/api/src/repositories/video-repository.ts": "8b0dd6965ecb26993f6329de7a7bd3b9635a8f091ab5c9b2be0803b2df3901a3"
+        "apps/api/src/repositories/video-repository.ts": "8b0dd6965ecb26993f6329de7a7bd3b9635a8f091ab5c9b2be0803b2df3901a3",
+        "apps/api/src/persistence/video-mapping.ts": "0385ecb462f7fc0b22ec11470762f935641412c243143ceb89f7c5cc9cdc0e06"
       },
       "finding": "All 22 files reread in the current source. Atomic writes, ownership/lease checks and DB paging stay in persistence ports/implementations. Cursor iteration is streaming I/O, video mapping decodes public schemas and resolves media URLs, API-key scope projection is display metadata and does not grant permissions. Tag, idempotency-retention and LMS sync decisions delegate to inner services. LMS installation provisioning is tracked separately for remaining orchestration."
     },
@@ -9578,7 +9578,7 @@
         "apps/api/src/persistence/contracts/video-read-repository.ts",
         "apps/api/src/features/videos/management-service.ts",
         "apps/api/src/features/videos/management-ports.ts",
-        "apps/api/src/repositories/video-mapping.ts",
+        "apps/api/src/persistence/video-mapping.ts",
         "apps/api/src/persistence/postgres/video-upload-repository.ts"
       ],
       "source_sha256": {
@@ -9590,8 +9590,8 @@
         "apps/api/src/persistence/contracts/video-read-repository.ts": "7ee3bcacf76c4e9fd1e37ad26f3260de294338dc2c420ed296d1c4e124635a93",
         "apps/api/src/features/videos/management-service.ts": "5e51db603254724bb4a81935c3d7cfd04d62bf50842e95adc45b48e3467f8b77",
         "apps/api/src/features/videos/management-ports.ts": "a4901eb916ec610b50293c49338c791c45acf95617a10744d3db325e69c593cf",
-        "apps/api/src/repositories/video-mapping.ts": "356940143e48f03b23bba45a60fcd6ddbd54ea1d613dfb8d9be15603579a1c9a",
-        "apps/api/src/persistence/postgres/video-upload-repository.ts": "741e1ceb657ae622218c60c9396774305751933b71cbe5a7f95b26dcdbc67892"
+        "apps/api/src/persistence/postgres/video-upload-repository.ts": "741e1ceb657ae622218c60c9396774305751933b71cbe5a7f95b26dcdbc67892",
+        "apps/api/src/persistence/video-mapping.ts": "0385ecb462f7fc0b22ec11470762f935641412c243143ceb89f7c5cc9cdc0e06"
       },
       "finding": "Read current complete modules (recovered actual PG read header/filter separately). Native mutation adapters retain change-driven title metadata/reindex effects, conditional deletion admission, cleanup byte fallback and unconfirmed current-period upload refund selection. Read adapters retain status filter normalization, accepted sort choice/default, named status-count projection and metadata availability projection. PG keyword search uses escaped literal ILIKE; D1 uses bounded pages and Unicode/literal JS matching, so do not infer an absent PG filter from partial output. SQL comparisons/row locks, D1 snapshots, byte discovery outside transaction, generated URLs and codecs stay outer. PG upload creation/confirmation also encodes pending transition plus once-only job effects; inspect matching already-reviewed D1 adapter before extraction."
     },

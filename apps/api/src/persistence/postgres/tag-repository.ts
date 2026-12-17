@@ -1,7 +1,7 @@
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { isUniqueViolation } from "../../db/errors";
 import { TagNameConflictError } from "../contracts/tag-repository";
-import { mapVideoListRow } from "../../repositories/video-mapping";
+import { mapVideoListRow } from "../video-mapping";
 import type {
   TagListItem,
   TagDetail,

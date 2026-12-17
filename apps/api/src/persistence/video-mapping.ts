@@ -3,7 +3,7 @@ import { visualProcessingSchema, videoTagSchema } from "@videoq/trpc/schema";
 import { toUtcIso } from "../shared/datetime";
 import { resolveFileUrl } from "../integrations/media";
 import type { Bindings } from "../types/bindings";
-import type { VideoListItem, VideoDetail, VideoDetailRow } from "../persistence/contracts/video-read-repository";
+import type { VideoListItem, VideoDetail, VideoDetailRow } from "./contracts/video-read-repository";
 
 function videoStatus(value: unknown): VideoStatus {
   return videoStatusSchema.parse(value);
