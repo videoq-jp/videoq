@@ -315,6 +315,7 @@ describe('CourseParticipantsDialog', () => {
     fireEvent.click(within(confirmDialog).getByRole('button', { name: 'videos.courseMembers.remove' }));
 
     const alert = await screen.findByRole('alert');
+    // eslint-disable-next-line no-restricted-syntax -- the dialog's scroll container has no role or name; the test measures where the alert sits relative to it
     const scrollArea = document.querySelector('.modal-dialog-scroll-area');
     expect(scrollArea).not.toBeNull();
     // Inside the scroll area the message sits above both lists, so acting on a

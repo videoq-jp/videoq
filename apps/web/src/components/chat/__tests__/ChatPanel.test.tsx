@@ -71,6 +71,7 @@ describe('ChatPanel', () => {
     rerender(<ChatPanel courseId={7} admitted={false} />)
     expect(input).toBeDisabled()
     expect(input).toHaveValue('Unsent draft')
+    // eslint-disable-next-line no-restricted-syntax -- the frame wrapper has no role; only its `inert` attribute is under test
     expect(container.querySelector('[data-chat-frame]')).toHaveAttribute('inert')
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(apiClient.chatStream).not.toHaveBeenCalled()
@@ -79,6 +80,7 @@ describe('ChatPanel', () => {
     expect(screen.getByLabelText('chat.placeholder')).toBe(input)
     expect(input).toBeEnabled()
     expect(input).toHaveValue('Unsent draft')
+    // eslint-disable-next-line no-restricted-syntax -- same wrapper as above
     expect(container.querySelector('[data-chat-frame]')).not.toHaveAttribute('inert')
     await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
     await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1))
@@ -452,19 +454,15 @@ describe('ChatPanel', () => {
       expect(screen.getByText('Response')).toBeInTheDocument()
     })
 
-    const thumbsDownButtons = screen.getAllByRole('button').filter(
-      btn => btn.querySelector('[class*="lucide-thumbs-down"]')
-    )
+    const thumbsDownButton = screen.getByRole('button', { name: 'chat.feedbackBad' })
 
-    if (thumbsDownButtons.length > 0) {
-      await act(async () => {
-        fireEvent.click(thumbsDownButtons[0])
-      })
+    await act(async () => {
+      fireEvent.click(thumbsDownButton)
+    })
 
-      await waitFor(() => {
-        expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: 'bad' })
-      })
-    }
+    await waitFor(() => {
+      expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: 'bad' })
+    })
   })
 
   it('should toggle feedback when clicking same button', async () => {
@@ -488,19 +486,15 @@ describe('ChatPanel', () => {
       expect(screen.getByText('Response')).toBeInTheDocument()
     })
 
-    const thumbsUpButtons = screen.getAllByRole('button').filter(
-      btn => btn.querySelector('[class*="lucide-thumbs-up"]')
-    )
+    const thumbsUpButton = screen.getByRole('button', { name: 'chat.feedbackGood' })
 
-    if (thumbsUpButtons.length > 0) {
-      await act(async () => {
-        fireEvent.click(thumbsUpButtons[0])
-      })
+    await act(async () => {
+      fireEvent.click(thumbsUpButton)
+    })
 
-      await waitFor(() => {
-        expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: null })
-      })
-    }
+    await waitFor(() => {
+      expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: null })
+    })
   })
 
   it('keeps each answer disabled until its own feedback save completes', async () => {
@@ -858,19 +852,15 @@ describe('ChatPanel', () => {
       expect(screen.getByText('Response')).toBeInTheDocument()
     })
 
-    const thumbsUpButtons = screen.getAllByRole('button').filter(
-      btn => btn.querySelector('[class*="lucide-thumbs-up"]')
-    )
+    const thumbsUpButton = screen.getByRole('button', { name: 'chat.feedbackGood' })
 
-    if (thumbsUpButtons.length > 0) {
-      await act(async () => {
-        fireEvent.click(thumbsUpButtons[0])
-      })
+    await act(async () => {
+      fireEvent.click(thumbsUpButton)
+    })
 
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to update feedback', expect.any(Error))
-      })
-    }
+    await waitFor(() => {
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to update feedback', expect.any(Error))
+    })
 
     consoleErrorSpy.mockRestore()
   })

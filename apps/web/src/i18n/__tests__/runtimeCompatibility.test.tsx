@@ -41,6 +41,7 @@ describe('translation runtime compatibility', () => {
     expect(instance.t('empty')).toBe('');
     render(<span>{instance.t('greeting', { name: '<img src=x> A&B/テスト' })}</span>);
     expect(screen.getByText('<img src=x> A&B/テスト')).toBeInTheDocument();
+    // eslint-disable-next-line no-restricted-syntax -- security check: interpolated text must not inject an <img>
     expect(document.querySelector('img')).toBeNull();
   });
 });
