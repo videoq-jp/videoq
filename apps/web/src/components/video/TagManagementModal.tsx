@@ -162,7 +162,6 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                           className="whitespace-nowrap"
                           onClick={() => setDeleteConfirmId(null)}
                           disabled={busy || renameId !== null}
-                          data-testid={`cancel-delete-${tag.id}`}
                         >
                           {t('common.actions.cancel', 'Cancel')}
                         </Button>
