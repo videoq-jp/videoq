@@ -310,6 +310,7 @@ it.each(['/no-such-page', '/en/no/such/page'])('shows the 404 page at %s without
   renderApp(path);
   expect(await screen.findByRole('heading', { level: 1, name: i18n.t('notFound.title') })).toBeInTheDocument();
   expect(window.location.pathname).toBe(path);
+  // eslint-disable-next-line no-restricted-syntax -- <meta> lives in <head> and is not in the accessibility tree
   expect(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? 'noindex, nofollow').toContain('noindex');
 });
 

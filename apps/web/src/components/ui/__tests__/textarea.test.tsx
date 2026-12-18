@@ -37,10 +37,9 @@ describe('Textarea', () => {
   })
 
   it('should apply custom className', () => {
-    const { container } = render(<Textarea className="custom-class" />)
-    
-    const textarea = container.querySelector('[data-slot="textarea"]')
-    expect(textarea?.className).toContain('custom-class')
+    render(<Textarea className="custom-class" />)
+
+    expect(screen.getByRole('textbox')).toHaveClass('custom-class')
   })
 })
 
