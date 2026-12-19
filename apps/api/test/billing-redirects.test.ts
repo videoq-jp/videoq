@@ -106,8 +106,12 @@ describe.each([
       expect(summary).toContain(`ストレージ${storage}GB`);
       expect(summary).toContain(`文字起こし${minutes}分・AI回答${answers}回・アップロード${uploads}GB`);
     }
+    expect(summary).toContain(locale === "en"
+      ? "The paid plan is available as soon as payment is complete."
+      : "決済の完了後、すぐに有料プランを利用できます。");
+    expect(summary).toContain(locale === "en" ? "Prices shown include tax." : "表示価格は税込です。");
     expect(summary).toContain("UTC");
-    expect(summary.length).toBeLessThanOrEqual(1200);
+    expect(summary.length).toBeLessThanOrEqual(1000);
     expect(params.custom_text.terms_of_service_acceptance.message.length).toBeLessThanOrEqual(1200);
   });
 });

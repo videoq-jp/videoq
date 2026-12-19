@@ -1,4 +1,4 @@
-import { fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LandingDemoVideo } from '@/components/landing/LandingDemoVideo';
 
@@ -10,11 +10,14 @@ it('preserves play, blocked playback, failure and retry on static markup', async
   const loadMedia = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
   try {
     await import('@/public-document');
+    const page = within(host);
+    // The state toggles use the `hidden` attribute, which role queries skip by default.
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role, and its label is shared with the section
     const video = host.querySelector('video')!;
-    const play = host.querySelector<HTMLButtonElement>('[data-public-video-play]')!;
-    const error = host.querySelector<HTMLElement>('[data-public-video-error]')!;
-    const blocked = host.querySelector<HTMLElement>('[data-public-video-blocked]')!;
-    const retry = host.querySelector<HTMLButtonElement>('[data-public-video-retry]')!;
+    const play = page.getByRole('button', { name: 'landing.film.play', hidden: true });
+    const error = page.getByText('landing.film.error');
+    const blocked = page.getByText('landing.film.blocked');
+    const retry = page.getByRole('button', { name: 'landing.film.retry', hidden: true });
     expect(video.preload).toBe('none');
     expect(video.controls).toBe(false);
     expect(play.hidden).toBe(false);

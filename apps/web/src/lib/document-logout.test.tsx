@@ -1,4 +1,4 @@
-import { fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, waitFor, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DocumentNavigation } from '@/components/layout/DocumentNavigation';
 import { initializeDocumentLogout } from './document-logout';
@@ -13,11 +13,14 @@ it('preserves authenticated controls, prevents duplicate logout and permits retr
   vi.stubGlobal('fetch', request);
   try {
     initializeDocumentLogout(host, navigate);
-    const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-public-logout]')];
-    const error = host.querySelector<HTMLElement>('[data-public-logout-error]')!;
+    const page = within(host);
+    // Menu copies sit in a collapsed (`hidden`) panel, so role queries need `hidden: true`.
+    const buttons = page.getAllByRole<HTMLButtonElement>('button', { name: 'navigation.logout', hidden: true });
+    const error = page.getByRole('alert', { hidden: true });
     expect(buttons).toHaveLength(2);
-    expect(host.querySelector('a[href="/en/admin"]')).not.toBeNull();
-    expect(host.querySelector('a[href="/en/signup"]')).toBeNull();
+    const hrefs = page.getAllByRole('link', { hidden: true }).map(link => link.getAttribute('href'));
+    expect(hrefs).toContain('/en/admin');
+    expect(hrefs).not.toContain('/en/signup');
     fireEvent.click(buttons[0]);
     fireEvent.click(buttons[1]);
     expect(request).toHaveBeenCalledOnce();
