@@ -664,7 +664,8 @@
         "METADATA_UNCHECKED": "YouTubeの公開状態を確認できていない動画が{{count}}本あります。時間をおいて再度お試しください。",
         "NOT_PUBLIC_ON_YOUTUBE": "YouTubeで公開されていない（限定公開・非公開・削除済み）動画が{{count}}本あります。",
         "NOT_EMBEDDABLE": "YouTubeで埋め込みが許可されていない動画が{{count}}本あります。",
-        "CHANNEL_OPTED_OUT": "持ち主が公開講座での利用を停止したチャンネルの動画が{{count}}本あります。"
+        "CHANNEL_OPTED_OUT": "持ち主が公開講座での利用を停止したチャンネルの動画が{{count}}本あります。",
+        "OWNER_LIMIT": "現在、公開講座は1人あたりの公開数に上限があります。ほかの公開講座を非公開にしてから公開してください。"
       },
       "slugLabel": "公開URLの名前",
       "slugHelp": "3〜64文字の半角英小文字・数字・ハイフン。公開URLは /c/名前 になります。",
@@ -1510,6 +1511,24 @@
         "removed": "削除",
         "kept": "問題なし",
         "rejected": "却下"
+      },
+      "metrics": {
+        "title": "段階的な公開の数字",
+        "stage": "段階（PUBLIC_COURSES_STAGE）",
+        "indexing": "検索掲載",
+        "published": "公開中の講座",
+        "ownerVerified": "うち持ち主確認済み",
+        "thirdParty": "うち他人の動画を含む",
+        "indexable": "検索に載る講座",
+        "unpublished": "非公開になった講座",
+        "suspended": "停止中の講座",
+        "publishers": "公開を許可したアカウント",
+        "answers": "公開講座のAI回答（完了）",
+        "importsPlan": "YouTube取り込み（プラン枠）",
+        "importsPublic": "YouTube取り込み（公開用の枠）",
+        "reportsReceived": "受け付けた通報",
+        "optOutsVerified": "確認済みの利用停止チャンネル",
+        "window": "回答・取り込み・通報は直近30日の件数です。費用は回答の費用記録（quota_source = public）で集計します。"
       }
     }
   },

@@ -30,6 +30,7 @@ export const publicCoursesInputSchemas = {
   "account.youtubeChannels": z.undefined(),
   "account.removeYoutubeChannel": z.object({ channelId: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/) }).strict(),
   "account.optOutYoutubeChannel": z.object({ channelId: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/) }).strict(),
+  "admin.publicCourseMetrics": z.object({ days: z.number().int().min(1).max(90).default(30) }).strict(),
   "admin.setPublicPublisher": z.object({ id: textValueSchema.min(1), allowed: z.boolean() }).strict(),
   "admin.publicPublisherStatus": z.object({ id: textValueSchema.min(1) }).strict(),
 };

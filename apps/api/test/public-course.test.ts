@@ -21,6 +21,14 @@ const facts = (over: Partial<Parameters<typeof publicCourseFailures>[0]> = {}) =
 });
 
 describe('public course rules (#2175)', () => {
+  it('parses the per-owner limit', async () => {
+    const { publicCoursePerOwnerLimit } = await import('@videoq/domain/public-course');
+    expect(publicCoursePerOwnerLimit(undefined)).toBeNull();
+    expect(publicCoursePerOwnerLimit('1')).toBe(1);
+    expect(publicCoursePerOwnerLimit('0')).toBeNull();
+    expect(publicCoursePerOwnerLimit('one')).toBeNull();
+  });
+
   it('keeps the feature off unless a stage is set', () => {
     expect(publicCourseStage(undefined)).toBe('off');
     expect(publicCourseStage('Open')).toBe('off');
@@ -167,6 +175,15 @@ describe('public course service', () => {
     expect(repository.publish).toHaveBeenCalledWith(expect.objectContaining({ tier: 'owner_verified' }));
     await verified.refreshOwnerCourses('owner');
     expect(repository.updateDerived).toHaveBeenCalledWith(7, 'owner_verified', false);
+  });
+
+  it('limits how many courses one owner may publish (#2181)', async () => {
+    const repository = fakeRepository(row());
+    repository.publishedCoursesOf.mockResolvedValue([3]);
+    expect(await service(repository, { perOwnerLimit: 1 }).publish('owner', 7, 'intro-ai')).toEqual({ kind: 'ineligible', failures: [{ code: 'OWNER_LIMIT' }] });
+    // Re-publishing the same course does not count against the limit.
+    repository.publishedCoursesOf.mockResolvedValue([7]);
+    expect((await service(repository, { perOwnerLimit: 1 }).publish('owner', 7, 'intro-ai')).kind).toBe('published');
   });
 
   it('keeps old metadata when the YouTube Data API fails', async () => {

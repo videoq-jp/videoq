@@ -11,6 +11,7 @@
 | | `open` | 段階3。全員が公開できる |
 | `PUBLIC_COURSES_INDEXING` | `on` | 条件（説明300文字以上・動画3本以上。`packages/domain/src/public-course.ts`）を満たす講座を、検索エンジンに載せてよい状態にする。それ以外は `noindex` |
 | `PUBLIC_COURSES_DAILY_ANSWER_LIMIT` | 整数 | 公開講座の AI 回答の、運営全体の24時間あたりの上限（未設定は2000。仮の値） |
+| `PUBLIC_COURSES_PER_OWNER_LIMIT` | 整数 | 1人が同時に公開できる講座数（段階2で `1`）。未設定は上限なし |
 | `YOUTUBE_DATA_API_KEY` | 既存 | YouTube の公開設定・埋め込み可否・チャンネル ID の確認に使う。未設定だと確認できず、公開できない（`METADATA_UNCHECKED`） |
 
 オンプレ版では YouTube 連携がないため、常に無効。
@@ -72,4 +73,4 @@
 
 ## まだないもの（後続の issue）
 - 自動で非公開にしたときの作成者へのメール通知（現在は、講座の「公開講座」ダイアログに理由を表示するだけ）。
-- 規約・ポリシーの文面（#2180）、段階的な公開の計測（#2181）。
+- 規約・ポリシーの文面（#2180）。段階的な公開の手順は `docs/operations/public-courses-rollout.md`。

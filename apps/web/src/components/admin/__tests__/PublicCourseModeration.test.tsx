@@ -23,3 +23,18 @@ it('lists notices with the inquiry deadline and records operator steps (#2179)',
   fireEvent.click(await screen.findByRole('button', { name: 'admin.publicCourses.verify' }));
   await waitFor(() => expect(verify).toHaveBeenCalledWith({ channelId: 'UC' + 'a'.repeat(22), verified: true }));
 });
+
+it('shows the rollout numbers (#2181)', async () => {
+  globalThis.__setTrpcHandler('admin.publicCourseReports', () => []);
+  globalThis.__setTrpcHandler('admin.channelOptOuts', () => []);
+  globalThis.__setTrpcHandler('admin.publicCourseMetrics', () => ({
+    stage: 'allowlist' as const, indexing: false, since: '2026-11-19T00:00:00.000Z',
+    courses: { published: 4, owner_unpublished: 1, suspended: 0, owner_verified: 3, third_party: 1, indexable: 0 },
+    publishers: 6, answers: { started: 120, completed: 118 }, imports: { plan: 40, public: 12 },
+    reports: { unresolved: 0, received: 2 }, opt_outs: { verified: 1, pending: 0 },
+  }));
+  render(<PublicCourseModeration />);
+  expect(await screen.findByText('admin.publicCourses.metrics.title')).toBeInTheDocument();
+  expect(screen.getByText('admin.publicCourses.metrics.answers').nextSibling).toHaveTextContent('118');
+  expect(screen.getByText(/allowlist/)).toBeInTheDocument();
+});
