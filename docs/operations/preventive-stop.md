@@ -149,7 +149,7 @@ API の 503 本文を web が読み取り、画面上部に警告を出す（`ap
 | whisper.cpp | `apps/inference/whispercpp/Dockerfile` の upstream digest（アーキテクチャごとの許可リスト） | **Dependabot の対象外**（対象は `apps/inference/whisper`）。`whisper-runtime-candidate.yml` / `whisper-candidate-publish.yml` で候補を作る | upstream リリースを週 1 回確認 |
 | docker-compose（`pgvector/pgvector:pg17`、`softwaremill/elasticmq:latest`、`caddy:2-alpine`） | **digest 固定なし**（タグのみ） | `docker compose pull` の時点で変わる。Dependabot の docker-compose 設定はあるが、タグのみの指定では更新 PR にならないことがある | 月 1 回。digest 固定は別 issue で検討 |
 
-注意: `apps/api/Dockerfile` と `apps/web/Dockerfile` の Node は `26.13.1`、`.node-version` は `26.15.0` でずれている。Node の修正版を取り込むときは両方を合わせて確認する。
+注意: `apps/api/Dockerfile` と `apps/web/Dockerfile` の Node と `.node-version` は、どちらも `26.15.0`。Node の修正版を取り込むときは、両方をそろえて更新する。
 
 ### Lambda の ffmpeg を自前ビルドに切り替える手順（未検証）
 

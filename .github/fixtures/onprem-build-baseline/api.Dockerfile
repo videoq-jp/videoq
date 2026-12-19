@@ -1,5 +1,5 @@
 # Production on-prem Node runtime. The Cloudflare entrypoint remains separate.
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
+FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS base
 # The pinned base predates the Alpine zlib security update.
 RUN apk upgrade --no-cache zlib
 # Alpine stable still ships OpenSSL 3.5.9-r0. The official r1 backports fix
