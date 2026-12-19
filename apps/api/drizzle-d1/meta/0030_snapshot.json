@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a18b74d3-f07f-428d-a629-e54c65ef63a9",
-  "prevId": "821b3ce8-513f-4890-b0b8-f3fa40510ec2",
+  "id": "a4572009-bd49-443a-920d-3a3773674407",
+  "prevId": "848d222f-44a9-48d5-b9cf-94f51179ea40",
   "tables": {
     "account_deletion_requests": {
       "name": "account_deletion_requests",
@@ -6733,6 +6733,15 @@
             "video_id"
           ],
           "isUnique": false
+        },
+        "scenes_vector_idx": {
+          "name": "scenes_vector_idx",
+          "columns": [
+            "vector_id",
+            "dimensions",
+            "revision"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -7077,6 +7086,14 @@
             "available_at"
           ],
           "isUnique": false
+        },
+        "scene_index_tasks_live_upsert_idx": {
+          "name": "scene_index_tasks_live_upsert_idx",
+          "columns": [
+            "dimensions"
+          ],
+          "isUnique": false,
+          "where": "operation='upsert' AND completed_at IS NOT NULL AND last_error_code<>'SUPERSEDED'"
         }
       },
       "foreignKeys": {},
@@ -8243,29 +8260,6 @@
           "notNull": true,
           "autoincrement": false,
           "default": false
-        },
-        "contact_email": {
-          "name": "contact_email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
-        "verified_at": {
-          "name": "verified_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {},
@@ -8273,136 +8267,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
-    },
-    "public_course_reports": {
-      "name": "public_course_reports",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "course_id": {
-          "name": "course_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "details": {
-          "name": "details",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "reporter_email": {
-          "name": "reporter_email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "rights_holder": {
-          "name": "rights_holder",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'open'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
-        },
-        "inquiry_sent_at": {
-          "name": "inquiry_sent_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "resolved_at": {
-          "name": "resolved_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "resolution_note": {
-          "name": "resolution_note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        }
-      },
-      "indexes": {
-        "public_course_reports_status_idx": {
-          "name": "public_course_reports_status_idx",
-          "columns": [
-            "status",
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "public_course_reports_course_id_fkey": {
-          "name": "public_course_reports_course_id_fkey",
-          "tableFrom": "public_course_reports",
-          "tableTo": "video_courses",
-          "columnsFrom": [
-            "course_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "public_course_reports_kind_check": {
-          "name": "public_course_reports_kind_check",
-          "value": "\"public_course_reports\".\"kind\" IN ('copyright', 'privacy', 'other')"
-        },
-        "public_course_reports_status_check": {
-          "name": "public_course_reports_status_check",
-          "value": "\"public_course_reports\".\"status\" IN ('open', 'inquiry_sent', 'removed', 'kept', 'rejected')"
-        }
-      }
     },
     "public_courses": {
       "name": "public_courses",
