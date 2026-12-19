@@ -105,6 +105,17 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
         optedOutChannels: optedOut.map(row => row.channel_id),
       };
     }),
+    resolvePublished: slug => withClient(env, async client => {
+      const row = (await client.query<{ course_id: string; user_id: string; daily_answer_cap: number | null }>(
+        `SELECT p.course_id, c.user_id, p.daily_answer_cap FROM public_courses p JOIN video_courses c ON c.id = p.course_id
+         WHERE lower(p.slug) = lower($1) AND p.status = 'published'`, [slug])).rows[0];
+      return row ? { courseId: Number(row.course_id), ownerId: row.user_id, dailyAnswerCap: row.daily_answer_cap } : null;
+    }),
+    answerCap: courseId => withClient(env, async client => {
+      const row = (await client.query<{ daily_answer_cap: number | null }>(
+        `SELECT daily_answer_cap FROM public_courses WHERE course_id = $1 AND status = 'published'`, [courseId])).rows[0];
+      return row ? row.daily_answer_cap : undefined;
+    }),
     isPublisher: userId => withClient(env, async client =>
       ((await client.query('SELECT 1 FROM public_publishers WHERE user_id = $1', [userId])).rowCount ?? 0) > 0),
     setPublisher: (userId, allowed) => withClient(env, async client => {

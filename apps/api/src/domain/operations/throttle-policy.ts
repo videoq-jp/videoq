@@ -13,6 +13,12 @@ export const THROTTLE_RATES = {
   // 公開デモは誰でも開けるので、1 人が所有者の回答枠を使い切れないよう狭くする。
   chat_public_demo_ip: { limit: 10, periodSec: 3600 },
   chat_authenticated: { limit: 300, periodSec: 3600 },
+  // 公開講座（#2177）は誰でも開けて運営が費用を負担するので、閲覧者ごとに狭くする。
+  chat_public_course_ip: { limit: 10, periodSec: 3600 },
+  chat_public_course_user: { limit: 30, periodSec: 3600 },
+  // 講座ごと・全体の1日の上限。limit は呼び出し側が講座の設定や環境変数で上書きする。
+  chat_public_course_daily: { limit: 200, periodSec: 86400 },
+  chat_public_global_daily: { limit: 2000, periodSec: 86400 },
   login_ip: { limit: 5, periodSec: 60 },
   login_username: { limit: 5, periodSec: 60 },
   signup_ip: { limit: 3, periodSec: 3600 },
@@ -48,15 +54,23 @@ export type ThrottleCheck = {
   ident: string | null | undefined;
   /** 1 リクエストで消費する枠数。省略時は 1。 */
   cost?: number;
+  /** 既定の上限を上書きする（講座ごとの設定など）。0 以上の整数。 */
+  limit?: number;
 };
 
 
 export function throttleConsumption(check: ThrottleCheck) {
   if (check.ident === null || check.ident === undefined || check.ident === '') return null;
   const rate = THROTTLE_RATES[check.scope];
-  return { key: `throttle_${check.scope}_${check.ident}`, limit: rate.limit, windowSec: rate.periodSec, cost: Math.max(1, Math.trunc(check.cost ?? 1)) };
+  const limit = check.limit !== undefined && Number.isSafeInteger(check.limit) && check.limit >= 0 ? check.limit : rate.limit;
+  return { key: `throttle_${check.scope}_${check.ident}`, limit, windowSec: rate.periodSec, cost: Math.max(1, Math.trunc(check.cost ?? 1)) };
 }
-export function chatThrottlePolicy(userId: string | null | undefined, shared: boolean, publicDemo: boolean, ip: string): ThrottleCheck[] {
+export function chatThrottlePolicy(userId: string | null | undefined, shared: boolean, publicDemo: boolean, ip: string, publicCourse = false): ThrottleCheck[] {
+  if (publicCourse) {
+    // Signed-in viewers are limited per account; anonymous viewers per address.
+    return [ { scope: 'chat_authenticated', ident: userId }, { scope: 'chat_public_course_user', ident: userId },
+      { scope: 'chat_public_course_ip', ident: userId ? null : ip } ];
+  }
   return [ { scope: 'chat_authenticated', ident: userId },
     { scope: 'chat_share_token_ip', ident: shared ? ip : null }, { scope: 'chat_public_demo_ip', ident: publicDemo ? ip : null } ];
 }
