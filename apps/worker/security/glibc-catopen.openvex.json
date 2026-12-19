@@ -1,0 +1,22 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-glibc-catopen-2026-12-19",
+  "author": "VideoQ",
+  "timestamp": "2026-12-19T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146837"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/wolfi/glibc-2.44@2.44-r35?arch=x86_64&distro=wolfi-20230201"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE (GLIBC-SA-2026-0035) is a directory traversal in glibc catopen() through the LANG environment variable; it is reachable only from a program that calls catopen(). In the on-prem worker runtime image (apps/worker/Dockerfile.onprem, wolfi glibc 2.44-r35) no ELF file imports catopen, catgets or catclose (189 ELF files checked with nm -D --undefined-only; no statically linked executables), and no file other than /usr/lib/libc.so.6 contains the string catopen, so it is not resolved through dlsym or Python ctypes either. The worker source does not use ctypes. See apps/worker/security/glibc-catopen-assessment.md. It does not assess other glibc versions, other images, other architectures or other CVEs, and it must be removed when wolfi ships a fixed glibc."
+    }
+  ]
+}
