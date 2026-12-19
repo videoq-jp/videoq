@@ -173,7 +173,7 @@ describe('SettingsPage interactions', () => {
     ])
     const navigation = screen.getByRole('navigation', { name: 'settings.navigation' })
     for (const link of within(navigation).getAllByRole('link')) {
-      expect(document.querySelector(link.getAttribute('href')!)).toBeInTheDocument()
+      expect(document.getElementById(link.getAttribute('href')!.slice(1))).toBeInTheDocument()
     }
   })
 

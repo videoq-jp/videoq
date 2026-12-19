@@ -62,7 +62,11 @@ function HistoryItem({
             onVideoNavigate={onVideoNavigate}
           />
           {item.feedback && (
-            <div className={`flex items-center gap-1 pt-1 text-dns-14B-120 ${item.feedback === 'good' ? 'text-key-900' : 'text-error-1'}`}>
+            <div
+              role="img"
+              aria-label={t(item.feedback === 'good' ? 'chat.feedbackGood' : 'chat.feedbackBad')}
+              className={`flex items-center gap-1 pt-1 text-dns-14B-120 ${item.feedback === 'good' ? 'text-key-900' : 'text-error-1'}`}
+            >
               {item.feedback === 'good' ? <ThumbsUp className="w-3 h-3" /> : <ThumbsDown className="w-3 h-3" />}
             </div>
           )}

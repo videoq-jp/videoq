@@ -150,7 +150,6 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                           onClick={() => { void handleDelete(tag.id); }}
                           disabled={busy || renameId !== null}
                           aria-busy={deletingTagId === tag.id}
-                          data-testid={`confirm-delete-${tag.id}`}
                         >
                           {deletingTagId === tag.id ? <InlineSpinner className="h-4 w-4" /> : null}
                           {t('common.actions.delete', 'Delete')}
@@ -162,7 +161,6 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                           className="whitespace-nowrap"
                           onClick={() => setDeleteConfirmId(null)}
                           disabled={busy || renameId !== null}
-                          data-testid={`cancel-delete-${tag.id}`}
                         >
                           {t('common.actions.cancel', 'Cancel')}
                         </Button>
@@ -178,7 +176,6 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                         className="min-w-9 px-2 text-solid-gray-600 hover:text-error-1"
                         onClick={() => setDeleteConfirmId(tag.id)}
                         disabled={busy || renameId !== null}
-                        data-testid={`delete-tag-${tag.id}`}
                         aria-label={`${t('common.actions.delete', 'Delete')}: ${tag.name}`}
                       >
                         <Trash2 className="h-4 w-4" />

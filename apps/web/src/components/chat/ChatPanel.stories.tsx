@@ -316,8 +316,7 @@ export const FeedbackToggleAndHistory: Story = { async play(context) {
   }
   await expect(bad).toHaveAttribute('aria-pressed', 'true');
   await openHistory(context); await context.canvas.findByText((english() ? englishHistory[0] : courseHistory[0]).question);
-  // eslint-disable-next-line no-restricted-syntax -- decorative icon, scroll container and loading frame have no role or accessible name; only their position, scroll or presence is checked
-  await expect(context.canvasElement.querySelector('.lucide-thumbs-down')).toBeInTheDocument();
+  await expect(context.canvas.getByRole('img', { name: label('feedbackBad') })).toBeVisible();
 } };
 export const FeedbackPending: Story = { parameters: { chat: { feedback: 'pending' } satisfies ChatPanelScenario }, async play(context) {
   await complete(context); await context.userEvent.click(context.canvas.getByRole('button', { name: label('feedbackGood') }));

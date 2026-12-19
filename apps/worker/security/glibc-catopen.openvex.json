@@ -11,12 +11,16 @@
       },
       "products": [
         {
-          "@id": "pkg:apk/wolfi/glibc-2.44@2.44-r35?arch=x86_64&distro=wolfi-20230201"
+          "@id": "pkg:apk/wolfi/glibc-2.44@2.44-r38?arch=x86_64&distro=wolfi-20230201"
+        },
+        {
+          "@id": "pkg:apk/wolfi/glibc-2.44@2.44-r38?arch=aarch64&distro=wolfi-20230201"
         }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "This CVE (GLIBC-SA-2026-0035) is a directory traversal in glibc catopen() through the LANG environment variable; it is reachable only from a program that calls catopen(). In the on-prem worker runtime image (apps/worker/Dockerfile.onprem, wolfi glibc 2.44-r35) no ELF file imports catopen, catgets or catclose (189 ELF files checked with nm -D --undefined-only; no statically linked executables), and no file other than /usr/lib/libc.so.6 contains the string catopen, so it is not resolved through dlsym or Python ctypes either. The worker source does not use ctypes. See apps/worker/security/glibc-catopen-assessment.md. It does not assess other glibc versions, other images, other architectures or other CVEs, and it must be removed when wolfi ships a fixed glibc."
+      "expiresAt": "2027-01-02T00:00:00Z",
+      "impact_statement": "CVE-2026-146837 (GLIBC-SA-2026-0035, sourceware bug 35137) is a directory traversal through the LANG environment variable in glibc catopen(), which can load an attacker-supplied message catalog. No upstream or Wolfi fix exists yet; glibc-2.44 2.44-r38 is the newest Wolfi build. On 2026-12-19 every ELF file in the on-prem worker image (apps/worker/Dockerfile.onprem, 190 files including python, ffmpeg, ffprobe and all shared objects under /opt/venv) was checked with readelf: none imports catopen or catgets, and the string catopen occurs in no file other than libc.so.6, so neither native code nor Python ctypes reaches the vulnerable function. This assessment covers only glibc-2.44 2.44-r38 in this image and expires on 2027-01-02 (enforced by the expiresAt of apps/worker/security/grype.json; tracked in https://github.com/videoq-jp/videoq/issues/2182); any other version, any new caller of catopen/catgets, or the expiry makes the finding blocking again. Replace this statement with a version bump as soon as Wolfi publishes a fixed glibc."
     }
   ]
 }
