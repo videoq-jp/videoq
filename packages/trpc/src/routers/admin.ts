@@ -1,5 +1,6 @@
 import { adminProcedure, t } from "../init";
 import { adminInputSchemas } from "../inputs/admin";
+import { publicCoursesInputSchemas } from "../inputs/public-courses";
 import { outputSchemas } from "../outputs";
 
 export const adminRouter = t.router({
@@ -25,6 +26,10 @@ export const adminRouter = t.router({
     .input(adminInputSchemas["admin.patchUsage"])
     .output(outputSchemas["admin.patchUsage"])
     .mutation(({ ctx, input }) => ctx.call("admin.patchUsage", input)),
+  setPublicPublisher: adminProcedure.input(publicCoursesInputSchemas["admin.setPublicPublisher"]).output(outputSchemas["admin.setPublicPublisher"])
+    .mutation(({ ctx, input }) => ctx.call("admin.setPublicPublisher", input)),
+  publicPublisherStatus: adminProcedure.input(publicCoursesInputSchemas["admin.publicPublisherStatus"]).output(outputSchemas["admin.publicPublisherStatus"])
+    .query(({ ctx, input }) => ctx.call("admin.publicPublisherStatus", input)),
   patchFlags: adminProcedure
     .input(adminInputSchemas["admin.patchFlags"])
     .output(outputSchemas["admin.patchFlags"])

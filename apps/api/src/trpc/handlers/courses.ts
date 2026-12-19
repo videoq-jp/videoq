@@ -1,3 +1,4 @@
+import { guardPublicCourseVideos } from "./public-courses";
 import { visitorSession } from "../../lib/visitor-session";
 import type { Context } from "hono";
 import { createCourseUseCases } from "../../integrations/courses";
@@ -188,11 +189,13 @@ export function courseHandlers(
       return result;
     },
     "memberships.addVideos": async ({ courseId, videoIds }) => {
+      await guardPublicCourseVideos(c, userId(), courseId, videoIds);
       const result = await membershipService.addVideosToCourseBulk(c.env, userId(), courseId, videoIds);
       if ("notFound" in result) return rpcError("NOT_FOUND", result.notFound ?? "Not found");
       return result;
     },
     "memberships.addVideo": async ({ courseId, videoId }) => {
+      await guardPublicCourseVideos(c, userId(), courseId, [videoId]);
       const result = await membershipService.addVideoToCourseOne(c.env, userId(), courseId, videoId);
       if ("notFound" in result) return rpcError("NOT_FOUND", result.notFound ?? "Not found");
       return result;

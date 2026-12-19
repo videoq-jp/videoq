@@ -634,6 +634,45 @@
       "publicBadge": "公開共有リンク",
       "hidePlayer": "たたむ",
       "showPlayer": "動画を表示"
+    },
+    "publicCourse": {
+      "open": "公開講座",
+      "title": "公開講座",
+      "intro": "誰でも見られて検索エンジンにも載る公開講座として、この講座を無料で公開できます。共有リンク（URLを知っている人だけが見られる限定公開）とは別の機能です。",
+      "rules": {
+        "youtubeOnly": "公開できるのは、YouTubeで公開され、埋め込みが許可された、処理済みのYouTube動画だけの講座です。",
+        "thirdParty": "他人のチャンネルの動画を含む講座では、字幕の全文やAI要約は公開ページに表示されません。",
+        "questions": "視聴者の質問はあなたのAI回答枠を使いません。質問した人は特定されませんが、質問の内容は保存されます。",
+        "limits": "AI回答には視聴者ごと・講座ごとの1日の上限があります。条件を満たさなくなった講座は自動で非公開になります。"
+      },
+      "loadFailed": "公開講座の状態を取得できませんでした。",
+      "suspended": "この講座はVideoQにより公開を停止されています。お問い合わせください。",
+      "autoUnpublished": "公開の条件を満たさなくなったため、この講座は非公開になりました。下の項目を確認して、もう一度公開してください。",
+      "urlLabel": "公開URL",
+      "indexed": "検索エンジンに表示されます。",
+      "notIndexed": "現在は検索エンジンに表示されません（段階的な公開中、または説明文・動画数が条件を満たしていません）。",
+      "tierOwner": "すべての動画があなたの確認済みチャンネルの動画です。",
+      "tierThirdParty": "他人のチャンネルの動画を含むため、公開ページの表示内容は制限されます。",
+      "failuresTitle": "公開するには、次の点を直してください。",
+      "failures": {
+        "PUBLISHER_NOT_ALLOWED": "公開講座は現在、招待されたアカウントだけが公開できます。",
+        "LMS_MANAGED": "LMSから管理されている講座は公開できません。",
+        "DESCRIPTION_REQUIRED": "講座の説明を入力してください。",
+        "NO_VIDEOS": "講座に動画を追加してください。",
+        "NOT_YOUTUBE": "YouTube以外の動画が{{count}}本あります。外してください。",
+        "NOT_READY": "処理が終わっていない動画が{{count}}本あります。",
+        "METADATA_UNCHECKED": "YouTubeの公開状態を確認できていない動画が{{count}}本あります。時間をおいて再度お試しください。",
+        "NOT_PUBLIC_ON_YOUTUBE": "YouTubeで公開されていない（限定公開・非公開・削除済み）動画が{{count}}本あります。",
+        "NOT_EMBEDDABLE": "YouTubeで埋め込みが許可されていない動画が{{count}}本あります。",
+        "CHANNEL_OPTED_OUT": "持ち主が公開講座での利用を停止したチャンネルの動画が{{count}}本あります。"
+      },
+      "slugLabel": "公開URLの名前",
+      "slugHelp": "3〜64文字の半角英小文字・数字・ハイフン。公開URLは /c/名前 になります。",
+      "publish": "公開する",
+      "update": "更新する",
+      "unpublish": "非公開にする",
+      "publishFailed": "公開できませんでした。",
+      "unpublishFailed": "非公開にできませんでした。"
     }
   },
   "courseSharing": {
@@ -1398,7 +1437,8 @@
         "usedProcessingSeconds": "使用処理時間 (秒)",
         "usedAiAnswers": "使用AI回答数",
         "isOverQuota": "クォータ超過として扱う",
-        "monthlyUploadGb": "月間アップロード上限 (GB)"
+        "monthlyUploadGb": "月間アップロード上限 (GB)",
+        "publicPublisher": "公開講座を公開できる"
       },
       "errors": {
         "invalidStorageGb": "ストレージ上限は0以上の数値または空欄にしてください。",
@@ -1407,7 +1447,9 @@
         "invalidUsage": "利用量は0以上の整数で指定してください。使用ストレージは9,007,199,254,740,991バイトまで、処理時間とAI回答数は2,147,483,647まで指定できます。",
         "invalidMonthlyUploadGb": "月間アップロード上限は0以上の数値か空欄で指定してください。",
         "invalidSettings": "入力内容に誤りがあります。各項目を確認してください。"
-      }
+      },
+      "publicPublisherHint": "段階的な公開の期間中、公開講座を公開できるアカウントです。変更はすぐに保存されます。",
+      "publicPublisherError": "公開講座の公開許可を取得・変更できませんでした"
     },
     "reindex": {
       "title": "埋め込み",

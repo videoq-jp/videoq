@@ -79,6 +79,10 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     /** Operator-wide caps on YouTube imports under operator funding; unset means no cap, invalid means zero. */
     YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT?: string;
     YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT?: string;
+    /** Public courses rollout (#2175, #2181): `off` (unset), `allowlist` or `open`. */
+    PUBLIC_COURSES_STAGE?: string;
+    /** `on` lets eligible public courses be indexed by search engines; anything else keeps `noindex`. */
+    PUBLIC_COURSES_INDEXING?: string;
     /** Only the long-lived Node runtime supplies a shared pool. */
     DATABASE_POOL?: pg.Pool;
     RATE_LIMIT_BACKEND?: RateLimitBackend;

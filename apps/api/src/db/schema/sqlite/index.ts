@@ -15,3 +15,4 @@ export * from './agent-skills';
 export * from './youtube-recovery';
 
 export * from './youtube-imports';
+export * from './public-courses';

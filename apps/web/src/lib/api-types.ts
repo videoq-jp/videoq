@@ -5,6 +5,7 @@ type RouterInputs = inferRouterInputs<AppRouter>;
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 export type User = RouterOutputs['account']['me'];
 export type AdminUser = RouterOutputs['admin']['getUser'];
+export type PublicCourseState = RouterOutputs['publicCourses']['status'];
 
 type ChatMessage = RouterOutputs['chat']['send'];
 export type Citation = ChatMessage['answer']['sources'][number];
