@@ -5,7 +5,8 @@ export type UploadReservationResult = { ok: true; periodStart: string } | Upload
 
 export const QUOTA_GIB_BYTES = 1024 ** 3;
 
-/** Arithmetic can evaluate facts or compose predicates in an atomic write. */
+/** Arithmetic can evaluate facts or compose predicates in an atomic write.
+ * Value is inferred from the comparison only; operands are checked against it. */
 export interface QuotaComparison<Value, Predicate> {
   isUnlimited(limit: Value): Predicate;
   subtract(left: Value, right: Value): Value;
@@ -15,12 +16,12 @@ export interface QuotaComparison<Value, Predicate> {
 }
 
 export function quotaAllowsAdditional<Value, Predicate>(
-  used: Value, limit: Value, additional: Value, logic: QuotaComparison<Value, Predicate>,
+  used: NoInfer<Value>, limit: NoInfer<Value>, additional: NoInfer<Value>, logic: QuotaComparison<Value, Predicate>,
 ): Predicate {
   return logic.or(logic.isUnlimited(limit), logic.atMost(used, logic.subtract(limit, additional)));
 }
 
-export function quotaAllowsNext<Value, Predicate>(used: Value, limit: Value, logic: QuotaComparison<Value, Predicate>): Predicate {
+export function quotaAllowsNext<Value, Predicate>(used: NoInfer<Value>, limit: NoInfer<Value>, logic: QuotaComparison<Value, Predicate>): Predicate {
   return logic.or(logic.isUnlimited(limit), logic.lessThan(used, limit));
 }
 
