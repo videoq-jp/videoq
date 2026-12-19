@@ -16,6 +16,7 @@ const ARTICLE_SECTIONS: Record<Exclude<LegalPageId, 'scta'>, readonly string[]> 
     'cancel',
     'acceptableUse',
     'data',
+    'publicCourses',
     'liability',
     'changes',
     'contact',
