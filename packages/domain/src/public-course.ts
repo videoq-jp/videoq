@@ -1,0 +1,132 @@
+/**
+ * Public courses (#2175): free, listed courses that search engines may index.
+ * They are separate from share links (`share_slug`), which stay a paid, unlisted feature.
+ */
+
+/** No row means the course is not public. */
+export type PublicCourseStatus = "published" | "owner_unpublished" | "suspended";
+/** `owner_verified` only when every video is from a channel the owner verified (#2176). */
+export type PublicCourseTier = "owner_verified" | "third_party";
+
+/** Rollout stage (#2181): `off` disables the feature, `allowlist` admits listed publishers. */
+export type PublicCourseStage = "off" | "allowlist" | "open";
+
+export function publicCourseStage(value: string | undefined | null): PublicCourseStage {
+  const text = value?.trim();
+  return text === "allowlist" || text === "open" ? text : "off";
+}
+
+/** Search indexing is a separate switch so stage 0 can publish without being indexed. */
+export function publicCourseIndexingEnabled(value: string | undefined | null): boolean {
+  return value?.trim() === "on";
+}
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESERVED = new Set(["about", "admin", "api", "help", "login", "settings", "share", "signup", "new", "sitemap", "c"]);
+
+export const INVALID_PUBLIC_SLUG_MESSAGE = "Public course URL must be 3-64 chars of lowercase letters, numbers, or hyphens";
+export const RESERVED_PUBLIC_SLUG_MESSAGE = "This public course URL is reserved";
+export const PUBLIC_SLUG_IN_USE_MESSAGE = "This public course URL is already in use";
+
+export function normalizePublicCourseSlug(raw: string): { slug: string } | { error: string } {
+  const slug = raw.trim().toLowerCase();
+  if (slug.length < 3 || slug.length > 64 || !SLUG_PATTERN.test(slug)) return { error: INVALID_PUBLIC_SLUG_MESSAGE };
+  if (RESERVED.has(slug)) return { error: RESERVED_PUBLIC_SLUG_MESSAGE };
+  return { slug };
+}
+
+export type PublicCourseVideoFacts = {
+  videoId: number;
+  sourceType: string;
+  status: string;
+  youtubeVideoId: string;
+  youtubeChannelId: string | null;
+  /** From the YouTube Data API; null until checked. */
+  youtubeEmbeddable: boolean | null;
+  youtubePrivacyStatus: string | null;
+  /** Set when the YouTube Data API stopped returning the video. */
+  youtubeMissing: boolean;
+};
+
+export type PublicCourseFacts = {
+  managedByLms: boolean;
+  nativeAccessDisabled: boolean;
+  description: string;
+  videos: PublicCourseVideoFacts[];
+  optedOutChannels: ReadonlySet<string>;
+  publisherAllowed: boolean;
+};
+
+export type PublicCourseFailure =
+  | { code: "PUBLISHER_NOT_ALLOWED" }
+  | { code: "LMS_MANAGED" }
+  | { code: "DESCRIPTION_REQUIRED" }
+  | { code: "NO_VIDEOS" }
+  | { code: "NOT_YOUTUBE"; videoIds: number[] }
+  | { code: "NOT_READY"; videoIds: number[] }
+  | { code: "METADATA_UNCHECKED"; videoIds: number[] }
+  | { code: "NOT_PUBLIC_ON_YOUTUBE"; videoIds: number[] }
+  | { code: "NOT_EMBEDDABLE"; videoIds: number[] }
+  | { code: "CHANNEL_OPTED_OUT"; videoIds: number[] };
+
+/** Only fully processed videos: captions and the search index are both ready. */
+const READY_STATUSES = new Set(["completed"]);
+
+/**
+ * Every condition that must hold for a course to be public (#2175 §5.2).
+ * Only public, embeddable YouTube videos qualify: unlisted and private videos restrict
+ * reception (Copyright Act Enforcement Order art. 7-4(1)(i)), and the free tier is
+ * limited to YouTube imports. Returns all failures so the owner can fix them at once.
+ */
+export function videoFailures(videos: readonly PublicCourseVideoFacts[], optedOut: ReadonlySet<string>): PublicCourseFailure[] {
+  const failures: PublicCourseFailure[] = [];
+  const pick = (code: Exclude<PublicCourseFailure["code"], "PUBLISHER_NOT_ALLOWED" | "LMS_MANAGED" | "DESCRIPTION_REQUIRED" | "NO_VIDEOS">,
+    predicate: (video: PublicCourseVideoFacts) => boolean) => {
+    const videoIds = videos.filter(predicate).map(video => video.videoId);
+    if (videoIds.length) failures.push({ code, videoIds });
+  };
+  const youtube = (video: PublicCourseVideoFacts) => video.sourceType === "youtube";
+  pick("NOT_YOUTUBE", video => !youtube(video));
+  pick("NOT_READY", video => youtube(video) && !READY_STATUSES.has(video.status));
+  pick("METADATA_UNCHECKED", video => youtube(video) && !video.youtubeMissing
+    && (video.youtubeEmbeddable === null || video.youtubePrivacyStatus === null));
+  pick("NOT_PUBLIC_ON_YOUTUBE", video => youtube(video)
+    && (video.youtubeMissing || (video.youtubePrivacyStatus !== null && video.youtubePrivacyStatus !== "public")));
+  pick("NOT_EMBEDDABLE", video => youtube(video) && !video.youtubeMissing && video.youtubeEmbeddable === false);
+  pick("CHANNEL_OPTED_OUT", video => video.youtubeChannelId !== null && optedOut.has(video.youtubeChannelId));
+  return failures;
+}
+
+export function publicCourseFailures(facts: PublicCourseFacts): PublicCourseFailure[] {
+  const failures: PublicCourseFailure[] = [];
+  if (!facts.publisherAllowed) failures.push({ code: "PUBLISHER_NOT_ALLOWED" });
+  if (facts.managedByLms || facts.nativeAccessDisabled) failures.push({ code: "LMS_MANAGED" });
+  if (!facts.description.trim()) failures.push({ code: "DESCRIPTION_REQUIRED" });
+  if (facts.videos.length === 0) failures.push({ code: "NO_VIDEOS" });
+  failures.push(...videoFailures(facts.videos, facts.optedOutChannels));
+  return failures;
+}
+
+/** Owner-verified only when every video's channel is among the owner's verified channels. */
+export function publicCourseTier(videos: readonly PublicCourseVideoFacts[], verifiedChannels: ReadonlySet<string>): PublicCourseTier {
+  return videos.length > 0 && videos.every(video => video.youtubeChannelId !== null && verifiedChannels.has(video.youtubeChannelId))
+    ? "owner_verified" : "third_party";
+}
+
+/** Provisional thresholds (#2172 §10) that keep thin pages out of search results. */
+export const PUBLIC_COURSE_INDEX_MIN_DESCRIPTION = 300;
+export const PUBLIC_COURSE_INDEX_MIN_VIDEOS = 3;
+
+export function publicCourseIndexable(input: {
+  status: PublicCourseStatus;
+  indexingEnabled: boolean;
+  description: string;
+  videoCount: number;
+}): boolean {
+  return input.status === "published" && input.indexingEnabled
+    && Array.from(input.description.trim()).length >= PUBLIC_COURSE_INDEX_MIN_DESCRIPTION
+    && input.videoCount >= PUBLIC_COURSE_INDEX_MIN_VIDEOS;
+}
+
+/** Re-check YouTube metadata older than this before relying on it. */
+export const PUBLIC_COURSE_METADATA_MAX_AGE_DAYS = 7;

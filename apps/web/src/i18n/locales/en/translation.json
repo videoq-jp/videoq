@@ -636,6 +636,45 @@
       "publicBadge": "Public share link",
       "hidePlayer": "Hide video",
       "showPlayer": "Show video"
+    },
+    "publicCourse": {
+      "open": "Public course",
+      "title": "Public course",
+      "intro": "Publish this course for free as a public course that anyone can view and search engines can list. This is separate from share links, which only people with the URL can open.",
+      "rules": {
+        "youtubeOnly": "Only courses made entirely of processed YouTube videos that are public and allow embedding can be published.",
+        "thirdParty": "If the course includes videos from other people's channels, the public page does not show full transcripts or AI summaries.",
+        "questions": "Viewers' questions do not use your AI answer allowance. Askers are not identified, but question text is saved.",
+        "limits": "AI answers have daily limits per viewer and per course. A course that stops meeting the conditions is unpublished automatically."
+      },
+      "loadFailed": "Unable to load the public course status.",
+      "suspended": "VideoQ has suspended this public course. Please contact support.",
+      "autoUnpublished": "This course was unpublished because it no longer meets the conditions. Check the items below and publish again.",
+      "urlLabel": "Public URL",
+      "indexed": "Search engines can list this course.",
+      "notIndexed": "Search engines do not list this course yet (staged rollout, or the description or number of videos is below the threshold).",
+      "tierOwner": "Every video is from a channel you verified.",
+      "tierThirdParty": "Includes videos from other channels, so the public page shows limited content.",
+      "failuresTitle": "Fix the following to publish:",
+      "failures": {
+        "PUBLISHER_NOT_ALLOWED": "Public courses can currently be published by invited accounts only.",
+        "LMS_MANAGED": "Courses managed from an LMS cannot be published.",
+        "DESCRIPTION_REQUIRED": "Add a course description.",
+        "NO_VIDEOS": "Add videos to the course.",
+        "NOT_YOUTUBE": "{{count}} video(s) are not from YouTube. Remove them.",
+        "NOT_READY": "{{count}} video(s) are still processing.",
+        "METADATA_UNCHECKED": "The YouTube status of {{count}} video(s) could not be checked yet. Try again later.",
+        "NOT_PUBLIC_ON_YOUTUBE": "{{count}} video(s) are not public on YouTube (unlisted, private or removed).",
+        "NOT_EMBEDDABLE": "{{count}} video(s) do not allow embedding on YouTube.",
+        "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses."
+      },
+      "slugLabel": "Public URL name",
+      "slugHelp": "3–64 lowercase letters, numbers or hyphens. The public URL becomes /c/name.",
+      "publish": "Publish",
+      "update": "Update",
+      "unpublish": "Unpublish",
+      "publishFailed": "Could not publish.",
+      "unpublishFailed": "Could not unpublish."
     }
   },
   "courseSharing": {
@@ -1400,7 +1439,8 @@
         "usedProcessingSeconds": "Used processing (seconds)",
         "usedAiAnswers": "Used AI answers",
         "isOverQuota": "Mark as over quota",
-        "monthlyUploadGb": "Monthly upload limit (GB)"
+        "monthlyUploadGb": "Monthly upload limit (GB)",
+        "publicPublisher": "Can publish public courses"
       },
       "errors": {
         "invalidStorageGb": "Storage limit must be a non-negative number or blank.",
@@ -1409,7 +1449,9 @@
         "invalidUsage": "Enter non-negative integers: up to 9,007,199,254,740,991 bytes of storage and 2,147,483,647 for processing seconds and AI answers.",
         "invalidMonthlyUploadGb": "Enter a non-negative monthly upload limit, or leave it blank.",
         "invalidSettings": "Some values are invalid. Check each field."
-      }
+      },
+      "publicPublisherHint": "Accounts allowed to publish public courses during the staged rollout. Changes are saved immediately.",
+      "publicPublisherError": "Unable to load or change public course publishing"
     },
     "reindex": {
       "title": "Embeddings",

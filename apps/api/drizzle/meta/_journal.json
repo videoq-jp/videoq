@@ -519,6 +519,13 @@
       "when": 1797676164013,
       "tag": "0073_youtube_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797678626534,
+      "tag": "0074_public_courses",
+      "breakpoints": true
     }
   ]
 }

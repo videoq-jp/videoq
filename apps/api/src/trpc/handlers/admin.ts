@@ -8,7 +8,7 @@ import { requireUserId, rpcError, type HandlersFor } from "./shared";
 export function adminHandlers(
   c: Context<AppEnv>,
   authenticatedUserId: string | null,
-): HandlersFor<"admin"> {
+): Omit<HandlersFor<"admin">, "admin.setPublicPublisher" | "admin.publicPublisherStatus"> {
   const actorId = () => requireUserId(authenticatedUserId);
   return {
     'admin.inspectSearchRecovery': async ({job}) => inspectSearchWorkflowRecovery(c.env,job,new URL(c.req.url).origin),
