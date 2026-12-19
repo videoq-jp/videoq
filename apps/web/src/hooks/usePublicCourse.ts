@@ -29,3 +29,13 @@ export function usePublicCourseNotices() {
   const optOut = useMutation(trpc.publicCourses.requestChannelOptOut.mutationOptions());
   return { report, optOut };
 }
+
+/** Channels the user proved they own through YouTube OAuth (#2176). */
+export function useYoutubeChannels(enabled: boolean) {
+  const queryClient = useQueryClient();
+  const channels = useQuery({ ...trpc.account.youtubeChannels.queryOptions(), enabled: features.youtube && enabled });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: trpc.account.youtubeChannels.queryKey() });
+  const remove = useMutation(trpc.account.removeYoutubeChannel.mutationOptions({ onSuccess: invalidate }));
+  const optOut = useMutation(trpc.account.optOutYoutubeChannel.mutationOptions({ onSuccess: invalidate }));
+  return { channels, remove, optOut };
+}

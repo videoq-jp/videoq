@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { AccountSettingsSection } from '@/components/auth/AccountSettingsSection';
 import { IntegrationApiKeysSection } from '@/components/auth/IntegrationApiKeysSection';
 import { ConnectedAppsSection } from '@/components/auth/ConnectedAppsSection';
+import { YoutubeChannelsSection } from '@/components/auth/YoutubeChannelsSection';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { trpc } from '@/lib/trpc';
@@ -277,6 +278,8 @@ export default function SettingsPage() {
             </>}
           </section>
           </>}
+
+          {features.youtube && <YoutubeChannelsSection result={searchParams.get('youtube_channels')} />}
 
           {/* ── Integration API Keys ─────────────────────────────────── */}
           <section id="integrations" aria-labelledby="integrations-heading" className={SETTINGS_SECTION_CLASS}>

@@ -15,7 +15,7 @@ const url = process.env.PERSISTENCE_TEST_DATABASE_URL;
     const tables = {
       users: pgSchema.users, videos: pgSchema.videos, videoCourses: pgSchema.videoCourses, videoCourseMembers: pgSchema.videoCourseMembers,
       publicCourses: pgSchema.publicCourses, publicPublishers: pgSchema.publicPublishers, channelOptOuts: pgSchema.channelOptOuts,
-      publicCourseReports: pgSchema.publicCourseReports,
+      publicCourseReports: pgSchema.publicCourseReports, youtubeChannelVerifications: pgSchema.youtubeChannelVerifications,
     };
     await pool.query((await generateMigration(generateDrizzleJson({}), generateDrizzleJson(tables))).map(statement => statement.replaceAll('"public".', '')).join('\n'));
     await pool.query(`INSERT INTO users(id,username,email,is_over_quota,used_ai_answers,used_processing_seconds,used_storage_bytes) VALUES ('owner','owner','owner@example.test',false,0,0,0)`);

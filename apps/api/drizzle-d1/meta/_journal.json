@@ -225,6 +225,13 @@
       "when": 1797694515265,
       "tag": "0031_public_course_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1797694529395,
+      "tag": "0032_youtube_channel_verifications",
+      "breakpoints": true
     }
   ]
 }

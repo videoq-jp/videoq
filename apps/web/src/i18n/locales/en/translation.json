@@ -1333,6 +1333,24 @@
       "usage": "Imports this month: {{used}} / {{limit}}",
       "reset": "The import count resets on the first day of each month (UTC).",
       "errorLoading": "Unable to load your import allowance"
+    },
+    "youtubeChannels": {
+      "title": "YouTube channels",
+      "description": "Verify your YouTube channels with Google. Public courses made only of your channels' videos can then show transcripts and AI summaries on their public pages, and you can keep your channels' videos out of other people's public courses.",
+      "connect": "Verify a channel with Google",
+      "connectHelp": "Uses read-only YouTube access to get your channel IDs only. Google access tokens are not stored.",
+      "remove": "Remove verification",
+      "optOut": "Keep out of public courses",
+      "optedOut": "Kept out of public courses",
+      "optOutConfirmTitle": "Keep this channel out of public courses?",
+      "optOutConfirm": "Public courses containing this channel's videos (including other people's courses) are unpublished immediately, and its videos can no longer be added to public courses.",
+      "actionFailed": "Action failed.",
+      "result": {
+        "connected": "Channel verified.",
+        "none": "This Google account has no YouTube channel.",
+        "failed": "Could not verify the channel. Try again.",
+        "unavailable": "Channel verification is currently unavailable."
+      }
     }
   },
   "dashboard": {

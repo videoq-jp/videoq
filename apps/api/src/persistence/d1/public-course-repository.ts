@@ -123,6 +123,25 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
         .bind(limit).all<{ slug: string; last_modified: string }>();
       return results.map(row => ({ slug: row.slug, lastModified: new Date(row.last_modified).toISOString() }));
     },
+    async verifiedChannels(userId) {
+      const { results } = await database.prepare('SELECT channel_id, verified_at FROM youtube_channel_verifications WHERE user_id = ? ORDER BY verified_at, channel_id')
+        .bind(userId).all<{ channel_id: string; verified_at: string }>();
+      return results.map(row => ({ channelId: row.channel_id, verifiedAt: row.verified_at }));
+    },
+    async addVerifiedChannels(userId, channelIds) {
+      if (!channelIds.length) return;
+      await database.batch(channelIds.map(channelId => database.prepare(`INSERT INTO youtube_channel_verifications (user_id, channel_id) VALUES (?, ?)
+        ON CONFLICT (user_id, channel_id) DO UPDATE SET verified_at = excluded.verified_at`).bind(userId, channelId)));
+    },
+    async removeVerifiedChannel(userId, channelId) {
+      const result = await database.prepare('DELETE FROM youtube_channel_verifications WHERE user_id = ? AND channel_id = ?').bind(userId, channelId).run();
+      return (result.meta.changes ?? 0) > 0;
+    },
+    async publishedCoursesOf(ownerId) {
+      const { results } = await database.prepare(`SELECT p.course_id FROM public_courses p JOIN video_courses c ON c.id = p.course_id
+        WHERE c.user_id = ? AND p.status = 'published' ORDER BY p.course_id`).bind(ownerId).all<{ course_id: number }>();
+      return results.map(row => Number(row.course_id));
+    },
     async isPublisher(userId) {
       return (await database.prepare('SELECT 1 AS allowed FROM public_publishers WHERE user_id = ?').bind(userId).first()) !== null;
     },

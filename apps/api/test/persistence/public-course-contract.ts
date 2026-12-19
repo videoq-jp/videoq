@@ -66,6 +66,16 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   expect(await repository.publish({ courseId: 1, ownerId: 'owner', slug: 'intro-2', tier: 'third_party', indexable: false })).toBe('published');
   expect((await repository.facts(1, 'owner'))!.current).toMatchObject({ slug: 'intro-2', status: 'published' });
 
+  // Verified channels (#2176).
+  expect(await repository.verifiedChannels('owner')).toEqual([]);
+  await repository.addVerifiedChannels('owner', ['UCowner', 'UCsecond']);
+  await repository.addVerifiedChannels('owner', ['UCowner']);
+  expect((await repository.verifiedChannels('owner')).map(channel => channel.channelId).sort()).toEqual(['UCowner', 'UCsecond']);
+  expect(await repository.removeVerifiedChannel('owner', 'UCsecond')).toBe(true);
+  expect(await repository.removeVerifiedChannel('other', 'UCowner')).toBe(false);
+  expect(await repository.publishedCoursesOf('owner')).toEqual([1]);
+  expect(await repository.publishedCoursesOf('other')).toEqual([]);
+
   expect(await repository.setPublisher('owner', false)).toBe(true);
   expect(await repository.isPublisher('owner')).toBe(false);
 }

@@ -20,6 +20,9 @@ type SecretBindings = {
   TRANSCRIPTAPI_API_KEY?: string;
   /** A Secrets Store binding in production Workers, so the value stays out of Terraform (#1972). */
   YOUTUBE_DATA_API_KEY?: Exclude<OptionalSecret, undefined>;
+  /** Google OAuth client for YouTube channel verification (#2176); unset disables it. */
+  YOUTUBE_OAUTH_CLIENT_ID?: string;
+  YOUTUBE_OAUTH_CLIENT_SECRET?: string;
   CLASSROOM_CLIENT_ID?: string;
   CLASSROOM_CLIENT_SECRET?: string;
   CLASSROOM_CONFIG?: string;

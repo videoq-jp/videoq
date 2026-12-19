@@ -52,7 +52,7 @@ export async function createTrpcContext(c: Context<AppEnv>): Promise<TrpcContext
     },
     call: createRpcCaller(handlers, (name) => {
       if (name.startsWith("billing.")) requireFeature(c.env, "billing");
-      if (["videos.createYoutube", "videos.retryYoutube", "account.searchApiKeyStatus", "account.youtubeImportStatus", "account.saveSearchApiKey", "account.deleteSearchApiKey"].includes(name)) requireFeature(c.env, "youtube");
+      if (["videos.createYoutube", "videos.retryYoutube", "account.searchApiKeyStatus", "account.youtubeImportStatus", "account.youtubeChannels", "account.removeYoutubeChannel", "account.optOutYoutubeChannel", "account.saveSearchApiKey", "account.deleteSearchApiKey"].includes(name)) requireFeature(c.env, "youtube");
     }),
   };
 }
