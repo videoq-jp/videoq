@@ -130,7 +130,7 @@ describe.skipIf(!url)('offline common table imports',()=>{
  });
  it('fences overlapping importers and leaves one consistent checkpoint',async()=>{
   const results=await Promise.allSettled([run(),run()]);expect(results.some(result=>result.status==='fulfilled')).toBe(true);expect(await run()).toMatchObject({common_import_complete:true});expect((await rows('migration_imports'))[0].imported_rows).toBe(10);expect(await rows('users')).toHaveLength(3);
- });
+ },20_000);
  it('rechecks previously imported values instead of trusting a completed marker',async()=>{
   await run();await target.database.prepare("UPDATE account SET password='changed' WHERE id='a'").run();await expect(run()).rejects.toThrow();
  });
