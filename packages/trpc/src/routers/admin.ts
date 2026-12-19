@@ -30,6 +30,14 @@ export const adminRouter = t.router({
     .mutation(({ ctx, input }) => ctx.call("admin.setPublicPublisher", input)),
   publicPublisherStatus: adminProcedure.input(publicCoursesInputSchemas["admin.publicPublisherStatus"]).output(outputSchemas["admin.publicPublisherStatus"])
     .query(({ ctx, input }) => ctx.call("admin.publicPublisherStatus", input)),
+  publicCourseReports: adminProcedure.input(publicCoursesInputSchemas["admin.publicCourseReports"]).output(outputSchemas["admin.publicCourseReports"])
+    .query(({ ctx, input }) => ctx.call("admin.publicCourseReports", input)),
+  actOnPublicCourseReport: adminProcedure.input(publicCoursesInputSchemas["admin.actOnPublicCourseReport"]).output(outputSchemas["admin.actOnPublicCourseReport"])
+    .mutation(({ ctx, input }) => ctx.call("admin.actOnPublicCourseReport", input)),
+  channelOptOuts: adminProcedure.output(outputSchemas["admin.channelOptOuts"])
+    .query(({ ctx }) => ctx.call("admin.channelOptOuts", undefined)),
+  verifyChannelOptOut: adminProcedure.input(publicCoursesInputSchemas["admin.verifyChannelOptOut"]).output(outputSchemas["admin.verifyChannelOptOut"])
+    .mutation(({ ctx, input }) => ctx.call("admin.verifyChannelOptOut", input)),
   patchFlags: adminProcedure
     .input(adminInputSchemas["admin.patchFlags"])
     .output(outputSchemas["admin.patchFlags"])

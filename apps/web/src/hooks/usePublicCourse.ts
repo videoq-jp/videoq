@@ -22,3 +22,10 @@ export function usePublicCourse(courseId: number, enabled: boolean) {
   }));
   return { status, publish, unpublish };
 }
+
+/** Notices about a public course and channel opt-out requests from anyone (#2179). */
+export function usePublicCourseNotices() {
+  const report = useMutation(trpc.publicCourses.report.mutationOptions());
+  const optOut = useMutation(trpc.publicCourses.requestChannelOptOut.mutationOptions());
+  return { report, optOut };
+}

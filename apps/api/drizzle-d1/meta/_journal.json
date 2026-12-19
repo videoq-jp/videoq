@@ -211,6 +211,13 @@
       "when": 1797678627594,
       "tag": "0029_public_courses",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797682216959,
+      "tag": "0030_public_course_reports",
+      "breakpoints": true
     }
   ]
 }

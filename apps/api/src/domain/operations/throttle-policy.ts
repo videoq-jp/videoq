@@ -19,6 +19,8 @@ export const THROTTLE_RATES = {
   // 講座ごと・全体の1日の上限。limit は呼び出し側が講座の設定や環境変数で上書きする。
   chat_public_course_daily: { limit: 200, periodSec: 86400 },
   chat_public_global_daily: { limit: 2000, periodSec: 86400 },
+  // 公開講座の通報・チャンネルの利用停止の申請（#2179）は未認証で送れるので、IP ごとに絞る。
+  public_report_ip: { limit: 10, periodSec: 3600 },
   login_ip: { limit: 5, periodSec: 60 },
   login_username: { limit: 5, periodSec: 60 },
   signup_ip: { limit: 3, periodSec: 3600 },

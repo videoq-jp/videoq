@@ -34,5 +34,34 @@ export const publicPublishers = pgTable('public_publishers', {
 export const channelOptOuts = pgTable('channel_opt_outs', {
   channelId: text('channel_id').primaryKey(),
   requestedAt: timestamp('requested_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  /** Only verified opt-outs take effect: an unverified request could come from anyone (#2179). */
   verified: boolean('verified').notNull().default(false),
+  contactEmail: text('contact_email').notNull().default(''),
+  note: text('note').notNull().default(''),
+  verifiedAt: timestamp('verified_at', { withTimezone: true, mode: 'string' }),
 });
+
+/**
+ * Notices about public courses (#2179), including rights holders' requests under the
+ * Act on Countermeasures against Infringement of Rights through Specified Telecommunications
+ * art. 3(2)(ii): the sender is asked, and removal follows if no objection arrives in seven days.
+ */
+export const publicCourseReports = pgTable('public_course_reports', {
+  id: bigint({ mode: 'number' }).primaryKey().generatedByDefaultAsIdentity(),
+  courseId: bigint('course_id', { mode: 'number' }),
+  slug: text('slug').notNull(),
+  kind: text('kind').notNull(),
+  details: text('details').notNull(),
+  reporterEmail: text('reporter_email').notNull(),
+  rightsHolder: boolean('rights_holder').notNull().default(false),
+  status: text('status').notNull().default('open'),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  inquirySentAt: timestamp('inquiry_sent_at', { withTimezone: true, mode: 'string' }),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true, mode: 'string' }),
+  resolutionNote: text('resolution_note').notNull().default(''),
+}, table => [
+  index('public_course_reports_status_idx').on(table.status, table.createdAt),
+  foreignKey({ columns: [table.courseId], foreignColumns: [videoCourses.id], name: 'public_course_reports_course_id_fkey' }).onDelete('set null'),
+  check('public_course_reports_kind_check', sql`${table.kind} IN ('copyright', 'privacy', 'other')`),
+  check('public_course_reports_status_check', sql`${table.status} IN ('open', 'inquiry_sent', 'removed', 'kept', 'rejected')`),
+]);

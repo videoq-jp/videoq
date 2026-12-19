@@ -20,3 +20,12 @@ export async function publicCourseService(env: Bindings) {
     now: () => new Date(),
   });
 }
+
+export async function publicCourseModerationService(env: Bindings) {
+  const { createPublicCourseModerationService } = await import('../features/public-courses/moderation-service');
+  const { createPublicCourseModerationRepository } = await import('../persistence/factory');
+  return createPublicCourseModerationService({
+    moderation: await createPublicCourseModerationRepository(env),
+    courses: await createPublicCourseRepository(env),
+  });
+}

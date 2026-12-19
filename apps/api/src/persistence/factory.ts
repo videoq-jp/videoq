@@ -560,3 +560,13 @@ export async function createPublicCourseRepository(env: Bindings): Promise<impor
   const { createPostgresPublicCourseRepository } = await import('./postgres/public-course-repository');
   return createPostgresPublicCourseRepository(env);
 }
+
+export async function createPublicCourseModerationRepository(env: Bindings): Promise<import('./contracts/public-course-moderation').PublicCourseModerationRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1PublicCourseModerationRepository } = await import('./d1/public-course-moderation');
+    return createD1PublicCourseModerationRepository(env.DB);
+  }
+  const { createPostgresPublicCourseModerationRepository } = await import('./postgres/public-course-moderation');
+  return createPostgresPublicCourseModerationRepository(env);
+}

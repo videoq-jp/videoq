@@ -36,5 +36,30 @@ export const publicPublishers = sqliteTable('public_publishers', {
 export const channelOptOuts = sqliteTable('channel_opt_outs', {
   channelId: text('channel_id').primaryKey(),
   requestedAt: text('requested_at').notNull().default(now),
+  /** Only verified opt-outs take effect: an unverified request could come from anyone (#2179). */
   verified: integer('verified', { mode: 'boolean' }).notNull().default(false),
+  contactEmail: text('contact_email').notNull().default(''),
+  note: text('note').notNull().default(''),
+  verifiedAt: text('verified_at'),
 });
+
+/** Notices about public courses (#2179); see the PostgreSQL schema for the procedure. */
+export const publicCourseReports = sqliteTable('public_course_reports', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  courseId: integer('course_id'),
+  slug: text('slug').notNull(),
+  kind: text('kind').notNull(),
+  details: text('details').notNull(),
+  reporterEmail: text('reporter_email').notNull(),
+  rightsHolder: integer('rights_holder', { mode: 'boolean' }).notNull().default(false),
+  status: text('status').notNull().default('open'),
+  createdAt: text('created_at').notNull().default(now),
+  inquirySentAt: text('inquiry_sent_at'),
+  resolvedAt: text('resolved_at'),
+  resolutionNote: text('resolution_note').notNull().default(''),
+}, table => [
+  index('public_course_reports_status_idx').on(table.status, table.createdAt),
+  foreignKey({ columns: [table.courseId], foreignColumns: [videoCourses.id], name: 'public_course_reports_course_id_fkey' }).onDelete('set null'),
+  check('public_course_reports_kind_check', sql`${table.kind} IN ('copyright', 'privacy', 'other')`),
+  check('public_course_reports_status_check', sql`${table.status} IN ('open', 'inquiry_sent', 'removed', 'kept', 'rejected')`),
+]);

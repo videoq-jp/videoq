@@ -1,3 +1,4 @@
+import type { PublicCourseAdminProcedure } from "./public-courses";
 import { inspectSearchWorkflowRecovery, recoverSearchWorkflow } from '../../integrations/background-jobs/recovery';
 import { provisionOnpremUser, resetOnpremUserAccess } from "../../features/admin/onprem-users";
 import type { Context } from "hono";
@@ -8,7 +9,7 @@ import { requireUserId, rpcError, type HandlersFor } from "./shared";
 export function adminHandlers(
   c: Context<AppEnv>,
   authenticatedUserId: string | null,
-): Omit<HandlersFor<"admin">, "admin.setPublicPublisher" | "admin.publicPublisherStatus"> {
+): Omit<HandlersFor<"admin">, PublicCourseAdminProcedure> {
   const actorId = () => requireUserId(authenticatedUserId);
   return {
     'admin.inspectSearchRecovery': async ({job}) => inspectSearchWorkflowRecovery(c.env,job,new URL(c.req.url).origin),

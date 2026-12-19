@@ -17,6 +17,7 @@ import { MessageAlert } from '@/components/common/MessageAlert';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PublicPublisherToggle } from '@/components/admin/PublicPublisherToggle';
+import { PublicCourseModeration } from '@/components/admin/PublicCourseModeration';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -501,6 +502,8 @@ export default function AdminPage() {
           {t('admin.reindex.button')}
         </Button>
       </section>
+
+      {!isOnprem && <div className={`${SECTION_CLASS} mt-10`}><PublicCourseModeration /></div>}
 
       <Dialog {...editDialog.dialogProps} onClose={restoreUserListFocus} width="min(42rem, 92vw)">
         <DialogContent>
