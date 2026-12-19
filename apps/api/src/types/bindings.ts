@@ -88,6 +88,8 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     PUBLIC_COURSES_INDEXING?: string;
     /** Operator-wide cap on public-course answers per rolling 24 hours (#2177); unset uses the default. */
     PUBLIC_COURSES_DAILY_ANSWER_LIMIT?: string;
+    /** Stage 2 (#2181): how many courses one owner may have published; unset means no cap. */
+    PUBLIC_COURSES_PER_OWNER_LIMIT?: string;
     /** Only the long-lived Node runtime supplies a shared pool. */
     DATABASE_POOL?: pg.Pool;
     RATE_LIMIT_BACKEND?: RateLimitBackend;

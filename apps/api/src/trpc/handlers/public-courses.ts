@@ -4,7 +4,9 @@ import type { PublicCourseState } from "../../features/public-courses/service";
 import { publicCourseModerationService, publicCourseService } from "../../integrations/public-courses";
 import { clientIp, enforceThrottles } from "../../lib/rate-limit";
 import type { PublicCourseReport } from "../../persistence/contracts/public-course-moderation";
-import { createPublicCourseRepository } from "../../persistence/factory";
+import { createPublicCourseMetricsRepository, createPublicCourseRepository } from "../../persistence/factory";
+import { publicCourseIndexingEnabled, publicCourseStage } from "@videoq/domain/public-course";
+import { features } from "../../lib/deployment";
 import { youtubeOAuthConfigured } from "../../features/youtube-channels/oauth";
 import type { AppEnv } from "../../types/bindings";
 import { requireUserId, rpcError, type HandlersFor } from "./shared";
@@ -108,6 +110,24 @@ export function publicCourseHandlers(
       const result = await moderation.verifyOptOut(channelId, true);
       return { unpublished: "notFound" in result ? 0 : result.unpublished };
     },
+    "admin.publicCourseMetrics": async ({ days }) => {
+      const since = new Date(Date.now() - days * 86_400_000).toISOString();
+      const metrics = await (await createPublicCourseMetricsRepository(c.env)).metrics(since);
+      return {
+        stage: features(c.env).youtube ? publicCourseStage(c.env.PUBLIC_COURSES_STAGE) : "off",
+        indexing: publicCourseIndexingEnabled(c.env.PUBLIC_COURSES_INDEXING),
+        since,
+        courses: {
+          published: metrics.courses.published, owner_unpublished: metrics.courses.ownerUnpublished, suspended: metrics.courses.suspended,
+          owner_verified: metrics.courses.ownerVerified, third_party: metrics.courses.thirdParty, indexable: metrics.courses.indexable,
+        },
+        publishers: metrics.publishers,
+        answers: metrics.answers,
+        imports: metrics.imports,
+        reports: metrics.reports,
+        opt_outs: metrics.optOuts,
+      };
+    },
     "admin.setPublicPublisher": async ({ id, allowed }) => {
       const repository = await createPublicCourseRepository(c.env);
       if (!await repository.setPublisher(id, allowed)) return rpcError("NOT_FOUND", "User not found");
@@ -119,7 +139,7 @@ export function publicCourseHandlers(
 
 export type YoutubeChannelProcedure = "account.youtubeChannels" | "account.removeYoutubeChannel" | "account.optOutYoutubeChannel";
 
-export type PublicCourseAdminProcedure = "admin.setPublicPublisher" | "admin.publicPublisherStatus" | "admin.publicCourseReports"
+export type PublicCourseAdminProcedure = "admin.setPublicPublisher" | "admin.publicPublisherStatus" | "admin.publicCourseMetrics" | "admin.publicCourseReports"
   | "admin.actOnPublicCourseReport" | "admin.channelOptOuts" | "admin.verifyChannelOptOut";
 
 /** The deadline of the seven-day inquiry period (Act on Countermeasures art. 3(2)(ii)). */

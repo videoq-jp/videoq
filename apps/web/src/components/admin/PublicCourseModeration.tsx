@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ErrorText } from '@/components/ui/error-text';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
+import { SupportText } from '@/components/ui/support-text';
 import { features } from '@/lib/deployment';
 import { trpc } from '@/lib/trpc';
 
@@ -12,6 +13,7 @@ const ACTIONS = ['suspend', 'inquiry_sent', 'remove', 'keep', 'reject'] as const
 export function PublicCourseModeration() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const metrics = useQuery({ ...trpc.admin.publicCourseMetrics.queryOptions({ days: 30 }), enabled: features.youtube });
   const reports = useQuery({ ...trpc.admin.publicCourseReports.queryOptions({ status: 'unresolved' }), enabled: features.youtube });
   const optOuts = useQuery({ ...trpc.admin.channelOptOuts.queryOptions(), enabled: features.youtube });
   const act = useMutation(trpc.admin.actOnPublicCourseReport.mutationOptions({
@@ -29,6 +31,33 @@ export function PublicCourseModeration() {
       <Heading size="32" className="text-std-24B-150 md:text-std-32B-150">
         <HeadingTitle id="public-course-moderation" level="h2">{label('title')}</HeadingTitle>
       </Heading>
+      {metrics.data && (
+        <div className="space-y-2">
+          <h3 className="text-std-20B-150">{label('metrics.title')}</h3>
+          <p>{label('metrics.stage')}: {metrics.data.stage} · {label('metrics.indexing')}: {metrics.data.indexing ? 'on' : 'off'}</p>
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+            {([
+              ['published', metrics.data.courses.published],
+              ['ownerVerified', metrics.data.courses.owner_verified],
+              ['thirdParty', metrics.data.courses.third_party],
+              ['indexable', metrics.data.courses.indexable],
+              ['unpublished', metrics.data.courses.owner_unpublished],
+              ['suspended', metrics.data.courses.suspended],
+              ['publishers', metrics.data.publishers],
+              ['answers', metrics.data.answers.completed],
+              ['importsPlan', metrics.data.imports.plan],
+              ['importsPublic', metrics.data.imports.public],
+              ['reportsReceived', metrics.data.reports.received],
+              ['optOutsVerified', metrics.data.opt_outs.verified],
+            ] as const).map(([key, value]) => (
+              <div key={key} className="flex justify-between gap-3 border-b border-solid-gray-200 py-1">
+                <dt>{label(`metrics.${key}`)}</dt><dd className="font-mono">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <SupportText>{label('metrics.window')}</SupportText>
+        </div>
+      )}
       <div className="space-y-3">
         <h3 className="text-std-20B-150">{label('reports')}</h3>
         {reports.isError && <ErrorText>{label('loadFailed')}</ErrorText>}

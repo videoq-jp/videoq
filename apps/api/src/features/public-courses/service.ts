@@ -15,6 +15,8 @@ export type PublicCourseDependencies = {
   repository: PublicCourseRepository;
   stage: PublicCourseStage;
   indexingEnabled: boolean;
+  /** Stage 2 cap on each owner's published courses (#2181); null for no cap. */
+  perOwnerLimit?: number | null;
   /** YouTube Data API lookup; undefined when no key is configured. */
   fetchMetadata?: (youtubeVideoIds: string[]) => Promise<YoutubePublicationMetadata[]>;
   /** Channels the owner verified through YouTube OAuth (#2176). */
@@ -79,7 +81,12 @@ export function createPublicCourseService(deps: PublicCourseDependencies) {
     if ('error' in normalized) return { kind: 'bad_request', message: normalized.error };
     const result = await evaluate(courseId, userId);
     if (!result) return { kind: 'not_found' };
-    if (result.failures.length) return { kind: 'ineligible', failures: result.failures };
+    const failures = [...result.failures];
+    if (deps.perOwnerLimit) {
+      const others = (await repository.publishedCoursesOf(userId)).filter(id => id !== courseId);
+      if (others.length >= deps.perOwnerLimit) failures.push({ code: 'OWNER_LIMIT' });
+    }
+    if (failures.length) return { kind: 'ineligible', failures };
     const outcome = await repository.publish({ courseId, ownerId: userId, slug: normalized.slug, tier: result.tier, indexable: result.indexable });
     if (outcome === 'not_found') return { kind: 'not_found' };
     if (outcome === 'slug_taken') return { kind: 'conflict', message: PUBLIC_SLUG_IN_USE_MESSAGE };
