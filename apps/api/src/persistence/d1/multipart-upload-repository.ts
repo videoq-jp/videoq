@@ -22,7 +22,7 @@ import {
   completeR2MultipartUpload,
   getR2ObjectSize,
   presignR2UploadPart,
-} from "../../integrations/media";
+} from "../../lib/media";
 import { parseReservedBytesFromFileKey } from "../../domain/media/upload";
 import { buildJobMessage, JOB_TRANSCRIBE_VIDEO } from "../../lib/job-message";
 import { armMaintenance } from "../../lib/task-scheduler";

@@ -1,7 +1,7 @@
 import { videoSourceTypeSchema, videoStatusSchema, type VideoSourceType, type VideoStatus } from "@videoq/trpc";
 import { visualProcessingSchema, videoTagSchema } from "@videoq/trpc/schema";
 import { toUtcIso } from "../shared/datetime";
-import { resolveFileUrl } from "../integrations/media";
+import { resolveFileUrl } from "../lib/media";
 import type { Bindings } from "../types/bindings";
 import type { VideoListItem, VideoDetail, VideoDetailRow } from "./contracts/video-read-repository";
 
