@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "cbab26f8-9f37-410f-84af-0c4a273a5125",
+  "id": "f504eabd-d82f-4787-83ef-fa8e0fe88c03",
   "prevId": "97395cd8-2c02-455f-9e4a-d466fa6845e4",
   "tables": {
     "account_deletion_requests": {
@@ -6705,6 +6705,15 @@
             "video_id"
           ],
           "isUnique": false
+        },
+        "scenes_vector_idx": {
+          "name": "scenes_vector_idx",
+          "columns": [
+            "vector_id",
+            "dimensions",
+            "revision"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -7049,6 +7058,14 @@
             "available_at"
           ],
           "isUnique": false
+        },
+        "scene_index_tasks_live_upsert_idx": {
+          "name": "scene_index_tasks_live_upsert_idx",
+          "columns": [
+            "dimensions"
+          ],
+          "isUnique": false,
+          "where": "operation='upsert' AND completed_at IS NOT NULL AND last_error_code<>'SUPERSEDED'"
         }
       },
       "foreignKeys": {},
@@ -8061,132 +8078,6 @@
         "video_youtube_recovery_automatic_attempts_check": {
           "name": "video_youtube_recovery_automatic_attempts_check",
           "value": "\"video_youtube_recovery\".\"automatic_attempts\" >= 0"
-        }
-      }
-    },
-    "youtube_import_events": {
-      "name": "youtube_import_events",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "youtube_video_id": {
-          "name": "youtube_video_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "allowance": {
-          "name": "allowance",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
-        }
-      },
-      "indexes": {
-        "youtube_import_events_user_created_idx": {
-          "name": "youtube_import_events_user_created_idx",
-          "columns": [
-            "user_id",
-            "allowance",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "youtube_import_events_created_idx": {
-          "name": "youtube_import_events_created_idx",
-          "columns": [
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "youtube_import_events_user_id_fkey": {
-          "name": "youtube_import_events_user_id_fkey",
-          "tableFrom": "youtube_import_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "youtube_import_events_allowance_check": {
-          "name": "youtube_import_events_allowance_check",
-          "value": "\"youtube_import_events\".\"allowance\" IN ('plan', 'public')"
-        }
-      }
-    },
-    "youtube_transcript_cache": {
-      "name": "youtube_transcript_cache",
-      "columns": {
-        "youtube_video_id": {
-          "name": "youtube_video_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "transcript": {
-          "name": "transcript",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "duration_seconds": {
-          "name": "duration_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "fetched_at": {
-          "name": "fetched_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "youtube_transcript_cache_duration_check": {
-          "name": "youtube_transcript_cache_duration_check",
-          "value": "\"youtube_transcript_cache\".\"duration_seconds\" >= 0"
         }
       }
     }
