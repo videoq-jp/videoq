@@ -9,6 +9,7 @@ const EXPECTED_PROCEDURES = [
   "account.me",
   "account.saveSearchApiKey",
   "account.searchApiKeyStatus",
+  "account.youtubeImportStatus",
   "admin.createUser",
   "admin.deleteUser",
   "admin.getUser",

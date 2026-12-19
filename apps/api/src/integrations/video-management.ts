@@ -1,4 +1,5 @@
 import { importYoutubeDescription } from './youtube-description-import';
+import { admitYoutubeImport } from './youtube-import-admission';
 import { extractYoutubeVideoId } from "../lib/youtube";
 import { requireFeature } from "../lib/deployment";
 import {
@@ -37,6 +38,7 @@ export function videoManagementService(env: Bindings) {
     mapDetail: (row) => mapVideoDetailRow(env, row),
     validateTranscript: validateTranscriptSrt,
     requireYoutube: () => requireFeature(env, "youtube"),
+    admitYoutubeImport: (userId, youtubeVideoId) => admitYoutubeImport(env, userId, youtubeVideoId),
     storageBytes: (key) => resolveStorageBytesForRelease(env, key),
     dispatch: async (id) => {
       await processExternalTaskById(env, id);

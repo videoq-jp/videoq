@@ -2,11 +2,12 @@
 from contextlib import nullcontext
 
 from worker_python.use_cases.segmented_transcription_start import QuotaRecovery, start_segmented_transcription
-from worker_python.env import env_str, heavy_pipeline_enabled
+from worker_python.env import heavy_pipeline_enabled
 from worker_python.internal_api import call_internal_api
 from worker_python.pipeline.transcription import run_transcription
 from worker_python.pipeline.user_secret_envelope import try_decrypt
 from worker_python.processing_quota import reserve_video_processing
+from worker_python.youtube_funding import internal_api_cache, resolve_transcriptapi_key
 from worker_python.video_sql import VideoRow
 
 
@@ -70,14 +71,17 @@ def transcribe_cloud_video(video_id: int, *, retry_generation: str | None = None
 
     def transcribe(video):
         searchapi_key = None
+        youtube_cache = None
         if video.source_type == "youtube":
-            searchapi_key = env_str("TRANSCRIPTAPI_API_KEY") or try_decrypt(source.get("searchapiKeyEncrypted"))
+            searchapi_key = resolve_transcriptapi_key(lambda: try_decrypt(source.get("searchapiKeyEncrypted")))
+            youtube_cache = internal_api_cache()
 
         def reserve(seconds: int) -> None:
             if not reserve_video_processing(video_id, seconds).allowed:
                 raise ProcessingQuotaExceededError("Processing quota exceeded")
 
-        return run_transcription(video, searchapi_key=searchapi_key, reserve_processing=reserve)
+        return run_transcription(video, searchapi_key=searchapi_key, reserve_processing=reserve,
+                                 youtube_cache=youtube_cache)
 
     execute_cloud_transcription(video_id, CloudTranscriptionDependencies(
         load=load, status=lambda value: value.get("status"), prepare=prepare,

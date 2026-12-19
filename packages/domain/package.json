@@ -60,6 +60,10 @@
     "./youtube": {
       "types": "./src/youtube.ts",
       "default": "./src/youtube.ts"
+    },
+    "./youtube-import": {
+      "types": "./src/youtube-import.ts",
+      "default": "./src/youtube-import.ts"
     }
   },
   "scripts": {

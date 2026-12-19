@@ -28,6 +28,15 @@ export const outputSchemas = {
     scope: z.string(), issued_at: z.string().nullable(),
   })),
   "account.searchApiKeyStatus": z.object({ has_api_key: z.boolean() }),
+  "account.youtubeImportStatus": z.discriminatedUnion("funding", [
+    z.object({ funding: z.literal("user") }),
+    z.object({
+      funding: z.literal("operator"),
+      used: z.number().int().nonnegative(),
+      limit: z.number().int().nonnegative(),
+      period_start: z.string(),
+    }),
+  ]),
   "account.saveSearchApiKey": successSchema,
   "account.deleteSearchApiKey": successSchema,
 

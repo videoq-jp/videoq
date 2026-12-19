@@ -10,7 +10,8 @@ import { embedTexts } from "../../lib/embeddings";
 import { embeddingFingerprint, resolveEmbeddingConfig } from "../../lib/embedding-contract";
 import { armMaintenance } from "../../lib/task-scheduler";
 import type { AppEnv } from "../../types/bindings";
-import { createJobRepository, createWorkerScenePersistence, createProcessingQuotaRepository, createWorkerTranscriptionRepository, createTranscriptionCheckpoints, createVisualCheckpoints } from "../../persistence/factory";
+import { createJobRepository, createWorkerScenePersistence, createProcessingQuotaRepository, createWorkerTranscriptionRepository, createTranscriptionCheckpoints, createVisualCheckpoints, createYoutubeTranscriptCacheRepository } from "../../persistence/factory";
+import { YOUTUBE_TRANSCRIPT_CACHE_TTL_DAYS, youtubeImportFunding } from "@videoq/domain/youtube-import";
 import { finishWorkerTranscriptionRun, readWorkerReindexPage } from "../../integrations/worker-maintenance";
 
 const identity = z.object({
@@ -175,11 +176,17 @@ const transcriptionBegin = transcriptionSnapshot.extend({ expectedStatus: z.enum
 const transcriptionFinish = transcriptionSnapshot.extend({ transcript: z.string().max(1_800_000).nullable(),
   errorCode: z.enum(TRANSCRIPTION_FAILURES).nullable(),
 }).strict();
+const youtubeVideoIdField = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
+const youtubeCacheGet = z.object({ youtubeVideoId: youtubeVideoIdField }).strict();
+const youtubeCachePut = youtubeCacheGet.extend({
+  transcript: z.string().min(1).max(1_800_000),
+  durationSeconds: z.number().int().nonnegative().max(2_147_483_647),
+}).strict();
 workerInternalRoutes.use("/transcription/*", bodyLimit({ maxSize: 1_900_000, onError: c => c.json({ error: "BODY_TOO_LARGE" }, 413) }));
 workerInternalRoutes.post("/transcription/:action", async c => {
   c.header("Cache-Control", "no-store");
   const action = c.req.param("action");
-  if (!["source", "begin", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
+  if (!["source", "begin", "finish", "youtube-cache-get", "youtube-cache-put"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
   if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
@@ -188,7 +195,25 @@ workerInternalRoutes.post("/transcription/:action", async c => {
     const parsed = sourceRequest.safeParse(input);
     if (!parsed.success) return c.json({ error: "INVALID_REQUEST" }, 400);
     const repo = await createWorkerTranscriptionRepository(c.env);
-    return c.json({ source: await repo.readSource(parsed.data.videoId) });
+    const source = await repo.readSource(parsed.data.videoId);
+    // Under operator funding the worker uses VideoQ's key only, so a saved user key never leaves the API.
+    if (source && youtubeImportFunding(c.env.YOUTUBE_IMPORT_FUNDING) === "operator") source.searchapiKeyEncrypted = null;
+    return c.json({ source });
+  }
+  if (action === "youtube-cache-get" || action === "youtube-cache-put") {
+    // The shared caption cache exists only while VideoQ pays TranscriptAPI (#2174).
+    if (youtubeImportFunding(c.env.YOUTUBE_IMPORT_FUNDING) !== "operator") return c.json({ cached: null, stored: false });
+    const repo = await createYoutubeTranscriptCacheRepository(c.env);
+    if (action === "youtube-cache-get") {
+      const parsed = youtubeCacheGet.safeParse(input);
+      if (!parsed.success) return c.json({ error: "INVALID_REQUEST" }, 400);
+      const freshAfter = new Date(Date.now() - YOUTUBE_TRANSCRIPT_CACHE_TTL_DAYS * 86_400_000).toISOString();
+      return c.json({ cached: await repo.get(parsed.data.youtubeVideoId, freshAfter) });
+    }
+    const parsed = youtubeCachePut.safeParse(input);
+    if (!parsed.success || new TextEncoder().encode(parsed.data.transcript).length > 1_800_000) return c.json({ error: "INVALID_REQUEST" }, 400);
+    await repo.put(parsed.data.youtubeVideoId, { transcript: parsed.data.transcript, durationSeconds: parsed.data.durationSeconds });
+    return c.json({ stored: true });
   }
   if (action === "begin") {
     const parsed = transcriptionBegin.safeParse(input);

@@ -530,3 +530,23 @@ export async function createYoutubeDescriptionRepository(env: Bindings): Promise
   const { createPostgresYoutubeDescriptionRepository } = await import('./postgres/youtube-description-repository');
   return createPostgresYoutubeDescriptionRepository(env);
 }
+
+export async function createYoutubeImportRepository(env: Bindings): Promise<import('./contracts/youtube-import-repository').YoutubeImportRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1YoutubeImportRepository } = await import('./d1/youtube-import-repository');
+    return createD1YoutubeImportRepository(env.DB);
+  }
+  const { createPostgresYoutubeImportRepository } = await import('./postgres/youtube-import-repository');
+  return createPostgresYoutubeImportRepository(env);
+}
+
+export async function createYoutubeTranscriptCacheRepository(env: Bindings): Promise<import('./contracts/youtube-import-repository').YoutubeTranscriptCacheRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1YoutubeTranscriptCacheRepository } = await import('./d1/youtube-import-repository');
+    return createD1YoutubeTranscriptCacheRepository(env.DB);
+  }
+  const { createPostgresYoutubeTranscriptCacheRepository } = await import('./postgres/youtube-import-repository');
+  return createPostgresYoutubeTranscriptCacheRepository(env);
+}
