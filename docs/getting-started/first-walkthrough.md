@@ -15,7 +15,7 @@ Prerequisite: Complete [Run the development environment](local-setup.md) and log
 
 Open the video library and upload a short video with spoken explanations. A video whose content you already know makes the first check easier. The form asks for the spoken language and starts with your display language; choose automatic detection if the language differs or is mixed.
 
-To import from YouTube, save your own TranscriptAPI key in settings before registering the URL. File uploads do not need TranscriptAPI.
+A YouTube import uses one import from your monthly allowance; you do not need your own TranscriptAPI key. Settings shows how many imports remain this month. Self-hosted editions cannot import from YouTube.
 
 ## 2. Wait for processing
 

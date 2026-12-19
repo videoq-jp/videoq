@@ -13,7 +13,7 @@ export interface Plan {
   lookup_key: string | null;
   unit_amount: number;
   currency: 'jpy' | 'usd';
-  entitlements: { storage_limit_gb: number; processing_limit_minutes: number; ai_answers_limit: number; monthly_upload_limit_gb: number };
+  entitlements: { storage_limit_gb: number; processing_limit_minutes: number; ai_answers_limit: number; monthly_upload_limit_gb: number; youtube_imports_limit?: number };
 }
 export type CardAction = 'signup' | 'loading' | 'unavailable' | 'current' | 'portal-manage' | 'portal-change' | 'checkout';
 

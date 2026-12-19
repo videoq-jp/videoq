@@ -60,7 +60,9 @@ export function initPricing(root: Document, deps: PricingDeps = {}): void {
       }
       for (const item of section.querySelectorAll<HTMLElement>('[data-limit]')) {
         const value = plan.entitlements[item.dataset.limit as keyof Plan['entitlements']];
-        item.textContent = item.dataset.template!.replace(LIMIT_SLOT, String(value));
+        // Optional limits (YouTube imports) stay hidden when the deployment does not offer them.
+        item.hidden = value === undefined;
+        item.textContent = value === undefined ? '' : item.dataset.template!.replace(LIMIT_SLOT, String(value));
       }
       const active = cardAction(state, plan);
       for (const name of ACTIONS) {

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LEGAL_POLICY_VERSION } from "../src/features/billing/checkout-disclosure";
 import { createCheckoutSession, createPortalSession } from "../src/integrations/billing";
 import { getBillingUser } from "../src/repositories/billing-repository";
 import type { Bindings } from "../src/types/bindings";
@@ -58,9 +59,9 @@ describe.each([
       adaptive_pricing: { enabled: false },
       line_items: [{ price: "price_basic", quantity: 1 }],
       consent_collection: { terms_of_service: "required" },
-      metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-14" },
+      metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: LEGAL_POLICY_VERSION },
       subscription_data: {
-        metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-14" },
+        metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: LEGAL_POLICY_VERSION },
       },
     }));
     const params = checkoutCreate.mock.calls[0][0];

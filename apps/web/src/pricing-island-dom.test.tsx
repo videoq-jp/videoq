@@ -57,7 +57,8 @@ it('fills prices and limits from the catalog and offers sign-up when signed out'
   expect(visibleCards()).toEqual(['free', 'basic', 'pro']);
   expect(card('basic').querySelector('[data-price]')!.textContent).toBe('￥1,480/月');
   expect(card('free').querySelector('[data-price]')!.textContent).toBe('¥0');
-  expect([...card('basic').querySelectorAll('li')].map(item => item.textContent)).toEqual([
+  // The optional YouTube import limit stays hidden when the catalog omits it.
+  expect([...card('basic').querySelectorAll('li')].filter(item => !item.hidden).map(item => item.textContent)).toEqual([
     'ストレージ 5 GB', '文字起こし 120 分/月', '自動回答 300 回/月', '月間アップロード 20 GB',
   ]);
   expect(card('free').querySelector<HTMLAnchorElement>('[data-action="signup"]')!.getAttribute('href')).toBe('/signup');
@@ -178,4 +179,12 @@ it('reads the account again when the page is restored from the back-forward cach
   fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }));
   await waitFor(() => expect(shown('basic', 'portal-manage')).toBe(true));
   expect(shown('free', 'portal-change')).toBe(true);
+});
+
+it('shows the YouTube import limit when the catalog includes it (#2174)', async () => {
+  const withImports = catalog.map(plan => ({ ...plan, entitlements: { ...plan.entitlements, youtube_imports_limit: 50 } }));
+  await setup({ plans: () => trpc(withImports) });
+  await ready();
+  await waitFor(() => expect(card('basic').querySelector<HTMLElement>('[data-limit="youtube_imports_limit"]')!.hidden).toBe(false));
+  expect(card('basic').querySelector('[data-limit="youtube_imports_limit"]')!.textContent).toBe('YouTube取り込み 50 回/月');
 });
