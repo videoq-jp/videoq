@@ -65,5 +65,14 @@ export const sceneIndexTasks = sqliteTable("scene_index_tasks", {
   lastErrorCode: text("last_error_code").notNull().default(""),
   createdAt: text("created_at").notNull().default(now),
 }, table => [index("scene_index_tasks_ready_idx").on(table.completedAt, table.availableAt),
+  // The verification deadline reads only live, completed upserts. Leaving out
+  // completed deletes and superseded upserts stops them costing D1 reads on
+  // every maintenance sweep. verified_at is deliberately not a key column:
+  // hourly verification rewrites it, and indexing it would add index writes.
+  // Create together with scenes_vector_idx: without it, the planner may scan
+  // scenes and probe this index for every scene.
+  index("scene_index_tasks_live_upsert_idx")
+    .on(table.dimensions)
+    .where(sql`operation='upsert' AND completed_at IS NOT NULL AND last_error_code<>'SUPERSEDED'`),
   check("scene_index_tasks_dimensions_check", sql`${table.dimensions} IN (768,1536)`),
   check("scene_index_tasks_operation_check", sql`${table.operation} IN ('upsert','delete')`)]);
