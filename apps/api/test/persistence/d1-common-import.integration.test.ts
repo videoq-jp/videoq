@@ -26,7 +26,8 @@ import {isolatedPostgres} from './isolated-postgres';
 import {createD1Fixture} from './d1-fixture';
 const url=process.env.PERSISTENCE_TEST_DATABASE_URL;
 const snapshot=(name:string)=>{const base=new URL('../../'+name+'/',import.meta.url),journal=JSON.parse(readFileSync(new URL('meta/_journal.json',base),'utf8'));return JSON.parse(readFileSync(new URL('meta/'+String(journal.entries.at(-1).idx).padStart(4,'0')+'_snapshot.json',base),'utf8'));};
-describe.skipIf(!url)('offline common table imports',()=>{
+// Every import walks all D1 tables; CI runners need more than the default 5s as the schema grows.
+describe.skipIf(!url)('offline common table imports',{timeout:20_000},()=>{
  let source:Awaited<ReturnType<typeof isolatedPostgres>>,target:Awaited<ReturnType<typeof createD1Fixture>>,directory:string,path:string,sourceSchema:string,manifest:ReturnType<typeof buildMigrationManifest>;
  beforeEach(async()=>{
   source=await isolatedPostgres(url!);target=await createD1Fixture();directory=await mkdtemp(join(tmpdir(),'videoq-common-import-'));path=join(directory,'source.videoq-export.ndjson');manifest=buildMigrationManifest(snapshot('drizzle'),snapshot('drizzle-d1'));
