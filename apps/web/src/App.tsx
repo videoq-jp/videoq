@@ -25,6 +25,7 @@ const VideoDetailPage = lazy(() => import('@/pages/VideoDetailPage'));
 const VideoCoursesPage = lazy(() => import('@/pages/VideoCoursesPage'));
 const VideoCourseDetailPage = lazy(() => import('@/pages/VideoCourseDetailPage'));
 const SharePage = lazy(() => import('@/pages/SharePage'));
+const PublicCoursePage = lazy(() => import('@/pages/PublicCoursePage'));
 const CourseInvitationPage = lazy(() => import('@/pages/CourseInvitationPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 const TryPage = isOnprem ? null : lazy(() => import('@/pages/TryPage'));
@@ -122,6 +123,7 @@ const routeChildren = (
     {/* Public shared courses have their own header and full-screen UI. */}
     <Route element={<RouteContent />}>
       <Route path="share/:token" element={<SharePage />} />
+      <Route path="c/:slug" element={<PublicCoursePage />} />
       {TryPage && <Route path="try" element={<TryPage />} />}
     </Route>
   </>

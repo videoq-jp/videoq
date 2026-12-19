@@ -16,4 +16,10 @@ describe('isPublicAuthPath', () => {
     expect(isPublicAuthPath('/docs/openai')).toBe(false)
     expect(isPublicAuthPath('/pricing')).toBe(true)
   })
+
+  it('lets anonymous visitors open public courses but not similar paths (#2178)', () => {
+    expect(isPublicAuthPath('/c/intro-ai')).toBe(true)
+    expect(isPublicAuthPath('/courses')).toBe(false)
+    expect(isPublicAuthPath('/cx/intro-ai')).toBe(false)
+  })
 })

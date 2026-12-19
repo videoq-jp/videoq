@@ -375,6 +375,23 @@ test('static files and hashed JavaScript retain bytes, content types and securit
   }
 });
 
+test('public course pages are canonical, and noindex without course data (#2178)', async () => {
+  const redirect = await worker.fetch('/c/Intro-AI', { redirect: 'manual' });
+  assert.equal(redirect.status, 301);
+  assert.equal(new URL(redirect.headers.get('location')).pathname, '/c/intro-ai');
+  // The local Worker has no API service, so the SPA shell is served but never indexed.
+  const page = await worker.fetch('/en/c/intro-ai');
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /name="robots" content="noindex, nofollow"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/videoq\.jp\/en\/c\/intro-ai"/);
+  assert.equal((await worker.fetch('/c/ab')).status, 404);
+  const sitemap = await worker.fetch('/sitemap-public-courses.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /application\/xml/);
+  assert.match(await sitemap.text(), /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"><\/urlset>/);
+});
+
 test('local development is marked noindex and has no production API access', async () => {
   const preview = await unstable_dev('worker/index.ts', {
     config: 'wrangler.jsonc', local: true,

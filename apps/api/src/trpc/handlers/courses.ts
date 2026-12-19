@@ -1,3 +1,4 @@
+import { getPublicCourseView } from "../../integrations/public-course-view";
 import { guardPublicCourseVideos } from "./public-courses";
 import { visitorSession } from "../../lib/visitor-session";
 import type { Context } from "hono";
@@ -86,6 +87,7 @@ export function courseHandlers(
         if (denied) throttleError(denied.retryAfterSec);
       },
       afterShared: async () => { await visitorSession(c); },
+      publicCourse: slug => getPublicCourseView(c.env, slug),
     }),
 
     "courseMemberships.invite": async ({ courseId, emails }) => {

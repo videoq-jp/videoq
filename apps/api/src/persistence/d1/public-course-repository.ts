@@ -117,6 +117,12 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
         .bind(courseId).first<{ daily_answer_cap: number | null }>();
       return row ? (row.daily_answer_cap === null ? null : Number(row.daily_answer_cap)) : undefined;
     },
+    async indexable(limit) {
+      const { results } = await database.prepare(`SELECT p.slug, max(p.status_changed_at, c.updated_at) AS last_modified FROM public_courses p
+        JOIN video_courses c ON c.id = p.course_id WHERE p.status = 'published' AND p.indexable = 1 ORDER BY last_modified DESC LIMIT ?`)
+        .bind(limit).all<{ slug: string; last_modified: string }>();
+      return results.map(row => ({ slug: row.slug, lastModified: new Date(row.last_modified).toISOString() }));
+    },
     async isPublisher(userId) {
       return (await database.prepare('SELECT 1 AS allowed FROM public_publishers WHERE user_id = ?').bind(userId).first()) !== null;
     },

@@ -116,6 +116,11 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
         `SELECT daily_answer_cap FROM public_courses WHERE course_id = $1 AND status = 'published'`, [courseId])).rows[0];
       return row ? row.daily_answer_cap : undefined;
     }),
+    indexable: limit => withClient(env, async client => {
+      const rows = (await client.query<{ slug: string; last_modified: Date | string }>(`SELECT p.slug, greatest(p.status_changed_at, c.updated_at) AS last_modified
+        FROM public_courses p JOIN video_courses c ON c.id = p.course_id WHERE p.status = 'published' AND p.indexable ORDER BY last_modified DESC LIMIT $1`, [limit])).rows;
+      return rows.map(row => ({ slug: row.slug, lastModified: iso(row.last_modified) }));
+    }),
     isPublisher: userId => withClient(env, async client =>
       ((await client.query('SELECT 1 FROM public_publishers WHERE user_id = $1', [userId])).rowCount ?? 0) > 0),
     setPublisher: (userId, allowed) => withClient(env, async client => {
