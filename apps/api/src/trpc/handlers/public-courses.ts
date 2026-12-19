@@ -1,7 +1,9 @@
 import type { Context } from "hono";
 import type { PublicCourseFailure } from "@videoq/domain/public-course";
 import type { PublicCourseState } from "../../features/public-courses/service";
-import { publicCourseService } from "../../integrations/public-courses";
+import { publicCourseModerationService, publicCourseService } from "../../integrations/public-courses";
+import { clientIp, enforceThrottles } from "../../lib/rate-limit";
+import type { PublicCourseReport } from "../../persistence/contracts/public-course-moderation";
 import { createPublicCourseRepository } from "../../persistence/factory";
 import type { AppEnv } from "../../types/bindings";
 import { requireUserId, rpcError, type HandlersFor } from "./shared";
@@ -25,7 +27,7 @@ function stateJson(state: PublicCourseState) {
 export function publicCourseHandlers(
   c: Context<AppEnv>,
   authenticatedUserId: string | null,
-): HandlersFor<"publicCourses"> & Pick<HandlersFor<"admin">, "admin.setPublicPublisher" | "admin.publicPublisherStatus"> {
+): HandlersFor<"publicCourses"> & Pick<HandlersFor<"admin">, PublicCourseAdminProcedure> {
   const userId = () => requireUserId(authenticatedUserId);
   return {
     "publicCourses.status": async ({ courseId }) => {
@@ -51,6 +53,34 @@ export function publicCourseHandlers(
       if ("notFound" in result) return rpcError("NOT_FOUND", "Course not found");
       return { success: true };
     },
+    "publicCourses.report": async input => {
+      await throttleReports(c);
+      const result = await (await publicCourseModerationService(c.env)).report(input);
+      if ("notFound" in result) return rpcError("NOT_FOUND", "Public course not found");
+      return { success: true };
+    },
+    "publicCourses.requestChannelOptOut": async input => {
+      await throttleReports(c);
+      const result = await (await publicCourseModerationService(c.env)).requestOptOut(input);
+      if ("invalidChannel" in result) return rpcError("BAD_REQUEST", "Enter a channel ID (UC...) or a youtube.com/channel/ URL.", { code: "INVALID_CHANNEL" });
+      return { success: true };
+    },
+    "admin.publicCourseReports": async ({ status }) =>
+      (await (await publicCourseModerationService(c.env)).reports({ status, limit: 200 })).map(reportJson),
+    "admin.actOnPublicCourseReport": async ({ id, action, note }) => {
+      const result = await (await publicCourseModerationService(c.env)).act(id, action, note);
+      if ("notFound" in result) return rpcError("NOT_FOUND", "Report not found");
+      return reportJson(result.report);
+    },
+    "admin.channelOptOuts": async () => (await (await publicCourseModerationService(c.env)).optOuts(200)).map(row => ({
+      channel_id: row.channelId, requested_at: row.requestedAt, verified: row.verified, verified_at: row.verifiedAt,
+      contact_email: row.contactEmail, note: row.note,
+    })),
+    "admin.verifyChannelOptOut": async ({ channelId, verified }) => {
+      const result = await (await publicCourseModerationService(c.env)).verifyOptOut(channelId, verified);
+      if ("notFound" in result) return rpcError("NOT_FOUND", "Opt-out request not found");
+      return result;
+    },
     "admin.setPublicPublisher": async ({ id, allowed }) => {
       const repository = await createPublicCourseRepository(c.env);
       if (!await repository.setPublisher(id, allowed)) return rpcError("NOT_FOUND", "User not found");
@@ -58,6 +88,26 @@ export function publicCourseHandlers(
     },
     "admin.publicPublisherStatus": async ({ id }) => ({ allowed: await (await createPublicCourseRepository(c.env)).isPublisher(id) }),
   };
+}
+
+export type PublicCourseAdminProcedure = "admin.setPublicPublisher" | "admin.publicPublisherStatus" | "admin.publicCourseReports"
+  | "admin.actOnPublicCourseReport" | "admin.channelOptOuts" | "admin.verifyChannelOptOut";
+
+/** The deadline of the seven-day inquiry period (Act on Countermeasures art. 3(2)(ii)). */
+const INQUIRY_DAYS = 7;
+function reportJson(report: PublicCourseReport) {
+  return {
+    id: report.id, course_id: report.courseId, slug: report.slug, course_status: report.courseStatus, kind: report.kind,
+    details: report.details, reporter_email: report.reporterEmail, rights_holder: report.rightsHolder, status: report.status,
+    created_at: report.createdAt, inquiry_sent_at: report.inquirySentAt,
+    inquiry_deadline: report.inquirySentAt ? new Date(new Date(report.inquirySentAt).getTime() + INQUIRY_DAYS * 86_400_000).toISOString() : null,
+    resolved_at: report.resolvedAt, resolution_note: report.resolutionNote,
+  };
+}
+
+async function throttleReports(c: Context<AppEnv>) {
+  const denied = await enforceThrottles(c.env, [{ scope: "public_report_ip", ident: clientIp(c) }]);
+  if (denied) rpcError("TOO_MANY_REQUESTS", `Request was throttled. Expected available in ${denied.retryAfterSec} seconds.`, { appCode: "LIMIT_EXCEEDED" });
 }
 
 /** Refuse adding videos that would make a published course ineligible (#2175). */

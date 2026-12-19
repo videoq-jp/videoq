@@ -19,7 +19,23 @@ export const publicCourseStateSchema = z.object({
   failures: z.array(publicCourseFailureSchema),
 });
 
+export const publicCourseReportSchema = z.object({
+  id: z.number(), course_id: z.number().nullable(), slug: z.string(), course_status: z.string().nullable(),
+  kind: z.enum(["copyright", "privacy", "other"]), details: z.string(), reporter_email: z.string(), rights_holder: z.boolean(),
+  status: z.enum(["open", "inquiry_sent", "removed", "kept", "rejected"]), created_at: z.string(),
+  inquiry_sent_at: z.string().nullable(), inquiry_deadline: z.string().nullable(), resolved_at: z.string().nullable(), resolution_note: z.string(),
+});
+export const channelOptOutSchema = z.object({
+  channel_id: z.string(), requested_at: z.string(), verified: z.boolean(), verified_at: z.string().nullable(), contact_email: z.string(), note: z.string(),
+});
+
 export const publicCoursesOutputSchemas = {
+  "publicCourses.report": z.object({ success: z.literal(true) }),
+  "publicCourses.requestChannelOptOut": z.object({ success: z.literal(true) }),
+  "admin.publicCourseReports": z.array(publicCourseReportSchema),
+  "admin.actOnPublicCourseReport": publicCourseReportSchema,
+  "admin.channelOptOuts": z.array(channelOptOutSchema),
+  "admin.verifyChannelOptOut": z.object({ unpublished: z.number().int().nonnegative() }),
   "publicCourses.status": publicCourseStateSchema,
   "publicCourses.publish": publicCourseStateSchema,
   "publicCourses.unpublish": z.object({ success: z.literal(true) }),

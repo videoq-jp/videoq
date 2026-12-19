@@ -26,7 +26,7 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
          FROM video_course_members m JOIN videos v ON v.id = m.video_id WHERE m.course_id = $1 ORDER BY m."order", m.id`, [courseId])).rows;
       const optedOut = (await client.query<{ channel_id: string }>(
         `SELECT DISTINCT o.channel_id FROM channel_opt_outs o JOIN videos v ON v.youtube_channel_id = o.channel_id
-         JOIN video_course_members m ON m.video_id = v.id WHERE m.course_id = $1`, [courseId])).rows;
+         JOIN video_course_members m ON m.video_id = v.id WHERE m.course_id = $1 AND o.verified`, [courseId])).rows;
       const publisher = (await client.query('SELECT 1 FROM public_publishers WHERE user_id = $1', [course.owner_id])).rowCount ?? 0;
       const current = (await client.query<PublicRecord>('SELECT * FROM public_courses WHERE course_id = $1', [courseId])).rows[0];
       return {
@@ -95,7 +95,7 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
         `SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable, youtube_privacy_status
          FROM videos WHERE user_id = $1 AND id = ANY($2::bigint[])`, [ownerId, videoIds])).rows;
       const channels = [...new Set(rows.map(row => row.youtube_channel_id).filter((id): id is string => id !== null))];
-      const optedOut = channels.length ? (await client.query<{ channel_id: string }>('SELECT channel_id FROM channel_opt_outs WHERE channel_id = ANY($1::text[])', [channels])).rows : [];
+      const optedOut = channels.length ? (await client.query<{ channel_id: string }>('SELECT channel_id FROM channel_opt_outs WHERE verified AND channel_id = ANY($1::text[])', [channels])).rows : [];
       return {
         videos: rows.map(row => ({
           videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,

@@ -181,3 +181,16 @@ describe('YouTube publication metadata', () => {
     await expect(fetchYoutubePublicationMetadata(['../bad'], 'key')).rejects.toThrow('INVALID_ID');
   });
 });
+
+describe('channel opt-out input', () => {
+  it('accepts channel IDs and /channel/ URLs only', async () => {
+    const { parseChannelId } = await import('../src/features/public-courses/moderation-service');
+    const id = 'UC' + 'a'.repeat(22);
+    expect(parseChannelId(id)).toBe(id);
+    expect(parseChannelId(`https://www.youtube.com/channel/${id}/`)).toBe(id);
+    expect(parseChannelId(`https://youtube.com/channel/${id}`)).toBe(id);
+    expect(parseChannelId('@handle')).toBeNull();
+    expect(parseChannelId(`https://evil.example/channel/${id}`)).toBeNull();
+    expect(parseChannelId('UCshort')).toBeNull();
+  });
+});
