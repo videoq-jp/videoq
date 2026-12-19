@@ -22,7 +22,7 @@
 
 **効力発生日**: 【YYYY年M月D日】
 
-変更後の全文は、利用規約（https://videoq.jp/terms）とプライバシーポリシー（https://videoq.jp/privacy）でご確認いただけます。ご不明な点は support@videoq.jp までお問い合わせください。
+変更後の全文は、利用規約（https://videoq.jp/terms）とプライバシーポリシー（https://videoq.jp/privacy）でご確認いただけます。ご不明な点は、サービス内の問い合わせ窓口までお問い合わせください。
 
 ---
 
