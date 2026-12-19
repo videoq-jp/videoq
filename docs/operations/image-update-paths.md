@@ -31,7 +31,7 @@ TODO(人の判断): 各行の担当者（個人名またはロール）、確認
 
 ## 2. 見つかった差異（事実と、未確認の推測）
 
-- 事実（`origin/main` で確認）: `apps/api/Dockerfile:3` と `apps/web/Dockerfile:2` は `node:26.13.1-alpine`。`apps/api/Dockerfile.local:2` と `apps/web/Dockerfile.dev:2` は `node:26.14.0-bookworm-slim`。`.node-version`（1 行目）と `.github/runtime-versions.json:2` は `26.15.0`。
+- 事実（`origin/main` で確認）: `apps/api/Dockerfile:3` と `apps/web/Dockerfile:2` は `node:26.15.0-alpine`。`apps/api/Dockerfile.local:2` と `apps/web/Dockerfile.dev:2` は `node:26.14.0-bookworm-slim`。`.node-version`（1 行目）と `.github/runtime-versions.json:2` は `26.15.0`。
 - 事実: `.github/scripts/runtime-versions.py:24-27` の `NODE_FILES` は上記 4 つの Dockerfile を指す。ただし `:103-107` の処理は、`FROM node:` 行の直後にある npm の管理ブロックを書き換えるだけで、`FROM node:` のタグ自体は書き換えない。Node 26.15.0 への更新コミット `07581c5fe`（2026-12-09）が変えたのは `.github/runtime-versions.json`、`.node-version`、`.nvmrc` の 3 ファイルのみで、Dockerfile は含まれない。
 - 推論: Dockerfile の Node タグ（と digest）の更新は Dependabot の docker 項目（`dependabot.yml:91-112`、`/apps/api`・`/apps/web`）が担い、`ignore` は python、`public.ecr.aws/lambda/python`、`lambda/python` のみなので Node は対象に含まれるはずだが、`/apps/api/Dockerfile.local` と `/apps/web/Dockerfile.dev` が Dependabot の走査対象になるかは確認していない。
 - 未確認の推測: ずれが残っている原因（更新 PR の保留、Dependabot の対象外、意図的な据え置き）は、リポジトリのコードだけでは分からない。作業時点でオープンな PR 30 件以内に Node 更新の PR は見当たらなかった。Dependabot と Runtime Updates の直近の実行結果を人が確認する。
