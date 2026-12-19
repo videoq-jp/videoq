@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LEGAL_POLICY_VERSION } from "../src/features/billing/checkout-disclosure";
 import { createCheckoutSession, createPortalSession } from "../src/integrations/billing";
 import { getBillingUser } from "../src/repositories/billing-repository";
 import type { Bindings } from "../src/types/bindings";
