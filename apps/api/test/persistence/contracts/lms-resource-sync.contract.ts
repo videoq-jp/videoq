@@ -1,7 +1,8 @@
+import { syncLmsResource } from '../../../src/integrations/lms-resource';
 import type { ResourceManifest } from '../../../src/domain/lms/lms-resource';
 import {features} from '../../../src/lib/deployment';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
-import {syncLmsResource,getLmsResource} from '../../../src/repositories/lms-resource-repository';
+import { getLmsResource } from '../../../src/repositories/lms-resource-repository';
 import { resourceManifestSchema } from '../../../src/features/lms/resource';
 import type {Bindings} from '../../../src/types/bindings';
 type Fixture={env:Bindings;execute:(sql:string,args?:unknown[])=>Promise<void>;count:(table:string)=>Promise<number>;quota:()=>Promise<{storage:number;upload:number}>;

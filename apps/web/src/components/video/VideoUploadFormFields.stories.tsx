@@ -106,6 +106,9 @@ export const EnglishMobile: Story = {
 export const SelectAudioLanguage: Story = {
   async play({ canvas, userEvent }) {
     const language = canvas.getByRole('combobox', { name: i18n.t('videos.upload.languageLabel') });
+    // The previous story resizes the viewport. Its resize event is dispatched on the next
+    // rendering frame and closes a Radix Select that is already open, so let it run first.
+    await new Promise(resolve => requestAnimationFrame(resolve));
     await userEvent.click(language);
     await userEvent.click(within(document.body).getByRole('option', { name: '日本語' }));
     await expect(language).toHaveTextContent('日本語');

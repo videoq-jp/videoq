@@ -13,10 +13,8 @@ const playerVideo = (container: HTMLElement) => container.querySelector('video')
 // The YouTube player is an embedded <iframe> (third-party content) that shares its title with the video list.
 const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
 /* eslint-enable no-restricted-syntax, testing-library/no-node-access */
-// The course details column is an unnamed scroll container checked for scrollTop (TESTING.md exception);
-// it is reached from the main landmark instead of by tag.
-// eslint-disable-next-line testing-library/no-node-access -- unnamed scroll column inside the main landmark, checked via scrollTop
-const detailsColumn = () => screen.getByRole('main').firstElementChild!
+// The player and details column is a named region and the scroll container whose scrollTop is checked.
+const detailsColumn = () => screen.getByRole('region', { name: 'videos.shared.playerRegion' })
 
 const mockCourse = courseFixture({
   id: 1,
@@ -126,7 +124,8 @@ describe('SharePage', () => {
     expect(videos).toHaveAttribute('aria-selected', 'true')
     expect(videos).toHaveFocus()
     expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.videos' })).not.toHaveClass('invisible')
-    expect(screen.getByRole('region', { name: 'chat-panel' }).parentElement).toHaveClass('invisible')
+    // The hidden panel stays mounted (the answer and scroll survive tab switches); jsdom has no CSS, so `invisible` is the signal (TESTING.md).
+    expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.assistant' })).toHaveClass('invisible')
     fireEvent.keyDown(videos, { key: 'End' })
     expect(assistant).toHaveFocus()
   })

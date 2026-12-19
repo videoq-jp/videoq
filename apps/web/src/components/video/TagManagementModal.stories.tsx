@@ -58,15 +58,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 type Context = Parameters<NonNullable<Story['play']>>[0];
 
-async function openList(context: Context, id = tags[0].id) {
+type Dialog = ReturnType<typeof within>;
+// The delete trigger is named after its tag; the confirm and cancel buttons that replace it are plain actions.
+const deleteTrigger = (dialog: Dialog, tag: { name: string }) => dialog.getByRole('button', { name: `${i18n.t('common.actions.delete')}: ${tag.name}` });
+const confirmDelete = (dialog: Dialog) => dialog.getByRole('button', { name: i18n.t('common.actions.delete') });
+const cancelDelete = (dialog: Dialog) => dialog.getByRole('button', { name: i18n.t('common.actions.cancel') });
+
+async function openList(context: Context, tag: { name: string } = tags[0]) {
   await meta.play(context);
   const dialog = within(context.canvas.getByRole('dialog'));
-  await dialog.findByTestId(`delete-tag-${id}`);
+  await dialog.findByRole('button', { name: `${i18n.t('common.actions.delete')}: ${tag.name}` });
   return dialog;
 }
-async function confirmRow(context: Context, id = tags[0].id) {
-  const dialog = await openList(context, id);
-  await context.userEvent.click(dialog.getByTestId(`delete-tag-${id}`));
+async function confirmRow(context: Context, tag: { name: string } = tags[0]) {
+  const dialog = await openList(context, tag);
+  await context.userEvent.click(deleteTrigger(dialog, tag));
   return dialog;
 }
 
@@ -94,8 +100,8 @@ export const Empty: Story = {
 export const ManyTags: Story = {
   parameters: { tagManagement: { tags: manyTags } satisfies TagScenario },
   async play(context) {
-    const dialog = await openList(context, manyTags[0].id);
-    const last = dialog.getByTestId(`delete-tag-${manyTags.at(-1)!.id}`);
+    const dialog = await openList(context, manyTags[0]);
+    const last = deleteTrigger(dialog, manyTags.at(-1)!);
     last.scrollIntoView({ block: 'nearest' });
     await expect(last).toBeVisible();
   },
@@ -104,31 +110,32 @@ export const LongNamesMobile: Story = {
   globals: { viewport: { value: 'mobile', isRotated: false } },
   parameters: { tagManagement: { tags: [longTag, { ...tags[0], name: 'LectureNotesAndCollaborativeLearningWorkspaceWithExtendedProjectName' }] } satisfies TagScenario },
   async play(context) {
-    const dialog = await openList(context, longTag.id);
-    await context.userEvent.click(dialog.getByTestId(`delete-tag-${longTag.id}`));
+    const dialog = await openList(context, longTag);
+    await context.userEvent.click(deleteTrigger(dialog, longTag));
+    // eslint-disable-next-line no-restricted-syntax -- dialog content and scroll area are measured for overflow and have no role or accessible name
     const content = context.canvas.getByRole('dialog').querySelector('[data-slot="dialog-content"]')!;
-    await expect(dialog.getByTestId(`confirm-delete-${longTag.id}`).getBoundingClientRect().right).toBeLessThanOrEqual(content.getBoundingClientRect().right);
+    await expect(confirmDelete(dialog).getBoundingClientRect().right).toBeLessThanOrEqual(content.getBoundingClientRect().right);
     await expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
   },
 };
 export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
   parameters: { tagManagement: { tags: englishTags } satisfies TagScenario },
-  async play(context) { await openList(context); },
+  async play(context) { await openList(context, englishTags[0]); },
 };
 export const DeleteConfirmation: Story = { async play(context) { await confirmRow(context); } };
 export const CancelDeletion: Story = { async play(context) {
   const dialog = await confirmRow(context);
-  await context.userEvent.click(dialog.getByTestId(`cancel-delete-${tags[0].id}`));
+  await context.userEvent.click(cancelDelete(dialog));
   await expect(deleteRequest).not.toHaveBeenCalled();
-  await expect(dialog.getByTestId(`delete-tag-${tags[0].id}`)).toHaveFocus();
+  await expect(deleteTrigger(dialog, tags[0])).toHaveFocus();
 } };
 export const Deleting: Story = {
   parameters: { tagManagement: { result: 'pending' } satisfies TagScenario },
   async play(context) {
     const dialog = await confirmRow(context);
-    await context.userEvent.click(dialog.getByTestId(`confirm-delete-${tags[0].id}`));
-    await waitFor(() => expect(dialog.getByTestId(`confirm-delete-${tags[0].id}`)).toHaveAttribute('aria-busy', 'true'));
+    await context.userEvent.click(confirmDelete(dialog));
+    await waitFor(() => expect(confirmDelete(dialog)).toHaveAttribute('aria-busy', 'true'));
     for (const button of dialog.getAllByRole('button')) await expect(button).toBeDisabled();
     context.canvas.getByRole('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
     await expect(context.canvas.getByRole('dialog')).toBeVisible();
@@ -138,7 +145,7 @@ export const Deleting: Story = {
 };
 export const DeleteSucceeded: Story = { async play(context) {
   const dialog = await confirmRow(context);
-  await context.userEvent.click(dialog.getByTestId(`confirm-delete-${tags[0].id}`));
+  await context.userEvent.click(confirmDelete(dialog));
   await waitFor(() => expect(dialog.queryByText(tags[0].name)).not.toBeInTheDocument());
   await expect(dialog.getByText(tags[1].name)).toBeVisible();
   await expect(deleteRequest).toHaveBeenCalledWith({ id: tags[0].id });
@@ -148,9 +155,9 @@ export const DeleteFailed: Story = {
   parameters: { tagManagement: { result: 'error' } satisfies TagScenario },
   async play(context) {
     const dialog = await confirmRow(context);
-    await context.userEvent.click(dialog.getByTestId(`confirm-delete-${tags[0].id}`));
+    await context.userEvent.click(confirmDelete(dialog));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(deleteError);
-    await expect(dialog.getByTestId(`confirm-delete-${tags[0].id}`)).toBeEnabled();
+    await expect(confirmDelete(dialog)).toBeEnabled();
     await expect(dialog.getByText(tags[0].name)).toBeVisible();
   },
 };
@@ -159,7 +166,7 @@ export const FailureThenRetry: Story = {
   async play(context) {
     await DeleteFailed.play!(context);
     const dialog = within(context.canvas.getByRole('dialog'));
-    await context.userEvent.click(dialog.getByTestId(`confirm-delete-${tags[0].id}`));
+    await context.userEvent.click(confirmDelete(dialog));
     await waitFor(() => expect(dialog.queryByText(tags[0].name)).not.toBeInTheDocument());
     await expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
     await expect(deleteRequest).toHaveBeenCalledTimes(2);
@@ -169,10 +176,10 @@ export const ErrorOutsideScrollArea: Story = {
   globals: { viewport: { value: 'mobile', isRotated: false } },
   parameters: { tagManagement: { tags: manyTags, result: 'error' } satisfies TagScenario },
   async play(context) {
-    const id = manyTags.at(-1)!.id;
-    const dialog = await confirmRow(context, id);
-    await context.userEvent.click(dialog.getByTestId(`confirm-delete-${id}`));
+    const dialog = await confirmRow(context, manyTags.at(-1));
+    await context.userEvent.click(confirmDelete(dialog));
     const alert = await dialog.findByRole('alert');
+    // eslint-disable-next-line no-restricted-syntax -- dialog content and scroll area are measured for overflow and have no role or accessible name
     const scroller = context.canvas.getByRole('dialog').querySelector('.overflow-y-auto')!;
     await expect(scroller).not.toContainElement(alert);
     await expect(scroller.scrollTop).toBeGreaterThan(0);
@@ -187,11 +194,11 @@ export const KeyboardDeleteLastTag: Story = {
     await context.userEvent.tab();
     await expect(dialog.getByRole('button', { name: `${i18n.t('tagEditing:rename')}: ${tags[0].name}` })).toHaveFocus();
     await context.userEvent.tab();
-    await expect(dialog.getByTestId(`delete-tag-${tags[0].id}`)).toHaveFocus();
+    await expect(deleteTrigger(dialog, tags[0])).toHaveFocus();
     await context.userEvent.keyboard('{Enter}');
-    await expect(dialog.getByTestId(`cancel-delete-${tags[0].id}`)).toHaveFocus();
+    await expect(cancelDelete(dialog)).toHaveFocus();
     await context.userEvent.tab({ shift: true });
-    await expect(dialog.getByTestId(`confirm-delete-${tags[0].id}`)).toHaveFocus();
+    await expect(confirmDelete(dialog)).toHaveFocus();
     await context.userEvent.keyboard('{Enter}');
     await expect(await dialog.findByText(i18n.t('tags.selector.noTags'))).toBeVisible();
     await expect(dialog.getByRole('heading')).toHaveFocus();
@@ -203,7 +210,7 @@ export const CloseAndReopen: Story = { async play(context) {
   await expect(context.canvas.queryByRole('dialog')).not.toBeInTheDocument();
   await expect(context.canvas.getByRole('button', { name: i18n.t('tags.management.title') })).toHaveFocus();
   const reopened = await openList(context);
-  await expect(reopened.queryByTestId(`confirm-delete-${tags[0].id}`)).not.toBeInTheDocument();
+  await expect(reopened.queryByRole('button', { name: i18n.t('common.actions.delete') })).not.toBeInTheDocument();
 } };
 export const EscapeRequest: Story = { async play(context) {
   await openList(context);

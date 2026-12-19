@@ -1,3 +1,4 @@
+import { provisionLmsInstallation, authenticateLmsInstallation, rotateLmsSyncToken } from '../src/integrations/lms-installation';
 import { teachingRoutes } from '../src/features/teaching/routes';
 import { prepareTeacherFixture, syncTeacherFixture as syncLmsResource } from './helpers/teaching-fixture';
 import { issueMoodlePairing, exchangeMoodlePairing, pairingCodeChallenge } from "../src/features/lms/pairing";
@@ -16,7 +17,7 @@ import { generateDrizzleJson, generateMigration } from "drizzle-kit/api";
 import { Hono } from "hono";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { users, videos, chatLogs, videoCourses, videoCourseMembers, tags, videoTags, videoVisualRuns, videoVisualChunks, externalTasks, ltiChatLogSubjects, teachingConnections, mcpIdempotencyRecords } from "../src/db/schema";
-import { provisionLmsInstallation, authenticateLmsInstallation, rotateLmsSyncToken, disconnectLmsInstallation } from "../src/repositories/lms-installation-repository";
+import { disconnectLmsInstallation } from "../src/repositories/lms-installation-repository";
 import { getLmsResource } from "../src/repositories/lms-resource-repository";
 import { resolvedLtiConfig } from "../src/features/lti/registrations";
 import { resourceManifestSchema } from '../src/features/lms/resource';

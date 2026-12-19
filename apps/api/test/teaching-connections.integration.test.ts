@@ -1,3 +1,5 @@
+import { syncLmsResource } from '../src/integrations/lms-resource';
+import { provisionLmsServiceInstallation } from '../src/integrations/lms-installation';
 import { sha256Hex } from '../src/shared/crypto';
 import { resolvedLtiConfig } from '../src/features/lti/registrations';
 import { courseAccessContext } from '../src/features/lti/course-access';
@@ -12,8 +14,6 @@ import { migrateDatabase } from '../scripts/migrate-database';
 import type { Bindings } from '../src/types/bindings';
 import { MaterialsClient } from '../src/features/lms/connector-client';
 import { connectTeachingCourse, issueTeachingTicket, teachingConnection, type TeachingTicket } from '../src/features/teaching/service';
-import { provisionLmsServiceInstallation } from '../src/repositories/lms-installation-repository';
-import { syncLmsResource } from '../src/repositories/lms-resource-repository';
 import { readAccount } from '../src/features/classroom/oauth';
 import { getContext } from '../src/features/classroom/client';
 import { encryptServerSecret } from '../src/lib/secret-encryption';

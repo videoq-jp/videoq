@@ -38,7 +38,7 @@ export const Disconnect: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /連携を解除: Mathematics|Disconnect: Mathematics/ }));
     await userEvent.click(within(canvas.getByRole('dialog')).getByRole('button', { name: /^連携を解除$|^Disconnect$/ }));
     await expect(await canvas.findByRole('alert')).toBeVisible();
-    await expect(canvasElement.querySelector('[data-connection-id="school"]')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('listitem')).not.toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /連携を解除: Mathematics|Disconnect: Mathematics/ })).not.toBeInTheDocument();
   },
 };

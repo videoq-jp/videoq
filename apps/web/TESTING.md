@@ -20,10 +20,15 @@ add `// eslint-disable-next-line no-restricted-syntax -- <reason>` on the line:
 | Embedded third-party markup we do not control | KaTeX `annotation`, an `<iframe>` player |
 | Scroll containers checked for `scrollTop` that have no landmark or name | the course details column |
 | Security checks that must scan all markup | "no `<script>` or `<iframe>` was injected" |
+| Infinite-scroll sentinels: an empty element watched by `IntersectionObserver`, with no role or name because it is not content | `data-testid="infinite-scroll-sentinel"` in the video library |
 
 Do not use it for class names (`.fixed.top-16`), positional selectors (`main > div`) of
 elements that have a role, or `data-*` attributes that mirror a role
 (`[aria-roledescription="sortable"]` → `getAllByRole('button', { name: ... })`).
+Stories may also look up a wrapper that the story itself renders for layout measurement
+(`getByTestId('chat-panel-frame')`, `transcript-frame`): it has no role by design, and the
+test id lives next to the measurement, not in production markup. Production components should be
+found by role and accessible name instead (a delete button named `Delete: <tag>`, not `delete-tag-<id>`).
 Avoid `toHaveClass` unless the class is the behavior under test (for example `invisible`
 used to keep a mounted panel hidden); prefer `toBeVisible()`.
 

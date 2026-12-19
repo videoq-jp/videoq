@@ -1,6 +1,6 @@
+import { authenticateLmsInstallation } from '../src/integrations/lms-installation';
 import { describe, expect, it } from "vitest";
 import { newSyncToken, provisionInstallationSchema, syncTokenHash } from "../src/features/lms/installation";
-import { authenticateLmsInstallation } from "../src/repositories/lms-installation-repository";
 import type { Bindings } from "../src/types/bindings";
 
 const installation = {

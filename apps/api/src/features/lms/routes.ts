@@ -1,3 +1,4 @@
+import { authenticateLmsInstallation } from '../../integrations/lms-installation';
 import { LmsSyncError } from '../../application/lms-sync-error';
 import { lmsIdentity } from '../../shared/lms-contracts';
 import { moodlePairingRoutes } from "./providers/moodle/routes";
@@ -6,7 +7,6 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { MAX_SINGLE_UPLOAD_BYTES } from "@videoq/domain/video-upload";
 import type { AppEnv } from "../../types/bindings";
-import { authenticateLmsInstallation } from "../../repositories/lms-installation-repository";
 import { getLmsResource } from "../../repositories/lms-resource-repository";
 import { syncLmsResourceWithRecovery } from '../../integrations/lms-resource';
 import { isS3Storage, presignR2Put } from "../../integrations/media";

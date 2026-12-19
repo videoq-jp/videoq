@@ -1,3 +1,4 @@
+import { provisionLmsInstallation, provisionLmsServiceInstallation } from '../src/integrations/lms-installation';
 import { sha256Hex } from '../src/shared/crypto';
 import pg from 'pg';
 import { Hono } from 'hono';
@@ -8,7 +9,6 @@ import type { AppEnv, Bindings } from '../src/types/bindings';
 import { migrateDatabase } from '../scripts/migrate-database';
 import { setupConversationCheckpoints } from '../scripts/migrations/conversation/setup';
 import { lockConversationTestRoles } from './helpers/conversation-role-lock';
-import { provisionLmsInstallation, provisionLmsServiceInstallation } from '../src/repositories/lms-installation-repository';
 import { prepareTeacherFixture, syncTeacherFixture as syncLmsResource } from './helpers/teaching-fixture';
 import { lmsRoutes } from '../src/features/lms/routes';
 import { privacySubject } from '../src/features/lms/privacy-data';

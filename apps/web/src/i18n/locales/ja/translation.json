@@ -511,6 +511,7 @@
       "videoCount_other": "{{count}}個の動画"
     },
     "courseDetail": {
+      "playerRegion": "動画プレーヤー",
       "pickFromLibrary": "ライブラリから選ぶ",
       "pickFromLibraryDescription": "この講座に入れる動画を、ライブラリから選択してください。",
       "loadMoreVideos": "動画をさらに読み込む",
@@ -614,6 +615,7 @@
       }
     },
     "shared": {
+      "playerRegion": "動画と詳細",
       "tabs": {
         "videos": "動画一覧",
         "assistant": "AIに質問",

@@ -104,6 +104,7 @@ export const KeyboardViewport: Story = {
     try {
       Object.defineProperty(viewport, 'height', { configurable: true, value: 460 });
       viewport.dispatchEvent(new Event('resize'));
+      // eslint-disable-next-line no-restricted-syntax -- the viewer root, player frame and <video> are measured for layout and have no role or accessible name
       await waitFor(() => expect(canvasElement.querySelector('[data-course-viewer]')!.getBoundingClientRect().height).toBe(460));
       await expect(input.getBoundingClientRect().bottom).toBeLessThanOrEqual(460);
       await expect(input).toHaveValue('入力した質問を保持する');
@@ -143,11 +144,13 @@ export const CompactCoursePlayer: Story = {
   globals: { locale: 'ja', viewport: { value: 'compactCourse', isRotated: false } },
   async play({ canvasElement, canvas }) {
     await canvas.findByRole('heading', { level: 1, name: course.name });
+    // eslint-disable-next-line no-restricted-syntax -- the viewer root, player frame and <video> are measured for layout and have no role or accessible name
     const frame = canvasElement.querySelector<HTMLElement>('[data-course-viewer] .aspect-video')!;
     const rect = frame.getBoundingClientRect();
     const parent = frame.parentElement!.getBoundingClientRect();
     await expect(Math.abs(rect.width - parent.width)).toBeLessThan(1);
     await expect(Math.abs(rect.left - parent.left)).toBeLessThan(1);
+    // eslint-disable-next-line no-restricted-syntax -- the viewer root, player frame and <video> are measured for layout and have no role or accessible name
     const video = frame.querySelector('video')!;
     await expect(Math.abs(video.getBoundingClientRect().width - rect.width)).toBeLessThan(1);
     await expect(rect.height).toBeGreaterThan(0);

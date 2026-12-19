@@ -54,7 +54,6 @@ export type MaintenanceSweepResult = {
 };
 
 function sweepProgressed(results: Record<string, unknown>): boolean {
-  const materials = results.ltiMaterials as { synchronized?: number } | undefined;
   const tasks = results.externalTasks as ExternalTaskRunResult | undefined;
   const uploads = results.abandonedUploads as ReconcileResult | undefined;
   const visualObjects = results.visualObjects as {claimed?:number} | undefined;
@@ -63,7 +62,6 @@ function sweepProgressed(results: Record<string, unknown>): boolean {
   const invitations = results.staleInvitations as { failed?: number } | undefined;
   return (
     (policy?.delivered ?? 0) > 0 ||
-    (materials?.synchronized ?? 0) > 0 ||
     (tasks?.claimed ?? 0) > 0 ||
     (sceneIndex?.claimed ?? 0) > 0 || (sceneIndex?.reconciled ?? 0) > 0 || (sceneIndex?.verified ?? 0) > 0 || (sceneIndex?.repairQueued ?? 0) > 0 ||
     (visualObjects?.claimed ?? 0) > 0 ||
@@ -88,7 +86,6 @@ export async function runMaintenanceSweep(
     externalTasks: deps.recoverTasks(),
     sceneIndex: deps.maintainScenes(),
     visualObjects: deps.maintainVisuals(),
-    ltiMaterials: deps.sweepMaterials(),
     abandonedUploads: deps.reconcileUploads(),
     staleInvitations: deps.failInvitations(
       now,

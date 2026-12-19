@@ -1,4 +1,4 @@
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:bfabb3bc945076de490603cd5bd0592c5cc1ae32b5f98450816754a08bd0ab3b AS ffmpeg-build
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5 AS ffmpeg-build
 RUN apk add --no-cache build-base nasm curl xz zlib-dev lame-dev 'openssl-4.0-dev>=4.0.4-r0' pkgconf
 ARG FFMPEG_VERSION=9.1
 ARG FFMPEG_SHA256=1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
@@ -8,9 +8,9 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
     && cd "/tmp/ffmpeg-${FFMPEG_VERSION}" \
     && printf '%s\n' "--package-metadata='{\"type\":\"generic\",\"name\":\"ffmpeg\",\"version\":\"${FFMPEG_VERSION}\",\"vendor\":\"FFmpeg\",\"license\":\"LGPL-3.0-or-later\",\"sourceRepo\":\"https://git.ffmpeg.org/ffmpeg.git\"}'" > /tmp/ffmpeg-package.rsp \
     && ./configure --extra-ldflags=-Wl,@/tmp/ffmpeg-package.rsp --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-debug \
-       --disable-ffplay --disable-demuxer=rtsp,sdp,rtp --disable-muxer=rtsp,rtp,rtp_mpegts --disable-protocols \
+       --disable-ffplay --disable-demuxer=rtsp,sdp,rtp --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform --disable-muxer=rtsp,rtp,rtp_mpegts --disable-protocols \
        --enable-protocol=file,pipe,http,https,tcp,tls --enable-openssl --enable-libmp3lame --enable-version3 --enable-zlib --disable-shared --enable-static --enable-small \
-    && make -j2 && test ! -e libavformat/rtsp.o && make install \
+    && make -j2 && test ! -e libavformat/rtsp.o && for o in libavfilter/f_drawgraph.o libavfilter/vf_v360.o libavfilter/vf_stereo3d.o libavfilter/avf_showfreqs.o libavfilter/avf_showvolume.o libavfilter/vf_removelogo.o libavfilter/vf_waveform.o libavfilter/af_headphone.o libavfilter/vf_dctdnoiz.o; do test -e "${o%.o}.c" && test ! -e "$o" || exit 1; done && make install \
     && mkdir -p /opt/ffmpeg/share/doc \
     && cp COPYING.LGPLv3 /opt/ffmpeg/share/doc/LICENSE \
     && printf 'Source: https://ffmpeg.org/releases/ffmpeg-%s.tar.xz\nSHA256: %s\n' "$FFMPEG_VERSION" "$FFMPEG_SHA256" > /opt/ffmpeg/share/doc/source
@@ -36,7 +36,7 @@ RUN uv export --quiet --locked --no-dev --no-emit-project --format requirements-
     && uv venv --python /usr/local/bin/python /opt/venv \
     && uv pip install --python /opt/venv/bin/python --require-hashes --only-binary=:all: -r /tmp/requirements.txt
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:bfabb3bc945076de490603cd5bd0592c5cc1ae32b5f98450816754a08bd0ab3b AS runtime
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5 AS runtime
 # Patched glibc, C++ runtime and SQLite come from one maintained distribution.
 ARG PYTHON_VERSION=3.14.10
 # Select the newest Wolfi build of the repository's Python release (apk fuzzy

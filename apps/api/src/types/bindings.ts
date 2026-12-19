@@ -5,7 +5,7 @@
  */
 import type pg from "pg";
 import type { RateLimitBackend } from "../lib/rate-limit";
-import type { LearningAuthorization } from "../features/lti/session-authorization";
+import type { LearningAuthorization } from "../application/lti-authorization";
 import type { OptionalSecret } from "../lib/secret-binding";
 
 type SecretBindings = {

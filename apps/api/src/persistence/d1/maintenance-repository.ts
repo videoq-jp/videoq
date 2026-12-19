@@ -15,7 +15,6 @@ import {
   scenes,
   visualObjectAttempts,
   externalTasks,
-  lmsInstallations,
   videos,
   videoCourseInvitations,
 } from "../../db/schema/sqlite";
@@ -28,7 +27,6 @@ const millis = (timestamp: SQL) =>
 const now = millis(sql`'now'`);
 export function createD1MaintenanceRepository(
   database: D1Database,
-  materialsEnabled: boolean,
   activeDimensions: 768 | 1536 = 1536,
 ): MaintenanceRepository {
   const db = createD1Connection(database);
@@ -89,25 +87,8 @@ export function createD1MaintenanceRepository(
         .where(
           and(isNull(externalTasks.completedAt), isNull(externalTasks.deadAt)),
         );
-      const deadlinesQuery = materialsEnabled
-        ? tasks.unionAll(
-            db
-              .select({
-                due: millis(sql`${lmsInstallations.nextMaterialsSyncAt}`).as(
-                  "due_at",
-                ),
-              })
-              .from(lmsInstallations)
-              .where(
-                and(
-                  eq(lmsInstallations.active, true),
-                  isNotNull(lmsInstallations.materialsService),
-                ),
-              ),
-          )
-        : tasks;
       const deadlines = db.$with("deadlines").as(
-        deadlinesQuery
+        tasks
           .unionAll(db.select({ due: indexDeadlines.due }).from(indexDeadlines))
           .unionAll(
             db

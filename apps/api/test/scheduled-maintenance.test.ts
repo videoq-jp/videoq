@@ -2,6 +2,7 @@ import { INVITATION_QUEUED_STALE_MS, RETENTION_CRON } from '../src/features/main
 import { inspect } from "node:util";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as persistence from "../src/integrations/worker-maintenance";
+import * as materials from "../src/features/lti/materials-sync";
 
 const tasks = vi.hoisted(() => ({ processExternalTasks: vi.fn() }));
 const uploads = vi.hoisted(() => ({
@@ -25,7 +26,7 @@ vi.mock("../src/lib/external-tasks", () => tasks);
 vi.mock("../src/lib/upload-reconcile", () => uploads);
 vi.mock("../src/repositories/external-task-repository", () => repository);
 vi.mock("../src/repositories/course-invitation-repository", () => invitations);
-vi.mock("../src/repositories/mcp-idempotency-repository", () => mcpIdempotency);
+vi.mock("../src/integrations/mcp-idempotency", () => mcpIdempotency);
 vi.mock("../src/lib/task-scheduler", () => scheduler);
 vi.mock("../src/features/lti/store", () => lti);
 vi.mock("../src/integrations/youtube-description-refresh", () => youtube);
@@ -103,6 +104,14 @@ describe("maintenance sweep", () => {
       now,
       INVITATION_QUEUED_STALE_MS,
     );
+  });
+
+  it("廃止した教材ポーリングを回さない", async () => {
+    const sweep = vi.spyOn(materials, "sweepMaterials");
+    try {
+      await runMaintenanceSweep(env);
+      expect(sweep).not.toHaveBeenCalled();
+    } finally { sweep.mockRestore(); }
   });
 
   it("起床は呼び出し側が管理するので保険のアラームを張らない", async () => {

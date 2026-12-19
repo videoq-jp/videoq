@@ -1,8 +1,7 @@
-import { and, eq, isNull, isNotNull, notExists, sql } from "drizzle-orm";
+import { and, eq, isNull, notExists, sql } from "drizzle-orm";
 import { withDb } from "../../db/pool";
 import {
   externalTasks,
-  lmsInstallations,
   videos,
   videoCourseInvitations as invitations,
 } from "../../db/schema";
@@ -17,7 +16,6 @@ import type {
 export async function getNextMaintenanceWakeup(
   env: Bindings,
   windows: MaintenanceWindows,
-  materialsEnabled: boolean,
 ): Promise<MaintenanceWakeup> {
   return withDb(env, async (db) => {
     const lease = sql`make_interval(secs => ${windows.leaseMs / 1000}::double precision)`;
@@ -29,25 +27,8 @@ export async function getNextMaintenanceWakeup(
       .where(
         and(isNull(externalTasks.completedAt), isNull(externalTasks.deadAt)),
       );
-    const initial = materialsEnabled
-      ? tasks.unionAll(
-          db
-            .select({
-              due: sql<string>`${lmsInstallations.nextMaterialsSyncAt}`.as(
-                "due_at",
-              ),
-            })
-            .from(lmsInstallations)
-            .where(
-              and(
-                eq(lmsInstallations.active, true),
-                isNotNull(lmsInstallations.materialsService),
-              ),
-            ),
-        )
-      : tasks;
     const deadlines = db.$with("deadlines").as(
-      initial
+      tasks
         .unionAll(
           db
             .select({
@@ -105,7 +86,6 @@ export async function getNextMaintenanceWakeup(
 }
 export function createPostgresMaintenanceRepository(
   env: Bindings,
-  materialsEnabled: boolean,
 ): MaintenanceRepository {
-  return { getNextWakeup: (windows) => getNextMaintenanceWakeup(env, windows, materialsEnabled) };
+  return { getNextWakeup: (windows) => getNextMaintenanceWakeup(env, windows) };
 }

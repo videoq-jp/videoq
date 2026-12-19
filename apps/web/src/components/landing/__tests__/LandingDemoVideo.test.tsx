@@ -10,6 +10,7 @@ describe('LandingDemoVideo',()=>{
   afterEach(()=>vi.restoreAllMocks());
   it('waits for an explicit play and then exposes native controls',()=>{
     const {container}=render(<LandingDemoVideo/>);
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role
     const video=container.querySelector('video')!;
     expect(video).toHaveAttribute('src','/demo/provider-demo-ja.mp4?v=7');
     expect(video.parentElement).toHaveStyle({aspectRatio:'16 / 9'});
@@ -24,6 +25,7 @@ describe('LandingDemoVideo',()=>{
   });
   it('allows retrying a failed media request',()=>{
     const {container}=render(<LandingDemoVideo/>);
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role
     const video=container.querySelector('video')!;
     fireEvent.error(video);
     expect(screen.getByRole('status')).toHaveTextContent('landing.film.error');
@@ -33,13 +35,17 @@ describe('LandingDemoVideo',()=>{
   });
   it('resets playback when switching to the English edit',()=>{
     const {container,rerender}=render(<LandingDemoVideo/>);
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role
     fireEvent.play(container.querySelector('video')!);
     globalThis.__setMockLanguage('en');rerender(<LandingDemoVideo/>);
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role
     const video=container.querySelector('video')!;
     expect(video).toHaveAttribute('src','/demo/provider-demo-en.mp4?v=5');
     expect(video).toHaveAttribute('poster','/demo/provider-demo-en-poster.webp?v=5');
     expect(video.parentElement).toHaveStyle({aspectRatio:'16 / 9'});
+    // eslint-disable-next-line no-restricted-syntax -- <track> has no role
     expect(container.querySelector('track')).toHaveAttribute('src','/demo/provider-demo-en.vtt?v=5');
+    // eslint-disable-next-line no-restricted-syntax -- <track> has no role
     expect(container.querySelector('track')).toHaveAttribute('srcLang','en');
     expect(screen.getByRole('button',{name:'landing.film.play'})).toBeInTheDocument();
   });

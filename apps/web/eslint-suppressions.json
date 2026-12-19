@@ -34,9 +34,6 @@
     }
   },
   "src/components/chat/__tests__/ChatFeedbackControls.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    },
     "testing-library/render-result-naming-convention": {
       "count": 2
     }
@@ -54,7 +51,7 @@
       "count": 2
     },
     "testing-library/no-node-access": {
-      "count": 12
+      "count": 6
     },
     "testing-library/no-unnecessary-act": {
       "count": 23
@@ -66,10 +63,10 @@
       "count": 1
     },
     "vitest/no-conditional-expect": {
-      "count": 6
+      "count": 2
     },
     "vitest/no-conditional-in-test": {
-      "count": 7
+      "count": 4
     }
   },
   "src/components/chat/__tests__/ChatProgressView.test.tsx": {
@@ -103,7 +100,7 @@
   },
   "src/components/landing/__tests__/LandingDemoDocument.test.tsx": {
     "testing-library/no-node-access": {
-      "count": 10
+      "count": 2
     }
   },
   "src/components/landing/__tests__/LandingDemoVideo.test.tsx": {
@@ -125,27 +122,6 @@
   "src/components/layout/__tests__/AppNav.test.tsx": {
     "testing-library/no-node-access": {
       "count": 13
-    }
-  },
-  "src/components/ui/__tests__/checkbox.test.tsx": {
-    "testing-library/no-container": {
-      "count": 1
-    },
-    "testing-library/no-node-access": {
-      "count": 2
-    }
-  },
-  "src/components/ui/__tests__/select.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 2
-    }
-  },
-  "src/components/ui/__tests__/textarea.test.tsx": {
-    "testing-library/no-container": {
-      "count": 1
-    },
-    "testing-library/no-node-access": {
-      "count": 2
     }
   },
   "src/components/ui/dialog.tsx": {
@@ -188,22 +164,6 @@
     }
   },
   "src/components/video/__tests__/TagManagementModal.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    }
-  },
-  "src/components/video/__tests__/VideoCard.test.tsx": {
-    "testing-library/no-container": {
-      "count": 7
-    },
-    "testing-library/no-node-access": {
-      "count": 18
-    }
-  },
-  "src/components/video/__tests__/VideoUploadModal.test.tsx": {
-    "testing-library/no-container": {
-      "count": 1
-    },
     "testing-library/no-node-access": {
       "count": 1
     }
@@ -263,7 +223,7 @@
   },
   "src/components/video/detail/__tests__/VideoDetailEditDialog.test.tsx": {
     "testing-library/no-node-access": {
-      "count": 3
+      "count": 2
     }
   },
   "src/components/video/qa/__tests__/CourseQaPanel.test.tsx": {
@@ -306,11 +266,6 @@
       "count": 1
     }
   },
-  "src/lib/document-logout.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 6
-    }
-  },
   "src/pages/TeachingConnectPage.test.tsx": {
     "testing-library/no-manual-cleanup": {
       "count": 1
@@ -342,7 +297,7 @@
   },
   "src/pages/__tests__/LandingPage.test.tsx": {
     "testing-library/no-node-access": {
-      "count": 6
+      "count": 4
     }
   },
   "src/pages/__tests__/LoginPage.onprem.test.tsx": {
@@ -365,7 +320,7 @@
   },
   "src/pages/__tests__/OnpremEdition.test.tsx": {
     "testing-library/no-node-access": {
-      "count": 6
+      "count": 5
     },
     "vitest/valid-expect": {
       "count": 1
@@ -401,11 +356,6 @@
       "count": 7
     }
   },
-  "src/pages/__tests__/SharePage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    }
-  },
   "src/pages/__tests__/SignupPage.test.tsx": {
     "testing-library/no-node-access": {
       "count": 1
@@ -417,9 +367,6 @@
     }
   },
   "src/pages/__tests__/VideoCourseDetailPage.test.tsx": {
-    "testing-library/no-node-access": {
-      "count": 1
-    },
     "testing-library/prefer-find-by": {
       "count": 2
     },

@@ -1,4 +1,5 @@
 import * as resources from '../../src/repositories/lms-resource-repository';
+import {syncLmsResource} from '../../src/integrations/lms-resource';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {createD1Fixture} from './d1-fixture';
 import {seedSyncOwner,seedSyncContext} from './contracts/lms-resource-sync.contract';
@@ -42,7 +43,7 @@ describe('shared materials orchestration on workerd D1',()=>{
  it('does not confirm an upload replaced during storage verification',async()=>{
   requests(body=>{if(body.action==='manifest')return manifest();if(body.action==='export')return status('uploaded');throw new Error('Unexpected action');});
   env.VIDEO_BUCKET={head:async()=>{
-   await resources.syncLmsResource(env,{id:'school',ownerUserId:'owner'},'source',{...source.manifest,generation:2,file:{...source.manifest.file,contentHash:'b'.repeat(64)}});return {size:100};
+   await syncLmsResource(env,{id:'school',ownerUserId:'owner'},'source',{...source.manifest,generation:2,file:{...source.manifest.file,contentHash:'b'.repeat(64)}});return {size:100};
   }} as unknown as R2Bucket;
   await expect(synchronizeMaterials(env,'school','context')).rejects.toThrow('lease');
   expect(await getLmsResource(env,{id:'school',ownerUserId:'owner'},'source')).toMatchObject({resource:{generation:2},video:{status:'uploading'}});
@@ -91,7 +92,7 @@ describe('shared materials orchestration on workerd D1',()=>{
   requests(body=>{if(body.action==='manifest')return manifest();if(body.action==='export'){exports++;return status();}throw new Error('Unexpected action');});
   const original=resources.getLmsResource;
   vi.spyOn(resources,'getLmsResource').mockImplementationOnce(async(...args)=>{
-   await resources.syncLmsResource(env,{id:'school',ownerUserId:'owner'},'source',{...source.manifest,generation:2,file:{...source.manifest.file,size:200,contentHash:'b'.repeat(64)}});
+   await syncLmsResource(env,{id:'school',ownerUserId:'owner'},'source',{...source.manifest,generation:2,file:{...source.manifest.file,size:200,contentHash:'b'.repeat(64)}});
    return original(...args);
   });
   expect(await synchronizeMaterials(env,'school','context')).toEqual({busy:false,pending:false});expect(exports).toBe(0);

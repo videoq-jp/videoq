@@ -27,6 +27,7 @@ const meta = {
     await expect(await canvas.findByText(i18n.t('landing.free.minutes', { minutes: 45 }))).toBeVisible();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
     await expect(canvas.getByRole('list', { name: i18n.t('landing.film.stepsLabel') }).children).toHaveLength(4);
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     await expect(canvasElement.querySelector('video')).toHaveAttribute('preload', 'none');
   },
 } satisfies Meta<typeof LandingPage>;
@@ -46,6 +47,7 @@ export const LegacyAdShowsDefaultUseCase: Story = {
 };
 export const WatchDemo: Story = {
   async play({ canvas, canvasElement, userEvent }) {
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     const video = canvasElement.querySelector('video')!;
     video.muted = true;
     const button=canvas.getByRole('button', {name:i18n.t('landing.film.play')});
@@ -66,6 +68,7 @@ export const WatchDemoEnglish: Story = { ...WatchDemo, globals:{locale:'en'} };
 export const VideoUnavailable: Story = {
   parameters:{api:{rest:[http.get('/demo/provider-demo-ja.mp4',()=>new HttpResponse(null,{status:503}))]}},
   async play({canvas,canvasElement,userEvent}) {
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     const video=canvasElement.querySelector('video')!;
     video.muted = true;
     // Isolate this request from the browser's media cache populated by playback stories.

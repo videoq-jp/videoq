@@ -32,7 +32,7 @@ import type { Bindings } from "../../types/bindings";
 import {
   mapVideoListRow,
   mapVideoDetailRow,
-} from "../../repositories/video-mapping";
+} from "../video-mapping";
 import type {
   VideoDetail,
   VideoListItem,

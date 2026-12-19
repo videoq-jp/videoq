@@ -44,10 +44,9 @@ describe('Checkbox', () => {
   })
 
   it('should apply custom className', () => {
-    const { container } = render(<Checkbox className="custom-class" />)
-    
-    const checkbox = container.querySelector('[data-slot="checkbox"]')
-    expect(checkbox?.className).toContain('custom-class')
+    render(<Checkbox className="custom-class" />)
+
+    expect(screen.getByRole('checkbox')).toHaveClass('custom-class')
   })
 })
 

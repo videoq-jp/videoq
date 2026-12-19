@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import App from '@/App';
 import { installUploadFixture } from '@mocks/videoUpload';
 import { authFixtures } from '@fixtures/auth';
@@ -49,7 +49,7 @@ export const CourseMember: Story = {
 const desktop = { viewport: { value: 'desktop', isRotated: false } };
 async function expectViewerGrid(canvasElement: HTMLElement) {
   const grid = await waitFor(() => {
-    const main = Array.from(canvasElement.querySelectorAll('main')).find(element => getComputedStyle(element).display === 'grid');
+    const main = within(canvasElement).queryAllByRole('main').find(element => getComputedStyle(element).display === 'grid');
     if (!main) throw new Error('viewer grid is not rendered yet');
     return main;
   }, { timeout: 15000 });
@@ -74,6 +74,7 @@ export const LoadingViewerLayout: Story = {
   globals: desktop,
   parameters: { pathname: '/videos/7', api: { ...api, trpc: [...api.trpc.filter(mock => mock.path !== 'videos.get'), trpcQuery('videos.get', pending())] } },
   async play({ canvasElement }) {
+    // eslint-disable-next-line no-restricted-syntax -- the viewer grid <main> and loading marker are found by computed style or data attribute for layout review
     await waitFor(() => expect(canvasElement.querySelector('[data-player-loading]')).not.toBeNull(), { timeout: 15000 });
     await expectViewerGrid(canvasElement);
   },
