@@ -31,6 +31,7 @@ from worker_python.use_cases.uploaded_transcription import (
 )
 
 from worker_python.domain.youtube_failure import YoutubeTranscriptionError
+from worker_python.youtube_funding import YoutubeTranscriptCache, cached_youtube_transcriber, youtube_import_funding
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +73,7 @@ def run_transcription(
     *,
     searchapi_key: str | None = None,
     reserve_processing: Callable[[int], None] | None = None,
+    youtube_cache: "YoutubeTranscriptCache | None" = None,
 ) -> str:
     """
     Produce SRT preserving source cue timestamps. Search scenes are built at indexing.
@@ -88,7 +90,7 @@ def run_transcription(
         )
 
     return transcribe_source(video, TranscriptionSourceDependencies(
-        youtube=lambda identifier: _transcribe_youtube(identifier, searchapi_key),
+        youtube=cached_youtube_transcriber(lambda identifier: _transcribe_youtube(identifier, searchapi_key), youtube_cache),
         uploaded=lambda source: _transcribe_uploaded(source.file_key, reserve_processing,
             video_id=source.id, language=source.transcription_language),
         placeholder=placeholder, reserve=reserve_processing, real_enabled=heavy_pipeline_enabled(),
@@ -361,6 +363,10 @@ def _transcribe_youtube(
 ) -> tuple[str, float]:
     key = (api_key or "").strip()
     if not key:
+        if youtube_import_funding() == "operator":
+            # The operator has not configured VideoQ's key; nothing the user can fix, so retry later.
+            raise YoutubeTranscriptionError(
+                "YOUTUBE_PROVIDER_UNAVAILABLE", "The YouTube caption service is not configured.", retryable=True)
         raise YoutubeTranscriptionError(
             "YOUTUBE_KEY_MISSING", "TranscriptAPI API key is not configured. Set your TranscriptAPI API key in "
             "Settings before importing YouTube videos."

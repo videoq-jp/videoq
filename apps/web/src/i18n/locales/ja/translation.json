@@ -425,7 +425,9 @@
         "invalidFileType": "対応している動画ファイルを選択してください",
         "fileTooLarge": "選択したファイルはアップロード上限（{{max_size_mb}} MB）を超えています",
         "storageLimitExceeded": "ストレージ超過のためアップロードできません。動画を削除してストレージを空けてください。",
-        "monthlyUploadLimitExceeded": "今月のアップロード容量の上限を超えるため、追加できません。"
+        "monthlyUploadLimitExceeded": "今月のアップロード容量の上限を超えるため、追加できません。",
+        "youtubeImportLimitExceeded": "今月のYouTube取り込み回数の上限に達しました。来月1日（UTC）に回復します。プランを変更すると上限を増やせます。",
+        "youtubeImportPaused": "YouTube取り込みを一時的に停止しています。時間をおいてもう一度試してください。"
       },
       "warning": {
         "tagsFailed": "動画はアップロードされましたが、タグを追加できませんでした。タグは後から動画詳細で追加できます。"
@@ -1283,6 +1285,13 @@
       "empty": "接続済みの授業はありません。各授業の画面から接続してください。",
       "loadError": "接続済みの授業を読み込めませんでした。ログイン状態と通信を確認して、ページを再読み込みしてください。",
       "setupGuide": "Moodleの設定方法"
+    },
+    "youtubeImport": {
+      "title": "YouTube取り込み",
+      "operatorDescription": "YouTube字幕の取得費用はVideoQが負担します。取り込みのたびに、今月の取り込み回数を1回使います。",
+      "usage": "今月の取り込み：{{used}} / {{limit}}回",
+      "reset": "取り込み回数は毎月1日（UTC）にリセットされます。",
+      "errorLoading": "取り込み回数を取得できませんでした"
     }
   },
   "dashboard": {

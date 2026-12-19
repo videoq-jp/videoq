@@ -76,6 +76,7 @@ API Worker の変数 `FEATURE_KILL_SWITCHES` で、コードのデプロイな�
 |---|---|---|
 | `upload` | `POST /api/videos`、tRPC `videos.requestUpload` / `uploadPartUrl` / `completeMultipartUpload` / `confirmUpload` | 視聴、一覧、`videos.abortUpload`（後片付け）、チャット |
 | `chat` | `POST /api/chat/messages/stream`、tRPC `chat.send`、LTI・Classroom・Moodle ネイティブの `POST /api/{lti,classroom,lms/native}/messages[/stream]` | 会話履歴の閲覧、アップロード |
+| `youtube_import` | tRPC `videos.createYoutube`、`videos.retryYoutube`（TranscriptAPI へのリクエストが発生する新しい取り込み。#2174） | 取り込み済みの動画、アップロード、チャット |
 | `upload,chat` | 両方 | それ以外 |
 
 - 止めた要求は 503、`error.code = "FEATURE_PAUSED"`、`error.details.feature` に機能名、`Retry-After: 300`。web は機能ごとの案内を表示する。
@@ -109,7 +110,7 @@ API の 503 本文を web が読み取り、画面上部に警告を出す（`ap
 |---|---|
 | `MIGRATION_PAUSED` + `reason: preventive` | 安全確認のための予防的な停止で、攻撃や不正アクセスを確認したためではないこと、データは保持されていること、再開見込みはお知らせで案内すること |
 | `MIGRATION_PAUSED`（理由なし） | メンテナンスによる停止 |
-| `FEATURE_PAUSED` + `feature: upload` / `chat` | その機能だけが止まっており、他の機能は使えること |
+| `FEATURE_PAUSED` + `feature: upload` / `chat` / `youtube_import` | その機能だけが止まっており、他の機能は使えること |
 
 ### 告知文の雛形
 

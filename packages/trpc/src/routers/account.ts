@@ -15,6 +15,9 @@ export const accountRouter = t.router({
   searchApiKeyStatus: protectedProcedure
     .output(outputSchemas["account.searchApiKeyStatus"])
     .query(({ ctx }) => ctx.call("account.searchApiKeyStatus", undefined)),
+  youtubeImportStatus: protectedProcedure
+    .output(outputSchemas["account.youtubeImportStatus"])
+    .query(({ ctx }) => ctx.call("account.youtubeImportStatus", undefined)),
   saveSearchApiKey: protectedProcedure
     .input(accountInputSchemas["account.saveSearchApiKey"])
     .output(outputSchemas["account.saveSearchApiKey"])

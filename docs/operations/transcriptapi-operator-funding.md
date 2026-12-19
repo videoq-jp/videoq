@@ -1,0 +1,42 @@
+# TranscriptAPI の運営負担への切り替え手順（#2174）
+
+YouTube 字幕の取得に使う TranscriptAPI の費用を、利用者負担から運営負担に切り替える手順。コードは設定値 `YOUTUBE_IMPORT_FUNDING` で切り替わり、**未設定のあいだは従来どおり（利用者のキー）で動く**。設定の変更は運営者が行う。
+
+## 切り替えで変わること
+
+| 項目 | `user`（未設定・既定） | `operator` |
+| --- | --- | --- |
+| worker が使うキー | `TRANSCRIPTAPI_API_KEY`（あれば）→ 利用者が保存したキー | `TRANSCRIPTAPI_API_KEY` のみ。利用者のキーは読まず、API も worker に渡さない |
+| 取り込み回数の枠 | なし | プラン別の月の上限（`YOUTUBE_IMPORT_MONTHLY_LIMITS`。仮の値: Free 5 / Basic 50 / Pro 300）。毎月1日（UTC）にリセット。台帳 `youtube_import_events` で数え、動画を削除しても戻らない |
+| 運営全体の上限 | なし | `YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT` / `YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT`（未設定は上限なし、不正な値は0として扱い、全停止） |
+| 字幕の使い回し | なし | `youtube_transcript_cache` に動画 ID ごとに30日保存し、期間内は TranscriptAPI を呼ばない |
+| 設定画面 | TranscriptAPI キーの登録欄 | 今月の取り込み回数の表示（キーの登録欄は出さない） |
+| 取り込み失敗の案内 | 「設定画面でキーを確認」 | 「時間をおいて再試行」（キー・利用枠の問題は運営側で対応） |
+
+緊急停止: `FEATURE_KILL_SWITCHES` に `youtube_import` を入れると、新しい取り込みと手動の再試行を止められる（`docs/operations/preventive-stop.md`）。
+
+## 前提（すべて満たしてから切り替える）
+- [ ] `docs/operations/public-courses-legal-checklist.md` の A1〜A4 が記入済み（TranscriptAPI の規約上の可否、料金、利用実績、運営全体の上限の予算）。
+- [ ] 取り込み回数の上限の値を、利用実績（A3）をもとに確定し、必要なら `packages/domain/src/youtube-import.ts` を更新した。
+- [ ] 規約・プライバシーポリシー・特商法表記・Checkout の表示の改訂（#2174 の文面 PR）が承認され、効力発生日にマージできる状態にある。
+- [ ] 利用者への周知を行った（変更する旨、変更後の内容、効力発生日。民法548条の4第2項・第3項）。周知の日付・方法・文面を記録した（`docs/operations/legal-decisions-2026-12.md` §4）。
+
+## 効力発生日の手順
+1. マイグレーション（`0073_youtube_imports` / D1 `0028_youtube_imports`）が本番に適用済みであることを確認する。
+2. TranscriptAPI の運営アカウントで発行したキーを、API Worker と worker（Lambda）の両方の `TRANSCRIPTAPI_API_KEY` に設定する（シークレットとして設定し、Terraform の変数・state に値を入れない）。
+3. 運営全体の上限を API Worker に設定する（`YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT`、`YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT`）。
+4. API Worker と worker の両方に `YOUTUBE_IMPORT_FUNDING=operator` を設定する。片方だけだと、枠の消費とキーの選び方が食い違うため、続けて設定する。
+5. 文面 PR をマージしてデプロイする。
+6. 動作確認:
+   - 設定画面に「今月の取り込み」が表示され、キーの登録欄が出ない。
+   - テスト用アカウントで YouTube 動画を1本取り込み、完了し、取り込み回数が1増える。
+   - 同じ動画を別のテスト用アカウントで取り込み、worker のログに `YouTube caption cache hit` が出る（TranscriptAPI を呼ばない）。
+   - 上限に達したアカウントで取り込むと、「今月のYouTube取り込み回数の上限に達しました」が表示される。
+
+## 切り戻し
+- `YOUTUBE_IMPORT_FUNDING` を API Worker と worker の両方から外す（または `user` にする）。利用者のキーは、下の削除を行うまで DB に残っているため、従来の動作に戻る。
+- 文面も戻す必要があるかを運営者が判断する。
+
+## 保存済みの利用者キーの削除（切り替えの一定期間後）
+- 周知で予告した日以降に、`users.searchapi_api_key_encrypted` を NULL にするデータ移行を行う（別 PR。運営者の指示で実行する）。
+- 列そのもの、設定画面の登録欄、`account.searchApiKey*` の手続き、`secret-rotation.ts` の該当処理の削除は、さらに後のリリースで行う（切り戻しの余地を残すため）。

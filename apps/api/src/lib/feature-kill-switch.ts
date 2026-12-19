@@ -2,13 +2,14 @@
  * Per-feature kill switches for a preventive stop (docs/operations/preventive-stop.md).
  *
  * Operator configuration only: `FEATURE_KILL_SWITCHES` is a comma-separated list
- * such as `upload` or `upload,chat`. Unset or empty keeps every feature running
+ * such as `upload` or `upload,chat`. `youtube_import` stops new YouTube imports and
+ * manual YouTube retries, which spend TranscriptAPI requests (#2174). Unset or empty keeps every feature running
  * (default off). An unknown token stops every switchable feature, so a typo made
  * during an incident fails closed instead of silently leaving a feature open.
  * This rejects NEW work only; it does not revoke issued upload URLs or cancel a
  * chat answer that is already streaming.
  */
-export const KILL_SWITCH_FEATURES = ["upload", "chat"] as const;
+export const KILL_SWITCH_FEATURES = ["upload", "chat", "youtube_import"] as const;
 export type KillSwitchFeature = (typeof KILL_SWITCH_FEATURES)[number];
 
 export function stoppedFeatures(env: { FEATURE_KILL_SWITCHES?: string }): Set<KillSwitchFeature> {
@@ -25,6 +26,7 @@ const UPLOAD_PROCEDURES = new Set([
   "videos.requestUpload", "videos.uploadPartUrl", "videos.completeMultipartUpload", "videos.confirmUpload",
 ]);
 const CHAT_PROCEDURES = new Set(["chat.send"]);
+const YOUTUBE_IMPORT_PROCEDURES = new Set(["videos.createYoutube", "videos.retryYoutube"]);
 
 /** Which switchable feature a request starts, if any. Cleanup (abortUpload) and reads stay available. */
 export function requestFeatures(method: string, path: string): Set<KillSwitchFeature> {
@@ -39,6 +41,7 @@ export function requestFeatures(method: string, path: string): Set<KillSwitchFea
     for (const raw of decodeURIComponent(trpc[1]).split(",")) {
       if (UPLOAD_PROCEDURES.has(raw)) found.add("upload");
       if (CHAT_PROCEDURES.has(raw)) found.add("chat");
+      if (YOUTUBE_IMPORT_PROCEDURES.has(raw)) found.add("youtube_import");
     }
   }
   return found;

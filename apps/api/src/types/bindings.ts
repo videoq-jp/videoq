@@ -72,8 +72,13 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     MIGRATION_ALLOW_CLOUD_POSTGRES?: "true";
     /** Unset/running serves traffic; any other value pauses new application work. */
     MIGRATION_TRAFFIC_STATE?: string;
-    /** Comma-separated `upload`/`chat`; unset keeps all features running. */
+    /** Comma-separated `upload`/`chat`/`youtube_import`; unset keeps all features running. */
     FEATURE_KILL_SWITCHES?: string;
+    /** `operator` makes VideoQ pay TranscriptAPI and enforces import allowances (#2174); unset keeps `user`. */
+    YOUTUBE_IMPORT_FUNDING?: string;
+    /** Operator-wide caps on YouTube imports under operator funding; unset means no cap, invalid means zero. */
+    YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT?: string;
+    YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT?: string;
     /** Only the long-lived Node runtime supplies a shared pool. */
     DATABASE_POOL?: pg.Pool;
     RATE_LIMIT_BACKEND?: RateLimitBackend;

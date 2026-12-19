@@ -47,3 +47,16 @@ it('explains environment restrictions without offering an unavailable action', (
   expect(screen.getByText('youtubeRecovery:disabled')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'youtubeRecovery:retry' })).not.toBeInTheDocument();
 });
+it('tells users that key and quota failures are VideoQ\'s to fix under operator funding (#2174)', async () => {
+  globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 1, limit: 5, period_start: '2026-12-01T00:00:00.000Z' }));
+  render(<YoutubeRecoveryContent video={{ ...video, error_message: 'YOUTUBE_KEY_MISSING' }} />);
+  expect(await screen.findByText('youtubeRecovery:operatorUnavailable')).toBeInTheDocument();
+  expect(screen.getByText('youtubeRecovery:limitsOperator')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'youtubeRecovery:settings' })).not.toBeInTheDocument();
+});
+it('keeps asking for the personal key under user funding', async () => {
+  globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'user' }));
+  render(<YoutubeRecoveryContent video={{ ...video, error_message: 'YOUTUBE_KEY_MISSING' }} />);
+  expect(await screen.findByRole('link', { name: 'youtubeRecovery:settings' })).toBeInTheDocument();
+  expect(screen.getByText('youtubeRecovery:missingKey')).toBeInTheDocument();
+});
