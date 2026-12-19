@@ -14,6 +14,7 @@ const url = process.env.PERSISTENCE_TEST_DATABASE_URL;
     const tables = {
       users: pgSchema.users, videos: pgSchema.videos, videoCourses: pgSchema.videoCourses, videoCourseMembers: pgSchema.videoCourseMembers,
       publicCourses: pgSchema.publicCourses, publicPublishers: pgSchema.publicPublishers, channelOptOuts: pgSchema.channelOptOuts,
+      youtubeChannelVerifications: pgSchema.youtubeChannelVerifications,
     };
     const ddl = await generateMigration(generateDrizzleJson({}), generateDrizzleJson(tables));
     await pool.query(ddl.map(statement => statement.replaceAll('"public".', '')).join('\n'));

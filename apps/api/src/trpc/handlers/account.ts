@@ -1,3 +1,4 @@
+import type { YoutubeChannelProcedure } from "./public-courses";
 import type { Context } from "hono";
 import * as userRepository from "../../repositories/user-repository";
 import { listConnectedApps, listIntegrationApiKeys } from "../../repositories/account-integrations-repository";
@@ -9,7 +10,7 @@ import { requireUserId, rpcError, type HandlersFor } from "./shared";
 export function accountHandlers(
   c: Context<AppEnv>,
   authenticatedUserId: string | null,
-): HandlersFor<"account"> {
+): Omit<HandlersFor<"account">, YoutubeChannelProcedure> {
   const userId = () => requireUserId(authenticatedUserId);
   const credentials = accountCredentials(c.env, userId);
   return {

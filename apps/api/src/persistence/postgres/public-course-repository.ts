@@ -121,6 +121,20 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
         FROM public_courses p JOIN video_courses c ON c.id = p.course_id WHERE p.status = 'published' AND p.indexable ORDER BY last_modified DESC LIMIT $1`, [limit])).rows;
       return rows.map(row => ({ slug: row.slug, lastModified: iso(row.last_modified) }));
     }),
+    verifiedChannels: userId => withClient(env, async client => (await client.query<{ channel_id: string; verified_at: Date }>(
+      'SELECT channel_id, verified_at FROM youtube_channel_verifications WHERE user_id = $1 ORDER BY verified_at, channel_id', [userId]))
+      .rows.map(row => ({ channelId: row.channel_id, verifiedAt: iso(row.verified_at) }))),
+    addVerifiedChannels: (userId, channelIds) => withClient(env, async client => {
+      for (const channelId of channelIds) {
+        await client.query(`INSERT INTO youtube_channel_verifications (user_id, channel_id) VALUES ($1, $2)
+          ON CONFLICT (user_id, channel_id) DO UPDATE SET verified_at = now()`, [userId, channelId]);
+      }
+    }),
+    removeVerifiedChannel: (userId, channelId) => withClient(env, async client =>
+      ((await client.query('DELETE FROM youtube_channel_verifications WHERE user_id = $1 AND channel_id = $2', [userId, channelId])).rowCount ?? 0) > 0),
+    publishedCoursesOf: ownerId => withClient(env, async client => (await client.query<{ course_id: string }>(
+      `SELECT p.course_id FROM public_courses p JOIN video_courses c ON c.id = p.course_id WHERE c.user_id = $1 AND p.status = 'published' ORDER BY p.course_id`,
+      [ownerId])).rows.map(row => Number(row.course_id))),
     isPublisher: userId => withClient(env, async client =>
       ((await client.query('SELECT 1 FROM public_publishers WHERE user_id = $1', [userId])).rowCount ?? 0) > 0),
     setPublisher: (userId, allowed) => withClient(env, async client => {

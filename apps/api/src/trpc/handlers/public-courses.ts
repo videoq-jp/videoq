@@ -5,6 +5,7 @@ import { publicCourseModerationService, publicCourseService } from "../../integr
 import { clientIp, enforceThrottles } from "../../lib/rate-limit";
 import type { PublicCourseReport } from "../../persistence/contracts/public-course-moderation";
 import { createPublicCourseRepository } from "../../persistence/factory";
+import { youtubeOAuthConfigured } from "../../features/youtube-channels/oauth";
 import type { AppEnv } from "../../types/bindings";
 import { requireUserId, rpcError, type HandlersFor } from "./shared";
 
@@ -27,7 +28,7 @@ function stateJson(state: PublicCourseState) {
 export function publicCourseHandlers(
   c: Context<AppEnv>,
   authenticatedUserId: string | null,
-): HandlersFor<"publicCourses"> & Pick<HandlersFor<"admin">, PublicCourseAdminProcedure> {
+): HandlersFor<"publicCourses"> & Pick<HandlersFor<"admin">, PublicCourseAdminProcedure> & Pick<HandlersFor<"account">, YoutubeChannelProcedure> {
   const userId = () => requireUserId(authenticatedUserId);
   return {
     "publicCourses.status": async ({ courseId }) => {
@@ -81,6 +82,32 @@ export function publicCourseHandlers(
       if ("notFound" in result) return rpcError("NOT_FOUND", "Opt-out request not found");
       return result;
     },
+    "account.youtubeChannels": async () => {
+      const uid = userId();
+      const repository = await createPublicCourseRepository(c.env);
+      const channels = await repository.verifiedChannels(uid);
+      const optOuts = new Set((await (await publicCourseModerationService(c.env)).optOuts(1000)).filter(row => row.verified).map(row => row.channelId));
+      return {
+        available: youtubeOAuthConfigured(c.env),
+        channels: channels.map(channel => ({ channel_id: channel.channelId, verified_at: channel.verifiedAt, opted_out: optOuts.has(channel.channelId) })),
+      };
+    },
+    "account.removeYoutubeChannel": async ({ channelId }) => {
+      const uid = userId();
+      if (!await (await createPublicCourseRepository(c.env)).removeVerifiedChannel(uid, channelId)) return rpcError("NOT_FOUND", "Channel not found");
+      await (await publicCourseService(c.env)).refreshOwnerCourses(uid);
+      return { success: true };
+    },
+    "account.optOutYoutubeChannel": async ({ channelId }) => {
+      // Ownership was proven through OAuth, so the opt-out takes effect immediately (#2179).
+      const uid = userId();
+      const owned = (await (await createPublicCourseRepository(c.env)).verifiedChannels(uid)).some(channel => channel.channelId === channelId);
+      if (!owned) return rpcError("NOT_FOUND", "Channel not found");
+      const moderation = await publicCourseModerationService(c.env);
+      await moderation.requestOptOut({ channel: channelId, contactEmail: "", note: "Verified through YouTube OAuth" });
+      const result = await moderation.verifyOptOut(channelId, true);
+      return { unpublished: "notFound" in result ? 0 : result.unpublished };
+    },
     "admin.setPublicPublisher": async ({ id, allowed }) => {
       const repository = await createPublicCourseRepository(c.env);
       if (!await repository.setPublisher(id, allowed)) return rpcError("NOT_FOUND", "User not found");
@@ -89,6 +116,8 @@ export function publicCourseHandlers(
     "admin.publicPublisherStatus": async ({ id }) => ({ allowed: await (await createPublicCourseRepository(c.env)).isPublisher(id) }),
   };
 }
+
+export type YoutubeChannelProcedure = "account.youtubeChannels" | "account.removeYoutubeChannel" | "account.optOutYoutubeChannel";
 
 export type PublicCourseAdminProcedure = "admin.setPublicPublisher" | "admin.publicPublisherStatus" | "admin.publicCourseReports"
   | "admin.actOnPublicCourseReport" | "admin.channelOptOuts" | "admin.verifyChannelOptOut";

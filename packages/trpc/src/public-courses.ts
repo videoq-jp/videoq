@@ -30,6 +30,12 @@ export const channelOptOutSchema = z.object({
 });
 
 export const publicCoursesOutputSchemas = {
+  "account.youtubeChannels": z.object({
+    available: z.boolean(),
+    channels: z.array(z.object({ channel_id: z.string(), verified_at: z.string(), opted_out: z.boolean() })),
+  }),
+  "account.removeYoutubeChannel": z.object({ success: z.literal(true) }),
+  "account.optOutYoutubeChannel": z.object({ unpublished: z.number().int().nonnegative() }),
   "publicCourses.report": z.object({ success: z.literal(true) }),
   "publicCourses.requestChannelOptOut": z.object({ success: z.literal(true) }),
   "admin.publicCourseReports": z.array(publicCourseReportSchema),

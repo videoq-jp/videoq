@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { pgTable, bigint, integer, text, boolean, timestamp, index, uniqueIndex, check, foreignKey } from 'drizzle-orm/pg-core';
+import { pgTable, bigint, integer, text, boolean, timestamp, index, uniqueIndex, check, foreignKey, primaryKey } from 'drizzle-orm/pg-core';
 import { users, videoCourses } from './modern';
 
 /** A row makes a course public at `/c/{slug}` (#2175); share links stay in `video_courses.share_slug`. */
@@ -64,4 +64,15 @@ export const publicCourseReports = pgTable('public_course_reports', {
   foreignKey({ columns: [table.courseId], foreignColumns: [videoCourses.id], name: 'public_course_reports_course_id_fkey' }).onDelete('set null'),
   check('public_course_reports_kind_check', sql`${table.kind} IN ('copyright', 'privacy', 'other')`),
   check('public_course_reports_status_check', sql`${table.status} IN ('open', 'inquiry_sent', 'removed', 'kept', 'rejected')`),
+]);
+
+/** YouTube channels an account proved it owns through Google OAuth (#2176); no token is stored. */
+export const youtubeChannelVerifications = pgTable('youtube_channel_verifications', {
+  userId: text('user_id').notNull(),
+  channelId: text('channel_id').notNull(),
+  verifiedAt: timestamp('verified_at', { withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+}, table => [
+  primaryKey({ columns: [table.userId, table.channelId], name: 'youtube_channel_verifications_pkey' }),
+  index('youtube_channel_verifications_channel_idx').on(table.channelId),
+  foreignKey({ columns: [table.userId], foreignColumns: [users.id], name: 'youtube_channel_verifications_user_id_fkey' }).onDelete('cascade'),
 ]);

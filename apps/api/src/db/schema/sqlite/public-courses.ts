@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { sqliteTable, integer, text, index, uniqueIndex, check, foreignKey } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, integer, text, index, uniqueIndex, check, foreignKey, primaryKey } from 'drizzle-orm/sqlite-core';
 import { users, videoCourses } from './modern';
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
@@ -62,4 +62,15 @@ export const publicCourseReports = sqliteTable('public_course_reports', {
   foreignKey({ columns: [table.courseId], foreignColumns: [videoCourses.id], name: 'public_course_reports_course_id_fkey' }).onDelete('set null'),
   check('public_course_reports_kind_check', sql`${table.kind} IN ('copyright', 'privacy', 'other')`),
   check('public_course_reports_status_check', sql`${table.status} IN ('open', 'inquiry_sent', 'removed', 'kept', 'rejected')`),
+]);
+
+/** YouTube channels an account proved it owns through Google OAuth (#2176); no token is stored. */
+export const youtubeChannelVerifications = sqliteTable('youtube_channel_verifications', {
+  userId: text('user_id').notNull(),
+  channelId: text('channel_id').notNull(),
+  verifiedAt: text('verified_at').notNull().default(now),
+}, table => [
+  primaryKey({ columns: [table.userId, table.channelId], name: 'youtube_channel_verifications_pkey' }),
+  index('youtube_channel_verifications_channel_idx').on(table.channelId),
+  foreignKey({ columns: [table.userId], foreignColumns: [users.id], name: 'youtube_channel_verifications_user_id_fkey' }).onDelete('cascade'),
 ]);

@@ -136,5 +136,13 @@ export function createPublicCourseService(deps: PublicCourseDependencies) {
     return summary;
   }
 
-  return { status, publish, unpublish, guardAddVideos, recheckPublished };
+  /** After the owner verifies or removes a channel, recompute their published courses' tier (#2176). */
+  async function refreshOwnerCourses(ownerId: string) {
+    for (const courseId of await repository.publishedCoursesOf(ownerId)) {
+      const result = await evaluate(courseId, ownerId);
+      if (result && !result.failures.length) await repository.updateDerived(courseId, result.tier, result.indexable);
+    }
+  }
+
+  return { status, publish, unpublish, guardAddVideos, recheckPublished, refreshOwnerCourses };
 }

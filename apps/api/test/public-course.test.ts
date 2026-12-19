@@ -89,6 +89,13 @@ function fakeRepository(row: PublicCourseFactsRow | null) {
     videoFacts: vi.fn(async () => ({ videos: [video({ videoId: 9, sourceType: 'uploaded' })], optedOutChannels: [] })),
     isPublisher: vi.fn(async () => true),
     setPublisher: vi.fn(async () => true),
+    resolvePublished: vi.fn(async () => null),
+    answerCap: vi.fn(async () => null),
+    indexable: vi.fn(async () => []),
+    verifiedChannels: vi.fn(async () => []),
+    addVerifiedChannels: vi.fn(async () => undefined),
+    removeVerifiedChannel: vi.fn(async () => true),
+    publishedCoursesOf: vi.fn(async () => [7]),
   } satisfies PublicCourseRepository;
   return repository;
 }
@@ -151,6 +158,15 @@ describe('public course service', () => {
     expect(await service(draft).guardAddVideos('owner', 7, [9])).toBeNull();
     const published = fakeRepository(row({ current: { courseId: 7, slug: 'intro-ai', status: 'published', tier: 'third_party', indexable: false, publishedAt: '', statusReason: '', statusChangedAt: '' } }));
     expect(await service(published).guardAddVideos('owner', 7, [9])).toEqual({ publicCourseIneligible: [{ code: 'NOT_YOUTUBE', videoIds: [9] }] });
+  });
+
+  it('marks courses owner-verified from verified channels and refreshes them (#2176)', async () => {
+    const repository = fakeRepository(row());
+    const verified = service(repository, { verifiedChannels: async () => ['UCowner'] });
+    await verified.publish('owner', 7, 'intro-ai');
+    expect(repository.publish).toHaveBeenCalledWith(expect.objectContaining({ tier: 'owner_verified' }));
+    await verified.refreshOwnerCourses('owner');
+    expect(repository.updateDerived).toHaveBeenCalledWith(7, 'owner_verified', false);
   });
 
   it('keeps old metadata when the YouTube Data API fails', async () => {
