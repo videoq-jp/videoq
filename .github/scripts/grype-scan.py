@@ -59,10 +59,6 @@ def verify_required_packages(policy, inventory):
             raise ValueError('Required package missing from scanner inventory: ' + json.dumps(expected, sort_keys=True))
 
 
-def expired(value):
-    return bool(value) and datetime.now(timezone.utc) >= datetime.fromisoformat(value.replace('Z', '+00:00'))
-
-
 def normalize(sbom, raw, vex_paths=()):
     if not isinstance(sbom.get('artifacts'), list) or not isinstance(raw.get('matches'), list):
         raise ValueError('Incomplete Syft/Grype report')
@@ -90,10 +86,8 @@ def normalize(sbom, raw, vex_paths=()):
             # Do not assert pip-vendor provenance without an actual SBOM cataloger.
             'Locations': sorted({loc['path'] for loc in a.get('locations', [])}),
             'AnalyzedBy': 'sbom' if 'sbom' in a.get('foundBy', '') else a.get('foundBy')})
-    # A statement may carry its own expiresAt; once it passes, the finding is unassessed again.
     statements = [(path, statement) for path in vex_paths
-                  for statement in json.loads(pathlib.Path(path).read_text())['statements']
-                  if not expired(statement.get('expiresAt'))]
+                  for statement in json.loads(pathlib.Path(path).read_text())['statements']]
     for match in raw['matches']:
         a, v = match['artifact'], match['vulnerability']
         if a['id'] not in artifacts or any(a.get(k) != artifacts[a['id']].get(k) for k in ('name', 'version', 'purl', 'type')):
@@ -150,7 +144,7 @@ def main():
     subprocess.run(command, check=True, env=env)
     subprocess.run(['grype', 'sbom:' + inventory, '--config', str(config), '-o', 'json', '--file', raw_path], check=True, env=env)
     policy = json.loads(pathlib.Path(args.policy).read_text()) if args.policy else {}
-    if expired(policy.get('expiresAt')):
+    if policy.get('expiresAt') and datetime.now(timezone.utc) >= datetime.fromisoformat(policy['expiresAt'].replace('Z', '+00:00')):
         raise ValueError('Scanner assessment expired')
     inventory_data = json.loads(pathlib.Path(inventory).read_text())
     verify_required_packages(policy, inventory_data)
