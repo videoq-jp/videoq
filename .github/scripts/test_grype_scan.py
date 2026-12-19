@@ -218,6 +218,20 @@ class GrypeScan(unittest.TestCase):
             result = scan.normalize(sbom, raw, [str(vex)])['Results'][0]
             self.assertEqual(not result['Vulnerabilities'], assessed)
 
+    def test_expired_vex_statement_no_longer_assesses_the_finding(self):
+        for expires_at, assessed in [(None, True), ('2999-01-01T00:00:00Z', True), ('2000-01-01T00:00:00Z', False)]:
+            with self.subTest(expires_at=expires_at), tempfile.TemporaryDirectory() as directory:
+                sbom, raw = fixture()
+                statement = {'vulnerability': {'name': 'CVE-2026-1'}, 'status': 'not_affected',
+                             'justification': 'vulnerable_code_not_in_execute_path',
+                             'products': [{'@id': sbom['artifacts'][0]['purl']}]}
+                if expires_at:
+                    statement['expiresAt'] = expires_at
+                vex = pathlib.Path(directory) / 'statement.openvex.json'
+                vex.write_text(json.dumps({'statements': [statement]}))
+                result = scan.normalize(sbom, raw, [str(vex)])['Results'][0]
+                self.assertEqual(not result['Vulnerabilities'], assessed)
+
     def test_alpine_openssl_backport_assessment_never_covers_old_or_unrelated_packages(self):
         vex = pathlib.Path(__file__).resolve().parents[2] / 'apps/api/security/alpine-openssl.openvex.json'
         policy = json.loads(vex.read_text())
