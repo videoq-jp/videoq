@@ -40,6 +40,14 @@
 - 緊急停止: `FEATURE_KILL_SWITCHES` に `public_chat` を入れると、公開講座の質問だけを止める（共有リンク・招待・本人のチャットは止めない）。
 - 質問履歴: 公開講座からの質問も、共有リンクと同じく講座の作成者が履歴で読める（質問者は特定されない）。公開ページでその旨を表示する（#2178）。作成者に読ませない設計にするかは、計画書の未決事項 Q3。
 
+## 公開ページ（#2178）
+- `/c/{slug}`（英語は `/en/c/{slug}`）。Web Worker が API の読み取り専用の `GET /api/public/courses/{slug}` を、本番の Service Binding（`apps/web/wrangler.jsonc` の `env.production.services` の `API` → `videoq-api`）で取得し、title・description・canonical・hreflang・OGP・JSON-LD（`Course` と `VideoObject`）と、`#root` の中の静的な本文を入れて返す。その上で SPA が起動し、再生と質問ができる。大文字を含む URL は小文字に 301 する。
+- 検索掲載: 本番で、かつ講座が `indexable`（`PUBLIC_COURSES_INDEXING=on` で条件を満たす講座）のときだけ `index, follow`。API に届かないとき（開発・プレビュー・障害）は `noindex` の SPA を返す。存在しない・非公開・停止中の講座は 404（`noindex`）。
+- サイトマップ: `/sitemap-public-courses.xml`（`robots.txt` に記載）。`GET /api/public/sitemap` の、検索掲載できる講座だけを載せる。
+- 公開ページに出すもの: 講座名と説明（作成者の文章）、動画のタイトル、埋め込み（`youtube-nocookie.com`）、YouTube へのリンク。**他人の動画を含む講座（`third_party`）では、YouTube の概要欄を API の段階で外す**（`getPublicCourseView`）。字幕・履歴・作成者の情報は返さない。
+- 閲覧者への表示: 質問は保存され講座の作成者が読むことがあること、1日の回数の上限、YouTube 埋め込みによる情報の取得とプライバシーポリシーへのリンク。講座内 Q&A（共有 Q&A）は出さない。
+- 埋め込みは `youtube-nocookie.com` に統一した（CSP の `frame-src` は移行のため `www.youtube.com` も残している）。
+
 ## 日次の再確認
 保守 cron（`RETENTION_CRON`）で、公開中の講座を最大200件確認し、条件を満たさなくなった講座を `owner_unpublished`（理由コード付き）にする。満たしている講座は、`tier` と `indexable` を更新する。結果は `scheduled_delivery_retention` ログの `publicCourses` に出る。
 

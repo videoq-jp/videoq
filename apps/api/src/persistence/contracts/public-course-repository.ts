@@ -54,6 +54,8 @@ export interface PublicCourseRepository {
   resolvePublished(slug: string): Promise<{ courseId: number; ownerId: string; dailyAnswerCap: number | null } | null>;
   /** Daily answer cap of a published course (null: default), or undefined when not published. */
   answerCap(courseId: number): Promise<number | null | undefined>;
+  /** Indexable published courses for the sitemap, most recently changed first. */
+  indexable(limit: number): Promise<{ slug: string; lastModified: string }[]>;
   isPublisher(userId: string): Promise<boolean>;
   setPublisher(userId: string, allowed: boolean): Promise<boolean>;
 }

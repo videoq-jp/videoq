@@ -73,6 +73,9 @@
       "/guides/*",
       "/app-shell",
       "/app-shell.html",
+      "/c",
+      "/c/*",
+      "/sitemap-public-courses.xml",
       "/api",
       "/api/*",
       "/.well-known",
@@ -100,7 +103,9 @@
         { "pattern": "videoq.jp", "custom_domain": true },
         { "pattern": "www.videoq.jp", "custom_domain": true }
       ],
-      "vars": { "ENVIRONMENT": "production" }
+      "vars": { "ENVIRONMENT": "production" },
+      // Server-rendered public course pages read /api/public through the API Worker (#2178).
+      "services": [{ "binding": "API", "service": "videoq-api" }]
     }
   }
 }

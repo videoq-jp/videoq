@@ -47,6 +47,10 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   const published = (await repository.facts(1, 'owner'))!.current!;
   expect(published).toMatchObject({ slug: 'intro', status: 'published', tier: 'third_party', indexable: true, statusReason: '' });
   expect(await repository.publishedCourses(0, 10)).toEqual([{ courseId: 1, ownerId: 'owner' }]);
+  expect(await repository.indexable(10)).toEqual([{ slug: 'intro', lastModified: expect.any(String) }]);
+  expect(await repository.resolvePublished('INTRO')).toEqual({ courseId: 1, ownerId: 'owner', dailyAnswerCap: null });
+  expect(await repository.answerCap(1)).toBeNull();
+  expect(await repository.answerCap(2)).toBeUndefined();
 
   await repository.updateDerived(1, 'owner_verified', false);
   expect((await repository.facts(1, null))!.current).toMatchObject({ tier: 'owner_verified', indexable: false });
@@ -56,6 +60,8 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   expect(await repository.unpublish(1, null, 'NOT_PUBLIC_ON_YOUTUBE')).toBe(true);
   expect((await repository.facts(1, 'owner'))!.current).toMatchObject({ status: 'owner_unpublished', indexable: false, statusReason: 'NOT_PUBLIC_ON_YOUTUBE' });
   expect(await repository.publishedCourses(0, 10)).toEqual([]);
+  expect(await repository.indexable(10)).toEqual([]);
+  expect(await repository.resolvePublished('intro')).toBeNull();
   expect(await repository.publish({ courseId: 2, ownerId: 'owner', slug: 'intro', tier: 'third_party', indexable: false })).toBe('slug_taken');
   expect(await repository.publish({ courseId: 1, ownerId: 'owner', slug: 'intro-2', tier: 'third_party', indexable: false })).toBe('published');
   expect((await repository.facts(1, 'owner'))!.current).toMatchObject({ slug: 'intro-2', status: 'published' });
