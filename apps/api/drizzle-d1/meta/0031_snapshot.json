@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "cbc6f905-629c-4003-9c43-b80c0a08680e",
-  "prevId": "a18b74d3-f07f-428d-a629-e54c65ef63a9",
+  "id": "81df1178-1b52-4f67-b4d9-e3fa1fd6f391",
+  "prevId": "a4572009-bd49-443a-920d-3a3773674407",
   "tables": {
     "account_deletion_requests": {
       "name": "account_deletion_requests",
@@ -6733,6 +6733,15 @@
             "video_id"
           ],
           "isUnique": false
+        },
+        "scenes_vector_idx": {
+          "name": "scenes_vector_idx",
+          "columns": [
+            "vector_id",
+            "dimensions",
+            "revision"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -7077,6 +7086,14 @@
             "available_at"
           ],
           "isUnique": false
+        },
+        "scene_index_tasks_live_upsert_idx": {
+          "name": "scene_index_tasks_live_upsert_idx",
+          "columns": [
+            "dimensions"
+          ],
+          "isUnique": false,
+          "where": "operation='upsert' AND completed_at IS NOT NULL AND last_error_code<>'SUPERSEDED'"
         }
       },
       "foreignKeys": {},
@@ -8560,68 +8577,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "youtube_channel_verifications": {
-      "name": "youtube_channel_verifications",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "channel_id": {
-          "name": "channel_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "verified_at": {
-          "name": "verified_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
-        }
-      },
-      "indexes": {
-        "youtube_channel_verifications_channel_idx": {
-          "name": "youtube_channel_verifications_channel_idx",
-          "columns": [
-            "channel_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "youtube_channel_verifications_user_id_fkey": {
-          "name": "youtube_channel_verifications_user_id_fkey",
-          "tableFrom": "youtube_channel_verifications",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "youtube_channel_verifications_pkey": {
-          "columns": [
-            "user_id",
-            "channel_id"
-          ],
-          "name": "youtube_channel_verifications_pkey"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }
