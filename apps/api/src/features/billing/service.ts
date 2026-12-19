@@ -1,3 +1,4 @@
+import { YOUTUBE_IMPORT_MONTHLY_LIMITS } from "@videoq/domain/youtube-import";
 import { usableBillingPriceAmount, billingCheckoutAlreadySubscribed, billingEventOwnerMatches, billingSubscriptionCustomerMatches, selectBillingSubscription, subscriptionEntitlementPatch } from '../../domain/billing/subscription-policy';
 import {
   isPaidLookupKey, currencyForLocale,
@@ -21,6 +22,7 @@ export type PublicPlan = {
     monthly_upload_limit_gb: number;
     processing_limit_minutes: number;
     ai_answers_limit: number;
+    youtube_imports_limit?: number;
   };
 };
 
@@ -32,6 +34,7 @@ function entitlementsJson(planCode: PlanCode) {
     monthly_upload_limit_gb: e.monthlyUploadLimitGb,
     processing_limit_minutes: e.processingLimitMinutes,
     ai_answers_limit: e.aiAnswersLimit,
+    youtube_imports_limit: YOUTUBE_IMPORT_MONTHLY_LIMITS[planCode],
   };
 }
 

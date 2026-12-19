@@ -69,6 +69,8 @@ export const billingPlanSchema = z.object({
     monthly_upload_limit_gb: z.number(),
     processing_limit_minutes: z.number(),
     ai_answers_limit: z.number(),
+    /** Monthly YouTube imports while VideoQ pays TranscriptAPI (#2174); absent where YouTube is unavailable. */
+    youtube_imports_limit: z.number().int().nonnegative().optional(),
   }),
 });
 

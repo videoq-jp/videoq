@@ -158,6 +158,9 @@ export default function PricingPage() {
                       gb: plan.entitlements.monthly_upload_limit_gb,
                     })}
                   </li>
+                  {plan.entitlements.youtube_imports_limit !== undefined && <li>
+                    {t('pricing.limits.youtubeImports', { count: plan.entitlements.youtube_imports_limit })}
+                  </li>}
                 </ul>
                 {!hasSession && !session.isPending ? (
                   <Button asChild variant={plan.code === 'free' ? 'outline' : 'solid'}>

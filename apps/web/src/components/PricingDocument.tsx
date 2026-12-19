@@ -49,6 +49,7 @@ export function PricingDocument() {
               <li data-limit="processing_limit_minutes" data-template={t('pricing.limits.processing', { minutes: LIMIT_SLOT })} />
               <li data-limit="ai_answers_limit" data-template={t('pricing.limits.answers', { count: LIMIT_SLOT })} />
               <li data-limit="monthly_upload_limit_gb" data-template={t('pricing.limits.monthlyUpload', { gb: LIMIT_SLOT })} />
+              <li data-limit="youtube_imports_limit" hidden data-template={t('pricing.limits.youtubeImports', { count: LIMIT_SLOT })} />
             </ul>
             <a data-action="signup" hidden href="/signup" className={code === 'free' ? outline : solid}>
               {t(code === 'free' ? 'pricing.startFree' : 'pricing.signUpToSubscribe')}
