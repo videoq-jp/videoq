@@ -31,10 +31,16 @@ describe('Moodle pairing application workflow', () => {
     expect(deps.randomSecret).not.toHaveBeenCalled();
     expect(deps.repository.issue).not.toHaveBeenCalled();
   });
+  it('requires a PKCE challenge for materials pairing and issues nothing without one', async () => {
+    const { deps, service } = setup('materials');
+    await expect(service.issue('owner', 'https://moodle.test', 'https://tool.test')).rejects.toMatchObject({ kind: 'validation', code: 'PAIRING_PROOF_REQUIRED' });
+    expect(deps.repository.issue).not.toHaveBeenCalled();
+    expect(deps.encodeCode).not.toHaveBeenCalled();
+  });
   it('does not expose a code when persistence fails', async () => {
     const { deps, service } = setup();
     deps.repository.issue.mockRejectedValueOnce(new Error('save'));
-    await expect(service.issue('owner', 'url', 'origin')).rejects.toThrow('save');
+    await expect(service.issue('owner', 'url', 'origin', 'a'.repeat(43))).rejects.toThrow('save');
     expect(deps.encodeCode).not.toHaveBeenCalled();
   });
   it('commits exchange before scheduling and settings', async () => {
