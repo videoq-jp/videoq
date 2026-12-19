@@ -130,3 +130,25 @@ export function publicCourseIndexable(input: {
 
 /** Re-check YouTube metadata older than this before relying on it. */
 export const PUBLIC_COURSE_METADATA_MAX_AGE_DAYS = 7;
+
+/**
+ * Public course chat reuses the share-link access path (anonymous askers, empty questioner
+ * fields, visitor conversations). The access token carries a prefix that no share slug can
+ * contain, so the two namespaces never collide (#2177).
+ */
+export const PUBLIC_ACCESS_PREFIX = "public:";
+
+export function publicAccessToken(slug: string): string {
+  return PUBLIC_ACCESS_PREFIX + slug;
+}
+
+export function publicSlugFromAccessToken(token: string | null | undefined): string | null {
+  if (!token?.startsWith(PUBLIC_ACCESS_PREFIX)) return null;
+  const normalized = normalizePublicCourseSlug(token.slice(PUBLIC_ACCESS_PREFIX.length));
+  return "slug" in normalized ? normalized.slug : null;
+}
+
+/** Provisional per-course daily answer cap (#2172 §10); `public_courses.daily_answer_cap` overrides it. */
+export const PUBLIC_COURSE_DAILY_ANSWER_CAP = 200;
+/** Provisional operator-wide daily cap on public-course answers when the env does not set one. */
+export const PUBLIC_COURSES_GLOBAL_DAILY_ANSWER_CAP = 2000;

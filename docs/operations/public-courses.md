@@ -10,6 +10,7 @@
 | | `allowlist` | 段階0〜2。`public_publishers` に入っているアカウントだけが公開できる。許可を外すと、次の日次の再確認で、その人の講座は非公開になる |
 | | `open` | 段階3。全員が公開できる |
 | `PUBLIC_COURSES_INDEXING` | `on` | 条件（説明300文字以上・動画3本以上。`packages/domain/src/public-course.ts`）を満たす講座を、検索エンジンに載せてよい状態にする。それ以外は `noindex` |
+| `PUBLIC_COURSES_DAILY_ANSWER_LIMIT` | 整数 | 公開講座の AI 回答の、運営全体の24時間あたりの上限（未設定は2000。仮の値） |
 | `YOUTUBE_DATA_API_KEY` | 既存 | YouTube の公開設定・埋め込み可否・チャンネル ID の確認に使う。未設定だと確認できず、公開できない（`METADATA_UNCHECKED`） |
 
 オンプレ版では YouTube 連携がないため、常に無効。
@@ -23,6 +24,21 @@
 - 持ち主が利用停止を申請したチャンネル（`channel_opt_outs`）の動画を含まない。
 
 公開中の講座に条件を満たさない動画を追加しようとすると、拒否する（tRPC `memberships.addVideo(s)`、MCP `add_video_to_course`）。
+
+## 公開講座の AI 回答（#2177）
+- 公開ページからの質問は、共有リンクと同じ匿名の経路で処理する（質問者の欄は空で保存、閲覧者ごとの会話）。内部では `public:{slug}` というアクセストークンで講座を解決するため、共有リンクの slug と衝突しない。
+- **講座の作成者の AI 回答枠は使わない**。費用は運営負担で、回答の費用記録（answer cost ledger）には `quota_source = 'public'` が入る（費用の集計に使う）。
+- 上限（すべて24時間のスライディング・ウィンドウ。`THROTTLE_RATES`）:
+
+| スコープ | 対象 | 上限 |
+| --- | --- | --- |
+| `chat_public_course_ip` | 未ログインの閲覧者（IP） | 10回/時 |
+| `chat_public_course_user` | ログインした閲覧者 | 30回/時 |
+| `chat_public_course_daily` | 講座ごと | 200回/日（`public_courses.daily_answer_cap` で上書き） |
+| `chat_public_global_daily` | 全体 | `PUBLIC_COURSES_DAILY_ANSWER_LIMIT` |
+
+- 緊急停止: `FEATURE_KILL_SWITCHES` に `public_chat` を入れると、公開講座の質問だけを止める（共有リンク・招待・本人のチャットは止めない）。
+- 質問履歴: 公開講座からの質問も、共有リンクと同じく講座の作成者が履歴で読める（質問者は特定されない）。公開ページでその旨を表示する（#2178）。作成者に読ませない設計にするかは、計画書の未決事項 Q3。
 
 ## 日次の再確認
 保守 cron（`RETENTION_CRON`）で、公開中の講座を最大200件確認し、条件を満たさなくなった講座を `owner_unpublished`（理由コード付き）にする。満たしている講座は、`tier` と `indexable` を更新する。結果は `scheduled_delivery_retention` ログの `publicCourses` に出る。

@@ -107,6 +107,16 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
         .bind(...channels).all<{ channel_id: string }>()).results.map(row => row.channel_id) : [];
       return { videos: results.map(mapVideo), optedOutChannels: optedOut };
     },
+    async resolvePublished(slug) {
+      const row = await database.prepare(`SELECT p.course_id, c.user_id, p.daily_answer_cap FROM public_courses p JOIN video_courses c ON c.id = p.course_id
+        WHERE lower(p.slug) = lower(?) AND p.status = 'published'`).bind(slug).first<{ course_id: number; user_id: string; daily_answer_cap: number | null }>();
+      return row ? { courseId: Number(row.course_id), ownerId: row.user_id, dailyAnswerCap: row.daily_answer_cap === null ? null : Number(row.daily_answer_cap) } : null;
+    },
+    async answerCap(courseId) {
+      const row = await database.prepare(`SELECT daily_answer_cap FROM public_courses WHERE course_id = ? AND status = 'published'`)
+        .bind(courseId).first<{ daily_answer_cap: number | null }>();
+      return row ? (row.daily_answer_cap === null ? null : Number(row.daily_answer_cap)) : undefined;
+    },
     async isPublisher(userId) {
       return (await database.prepare('SELECT 1 AS allowed FROM public_publishers WHERE user_id = ?').bind(userId).first()) !== null;
     },

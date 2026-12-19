@@ -50,6 +50,10 @@ export interface PublicCourseRepository {
   recordMetadata(rows: YoutubePublicationMetadata[], checkedAt: string): Promise<void>;
   /** Facts for the owner's videos (e.g. before adding them to a public course), with opted-out channels among them. */
   videoFacts(ownerId: string, videoIds: number[]): Promise<{ videos: PublicCourseVideoFacts[]; optedOutChannels: string[] }>;
+  /** A published course by slug (case-insensitive), for public pages and public chat. */
+  resolvePublished(slug: string): Promise<{ courseId: number; ownerId: string; dailyAnswerCap: number | null } | null>;
+  /** Daily answer cap of a published course (null: default), or undefined when not published. */
+  answerCap(courseId: number): Promise<number | null | undefined>;
   isPublisher(userId: string): Promise<boolean>;
   setPublisher(userId: string, allowed: boolean): Promise<boolean>;
 }
