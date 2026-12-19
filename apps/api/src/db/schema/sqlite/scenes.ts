@@ -17,6 +17,9 @@ export const scenes = sqliteTable("scenes", {
 }, table => [
   primaryKey({ columns: [table.id, table.dimensions] }),
   index("scenes_video_idx").on(table.videoId),
+  // Scene index tasks join scenes by vector identity. Without this index, D1
+  // rebuilds an automatic index over every scene on each maintenance sweep.
+  index("scenes_vector_idx").on(table.vectorId, table.dimensions, table.revision),
   check("scenes_dimensions_check", sql`${table.dimensions} IN (768, 1536)`),
   check("scenes_evidence_type_check", sql`${table.evidenceType} IN ('transcript', 'visual')`),
   check("scenes_id_length_check", sql`length(CAST(${table.id} AS BLOB)) BETWEEN 1 AND 64`),
