@@ -5,10 +5,10 @@ import { failure, success, trpcMutation, trpcQuery } from '@mocks/network';
 import { PublicCourseDialog } from './PublicCourseDialog';
 
 const label = (key: string) => i18n.t(`videos.publicCourse.${key}`);
-const draft = { stage: 'allowlist', public: null, failures: [] };
+const draft = { stage: 'allowlist' as const, public: null, failures: [] };
 const published = {
-  stage: 'allowlist', failures: [],
-  public: { slug: 'linear-algebra', status: 'published', tier: 'third_party', indexable: false, published_at: '2026-12-19T00:00:00.000Z', status_reason: '' },
+  stage: 'allowlist' as const, failures: [],
+  public: { slug: 'linear-algebra', status: 'published' as const, tier: 'third_party' as const, indexable: false, published_at: '2026-12-19T00:00:00.000Z', status_reason: '' },
 };
 
 const meta = {
@@ -42,7 +42,7 @@ export const Published: Story = {
 /** Every unmet condition is listed so the owner can fix them in one pass. */
 export const Ineligible: Story = {
   parameters: { api: { trpc: [trpcQuery('publicCourses.status', success({ ...draft, failures: [
-    { code: 'PUBLISHER_NOT_ALLOWED' }, { code: 'NOT_YOUTUBE', video_ids: [3, 4] }, { code: 'NOT_PUBLIC_ON_YOUTUBE', video_ids: [5] },
+    { code: 'PUBLISHER_NOT_ALLOWED' as const }, { code: 'NOT_YOUTUBE' as const, video_ids: [3, 4] }, { code: 'NOT_PUBLIC_ON_YOUTUBE' as const, video_ids: [5] },
   ] }))] } },
   async play({ canvasElement }) {
     const dialog = within(within(canvasElement.ownerDocument.body).getByRole('dialog'));
