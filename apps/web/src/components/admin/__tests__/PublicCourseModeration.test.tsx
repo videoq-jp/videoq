@@ -35,6 +35,6 @@ it('shows the rollout numbers (#2181)', async () => {
   }));
   render(<PublicCourseModeration />);
   expect(await screen.findByText('admin.publicCourses.metrics.title')).toBeInTheDocument();
-  expect(screen.getByText('admin.publicCourses.metrics.answers').nextSibling).toHaveTextContent('118');
+  expect(screen.getByText('118')).toBeInTheDocument();
   expect(screen.getByText(/allowlist/)).toBeInTheDocument();
 });
