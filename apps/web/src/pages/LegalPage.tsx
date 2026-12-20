@@ -18,6 +18,9 @@ const ARTICLE_SECTIONS: Record<Exclude<LegalPageId, 'scta'>, readonly string[]> 
     'data',
     'liability',
     'changes',
+    'minors',
+    'antisocial',
+    'law',
     'contact',
   ],
   privacy: [
