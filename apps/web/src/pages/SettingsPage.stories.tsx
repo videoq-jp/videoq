@@ -16,6 +16,7 @@ const api = {
     trpcQuery('account.searchApiKeyStatus', success({ has_api_key: false })),
     trpcQuery('account.integrationApiKeys', () => { keyListRequest(); return success(integrationApiKeys); }),
     trpcQuery('account.connectedApps', success(consents)),
+    trpcQuery('account.youtubeImportStatus', success({ funding: 'user' })),
   ],
   rest: [
     http.get('/api/lms/pairing', () => HttpResponse.json({ error: 'LMS_SYNC_DISABLED' }, { status: 404 })),
@@ -55,6 +56,16 @@ export const LoadFailed: Story = {
   async play({ canvasElement }) {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText(/設定状態を取得できませんでした|Unable to load TranscriptAPI settings/)).toBeVisible();
+  },
+};
+/** Under operator funding VideoQ pays TranscriptAPI, so the allowance replaces the key form (#2174). */
+export const OperatorFundedYoutubeImports: Story = {
+  parameters: { api: { ...api, trpc: [...api.trpc.slice(0, -1), trpcQuery('account.youtubeImportStatus', success({ funding: 'operator', used: 3, limit: 50, period_start: '2026-12-01T00:00:00.000Z' }))] } },
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(i18n.t('settings.youtubeImport.usage', { used: 3, limit: 50 }))).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 2, name: i18n.t('settings.youtubeImport.title') })).toBeVisible();
+    await expect(canvas.queryByLabelText(/TranscriptAPIキー|TranscriptAPI key/)).not.toBeInTheDocument();
   },
 };
 export const EditUsernameMobile: Story = {

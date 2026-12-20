@@ -512,6 +512,34 @@
       "when": 1796920463182,
       "tag": "0072_chat_feedback_reason",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797676164013,
+      "tag": "0073_youtube_imports",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797678626534,
+      "tag": "0074_public_courses",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797682216484,
+      "tag": "0075_public_course_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797682783252,
+      "tag": "0076_youtube_channel_verifications",
+      "breakpoints": true
     }
   ]
 }

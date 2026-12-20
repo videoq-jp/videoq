@@ -23,6 +23,8 @@ import { classroomRoutes } from "./features/classroom/routes";
 import { ltiRoutes } from "./features/lti/routes";
 import { lmsRoutes } from "./features/lms/routes";
 import { mediaRoutes } from "./features/media/routes";
+import { publicCourseRoutes } from "./features/public-courses/routes";
+import { youtubeChannelRoutes } from "./features/youtube-channels/routes";
 import { billingRoutes } from "./features/billing/routes";
 import { withAuth } from "./persistence/auth";
 import { authBaseURL } from "./lib/auth";
@@ -153,6 +155,8 @@ export function createApp() {
   app.route("/api/teaching", teachingRoutes);
   app.route("/api/lms", lmsRoutes);
   app.route("/api/media", mediaRoutes);
+  app.route("/api/public", publicCourseRoutes);
+  app.route("/api/youtube-channels", youtubeChannelRoutes);
 
   app.notFound((c) => c.json(toErrorBody("NOT_FOUND", "Not found"), 404));
 

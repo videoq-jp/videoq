@@ -6,7 +6,7 @@ const compressionFailures = ['unsupported', 'unsupportedFile', 'failed', 'noSpac
 
 export type UploadError =
   | { kind: 'validation'; failure: UploadFailure; maxSizeMb?: number }
-  | { kind: 'quota'; limit: 'storage' | 'monthly' }
+  | { kind: 'quota'; limit: 'storage' | 'monthly' | 'youtube_imports' | 'youtube_paused' }
   | { kind: 'server_file_too_large'; params: Record<string, unknown> }
   | { kind: 'compression'; failure: CompressionFailure }
   | { kind: 'unexpected'; message: string };
@@ -73,6 +73,8 @@ const validationMessages = {
 const quotaMessages = {
   storage: 'videos.upload.validation.storageLimitExceeded',
   monthly: 'videos.upload.validation.monthlyUploadLimitExceeded',
+  youtube_imports: 'videos.upload.validation.youtubeImportLimitExceeded',
+  youtube_paused: 'videos.upload.validation.youtubeImportPaused',
 } as const satisfies Record<Extract<UploadError, { kind: 'quota' }>['limit'], string>;
 
 const compressionMessages = {

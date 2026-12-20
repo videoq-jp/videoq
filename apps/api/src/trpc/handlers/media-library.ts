@@ -115,6 +115,11 @@ export function mediaLibraryHandlers(
       if ("idempotencyConflict" in result) {
         return rpcError("CONFLICT", "Idempotency conflict");
       }
+      if ("youtubeImportRefused" in result) {
+        return result.youtubeImportRefused === "user_limit"
+          ? rpcError("FORBIDDEN", "This month's YouTube import allowance is used up.", { code: "YOUTUBE_IMPORT_LIMIT_EXCEEDED" })
+          : rpcError("TOO_MANY_REQUESTS", "YouTube imports are temporarily unavailable. Try again later.", { code: "YOUTUBE_IMPORT_PAUSED" });
+      }
       if (!result.video) return rpcError("INTERNAL_SERVER_ERROR", "Created video could not be loaded");
       return result.video;
     },

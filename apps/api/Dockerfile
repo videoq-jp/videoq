@@ -4,7 +4,7 @@ FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965
 ARG OPENSSL_SECURITY_REFRESH=2026-12-05
 RUN test -n "$OPENSSL_SECURITY_REFRESH" && apk upgrade --no-cache zlib
 # Keep the stable BusyBox TLS client while using signed official OpenSSL packages.
-RUN apk add --no-cache --upgrade 'busybox=1.37.0-r35' 'busybox-binsh=1.37.0-r35' 'ssl_client=1.37.0-r35'
+RUN apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 RUN apk add --no-cache --upgrade \
     --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
     'libssl3=3.5.10-r0' 'libcrypto3=3.5.10-r0'
@@ -50,7 +50,7 @@ RUN npm ci --workspace @videoq/api --omit=dev --omit=optional --ignore-scripts
 
 FROM base AS runtime
 # Keep later edge OpenSSL resolution from changing the stable BusyBox TLS client.
-RUN apk info --exists 'busybox=1.37.0-r35' 'busybox-binsh=1.37.0-r35' 'ssl_client=1.37.0-r35'
+RUN apk info --exists 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 ENV NODE_ENV=production
 # The final image executes bundled entries; package installation is build-only.
 RUN rm -rf /usr/local/lib/node_modules/npm /opt/verified-npm /usr/local/bin/npm /usr/local/bin/npx

@@ -120,6 +120,7 @@ export async function runScheduledMaintenance(
       ltiCredentials: deps.pruneCredentials(),
       ltiAudit: deps.pruneAudit(now),
       youtubeDescriptions: deps.refreshYoutubeDescriptions(now),
+      publicCourses: deps.recheckPublicCourses?.(now) ?? Promise.resolve(null),
     }),
     runMaintenanceSweep(deps, now),
   ]);

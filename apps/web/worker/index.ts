@@ -2,7 +2,9 @@ import { NOT_FOUND_COPY, resolveFirstByteCopy } from '../src/lib/pageCopy';
 import headerRules from '../public/_headers';
 import { collectLandingEvent } from './landing-events';
 import { serveLandingVideo } from './landing-media';
+import { fetchPublicCourse, fetchPublicSitemap, publicCourseHtml, publicCourseJsonLd, publicCourseSlug, sitemapXml, summary } from './public-course';
 import {
+  SITE_ORIGIN,
   absoluteUrl,
   hreflangEntries,
   isNoindexPath,
@@ -81,6 +83,21 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
   }
 
   const { locale, path } = splitLocale(pathname);
+  const readable = request.method === 'GET' || request.method === 'HEAD';
+  if (path === '/sitemap-public-courses.xml' && locale === 'ja' && readable) {
+    const courses = env.ENVIRONMENT === 'production' ? await fetchPublicSitemap(env.API, SITE_ORIGIN) : [];
+    return new Response(sitemapXml(SITE_ORIGIN, courses), {
+      headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
+    });
+  }
+  const publicSlug = publicCourseSlug(path);
+  if (publicSlug && readable) {
+    if (path !== `/c/${publicSlug}`) {
+      url.pathname = `${locale === 'en' ? '/en' : ''}/c/${publicSlug}`;
+      return Response.redirect(url.href, 301);
+    }
+    return renderPublicCourse(request, env, url, locale, publicSlug);
+  }
   // Static hits are served without invoking this Worker. A miss must remain a
   // non-HTML 404, rather than becoming an application shell with immutable TTL.
   const opaqueTokenPage = /^\/(?:share|course-invitations)\/[^/]+$/.test(path);
@@ -190,6 +207,52 @@ async function serve(request: Request, env: WebEnv): Promise<Response> {
     })
     .transform(response);
   // The source asset validator does not describe the rewritten representation.
+  rewritten.headers.delete('etag');
+  rewritten.headers.delete('content-length');
+  return rewritten;
+}
+
+async function renderPublicCourse(request: Request, env: WebEnv, url: URL, locale: 'ja' | 'en', slug: string): Promise<Response> {
+  const course = await fetchPublicCourse(env.API, SITE_ORIGIN, slug);
+  const shellRequest = new URL('/app-shell', url);
+  const shell = await env.ASSETS.fetch(shellRequest);
+  if (course === null) {
+    return new HTMLRewriter()
+      .on('html', { element(el) { el.setAttribute('lang', locale); } })
+      .on('title', { element(el) { el.setInnerContent(NOT_FOUND_COPY[locale].title); } })
+      .on('meta[name="robots"]', { element(el) { el.setAttribute('content', 'noindex, nofollow'); } })
+      .transform(new Response(shell.body, { status: 404, headers: shell.headers }));
+  }
+  const path = `/c/${slug}`;
+  const canonical = absoluteUrl(path, locale);
+  const alternates = hreflangEntries(path);
+  // Without data (development, previews, or an API outage) the SPA still works, but nothing is indexed.
+  const indexable = env.ENVIRONMENT === 'production' && course !== undefined && course.indexable;
+  const title = course ? `${course.name} | VideoQ` : 'VideoQ';
+  const description = course ? summary(course.description) : '';
+  const rewritten = new HTMLRewriter()
+    .on('html', { element(el) { el.setAttribute('lang', locale); } })
+    .on('title', { element(el) { el.setInnerContent(title); } })
+    .on('meta[name="description"]', { element(el) { el.setAttribute('content', description); } })
+    .on('meta[name="robots"]', { element(el) { el.setAttribute('content', indexable ? 'index, follow' : 'noindex, nofollow'); } })
+    .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', title); } })
+    .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', description); } })
+    .on('meta[property="og:locale"]', { element(el) { el.setAttribute('content', locale === 'ja' ? 'ja_JP' : 'en_US'); } })
+    .on('meta[property="og:url"]', { element(el) { el.setAttribute('content', canonical); } })
+    .on('link[rel="canonical"]', { element(el) { el.setAttribute('href', canonical); } })
+    .on('link[rel="alternate"][hreflang]', {
+      element(el) {
+        const match = alternates.find(entry => entry.lang === el.getAttribute('hreflang'));
+        if (match) el.setAttribute('href', match.href);
+      },
+    })
+    .on('head', {
+      element(el) {
+        if (course) el.append(`<script type="application/ld+json">${publicCourseJsonLd(course, canonical, locale)}</script>`, { html: true });
+      },
+    })
+    .on('#root', { element(el) { if (course) el.setInnerContent(publicCourseHtml(course, locale), { html: true }); } })
+    .transform(new Response(shell.body, { status: 200, headers: shell.headers }));
   rewritten.headers.delete('etag');
   rewritten.headers.delete('content-length');
   return rewritten;

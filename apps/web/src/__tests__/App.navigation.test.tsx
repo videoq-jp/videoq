@@ -349,6 +349,17 @@ it('opens the no-signup demo for signed-out visitors with its own page title', a
   expect(document.title).toBe(i18n.t('tryDemo.title'));
 });
 
+it('opens a public course for signed-out visitors without community Q&A (#2178)', async () => {
+  globalThis.__setMockAuthSession(null);
+  const shared = vi.fn(() => ({ id: 1, name: 'Public course', description: '', display_order: 0, created_at: '2026-09-01T09:00:00Z', video_count: 0, videos: [] }));
+  globalThis.__setTrpcHandler('courses.shared', shared);
+  renderApp('/c/intro-ai');
+  await screen.findByText(i18n.t('publicCourse.notice.questions'));
+  expect(window.location.pathname).toBe('/c/intro-ai');
+  await waitFor(() => expect(shared).toHaveBeenCalledWith({ slug: 'public:intro-ai' }));
+  expect(screen.queryByRole('tab', { name: i18n.t('videos.shared.tabs.qa') })).not.toBeInTheDocument();
+});
+
 it('contains a page render error inside the layout and recovers on navigation', async () => {
   const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {

@@ -32,7 +32,9 @@ import {
   Trash2,
   Users,
   LogOut,
+  Globe,
 } from 'lucide-react';
+import { usePublicCoursesAvailable } from '@/hooks/usePublicCourse';
 import { apiClient, type VideoCourse, type VideoInCourse } from '@/lib/api';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
 import { Link } from '@/lib/i18n';
@@ -53,6 +55,7 @@ import { CourseParticipantsDialog } from './CourseParticipantsDialog';
 import { SortableVideoItem } from './SortableVideoItem';
 import { PickFromLibraryDialog } from './PickFromLibraryDialog';
 import { ShareLinkDialog } from './ShareLinkDialog';
+import { PublicCourseDialog } from './PublicCourseDialog';
 import { VIEWER_GRID_CLASS } from '@/components/layout/layoutTokens';
 
 interface VideoCourseDetailViewProps {
@@ -288,8 +291,10 @@ export function VideoCourseDetailView({
     panelTabs, activeTab, setPanelTab, panelProps, revealPlayer, onComposerFocus } = useCourseViewerLayout(isMobile);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [isPublicDialogOpen, setIsPublicDialogOpen] = useState(false);
 
   const canManage = canManageCourse(course);
+  const publicCoursesAvailable = usePublicCoursesAvailable(courseId, canManage);
   const isMutationPending = isDeleting || isReordering || removingVideoId !== null;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -355,6 +360,10 @@ export function VideoCourseDetailView({
           )}
 
 
+          {canManage && courseId && isPublicDialogOpen ? (
+            <PublicCourseDialog courseId={courseId} isOpen={isPublicDialogOpen} onOpenChange={setIsPublicDialogOpen} />
+          ) : null}
+
           {canManage && courseId ? <DashboardDialog courseId={courseId} open={isDashboardOpen} onOpenChange={setIsDashboardOpen} /> : null}
 
           <div ref={pageRef} data-course-viewer style={{ height: viewportHeight }} className="flex h-dvh flex-col overflow-hidden bg-white">
@@ -367,6 +376,12 @@ export function VideoCourseDetailView({
                         <span>{t('videos.courseDetail.shareOpen')}</span>
                       </MenuListItemButton>
                     </MenuListItem>
+                    {publicCoursesAvailable ? <MenuListItem>
+                      <MenuListItemButton type="box" size="regular" onClick={() => setIsPublicDialogOpen(true)}>
+                        <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{t('videos.publicCourse.open')}</span>
+                      </MenuListItemButton>
+                    </MenuListItem> : null}
                     <MenuListItem>
                       <MenuListItemButton type="box" size="regular" onClick={() => onOpenMembersModalChange(true)}>
                         <Users className="h-4 w-4 shrink-0" aria-hidden="true" />

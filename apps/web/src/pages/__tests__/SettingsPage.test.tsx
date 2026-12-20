@@ -700,3 +700,23 @@ describe('SettingsPage billing portal', () => {
     }
   })
 })
+
+describe('SettingsPage YouTube import funding (#2174)', () => {
+  it('shows the monthly allowance instead of the personal key form under operator funding', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 2, limit: 50, period_start: '2026-12-01T00:00:00.000Z' }))
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: true }))
+    render(<SettingsPage />)
+    expect(await screen.findByText(/settings.youtubeImport.usage/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'settings.youtubeImport.title' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('settings.searchApiKey.apiKeyLabel')).not.toBeInTheDocument()
+    expect(screen.queryByText('settings.searchApiKey.configured')).not.toBeInTheDocument()
+  })
+
+  it('keeps the personal key form under user funding', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'user' }))
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
+    render(<SettingsPage />)
+    expect(await screen.findByLabelText('settings.searchApiKey.apiKeyLabel')).toBeInTheDocument()
+    expect(screen.queryByText(/settings.youtubeImport.usage/)).not.toBeInTheDocument()
+  })
+})

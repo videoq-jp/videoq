@@ -50,7 +50,7 @@ export function chatContract(name:string,create:()=>Promise<ChatFixture>) {
       const unexpected = async (): Promise<never> => { throw new Error('Invalid input must not consume quota or call models'); };
       const service = createChatGenerationService({
         context: params => f.repository.context(params), checkedLtiSubject: subject => subject,
-        reserve: unexpected, release: unexpected, startCost: unexpected, finishCost: unexpected,
+        reserve: unexpected, reservePublic: unexpected, release: unexpected, startCost: unexpected, finishCost: unexpected,
         createLog: value => f.repository.create(value), run: unexpected,
         stream: () => ({ [Symbol.asyncIterator]: () => ({ next: unexpected }) }),
         isCommittedFailure: () => false, classifyFailure: () => { throw new Error('Unexpected provider failure'); }, feedbackToken: unexpected,

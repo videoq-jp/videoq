@@ -65,23 +65,37 @@ export function createVideoManagementService(
       } as const;
     }
 
-    // Only a replay of an already accepted creation may still carry text; it writes nothing.
-    if (rejectsYoutubeDescriptionInput(body.description, "")
-      && !(idempotency && await deps.youtubeCreationRecorded(userId, idempotency))) {
+    // A replay of an already accepted creation writes nothing, so it neither carries new
+    // text nor consumes another import.
+    const replay = idempotency ? await deps.youtubeCreationRecorded(userId, idempotency) : false;
+    if (rejectsYoutubeDescriptionInput(body.description, "") && !replay) {
       return { fieldError: { description: [YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE] } } as const;
     }
 
-    const created = await deps.createYoutube(
-      userId,
-      {
-        sourceUrl: body.youtube_url,
-        youtubeVideoId,
-        title: body.title,
-        description: "",
-      },
-      idempotency,
-    );
-    if ("idempotencyConflict" in created) return created;
+    const admission = replay ? null : await deps.admitYoutubeImport(userId, youtubeVideoId);
+    if (admission && !admission.admitted) return { youtubeImportRefused: admission.reason } as const;
+    let created: Awaited<ReturnType<typeof deps.createYoutube>>;
+    try {
+      created = await deps.createYoutube(
+        userId,
+        {
+          sourceUrl: body.youtube_url,
+          youtubeVideoId,
+          title: body.title,
+          description: "",
+        },
+        idempotency,
+      );
+    } catch (error) {
+      await admission?.release();
+      throw error;
+    }
+    if ("idempotencyConflict" in created) {
+      await admission?.release();
+      return created;
+    }
+    // A concurrent replay can still resolve to the earlier video; its import was already counted.
+    if (created.reused) await admission?.release();
     const descriptionImport = created.reused ? undefined : await deps.importYoutubeDescription(created.videoId, userId);
     if (created.taskId !== null) {
       await deps.dispatch(created.taskId);
