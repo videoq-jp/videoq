@@ -216,6 +216,8 @@ export const videos = sqliteTable("videos", {
     /** YouTube Data API facts used to decide public-course eligibility (#2175). */
     youtubeChannelId: text("youtube_channel_id"),
     youtubeEmbeddable: integer("youtube_embeddable", { mode: "boolean" }),
+    /** YouTube "Made for Kids" (#2204): embeds of such videos must not be tracked. */
+    youtubeMadeForKids: integer("youtube_made_for_kids", { mode: "boolean" }),
     youtubePrivacyStatus: text("youtube_privacy_status"),
     youtubeMetadataCheckedAt: text("youtube_metadata_checked_at"),
 }, (table) => [

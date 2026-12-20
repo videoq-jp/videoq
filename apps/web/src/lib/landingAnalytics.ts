@@ -1,6 +1,7 @@
 import { classifyLandingAudience, classifyLandingAcquisition } from '@/application/landing-attribution';
 import { features } from "./deployment";
 import { LANDING_ACQUISITIONS, LANDING_AUDIENCES, LANDING_EVENTS, type LandingAcquisition, type LandingAudience, type LandingEvent, type LandingEventPayload, type LandingPlacement } from './landingEvents';
+import { trackingPausedForKids } from './video/kidsTracking';
 
 const STORAGE_KEY = 'videoq.landing.student-v1';
 const VISIT_TTL = 30 * 60_000;
@@ -70,6 +71,7 @@ export function completeSignupTracking(method: 'google' | 'email') {
 export function trackLandingEvent(event: LandingEvent, placement: LandingPlacement = 'none') {
   if (!features.marketing) return;
   if (!enabled()) return;
+  if (trackingPausedForKids()) return;
   try {
     const visit = readVisit();
     if (!visit || visit.seen.includes(event)) return;

@@ -97,16 +97,17 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
     },
     async clearExpiredMetadata(checkedBefore) {
       const result = await database.prepare(`UPDATE videos SET youtube_channel_id = NULL, youtube_embeddable = NULL,
-          youtube_privacy_status = NULL, youtube_metadata_checked_at = NULL
+          youtube_privacy_status = NULL, youtube_made_for_kids = NULL, youtube_metadata_checked_at = NULL
         WHERE youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < ?`).bind(checkedBefore).run();
       return result.meta.changes ?? 0;
     },
     async recordMetadata(rows, checkedAt) {
       if (!rows.length) return;
       await database.batch(rows.map(row => database.prepare(`UPDATE videos SET youtube_channel_id = ?2,
-          youtube_embeddable = ?3, youtube_privacy_status = ?4, youtube_metadata_checked_at = ?5
+          youtube_embeddable = ?3, youtube_privacy_status = ?4, youtube_metadata_checked_at = ?5, youtube_made_for_kids = ?6
         WHERE source_type = 'youtube' AND youtube_video_id = ?1`)
-        .bind(row.youtubeVideoId, row.channelId, row.missing || row.embeddable === null ? null : Number(row.embeddable), row.missing ? 'missing' : row.privacyStatus, checkedAt)));
+        .bind(row.youtubeVideoId, row.channelId, row.missing || row.embeddable === null ? null : Number(row.embeddable), row.missing ? 'missing' : row.privacyStatus, checkedAt,
+          row.missing || row.madeForKids === null ? null : Number(row.madeForKids))));
     },
     async videoFacts(ownerId, videoIds) {
       if (!videoIds.length) return { videos: [], optedOutChannels: [] };

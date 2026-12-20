@@ -21,8 +21,8 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   // Metadata is unchecked until recorded, then fresh.
   expect((await repository.staleMetadata(1, '2026-12-10T00:00:00.000Z')).sort()).toEqual(['abcdefghij0', 'abcdefghij1']);
   await repository.recordMetadata([
-    { youtubeVideoId: 'abcdefghij0', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public' },
-    { youtubeVideoId: 'abcdefghij1', missing: true, channelId: null, embeddable: null, privacyStatus: null },
+    { youtubeVideoId: 'abcdefghij0', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: true },
+    { youtubeVideoId: 'abcdefghij1', missing: true, channelId: null, embeddable: null, privacyStatus: null, madeForKids: null },
   ], '2026-12-15T00:00:00.000Z');
   expect(await repository.staleMetadata(1, '2026-12-10T00:00:00.000Z')).toEqual([]);
   // Stored metadata across all videos: stale after the refresh age, cleared after retention (#2203).
@@ -43,7 +43,7 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   expect((await repository.facts(1, 'owner'))!.publisherAllowed).toBe(true);
 
   // Opt-outs show up for the course's channels.
-  await repository.recordMetadata([{ youtubeVideoId: 'abcdefghij0', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public' }], '2026-12-15T00:00:00.000Z');
+  await repository.recordMetadata([{ youtubeVideoId: 'abcdefghij0', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: true }], '2026-12-15T00:00:00.000Z');
 
   // Publishing, slug uniqueness (case-insensitive) and owner scoping.
   expect(await repository.publish({ courseId: 1, ownerId: 'other', slug: 'intro', tier: 'third_party', indexable: false })).toBe('not_found');

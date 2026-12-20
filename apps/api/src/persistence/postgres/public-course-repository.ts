@@ -85,14 +85,14 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
        WHERE source_type = 'youtube' AND youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < $1::timestamptz
        GROUP BY youtube_video_id ORDER BY min(youtube_metadata_checked_at) LIMIT $2`, [checkedBefore, limit])).rows.map(row => row.youtube_video_id)),
     clearExpiredMetadata: checkedBefore => withClient(env, async client => (await client.query(
-      `UPDATE videos SET youtube_channel_id = NULL, youtube_embeddable = NULL, youtube_privacy_status = NULL, youtube_metadata_checked_at = NULL
+      `UPDATE videos SET youtube_channel_id = NULL, youtube_embeddable = NULL, youtube_privacy_status = NULL, youtube_made_for_kids = NULL, youtube_metadata_checked_at = NULL
        WHERE youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < $1::timestamptz`, [checkedBefore])).rowCount ?? 0),
     recordMetadata: (rows, checkedAt) => withClient(env, async client => {
       for (const row of rows) {
         await client.query(`UPDATE videos SET youtube_channel_id = $2, youtube_embeddable = $3,
-            youtube_privacy_status = $4, youtube_metadata_checked_at = $5::timestamptz
+            youtube_privacy_status = $4, youtube_metadata_checked_at = $5::timestamptz, youtube_made_for_kids = $6
           WHERE source_type = 'youtube' AND youtube_video_id = $1`,
-          [row.youtubeVideoId, row.channelId, row.missing ? null : row.embeddable, row.missing ? 'missing' : row.privacyStatus, checkedAt]);
+          [row.youtubeVideoId, row.channelId, row.missing ? null : row.embeddable, row.missing ? 'missing' : row.privacyStatus, checkedAt, row.missing ? null : row.madeForKids]);
       }
     }),
     videoFacts: (ownerId, videoIds) => withClient(env, async client => {

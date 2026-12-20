@@ -1,0 +1,1 @@
+ALTER TABLE `videos` ADD `youtube_made_for_kids` integer;

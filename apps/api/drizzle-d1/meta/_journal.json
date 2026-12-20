@@ -232,6 +232,13 @@
       "when": 1797694529395,
       "tag": "0032_youtube_channel_verifications",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797772389265,
+      "tag": "0033_youtube_made_for_kids",
+      "breakpoints": true
     }
   ]
 }
