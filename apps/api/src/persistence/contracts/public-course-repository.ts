@@ -56,8 +56,10 @@ export interface PublicCourseRepository {
   answerCap(courseId: number): Promise<number | null | undefined>;
   /** Indexable published courses for the sitemap, most recently changed first. */
   indexable(limit: number): Promise<{ slug: string; lastModified: string }[]>;
-  /** Channels the user verified through Google OAuth (#2176). */
-  verifiedChannels(userId: string): Promise<{ channelId: string; verifiedAt: string }[]>;
+  /** Channels the user verified through Google OAuth (#2176) at or after `verifiedSince` (#2202). */
+  verifiedChannels(userId: string, verifiedSince: string): Promise<{ channelId: string; verifiedAt: string }[]>;
+  /** Delete verifications older than `verifiedBefore` (#2202); returns the affected owners. */
+  deleteExpiredVerifications(verifiedBefore: string): Promise<string[]>;
   addVerifiedChannels(userId: string, channelIds: string[]): Promise<void>;
   removeVerifiedChannel(userId: string, channelId: string): Promise<boolean>;
   /** The owner's published courses, to recompute their tier after channel changes. */

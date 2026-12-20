@@ -42,7 +42,12 @@ function dependencies(env: Bindings): MaintenanceDependencies {
     pruneIdempotency: () => pruneMcpIdempotencyRecords(env), pruneConversations: () => pruneConversations(env),
     pruneCredentials: () => pruneLtiCredentials(env), pruneAudit: now => pruneLtiAudit(env, now),
     refreshYoutubeDescriptions: now => refreshYoutubeDescriptions(env, now),
-    recheckPublicCourses: async () => (await publicCourseService(env)).recheckPublished(),
+    recheckPublicCourses: async () => {
+      const service = await publicCourseService(env);
+      // Expire verifications first so the re-check computes tiers without them (#2202).
+      const expired = await service.expireChannelVerifications();
+      return { ...await service.recheckPublished(), ...expired };
+    },
     refresh: progressed => refreshMaintenanceSchedule(env, progressed),
     report: (event, results, failed) => { const message = JSON.stringify({ event, ...results }); if (failed) console.error(message); else console.log(message); },
   };

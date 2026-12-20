@@ -121,9 +121,12 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
         FROM public_courses p JOIN video_courses c ON c.id = p.course_id WHERE p.status = 'published' AND p.indexable ORDER BY last_modified DESC LIMIT $1`, [limit])).rows;
       return rows.map(row => ({ slug: row.slug, lastModified: iso(row.last_modified) }));
     }),
-    verifiedChannels: userId => withClient(env, async client => (await client.query<{ channel_id: string; verified_at: Date }>(
-      'SELECT channel_id, verified_at FROM youtube_channel_verifications WHERE user_id = $1 ORDER BY verified_at, channel_id', [userId]))
+    verifiedChannels: (userId, verifiedSince) => withClient(env, async client => (await client.query<{ channel_id: string; verified_at: Date }>(
+      `SELECT channel_id, verified_at FROM youtube_channel_verifications
+       WHERE user_id = $1 AND verified_at >= $2::timestamptz ORDER BY verified_at, channel_id`, [userId, verifiedSince]))
       .rows.map(row => ({ channelId: row.channel_id, verifiedAt: iso(row.verified_at) }))),
+    deleteExpiredVerifications: verifiedBefore => withClient(env, async client => [...new Set((await client.query<{ user_id: string }>(
+      'DELETE FROM youtube_channel_verifications WHERE verified_at < $1::timestamptz RETURNING user_id', [verifiedBefore])).rows.map(row => row.user_id))]),
     addVerifiedChannels: (userId, channelIds) => withClient(env, async client => {
       for (const channelId of channelIds) {
         await client.query(`INSERT INTO youtube_channel_verifications (user_id, channel_id) VALUES ($1, $2)

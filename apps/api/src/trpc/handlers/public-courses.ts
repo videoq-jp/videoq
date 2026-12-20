@@ -5,7 +5,7 @@ import { publicCourseModerationService, publicCourseService } from "../../integr
 import { clientIp, enforceThrottles } from "../../lib/rate-limit";
 import type { PublicCourseReport } from "../../persistence/contracts/public-course-moderation";
 import { createPublicCourseMetricsRepository, createPublicCourseRepository } from "../../persistence/factory";
-import { publicCourseIndexingEnabled, publicCourseStage } from "@videoq/domain/public-course";
+import { publicCourseIndexingEnabled, publicCourseStage, youtubeChannelVerificationExpiresAt, youtubeChannelVerifiedSince } from "@videoq/domain/public-course";
 import { features } from "../../lib/deployment";
 import { youtubeOAuthConfigured } from "../../features/youtube-channels/oauth";
 import type { AppEnv } from "../../types/bindings";
@@ -87,11 +87,14 @@ export function publicCourseHandlers(
     "account.youtubeChannels": async () => {
       const uid = userId();
       const repository = await createPublicCourseRepository(c.env);
-      const channels = await repository.verifiedChannels(uid);
+      const channels = await repository.verifiedChannels(uid, youtubeChannelVerifiedSince(new Date()));
       const optOuts = new Set((await (await publicCourseModerationService(c.env)).optOuts(1000)).filter(row => row.verified).map(row => row.channelId));
       return {
         available: youtubeOAuthConfigured(c.env),
-        channels: channels.map(channel => ({ channel_id: channel.channelId, verified_at: channel.verifiedAt, opted_out: optOuts.has(channel.channelId) })),
+        channels: channels.map(channel => ({
+          channel_id: channel.channelId, verified_at: channel.verifiedAt,
+          expires_at: youtubeChannelVerificationExpiresAt(channel.verifiedAt), opted_out: optOuts.has(channel.channelId),
+        })),
       };
     },
     "account.removeYoutubeChannel": async ({ channelId }) => {
@@ -103,7 +106,7 @@ export function publicCourseHandlers(
     "account.optOutYoutubeChannel": async ({ channelId }) => {
       // Ownership was proven through OAuth, so the opt-out takes effect immediately (#2179).
       const uid = userId();
-      const owned = (await (await createPublicCourseRepository(c.env)).verifiedChannels(uid)).some(channel => channel.channelId === channelId);
+      const owned = (await (await createPublicCourseRepository(c.env)).verifiedChannels(uid, youtubeChannelVerifiedSince(new Date()))).some(channel => channel.channelId === channelId);
       if (!owned) return rpcError("NOT_FOUND", "Channel not found");
       const moderation = await publicCourseModerationService(c.env);
       await moderation.requestOptOut({ channel: channelId, contactEmail: "", note: "Verified through YouTube OAuth" });
