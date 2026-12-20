@@ -25,6 +25,11 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
     { youtubeVideoId: 'abcdefghij1', missing: true, channelId: null, embeddable: null, privacyStatus: null },
   ], '2026-12-15T00:00:00.000Z');
   expect(await repository.staleMetadata(1, '2026-12-10T00:00:00.000Z')).toEqual([]);
+  // Stored metadata across all videos: stale after the refresh age, cleared after retention (#2203).
+  expect(await repository.staleStoredMetadata('2026-12-10T00:00:00.000Z', 10)).toEqual([]);
+  expect((await repository.staleStoredMetadata('2026-12-20T00:00:00.000Z', 10)).sort()).toEqual(['abcdefghij0', 'abcdefghij1']);
+  expect(await repository.staleStoredMetadata('2026-12-20T00:00:00.000Z', 1)).toHaveLength(1);
+  expect(await repository.clearExpiredMetadata('2026-12-10T00:00:00.000Z')).toBe(0);
   const checked = await repository.facts(1, 'owner');
   expect(checked!.videos.map(video => [video.youtubeChannelId, video.youtubeEmbeddable, video.youtubePrivacyStatus, video.youtubeMissing]))
     .toEqual([['UCowner', true, 'public', false], [null, null, 'missing', true]]);
@@ -82,6 +87,12 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   expect(await repository.publishedCoursesOf('other')).toEqual([]);
   expect(await repository.deleteExpiredVerifications(farFuture)).toEqual(['owner']);
   expect(await repository.verifiedChannels('owner', longAgo)).toEqual([]);
+
+  // Clearing expired metadata removes the stored YouTube facts (#2203).
+  expect(await repository.clearExpiredMetadata(farFuture)).toBe(2);
+  expect((await repository.facts(1, 'owner'))!.videos.map(video => [video.youtubeChannelId, video.youtubeEmbeddable, video.youtubePrivacyStatus]))
+    .toEqual([[null, null, null], [null, null, null]]);
+  expect(await repository.staleStoredMetadata(farFuture, 10)).toEqual([]);
 
   expect(await repository.setPublisher('owner', false)).toBe(true);
   expect(await repository.isPublisher('owner')).toBe(false);

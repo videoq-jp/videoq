@@ -102,6 +102,8 @@ function fakeRepository(row: PublicCourseFactsRow | null) {
     indexable: vi.fn(async () => []),
     verifiedChannels: vi.fn(async () => []),
     deleteExpiredVerifications: vi.fn(async (): Promise<string[]> => []),
+    staleStoredMetadata: vi.fn(async (): Promise<string[]> => []),
+    clearExpiredMetadata: vi.fn(async () => 0),
     addVerifiedChannels: vi.fn(async () => undefined),
     removeVerifiedChannel: vi.fn(async () => true),
     publishedCoursesOf: vi.fn(async () => [7]),
@@ -184,6 +186,25 @@ describe('public course service', () => {
     expect(await service(repository).expireChannelVerifications()).toEqual({ expiredOwners: 1 });
     expect(repository.deleteExpiredVerifications).toHaveBeenCalledWith('2026-11-19T00:00:00.000Z');
     expect(repository.updateDerived).toHaveBeenCalledWith(7, 'third_party', false);
+  });
+
+  it('refreshes stored YouTube metadata after 20 days and clears it after 30 (#2203)', async () => {
+    const repository = fakeRepository(row());
+    repository.staleStoredMetadata.mockResolvedValue(['abcdefghij0', 'abcdefghij1']);
+    repository.clearExpiredMetadata.mockResolvedValue(3);
+    expect(await service(repository).refreshStoredMetadata()).toEqual({ metadataRefreshed: 2, metadataCleared: 3 });
+    expect(repository.staleStoredMetadata).toHaveBeenCalledWith('2026-11-29T00:00:00.000Z', 1000);
+    expect(repository.recordMetadata).toHaveBeenCalledOnce();
+    expect(repository.clearExpiredMetadata).toHaveBeenCalledWith('2026-11-19T00:00:00.000Z');
+  });
+
+  it('still clears expired metadata when the YouTube Data API is unavailable (#2203)', async () => {
+    const repository = fakeRepository(row());
+    repository.staleStoredMetadata.mockResolvedValue(['abcdefghij0']);
+    const failing = vi.fn(async () => { throw new Error('HTTP_403'); });
+    expect(await service(repository, { fetchMetadata: failing }).refreshStoredMetadata()).toEqual({ metadataRefreshed: 0, metadataCleared: 0 });
+    expect(await service(repository, { fetchMetadata: undefined }).refreshStoredMetadata()).toEqual({ metadataRefreshed: 0, metadataCleared: 0 });
+    expect(repository.clearExpiredMetadata).toHaveBeenCalledTimes(2);
   });
 
   it('dates verifications 30 days ahead (#2202)', async () => {

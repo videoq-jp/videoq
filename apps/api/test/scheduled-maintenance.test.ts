@@ -23,6 +23,7 @@ const lti = vi.hoisted(() => ({ pruneLtiCredentials: vi.fn() }));
 const scheduler = vi.hoisted(() => ({ refreshMaintenanceSchedule: vi.fn() }));
 const publicCourses = vi.hoisted(() => ({
   expireChannelVerifications: vi.fn(async () => ({ expiredOwners: 0 })),
+  refreshStoredMetadata: vi.fn(async () => ({ metadataRefreshed: 0, metadataCleared: 0 })),
   recheckPublished: vi.fn(async () => ({ checked: 0, unpublished: 0 })),
 }));
 
@@ -205,6 +206,7 @@ describe("scheduled maintenance", () => {
     expect(audit.pruneLtiAudit).toHaveBeenCalledOnce();
     expect(youtube.refreshYoutubeDescriptions).toHaveBeenCalledOnce();
     expect(publicCourses.expireChannelVerifications).toHaveBeenCalledOnce();
+    expect(publicCourses.refreshStoredMetadata).toHaveBeenCalledOnce();
     expect(publicCourses.recheckPublished).toHaveBeenCalledOnce();
     expect(tasks.processExternalTasks).toHaveBeenCalledOnce();
     expect(uploads.reconcileAbandonedUploads).toHaveBeenCalledOnce();
