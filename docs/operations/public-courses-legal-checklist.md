@@ -11,9 +11,9 @@
 | A2 | TranscriptAPI の料金（1リクエストの単価、プランの上限、超過時の挙動） | 2026-12-20 | Starter のみ。月払い $5/月（1,000クレジット/月、追加1,000ごとに $2.50）、年払い $54/年（同、追加1,000ごとに $1.50）。課金は字幕の取得に成功したときの1クレジットだけで、404・失敗・429・`/youtube/info` は無料。残高切れは 402 で止まり、自動の超過課金はない（自動の追加購入は任意）。基本クレジットは繰り越さない。詳細は下の「A1・A2 の記録」 | TranscriptAPI トップページの料金表（日付の表示なし、2026-12-20 に閲覧）、API ドキュメント（Last updated: Dec 17, 2026）、利用規約 §5 |
 | A3 | 今の YouTube 取り込みの利用実績（直近3か月の、プラン別の月あたり取り込み件数の分布）。取り込み回数の上限の値を決めるため | 2026-12-20 | 済。取り込みのほぼすべてが運営の管理者アカウント1つ（12月は19日間で323件、最大155件/日）。一般の利用者は7月の1人・4件のみで、プラン別の上限は実績から決められない。管理者などは個別の上限の対象外にした（#2197）。詳細は下の「A3・A4 の記録」 | 本番 D1 の読み取り専用の集計（2026-12-20） |
 | A4 | 運営全体の上限（TranscriptAPI の日・月のリクエスト数、公開講座の AI 回答の日の上限）の予算額 | | 案あり・運営の承認待ち。取り込み 300件/日・1,000件/月、公開講座の AI 回答は既定値（講座ごと200回/日、全体2,000回/日）。A2 の単価では、TranscriptAPI の費用は月1,000件で $5/月（基本料金の範囲）、1日の上限に毎日達しても $25/月（月払い）。詳細は下の「A3・A4 の記録」 | |
-| A5 | 個人情報保護委員会の告示（個人情報保護法施行規則15条に基づく外国の指定）に、クロアチア・ドイツ（EU）が含まれるか | | | |
-| A6 | YouTube の OAuth でチャンネルの所有を確認する場合の、Google の OAuth アプリ審査の要否と期間（#2176） | | | |
-| A7 | YouTube API Services の開発者ポリシーで、チャンネル ID・埋め込み可否を保存してよい期間（#2175、#2176） | | | |
+| A5 | 個人情報保護委員会の告示（個人情報保護法施行規則15条に基づく外国の指定）に、クロアチア・ドイツ（EU）が含まれるか | 2026-12-20 | 含まれる。告示はクロアチア・ドイツを含む欧州経済領域協定の国と英国を指定し、提供先が GDPR の規律に服することを条件とする。TranscriptAPI の運営者（クロアチア）は GDPR 上の管理者なので、28条1項の本人の同意は要らない。指定は少なくとも4年ごとに見直される。詳細は下の「A5〜A7 の記録」 | 平成31年個人情報保護委員会告示第1号（最終改正 2023-04-18）2項・3項、個人情報保護法28条1項（2026-11-02 施行版）、同法施行規則15条（2026-06-14 施行版）、外国にある第三者への提供編ガイドライン |
+| A6 | YouTube の OAuth でチャンネルの所有を確認する場合の、Google の OAuth アプリ審査の要否と期間（#2176） | 2026-12-20 | 要（見込み）。`youtube.readonly` は制限付きではないが、機密（sensitive）に当たる見込み（Cloud Console の表示で確定させる）。審査前は警告画面と、プロジェクトの存続期間を通じて新規100人の上限。ブランド審査2〜3営業日＋機密スコープ審査10営業日が目安（保証なし）。本番公開後に申請する。詳細は下の「A5〜A7 の記録」 | Google Cloud ヘルプ（OAuth 審査の FAQ・要件・制限付きスコープ一覧）、OAuth 2.0 Scopes（2026-09-14） |
+| A7 | YouTube API Services の開発者ポリシーで、チャンネル ID・埋め込み可否を保存してよい期間（#2175、#2176） | 2026-12-20 | 30日まで。認可で得たデータ（チャンネルの所有確認）も、API キーで得たデータ（チャンネル ID・埋め込み可否・タイトル・概要欄）も、30日以内に取り直すか削除する。ID の例外はない。子ども向けの動画では追跡を止める必要がある。今の実装との食い違いは #2202・#2203・#2204、文面の不足は #2205。詳細は下の「A5〜A7 の記録」 | YouTube API Services 開発者ポリシー（2026-11-06）III.A・III.D・III.E、利用規約（2026-11-06） |
 
 ### A1・A2 の記録（2026-12-20）
 
@@ -78,6 +78,33 @@
 - 残高が切れると TranscriptAPI は 402 を返し、worker は取り込みを `YOUTUBE_PROVIDER_QUOTA` で失敗させる。自動の追加購入を使う場合は、月の上限額を設定する。
 - 管理者が1日300件を超えて取り込む日は、その日だけ環境変数を上げる。
 - 公開講座の段階を `open` に進める前に、月の上限を見直す（公開講座用の取り込みも運営全体の上限に入る）。
+
+### A5〜A7 の記録（2026-12-20）
+
+**A5: 28条の外国の指定**
+- 告示2項: 「規則第十五条第一項各号のいずれにも該当する外国として個人情報保護委員会が定めるものは、次のとおりとする。一 次に掲げる欧州経済領域協定に規定された国（…クロアチア…ドイツ…）二 英国」。
+- 告示3項1号の条件: 提供先は、一般データ保護規則に基づく規律に服する者に限る。TranscriptAPI の運営者 Zero Point Studio d.o.o.（クロアチア）は、プライバシーポリシーで GDPR 上の「Data Controller」としている。
+- そもそも TranscriptAPI に送るのは動画 ID・運営のキー・worker の IP アドレスで、利用者の個人データは含まない。
+- 告示3項2号: 委員会は少なくとも4年ごとに指定を見直す（前回の報告書は 2023-03-22）。次の見直しの結果を確認する。
+- 出典: https://www.ppc.go.jp/files/pdf/h31kokuji1_rev2023April18.pdf 、https://www.ppc.go.jp/personalinfo/legal/guidelines_offshore/ 、https://laws.e-gov.go.jp/law/415AC0000000057 、https://laws.e-gov.go.jp/law/428M60020000003
+
+**A6: Google の OAuth アプリ審査**
+- `youtube.readonly` は制限付きスコープの一覧（https://support.google.com/cloud/answer/13464325 ）にない。機密かどうかを明記した公開ページはなく、非公開のアカウント情報を読むため機密に当たる見込み。Cloud Console の Data Access の画面の表示で確定させる。
+- 審査前: 警告画面が出て、新規の利用者はプロジェクトの存続期間を通じて100人まで（リセット不可）。テストモードは100人まで、同意は7日で失効（リフレッシュトークンを使わないので影響は小さい）。
+- 用意するもの: 確認済みドメイン上のトップページ（ログイン画面だけは不可）と同じドメインのプライバシーポリシーへのリンク、Search Console でのドメインの確認、スコープが必要な理由、審査用の動画（同意画面を英語表示、アドレスバーにクライアント ID、YouTube に限定公開）、Limited Use への準拠。セキュリティ評価は制限付きスコープだけで、不要。
+- 期間の目安（FAQ、保証なし）: ブランド審査2〜3営業日、機密スコープ審査10営業日。本番に公開してから申請するため、所有確認を使う2〜3週間前に始める。
+- YouTube のスコープに固有の追加の審査は見つからなかった。YouTube の監査は利用枠の増加のための別の手続き（下記）。
+- 出典: https://support.google.com/cloud/answer/13463817 、https://support.google.com/cloud/answer/13464321 、https://support.google.com/cloud/answer/13461325 、https://developers.google.com/identity/protocols/oauth2/scopes
+
+**A7: YouTube API Services の保存期間など**
+- 認可で得たデータ（III.E.4）: 「may store all other types of Authorized Data … for no longer than 30 calendar days. After 30 calendar days, the API Client must either delete or refresh the stored data.」→ チャンネルの所有確認の記録に期限がない。#2202。
+- API キーで得たデータ（III.E.4）: 「may temporarily store limited amounts of Non-Authorized Data … but not longer than 30 calendar days」→ 動画のチャンネル ID・埋め込み可否は、公開講座の判定時に7日より古ければ取り直すだけで、定期的な取り直しがない（概要欄は30日以内に取り直し済み）。#2203。
+- 子ども向けの動画（III.E）: 埋め込む動画ごとに Made For Kids を確認し、該当する動画では追跡を止める → 取得項目に `status/madeForKids` がない。#2204。
+- 取り消しと削除: 取り消しの方法を分かりやすく示す。VideoQ の画面で取り消されたら7日以内、Google の設定で取り消されたら30日以内に削除。削除の依頼・アカウント削除は7日以内。
+- 文面（III.A）: YouTube 利用規約へのリンクと拘束される旨、YouTube API Services を使う旨、Google プライバシーポリシーへのリンクは既にある。Google の設定での取り消し方法（https://security.google.com/settings/security/permissions ）と Limited Use の記載がない。#2205。
+- 表示: タイトルなどの動画の情報は変えずに表示し、YouTube が出典であることを示す。登録時に利用者がタイトルを変えられる今の作りを公開講座でどう扱うかは、別に判断する。
+- 利用枠: 既定は1日10,000ユニット。超える前に YouTube の監査を受ける（https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits ）。今の規模では超えない。
+- 出典: https://developers.google.com/youtube/terms/developer-policies 、https://developers.google.com/youtube/terms/api-services-terms-of-service 、https://developers.google.com/terms/api-services-user-data-policy
 
 ## B. 弁護士確認（段階2の前提）
 **B1〜B6 が済むまで、段階2（申し込み制のベータ）に進まない（#2181）。**
