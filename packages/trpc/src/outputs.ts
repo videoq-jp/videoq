@@ -35,7 +35,8 @@ export const outputSchemas = {
     z.object({
       funding: z.literal("operator"),
       used: z.number().int().nonnegative(),
-      limit: z.number().int().nonnegative(),
+      /** null: no personal limit (administrators, hand-set allowances). */
+      limit: z.number().int().nonnegative().nullable(),
       period_start: z.string(),
     }),
   ]),

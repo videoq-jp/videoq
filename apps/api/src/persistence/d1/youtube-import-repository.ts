@@ -10,14 +10,14 @@ const COUNT_MONTH = `(SELECT count(*) FROM youtube_import_events WHERE created_a
 export function createD1YoutubeImportRepository(database: D1Database): YoutubeImportRepository {
   return {
     async plan(userId) {
-      const row = await database.prepare('SELECT plan_code AS planCode, subscription_status AS subscriptionStatus FROM users WHERE id = ?')
-        .bind(userId).first<{ planCode: string; subscriptionStatus: string | null }>();
+      const row = await database.prepare('SELECT plan_code AS planCode, subscription_status AS subscriptionStatus, role, quota_source AS quotaSource FROM users WHERE id = ?')
+        .bind(userId).first<{ planCode: string; subscriptionStatus: string | null; role: string; quotaSource: string }>();
       return row ?? null;
     },
     async reserve(input) {
       const { caps } = input;
       const row = await database.prepare(`INSERT INTO youtube_import_events (user_id, youtube_video_id, allowance)
-        SELECT ?1, ?2, ?3 WHERE ${COUNT_USER} < ?4
+        SELECT ?1, ?2, ?3 WHERE (?4 IS NULL OR ${COUNT_USER} < ?4)
           AND (?7 IS NULL OR ${COUNT_DAY} < ?7)
           AND (?8 IS NULL OR ${COUNT_MONTH} < ?8)
         RETURNING id`)

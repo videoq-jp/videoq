@@ -2,7 +2,7 @@ import {
   youtubeImportDayStart,
   youtubeImportFunding,
   youtubeImportGlobalCaps,
-  youtubeImportMonthlyLimit,
+  youtubeImportLimitFor,
   youtubeImportPeriodStart,
   type YoutubeImportAllowance,
 } from '@videoq/domain/youtube-import';
@@ -31,7 +31,7 @@ export async function admitYoutubeImport(
   }
   const repository = await createYoutubeImportRepository(env);
   const plan = await repository.plan(userId);
-  const limit = plan ? youtubeImportMonthlyLimit(plan.planCode, plan.subscriptionStatus) : 0;
+  const limit = plan ? youtubeImportLimitFor(plan) : 0;
   const result = await repository.reserve({
     userId, youtubeVideoId, allowance, limit,
     periodStart: youtubeImportPeriodStart(now),
@@ -44,7 +44,7 @@ export async function admitYoutubeImport(
 
 export type YoutubeImportStatus =
   | { funding: 'user' }
-  | { funding: 'operator'; used: number; limit: number; periodStart: string };
+  | { funding: 'operator'; used: number; limit: number | null; periodStart: string };
 
 /** The current user's allowance, for the settings and import screens. */
 export async function youtubeImportStatus(env: Bindings, userId: string, now = new Date()): Promise<YoutubeImportStatus> {
@@ -55,7 +55,7 @@ export async function youtubeImportStatus(env: Bindings, userId: string, now = n
   return {
     funding: 'operator',
     used: await repository.used(userId, 'plan', periodStart),
-    limit: plan ? youtubeImportMonthlyLimit(plan.planCode, plan.subscriptionStatus) : 0,
+    limit: plan ? youtubeImportLimitFor(plan) : 0,
     periodStart,
   };
 }

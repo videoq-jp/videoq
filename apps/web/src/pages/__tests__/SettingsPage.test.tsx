@@ -712,6 +712,12 @@ describe('SettingsPage YouTube import funding (#2174)', () => {
     expect(screen.queryByText('settings.searchApiKey.configured')).not.toBeInTheDocument()
   })
 
+  it('shows no personal limit for exempt accounts (#2196)', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 323, limit: null, period_start: '2026-12-01T00:00:00.000Z' }))
+    render(<SettingsPage />)
+    expect(await screen.findByText(/settings.youtubeImport.usageUnlimited/)).toBeInTheDocument()
+  })
+
   it('keeps the personal key form under user funding', async () => {
     globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'user' }))
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
