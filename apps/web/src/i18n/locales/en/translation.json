@@ -1333,7 +1333,8 @@
       "operatorDescription": "VideoQ pays for fetching YouTube captions. Each import uses one import from this month's allowance.",
       "usage": "Imports this month: {{used}} / {{limit}}",
       "reset": "The import count resets on the first day of each month (UTC).",
-      "errorLoading": "Unable to load your import allowance"
+      "errorLoading": "Unable to load your import allowance",
+      "usageUnlimited": "Imports this month: {{used}} (no per-account limit for this account)"
     },
     "youtubeChannels": {
       "title": "YouTube channels",

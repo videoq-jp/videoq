@@ -6,6 +6,7 @@ import {
   youtubeImportFunding,
   youtubeImportGlobalCaps,
   youtubeImportMonthlyLimit,
+  youtubeImportLimitFor,
   youtubeImportPeriodStart,
 } from '@videoq/domain/youtube-import';
 import { requestFeatures, stoppedFeatures } from '../src/lib/feature-kill-switch';
@@ -25,6 +26,14 @@ describe('YouTube import funding (#2174)', () => {
     expect(youtubeImportMonthlyLimit('basic', 'trialing')).toBe(YOUTUBE_IMPORT_MONTHLY_LIMITS.basic);
     expect(youtubeImportMonthlyLimit('pro', 'canceled')).toBe(YOUTUBE_IMPORT_MONTHLY_LIMITS.free);
     expect(youtubeImportMonthlyLimit('free', null)).toBe(YOUTUBE_IMPORT_MONTHLY_LIMITS.free);
+  });
+
+  it('exempts administrators and hand-set allowances from the personal limit (#2196)', () => {
+    const base = { planCode: 'basic', subscriptionStatus: 'active', role: 'user', quotaSource: 'plan' };
+    expect(youtubeImportLimitFor(base)).toBe(YOUTUBE_IMPORT_MONTHLY_LIMITS.basic);
+    expect(youtubeImportLimitFor({ ...base, role: 'admin' })).toBeNull();
+    expect(youtubeImportLimitFor({ ...base, quotaSource: 'admin' })).toBeNull();
+    expect(youtubeImportLimitFor({ ...base, planCode: 'free', subscriptionStatus: null })).toBe(YOUTUBE_IMPORT_MONTHLY_LIMITS.free);
   });
 
   it('resets monthly and daily windows in UTC', () => {

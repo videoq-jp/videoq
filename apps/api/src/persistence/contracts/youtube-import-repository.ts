@@ -4,8 +4,8 @@ export type YoutubeImportReservationInput = {
   userId: string;
   youtubeVideoId: string;
   allowance: YoutubeImportAllowance;
-  /** Allowance for this user and `allowance` in the current period. */
-  limit: number;
+  /** Allowance for this user and `allowance` in the current period; null for no personal limit. */
+  limit: number | null;
   /** ISO timestamps: start of the current UTC month and day. */
   periodStart: string;
   dayStart: string;
@@ -19,7 +19,7 @@ export type YoutubeImportReservationResult =
 /** Monthly YouTube import allowance under operator funding (#2174). */
 export interface YoutubeImportRepository {
   /** The subscription that decides the user's monthly limit; null when the user is missing. */
-  plan(userId: string): Promise<{ planCode: string; subscriptionStatus: string | null } | null>;
+  plan(userId: string): Promise<{ planCode: string; subscriptionStatus: string | null; role: string; quotaSource: string } | null>;
   /** Admit and record one import in a single statement, so concurrent requests cannot exceed a limit together. */
   reserve(input: YoutubeImportReservationInput): Promise<YoutubeImportReservationResult>;
   /** Return an admission whose video could not be created. */

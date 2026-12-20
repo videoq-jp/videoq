@@ -35,6 +35,21 @@ export function youtubeImportMonthlyLimit(planCode: string, subscriptionStatus: 
   return YOUTUBE_IMPORT_MONTHLY_LIMITS.free;
 }
 
+/**
+ * The monthly import limit for an account, or null for no personal limit (#2196).
+ * Administrators and accounts whose allowances an operator set by hand (`quota_source = 'admin'`)
+ * build courses for VideoQ itself; the operator-wide daily and monthly caps still apply to them.
+ */
+export function youtubeImportLimitFor(account: {
+  planCode: string;
+  subscriptionStatus: string | null;
+  role: string;
+  quotaSource: string;
+}): number | null {
+  if (account.role === "admin" || account.quotaSource === "admin") return null;
+  return youtubeImportMonthlyLimit(account.planCode, account.subscriptionStatus);
+}
+
 /** Monthly usage resets on the first day of each month in UTC, like the other allowances. */
 export function youtubeImportPeriodStart(now: Date): string {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();

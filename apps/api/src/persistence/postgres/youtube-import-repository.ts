@@ -12,8 +12,8 @@ const COUNT_MONTH = `(SELECT count(*) FROM youtube_import_events WHERE created_a
 export function createPostgresYoutubeImportRepository(env: Bindings): YoutubeImportRepository {
   return {
     plan: userId => withClient(env, async client => {
-      const result = await client.query<{ planCode: string; subscriptionStatus: string | null }>(
-        'SELECT plan_code AS "planCode", subscription_status AS "subscriptionStatus" FROM users WHERE id = $1', [userId]);
+      const result = await client.query<{ planCode: string; subscriptionStatus: string | null; role: string; quotaSource: string }>(
+        'SELECT plan_code AS "planCode", subscription_status AS "subscriptionStatus", role, quota_source AS "quotaSource" FROM users WHERE id = $1', [userId]);
       return result.rows[0] ?? null;
     }),
     reserve: input => withClient(env, async client => {
@@ -23,7 +23,7 @@ export function createPostgresYoutubeImportRepository(env: Bindings): YoutubeImp
       try {
         await client.query("SELECT pg_advisory_xact_lock(hashtext('youtube_import_events'))");
         const inserted = await client.query<{ id: string }>(`INSERT INTO youtube_import_events (user_id, youtube_video_id, allowance)
-          SELECT $1, $2, $3 WHERE ${COUNT_USER} < $4
+          SELECT $1, $2, $3 WHERE ($4::bigint IS NULL OR ${COUNT_USER} < $4::bigint)
             AND ($7::int IS NULL OR ${COUNT_DAY} < $7::int)
             AND ($8::int IS NULL OR ${COUNT_MONTH} < $8::int)
           RETURNING id`,

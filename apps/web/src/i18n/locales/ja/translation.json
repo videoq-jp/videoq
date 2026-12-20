@@ -1331,7 +1331,8 @@
       "operatorDescription": "YouTube字幕の取得費用はVideoQが負担します。取り込みのたびに、今月の取り込み回数を1回使います。",
       "usage": "今月の取り込み：{{used}} / {{limit}}回",
       "reset": "取り込み回数は毎月1日（UTC）にリセットされます。",
-      "errorLoading": "取り込み回数を取得できませんでした"
+      "errorLoading": "取り込み回数を取得できませんでした",
+      "usageUnlimited": "今月の取り込み：{{used}}回（このアカウントには個別の上限がありません）"
     },
     "youtubeChannels": {
       "title": "YouTubeチャンネル",
