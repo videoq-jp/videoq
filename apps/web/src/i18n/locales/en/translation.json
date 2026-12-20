@@ -1008,6 +1008,11 @@
     "terms": {
       "title": "Terms of Service",
       "updated": "Last updated: December 20, 2026",
+      "effective": "Effective date: January 4, 2027 (the date sections 10 to 12 apply to users registered as of December 20, 2026; for new registrations and new paid subscriptions they apply from the posting date)",
+      "notice": {
+        "title": "Notice of changes to the Terms of Service (posted December 20, 2026)",
+        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nFor existing users the changes take effect on January 4, 2027. If you use the Service on or after that date, you are deemed to have agreed to the revised terms. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
+      },
       "sections": {
         "scope": {
           "title": "1. Scope",
