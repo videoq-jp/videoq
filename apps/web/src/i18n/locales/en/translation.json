@@ -1007,7 +1007,7 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 14, 2026",
+      "updated": "Last updated: December 20, 2026",
       "sections": {
         "scope": {
           "title": "1. Scope",
@@ -1045,8 +1045,20 @@
           "title": "9. Changes",
           "body": "We change these terms with your consent or in accordance with the Japanese Civil Code rules on changes to standard terms and other applicable law. We will announce the changes and their effective date in advance through the service or your registered email. We will obtain individual consent where required by law."
         },
+        "minors": {
+          "title": "10. Minors",
+          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. If a person under 18 uses the Service or subscribes to a paid plan, they are deemed to have obtained that consent. This does not limit any right to rescind that applicable law provides."
+        },
+        "antisocial": {
+          "title": "11. Exclusion of antisocial forces",
+          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you."
+        },
+        "law": {
+          "title": "12. Governing law and jurisdiction",
+          "body": "These terms are governed by and construed in accordance with the laws of Japan. Any dispute arising from these terms or the Service is subject to the exclusive jurisdiction, in the first instance, of the district court with jurisdiction over the operator's location. If applicable law gives jurisdiction to another court, that law applies."
+        },
         "contact": {
-          "title": "10. Contact",
+          "title": "13. Contact",
           "body": "Questions about these terms: support@videoq.jp. Seller details are listed on the Specified Commercial Transactions notice."
         }
       }
