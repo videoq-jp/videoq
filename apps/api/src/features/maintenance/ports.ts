@@ -1,7 +1,9 @@
+/** "always" runs the full obsolete-vector check; the default runs it only after a sweep completed index work. */
+export type SceneMaintenanceOptions = { reconcileObsolete?: "always" | "afterChanges" };
 export interface MaintenanceDependencies {
   readonly paused: boolean;
   recoverTasks(): Promise<unknown>;
-  maintainScenes(): Promise<unknown>;
+  maintainScenes(options?: SceneMaintenanceOptions): Promise<unknown>;
   maintainVisuals(): Promise<unknown>;
   reconcileUploads(): Promise<unknown>;
   failInvitations(now: Date, graceMs: number): Promise<unknown>;
