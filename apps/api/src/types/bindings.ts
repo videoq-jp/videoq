@@ -20,6 +20,9 @@ type SecretBindings = {
   TRANSCRIPTAPI_API_KEY?: string;
   /** A Secrets Store binding in production Workers, so the value stays out of Terraform (#1972). */
   YOUTUBE_DATA_API_KEY?: Exclude<OptionalSecret, undefined>;
+  /** Google OAuth client for YouTube channel verification (#2176); unset disables it. */
+  YOUTUBE_OAUTH_CLIENT_ID?: string;
+  YOUTUBE_OAUTH_CLIENT_SECRET?: string;
   CLASSROOM_CLIENT_ID?: string;
   CLASSROOM_CLIENT_SECRET?: string;
   CLASSROOM_CONFIG?: string;
@@ -79,6 +82,14 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     /** Operator-wide caps on YouTube imports under operator funding; unset means no cap, invalid means zero. */
     YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT?: string;
     YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT?: string;
+    /** Public courses rollout (#2175, #2181): `off` (unset), `allowlist` or `open`. */
+    PUBLIC_COURSES_STAGE?: string;
+    /** `on` lets eligible public courses be indexed by search engines; anything else keeps `noindex`. */
+    PUBLIC_COURSES_INDEXING?: string;
+    /** Operator-wide cap on public-course answers per rolling 24 hours (#2177); unset uses the default. */
+    PUBLIC_COURSES_DAILY_ANSWER_LIMIT?: string;
+    /** Stage 2 (#2181): how many courses one owner may have published; unset means no cap. */
+    PUBLIC_COURSES_PER_OWNER_LIMIT?: string;
     /** Only the long-lived Node runtime supplies a shared pool. */
     DATABASE_POOL?: pg.Pool;
     RATE_LIMIT_BACKEND?: RateLimitBackend;

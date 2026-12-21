@@ -9,7 +9,8 @@
  * This rejects NEW work only; it does not revoke issued upload URLs or cancel a
  * chat answer that is already streaming.
  */
-export const KILL_SWITCH_FEATURES = ["upload", "chat", "youtube_import"] as const;
+/** `public_chat` stops public-course answers only; it is enforced where the course is resolved (#2177). */
+export const KILL_SWITCH_FEATURES = ["upload", "chat", "youtube_import", "public_chat"] as const;
 export type KillSwitchFeature = (typeof KILL_SWITCH_FEATURES)[number];
 
 export function stoppedFeatures(env: { FEATURE_KILL_SWITCHES?: string }): Set<KillSwitchFeature> {

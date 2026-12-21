@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { AccountSettingsSection } from '@/components/auth/AccountSettingsSection';
 import { IntegrationApiKeysSection } from '@/components/auth/IntegrationApiKeysSection';
 import { ConnectedAppsSection } from '@/components/auth/ConnectedAppsSection';
+import { YoutubeChannelsSection } from '@/components/auth/YoutubeChannelsSection';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { trpc } from '@/lib/trpc';
@@ -176,7 +177,9 @@ export default function SettingsPage() {
             {youtubeImportStatus?.funding === 'operator' && (
               <div className="space-y-2">
                 <p className="text-sm text-solid-gray-700">{t('settings.youtubeImport.operatorDescription')}</p>
-                <p className="text-std-16B-170">{t('settings.youtubeImport.usage', { used: youtubeImportStatus.used, limit: youtubeImportStatus.limit })}</p>
+                <p className="text-std-16B-170">{youtubeImportStatus.limit === null
+                  ? t('settings.youtubeImport.usageUnlimited', { used: youtubeImportStatus.used })
+                  : t('settings.youtubeImport.usage', { used: youtubeImportStatus.used, limit: youtubeImportStatus.limit })}</p>
                 <SupportText>{t('settings.youtubeImport.reset')}</SupportText>
               </div>
             )}
@@ -277,6 +280,8 @@ export default function SettingsPage() {
             </>}
           </section>
           </>}
+
+          {features.youtube && <YoutubeChannelsSection result={searchParams.get('youtube_channels')} />}
 
           {/* ── Integration API Keys ─────────────────────────────────── */}
           <section id="integrations" aria-labelledby="integrations-heading" className={SETTINGS_SECTION_CLASS}>

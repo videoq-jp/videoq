@@ -131,9 +131,10 @@ async function main() {
   const root=path.resolve(__dirname,'../..');const work=fs.mkdtempSync(path.join(os.tmpdir(),'videoq-release-'));
   const wrapper=path.join(root,'infra/bin/terraform-r2.cjs');const rootArg='-chdir='+path.join(root,'infra/cloudflare-releases',component);
   function tf(args,{json=false}={}) {
-    const result=spawnSync(process.execPath,[wrapper,rootArg,...args],{encoding:'utf8',maxBuffer:96*1024*1024});
+    const result=spawnSync(process.execPath,[wrapper,rootArg,...args],{encoding:'utf8',maxBuffer:512*1024*1024});
     fs.writeFileSync(path.join(work,`terraform-${args[0]}.log`),result.stdout+result.stderr,{mode:0o600});
     if(result.status!==0) {
+      if(result.error)console.error('terraform '+args[0]+' spawn error: '+(result.error.code||result.error.name));
       for(const line of result.stdout.split('\n'))try{const e=JSON.parse(line);if(e.type==='diagnostic' && e.diagnostic.severity==='error')console.error(e.diagnostic.summary);}catch{}
       throw Error(`TERRAFORM_${args[0].toUpperCase()}_FAILED`);
     }

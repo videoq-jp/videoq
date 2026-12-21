@@ -398,6 +398,29 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(vectors.size).toBe(0);
     expect(await tasks.reconcileObsolete()).toBe(0);
   });
+  it("checks every live vector for obsolescence only on the full pass or after completing index work", async () => {
+    await publish("run"); await sync();
+    expect(vectors.size).toBe(1);
+    await fixture.database.prepare("DELETE FROM scenes").run();
+    // An idle sweep completes nothing, so it must not scan the live vectors.
+    expect(await maintainD1SceneIndex(fixture.database, { 1536: index }, 1536)).toMatchObject({ completed: 0, reconciled: 0 });
+    expect(vectors.size).toBe(1);
+    // The daily full pass reconciles first, so the same sweep already deletes the vector.
+    expect(await maintainD1SceneIndex(fixture.database, { 1536: index }, 1536, undefined, { reconcileObsolete: "always" }))
+      .toMatchObject({ completed: 1, reconciled: 1 });
+    expect(vectors.size).toBe(0);
+  });
+  it("reconciles after a sweep completes index work so racing writes are cleaned up promptly", async () => {
+    await publish("active"); await sync();
+    await fixture.database.prepare(`INSERT INTO scene_index_tasks(id,operation,vector_id,scene_id,revision,video_id,user_id,dimensions,completed_at)
+      VALUES ('obsolete','upsert','old-vector','old-scene','obsolete',1,'owner',1536,strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).run();
+    await publish("replacement", "Replacement content");
+    const first = await maintainD1SceneIndex(fixture.database, { 1536: index }, 1536);
+    expect(first.completed).toBeGreaterThan(0);
+    expect(first.reconciled).toBeGreaterThanOrEqual(1);
+    expect(await fixture.database.prepare("SELECT last_error_code FROM scene_index_tasks WHERE id='obsolete'").first("last_error_code")).toBe("SUPERSEDED");
+    expect(await fixture.database.prepare("SELECT count(*) AS n FROM scene_index_tasks WHERE id='d:1536:old-vector' AND completed_at IS NULL").first("n")).toBe(1);
+  });
   it("reserves ingestion capacity while older deletion work still progresses", async () => {
     await fixture.database.prepare(`WITH RECURSIVE rows(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM rows WHERE n<20)
       INSERT INTO scene_index_tasks(id,operation,vector_id,scene_id,revision,video_id,user_id,dimensions,available_at)

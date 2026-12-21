@@ -1,3 +1,4 @@
+import { publicCourseService } from "../integrations/public-courses";
 import { textValueSchema } from '@videoq/trpc/text-value';
 import { youtubeUrlSchema, videoTitleSchema, uploadFilenameSchema, uploadContentTypeSchema, uploadFileSizeSchema } from '@videoq/trpc/video-upload';
 import { inputSchemas } from "@videoq/trpc/inputs";
@@ -791,6 +792,13 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
     }),
     define("add_video_to_course", async args => {
       requireWrite(ctx);
+      const refusal = await (await publicCourseService(ctx.env)).guardAddVideos(ctx.userId, args.course_id, [args.video_id]);
+      if (refusal) {
+        throw new ToolError("This video cannot be added to a public course: " + refusal.publicCourseIneligible.map(failure => failure.code).join(", "), {
+          status: 412,
+          code: "PUBLIC_COURSE_INELIGIBLE_VIDEO",
+        });
+      }
       const result = await membershipService.addVideoToCourseOne(
         ctx.env,
         ctx.userId,

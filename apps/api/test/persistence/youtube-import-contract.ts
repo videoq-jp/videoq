@@ -7,12 +7,12 @@ import type {
 export const PERIOD = '2026-12-01T00:00:00.000Z';
 export const DAY = '2026-12-19T00:00:00.000Z';
 const noCaps = { daily: null, monthly: null };
-const reservation = (userId: string, limit: number, caps: { daily: number | null; monthly: number | null } = noCaps) =>
+const reservation = (userId: string, limit: number | null, caps: { daily: number | null; monthly: number | null } = noCaps) =>
   ({ userId, youtubeVideoId: 'abcdefghijk', allowance: 'plan' as const, limit, periodStart: PERIOD, dayStart: DAY, caps });
 
 /** Shared D1/PostgreSQL behavior for the import ledger (#2174). */
 export async function youtubeImportContract(repository: YoutubeImportRepository) {
-  expect(await repository.plan('owner')).toEqual({ planCode: 'basic', subscriptionStatus: 'active' });
+  expect(await repository.plan('owner')).toEqual({ planCode: 'basic', subscriptionStatus: 'active', role: 'user', quotaSource: 'plan' });
   expect(await repository.plan('missing')).toBeNull();
 
   const first = await repository.reserve(reservation('owner', 2));
@@ -35,6 +35,10 @@ export async function youtubeImportContract(repository: YoutubeImportRepository)
   expect(await repository.reserve(reservation('other', 10, { daily: null, monthly: 2 }))).toEqual({ refused: 'global_monthly' });
   expect(await repository.reserve(reservation('other', 10, { daily: 3, monthly: 3 }))).toHaveProperty('id');
   expect(await repository.used('other', 'plan', PERIOD)).toBe(1);
+
+  // No personal limit (#2196): admitted beyond any plan limit, but the operator-wide caps still apply.
+  for (let i = 0; i < 3; i += 1) expect(await repository.reserve(reservation('owner', null))).toHaveProperty('id');
+  expect(await repository.reserve(reservation('owner', null, { daily: 5, monthly: null }))).toEqual({ refused: 'global_daily' });
 }
 
 export async function youtubeImportConcurrencyContract(repository: YoutubeImportRepository) {

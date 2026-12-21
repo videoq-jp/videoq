@@ -550,3 +550,33 @@ export async function createYoutubeTranscriptCacheRepository(env: Bindings): Pro
   const { createPostgresYoutubeTranscriptCacheRepository } = await import('./postgres/youtube-import-repository');
   return createPostgresYoutubeTranscriptCacheRepository(env);
 }
+
+export async function createPublicCourseRepository(env: Bindings): Promise<import('./contracts/public-course-repository').PublicCourseRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1PublicCourseRepository } = await import('./d1/public-course-repository');
+    return createD1PublicCourseRepository(env.DB);
+  }
+  const { createPostgresPublicCourseRepository } = await import('./postgres/public-course-repository');
+  return createPostgresPublicCourseRepository(env);
+}
+
+export async function createPublicCourseModerationRepository(env: Bindings): Promise<import('./contracts/public-course-moderation').PublicCourseModerationRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1PublicCourseModerationRepository } = await import('./d1/public-course-moderation');
+    return createD1PublicCourseModerationRepository(env.DB);
+  }
+  const { createPostgresPublicCourseModerationRepository } = await import('./postgres/public-course-moderation');
+  return createPostgresPublicCourseModerationRepository(env);
+}
+
+export async function createPublicCourseMetricsRepository(env: Bindings): Promise<import('./contracts/public-course-metrics').PublicCourseMetricsRepository> {
+  if (persistenceBackend(env) === 'd1') {
+    if (!env.DB) throw new Error('D1 DB binding is required');
+    const { createD1PublicCourseMetricsRepository } = await import('./d1/public-course-metrics');
+    return createD1PublicCourseMetricsRepository(env.DB);
+  }
+  const { createPostgresPublicCourseMetricsRepository } = await import('./postgres/public-course-metrics');
+  return createPostgresPublicCourseMetricsRepository(env);
+}

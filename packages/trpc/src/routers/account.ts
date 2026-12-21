@@ -1,5 +1,6 @@
 import { protectedProcedure, t } from "../init";
 import { accountInputSchemas } from "../inputs/account";
+import { publicCoursesInputSchemas } from "../inputs/public-courses";
 import { outputSchemas } from "../outputs";
 
 export const accountRouter = t.router({
@@ -18,6 +19,17 @@ export const accountRouter = t.router({
   youtubeImportStatus: protectedProcedure
     .output(outputSchemas["account.youtubeImportStatus"])
     .query(({ ctx }) => ctx.call("account.youtubeImportStatus", undefined)),
+  youtubeChannels: protectedProcedure
+    .output(outputSchemas["account.youtubeChannels"])
+    .query(({ ctx }) => ctx.call("account.youtubeChannels", undefined)),
+  removeYoutubeChannel: protectedProcedure
+    .input(publicCoursesInputSchemas["account.removeYoutubeChannel"])
+    .output(outputSchemas["account.removeYoutubeChannel"])
+    .mutation(({ ctx, input }) => ctx.call("account.removeYoutubeChannel", input)),
+  optOutYoutubeChannel: protectedProcedure
+    .input(publicCoursesInputSchemas["account.optOutYoutubeChannel"])
+    .output(outputSchemas["account.optOutYoutubeChannel"])
+    .mutation(({ ctx, input }) => ctx.call("account.optOutYoutubeChannel", input)),
   saveSearchApiKey: protectedProcedure
     .input(accountInputSchemas["account.saveSearchApiKey"])
     .output(outputSchemas["account.saveSearchApiKey"])

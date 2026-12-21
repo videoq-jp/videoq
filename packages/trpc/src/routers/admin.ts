@@ -1,5 +1,6 @@
 import { adminProcedure, t } from "../init";
 import { adminInputSchemas } from "../inputs/admin";
+import { publicCoursesInputSchemas } from "../inputs/public-courses";
 import { outputSchemas } from "../outputs";
 
 export const adminRouter = t.router({
@@ -25,6 +26,20 @@ export const adminRouter = t.router({
     .input(adminInputSchemas["admin.patchUsage"])
     .output(outputSchemas["admin.patchUsage"])
     .mutation(({ ctx, input }) => ctx.call("admin.patchUsage", input)),
+  setPublicPublisher: adminProcedure.input(publicCoursesInputSchemas["admin.setPublicPublisher"]).output(outputSchemas["admin.setPublicPublisher"])
+    .mutation(({ ctx, input }) => ctx.call("admin.setPublicPublisher", input)),
+  publicPublisherStatus: adminProcedure.input(publicCoursesInputSchemas["admin.publicPublisherStatus"]).output(outputSchemas["admin.publicPublisherStatus"])
+    .query(({ ctx, input }) => ctx.call("admin.publicPublisherStatus", input)),
+  publicCourseReports: adminProcedure.input(publicCoursesInputSchemas["admin.publicCourseReports"]).output(outputSchemas["admin.publicCourseReports"])
+    .query(({ ctx, input }) => ctx.call("admin.publicCourseReports", input)),
+  actOnPublicCourseReport: adminProcedure.input(publicCoursesInputSchemas["admin.actOnPublicCourseReport"]).output(outputSchemas["admin.actOnPublicCourseReport"])
+    .mutation(({ ctx, input }) => ctx.call("admin.actOnPublicCourseReport", input)),
+  channelOptOuts: adminProcedure.output(outputSchemas["admin.channelOptOuts"])
+    .query(({ ctx }) => ctx.call("admin.channelOptOuts", undefined)),
+  verifyChannelOptOut: adminProcedure.input(publicCoursesInputSchemas["admin.verifyChannelOptOut"]).output(outputSchemas["admin.verifyChannelOptOut"])
+    .mutation(({ ctx, input }) => ctx.call("admin.verifyChannelOptOut", input)),
+  publicCourseMetrics: adminProcedure.input(publicCoursesInputSchemas["admin.publicCourseMetrics"]).output(outputSchemas["admin.publicCourseMetrics"])
+    .query(({ ctx, input }) => ctx.call("admin.publicCourseMetrics", input)),
   patchFlags: adminProcedure
     .input(adminInputSchemas["admin.patchFlags"])
     .output(outputSchemas["admin.patchFlags"])

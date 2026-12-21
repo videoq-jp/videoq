@@ -213,6 +213,11 @@ export const videos = sqliteTable("videos", {
      * moved forward after each unsuccessful fetch. Null for rows that may hold typed text.
      */
     youtubeDescriptionPendingAt: text("youtube_description_pending_at"),
+    /** YouTube Data API facts used to decide public-course eligibility (#2175). */
+    youtubeChannelId: text("youtube_channel_id"),
+    youtubeEmbeddable: integer("youtube_embeddable", { mode: "boolean" }),
+    youtubePrivacyStatus: text("youtube_privacy_status"),
+    youtubeMetadataCheckedAt: text("youtube_metadata_checked_at"),
 }, (table) => [
     index("videos_user_id_idx").on(asc(table.userId)),
     index("videos_status_idx").on(asc(table.status)),
