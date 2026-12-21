@@ -304,6 +304,7 @@ describe("MCP JSON-RPC", () => {
         "get_course",
         "create_course",
         "add_video_to_course",
+        "remove_video_from_course",
         "list_tags", "create_tag", "update_tag", "delete_tag", "add_tags_to_video", "remove_tag_from_video",
         "get_chat_history",
         "get_chat_analytics",
@@ -347,7 +348,11 @@ describe("MCP JSON-RPC", () => {
         (tool) =>
           (tool.annotations as { readOnlyHint?: boolean }).readOnlyHint === false,
       ),
-    ).toHaveLength(10);
+    ).toHaveLength(11);
+    expect(tools.find(tool => tool.name === "remove_video_from_course")).toMatchObject({
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+      outputSchema: { properties: { success: { const: true } } },
+    });
     expect(tools.find(tool => tool.name === "delete_tag")).toMatchObject({
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
       outputSchema: { properties: { success: { const: true } } },
