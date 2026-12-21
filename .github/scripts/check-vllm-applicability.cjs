@@ -251,7 +251,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
   }
   assert.equal(profiles.length, 10, 'Review all five NVIDIA profiles before and after offline provisioning');
   profiles.forEach(documents => verifyWorkload(documents, policy));
-  const accepted = [], blocking = [];
+  const accepted = [], riskAccepted = [], blocking = [];
   let maskedFfmpegRows, additionalMaskedFfmpegRows, latestMaskedFfmpegRows, latestKernelRows, restorationKernelRows, releaseKernelRows, followupKernelRows;
   for (const result of report.Results) {
     assert.ok(!result.ModifiedFindings?.length && !result.ExperimentalModifiedFindings?.length, 'Use unsuppressed raw findings');
@@ -343,9 +343,31 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
         assert.ok(replacement.modulePath.startsWith('/opt/videoq-audio/') && !replacement.modulePath.includes('..'));
         assert.equal(proof.details.oversizedWksRejected, true);
       }
-      (group ? accepted : blocking).push(finding);
+      const risk = group ? undefined : findRiskAcceptance(policy, finding, now);
+      if (risk) riskAccepted.push(finding);
+      else (group ? accepted : blocking).push(finding);
     }
   }
-  return {image: policy.image, reviewedAt: policy.reviewedAt, expiresAt: policy.expiresAt, scope: policy.scope, accepted, blocking};
+  return {image: policy.image, reviewedAt: policy.reviewedAt, expiresAt: policy.expiresAt, scope: policy.scope, accepted, riskAccepted, blocking};
 }
-module.exports = {assess, verifyWorkload, verifyKernelReview, nativeMasks, verifyMaskedFfmpegReview, verifyInternalHeaderProof};
+
+// An explicit owner decision to accept a reachable finding for a short period.
+// It never claims not_affected, is limited to reviewed packages, and lapses on
+// its own expiry, which may not exceed 14 days or the policy-wide expiry.
+const riskAcceptablePackages = Object.freeze(['orjson']);
+function findRiskAcceptance(policy, finding, now) {
+  const entry = (policy.riskAcceptances || []).find(a => a.vulnerability === finding.VulnerabilityID
+    && a.package === finding.PkgName && a.version === finding.InstalledVersion && a.purl === finding.PkgIdentifier?.PURL);
+  if (!entry) return undefined;
+  assert.ok(riskAcceptablePackages.includes(entry.package), 'Risk acceptance is limited to reviewed packages');
+  assert.equal(entry.status, 'affected_risk_accepted');
+  assert.ok(entry.acceptedBy && entry.impactStatement && entry.references?.length, 'Risk acceptance needs an owner decision and rationale');
+  assert.match(entry.tracking, /^https:\/\/github\.com\/videoq-jp\/videoq\/issues\/\d+$/, 'Risk acceptance needs a tracking issue');
+  const reviewed = Date.parse(entry.reviewedAt), expires = Date.parse(entry.expiresAt);
+  assert.ok(Number.isFinite(reviewed) && Number.isFinite(expires));
+  assert.ok(expires - reviewed <= 14 * 86400000, 'Risk acceptance may not exceed 14 days');
+  assert.ok(expires <= Date.parse(policy.expiresAt), 'Risk acceptance may not outlive the policy');
+  assert.ok(now >= reviewed && now < expires, 'Risk acceptance expired or not yet valid');
+  return entry;
+}
+module.exports = {assess, findRiskAcceptance, verifyWorkload, verifyKernelReview, nativeMasks, verifyMaskedFfmpegReview, verifyInternalHeaderProof};
