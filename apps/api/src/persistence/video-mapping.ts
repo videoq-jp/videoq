@@ -34,7 +34,7 @@ export async function mapVideoListRow(
     source_url: (r.source_url as string) || null,
     youtube_video_id: youtubeId,
     youtube_embed_url: youtubeId
-      ? `https://www.youtube.com/embed/${youtubeId}`
+      ? `https://www.youtube-nocookie.com/embed/${youtubeId}`
       : null,
     tags: videoTagSchema.array().parse(JSON.parse(r.tags as string)),
   };

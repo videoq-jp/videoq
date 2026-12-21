@@ -58,9 +58,9 @@ describe.each([
       adaptive_pricing: { enabled: false },
       line_items: [{ price: "price_basic", quantity: 1 }],
       consent_collection: { terms_of_service: "required" },
-      metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-14" },
+      metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-20" },
       subscription_data: {
-        metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-14" },
+        metadata: { userId: "user_1", lookupKey: "basic_monthly", legalPolicyVersion: "2026-12-20" },
       },
     }));
     const params = checkoutCreate.mock.calls[0][0];
@@ -109,6 +109,7 @@ describe.each([
     expect(summary).toContain(locale === "en"
       ? "The paid plan is available as soon as payment is complete."
       : "決済の完了後、すぐに有料プランを利用できます。");
+    expect(summary).toContain(locale === "en" ? "Prices shown include tax." : "表示価格は税込です。");
     expect(summary).toContain("UTC");
     expect(summary.length).toBeLessThanOrEqual(1000);
     expect(params.custom_text.terms_of_service_acceptance.message.length).toBeLessThanOrEqual(1200);

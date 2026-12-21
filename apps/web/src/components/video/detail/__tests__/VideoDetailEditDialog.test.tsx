@@ -21,7 +21,7 @@ function createProps(overrides: Partial<ComponentProps<typeof VideoDetailEditDia
   };
 }
 
-const descriptionBox = () => screen.getByRole('dialog').querySelector<HTMLTextAreaElement>('#video-edit-description')!;
+const descriptionBox = () => screen.getByRole('textbox', { name: 'videos.detail.editDescriptionLabel' });
 
 describe('VideoDetailEditDialog', () => {
   it('keeps an uploaded video description editable without a source notice', () => {

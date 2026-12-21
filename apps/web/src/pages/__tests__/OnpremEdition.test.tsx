@@ -20,11 +20,13 @@ beforeEach(() => {
   globalThis.__setTrpcHandler('account.connectedApps', async () => []);
 });
 
+const linkHrefs = () => screen.queryAllByRole('link').map(link => link.getAttribute('href') ?? '');
+
 describe('on-prem user flows', () => {
   it('provides local sign-in with administrator help, without SaaS sign-up or Google actions', () => {
     render(<LoginPage />);
     expect(screen.getByText('onprem.loginHelp')).toBeInTheDocument();
-    expect(document.querySelector('a[href*="signup"], a[href*="forgot-password"]')).toBeNull();
+    expect(linkHrefs().filter(href => href.includes('signup') || href.includes('forgot-password'))).toEqual([]);
     expect(screen.queryByText('auth.login.google')).not.toBeInTheDocument();
   });
   it('submits username and password without requesting an email link', async () => {
@@ -40,9 +42,9 @@ describe('on-prem user flows', () => {
   });
   it('excludes commercial pages from navigation and footer', async () => {
     render(<><AppNav /><AppFooter /></>);
-    expect(document.querySelector('a[href="/"]')).not.toBeNull();
+    expect(linkHrefs()).toContain('/');
     for (const page of ['pricing', 'terms', 'privacy', 'refund', 'legal', 'signup']) {
-      expect(document.querySelector(`a[href="/${page}"]`), page).toBeNull();
+      expect(linkHrefs(), page).not.toContain(`/${page}`);
     }
   });
   it('keeps account and local API settings while avoiding billing and TranscriptAPI requests', async () => {
@@ -50,8 +52,10 @@ describe('on-prem user flows', () => {
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', external);
     render(<SettingsPage />);
     await screen.findByText('settings.title');
-    expect(document.querySelector('#billing, #youtube')).toBeNull();
-    expect(document.querySelector('#account, #integrations')).not.toBeNull();
+    expect(document.getElementById('billing')).toBeNull();
+    expect(document.getElementById('youtube')).toBeNull();
+    expect(document.getElementById('account')).not.toBeNull();
+    expect(document.getElementById('integrations')).not.toBeNull();
     expect(external).not.toHaveBeenCalled();
   });
   it('lets an administrator create an account and receive a private setup link', async () => {

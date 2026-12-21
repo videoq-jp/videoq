@@ -1,6 +1,6 @@
 import './youtube-recovery-copy';
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { Video } from '@/lib/api';
 import { Link } from '@/lib/i18n';
@@ -41,14 +41,19 @@ export default function YoutubeRecoveryContent({ video }: { video: Video }) {
       return invalidateAfterVideoUpdate(queryClient, id, { metadataChanged: false, updatedVideo });
     },
   }));
-  if (video.source_type !== 'youtube' || video.status !== 'error') return null;
-  const reason = reasons[video.error_message ?? ''] ?? 'unknown';
+  const failed = video.source_type === 'youtube' && video.status === 'error';
+  const funding = useQuery({ ...trpc.account.youtubeImportStatus.queryOptions(), enabled: failed });
+  if (!failed) return null;
+  const knownReason = reasons[video.error_message ?? ''] ?? 'unknown';
+  // Under operator funding a key or provider quota problem is VideoQ's to fix, not the user's (#2174).
+  const operatorFunded = funding.data?.funding === 'operator';
+  const reason = operatorFunded && ['missingKey', 'auth', 'quota'].includes(knownReason) ? 'operatorUnavailable' : knownReason;
   return <div className="space-y-3">
     <ErrorMessage message={t(`youtubeRecovery:${reason}`)} />
     {['missingKey', 'auth', 'quota'].includes(reason) && <Link className="underline" href="/settings">{t('youtubeRecovery:settings')}</Link>}
     {recovery?.automatic_retry_pending === true && <p role="status">{t('youtubeRecovery:automaticPending')}</p>}
     {recovery?.automatic_retry_pending === false && <p>{t('youtubeRecovery:automaticStopped')}</p>}
-    <p>{t('youtubeRecovery:limits')}</p>
+    <p>{t(operatorFunded ? 'youtubeRecovery:limitsOperator' : 'youtubeRecovery:limits')}</p>
     {recovery && <p>{t('youtubeRecovery:remaining', { count: recovery.manual_attempts_remaining })}</p>}
     {waitSeconds > 0 && <p role="status">{waitSeconds < 60
       ? t('youtubeRecovery:waitSeconds', { seconds: waitSeconds })

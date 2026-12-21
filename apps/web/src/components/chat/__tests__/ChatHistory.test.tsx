@@ -62,6 +62,15 @@ describe('chat history loading and export', () => {
     expectHistory();
   });
 
+  it('names the saved feedback of each history item', async () => {
+    const rated = (id: number, feedback: 'good' | 'bad') => ({ ...history.data[0], id, question: `Question ${id}`, feedback });
+    readHistory.mockResolvedValue({ ...history, data: [rated(1, 'good'), rated(2, 'bad')], meta: { ...history.meta, total: 2 } });
+    render(<ChatPanel courseId={7} />);
+    openHistory();
+    expect(await screen.findByRole('img', { name: 'chat.feedbackGood' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'chat.feedbackBad' })).toBeInTheDocument();
+  });
+
   it('displays an empty history', async () => {
     readHistory.mockResolvedValue({ data: [], meta: { ...history.meta, total: 0 } });
     render(<ChatPanel courseId={7} />);

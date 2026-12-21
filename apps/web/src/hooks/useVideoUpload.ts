@@ -104,6 +104,8 @@ export function useVideoUpload(): UseVideoUploadReturn {
       fail(apiError?.code === 'FILE_TOO_LARGE' ? { kind: 'server_file_too_large', params: apiError.params ?? {} }
         : apiError?.code === 'MONTHLY_UPLOAD_LIMIT_EXCEEDED' ? { kind: 'quota', limit: 'monthly' }
         : apiError?.code === 'STORAGE_LIMIT_EXCEEDED' ? { kind: 'quota', limit: 'storage' }
+        : apiError?.code === 'YOUTUBE_IMPORT_LIMIT_EXCEEDED' ? { kind: 'quota', limit: 'youtube_imports' }
+        : apiError?.code === 'YOUTUBE_IMPORT_PAUSED' ? { kind: 'quota', limit: 'youtube_paused' }
         : { kind: 'unexpected', message: err instanceof Error ? err.message : String(err) });
     },
   });

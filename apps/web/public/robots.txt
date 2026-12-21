@@ -38,3 +38,4 @@ Disallow: /ja/share/
 Disallow: /ja/course-invitations/
 
 Sitemap: https://videoq.jp/sitemap.xml
+Sitemap: https://videoq.jp/sitemap-public-courses.xml
