@@ -101,6 +101,7 @@ function fakeRepository(row: PublicCourseFactsRow | null) {
     answerCap: vi.fn(async () => null),
     indexable: vi.fn(async () => []),
     verifiedChannels: vi.fn(async () => []),
+    deleteExpiredVerifications: vi.fn(async (): Promise<string[]> => []),
     addVerifiedChannels: vi.fn(async () => undefined),
     removeVerifiedChannel: vi.fn(async () => true),
     publishedCoursesOf: vi.fn(async () => [7]),
@@ -175,6 +176,20 @@ describe('public course service', () => {
     expect(repository.publish).toHaveBeenCalledWith(expect.objectContaining({ tier: 'owner_verified' }));
     await verified.refreshOwnerCourses('owner');
     expect(repository.updateDerived).toHaveBeenCalledWith(7, 'owner_verified', false);
+  });
+
+  it('expires channel verifications after 30 days and refreshes the owners (#2202)', async () => {
+    const repository = fakeRepository(row());
+    repository.deleteExpiredVerifications.mockResolvedValue(['owner']);
+    expect(await service(repository).expireChannelVerifications()).toEqual({ expiredOwners: 1 });
+    expect(repository.deleteExpiredVerifications).toHaveBeenCalledWith('2026-11-19T00:00:00.000Z');
+    expect(repository.updateDerived).toHaveBeenCalledWith(7, 'third_party', false);
+  });
+
+  it('dates verifications 30 days ahead (#2202)', async () => {
+    const { youtubeChannelVerificationExpiresAt, youtubeChannelVerifiedSince } = await import('@videoq/domain/public-course');
+    expect(youtubeChannelVerifiedSince(new Date('2026-12-31T00:00:00Z'))).toBe('2026-12-01T00:00:00.000Z');
+    expect(youtubeChannelVerificationExpiresAt('2026-12-01T00:00:00.000Z')).toBe('2026-12-31T00:00:00.000Z');
   });
 
   it('limits how many courses one owner may publish (#2181)', async () => {

@@ -67,14 +67,21 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   expect((await repository.facts(1, 'owner'))!.current).toMatchObject({ slug: 'intro-2', status: 'published' });
 
   // Verified channels (#2176).
-  expect(await repository.verifiedChannels('owner')).toEqual([]);
+  const longAgo = '2000-01-01T00:00:00.000Z';
+  const farFuture = '2999-01-01T00:00:00.000Z';
+  expect(await repository.verifiedChannels('owner', longAgo)).toEqual([]);
   await repository.addVerifiedChannels('owner', ['UCowner', 'UCsecond']);
   await repository.addVerifiedChannels('owner', ['UCowner']);
-  expect((await repository.verifiedChannels('owner')).map(channel => channel.channelId).sort()).toEqual(['UCowner', 'UCsecond']);
+  expect((await repository.verifiedChannels('owner', longAgo)).map(channel => channel.channelId).sort()).toEqual(['UCowner', 'UCsecond']);
+  // Verifications older than the cutoff no longer count, and the daily purge deletes them (#2202).
+  expect(await repository.verifiedChannels('owner', farFuture)).toEqual([]);
+  expect(await repository.deleteExpiredVerifications(longAgo)).toEqual([]);
   expect(await repository.removeVerifiedChannel('owner', 'UCsecond')).toBe(true);
   expect(await repository.removeVerifiedChannel('other', 'UCowner')).toBe(false);
   expect(await repository.publishedCoursesOf('owner')).toEqual([1]);
   expect(await repository.publishedCoursesOf('other')).toEqual([]);
+  expect(await repository.deleteExpiredVerifications(farFuture)).toEqual(['owner']);
+  expect(await repository.verifiedChannels('owner', longAgo)).toEqual([]);
 
   expect(await repository.setPublisher('owner', false)).toBe(true);
   expect(await repository.isPublisher('owner')).toBe(false);

@@ -123,10 +123,16 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
         .bind(limit).all<{ slug: string; last_modified: string }>();
       return results.map(row => ({ slug: row.slug, lastModified: new Date(row.last_modified).toISOString() }));
     },
-    async verifiedChannels(userId) {
-      const { results } = await database.prepare('SELECT channel_id, verified_at FROM youtube_channel_verifications WHERE user_id = ? ORDER BY verified_at, channel_id')
-        .bind(userId).all<{ channel_id: string; verified_at: string }>();
+    async verifiedChannels(userId, verifiedSince) {
+      const { results } = await database.prepare(`SELECT channel_id, verified_at FROM youtube_channel_verifications
+        WHERE user_id = ? AND verified_at >= ? ORDER BY verified_at, channel_id`)
+        .bind(userId, verifiedSince).all<{ channel_id: string; verified_at: string }>();
       return results.map(row => ({ channelId: row.channel_id, verifiedAt: row.verified_at }));
+    },
+    async deleteExpiredVerifications(verifiedBefore) {
+      const { results } = await database.prepare('DELETE FROM youtube_channel_verifications WHERE verified_at < ? RETURNING user_id')
+        .bind(verifiedBefore).all<{ user_id: string }>();
+      return [...new Set(results.map(row => row.user_id))];
     },
     async addVerifiedChannels(userId, channelIds) {
       if (!channelIds.length) return;

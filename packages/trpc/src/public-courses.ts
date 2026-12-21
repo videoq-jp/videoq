@@ -46,7 +46,7 @@ export const publicCoursesOutputSchemas = {
   "admin.publicCourseMetrics": publicCourseMetricsSchema,
   "account.youtubeChannels": z.object({
     available: z.boolean(),
-    channels: z.array(z.object({ channel_id: z.string(), verified_at: z.string(), opted_out: z.boolean() })),
+    channels: z.array(z.object({ channel_id: z.string(), verified_at: z.string(), expires_at: z.string(), opted_out: z.boolean() })),
   }),
   "account.removeYoutubeChannel": z.object({ success: z.literal(true) }),
   "account.optOutYoutubeChannel": z.object({ unpublished: z.number().int().nonnegative() }),

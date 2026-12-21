@@ -4,6 +4,7 @@ import {
   publicCourseIndexable,
   publicCourseTier,
   videoFailures,
+  youtubeChannelVerifiedSince,
   PUBLIC_COURSE_METADATA_MAX_AGE_DAYS,
   PUBLIC_SLUG_IN_USE_MESSAGE,
   type PublicCourseFailure,
@@ -151,5 +152,15 @@ export function createPublicCourseService(deps: PublicCourseDependencies) {
     }
   }
 
-  return { status, publish, unpublish, guardAddVideos, recheckPublished, refreshOwnerCourses };
+  /**
+   * Daily: delete channel verifications past their 30 days (#2202) and recompute the owners'
+   * published courses, so a lapsed owner_verified course stops showing descriptions.
+   */
+  async function expireChannelVerifications() {
+    const owners = await repository.deleteExpiredVerifications(youtubeChannelVerifiedSince(deps.now()));
+    for (const ownerId of owners) await refreshOwnerCourses(ownerId);
+    return { expiredOwners: owners.length };
+  }
+
+  return { status, publish, unpublish, guardAddVideos, recheckPublished, refreshOwnerCourses, expireChannelVerifications };
 }
