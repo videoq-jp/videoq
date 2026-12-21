@@ -667,6 +667,7 @@
         "NOT_PUBLIC_ON_YOUTUBE": "{{count}} video(s) are not public on YouTube (unlisted, private or removed).",
         "NOT_EMBEDDABLE": "{{count}} video(s) do not allow embedding on YouTube.",
         "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses.",
+        "MADE_FOR_KIDS": "{{count}} video(s) are set as made for kids on YouTube. Made for kids videos cannot be included in public courses.",
         "OWNER_LIMIT": "Public courses are currently limited per account. Unpublish another public course first."
       },
       "slugLabel": "Public URL name",

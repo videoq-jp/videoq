@@ -25,14 +25,20 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
     { youtubeVideoId: 'abcdefghij1', missing: true, channelId: null, embeddable: null, privacyStatus: null, madeForKids: null },
   ], '2026-12-15T00:00:00.000Z');
   expect(await repository.staleMetadata(1, '2026-12-10T00:00:00.000Z')).toEqual([]);
+  // A fresh check without the Made for Kids flag (imports before #2204) is fetched again.
+  await repository.recordMetadata([{ youtubeVideoId: 'abcdefghij0', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: null }], '2026-12-15T00:00:00.000Z');
+  expect(await repository.staleMetadata(1, '2026-12-10T00:00:00.000Z')).toEqual(['abcdefghij0']);
+  await repository.recordMetadata([{ youtubeVideoId: 'abcdefghij0', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: true }], '2026-12-15T00:00:00.000Z');
+  expect(await repository.staleMetadata(1, '2026-12-10T00:00:00.000Z')).toEqual([]);
   // Stored metadata across all videos: stale after the refresh age, cleared after retention (#2203).
   expect(await repository.staleStoredMetadata('2026-12-10T00:00:00.000Z', 10)).toEqual([]);
   expect((await repository.staleStoredMetadata('2026-12-20T00:00:00.000Z', 10)).sort()).toEqual(['abcdefghij0', 'abcdefghij1']);
   expect(await repository.staleStoredMetadata('2026-12-20T00:00:00.000Z', 1)).toHaveLength(1);
   expect(await repository.clearExpiredMetadata('2026-12-10T00:00:00.000Z')).toBe(0);
   const checked = await repository.facts(1, 'owner');
-  expect(checked!.videos.map(video => [video.youtubeChannelId, video.youtubeEmbeddable, video.youtubePrivacyStatus, video.youtubeMissing]))
-    .toEqual([['UCowner', true, 'public', false], [null, null, 'missing', true]]);
+  expect(checked!.videos.map(video => [video.youtubeChannelId, video.youtubeEmbeddable, video.youtubePrivacyStatus, video.youtubeMissing, video.youtubeMadeForKids]))
+    .toEqual([['UCowner', true, 'public', false, true], [null, null, 'missing', true, null]]);
+  expect((await repository.videoFacts('owner', [10])).videos[0]!.youtubeMadeForKids).toBe(true);
   expect((await repository.videoFacts('owner', [10, 11, 99])).videos).toHaveLength(2);
   expect((await repository.videoFacts('other', [10])).videos).toHaveLength(0);
 

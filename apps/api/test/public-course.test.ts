@@ -13,7 +13,7 @@ import { fetchYoutubePublicationMetadata } from '../src/integrations/youtube-pub
 
 const video = (over: Partial<PublicCourseVideoFacts> = {}): PublicCourseVideoFacts => ({
   videoId: 1, sourceType: 'youtube', status: 'completed', youtubeVideoId: 'abcdefghijk', youtubeChannelId: 'UCowner',
-  youtubeEmbeddable: true, youtubePrivacyStatus: 'public', youtubeMissing: false, ...over,
+  youtubeEmbeddable: true, youtubePrivacyStatus: 'public', youtubeMadeForKids: false, youtubeMissing: false, ...over,
 });
 const facts = (over: Partial<Parameters<typeof publicCourseFailures>[0]> = {}) => ({
   managedByLms: false, nativeAccessDisabled: false, description: 'A course', videos: [video()],
@@ -59,12 +59,15 @@ describe('public course rules (#2175)', () => {
         video({ videoId: 5, youtubeMissing: true, youtubePrivacyStatus: 'missing', youtubeEmbeddable: null }),
         video({ videoId: 6, youtubeEmbeddable: false }),
         video({ videoId: 7, youtubeChannelId: 'UCblocked' }),
+        video({ videoId: 8, youtubeMadeForKids: true }),
+        video({ videoId: 9, youtubeMadeForKids: null }),
       ],
     }));
     expect(failures).toEqual([
       { code: 'PUBLISHER_NOT_ALLOWED' }, { code: 'LMS_MANAGED' }, { code: 'DESCRIPTION_REQUIRED' },
-      { code: 'NOT_YOUTUBE', videoIds: [1] }, { code: 'NOT_READY', videoIds: [2] }, { code: 'METADATA_UNCHECKED', videoIds: [3] },
+      { code: 'NOT_YOUTUBE', videoIds: [1] }, { code: 'NOT_READY', videoIds: [2] }, { code: 'METADATA_UNCHECKED', videoIds: [3, 9] },
       { code: 'NOT_PUBLIC_ON_YOUTUBE', videoIds: [4, 5] }, { code: 'NOT_EMBEDDABLE', videoIds: [6] }, { code: 'CHANNEL_OPTED_OUT', videoIds: [7] },
+      { code: 'MADE_FOR_KIDS', videoIds: [8] },
     ]);
     expect(publicCourseFailures(facts({ videos: [] }))).toEqual([{ code: 'NO_VIDEOS' }]);
   });
