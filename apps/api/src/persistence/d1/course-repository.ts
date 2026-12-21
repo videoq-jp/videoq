@@ -40,7 +40,7 @@ import {
   videoCourseMemberships,
   mcpIdempotencyRecords as records,
 } from "../../db/schema/sqlite";
-import { mapVideoListRow } from "../../repositories/video-mapping";
+import { mapVideoListRow } from "../video-mapping";
 import { toUtcIso } from "../../shared/datetime";
 import type { Bindings } from "../../types/bindings";
 import type {

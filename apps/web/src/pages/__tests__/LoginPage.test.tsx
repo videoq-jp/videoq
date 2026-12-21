@@ -7,6 +7,7 @@ afterEach(() => globalThis.__setMockSearchParams(''));
 it('requests a link and shows email instructions without asking for a password', async () => {
   vi.mocked(apiClient.requestMagicLink).mockResolvedValue(undefined);
   render(<LoginPage />);
+  // eslint-disable-next-line no-restricted-syntax -- a password input has no ARIA role, so no role query can find it
   expect(document.querySelector('input[type=password]')).toBeNull();
   fireEvent.change(screen.getByLabelText(/auth.fields.email.label/), { target: { value: 'owner@example.test' } });
   fireEvent.click(screen.getByRole('button', { name: 'auth.magicLink.submit' }));

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { ChatMessageBubble } from '@/components/chat/ChatMessageBubble'
 import type { Message } from '@/hooks/useChatMessages'
 
@@ -30,7 +30,7 @@ describe('chat feedback controls', () => {
   it('offers optional reasons after a bad rating and sends the chosen one', () => {
     const onFeedback = renderBubble({ feedback: 'bad', feedbackReason: 'other' })
     const group = screen.getByRole('group', { name: 'chat.feedbackReasonLabel' })
-    expect(group.querySelectorAll('button')).toHaveLength(4)
+    expect(within(group).getAllByRole('button')).toHaveLength(4)
     expect(screen.getByRole('button', { name: 'chat.feedbackReasons.other' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'chat.feedbackReasons.incorrect' }))
     expect(onFeedback).toHaveBeenCalledWith(42, 'bad', 'incorrect')

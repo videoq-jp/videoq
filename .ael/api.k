@@ -705,6 +705,8 @@ ael.Component("api_persistence_core") {
             "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
             "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
         ]
+    ] + [
+        ael.Forbid(ref.component("api_repositories")) { per = [ref.decision("persistence_below_repository_facades")] }
     ]
 }
 
@@ -722,6 +724,8 @@ ael.Component("api_persistence_d1") {
             "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
             "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
         ]
+    ] + [
+        ael.Forbid(ref.component("api_repositories")) { per = [ref.decision("persistence_below_repository_facades")] }
     ]
 }
 
@@ -739,6 +743,8 @@ ael.Component("api_persistence_postgres") {
             "api_feature_membership", "api_feature_qa", "api_feature_tags", "api_feature_tasks",
             "api_feature_teaching", "api_feature_videos", "api_feature_worker_internal",
         ]
+    ] + [
+        ael.Forbid(ref.component("api_repositories")) { per = [ref.decision("persistence_below_repository_facades")] }
     ]
 }
 
@@ -831,6 +837,17 @@ ael.Decision("persistence_does_not_depend_on_features") {
     title = "Persistence implementations do not depend on features"
     statement = "Persistence implementations and the persistence factory must not import feature code. Features depend on persistence contracts, and integrations select the implementation."
     rationale = "Inferred from apps/api/README.md, which says source dependencies point inward and services import contracts while integrations select implementations. Unlike the other decisions, ESLint does not enforce it today. Existing violations are waived in .ael/changes/persistence-features-imports.k until the shared helpers move."
+    governs = [
+        ref.component("api_persistence_core"),
+        ref.component("api_persistence_d1"),
+        ref.component("api_persistence_postgres"),
+    ]
+}
+
+ael.Decision("persistence_below_repository_facades") {
+    title = "Persistence implementations do not import repository facades"
+    statement = "Repository facades are pass-throughs over persistence. Persistence implementations and the persistence factory must not import them; helpers they share live in persistence."
+    rationale = "The only such imports were six D1 and PostgreSQL repositories using repositories/video-mapping. Moving it to persistence/video-mapping.ts, with repositories/video-repository.ts re-exporting it, removed them."
     governs = [
         ref.component("api_persistence_core"),
         ref.component("api_persistence_d1"),

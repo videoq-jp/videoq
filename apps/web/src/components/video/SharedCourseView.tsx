@@ -47,9 +47,11 @@ interface SharedCourseViewProps {
   intro?: ReactNode;
   suggestedQuestions?: string[];
   onCitationPlay?: () => void;
+  /** False on public courses, which offer no community Q&A (#2178). */
+  communityQa?: boolean;
 }
 
-export function SharedCourseView({ shareToken, headerAction, intro, suggestedQuestions, onCitationPlay }: SharedCourseViewProps) {
+export function SharedCourseView({ shareToken, headerAction, intro, suggestedQuestions, onCitationPlay, communityQa = true }: SharedCourseViewProps) {
   const { t } = useTranslation();
   const navigate = useI18nNavigate();
   const viewportHeight = useViewerViewport();
@@ -116,7 +118,7 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
     return description?.replace(/^\[videoq-campus-basics-v1\]\s*/, '')
       .replace(/^\S+ sha256:[a-f0-9]{64}$/, '');
   };
-  const learningDetails = <CourseLearningDetails key={shareToken} loading={isLoading} courseId={course?.id} shareSlug={shareToken}
+  const learningDetails = <CourseLearningDetails key={shareToken} loading={isLoading} courseId={course?.id} shareSlug={shareToken} communityQa={communityQa}
     videoId={selectedVideo?.id} videoTitle={selectedVideo?.title} videoDescription={readableDescription(selectedVideo?.description)} courseDescription={readableDescription(course?.description)}
     onVideoPlay={(id, time) => { onCitationPlay?.(); handleVideoPlayFromTime(id, time); revealPlayer(); }} />;
 

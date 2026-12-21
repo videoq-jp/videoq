@@ -21,6 +21,7 @@ import { refreshMaintenanceSchedule } from "../lib/task-scheduler";
 
 import * as workflow from '../features/maintenance/service';
 import { refreshYoutubeDescriptions } from './youtube-description-refresh';
+import { publicCourseService } from './public-courses';
 import { observeOperationalPolicy } from './operational-policy/observe';
 import type { MaintenanceDependencies } from '../features/maintenance/ports';
 const { INVITATION_QUEUED_STALE_MS } = workflow;
@@ -33,7 +34,7 @@ function dependencies(env: Bindings): MaintenanceDependencies {
   return {
     get paused() { return applicationTrafficPaused(env); },
     recoverTasks: () => processExternalTasks(env, { limit: 50, arm: false }),
-    maintainScenes: () => maintainSceneIndex(env), maintainVisuals: () => maintainVisualObjects(env),
+    maintainScenes: options => maintainSceneIndex(env, options), maintainVisuals: () => maintainVisualObjects(env),
     reconcileUploads: () => reconcileAbandonedUploads(env),
     failInvitations: (now, grace) => failInvitationsWithoutLiveDelivery(env, now, grace),
     observePolicy: now => observeOperationalPolicy(env, now),
@@ -41,6 +42,12 @@ function dependencies(env: Bindings): MaintenanceDependencies {
     pruneIdempotency: () => pruneMcpIdempotencyRecords(env), pruneConversations: () => pruneConversations(env),
     pruneCredentials: () => pruneLtiCredentials(env), pruneAudit: now => pruneLtiAudit(env, now),
     refreshYoutubeDescriptions: now => refreshYoutubeDescriptions(env, now),
+    recheckPublicCourses: async () => {
+      const service = await publicCourseService(env);
+      // Expire verifications first so the re-check computes tiers without them (#2202).
+      const expired = await service.expireChannelVerifications();
+      return { ...await service.recheckPublished(), ...expired };
+    },
     refresh: progressed => refreshMaintenanceSchedule(env, progressed),
     report: (event, results, failed) => { const message = JSON.stringify({ event, ...results }); if (failed) console.error(message); else console.log(message); },
   };

@@ -21,7 +21,7 @@ function security(response, path, origins) {
   const csp = response.headers.get('content-security-policy');
   assert.match(csp, /script-src 'self';/);
   assert.match(csp, /frame-ancestors 'none';/);
-  assert.match(csp, /frame-src https:\/\/www.youtube.com;/);
+  assert.match(csp, /frame-src https:\/\/www.youtube.com https:\/\/www.youtube-nocookie.com;/);
   assert.doesNotMatch(csp, /\$|undefined|\r|\n/);
   for (const directive of ['img', 'media', 'connect']) {
     const value = csp.split(';').find(part => part.trim().startsWith(`${directive}-src `));

@@ -70,13 +70,12 @@ describe('Select', () => {
     const user = userEvent.setup()
     render(<DialogSelectHarness />)
 
-    const dialog = document.querySelector('dialog')
-    expect(dialog).toBeTruthy()
+    const dialog = screen.getByRole('dialog')
 
     await user.click(screen.getByRole('combobox', { name: 'ordering' }))
 
     const older = await screen.findByRole('option', { name: '古い順' })
-    expect(dialog?.contains(older)).toBe(true)
+    expect(dialog).toContainElement(older)
     expect(screen.getByRole('option', { name: 'タイトル順' })).toBeInTheDocument()
   })
 })

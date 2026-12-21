@@ -11,6 +11,7 @@ import {
 } from "./routers/courses";
 import { tagsRouter } from "./routers/tags";
 import { videosRouter } from "./routers/videos";
+import { publicCoursesRouter } from "./routers/public-courses";
 
 export const appRouter = t.router({
   qa: qaRouter,
@@ -21,6 +22,7 @@ export const appRouter = t.router({
   courses: coursesRouter,
   courseMemberships: courseMembershipsRouter,
   memberships: membershipsRouter,
+  publicCourses: publicCoursesRouter,
   tags: tagsRouter,
   videos: videosRouter,
 });

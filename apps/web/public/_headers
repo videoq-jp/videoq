@@ -15,7 +15,7 @@
 # style-src の 'unsafe-inline' は Radix / Tailwind が実行時に差し込む
 # インラインスタイルに必要。外すとダイアログとポップオーバーが壊れる。
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://img.youtube.com; media-src 'self' blob: https://*.r2.cloudflarestorage.com; frame-src https://www.youtube.com; connect-src 'self' https://*.r2.cloudflarestorage.com
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://img.youtube.com; media-src 'self' blob: https://*.r2.cloudflarestorage.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' https://*.r2.cloudflarestorage.com
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
