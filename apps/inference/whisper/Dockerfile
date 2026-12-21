@@ -18,7 +18,7 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
 RUN test ! -e "/tmp/ffmpeg-${FFMPEG_VERSION}/libavformat/rtsp.o"
 RUN cd "/tmp/ffmpeg-${FFMPEG_VERSION}" && for o in libavfilter/f_drawgraph.o libavfilter/vf_v360.o libavfilter/vf_stereo3d.o libavfilter/avf_showfreqs.o libavfilter/avf_showvolume.o libavfilter/vf_removelogo.o libavfilter/vf_waveform.o libavfilter/af_headphone.o libavfilter/vf_dctdnoiz.o; do test -e "${o%.o}.c" && test ! -e "$o" || exit 1; done
 
-FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS dependencies
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
