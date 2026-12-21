@@ -10,6 +10,8 @@ const PUBLIC_AUTH_PATHS = [
   '/teaching/connect',
   '/moodle/manage',
   '/share',
+  // Public courses (#2178): anyone may view and ask without signing in.
+  '/c',
   '/course-invitations',
   '/try',
   '/pricing',

@@ -23,10 +23,12 @@ describe('LandingPage', () => {
     document.body.append(host)
     try {
       await import('@/public-document')
-      const options = host.querySelectorAll<HTMLButtonElement>('[data-public-use]')
+      const options = within(host).getAllByRole('button', { name: /^landing\.uses\..*\.label$/ })
       for (const option of options) {
+        // eslint-disable-next-line no-restricted-syntax -- a user clicks the label text inside the button; the click must bubble from the inner span
         fireEvent.click(option.querySelector('span')!)
         expect(option).toHaveAttribute('aria-pressed', 'true')
+        // eslint-disable-next-line no-restricted-syntax -- the audience panels are unnamed, role-less containers toggled with `hidden`; the static-document script owns this data attribute
         const visible = [...host.querySelectorAll<HTMLElement>('[data-public-use-panel]')].filter(panel => !panel.hidden)
         expect(visible).toHaveLength(1)
         expect(visible[0].dataset.publicUsePanel).toBe(option.dataset.publicUse)

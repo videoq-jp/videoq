@@ -38,7 +38,7 @@ import {
   nativeCourseReadableBy,
 } from "./course-authority";
 import { toUtcIso } from "../../shared/datetime";
-import { mapVideoListRow } from "../../repositories/video-mapping";
+import { mapVideoListRow } from "../video-mapping";
 import { videoTagsJson, visualProcessing } from "./video-read-repository";
 import type { Bindings } from "../../types/bindings";
 import {

@@ -21,6 +21,7 @@ import { refreshMaintenanceSchedule } from "../lib/task-scheduler";
 
 import * as workflow from '../features/maintenance/service';
 import { refreshYoutubeDescriptions } from './youtube-description-refresh';
+import { publicCourseService } from './public-courses';
 import { observeOperationalPolicy } from './operational-policy/observe';
 import type { MaintenanceDependencies } from '../features/maintenance/ports';
 const { INVITATION_QUEUED_STALE_MS } = workflow;
@@ -41,6 +42,7 @@ function dependencies(env: Bindings): MaintenanceDependencies {
     pruneIdempotency: () => pruneMcpIdempotencyRecords(env), pruneConversations: () => pruneConversations(env),
     pruneCredentials: () => pruneLtiCredentials(env), pruneAudit: now => pruneLtiAudit(env, now),
     refreshYoutubeDescriptions: now => refreshYoutubeDescriptions(env, now),
+    recheckPublicCourses: async () => (await publicCourseService(env)).recheckPublished(),
     refresh: progressed => refreshMaintenanceSchedule(env, progressed),
     report: (event, results, failed) => { const message = JSON.stringify({ event, ...results }); if (failed) console.error(message); else console.log(message); },
   };

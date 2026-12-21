@@ -60,6 +60,14 @@
     "./youtube": {
       "types": "./src/youtube.ts",
       "default": "./src/youtube.ts"
+    },
+    "./youtube-import": {
+      "types": "./src/youtube-import.ts",
+      "default": "./src/youtube-import.ts"
+    },
+    "./public-course": {
+      "types": "./src/public-course.ts",
+      "default": "./src/public-course.ts"
     }
   },
   "scripts": {

@@ -4,6 +4,7 @@ import { Link } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { UtilityLink } from '@/components/ui/utility-link';
+import { NotificationBanner, NotificationBannerBody } from '@/components/ui/notification-banner';
 
 export type LegalPageId = 'terms' | 'privacy' | 'refund' | 'scta';
 
@@ -18,6 +19,9 @@ const ARTICLE_SECTIONS: Record<Exclude<LegalPageId, 'scta'>, readonly string[]> 
     'data',
     'liability',
     'changes',
+    'minors',
+    'antisocial',
+    'law',
     'contact',
   ],
   privacy: [
@@ -73,6 +77,17 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
         title={t(`legal.${page}.title`)}
         description={t(`legal.${page}.updated`)}
       />
+
+      {page === 'terms' && (
+        <>
+          <p className="mb-6 text-std-16N-170 text-solid-gray-700">{t('legal.terms.effective')}</p>
+          <NotificationBanner bannerStyle="standard" type="info1" title={t('legal.terms.notice.title')} headingLevel="h2" className="mb-10">
+            <NotificationBannerBody>
+              <p className="whitespace-pre-line">{withLinks(t('legal.terms.notice.body'))}</p>
+            </NotificationBannerBody>
+          </NotificationBanner>
+        </>
+      )}
 
       {page === 'scta' ? (
         <dl className="divide-y divide-solid-gray-200 border-y border-solid-gray-420">

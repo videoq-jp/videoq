@@ -96,6 +96,11 @@ export interface ChatGenerationDependencies<Ledger, Signal extends CancellationS
   context(input: ChatContextInput): Promise<GroupChatContext | null>;
   checkedLtiSubject(subject: LtiDataSubject): LtiDataSubject;
   reserve(userId: string): Promise<AiAnswerReservationResult>;
+  /**
+   * Public-course answers are paid by VideoQ, not the owner (#2177): enforce the per-course
+   * and operator-wide daily caps and return a reservation whose release is a no-op.
+   */
+  reservePublic(courseId: number, ownerUserId: string): Promise<{ reservation: AiAnswerReservation } | { exceeded: 'course' | 'global' } | { paused: true }>;
   /** Best effort adapters report failures without replacing the answer outcome. */
   release(reservation: AiAnswerReservation): Promise<void>;
   createLog(

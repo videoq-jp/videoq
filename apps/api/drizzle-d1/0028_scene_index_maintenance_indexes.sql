@@ -1,0 +1,2 @@
+CREATE INDEX `scenes_vector_idx` ON `scenes` (`vector_id`,`dimensions`,`revision`);--> statement-breakpoint
+CREATE INDEX `scene_index_tasks_live_upsert_idx` ON `scene_index_tasks` (`dimensions`) WHERE operation='upsert' AND completed_at IS NOT NULL AND last_error_code<>'SUPERSEDED';

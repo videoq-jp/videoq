@@ -35,11 +35,12 @@ from worker_python.use_cases.transcription import (
 
 
 def _load_searchapi_key(user_id: str) -> str | None:
-    from worker_python.env import env_str
+    from worker_python.youtube_funding import resolve_transcriptapi_key
 
-    override = env_str("TRANSCRIPTAPI_API_KEY")
-    if override:
-        return override
+    return resolve_transcriptapi_key(lambda: _load_saved_user_key(user_id))
+
+
+def _load_saved_user_key(user_id: str) -> str | None:
     with db_connection() as conn:
         row = conn.execute(
             "SELECT searchapi_api_key_encrypted FROM users WHERE id = %s",
@@ -114,7 +115,10 @@ def transcribe_video(video_id: int, *, job_id: str | None = None, retry_generati
                 detail = "unlimited" if limit is None else f"{limit} seconds"
                 raise ProcessingQuotaExceededError(f"Processing quota exceeded (limit: {detail})")
 
-        return run_transcription(video, searchapi_key=searchapi_key, reserve_processing=reserve_processing)
+        from worker_python.youtube_funding import postgres_cache
+        youtube_cache = postgres_cache() if video.source_type == "youtube" else None
+        return run_transcription(video, searchapi_key=searchapi_key, reserve_processing=reserve_processing,
+                                 youtube_cache=youtube_cache)
 
     def start_segmented(video):
         from worker_python.tasks.segmented_transcription import start_uploaded_transcription
