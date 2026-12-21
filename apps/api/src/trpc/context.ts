@@ -13,6 +13,7 @@ import { billingHandlers } from "./handlers/billing";
 import { chatHandlers } from "./handlers/chat";
 import { courseHandlers } from "./handlers/courses";
 import { mediaLibraryHandlers } from "./handlers/media-library";
+import { publicCourseHandlers } from "./handlers/public-courses";
 import { createRpcCaller } from "./handlers/shared";
 
 /** Authenticate once and bind the request-scoped service adapters used by tRPC. */
@@ -36,6 +37,7 @@ export async function createTrpcContext(c: Context<AppEnv>): Promise<TrpcContext
     ...courseHandlers(c, userId),
     ...qaHandlers(c, userId),
     ...mediaLibraryHandlers(c, userId),
+    ...publicCourseHandlers(c, userId),
   } satisfies ProcedureHandlers;
 
   return {
@@ -50,7 +52,7 @@ export async function createTrpcContext(c: Context<AppEnv>): Promise<TrpcContext
     },
     call: createRpcCaller(handlers, (name) => {
       if (name.startsWith("billing.")) requireFeature(c.env, "billing");
-      if (["videos.createYoutube", "videos.retryYoutube", "account.searchApiKeyStatus", "account.saveSearchApiKey", "account.deleteSearchApiKey"].includes(name)) requireFeature(c.env, "youtube");
+      if (["videos.createYoutube", "videos.retryYoutube", "account.searchApiKeyStatus", "account.youtubeImportStatus", "account.youtubeChannels", "account.removeYoutubeChannel", "account.optOutYoutubeChannel", "account.saveSearchApiKey", "account.deleteSearchApiKey"].includes(name)) requireFeature(c.env, "youtube");
     }),
   };
 }

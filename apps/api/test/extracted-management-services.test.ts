@@ -48,6 +48,9 @@ function videoFixture() {
       .fn<VideoManagementDependencies["validateTranscript"]>()
       .mockReturnValue(null),
     requireYoutube: vi.fn<VideoManagementDependencies["requireYoutube"]>(),
+    admitYoutubeImport: vi
+      .fn<VideoManagementDependencies["admitYoutubeImport"]>()
+      .mockResolvedValue({ admitted: true, release: async () => undefined }),
     storageBytes: vi
       .fn<VideoManagementDependencies["storageBytes"]>()
       .mockResolvedValue(4096),
@@ -157,6 +160,57 @@ describe("video management workflows", () => {
     ).toEqual({ idempotencyConflict: true });
     expect(deps.dispatch).not.toHaveBeenCalled();
     expect(deps.detail).not.toHaveBeenCalled();
+  });
+
+  describe("YouTube import allowance (#2174)", () => {
+    const input = { youtube_url: "https://youtu.be/abcdefghijk", title: "title", description: "" };
+
+    it("creates nothing when the allowance refuses the import", async () => {
+      const { deps, service } = videoFixture();
+      deps.admitYoutubeImport.mockResolvedValue({ admitted: false, reason: "user_limit" });
+      expect(await service.createUserYoutubeVideo("owner", input)).toEqual({ youtubeImportRefused: "user_limit" });
+      expect(deps.admitYoutubeImport).toHaveBeenCalledWith("owner", "abcdefghijk");
+      expect(deps.createYoutube).not.toHaveBeenCalled();
+      expect(deps.dispatch).not.toHaveBeenCalled();
+    });
+
+    it("admits before writing and keeps the admission for a new video", async () => {
+      const { deps, service } = videoFixture();
+      const release = vi.fn(async () => undefined);
+      deps.admitYoutubeImport.mockResolvedValue({ admitted: true, release });
+      await service.createUserYoutubeVideo("owner", input);
+      expect(deps.admitYoutubeImport.mock.invocationCallOrder[0]).toBeLessThan(deps.createYoutube.mock.invocationCallOrder[0]);
+      expect(release).not.toHaveBeenCalled();
+    });
+
+    it("does not consume another import for a recorded replay", async () => {
+      const { deps, service } = videoFixture();
+      deps.youtubeCreationRecorded.mockResolvedValue(true);
+      deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: null, reused: true } as never);
+      await service.createUserYoutubeVideo("owner", input, { key: "replay-key-123", requestHash: "hash" } as never);
+      expect(deps.admitYoutubeImport).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["an idempotency conflict", async (deps: ReturnType<typeof videoFixture>["deps"]) => deps.createYoutube.mockResolvedValue({ idempotencyConflict: true })],
+      ["a concurrent replay", async (deps: ReturnType<typeof videoFixture>["deps"]) => deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: null, reused: true } as never)],
+    ])("returns the admission after %s", async (_label, arrange) => {
+      const { deps, service } = videoFixture();
+      const release = vi.fn(async () => undefined);
+      deps.admitYoutubeImport.mockResolvedValue({ admitted: true, release });
+      await arrange(deps);
+      await service.createUserYoutubeVideo("owner", input);
+      expect(release).toHaveBeenCalledOnce();
+    });
+
+    it("returns the admission when the write fails", async () => {
+      const { deps, service } = videoFixture();
+      const release = vi.fn(async () => undefined);
+      deps.admitYoutubeImport.mockResolvedValue({ admitted: true, release });
+      deps.createYoutube.mockRejectedValue(new Error("write failed"));
+      await expect(service.createUserYoutubeVideo("owner", input)).rejects.toThrow("write failed");
+      expect(release).toHaveBeenCalledOnce();
+    });
   });
 
   it("does not reveal transcript validation details for an unowned video", async () => {
@@ -312,6 +366,18 @@ it('imports a new YouTube description before dispatching captions and skips idem
   deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: '', reused: true });
   await service.createUserYoutubeVideo('owner', input);
   expect(deps.importYoutubeDescription).toHaveBeenCalledTimes(1);
+});
+
+it('looks up publication metadata, including Made for Kids, for new YouTube imports only (#2204)', async () => {
+  const { deps } = videoFixture();
+  const recordYoutubeMetadata = vi.fn(async () => undefined);
+  const withMetadata = createVideoManagementService({ ...deps, recordYoutubeMetadata });
+  const input = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: '' };
+  await withMetadata.createUserYoutubeVideo('owner', input);
+  expect(recordYoutubeMetadata).toHaveBeenCalledWith('abcdefghijk');
+  deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: '', reused: true });
+  await withMetadata.createUserYoutubeVideo('owner', input);
+  expect(recordYoutubeMetadata).toHaveBeenCalledTimes(1);
 });
 
 const youtube = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture' };

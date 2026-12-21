@@ -57,6 +57,8 @@ describe('uploadErrorMessage', () => {
       .toEqual({ key: 'videos.upload.validation.fileTooLarge', params: { max_size_mb: 500 } });
     expect(uploadErrorMessage({ kind: 'validation', failure: 'no_file' })).toEqual({ key: 'videos.upload.validation.noFile', params: {} });
     expect(uploadErrorMessage({ kind: 'quota', limit: 'storage' }).key).toBe('videos.upload.validation.storageLimitExceeded');
+    expect(uploadErrorMessage({ kind: 'quota', limit: 'youtube_imports' }).key).toBe('videos.upload.validation.youtubeImportLimitExceeded');
+    expect(uploadErrorMessage({ kind: 'quota', limit: 'youtube_paused' }).key).toBe('videos.upload.validation.youtubeImportPaused');
     expect(uploadErrorMessage({ kind: 'server_file_too_large', params: { max_size_mb: 1 } }))
       .toEqual({ key: 'videos.upload.validation.fileTooLarge', params: { max_size_mb: 1 } });
     expect(uploadErrorMessage({ kind: 'compression', failure: 'noSpace' }).key).toBe('videos.upload.compression.noSpace');

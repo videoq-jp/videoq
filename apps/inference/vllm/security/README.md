@@ -240,3 +240,29 @@ FFmpeg9.1 audio wheel remains subject to its own scan and guard proof. Missing
 proof, different paths/version/PURL, another CVE or the 2026-12-10 expiry blocks
 acceptance. This is physical exclusion in the reviewed serving namespace, not a
 claim that the upstream image is patched or that all filters are unused.
+
+## 2026-12-21 review and orjson risk acceptance
+
+Run 50743866707 (main `e95e2a37d`) failed with 273 unassessed findings for the
+unchanged image (263 image, 10 audio). They are handled as follows; every
+addition lapses with this policy at `2026-12-30T04:54:46Z`, and the image
+update remains tracked in #1806.
+
+| Findings | Count | Handling |
+|---|---|---|
+| `linux-libc-dev` Linux CNA records | 233 | Added to the `kernel-headers` group. All are PUBLISHED Linux CNA records pinned at CVEProject `43c0f5c1` (`kernel-cve-review.json`, `additionalReview20261221`); no affected file is an exported UAPI header in the exact inventory. The four `include/linux/{tcp,net,bpf,btf}.h` name collisions change kernel-internal structures absent from the v6.8 UAPI headers. |
+| FFmpeg 8.1.1 / Go modules in masked native directories | 10 / 5 | Added to the existing `masked-native` groups; locations are unchanged and remain masked. |
+| FFmpeg 9.1 in the audio overlay | 10 | `audioAssessments`: all are libavfilter video or visualization filters; the audio path never builds a filter graph from request data. |
+| dbus, shadow (`login`/`passwd`), glibc | 6 / 2 / 4 | `unused-tools`: no D-Bus bus, no account management tools, no setuid execution under `no_new_privs`. |
+| orjson 3.13.0 | 3 | `riskAccepted`, not `not_affected` (see below). |
+
+`riskAcceptances` records an explicit owner decision to accept a reachable
+finding for a short period. Embedding responses are serialized with
+`orjson.dumps` (`vllm/entrypoints/serve/utils/api_utils.py`), so
+request-derived data can reach CVE-2026-120506 and CVE-2026-111186, and no
+fixed orjson release exists. The evaluator accepts an entry only for an exact
+CVE/package/version/PURL tuple, only for `orjson`, only with an owner decision
+and a tracking issue, and only while it is valid: at most 14 days and never
+past the policy expiry. Accepted findings are reported separately as
+`riskAccepted`, never as `accepted`. Replace it with a hash-locked
+`runtime-overlay` of a fixed orjson or an image update; see #2230.

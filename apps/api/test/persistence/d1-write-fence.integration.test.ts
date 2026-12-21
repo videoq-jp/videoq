@@ -26,7 +26,7 @@ describe('D1 row-write fence with actual migrations',()=>{
    expect((await releaseD1WriteFence(f.connection,plan)).state).toBe('open');await old.run();expect(await db.prepare("SELECT name FROM users WHERE id='fence-user'").first('name')).toBe('old invocation');
    expect((await releaseD1WriteFence(f.connection,plan)).state).toBe('open');
   }finally{await f.dispose();}
- });
+ },20_000);
  it('resumes interrupted install/release without treating a partial fence as complete',async()=>{
   const f=await fixture();try{
    const plan=await prepareD1WriteFence(f.connection,f.tables,operation());let calls=0;
@@ -35,7 +35,7 @@ describe('D1 row-write fence with actual migrations',()=>{
    expect((await installD1WriteFence(f.connection,plan)).state).toBe('fenced');calls=0;await expect(releaseD1WriteFence(flaky,plan)).rejects.toThrow('synthetic interrupted batch');expect((await inspectD1WriteFence(f.connection,plan)).state).toBe('partial');
    expect((await releaseD1WriteFence(f.connection,plan)).state).toBe('open');
   }finally{await f.dispose();}
- });
+ },20_000);
  // Full migrations plus repeated fence inspection perform real workerd I/O.
  it('rejects missing tables, schema drift, wrong identity and conflicting operations before changing schema',async()=>{
   const f=await fixture();try{

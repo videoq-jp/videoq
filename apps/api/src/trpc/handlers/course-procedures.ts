@@ -1,3 +1,4 @@
+import { publicSlugFromAccessToken } from '@videoq/domain/public-course';
 import type { UseCaseBus } from '../../application/use-case-bus';
 import type { createCourseService } from '../../features/courses/service';
 import { rpcError, type HandlersFor } from './shared';
@@ -8,6 +9,8 @@ export function createCourseProcedures(options: {
   userId: () => string;
   beforeShared?: () => Promise<void>;
   afterShared?: () => Promise<void>;
+  /** Public course view (#2178); absent where public courses do not exist. */
+  publicCourse?: (slug: string) => Promise<{ course: Awaited<ReturnType<ReturnType<typeof createCourseService>['getCourse']>> & object } | null>;
 }): HandlersFor<'courses'> {
   const { useCases, userId } = options;
   return {
@@ -23,6 +26,14 @@ export function createCourseProcedures(options: {
     },
     'courses.shared': async ({ slug }) => {
       await options.beforeShared?.();
+      const publicSlug = publicSlugFromAccessToken(slug);
+      if (publicSlug !== null) {
+        // Public courses share the viewer; the token never resolves a share link (#2178).
+        const view = options.publicCourse ? await options.publicCourse(publicSlug) : null;
+        if (!view) return rpcError('NOT_FOUND', 'Public course not found');
+        await options.afterShared?.();
+        return view.course;
+      }
       const course = await (await useCases()).execute('getSharedCourse', slug);
       if (!course) return rpcError('NOT_FOUND', 'Share link not found');
       await options.afterShared?.();

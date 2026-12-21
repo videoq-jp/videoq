@@ -8,6 +8,25 @@ describe('LegalPage', () => {
     expect(screen.getByRole('heading', { name: 'legal.terms.sections.payment.title' })).toBeInTheDocument()
   })
 
+  it('shows the revision notice and effective date only on the terms page', () => {
+    const { unmount } = render(<LegalPage page="terms" />)
+    expect(screen.getByRole('heading', { name: /legal\.terms\.notice\.title/ })).toBeInTheDocument()
+    expect(screen.getByText('legal.terms.notice.body')).toBeInTheDocument()
+    expect(screen.getByText('legal.terms.effective')).toBeInTheDocument()
+    unmount()
+    render(<LegalPage page="privacy" />)
+    expect(screen.queryByText('legal.terms.notice.body')).not.toBeInTheDocument()
+  })
+
+  it('states the January 4, 2027 effective date and the added sections in both locales', async () => {
+    for (const [locale, date] of [['ja', '2027年1月4日'], ['en', 'January 4, 2027']]) {
+      const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
+      expect(copy.legal.terms.effective).toContain(date)
+      expect(copy.legal.terms.notice.body).toContain(date)
+      for (const n of ['10', '11', '12', '13']) expect(copy.legal.terms.notice.body).toContain(n)
+    }
+  })
+
   it('renders the Specified Commercial Transactions notice as a definition list', () => {
     render(<LegalPage page="scta" />)
     expect(screen.getByRole('heading', { name: 'legal.scta.title' })).toBeInTheDocument()
@@ -24,6 +43,17 @@ describe('LegalPage', () => {
       const text = JSON.stringify(copy.legal[page].sections)
       expect(text).toContain('YouTube API Services')
       expect(text).toContain(url)
+    }
+  })
+
+  it('states Google revocation, Limited Use and the 30-day limit for channel verification in both locales (#2205)', async () => {
+    for (const locale of ['ja', 'en']) {
+      const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
+      const body: string = copy.legal.privacy.sections.googleData.body
+      expect(body).toContain('https://security.google.com/settings/security/permissions')
+      expect(body).toContain('https://developers.google.com/terms/api-services-user-data-policy')
+      expect(body).toContain('Limited Use')
+      expect(body).toContain('30')
     }
   })
 })

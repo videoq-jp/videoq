@@ -34,8 +34,10 @@ export async function mapVideoListRow(
     source_url: (r.source_url as string) || null,
     youtube_video_id: youtubeId,
     youtube_embed_url: youtubeId
-      ? `https://www.youtube.com/embed/${youtubeId}`
+      ? `https://www.youtube-nocookie.com/embed/${youtubeId}`
       : null,
+    // Unknown (null) until the YouTube Data API has been asked (#2204).
+    ...(r.youtube_made_for_kids !== undefined ? { youtube_made_for_kids: r.youtube_made_for_kids === null ? null : Boolean(r.youtube_made_for_kids) } : {}),
     tags: videoTagSchema.array().parse(JSON.parse(r.tags as string)),
   };
 }

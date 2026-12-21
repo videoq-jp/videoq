@@ -454,6 +454,14 @@ recovered by scheduled outbox maintenance.
 
 Users save their own TranscriptAPI key in Settings. A deployment-wide
 `TRANSCRIPTAPI_API_KEY` overrides the saved key in both persistence modes.
+
+`YOUTUBE_IMPORT_FUNDING=operator` (#2174) makes VideoQ pay TranscriptAPI: the
+worker uses `TRANSCRIPTAPI_API_KEY` only, never reads a saved user key, and reuses
+captions cached by YouTube video ID for 30 days (`youtube_transcript_cache`).
+Without the key, imports fail as the retryable `YOUTUBE_PROVIDER_UNAVAILABLE`.
+Set the same value on the API Worker, which enforces the monthly import
+allowance. Any other value keeps the behavior above. See
+`docs/operations/transcriptapi-operator-funding.md` for the switch-over.
 Optional `TRANSCRIPTAPI_BASE_URL` (default `https://transcriptapi.com/api/v2`)
 and `TRANSCRIPTAPI_TIMEOUT_SECONDS` (default `60`) configure worker requests.
 

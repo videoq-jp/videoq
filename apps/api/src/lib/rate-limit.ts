@@ -1,3 +1,4 @@
+import { publicSlugFromAccessToken } from "@videoq/domain/public-course";
 import { consumptionRetryAfter, consumptionTime, consumptionEntries, refundReservation, validateRateLimit, pruneExpiredHistory, type RateLimitEntry } from './rate-limit-history';
 export { pruneExpiredHistory } from './rate-limit-history';
 import type { Context } from "hono";
@@ -174,7 +175,7 @@ export function chatThrottleChecks(
   userId: string | null | undefined,
   shareSlug: string | null | undefined,
 ): ThrottleCheck[] {
-  return chatThrottlePolicy(userId, !!shareSlug, shareSlug === PUBLIC_DEMO_SHARE_SLUG, clientIp(c));
+  return chatThrottlePolicy(userId, !!shareSlug, shareSlug === PUBLIC_DEMO_SHARE_SLUG, clientIp(c), publicSlugFromAccessToken(shareSlug) !== null);
 }
 
 /** レート制限超過を共通エラー形式で返す。 */

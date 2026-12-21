@@ -239,7 +239,7 @@ def initialize(args):
         }}
     }}
     handle {{
-        reverse_proxy web:80
+        reverse_proxy web:8080
     }}
 }}
 {storage_url} {{

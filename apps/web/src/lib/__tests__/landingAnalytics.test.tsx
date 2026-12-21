@@ -1,4 +1,6 @@
+import { renderHook } from '@testing-library/react';
 import { completeSignupTracking, getLandingAcquisition, getLandingAudience, startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics';
+import { embedMustNotTrack, usePauseTrackingForKids } from '@/lib/video/kidsTracking';
 
 const originalLocation = window.location;
 
@@ -34,6 +36,28 @@ describe('landing funnel measurement', () => {
     expect(init.referrerPolicy).toBe('no-referrer');
     expect(JSON.stringify(send.mock.calls)).not.toContain('private-value');
     expect(JSON.stringify(sessionStorage)).not.toContain('private-value');
+  });
+
+  it('pauses while a Made for Kids or unchecked YouTube player is shown (#2204)', () => {
+    startLandingVisit();
+    send.mockClear();
+    const { rerender, unmount } = renderHook(({ active }) => usePauseTrackingForKids(active), { initialProps: { active: true } });
+    trackLandingEvent('signup_click', 'hero');
+    expect(send).not.toHaveBeenCalled();
+    rerender({ active: false });
+    trackLandingEvent('signup_click', 'hero');
+    expect(send).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it('treats only YouTube embeds known not to be Made for Kids as trackable (#2204)', () => {
+    const embed = 'https://www.youtube-nocookie.com/embed/abcdefghijk';
+    expect(embedMustNotTrack({ youtube_embed_url: embed, youtube_made_for_kids: true })).toBe(true);
+    expect(embedMustNotTrack({ youtube_embed_url: embed, youtube_made_for_kids: null })).toBe(true);
+    expect(embedMustNotTrack({ youtube_embed_url: embed })).toBe(true);
+    expect(embedMustNotTrack({ youtube_embed_url: embed, youtube_made_for_kids: false })).toBe(false);
+    expect(embedMustNotTrack({ youtube_embed_url: null, youtube_made_for_kids: null })).toBe(false);
+    expect(embedMustNotTrack(null)).toBe(false);
   });
 
   it('keeps the fixed ad cohort through same-tab signup without sending URL data', () => {

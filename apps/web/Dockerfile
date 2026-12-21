@@ -1,9 +1,9 @@
 # BEGIN shared OpenSSL security
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS openssl-security-base
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS openssl-security-base
 ARG OPENSSL_SECURITY_REFRESH=2026-12-05
 RUN test -n "$OPENSSL_SECURITY_REFRESH" && apk upgrade --no-cache zlib
 # Keep the stable BusyBox TLS client while using signed official OpenSSL packages.
-RUN apk add --no-cache --upgrade 'busybox=1.37.0-r34' 'busybox-binsh=1.37.0-r34' 'ssl_client=1.37.0-r34'
+RUN apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 RUN apk add --no-cache --upgrade \
     --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
     'libssl3=3.5.10-r0' 'libcrypto3=3.5.10-r0'
@@ -62,10 +62,10 @@ RUN npm run build --workspace @videoq/web
 RUN if [ "$VITE_DEPLOYMENT_EDITION" = onprem ]; then node apps/web/scripts/check-onprem-build.mjs apps/web/dist; fi
 RUN node apps/web/scripts/nginx-headers.mjs /tmp/security-headers.inc.template
 
-FROM nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb AS runtime
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS runtime
 
 # CVE-2026-140044: use the stable repository security revision.
-RUN apk add --no-cache --upgrade 'busybox=1.37.0-r34' 'busybox-binsh=1.37.0-r34' 'ssl_client=1.37.0-r34'
+RUN apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 
 # Refresh the pinned base's Brotli, curl, Expat and libxslt security fixes.
 RUN apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' 'libexpat>=2.10.0-r0' 'libxslt>=1.1.43-r4'
@@ -75,7 +75,7 @@ RUN apk add --no-cache --upgrade \
     'libssl3=3.5.10-r0' 'libcrypto3=3.5.10-r0'
 
 # Keep later edge OpenSSL resolution from changing the stable BusyBox TLS client.
-RUN apk info --exists 'busybox=1.37.0-r34' 'busybox-binsh=1.37.0-r34' 'ssl_client=1.37.0-r34'
+RUN apk info --exists 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /tmp/security-headers.inc.template /etc/nginx/templates/security-headers.inc.template
@@ -85,4 +85,10 @@ ENV VIDEOQ_CSP_STORAGE_ORIGINS=""
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
 COPY LICENSE /usr/share/licenses/videoq/LICENSE
 
-EXPOSE 80
+# Run as the unprivileged nginx user (uid 101) on a non-privileged port. The entrypoint
+# renders templates into conf.d, and nginx needs writable cache and pid locations.
+RUN sed -i -e 's|^pid .*|pid /tmp/nginx.pid;|' -e '/^user /d' /etc/nginx/nginx.conf \
+ && chown -R nginx:nginx /etc/nginx/conf.d /var/cache/nginx
+USER 101
+
+EXPOSE 8080

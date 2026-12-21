@@ -175,6 +175,7 @@ async function readCourseMembers(
       source_type: videos.sourceType,
       source_url: videos.sourceUrl,
       youtube_video_id: videos.youtubeVideoId,
+      youtube_made_for_kids: videos.youtubeMadeForKids,
       tags:
         options.includeTags === false
           ? sql<string>`'[]'`.as("tags")
