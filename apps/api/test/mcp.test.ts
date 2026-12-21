@@ -554,7 +554,7 @@ describe("MCP JSON-RPC", () => {
         return [{
           id: 42, file: null, title: "Lecture", description: "",
           uploaded_at: "2026-09-01T00:00:00.000Z", status: "completed",
-          source_type: "uploaded", source_url: "", youtube_video_id: "", tags: "[]",
+          source_type: "uploaded", source_url: "", youtube_video_id: "", youtube_made_for_kids: null, tags: "[]",
           visual_processing: null,
           error_message: "", transcript_total_chars: 100_000,
         }];
@@ -591,6 +591,7 @@ describe("MCP JSON-RPC", () => {
             source_type: "uploaded",
             source_url: "",
             youtube_video_id: "",
+            youtube_made_for_kids: null,
             error_message: "",
             tags: "[]",
           },

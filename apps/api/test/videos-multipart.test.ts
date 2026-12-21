@@ -96,6 +96,7 @@ beforeEach(() => {
             source_type: "uploaded",
             source_url: "",
             youtube_video_id: "",
+            youtube_made_for_kids: null,
             error_message: "",
             tags: "[]",
           },

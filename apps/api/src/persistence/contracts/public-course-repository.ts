@@ -30,6 +30,8 @@ export type YoutubePublicationMetadata = {
   channelId: string | null;
   embeddable: boolean | null;
   privacyStatus: string | null;
+  /** YouTube "Made for Kids" (#2204); null when unknown. */
+  madeForKids: boolean | null;
 };
 
 /** Public courses (#2175). Owner-scoped methods return null/false for other users' courses. */

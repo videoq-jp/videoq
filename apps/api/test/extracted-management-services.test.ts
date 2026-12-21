@@ -368,6 +368,18 @@ it('imports a new YouTube description before dispatching captions and skips idem
   expect(deps.importYoutubeDescription).toHaveBeenCalledTimes(1);
 });
 
+it('looks up publication metadata, including Made for Kids, for new YouTube imports only (#2204)', async () => {
+  const { deps } = videoFixture();
+  const recordYoutubeMetadata = vi.fn(async () => undefined);
+  const withMetadata = createVideoManagementService({ ...deps, recordYoutubeMetadata });
+  const input = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture', description: '' };
+  await withMetadata.createUserYoutubeVideo('owner', input);
+  expect(recordYoutubeMetadata).toHaveBeenCalledWith('abcdefghijk');
+  deps.createYoutube.mockResolvedValue({ videoId: 3, taskId: null, jobId: '', reused: true });
+  await withMetadata.createUserYoutubeVideo('owner', input);
+  expect(recordYoutubeMetadata).toHaveBeenCalledTimes(1);
+});
+
 const youtube = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Lecture' };
 const idempotency = { action: 'create_youtube_video' as const, key: 'retry-key', requestHash: 'a'.repeat(64) };
 

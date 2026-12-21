@@ -117,7 +117,7 @@ const row = (over: Partial<PublicCourseFactsRow> = {}): PublicCourseFactsRow => 
 function service(repository: PublicCourseRepository, over: Partial<PublicCourseDependencies> = {}) {
   return createPublicCourseService({
     repository, stage: 'allowlist', indexingEnabled: false, verifiedChannels: async () => [], now: () => new Date('2026-12-19T00:00:00Z'),
-    fetchMetadata: vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public' }))),
+    fetchMetadata: vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: false }))),
     ...over,
   });
 }
@@ -125,7 +125,7 @@ function service(repository: PublicCourseRepository, over: Partial<PublicCourseD
 describe('public course service', () => {
   it('refreshes stale metadata, then publishes an eligible course', async () => {
     const repository = fakeRepository(row());
-    const fetchMetadata = vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public' })));
+    const fetchMetadata = vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: false })));
     const result = await service(repository, { fetchMetadata }).publish('owner', 7, 'Intro-AI');
     expect(fetchMetadata).toHaveBeenCalledWith(['abcdefghijk']);
     expect(repository.recordMetadata).toHaveBeenCalled();
@@ -234,13 +234,16 @@ describe('YouTube publication metadata', () => {
   it('reads channel, privacy and embeddable, and marks absent videos missing', async () => {
     const fetcher = vi.fn(async (url: URL) => {
       expect(url.searchParams.get('part')).toBe('snippet,status');
+      expect(url.searchParams.get('fields')).toContain('status/madeForKids');
       return new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [
-        { id: 'abcdefghijk', snippet: { channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: false } },
+        { id: 'abcdefghijk', snippet: { channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: false, madeForKids: true } },
+        { id: 'abcdefghijl', snippet: { channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: true } },
       ] }), { status: 200 });
     });
-    expect(await fetchYoutubePublicationMetadata(['abcdefghijk', 'missing0001'], 'key', fetcher as typeof fetch)).toEqual([
-      { youtubeVideoId: 'abcdefghijk', missing: false, channelId: 'UCowner', embeddable: false, privacyStatus: 'public' },
-      { youtubeVideoId: 'missing0001', missing: true, channelId: null, embeddable: null, privacyStatus: null },
+    expect(await fetchYoutubePublicationMetadata(['abcdefghijk', 'abcdefghijl', 'missing0001'], 'key', fetcher as typeof fetch)).toEqual([
+      { youtubeVideoId: 'abcdefghijk', missing: false, channelId: 'UCowner', embeddable: false, privacyStatus: 'public', madeForKids: true },
+      { youtubeVideoId: 'abcdefghijl', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: null },
+      { youtubeVideoId: 'missing0001', missing: true, channelId: null, embeddable: null, privacyStatus: null, madeForKids: null },
     ]);
   });
 
