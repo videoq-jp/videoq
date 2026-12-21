@@ -118,6 +118,7 @@ const videoListSelect = {
   source_type: videos.sourceType,
   source_url: videos.sourceUrl,
   youtube_video_id: videos.youtubeVideoId,
+  youtube_made_for_kids: videos.youtubeMadeForKids,
   tags: videoTagsJson,
   visual_processing: visualProcessing,
 };
@@ -134,6 +135,7 @@ export const videoDetailSelect = {
   source_type: videos.sourceType,
   source_url: videos.sourceUrl,
   youtube_video_id: videos.youtubeVideoId,
+  youtube_made_for_kids: videos.youtubeMadeForKids,
   error_message: videos.errorMessage,
   tags: videoTagsJson,
   visual_processing: visualProcessing,

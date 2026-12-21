@@ -48,15 +48,19 @@ describe("D1 video service pipeline", () => {
     const idempotency = { action: "create_youtube_video" as const, key: "youtube-retry", requestHash: "a".repeat(64) };
     const body = { youtube_url: "https://www.youtube.com/watch?v=abcdefghijk", title: "YouTube", description: "" };
     env.YOUTUBE_DATA_API_KEY = 'metadata-fixture-key';
-    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [{ id: 'abcdefghijk', snippet: { description: 'YouTube original\n00:00 Intro' } }] })));
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [{
+      id: 'abcdefghijk', snippet: { description: 'YouTube original\n00:00 Intro', channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: true, madeForKids: true },
+    }] })));
     let created, replay;
     try {
       created = await createUserYoutubeVideo(env, "owner", body, idempotency);
       replay = await createUserYoutubeVideo(env, "owner", body, idempotency);
       expect(created).toMatchObject({ video: { description: 'YouTube original\n00:00 Intro' } });
       expect(replay).toMatchObject({ video: { description: 'YouTube original\n00:00 Intro' } });
-      expect(fetcher).toHaveBeenCalledTimes(1);
+      // The description and the publication metadata (Made for Kids, #2204), once each; the replay asks nothing.
+      expect(fetcher).toHaveBeenCalledTimes(2);
       expect(await fixture.database.prepare('SELECT youtube_description_fetched_at AS at FROM videos').first('at')).toEqual(expect.stringMatching(/Z$/));
+      expect(await fixture.database.prepare('SELECT youtube_made_for_kids AS kids FROM videos').first('kids')).toBe(1);
     } finally { fetcher.mockRestore(); }
     expect(created).toMatchObject({ reused: false, video: { status: "pending", source_type: "youtube", title: "YouTube" } });
     expect(replay).toMatchObject({ reused: true });

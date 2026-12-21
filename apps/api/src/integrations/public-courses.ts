@@ -1,4 +1,4 @@
-import { publicCourseIndexingEnabled, publicCoursePerOwnerLimit, publicCourseStage } from '@videoq/domain/public-course';
+import { publicCourseIndexingEnabled, publicCoursePerOwnerLimit, publicCourseStage, youtubeChannelVerifiedSince } from '@videoq/domain/public-course';
 import { createPublicCourseService } from '../features/public-courses/service';
 import { features } from '../lib/deployment';
 import { readOptionalSecret } from '../lib/secret-binding';
@@ -17,7 +17,7 @@ export async function publicCourseService(env: Bindings) {
     indexingEnabled: publicCourseIndexingEnabled(env.PUBLIC_COURSES_INDEXING),
     perOwnerLimit: publicCoursePerOwnerLimit(env.PUBLIC_COURSES_PER_OWNER_LIMIT),
     fetchMetadata: key ? ids => fetchYoutubePublicationMetadata(ids, key) : undefined,
-    verifiedChannels: async ownerId => (await repository.verifiedChannels(ownerId)).map(channel => channel.channelId),
+    verifiedChannels: async ownerId => (await repository.verifiedChannels(ownerId, youtubeChannelVerifiedSince(new Date()))).map(channel => channel.channelId),
     now: () => new Date(),
   });
 }

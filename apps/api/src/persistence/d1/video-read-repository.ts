@@ -76,6 +76,7 @@ export const videoListProjection = {
   source_type: videos.sourceType,
   source_url: videos.sourceUrl,
   youtube_video_id: videos.youtubeVideoId,
+  youtube_made_for_kids: videos.youtubeMadeForKids,
   tags: videoTagsJson.as("tags"),
   visual_processing: visual.as("visual_processing"),
 };

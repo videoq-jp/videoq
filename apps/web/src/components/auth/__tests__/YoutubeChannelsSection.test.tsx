@@ -4,13 +4,14 @@ import { FeedbackProvider } from '@/components/common/FeedbackProvider';
 import { YoutubeChannelsSection } from '@/components/auth/YoutubeChannelsSection';
 
 const CHANNEL = 'UC' + 'a'.repeat(22);
-const verified = { available: true, channels: [{ channel_id: CHANNEL, verified_at: '2026-12-19T00:00:00.000Z', opted_out: false }] };
+const verified = { available: true, channels: [{ channel_id: CHANNEL, verified_at: '2026-12-19T00:00:00.000Z', expires_at: '2027-01-18T00:00:00.000Z', opted_out: false }] };
 
 it('connects through Google and lists verified channels (#2176)', async () => {
   globalThis.__setTrpcHandler('account.youtubeChannels', () => verified);
   render(<FeedbackProvider><YoutubeChannelsSection result="connected" /></FeedbackProvider>);
   expect(await screen.findByText(CHANNEL)).toBeInTheDocument();
   expect(screen.getByText('settings.youtubeChannels.result.connected')).toBeInTheDocument();
+  expect(screen.getByText(/settings.youtubeChannels.expiresAt/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'settings.youtubeChannels.connect' })).toHaveAttribute('href', '/api/youtube-channels/connect');
 });
 

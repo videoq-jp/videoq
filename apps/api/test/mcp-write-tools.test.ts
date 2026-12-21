@@ -11,6 +11,7 @@ vi.mock("../src/integrations/courses", () => ({
 
 vi.mock("../src/features/membership/service", () => ({
   addVideoToCourseOne: vi.fn(),
+  removeVideoFromCourseOne: vi.fn(),
 }));
 
 vi.mock("../src/features/videos/service", () => ({
@@ -144,6 +145,29 @@ describe("MCP write tools", () => {
     ).resolves.toEqual({
       result: { ok: true, message: "Video added to course", id: 9 },
     });
+  });
+
+  it("removes only the course membership and reports NOT_FOUND for a non-member", async () => {
+    vi.mocked(membershipService.removeVideoFromCourseOne).mockResolvedValueOnce({ ok: true });
+    await expect(
+      callManagementTool("remove_video_from_course", { course_id: 7, video_id: 42 }, writableContext),
+    ).resolves.toEqual({ success: true });
+    expect(membershipService.removeVideoFromCourseOne).toHaveBeenCalledWith(
+      writableContext.env, writableContext.userId, 7, 42,
+    );
+
+    vi.mocked(membershipService.removeVideoFromCourseOne).mockResolvedValueOnce({
+      notFound: "This video is not added to the course",
+    });
+    await expect(
+      callManagementTool("remove_video_from_course", { course_id: 7, video_id: 42 }, writableContext),
+    ).rejects.toMatchObject({ data: { status: 404, code: "NOT_FOUND" } });
+
+    vi.mocked(membershipService.removeVideoFromCourseOne).mockClear();
+    await expect(
+      callManagementTool("remove_video_from_course", { course_id: 7, video_id: 42 }, { ...writableContext, canWrite: false }),
+    ).rejects.toMatchObject({ data: { status: 403 } });
+    expect(membershipService.removeVideoFromCourseOne).not.toHaveBeenCalled();
   });
 
   it("blocks writes before calling a service when permission is read-only", async () => {
