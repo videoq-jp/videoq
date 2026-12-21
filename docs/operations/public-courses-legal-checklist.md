@@ -105,7 +105,7 @@
     1. 埋め込みは引き続き `youtube-nocookie.com` を使う（`video-mapping.ts`、`learning-playback-service.ts`、Classroom のページの CSP）。
     2. VideoQ 側の計測は、ファーストパーティの集計イベント（`apps/web/src/lib/landingAnalytics.ts`、送信先 `/__events/landing`）だけである。子ども向けの動画、または子ども向けかどうかまだ分からない動画（`youtube_made_for_kids` が `false` 以外）のプレーヤーを表示している間は、このイベントを送らない（`apps/web/src/lib/video/kidsTracking.ts` の `embedMustNotTrack`）。対象は動画の詳細、講座、共有リンク（公開講座を含む）の画面。Classroom の埋め込みページは計測のスクリプトを読み込まない。
     3. 埋め込みのパラメータ: YouTube の公式ドキュメント（https://developers.google.com/youtube/player_parameters 、改訂履歴の最新は 2023-08-15）に、追跡・Cookie・個人化を止めるパラメータはない。`rel=0` は関連動画を同じチャンネルのものに絞るだけで追跡は止めず、`modestbranding` は廃止済みで効果がない。このため、パラメータは追加しない。YouTube のプレーヤー自体の追跡は、`youtube-nocookie.com` と YouTube 側の子ども向けの扱いに委ねる。
-  - 公開講座に子ども向けの動画を含めてよいかは未決（#2196）。
+  - 公開講座に子ども向けの動画は含めない（2026-12-22 の運営者の決定）。公開講座のページは閲覧者の質問と、回数の上限の管理のための IP アドレスを保存するため、子ども向けの埋め込みで追跡を止める III.E との関係を避ける。`youtube_made_for_kids` が `true` の動画は `MADE_FOR_KIDS`、`null`（未確認）の動画は `METADATA_UNCHECKED` として公開できない（`packages/domain/src/public-course.ts`）。#2209 より前に取り込んだ動画は、公開講座の判定のときに取り直す。非公開の講座・共有リンクでは今までどおり使え、計測だけを止める。要望が出たら見直す。
 - 取り消しと削除: 取り消しの方法を分かりやすく示す。VideoQ の画面で取り消されたら7日以内、Google の設定で取り消されたら30日以内に削除。削除の依頼・アカウント削除は7日以内。
 - 文面（III.A）: YouTube 利用規約へのリンクと拘束される旨、YouTube API Services を使う旨、Google プライバシーポリシーへのリンクは既にある。Google の設定での取り消し方法（https://security.google.com/settings/security/permissions ）と Limited Use の記載がない。#2205。
 - 表示: タイトルなどの動画の情報は変えずに表示し、YouTube が出典であることを示す。登録時に利用者がタイトルを変えられる今の作りを公開講座でどう扱うかは、別に判断する。

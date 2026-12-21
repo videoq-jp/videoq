@@ -44,6 +44,8 @@ export type PublicCourseVideoFacts = {
   /** From the YouTube Data API; null until checked. */
   youtubeEmbeddable: boolean | null;
   youtubePrivacyStatus: string | null;
+  /** YouTube's Made for Kids flag (#2204); null until checked. */
+  youtubeMadeForKids: boolean | null;
   /** Set when the YouTube Data API stopped returning the video. */
   youtubeMissing: boolean;
 };
@@ -68,6 +70,8 @@ export type PublicCourseFailure =
   | { code: "NOT_PUBLIC_ON_YOUTUBE"; videoIds: number[] }
   | { code: "NOT_EMBEDDABLE"; videoIds: number[] }
   | { code: "CHANNEL_OPTED_OUT"; videoIds: number[] }
+  /** Made for Kids videos stay out of public courses, which store viewers' questions and IPs (decided 2026-12-22). */
+  | { code: "MADE_FOR_KIDS"; videoIds: number[] }
   /** Stage 2 admits one public course per owner (#2181). */
   | { code: "OWNER_LIMIT" };
 
@@ -78,7 +82,9 @@ const READY_STATUSES = new Set(["completed"]);
  * Every condition that must hold for a course to be public (#2175 §5.2).
  * Only public, embeddable YouTube videos qualify: unlisted and private videos restrict
  * reception (Copyright Act Enforcement Order art. 7-4(1)(i)), and the free tier is
- * limited to YouTube imports. Returns all failures so the owner can fix them at once.
+ * limited to YouTube imports. Made for Kids videos are excluded too: YouTube API Services Developer
+ * Policies III.E forbid tracking on such embeds, and public course pages keep viewers' questions and IPs.
+ * Returns all failures so the owner can fix them at once.
  */
 export function videoFailures(videos: readonly PublicCourseVideoFacts[], optedOut: ReadonlySet<string>): PublicCourseFailure[] {
   const failures: PublicCourseFailure[] = [];
@@ -91,11 +97,12 @@ export function videoFailures(videos: readonly PublicCourseVideoFacts[], optedOu
   pick("NOT_YOUTUBE", video => !youtube(video));
   pick("NOT_READY", video => youtube(video) && !READY_STATUSES.has(video.status));
   pick("METADATA_UNCHECKED", video => youtube(video) && !video.youtubeMissing
-    && (video.youtubeEmbeddable === null || video.youtubePrivacyStatus === null));
+    && (video.youtubeEmbeddable === null || video.youtubePrivacyStatus === null || video.youtubeMadeForKids === null));
   pick("NOT_PUBLIC_ON_YOUTUBE", video => youtube(video)
     && (video.youtubeMissing || (video.youtubePrivacyStatus !== null && video.youtubePrivacyStatus !== "public")));
   pick("NOT_EMBEDDABLE", video => youtube(video) && !video.youtubeMissing && video.youtubeEmbeddable === false);
   pick("CHANNEL_OPTED_OUT", video => video.youtubeChannelId !== null && optedOut.has(video.youtubeChannelId));
+  pick("MADE_FOR_KIDS", video => youtube(video) && !video.youtubeMissing && video.youtubeMadeForKids === true);
   return failures;
 }
 
