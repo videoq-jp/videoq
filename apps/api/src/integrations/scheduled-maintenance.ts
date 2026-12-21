@@ -46,7 +46,9 @@ function dependencies(env: Bindings): MaintenanceDependencies {
       const service = await publicCourseService(env);
       // Expire verifications first so the re-check computes tiers without them (#2202).
       const expired = await service.expireChannelVerifications();
-      return { ...await service.recheckPublished(), ...expired };
+      // Refresh or clear old YouTube metadata before the re-check relies on it (#2203).
+      const metadata = await service.refreshStoredMetadata();
+      return { ...await service.recheckPublished(), ...expired, ...metadata };
     },
     refresh: progressed => refreshMaintenanceSchedule(env, progressed),
     report: (event, results, failed) => { const message = JSON.stringify({ event, ...results }); if (failed) console.error(message); else console.log(message); },

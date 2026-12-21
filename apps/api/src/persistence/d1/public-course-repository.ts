@@ -89,9 +89,21 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
           AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < ?)`).bind(courseId, checkedBefore).all<{ youtube_video_id: string }>();
       return results.map(row => row.youtube_video_id);
     },
+    async staleStoredMetadata(checkedBefore, limit) {
+      const { results } = await database.prepare(`SELECT youtube_video_id FROM videos
+        WHERE source_type = 'youtube' AND youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < ?
+        GROUP BY youtube_video_id ORDER BY min(youtube_metadata_checked_at) LIMIT ?`).bind(checkedBefore, limit).all<{ youtube_video_id: string }>();
+      return results.map(row => row.youtube_video_id);
+    },
+    async clearExpiredMetadata(checkedBefore) {
+      const result = await database.prepare(`UPDATE videos SET youtube_channel_id = NULL, youtube_embeddable = NULL,
+          youtube_privacy_status = NULL, youtube_metadata_checked_at = NULL
+        WHERE youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < ?`).bind(checkedBefore).run();
+      return result.meta.changes ?? 0;
+    },
     async recordMetadata(rows, checkedAt) {
       if (!rows.length) return;
-      await database.batch(rows.map(row => database.prepare(`UPDATE videos SET youtube_channel_id = coalesce(?2, youtube_channel_id),
+      await database.batch(rows.map(row => database.prepare(`UPDATE videos SET youtube_channel_id = ?2,
           youtube_embeddable = ?3, youtube_privacy_status = ?4, youtube_metadata_checked_at = ?5
         WHERE source_type = 'youtube' AND youtube_video_id = ?1`)
         .bind(row.youtubeVideoId, row.channelId, row.missing || row.embeddable === null ? null : Number(row.embeddable), row.missing ? 'missing' : row.privacyStatus, checkedAt)));

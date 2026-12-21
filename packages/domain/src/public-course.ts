@@ -155,6 +155,15 @@ export function youtubeChannelVerificationExpiresAt(verifiedAt: string): string 
   return new Date(new Date(verifiedAt).getTime() + YOUTUBE_CHANNEL_VERIFICATION_DAYS * 86_400_000).toISOString();
 }
 
+/**
+ * YouTube video metadata fetched with the API key (channel ID, embeddable, privacy) is
+ * Non-Authorized Data: Developer Policies III.E.4 allow it for at most 30 days (#2203).
+ * The daily run refreshes rows older than the refresh age, leaving room for failed days,
+ * and clears whatever is still older than the retention age.
+ */
+export const YOUTUBE_METADATA_REFRESH_DAYS = 20;
+export const YOUTUBE_METADATA_RETENTION_DAYS = 30;
+
 /** Re-check YouTube metadata older than this before relying on it. */
 export const PUBLIC_COURSE_METADATA_MAX_AGE_DAYS = 7;
 

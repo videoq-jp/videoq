@@ -46,6 +46,10 @@ export interface PublicCourseRepository {
   publishedCourses(afterCourseId: number, limit: number): Promise<{ courseId: number; ownerId: string }[]>;
   /** YouTube video IDs in the course whose metadata is unchecked or older than `checkedBefore`. */
   staleMetadata(courseId: number, checkedBefore: string): Promise<string[]>;
+  /** YouTube video IDs (any video, any course) whose stored metadata predates `checkedBefore`, oldest first (#2203). */
+  staleStoredMetadata(checkedBefore: string, limit: number): Promise<string[]>;
+  /** Clear stored metadata older than `checkedBefore` (#2203); returns the number of video rows cleared. */
+  clearExpiredMetadata(checkedBefore: string): Promise<number>;
   /** Store metadata on every video row with the same YouTube video ID. */
   recordMetadata(rows: YoutubePublicationMetadata[], checkedAt: string): Promise<void>;
   /** Facts for the owner's videos (e.g. before adding them to a public course), with opted-out channels among them. */
