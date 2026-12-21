@@ -45,7 +45,7 @@ const operations = [
         id integer PRIMARY KEY, user_id text NOT NULL, title text NOT NULL DEFAULT 'Video',
         description text NOT NULL DEFAULT '', file text NOT NULL DEFAULT '',
         uploaded_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'completed',
-        source_type text NOT NULL DEFAULT 'uploaded', source_url text NOT NULL DEFAULT '', youtube_video_id text NOT NULL DEFAULT ''
+        source_type text NOT NULL DEFAULT 'uploaded', source_url text NOT NULL DEFAULT '', youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean
       );
       CREATE TABLE video_tags (id integer PRIMARY KEY, tag_id integer NOT NULL REFERENCES tags ON DELETE CASCADE, video_id integer NOT NULL REFERENCES videos ON DELETE CASCADE);
       CREATE TABLE video_course_members (

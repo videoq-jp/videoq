@@ -138,6 +138,32 @@ export function publicCoursePerOwnerLimit(value: string | undefined | null): num
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
+/**
+ * A channel verification lasts this long (#2202). YouTube API Services Developer Policies
+ * III.E.4 allow Authorized Data for at most 30 days; no token is kept to refresh it, so the
+ * owner verifies again.
+ */
+export const YOUTUBE_CHANNEL_VERIFICATION_DAYS = 30;
+
+/** Verifications at or after this instant are still valid. */
+export function youtubeChannelVerifiedSince(now: Date): string {
+  return new Date(now.getTime() - YOUTUBE_CHANNEL_VERIFICATION_DAYS * 86_400_000).toISOString();
+}
+
+/** When a verification made at `verifiedAt` stops counting. */
+export function youtubeChannelVerificationExpiresAt(verifiedAt: string): string {
+  return new Date(new Date(verifiedAt).getTime() + YOUTUBE_CHANNEL_VERIFICATION_DAYS * 86_400_000).toISOString();
+}
+
+/**
+ * YouTube video metadata fetched with the API key (channel ID, embeddable, privacy) is
+ * Non-Authorized Data: Developer Policies III.E.4 allow it for at most 30 days (#2203).
+ * The daily run refreshes rows older than the refresh age, leaving room for failed days,
+ * and clears whatever is still older than the retention age.
+ */
+export const YOUTUBE_METADATA_REFRESH_DAYS = 20;
+export const YOUTUBE_METADATA_RETENTION_DAYS = 30;
+
 /** Re-check YouTube metadata older than this before relying on it. */
 export const PUBLIC_COURSE_METADATA_MAX_AGE_DAYS = 7;
 

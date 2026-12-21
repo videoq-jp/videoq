@@ -6,6 +6,7 @@ import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { useConfirm } from '@/components/common/feedback';
 import { useYoutubeChannels } from '@/hooks/usePublicCourse';
+import { useLocale } from '@/lib/i18n';
 
 const RESULTS = ['connected', 'none', 'failed', 'unavailable'] as const;
 
@@ -16,6 +17,7 @@ const RESULTS = ['connected', 'none', 'failed', 'unavailable'] as const;
 export function YoutubeChannelsSection({ result }: { result: string | null }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
+  const locale = useLocale();
   const { channels, remove, optOut } = useYoutubeChannels(true);
   const data = channels.data;
   if (!data?.available && !data?.channels.length) return null;
@@ -32,6 +34,7 @@ export function YoutubeChannelsSection({ result }: { result: string | null }) {
           {data.channels.map(channel => (
             <li key={channel.channel_id} className="flex flex-wrap items-center gap-3 rounded-8 border border-solid-gray-420 p-4">
               <a className="font-mono underline" href={`https://www.youtube.com/channel/${channel.channel_id}`} target="_blank" rel="noreferrer">{channel.channel_id}</a>
+              <span className="text-sm text-solid-gray-700">{t('settings.youtubeChannels.expiresAt', { date: new Date(channel.expires_at).toLocaleDateString(locale) })}</span>
               {channel.opted_out && <span>{t('settings.youtubeChannels.optedOut')}</span>}
               <span className="flex flex-wrap gap-2">
                 {!channel.opted_out && (

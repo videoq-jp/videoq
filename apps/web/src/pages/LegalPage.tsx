@@ -30,6 +30,7 @@ const ARTICLE_SECTIONS: Record<Exclude<LegalPageId, 'scta'>, readonly string[]> 
     'stripe',
     'purpose',
     'share',
+    'googleData',
     'retention',
     'rights',
     'cookies',

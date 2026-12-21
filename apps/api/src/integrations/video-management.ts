@@ -1,4 +1,5 @@
 import { importYoutubeDescription } from './youtube-description-import';
+import { recordYoutubePublicationMetadata } from './youtube-publication-metadata';
 import { admitYoutubeImport } from './youtube-import-admission';
 import { extractYoutubeVideoId } from "../lib/youtube";
 import { requireFeature } from "../lib/deployment";
@@ -26,6 +27,7 @@ export function videoManagementService(env: Bindings) {
   return createVideoManagementService({
     extractYoutubeVideoId,
     importYoutubeDescription: (id, userId) => importYoutubeDescription(env, id, userId),
+    recordYoutubeMetadata: youtubeVideoId => recordYoutubePublicationMetadata(env, youtubeVideoId),
     list: (...args) => listVideosPage(env, ...args),
     detail: (...args) => getVideoDetail(env, ...args),
     metadata: (...args) => getVideoMetadata(env, ...args),

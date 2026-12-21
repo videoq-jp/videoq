@@ -85,6 +85,7 @@ export const videoListItemSchema = z.object({
   source_url: z.string().nullable().optional(),
   youtube_video_id: z.string().nullable().optional(),
   youtube_embed_url: z.string().nullable().optional(),
+  youtube_made_for_kids: z.boolean().nullable().optional(),
   title: z.string(),
   description: z.string(),
   uploaded_at: z.string(),

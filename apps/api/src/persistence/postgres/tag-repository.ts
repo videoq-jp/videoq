@@ -86,6 +86,7 @@ async function readTagDetail(db: Db, tagId: number, userId: string) {
       source_type: videos.sourceType,
       source_url: videos.sourceUrl,
       youtube_video_id: videos.youtubeVideoId,
+      youtube_made_for_kids: videos.youtubeMadeForKids,
       tags: videoTagsJson,
     })
     .from(videoTags)

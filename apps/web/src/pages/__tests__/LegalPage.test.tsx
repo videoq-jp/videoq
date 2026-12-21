@@ -45,6 +45,17 @@ describe('LegalPage', () => {
       expect(text).toContain(url)
     }
   })
+
+  it('states Google revocation, Limited Use and the 30-day limit for channel verification in both locales (#2205)', async () => {
+    for (const locale of ['ja', 'en']) {
+      const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
+      const body: string = copy.legal.privacy.sections.googleData.body
+      expect(body).toContain('https://security.google.com/settings/security/permissions')
+      expect(body).toContain('https://developers.google.com/terms/api-services-user-data-policy')
+      expect(body).toContain('Limited Use')
+      expect(body).toContain('30')
+    }
+  })
 })
 
 describe('legal copy parity', () => {

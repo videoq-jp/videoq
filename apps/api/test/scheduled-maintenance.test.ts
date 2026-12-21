@@ -21,6 +21,11 @@ const audit = vi.hoisted(() => ({ pruneLtiAudit: vi.fn() }));
 const youtube = vi.hoisted(() => ({ refreshYoutubeDescriptions: vi.fn() }));
 const lti = vi.hoisted(() => ({ pruneLtiCredentials: vi.fn() }));
 const scheduler = vi.hoisted(() => ({ refreshMaintenanceSchedule: vi.fn() }));
+const publicCourses = vi.hoisted(() => ({
+  expireChannelVerifications: vi.fn(async () => ({ expiredOwners: 0 })),
+  refreshStoredMetadata: vi.fn(async () => ({ metadataRefreshed: 0, metadataCleared: 0 })),
+  recheckPublished: vi.fn(async () => ({ checked: 0, unpublished: 0 })),
+}));
 
 vi.mock("../src/lib/external-tasks", () => tasks);
 vi.mock("../src/lib/upload-reconcile", () => uploads);
@@ -32,6 +37,7 @@ vi.mock("../src/features/lti/store", () => lti);
 vi.mock("../src/integrations/youtube-description-refresh", () => youtube);
 vi.mock("../src/features/lti/audit-retention", () => audit);
 vi.mock("../src/repositories/conversation-repository", () => conversations);
+vi.mock("../src/integrations/public-courses", () => ({ publicCourseService: async () => publicCourses }));
 
 import { MAINTENANCE_WINDOWS, runMaintenanceSweep, runScheduledMaintenance } from "../src/lib/scheduled-maintenance";
 
@@ -199,6 +205,9 @@ describe("scheduled maintenance", () => {
     expect(mcpIdempotency.pruneMcpIdempotencyRecords).toHaveBeenCalledOnce();
     expect(audit.pruneLtiAudit).toHaveBeenCalledOnce();
     expect(youtube.refreshYoutubeDescriptions).toHaveBeenCalledOnce();
+    expect(publicCourses.expireChannelVerifications).toHaveBeenCalledOnce();
+    expect(publicCourses.refreshStoredMetadata).toHaveBeenCalledOnce();
+    expect(publicCourses.recheckPublished).toHaveBeenCalledOnce();
     expect(tasks.processExternalTasks).toHaveBeenCalledOnce();
     expect(uploads.reconcileAbandonedUploads).toHaveBeenCalledOnce();
     expect(invitations.failInvitationsWithoutLiveDelivery).toHaveBeenCalledOnce();

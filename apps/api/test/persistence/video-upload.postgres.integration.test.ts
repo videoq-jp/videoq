@@ -32,7 +32,7 @@ const databaseUrl = process.env.PERSISTENCE_TEST_DATABASE_URL;
         title varchar(255) NOT NULL CHECK (title <> 'reject'), description text NOT NULL, status text NOT NULL,
         source_type text NOT NULL, source_url varchar(200) NOT NULL, youtube_video_id text NOT NULL,
         youtube_description_fetched_at timestamptz, youtube_description_missing_at timestamptz, youtube_description_pending_at timestamptz,
-        youtube_channel_id text, youtube_embeddable boolean, youtube_privacy_status text, youtube_metadata_checked_at timestamptz,
+        youtube_channel_id text, youtube_embeddable boolean, youtube_made_for_kids boolean, youtube_privacy_status text, youtube_metadata_checked_at timestamptz,
         transcript text NOT NULL, error_message text NOT NULL, uploaded_at timestamptz NOT NULL,
         upload_usage_period_start timestamptz, transcription_language text, multipart_upload jsonb, upload_heartbeat_at timestamptz, processing_seconds integer NOT NULL DEFAULT 0
       );

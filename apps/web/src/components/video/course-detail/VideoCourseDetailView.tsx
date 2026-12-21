@@ -37,6 +37,7 @@ import {
 import { usePublicCoursesAvailable } from '@/hooks/usePublicCourse';
 import { apiClient, type VideoCourse, type VideoInCourse } from '@/lib/api';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
+import { embedMustNotTrack, usePauseTrackingForKids } from '@/lib/video/kidsTracking';
 import { Link } from '@/lib/i18n';
 import { ViewerActionsMenu } from '@/components/video/ViewerActionsMenu';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
@@ -205,6 +206,7 @@ function GroupPlayerPanel({
   onExpandedChange: (expanded: boolean) => void;
 }) {
   const { t } = useTranslation();
+  usePauseTrackingForKids(selectedVideo?.source_type === 'youtube' && embedMustNotTrack(selectedVideo));
 
   return (
     <ViewerPlayerFrame title={selectedVideo?.title ?? t('videos.courseDetail.playerPlaceholder')} expanded={expanded} onExpandedChange={onExpandedChange}>
