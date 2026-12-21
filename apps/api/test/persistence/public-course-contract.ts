@@ -38,7 +38,7 @@ export async function publicCourseContract(repository: PublicCourseRepository) {
   const checked = await repository.facts(1, 'owner');
   expect(checked!.videos.map(video => [video.youtubeChannelId, video.youtubeEmbeddable, video.youtubePrivacyStatus, video.youtubeMissing, video.youtubeMadeForKids]))
     .toEqual([['UCowner', true, 'public', false, true], [null, null, 'missing', true, null]]);
-  expect((await repository.videoFacts('owner', [10])).videos[0]!.youtubeMadeForKids).toBe(true);
+  expect((await repository.videoFacts('owner', [10])).videos[0].youtubeMadeForKids).toBe(true);
   expect((await repository.videoFacts('owner', [10, 11, 99])).videos).toHaveLength(2);
   expect((await repository.videoFacts('other', [10])).videos).toHaveLength(0);
 
