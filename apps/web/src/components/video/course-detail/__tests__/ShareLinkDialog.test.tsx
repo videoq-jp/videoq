@@ -79,4 +79,14 @@ describe('ShareLinkDialog', () => {
       expect(dialog).not.toHaveAttribute('open');
     },
   );
+
+  it('starts a new link from a random, hard-to-guess value and keeps an existing one', () => {
+    const { unmount } = render(<ShareLinkDialog {...createProps()} shareSlug="" shareLink={null} />);
+    const generated = screen.getByRole<HTMLInputElement>('textbox').value;
+    expect(generated).toMatch(/^[a-z2-7]{16}$/);
+    unmount();
+
+    render(<ShareLinkDialog {...createProps()} />);
+    expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('linear-algebra');
+  });
 });

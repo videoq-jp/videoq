@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { requireAuth, sessionMethod } from '../../middleware/auth';
 import { ApiError, toErrorBody } from '../../shared/errors';
 import type { AppEnv } from '../../types/bindings';
-import { connectTeachingCourse, readTeachingTicket } from './service';
+import { connectTeachingCourse, reviewTeachingTicket } from './service';
 const opaque = z.string().regex(/^[a-f0-9]{64}$/);
 export const teachingRoutes = new Hono<AppEnv>();
 teachingRoutes.use('*', bodyLimit({ maxSize: 8192 }));
@@ -22,7 +22,7 @@ teachingRoutes.onError((error, c) => error instanceof z.ZodError ? c.json(toErro
   : c.json(toErrorBody('INTERNAL_ERROR', 'The teaching connection is unavailable.'), 500));
 teachingRoutes.post('/review', async c => {
   const input = z.object({ ticket: opaque }).strict().parse(await c.req.json());
-  const ticket = await readTeachingTicket(c.env, input.ticket);
+  const ticket = await reviewTeachingTicket(c.env, input.ticket, c.var.userId!);
   const courses=await (await createTeachingRepository(c.env)).courses(c.var.userId!);
   return c.json({ provider: ticket.provider, title: ticket.title, teacherName: ticket.teacherName, contextId: ticket.contextId, courses });
 });

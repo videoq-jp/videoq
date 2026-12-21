@@ -573,7 +573,7 @@
       "editDescription": "Update the course name and description.",
       "shareLinkLabel": "Share link:",
       "shareSlugPlaceholder": "Enter a share link",
-      "shareSlugHelp": "3-64 chars, lowercase letters, numbers, and hyphens only",
+      "shareSlugHelp": "12-64 chars, lowercase letters, numbers, and hyphens only. Anyone with this link can view the course, so a hard-to-guess value is recommended",
       "copyButton": "Copy",
       "removeFromCourse": "Remove from course",
       "deleteError": "Failed to delete the course",
@@ -719,6 +719,9 @@
     "consent": {
       "title": "Authorize application",
       "body": "{{name}} is requesting access to your VideoQ account.",
+      "unverifiedTitle": "Unverified application",
+      "unverifiedBody": "VideoQ has not verified this application, and its name was chosen by whoever registered it. Allow access only if you started this request yourself.",
+      "destination": "After you decide, you will be sent to: {{destination}}",
       "permissions": "Requested permissions",
       "readPermission": "View your videos, courses, chat history, and analytics",
       "writePermission": "Upload or register videos and create or update course membership",
