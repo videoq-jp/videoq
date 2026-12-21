@@ -1010,11 +1010,11 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 20, 2026",
+      "updated": "Last updated: December 22, 2026",
       "effective": "Effective date: January 4, 2027 (the date sections 10 to 12 apply to users registered as of December 20, 2026; for new registrations and new paid subscriptions they apply from the posting date)",
       "notice": {
-        "title": "Notice of changes to the Terms of Service (posted December 20, 2026)",
-        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nFor existing users the changes take effect on January 4, 2027. If you use the Service on or after that date, you are deemed to have agreed to the revised terms. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
+        "title": "Notice of changes to the Terms of Service (posted December 20, 2026, updated December 22, 2026)",
+        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nOn December 22, 2026 we revised the wording of section 10 (instead of deeming that a user under 18 has guardian consent, we now ask you to represent that you have it) and section 11 (we added that we remain liable if we acted intentionally or negligently), in your favour. These corrections apply from the posting date.\nFor existing users the changes take effect on January 4, 2027. Under Article 548-4 of the Civil Code of Japan, the revised terms apply from that date. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
       },
       "sections": {
         "scope": {
@@ -1055,11 +1055,11 @@
         },
         "minors": {
           "title": "10. Minors",
-          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. If a person under 18 uses the Service or subscribes to a paid plan, they are deemed to have obtained that consent. This does not limit any right to rescind that applicable law provides."
+          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. By registering or subscribing to a paid plan while under 18, you represent that you have obtained that consent. This does not limit any right to rescind that applicable law provides."
         },
         "antisocial": {
           "title": "11. Exclusion of antisocial forces",
-          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you."
+          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you, unless we acted intentionally or negligently."
         },
         "law": {
           "title": "12. Governing law and jurisdiction",
