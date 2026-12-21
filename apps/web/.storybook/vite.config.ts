@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import type { PluginOption, UserConfig } from 'vite';
+import type { UserConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 
 // The preview has no application API proxy or production-only manual chunks.
@@ -9,8 +9,7 @@ export default {
     'import.meta.env.VITE_API_URL': JSON.stringify('/api'),
     'import.meta.env.VITE_USE_S3_STORAGE': JSON.stringify('false'),
   },
-  // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
-  plugins: [react() as unknown as PluginOption],
+  plugins: [react()],
   resolve: {
     alias: {
       // Stories share contract-typed fixtures and network mocks with unit tests.
