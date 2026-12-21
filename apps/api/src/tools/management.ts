@@ -211,6 +211,7 @@ const compactVideoOutput = z.object({
   source_url: z.string().nullable(),
   youtube_video_id: z.string().nullable(),
   youtube_embed_url: z.string().nullable(),
+  youtube_made_for_kids: z.boolean().nullable().optional(),
   tags: z.array(videoTag),
   error_message: z.string().nullable().optional(),
   transcript_available: z.boolean().optional(),

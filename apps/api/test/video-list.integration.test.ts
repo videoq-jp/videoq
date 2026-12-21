@@ -24,7 +24,7 @@ const criteria: VideoListCriteria = { keyword: "", statusFilter: "", sortKey: ""
         id bigint PRIMARY KEY, user_id text NOT NULL, title text NOT NULL, uploaded_at timestamptz NOT NULL,
         description text NOT NULL DEFAULT '', file text NOT NULL DEFAULT 'videos/example.mp4',
         status text NOT NULL DEFAULT 'completed', source_type text NOT NULL DEFAULT 'uploaded',
-        source_url text NOT NULL DEFAULT '', youtube_video_id text NOT NULL DEFAULT '',
+        source_url text NOT NULL DEFAULT '', youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean,
         transcript text, error_message text NOT NULL DEFAULT ''
       );
       CREATE TABLE tags (id bigint PRIMARY KEY, name text NOT NULL, color text NOT NULL);

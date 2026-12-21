@@ -155,7 +155,8 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
       expect(fetched.structuredContent).toMatchObject({ video: { description: value.video.description } });
       const replay = await call(client, 'create_youtube_video', args);
       expect(replay.structuredContent).toMatchObject({ reused: true, video: { id: value.video.id, description: value.video.description } });
-      expect(metadataRequests).toBe(1);
+      // One request for the description, one for the Made for Kids status (#2204).
+      expect(metadataRequests).toBe(2);
       expect(JSON.stringify(fetched)).not.toContain('metadata-private-key');
       expect((await call(await external(), 'get_video', { video_id: value.video.id })).isError).toBe(true);
     } finally { fetcher.mockRestore(); Object.assign(env, saved); }
