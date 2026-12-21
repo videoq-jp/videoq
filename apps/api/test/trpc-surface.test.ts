@@ -23,6 +23,7 @@ const EXPECTED_PROCEDURES = [
   "admin.patchFlags",
   "admin.patchQuota",
   "admin.patchUsage",
+  "admin.publicCourseMetrics",
   "admin.publicCourseReports",
   "admin.publicPublisherStatus",
   "admin.reindexAll",

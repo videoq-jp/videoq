@@ -38,6 +38,8 @@ export const adminRouter = t.router({
     .query(({ ctx }) => ctx.call("admin.channelOptOuts", undefined)),
   verifyChannelOptOut: adminProcedure.input(publicCoursesInputSchemas["admin.verifyChannelOptOut"]).output(outputSchemas["admin.verifyChannelOptOut"])
     .mutation(({ ctx, input }) => ctx.call("admin.verifyChannelOptOut", input)),
+  publicCourseMetrics: adminProcedure.input(publicCoursesInputSchemas["admin.publicCourseMetrics"]).output(outputSchemas["admin.publicCourseMetrics"])
+    .query(({ ctx, input }) => ctx.call("admin.publicCourseMetrics", input)),
   patchFlags: adminProcedure
     .input(adminInputSchemas["admin.patchFlags"])
     .output(outputSchemas["admin.patchFlags"])

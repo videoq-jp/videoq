@@ -177,7 +177,9 @@ export default function SettingsPage() {
             {youtubeImportStatus?.funding === 'operator' && (
               <div className="space-y-2">
                 <p className="text-sm text-solid-gray-700">{t('settings.youtubeImport.operatorDescription')}</p>
-                <p className="text-std-16B-170">{t('settings.youtubeImport.usage', { used: youtubeImportStatus.used, limit: youtubeImportStatus.limit })}</p>
+                <p className="text-std-16B-170">{youtubeImportStatus.limit === null
+                  ? t('settings.youtubeImport.usageUnlimited', { used: youtubeImportStatus.used })
+                  : t('settings.youtubeImport.usage', { used: youtubeImportStatus.used, limit: youtubeImportStatus.limit })}</p>
                 <SupportText>{t('settings.youtubeImport.reset')}</SupportText>
               </div>
             )}

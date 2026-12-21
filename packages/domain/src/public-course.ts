@@ -67,7 +67,9 @@ export type PublicCourseFailure =
   | { code: "METADATA_UNCHECKED"; videoIds: number[] }
   | { code: "NOT_PUBLIC_ON_YOUTUBE"; videoIds: number[] }
   | { code: "NOT_EMBEDDABLE"; videoIds: number[] }
-  | { code: "CHANNEL_OPTED_OUT"; videoIds: number[] };
+  | { code: "CHANNEL_OPTED_OUT"; videoIds: number[] }
+  /** Stage 2 admits one public course per owner (#2181). */
+  | { code: "OWNER_LIMIT" };
 
 /** Only fully processed videos: captions and the search index are both ready. */
 const READY_STATUSES = new Set(["completed"]);
@@ -80,7 +82,7 @@ const READY_STATUSES = new Set(["completed"]);
  */
 export function videoFailures(videos: readonly PublicCourseVideoFacts[], optedOut: ReadonlySet<string>): PublicCourseFailure[] {
   const failures: PublicCourseFailure[] = [];
-  const pick = (code: Exclude<PublicCourseFailure["code"], "PUBLISHER_NOT_ALLOWED" | "LMS_MANAGED" | "DESCRIPTION_REQUIRED" | "NO_VIDEOS">,
+  const pick = (code: Exclude<PublicCourseFailure["code"], "PUBLISHER_NOT_ALLOWED" | "LMS_MANAGED" | "DESCRIPTION_REQUIRED" | "NO_VIDEOS" | "OWNER_LIMIT">,
     predicate: (video: PublicCourseVideoFacts) => boolean) => {
     const videoIds = videos.filter(predicate).map(video => video.videoId);
     if (videoIds.length) failures.push({ code, videoIds });
@@ -126,6 +128,14 @@ export function publicCourseIndexable(input: {
   return input.status === "published" && input.indexingEnabled
     && Array.from(input.description.trim()).length >= PUBLIC_COURSE_INDEX_MIN_DESCRIPTION
     && input.videoCount >= PUBLIC_COURSE_INDEX_MIN_VIDEOS;
+}
+
+/** Per-owner cap on published courses (#2181); unset or invalid means no cap. */
+export function publicCoursePerOwnerLimit(value: string | undefined | null): number | null {
+  const text = value?.trim();
+  if (!text || !/^\d+$/.test(text)) return null;
+  const parsed = Number(text);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
 /** Re-check YouTube metadata older than this before relying on it. */

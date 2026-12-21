@@ -9,7 +9,7 @@ const url = process.env.PERSISTENCE_TEST_DATABASE_URL;
 
 async function seeded() {
   const fixture = await isolatedPostgres(url!);
-  await fixture.pool.query(`CREATE TABLE users(id text PRIMARY KEY, plan_code text NOT NULL, subscription_status text)`);
+  await fixture.pool.query(`CREATE TABLE users(id text PRIMARY KEY, plan_code text NOT NULL, subscription_status text, role text NOT NULL DEFAULT 'user', quota_source text NOT NULL DEFAULT 'plan')`);
   await fixture.pool.query(String(readFileSync(new URL('../../drizzle/0073_youtube_imports.sql', import.meta.url), 'utf8')).replaceAll('"public".', ''));
   await fixture.pool.query(`INSERT INTO users VALUES ('owner','basic','active'),('other','free',NULL)`);
   return fixture;

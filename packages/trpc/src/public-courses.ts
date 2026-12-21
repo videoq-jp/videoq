@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const failureCode = z.enum([
   "PUBLISHER_NOT_ALLOWED", "LMS_MANAGED", "DESCRIPTION_REQUIRED", "NO_VIDEOS", "NOT_YOUTUBE", "NOT_READY",
-  "METADATA_UNCHECKED", "NOT_PUBLIC_ON_YOUTUBE", "NOT_EMBEDDABLE", "CHANNEL_OPTED_OUT",
+  "METADATA_UNCHECKED", "NOT_PUBLIC_ON_YOUTUBE", "NOT_EMBEDDABLE", "CHANNEL_OPTED_OUT", "OWNER_LIMIT",
 ]);
 export const publicCourseFailureSchema = z.object({ code: failureCode, video_ids: z.array(z.number().int()).optional() });
 
@@ -29,7 +29,21 @@ export const channelOptOutSchema = z.object({
   channel_id: z.string(), requested_at: z.string(), verified: z.boolean(), verified_at: z.string().nullable(), contact_email: z.string(), note: z.string(),
 });
 
+const count = z.number().int().nonnegative();
+export const publicCourseMetricsSchema = z.object({
+  stage: z.enum(["off", "allowlist", "open"]),
+  indexing: z.boolean(),
+  since: z.string(),
+  courses: z.object({ published: count, owner_unpublished: count, suspended: count, owner_verified: count, third_party: count, indexable: count }),
+  publishers: count,
+  answers: z.object({ started: count, completed: count }),
+  imports: z.object({ plan: count, public: count }),
+  reports: z.object({ unresolved: count, received: count }),
+  opt_outs: z.object({ verified: count, pending: count }),
+});
+
 export const publicCoursesOutputSchemas = {
+  "admin.publicCourseMetrics": publicCourseMetricsSchema,
   "account.youtubeChannels": z.object({
     available: z.boolean(),
     channels: z.array(z.object({ channel_id: z.string(), verified_at: z.string(), opted_out: z.boolean() })),

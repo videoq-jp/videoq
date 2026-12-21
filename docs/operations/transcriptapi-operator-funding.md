@@ -8,6 +8,7 @@ YouTube 字幕の取得に使う TranscriptAPI の費用を、利用者負担か
 | --- | --- | --- |
 | worker が使うキー | `TRANSCRIPTAPI_API_KEY`（あれば）→ 利用者が保存したキー | `TRANSCRIPTAPI_API_KEY` のみ。利用者のキーは読まず、API も worker に渡さない |
 | 取り込み回数の枠 | なし | プラン別の月の上限（`YOUTUBE_IMPORT_MONTHLY_LIMITS`。仮の値: Free 5 / Basic 50 / Pro 300）。毎月1日（UTC）にリセット。台帳 `youtube_import_events` で数え、動画を削除しても戻らない |
+| 上限の対象外 | — | 管理者（`role = 'admin'`）と、利用枠を管理画面で個別に設定したアカウント（`quota_source = 'admin'`）には、取り込み回数の個別の上限をかけない（#2196。運営の講座づくりで1日100件以上取り込むことがあるため）。運営全体の上限は適用する |
 | 運営全体の上限 | なし | `YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT` / `YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT`（未設定は上限なし、不正な値は0として扱い、全停止） |
 | 字幕の使い回し | なし | `youtube_transcript_cache` に動画 ID ごとに30日保存し、期間内は TranscriptAPI を呼ばない |
 | 設定画面 | TranscriptAPI キーの登録欄 | 今月の取り込み回数の表示（キーの登録欄は出さない） |

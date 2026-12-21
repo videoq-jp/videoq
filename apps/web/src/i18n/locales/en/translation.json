@@ -666,7 +666,8 @@
         "METADATA_UNCHECKED": "The YouTube status of {{count}} video(s) could not be checked yet. Try again later.",
         "NOT_PUBLIC_ON_YOUTUBE": "{{count}} video(s) are not public on YouTube (unlisted, private or removed).",
         "NOT_EMBEDDABLE": "{{count}} video(s) do not allow embedding on YouTube.",
-        "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses."
+        "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses.",
+        "OWNER_LIMIT": "Public courses are currently limited per account. Unpublish another public course first."
       },
       "slugLabel": "Public URL name",
       "slugHelp": "3–64 lowercase letters, numbers or hyphens. The public URL becomes /c/name.",
@@ -1007,7 +1008,12 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 19, 2026",
+      "updated": "Last updated: December 20, 2026",
+      "effective": "Effective date: January 4, 2027 (the date sections 10 to 12 apply to users registered as of December 20, 2026; for new registrations and new paid subscriptions they apply from the posting date)",
+      "notice": {
+        "title": "Notice of changes to the Terms of Service (posted December 20, 2026)",
+        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nFor existing users the changes take effect on January 4, 2027. If you use the Service on or after that date, you are deemed to have agreed to the revised terms. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
+      },
       "sections": {
         "scope": {
           "title": "1. Scope",
@@ -1049,8 +1055,20 @@
           "title": "10. Changes",
           "body": "We change these terms with your consent or in accordance with the Japanese Civil Code rules on changes to standard terms and other applicable law. We will announce the changes and their effective date in advance through the service or your registered email. We will obtain individual consent where required by law."
         },
+        "minors": {
+          "title": "11. Minors",
+          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. If a person under 18 uses the Service or subscribes to a paid plan, they are deemed to have obtained that consent. This does not limit any right to rescind that applicable law provides."
+        },
+        "antisocial": {
+          "title": "12. Exclusion of antisocial forces",
+          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you."
+        },
+        "law": {
+          "title": "13. Governing law and jurisdiction",
+          "body": "These terms are governed by and construed in accordance with the laws of Japan. Any dispute arising from these terms or the Service is subject to the exclusive jurisdiction, in the first instance, of the district court with jurisdiction over the operator's location. If applicable law gives jurisdiction to another court, that law applies."
+        },
         "contact": {
-          "title": "11. Contact",
+          "title": "14. Contact",
           "body": "Questions about these terms: support@videoq.jp. Seller details are listed on the Specified Commercial Transactions notice."
         }
       }
@@ -1337,7 +1355,8 @@
       "operatorDescription": "VideoQ pays for fetching YouTube captions. Each import uses one import from this month's allowance.",
       "usage": "Imports this month: {{used}} / {{limit}}",
       "reset": "The import count resets on the first day of each month (UTC).",
-      "errorLoading": "Unable to load your import allowance"
+      "errorLoading": "Unable to load your import allowance",
+      "usageUnlimited": "Imports this month: {{used}} (no per-account limit for this account)"
     },
     "youtubeChannels": {
       "title": "YouTube channels",
@@ -1517,6 +1536,24 @@
         "removed": "Removed",
         "kept": "No issue",
         "rejected": "Rejected"
+      },
+      "metrics": {
+        "title": "Rollout numbers",
+        "stage": "Stage (PUBLIC_COURSES_STAGE)",
+        "indexing": "Indexing",
+        "published": "Published courses",
+        "ownerVerified": "Owner verified",
+        "thirdParty": "With other channels' videos",
+        "indexable": "Indexable courses",
+        "unpublished": "Unpublished courses",
+        "suspended": "Suspended courses",
+        "publishers": "Allowed publishers",
+        "answers": "Public course AI answers (completed)",
+        "importsPlan": "YouTube imports (plan allowance)",
+        "importsPublic": "YouTube imports (public allowance)",
+        "reportsReceived": "Reports received",
+        "optOutsVerified": "Verified opted-out channels",
+        "window": "Answers, imports and reports cover the last 30 days. Costs are totaled from the answer cost ledger (quota_source = public)."
       }
     }
   },
