@@ -34,7 +34,7 @@ function dependencies(env: Bindings): MaintenanceDependencies {
   return {
     get paused() { return applicationTrafficPaused(env); },
     recoverTasks: () => processExternalTasks(env, { limit: 50, arm: false }),
-    maintainScenes: () => maintainSceneIndex(env), maintainVisuals: () => maintainVisualObjects(env),
+    maintainScenes: options => maintainSceneIndex(env, options), maintainVisuals: () => maintainVisualObjects(env),
     reconcileUploads: () => reconcileAbandonedUploads(env),
     failInvitations: (now, grace) => failInvitationsWithoutLiveDelivery(env, now, grace),
     observePolicy: now => observeOperationalPolicy(env, now),

@@ -204,6 +204,15 @@ describe("scheduled maintenance", () => {
     expect(invitations.failInvitationsWithoutLiveDelivery).toHaveBeenCalledOnce();
   });
 
+  it("不要ベクトルの全件照合は日次cronだけが求め、アラーム起床の回復では求めない", async () => {
+    const maintain = vi.spyOn(persistence, "maintainSceneIndex").mockResolvedValue({} as never);
+    await runMaintenanceSweep(env);
+    expect(maintain).toHaveBeenLastCalledWith(env, {});
+    await runScheduledMaintenance(env, RETENTION_CRON);
+    expect(maintain).toHaveBeenLastCalledWith(env, { reconcileObsolete: "always" });
+    maintain.mockRestore();
+  });
+
   it("監査記録の保存期限処理にも同じ時計を渡す", async () => {
     const now = new Date("2026-11-06T00:00:00Z");
     await runScheduledMaintenance(env, RETENTION_CRON, now);
