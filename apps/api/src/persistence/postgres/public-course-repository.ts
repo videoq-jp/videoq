@@ -21,8 +21,8 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
          WHERE id = $1 AND ($2::text IS NULL OR user_id = $2)`, [courseId, ownerId])).rows[0];
       if (!course) return null;
       const videos = (await client.query<{ video_id: string; source_type: string; status: string; youtube_video_id: string; youtube_channel_id: string | null;
-        youtube_embeddable: boolean | null; youtube_privacy_status: string | null }>(
-        `SELECT v.id AS video_id, v.source_type, v.status, v.youtube_video_id, v.youtube_channel_id, v.youtube_embeddable, v.youtube_privacy_status
+        youtube_embeddable: boolean | null; youtube_privacy_status: string | null; youtube_made_for_kids: boolean | null }>(
+        `SELECT v.id AS video_id, v.source_type, v.status, v.youtube_video_id, v.youtube_channel_id, v.youtube_embeddable, v.youtube_privacy_status, v.youtube_made_for_kids
          FROM video_course_members m JOIN videos v ON v.id = m.video_id WHERE m.course_id = $1 ORDER BY m."order", m.id`, [courseId])).rows;
       const optedOut = (await client.query<{ channel_id: string }>(
         `SELECT DISTINCT o.channel_id FROM channel_opt_outs o JOIN videos v ON v.youtube_channel_id = o.channel_id
@@ -36,6 +36,7 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
           videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,
           youtubeChannelId: row.youtube_channel_id, youtubeEmbeddable: row.youtube_embeddable,
           youtubePrivacyStatus: row.youtube_privacy_status, youtubeMissing: row.youtube_privacy_status === 'missing',
+          youtubeMadeForKids: row.youtube_made_for_kids,
         })),
         optedOutChannels: optedOut.map(row => row.channel_id),
         publisherAllowed: publisher > 0,
@@ -77,7 +78,8 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
     staleMetadata: (courseId, checkedBefore) => withClient(env, async client => {
       const rows = (await client.query<{ youtube_video_id: string }>(`SELECT DISTINCT v.youtube_video_id FROM video_course_members m JOIN videos v ON v.id = m.video_id
         WHERE m.course_id = $1 AND v.source_type = 'youtube' AND length(v.youtube_video_id) = 11
-          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < $2::timestamptz)`, [courseId, checkedBefore])).rows;
+          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < $2::timestamptz
+            OR (v.youtube_made_for_kids IS NULL AND coalesce(v.youtube_privacy_status, '') <> 'missing'))`, [courseId, checkedBefore])).rows;
       return rows.map(row => row.youtube_video_id);
     }),
     staleStoredMetadata: (checkedBefore, limit) => withClient(env, async client => (await client.query<{ youtube_video_id: string }>(
@@ -98,8 +100,8 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
     videoFacts: (ownerId, videoIds) => withClient(env, async client => {
       if (!videoIds.length) return { videos: [], optedOutChannels: [] };
       const rows = (await client.query<{ video_id: string; source_type: string; status: string; youtube_video_id: string; youtube_channel_id: string | null;
-        youtube_embeddable: boolean | null; youtube_privacy_status: string | null }>(
-        `SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable, youtube_privacy_status
+        youtube_embeddable: boolean | null; youtube_privacy_status: string | null; youtube_made_for_kids: boolean | null }>(
+        `SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable, youtube_privacy_status, youtube_made_for_kids
          FROM videos WHERE user_id = $1 AND id = ANY($2::bigint[])`, [ownerId, videoIds])).rows;
       const channels = [...new Set(rows.map(row => row.youtube_channel_id).filter((id): id is string => id !== null))];
       const optedOut = channels.length ? (await client.query<{ channel_id: string }>('SELECT channel_id FROM channel_opt_outs WHERE verified AND channel_id = ANY($1::text[])', [channels])).rows : [];
@@ -108,6 +110,7 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
           videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,
           youtubeChannelId: row.youtube_channel_id, youtubeEmbeddable: row.youtube_embeddable,
           youtubePrivacyStatus: row.youtube_privacy_status, youtubeMissing: row.youtube_privacy_status === 'missing',
+          youtubeMadeForKids: row.youtube_made_for_kids,
         })),
         optedOutChannels: optedOut.map(row => row.channel_id),
       };

@@ -665,6 +665,7 @@
         "NOT_PUBLIC_ON_YOUTUBE": "YouTubeで公開されていない（限定公開・非公開・削除済み）動画が{{count}}本あります。",
         "NOT_EMBEDDABLE": "YouTubeで埋め込みが許可されていない動画が{{count}}本あります。",
         "CHANNEL_OPTED_OUT": "持ち主が公開講座での利用を停止したチャンネルの動画が{{count}}本あります。",
+        "MADE_FOR_KIDS": "YouTubeで子ども向けに設定された動画が{{count}}本あります。子ども向けの動画は公開講座に含められません。",
         "OWNER_LIMIT": "現在、公開講座は1人あたりの公開数に上限があります。ほかの公開講座を非公開にしてから公開してください。"
       },
       "slugLabel": "公開URLの名前",
