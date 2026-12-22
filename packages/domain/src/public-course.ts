@@ -195,3 +195,70 @@ export function publicSlugFromAccessToken(token: string | null | undefined): str
 export const PUBLIC_COURSE_DAILY_ANSWER_CAP = 200;
 /** Provisional operator-wide daily cap on public-course answers when the env does not set one. */
 export const PUBLIC_COURSES_GLOBAL_DAILY_ANSWER_CAP = 2000;
+
+/**
+ * Quotation limits for public courses (#2196 B1; docs/operations/copyright-47-5-interpretation.md).
+ * Applied on the server to everything a public-course viewer receives: streamed chat events and
+ * redisplayed conversations. Owner courses and share links are not limited here.
+ * Length is counted in Unicode code points (`Array.from`), so a surrogate pair counts once.
+ */
+export const PUBLIC_QUOTE_MAX_CODE_POINTS = 200;
+/** Distinct cited excerpts (sources) shown for one answer on a public course. */
+export const PUBLIC_QUOTE_MAX_EXCERPTS = 5;
+/** Appended when text was cut, so the viewer can tell the quotation is partial. */
+export const PUBLIC_QUOTE_TRUNCATION_MARK = '…';
+
+/** Cuts `text` to the public limit; the mark is added only when something was removed. */
+export function truncatePublicQuote(text: string): { text: string; truncated: boolean } {
+  const points = Array.from(text);
+  if (points.length <= PUBLIC_QUOTE_MAX_CODE_POINTS) return { text, truncated: false };
+  return { text: points.slice(0, PUBLIC_QUOTE_MAX_CODE_POINTS).join('') + PUBLIC_QUOTE_TRUNCATION_MARK, truncated: true };
+}
+
+type QuotedAnswer = { segments: Array<{ text: string; sourceIds: number[] }>; sources: Array<{ id: number; title: string }> };
+
+/**
+ * Keeps the first `PUBLIC_QUOTE_MAX_EXCERPTS` sources in citation order (then source order),
+ * drops citations to the rest and truncates source titles. Answer text is not rewritten.
+ */
+export function limitPublicAnswer<T extends QuotedAnswer>(answer: T): T {
+  const order = [...answer.segments.flatMap(segment => segment.sourceIds), ...answer.sources.map(source => source.id)];
+  const kept = new Set<number>();
+  for (const id of order) if (kept.size < PUBLIC_QUOTE_MAX_EXCERPTS && answer.sources.some(source => source.id === id)) kept.add(id);
+  return {
+    ...answer,
+    segments: answer.segments.map(segment => ({ ...segment, sourceIds: segment.sourceIds.filter(id => kept.has(id)) })),
+    sources: answer.sources.filter(source => kept.has(source.id)).map(source => ({ ...source, title: truncatePublicQuote(source.title).text })),
+  };
+}
+
+type StreamEvent =
+  | { type: 'source'; source: { id: number; title: string } }
+  | { type: 'citation'; segmentIndex: number; sourceId: number }
+  | { type: 'searching'; query: string }
+  | { type: 'searchCompleted'; query: string }
+  | { type: string };
+
+/**
+ * Stateful filter for one streamed answer. Returns the event to send, or null to drop it.
+ * The first `PUBLIC_QUOTE_MAX_EXCERPTS` distinct sources seen (as a source or a citation) are kept.
+ */
+export function createPublicQuoteLimiter() {
+  const kept = new Set<number>();
+  const admit = (id: number) => {
+    if (kept.has(id)) return true;
+    if (kept.size >= PUBLIC_QUOTE_MAX_EXCERPTS) return false;
+    kept.add(id);
+    return true;
+  };
+  return <E extends StreamEvent>(event: E): E | null => {
+    if (event.type === 'source' && 'source' in event) {
+      return admit(event.source.id) ? { ...event, source: { ...event.source, title: truncatePublicQuote(event.source.title).text } } : null;
+    }
+    if (event.type === 'citation' && 'sourceId' in event) return admit(event.sourceId) ? event : null;
+    if ((event.type === 'searching' || event.type === 'searchCompleted') && 'query' in event) {
+      return { ...event, query: truncatePublicQuote(event.query).text };
+    }
+    return event;
+  };
+}

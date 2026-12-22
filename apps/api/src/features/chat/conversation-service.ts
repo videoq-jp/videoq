@@ -2,6 +2,7 @@ import type { ConversationRepository, ConversationScope, ConversationListInput, 
 import type { ChatContextInput, GroupChatContext } from '../../persistence/contracts/chat-repository';
 import { ApplicationError, notFound, validationFailure } from '../../application/errors';
 import { textValueFailure } from '@videoq/domain/text-value';
+import { limitPublicAnswer, publicSlugFromAccessToken } from '@videoq/domain/public-course';
 
 export interface ConversationDependencies {
   conversations: ConversationRepository;
@@ -30,7 +31,9 @@ export function createConversationService(deps: ConversationDependencies) {
   async function getConversation(scope:ConversationScope,input:ConversationDetailInput) {
     const detail=await deps.conversations.detail(scope,input);
     const turns=await Promise.all(detail.turns.map(async turn=>{
-      const {createdAt,...rest}=turn;
+      const {createdAt,...limited}=turn;
+      // Public courses: quotation limits on redisplayed answers (#2196 B1).
+      const rest=publicSlugFromAccessToken(scope.shareSlug)!==null?{...limited,answer:limitPublicAnswer(limited.answer)}:limited;
       if(scope.ltiSubject?.resourceVideoIds && turn.answer.sources.some(source=>!scope.ltiSubject!.resourceVideoIds.includes(source.video_id)))throw notFound('Conversation not found.');
       return {...rest,...(scope.ltiSubject?{createdAt}:{}),...(scope.shareSlug && turn.chatLogId!==null
         ?{feedbackToken:await deps.feedbackToken(turn.chatLogId,scope.shareSlug)}:{})};

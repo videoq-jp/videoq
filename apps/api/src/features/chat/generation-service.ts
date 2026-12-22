@@ -1,4 +1,4 @@
-import { publicSlugFromAccessToken } from '@videoq/domain/public-course';
+import { createPublicQuoteLimiter, limitPublicAnswer, publicSlugFromAccessToken } from '@videoq/domain/public-course';
 import { aiQuotaConsumed } from '../../domain/billing/ai-consumption';
 import type { CancellationState } from '../../domain/conversation/answer-generation';
 import { validConversationQuestion } from '@videoq/domain/chat';
@@ -322,7 +322,8 @@ export function createChatGenerationService<Ledger, Signal extends CancellationS
 
       const body: ChatMessage = {
         role: "assistant",
-        answer: result.answer,
+        // Public courses: quotation limits (#2196 B1). Persisted logs keep the full answer.
+        answer: publicSlugFromAccessToken(opts.shareSlug) !== null ? limitPublicAnswer(result.answer) : result.answer,
       };
       if (chatLogId !== null) {
         body.chatLogId = chatLogId;
@@ -372,7 +373,13 @@ export function createChatGenerationService<Ledger, Signal extends CancellationS
     const clientSignal = opts.clientSignal;
 
     return {
-      async write(send) {
+      async write(rawSend) {
+        // Public courses: quotation limits on every streamed event (#2196 B1).
+        const limit = publicSlugFromAccessToken(opts.shareSlug) !== null ? createPublicQuoteLimiter() : null;
+        const send: EventWriter = async (event) => {
+          const allowed = limit ? limit(event) : event;
+          if (allowed) await rawSend(allowed);
+        };
         if (!prepared.ok) {
           const failure = prepared.failure;
           await send({
