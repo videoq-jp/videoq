@@ -337,7 +337,7 @@ export const GUIDE_BODIES: Record<string, Record<SiteLocale, GuideBody>> = {
         {
           heading: '動画を質問に使える状態にする',
           paragraphs: [
-            'アップロードした動画は音声を取り出して文字起こしし、時刻付きのテキストにします。そのテキストを場面ごとに分け、意味の近さで検索できるようにします。YouTubeから登録する場合は、音声の文字起こしではなく既存の字幕を取得します。この登録には利用者のTranscriptAPIキーが必要です。',
+            'アップロードした動画は音声を取り出して文字起こしし、時刻付きのテキストにします。そのテキストを場面ごとに分け、意味の近さで検索できるようにします。YouTubeから登録する場合は、音声の文字起こしではなく既存の字幕を取得します。字幕の取得費用はVideoQが負担し、取り込みのたびに今月の取り込み回数を1回使います。',
             'YouTube動画の説明欄はYouTubeの概要欄専用で、入力や編集はできません。新規登録では、取得できる場合に概要欄（投稿者の原文）を取り込み、VideoQが定期的に取り直します。タイトルと字幕は編集できます。取り直しができない状態が続いた場合や、動画が非公開・削除になった場合は空になります。概要欄を取得できなくても登録と字幕処理は続けます。',
           ],
         },
@@ -378,7 +378,7 @@ export const GUIDE_BODIES: Record<string, Record<SiteLocale, GuideBody>> = {
         {
           heading: 'Preparing a video for questions',
           paragraphs: [
-            'For an uploaded video, VideoQ extracts the audio and transcribes it into timestamped text. The text is split into scenes and made searchable by meaning. A YouTube import retrieves existing subtitles rather than transcribing audio, and needs your own TranscriptAPI key.',
+            'For an uploaded video, VideoQ extracts the audio and transcribes it into timestamped text. The text is split into scenes and made searchable by meaning. A YouTube import retrieves existing subtitles rather than transcribing audio, VideoQ pays for fetching the subtitles, and each import uses one import from the monthly allowance.',
             'A YouTube video’s description is reserved for the YouTube description and cannot be typed or edited. On a new import, VideoQ stores the creator’s original description when it can be retrieved and refreshes it periodically. The title and transcript remain editable. It is cleared if it cannot be refreshed for too long, or if the video becomes private or is deleted. Registration and caption processing continue even if retrieval fails.',
           ],
         },
