@@ -329,6 +329,13 @@ export const videos = pgTable(
 		 * moved forward after each unsuccessful fetch. Null for rows that may hold typed text.
 		 */
 		youtubeDescriptionPendingAt: timestamp("youtube_description_pending_at", { withTimezone: true, mode: "string" }),
+		/** YouTube Data API facts used to decide public-course eligibility (#2175). */
+		youtubeChannelId: text("youtube_channel_id"),
+		youtubeEmbeddable: boolean("youtube_embeddable"),
+		/** YouTube "Made for Kids" (#2204): embeds of such videos must not be tracked. */
+		youtubeMadeForKids: boolean("youtube_made_for_kids"),
+		youtubePrivacyStatus: text("youtube_privacy_status"),
+		youtubeMetadataCheckedAt: timestamp("youtube_metadata_checked_at", { withTimezone: true, mode: "string" }),
 	},
 	(table) => [
 		index("videos_user_id_idx").using("btree", table.userId.asc().nullsLast()),

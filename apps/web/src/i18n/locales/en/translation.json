@@ -427,7 +427,9 @@
         "invalidFileType": "Please select a supported video file",
         "fileTooLarge": "The selected file exceeds the upload size limit ({{max_size_mb}} MB)",
         "storageLimitExceeded": "Upload is unavailable because your storage is over the configured limit. Please delete videos to free up space.",
-        "monthlyUploadLimitExceeded": "The video exceeds your remaining monthly upload allowance."
+        "monthlyUploadLimitExceeded": "The video exceeds your remaining monthly upload allowance.",
+        "youtubeImportLimitExceeded": "You have used this month's YouTube import allowance. It resets on the first day of next month (UTC). Upgrade your plan for a higher allowance.",
+        "youtubeImportPaused": "YouTube imports are temporarily paused. Try again later."
       },
       "warning": {
         "tagsFailed": "The video was uploaded, but tags could not be added. You can add tags later from the video details."
@@ -571,7 +573,7 @@
       "editDescription": "Update the course name and description.",
       "shareLinkLabel": "Share link:",
       "shareSlugPlaceholder": "Enter a share link",
-      "shareSlugHelp": "3-64 chars, lowercase letters, numbers, and hyphens only",
+      "shareSlugHelp": "12-64 chars, lowercase letters, numbers, and hyphens only. Anyone with this link can view the course, so a hard-to-guess value is recommended",
       "copyButton": "Copy",
       "removeFromCourse": "Remove from course",
       "deleteError": "Failed to delete the course",
@@ -634,6 +636,47 @@
       "publicBadge": "Public share link",
       "hidePlayer": "Hide video",
       "showPlayer": "Show video"
+    },
+    "publicCourse": {
+      "open": "Public course",
+      "title": "Public course",
+      "intro": "Publish this course for free as a public course that anyone can view and search engines can list. This is separate from share links, which only people with the URL can open.",
+      "rules": {
+        "youtubeOnly": "Only courses made entirely of processed YouTube videos that are public and allow embedding can be published.",
+        "thirdParty": "If the course includes videos from other people's channels, the public page does not show full transcripts or AI summaries.",
+        "questions": "Viewers' questions do not use your AI answer allowance. Askers are not identified, but question text is saved.",
+        "limits": "AI answers have daily limits per viewer and per course. A course that stops meeting the conditions is unpublished automatically."
+      },
+      "loadFailed": "Unable to load the public course status.",
+      "suspended": "VideoQ has suspended this public course. Please contact support.",
+      "autoUnpublished": "This course was unpublished because it no longer meets the conditions. Check the items below and publish again.",
+      "urlLabel": "Public URL",
+      "indexed": "Search engines can list this course.",
+      "notIndexed": "Search engines do not list this course yet (staged rollout, or the description or number of videos is below the threshold).",
+      "tierOwner": "Every video is from a channel you verified.",
+      "tierThirdParty": "Includes videos from other channels, so the public page shows limited content.",
+      "failuresTitle": "Fix the following to publish:",
+      "failures": {
+        "PUBLISHER_NOT_ALLOWED": "Public courses can currently be published by invited accounts only.",
+        "LMS_MANAGED": "Courses managed from an LMS cannot be published.",
+        "DESCRIPTION_REQUIRED": "Add a course description.",
+        "NO_VIDEOS": "Add videos to the course.",
+        "NOT_YOUTUBE": "{{count}} video(s) are not from YouTube. Remove them.",
+        "NOT_READY": "{{count}} video(s) are still processing.",
+        "METADATA_UNCHECKED": "The YouTube status of {{count}} video(s) could not be checked yet. Try again later.",
+        "NOT_PUBLIC_ON_YOUTUBE": "{{count}} video(s) are not public on YouTube (unlisted, private or removed).",
+        "NOT_EMBEDDABLE": "{{count}} video(s) do not allow embedding on YouTube.",
+        "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses.",
+        "MADE_FOR_KIDS": "{{count}} video(s) are set as made for kids on YouTube. Made for kids videos cannot be included in public courses.",
+        "OWNER_LIMIT": "Public courses are currently limited per account. Unpublish another public course first."
+      },
+      "slugLabel": "Public URL name",
+      "slugHelp": "3–64 lowercase letters, numbers or hyphens. The public URL becomes /c/name.",
+      "publish": "Publish",
+      "update": "Update",
+      "unpublish": "Unpublish",
+      "publishFailed": "Could not publish.",
+      "unpublishFailed": "Could not unpublish."
     }
   },
   "courseSharing": {
@@ -677,6 +720,9 @@
     "consent": {
       "title": "Authorize application",
       "body": "{{name}} is requesting access to your VideoQ account.",
+      "unverifiedTitle": "Unverified application",
+      "unverifiedBody": "VideoQ has not verified this application, and its name was chosen by whoever registered it. Allow access only if you started this request yourself.",
+      "destination": "After you decide, you will be sent to: {{destination}}",
       "permissions": "Requested permissions",
       "readPermission": "View your videos, courses, chat history, and analytics",
       "writePermission": "Upload or register videos and create or update course membership",
@@ -965,7 +1011,12 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 14, 2026",
+      "updated": "Last updated: December 22, 2026",
+      "effective": "Effective date: January 4, 2027 (the date sections 10 to 12 apply to users registered as of December 20, 2026; for new registrations and new paid subscriptions they apply from the posting date)",
+      "notice": {
+        "title": "Notice of changes to the Terms of Service (posted December 20, 2026, updated December 22, 2026)",
+        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nOn December 22, 2026 we revised the wording of section 10 (instead of deeming that a user under 18 has guardian consent, we now ask you to represent that you have it) and section 11 (we added that we remain liable if we acted intentionally or negligently), in your favour. These corrections apply from the posting date.\nFor existing users the changes take effect on January 4, 2027. Under Article 548-4 of the Civil Code of Japan, the revised terms apply from that date. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
+      },
       "sections": {
         "scope": {
           "title": "1. Scope",
@@ -1003,15 +1054,27 @@
           "title": "9. Changes",
           "body": "We change these terms with your consent or in accordance with the Japanese Civil Code rules on changes to standard terms and other applicable law. We will announce the changes and their effective date in advance through the service or your registered email. We will obtain individual consent where required by law."
         },
+        "minors": {
+          "title": "10. Minors",
+          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. By registering or subscribing to a paid plan while under 18, you represent that you have obtained that consent. This does not limit any right to rescind that applicable law provides."
+        },
+        "antisocial": {
+          "title": "11. Exclusion of antisocial forces",
+          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you, unless we acted intentionally or negligently."
+        },
+        "law": {
+          "title": "12. Governing law and jurisdiction",
+          "body": "These terms are governed by and construed in accordance with the laws of Japan. Any dispute arising from these terms or the Service is subject to the exclusive jurisdiction, in the first instance, of the district court with jurisdiction over the operator's location. If applicable law gives jurisdiction to another court, that law applies."
+        },
         "contact": {
-          "title": "10. Contact",
+          "title": "13. Contact",
           "body": "Questions about these terms: support@videoq.jp. Seller details are listed on the Specified Commercial Transactions notice."
         }
       }
     },
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: December 14, 2026",
+      "updated": "Last updated: December 20, 2026",
       "sections": {
         "controller": {
           "title": "1. Controller",
@@ -1032,6 +1095,10 @@
         "share": {
           "title": "5. External services and sharing",
           "body": "We do not sell personal data. We use the following external services as needed to provide VideoQ.\n• Cloudflare: app delivery, API execution, storage of videos and images (R2), database storage of accounts, transcripts, chat history, and other records (D1), and storage and querying of vectors used for search (Vectorize). AWS: processing queues, video processing, and operational logs.\n• Cloudflare Workers AI: Segmented audio extracted from uploaded videos is sent to Cloudflare Workers AI for transcription, which returns a transcript. The complete video, account email address and chat history are not sent for this transcription. Workers AI also processes embeddings of captions and search queries; answers based on questions, relevant captions, and course information; and, when needed, analysis of still frames extracted from videos. Answer generation sends the current question and conversation context, including recent messages and summaries of older exchanges.\n• TranscriptAPI: YouTube video IDs and related parameters for caption retrieval. Google: authentication if you choose Google sign-in. Mailgun: recipient address, subject, and body for verification, invitation, and other service emails. Stripe's handling of payment data is described in section 3.\nData may be processed or routed outside Japan, including in the United States, for the following. AWS video processing runs in the Tokyo region. Cloudflare: videos and images, records such as accounts, transcripts and chat history, and search vectors. Cloudflare Workers AI: audio extracted and segmented from videos, question text, caption and course text, conversation context including recent messages and summaries, and still frames extracted from videos. TranscriptAPI: video IDs and related parameters. Google: identifiers needed for sign-in, and video IDs sent to the YouTube Data API. Mailgun: recipient address, subject and body of emails. Stripe: name, email, billing address, customer ID and plan (section 3). The specific countries or regions may differ by provider and route, and we provide information on overseas handling on request. Apart from disclosures required by law, we limit what we share to the data needed for each operation.\nShared videos and course information are shown according to your sharing settings. Questions and replies published to course Q&A, with displayed author information, are visible to users permitted to view them in that course. Private AI chats are not automatically published to shared Q&A. When you authorize an external application, it receives information within the scope you authorize.\nEmail providers such as Mailgun may also process information under their own privacy policies for message transmission, spam and fraud prevention, network security and legal compliance. Do not include passwords, payment card details or sensitive information in emails.\nConnected learning services exchange information needed to check access and display materials. The connected Google Classroom course owner can view and export questions, answers, citations, feedback, learner identifiers and available names and email addresses as CSV. Disconnecting does not itself delete stored learning history or posts. You can separately revoke Google permissions in your Google account.\nYouTube (Google) may collect browser, device and viewing information through its embedded player. See https://policies.google.com/privacy for Google’s practices.\nVideoQ uses YouTube API Services (the YouTube Data API). When you register a YouTube video, we send the video ID to Google to retrieve its description, store it as the video description, and show it to users who can view that video. We retrieve it again within 30 days and delete it if we cannot. This retrieval does not use information from your Google or YouTube account. See the Google Privacy Policy at https://policies.google.com/privacy."
+        },
+        "googleData": {
+          "title": "5-2. YouTube channel verification and information from Google",
+          "body": "When you verify ownership of a YouTube channel in Settings, we receive the IDs of the channels you own through Google authorization (read-only YouTube access). We use the access token once to get the channel IDs and do not store it.\nWe use the verification record (channel ID and time of verification) only to decide how public courses are shown and to handle requests to keep that channel's videos out of public courses. We delete a verification record 30 days after verification; to keep using it, verify again. If you remove a verification in Settings or delete your account, we delete it at that time. If you ask that a channel's videos not be used in public courses, we keep the record of that request (including the channel ID) so that the request stays in effect.\nYou can revoke VideoQ's access at any time in your Google settings (https://security.google.com/settings/security/permissions ). Because VideoQ does not store the access token, we receive nothing from Google after you revoke it. Stored verification records are deleted within 30 days as described above. To delete them sooner, remove the verification in Settings or email support@videoq.jp; we delete them within 7 days of your request.\nVideoQ's use and transfer to any other app of information received from Google APIs will adhere to Google API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy ), including the Limited Use requirements.\nVideo information obtained through YouTube API Services (channel ID, whether embedding is allowed, privacy status and whether the video is made for kids) is refreshed within 30 days and deleted if it cannot be refreshed."
         },
         "retention": {
           "title": "6. Retention",
@@ -1285,6 +1352,33 @@
       "empty": "No classes connected. Start the connection from your class.",
       "loadError": "Could not load connected classes. Check your sign-in status and connection, then reload the page.",
       "setupGuide": "Set up Moodle"
+    },
+    "youtubeImport": {
+      "title": "YouTube imports",
+      "operatorDescription": "VideoQ pays for fetching YouTube captions. Each import uses one import from this month's allowance.",
+      "usage": "Imports this month: {{used}} / {{limit}}",
+      "reset": "The import count resets on the first day of each month (UTC).",
+      "errorLoading": "Unable to load your import allowance",
+      "usageUnlimited": "Imports this month: {{used}} (no per-account limit for this account)"
+    },
+    "youtubeChannels": {
+      "title": "YouTube channels",
+      "description": "Verify your YouTube channels with Google. Public courses made only of your channels' videos can then show transcripts and AI summaries on their public pages, and you can keep your channels' videos out of other people's public courses.",
+      "connect": "Verify a channel with Google",
+      "connectHelp": "Uses read-only YouTube access to get your channel IDs only. Google access tokens are not stored. A verification lasts 30 days. To keep using it, verify again before it expires.",
+      "remove": "Remove verification",
+      "optOut": "Keep out of public courses",
+      "optedOut": "Kept out of public courses",
+      "expiresAt": "Valid until {{date}}",
+      "optOutConfirmTitle": "Keep this channel out of public courses?",
+      "optOutConfirm": "Public courses containing this channel's videos (including other people's courses) are unpublished immediately, and its videos can no longer be added to public courses.",
+      "actionFailed": "Action failed.",
+      "result": {
+        "connected": "Channel verified.",
+        "none": "This Google account has no YouTube channel.",
+        "failed": "Could not verify the channel. Try again.",
+        "unavailable": "Channel verification is currently unavailable."
+      }
     }
   },
   "dashboard": {
@@ -1391,7 +1485,8 @@
         "usedProcessingSeconds": "Used processing (seconds)",
         "usedAiAnswers": "Used AI answers",
         "isOverQuota": "Mark as over quota",
-        "monthlyUploadGb": "Monthly upload limit (GB)"
+        "monthlyUploadGb": "Monthly upload limit (GB)",
+        "publicPublisher": "Can publish public courses"
       },
       "errors": {
         "invalidStorageGb": "Storage limit must be a non-negative number or blank.",
@@ -1400,7 +1495,9 @@
         "invalidUsage": "Enter non-negative integers: up to 9,007,199,254,740,991 bytes of storage and 2,147,483,647 for processing seconds and AI answers.",
         "invalidMonthlyUploadGb": "Enter a non-negative monthly upload limit, or leave it blank.",
         "invalidSettings": "Some values are invalid. Check each field."
-      }
+      },
+      "publicPublisherHint": "Accounts allowed to publish public courses during the staged rollout. Changes are saved immediately.",
+      "publicPublisherError": "Unable to load or change public course publishing"
     },
     "reindex": {
       "title": "Embeddings",
@@ -1411,6 +1508,57 @@
       "confirm": "Enqueue reindex",
       "success": "Reindex job queued ({{jobId}}).",
       "error": "Failed to enqueue reindex job."
+    },
+    "publicCourses": {
+      "title": "Public course reports and opt-outs",
+      "reports": "Unresolved reports",
+      "noReports": "No unresolved reports.",
+      "optOuts": "Channel opt-out requests",
+      "noOptOuts": "No requests.",
+      "course": "Course",
+      "kind": "Type",
+      "status": "Status",
+      "deadline": "Inquiry deadline",
+      "rightsHolder": "From the rights holder",
+      "email": "Contact",
+      "actions": {
+        "suspend": "Suspend",
+        "inquiry_sent": "Creator asked",
+        "remove": "Remove (keep suspended)",
+        "keep": "No issue (lift suspension)",
+        "reject": "Reject (lift suspension)"
+      },
+      "verify": "Mark owner verified",
+      "unverify": "Revoke verification",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "loadFailed": "Unable to load.",
+      "actionFailed": "Action failed.",
+      "statuses": {
+        "open": "Open",
+        "inquiry_sent": "Creator asked",
+        "removed": "Removed",
+        "kept": "No issue",
+        "rejected": "Rejected"
+      },
+      "metrics": {
+        "title": "Rollout numbers",
+        "stage": "Stage (PUBLIC_COURSES_STAGE)",
+        "indexing": "Indexing",
+        "published": "Published courses",
+        "ownerVerified": "Owner verified",
+        "thirdParty": "With other channels' videos",
+        "indexable": "Indexable courses",
+        "unpublished": "Unpublished courses",
+        "suspended": "Suspended courses",
+        "publishers": "Allowed publishers",
+        "answers": "Public course AI answers (completed)",
+        "importsPlan": "YouTube imports (plan allowance)",
+        "importsPublic": "YouTube imports (public allowance)",
+        "reportsReceived": "Reports received",
+        "optOutsVerified": "Verified opted-out channels",
+        "window": "Answers, imports and reports cover the last 30 days. Costs are totaled from the answer cost ledger (quota_source = public)."
+      }
     }
   },
   "onprem": {
@@ -1506,6 +1654,45 @@
     "feature": {
       "upload": "Video uploads are temporarily stopped as a security precaution. Other features, such as watching videos and chat, remain available. We will announce when we expect to resume.",
       "chat": "Questions to the AI chat are temporarily stopped as a security precaution. Other features, such as watching videos, remain available. We will announce when we expect to resume."
+    }
+  },
+  "publicCourse": {
+    "notice": {
+      "questions": "Questions are saved and the course creator may read them (askers are not identified). Do not include personal information.",
+      "limits": "AI answers have a daily limit. Answers are generated by AI and may contain mistakes.",
+      "youtube": "When you play a video, YouTube (Google) may collect information about your browser and viewing.",
+      "privacy": "Privacy policy"
+    },
+    "report": {
+      "open": "Report this course (rights holders)",
+      "title": "Report a public course",
+      "intro": "Tell VideoQ about infringement of copyright or other rights, or personal information shown here. For a rights holder's request, VideoQ asks the course creator and stops publication if no objection arrives within seven days. Depending on the content, publication may be stopped immediately.",
+      "kindLabel": "Type of report",
+      "kinds": {
+        "copyright": "Copyright infringement",
+        "privacy": "Personal information or privacy",
+        "other": "Other"
+      },
+      "detailsLabel": "Details",
+      "detailsHelp": "Describe the video, the right infringed and how you hold it (10–4,000 characters).",
+      "emailLabel": "Contact email",
+      "emailHelp": "Used only for VideoQ to follow up. It is not shared with the course creator.",
+      "rightsHolder": "I am the rights holder (or their representative)",
+      "submit": "Send",
+      "sent": "Thank you. We will review the report and contact you if needed.",
+      "failed": "Could not send."
+    },
+    "optOut": {
+      "open": "For YouTube channel owners (opt out of public courses)",
+      "title": "Opt out of public courses",
+      "intro": "Ask VideoQ not to use your YouTube channel's videos in public courses. After VideoQ confirms that you own the channel, public courses containing its videos are unpublished.",
+      "channelLabel": "Channel ID or channel URL",
+      "channelHelp": "A channel ID starting with UC, or a URL starting with youtube.com/channel/.",
+      "emailLabel": "Contact email",
+      "noteLabel": "Additional information (optional)",
+      "submit": "Send request",
+      "sent": "Request received. We may contact you to confirm channel ownership.",
+      "failed": "Could not send."
     }
   }
 }

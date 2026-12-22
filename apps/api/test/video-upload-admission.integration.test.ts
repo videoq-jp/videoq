@@ -42,6 +42,7 @@ const originalTranscript = "1\n00:00:00,000 --> 00:00:01,000\nOriginal";
         ADD COLUMN source_type text NOT NULL DEFAULT 'uploaded',
         ADD COLUMN source_url text NOT NULL DEFAULT '',
         ADD COLUMN youtube_video_id text NOT NULL DEFAULT '',
+        ADD COLUMN youtube_made_for_kids boolean,
         ADD COLUMN error_message text NOT NULL DEFAULT 'Old error';
       ALTER TABLE video_tags ADD COLUMN tag_id integer;
       CREATE TABLE tags (id integer, name text, color text);

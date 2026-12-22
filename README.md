@@ -270,7 +270,7 @@ VideoQ exposes a remote MCP server at `/api/mcp` (Streamable HTTP via `@hono/mcp
 
 ### Available tools
 
-VideoQ exposes 7 read-only management tools, 10 write management tools, 7 evidence tools. MCP metadata and tests enforce their schemas and access annotations.
+VideoQ exposes 7 read-only management tools, 11 write management tools, 7 evidence tools. MCP metadata and tests enforce their schemas and access annotations.
 
 | Tool | Purpose |
 |---|---|
@@ -280,6 +280,7 @@ VideoQ exposes 7 read-only management tools, 10 write management tools, 7 eviden
 | `list_courses` / `get_course` | List courses and their member videos |
 | `create_course` | Create a course |
 | `add_video_to_course` | Add an uploaded video to a course |
+| `remove_video_from_course` | Remove one video from one owned course; only the membership is removed (the video, transcript and tags stay). A non-member returns `NOT_FOUND` |
 | `list_tags` / `create_tag` / `update_tag` | List, create, and rename owned tags |
 | `add_tags_to_video` / `remove_tag_from_video` | Attach tags or detach one tag from one video |
 | `delete_tag` | Delete an owned tag globally and detach it from all videos; preserves videos, transcripts, courses, and other tags |

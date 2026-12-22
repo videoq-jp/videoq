@@ -45,7 +45,7 @@ describe("feature kill switches", () => {
   it("parses known features and fails closed on an unknown token", () => {
     expect([...stoppedFeatures({ FEATURE_KILL_SWITCHES: " upload " })]).toEqual(["upload"]);
     expect([...stoppedFeatures({ FEATURE_KILL_SWITCHES: "upload,chat" })].sort()).toEqual(["chat", "upload"]);
-    expect([...stoppedFeatures({ FEATURE_KILL_SWITCHES: "uplaod" })].sort()).toEqual(["chat", "upload"]);
+    expect([...stoppedFeatures({ FEATURE_KILL_SWITCHES: "uplaod" })].sort()).toEqual(["chat", "public_chat", "upload", "youtube_import"]);
   });
 
   it("keeps upload cleanup and reads outside the switch", () => {

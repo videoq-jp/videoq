@@ -36,8 +36,13 @@ def test_source_pin_matches_the_actual_build_and_excludes_the_affected_release()
     assert tuple(map(int, probe.VERSION.split('.'))) >= (9, 1)
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('grype.json').read_text())
-    assert policy['expiresAt'] == '2027-03-16T00:00:00Z'
-    assert policy['vex'] == [VEX_PATH]
+    # Shortened from 2027-03-16 so the temporary glibc assessment lapses on time (#2182).
+    assert policy['expiresAt'] == '2027-01-05T00:00:00Z'
+    glibc_vex = 'apps/worker/security/glibc-catopen.openvex.json'
+    assert policy['vex'] == [VEX_PATH, glibc_vex]
+    # The temporary glibc assessment covers exactly one CVE.
+    glibc = json.loads(PATH.parents[3].joinpath(glibc_vex).read_text())['statements']
+    assert [s['vulnerability']['name'] for s in glibc] == ['CVE-2026-146837']
     statements = json.loads(PATH.parents[3].joinpath(VEX_PATH).read_text())['statements']
     # The assessment covers exactly the filters the build removes, for this one version only.
     assert sorted(s['vulnerability']['name'] for s in statements) == sorted(DISABLED_FILTER_CVES)

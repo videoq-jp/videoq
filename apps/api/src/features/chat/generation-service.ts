@@ -1,3 +1,4 @@
+import { createPublicQuoteLimiter, limitPublicAnswer, publicSlugFromAccessToken } from '@videoq/domain/public-course';
 import { aiQuotaConsumed } from '../../domain/billing/ai-consumption';
 import type { CancellationState } from '../../domain/conversation/answer-generation';
 import { validConversationQuestion } from '@videoq/domain/chat';
@@ -63,6 +64,20 @@ export function createChatGenerationService<Ledger, Signal extends CancellationS
       kind: "invalid",
       code: "AI_ANSWERS_LIMIT_EXCEEDED",
       message: `AI answers limit exceeded. Limit: ${limit}.`,
+    }),
+    publicLimit: (scope: "course" | "global"): ChatFailure => ({
+      streamCode: scope === "course" ? "PUBLIC_COURSE_DAILY_LIMIT" : "PUBLIC_COURSES_DAILY_LIMIT",
+      kind: "forbidden",
+      code: scope === "course" ? "PUBLIC_COURSE_DAILY_LIMIT" : "PUBLIC_COURSES_DAILY_LIMIT",
+      message: scope === "course"
+        ? "This course has reached today's question limit. Try again tomorrow."
+        : "Public courses have reached today's question limit. Try again tomorrow.",
+    }),
+    publicPaused: (): ChatFailure => ({
+      streamCode: "FEATURE_PAUSED",
+      kind: "forbidden",
+      code: "FEATURE_PAUSED",
+      message: "Questions on public courses are temporarily stopped.",
     }),
   };
 
@@ -162,11 +177,15 @@ export function createChatGenerationService<Ledger, Signal extends CancellationS
       ?? (opts.displayQuestion === undefined ? null : textValueFailure(opts.displayQuestion));
     if (textError) return { ok: false, failure: failures.invalidRequest(textError) };
 
-    const quota = await deps.reserve(ownerUserId);
+    const quota = publicSlugFromAccessToken(opts.shareSlug) !== null && course
+      ? await deps.reservePublic(course.id, ownerUserId)
+      : await deps.reserve(ownerUserId);
+    if ("paused" in quota) return { ok: false, failure: failures.publicPaused() };
     if ("overQuota" in quota)
       return { ok: false, failure: failures.overQuota() };
     if ("exceeded" in quota) {
-      return { ok: false, failure: failures.answersLimit(quota.limit) };
+      if (quota.exceeded === true) return { ok: false, failure: failures.answersLimit(quota.limit) };
+      return { ok: false, failure: failures.publicLimit(quota.exceeded) };
     }
 
     return {
@@ -303,7 +322,8 @@ export function createChatGenerationService<Ledger, Signal extends CancellationS
 
       const body: ChatMessage = {
         role: "assistant",
-        answer: result.answer,
+        // Public courses: quotation limits (#2196 B1). Persisted logs keep the full answer.
+        answer: publicSlugFromAccessToken(opts.shareSlug) !== null ? limitPublicAnswer(result.answer) : result.answer,
       };
       if (chatLogId !== null) {
         body.chatLogId = chatLogId;
@@ -353,7 +373,13 @@ export function createChatGenerationService<Ledger, Signal extends CancellationS
     const clientSignal = opts.clientSignal;
 
     return {
-      async write(send) {
+      async write(rawSend) {
+        // Public courses: quotation limits on every streamed event (#2196 B1).
+        const limit = publicSlugFromAccessToken(opts.shareSlug) !== null ? createPublicQuoteLimiter() : null;
+        const send: EventWriter = async (event) => {
+          const allowed = limit ? limit(event) : event;
+          if (allowed) await rawSend(allowed);
+        };
         if (!prepared.ok) {
           const failure = prepared.failure;
           await send({

@@ -17,5 +17,7 @@
   "limits": "Manual retries require a one-minute interval and are limited to five per rolling 24 hours. Reserved video processing allowance is reused, but TranscriptAPI requests may incur additional charges.",
   "remaining": "Manual retries remaining in this 24-hour window: {{count}}",
   "waitSeconds": "You can retry in {{seconds}} seconds.",
-  "waitUntil": "You can retry after {{time}}."
+  "waitUntil": "You can retry after {{time}}.",
+  "operatorUnavailable": "The caption service is temporarily unavailable. Try again later, and contact support if the problem continues.",
+  "limitsOperator": "Manual retries require a one-minute interval and are limited to five per rolling 24 hours. Reserved video processing allowance is reused, and no additional import is consumed."
 }

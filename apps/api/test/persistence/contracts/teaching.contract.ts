@@ -1,7 +1,7 @@
 import { sha256Hex } from '../../../src/shared/crypto';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {ticketSchema,type TeachingTicket} from '../../../src/shared/teaching';
-import {readTeachingTicket} from '../../../src/features/teaching/service';
+import {readTeachingTicket,reviewTeachingTicket} from '../../../src/features/teaching/service';
 import type {TeachingRepository} from '../../../src/persistence/contracts/teaching-repository';
 import type {Bindings} from '../../../src/types/bindings';
 export type TeachingFixture={env:Bindings;repository:TeachingRepository;execute:(sql:string,args?:unknown[])=>Promise<void>;count:(table:string)=>Promise<number>;failConnect:()=>Promise<void>;dispose:()=>Promise<void>};
@@ -24,6 +24,18 @@ export function teachingContract(name:string,setup:()=>Promise<TeachingFixture>)
    await f.execute("INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES('collision','login','{}',?)",[expires.toISOString()]);
    expect(await f.repository.consumeBootstrapNonce('collision',expires)).toBe(false);expect(await f.count('lti_credentials')).toBe(2);
    expect(await f.repository.consumeBootstrapNonce('expired',new Date('2000-01-01'))).toBe(false);expect(await f.repository.consumeBootstrapNonce('invalid',new Date('invalid'))).toBe(false);
+  });
+  it('binds a ticket to the first signed-in user so a leaked link cannot be used by someone else',async()=>{
+   const t=await ticket();
+   expect(await reviewTeachingTicket(f.env,t.secret,'alice')).toEqual(t.verified);
+   expect(await reviewTeachingTicket(f.env,t.secret,'alice')).toEqual(t.verified);
+   await expect(reviewTeachingTicket(f.env,t.secret,'bob')).rejects.toMatchObject({status:403});
+  });
+  it('lets exactly one of two simultaneous users claim a ticket',async()=>{
+   const t=await ticket();
+   const results=await Promise.allSettled([reviewTeachingTicket(f.env,t.secret,'alice'),reviewTeachingTicket(f.env,t.secret,'bob')]);
+   expect(results.filter(result=>result.status==='fulfilled')).toHaveLength(1);
+   expect(results.filter(result=>result.status==='rejected')).toHaveLength(1);
   });
   it('connects an existing owned course without creating or taking installer courses',async()=>{
    const t=await ticket();expect(await readTeachingTicket(f.env,t.secret)).toEqual(t.verified);

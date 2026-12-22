@@ -26,7 +26,8 @@ import {isolatedPostgres} from './isolated-postgres';
 import {createD1Fixture} from './d1-fixture';
 const url=process.env.PERSISTENCE_TEST_DATABASE_URL;
 const snapshot=(name:string)=>{const base=new URL('../../'+name+'/',import.meta.url),journal=JSON.parse(readFileSync(new URL('meta/_journal.json',base),'utf8'));return JSON.parse(readFileSync(new URL('meta/'+String(journal.entries.at(-1).idx).padStart(4,'0')+'_snapshot.json',base),'utf8'));};
-describe.skipIf(!url)('offline common table imports',()=>{
+// Every import walks all D1 tables; CI runners need more than the default 5s as the schema grows.
+describe.skipIf(!url)('offline common table imports',{timeout:20_000},()=>{
  let source:Awaited<ReturnType<typeof isolatedPostgres>>,target:Awaited<ReturnType<typeof createD1Fixture>>,directory:string,path:string,sourceSchema:string,manifest:ReturnType<typeof buildMigrationManifest>;
  beforeEach(async()=>{
   source=await isolatedPostgres(url!);target=await createD1Fixture();directory=await mkdtemp(join(tmpdir(),'videoq-common-import-'));path=join(directory,'source.videoq-export.ndjson');manifest=buildMigrationManifest(snapshot('drizzle'),snapshot('drizzle-d1'));
@@ -88,7 +89,7 @@ describe.skipIf(!url)('offline common table imports',()=>{
   await source.pool.query("SELECT setval(pg_get_serial_sequence('videos','id'),7000,true)");await reexport();
   let lost=false;const wrapped=new Proxy(target.database,{get(object,key){if(key==='batch')return async(statements:D1PreparedStatement[])=>{const result=await object.batch(statements);const counter=await target.database.prepare("SELECT CAST(seq AS TEXT) AS value FROM sqlite_sequence WHERE name='videos'").first<{value:string}>();if(!lost&&counter?.value==='7000'){lost=true;throw new Error('lost restore response');}return result;};const value=Reflect.get(object,key);return typeof value==='function'?value.bind(object):value;}});
   await expect(run(wrapped)).rejects.toThrow();expect(lost).toBe(true);await run();expect((await insertVideo())?.id).toBe(7001);
- });
+ },20_000);
  it('preserves a real PostgreSQL Better Auth session and credential across import',async()=>{
   await source.pool.query("UPDATE users SET email_verified=true,password_reset_required=false WHERE id='alice'");await source.pool.query("UPDATE account SET password=$1 WHERE id='a'",[await hashPassword('Migration-contract-password-123')]);
   const settings={ENVIRONMENT:'test',BETTER_AUTH_URL:'https://migration.example.test',FRONTEND_URL:'https://migration.example.test',BETTER_AUTH_SECRET:'migration-contract-secret-012345678901234567890'};
@@ -104,7 +105,7 @@ describe.skipIf(!url)('offline common table imports',()=>{
  it('resumes after an ambiguous committed batch response without duplicate rows',async()=>{
   let lost=false;const wrapped=new Proxy(target.database,{get(object,key){if(key==='batch')return async(statements:D1PreparedStatement[])=>{const result=await object.batch(statements);if(!lost&&(await rows('users')).length===1){lost=true;throw new Error('lost response');}return result;};const value=Reflect.get(object,key);return typeof value==='function'?value.bind(object):value;}});
   await expect(run(wrapped)).rejects.toThrow();expect(lost).toBe(true);expect(await rows('users')).toHaveLength(1);expect(await run()).toMatchObject({common_import_complete:true});expect((await rows('migration_imports'))[0].imported_rows).toBe(10);
- });
+ },20_000);
  it('rolls a failed batch back and resumes from its last checkpoint',async()=>{
   await target.database.prepare("CREATE TRIGGER reject_bob BEFORE INSERT ON users WHEN NEW.id='bob' BEGIN SELECT RAISE(ABORT,'private-import-password'); END").run();
   let error:unknown;try{await run();}catch(caught){error=caught;}expect(error).toBeInstanceOf(Error);expect(String(error)).not.toContain('private-import-password');expect(await rows('users')).toHaveLength(1);
@@ -130,7 +131,7 @@ describe.skipIf(!url)('offline common table imports',()=>{
  });
  it('fences overlapping importers and leaves one consistent checkpoint',async()=>{
   const results=await Promise.allSettled([run(),run()]);expect(results.some(result=>result.status==='fulfilled')).toBe(true);expect(await run()).toMatchObject({common_import_complete:true});expect((await rows('migration_imports'))[0].imported_rows).toBe(10);expect(await rows('users')).toHaveLength(3);
- });
+ },20_000);
  it('rechecks previously imported values instead of trusting a completed marker',async()=>{
   await run();await target.database.prepare("UPDATE account SET password='changed' WHERE id='a'").run();await expect(run()).rejects.toThrow();
  });

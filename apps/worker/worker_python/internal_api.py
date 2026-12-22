@@ -67,7 +67,7 @@ def call_internal_api(action: str, payload: dict[str, Any]) -> dict[str, Any]:
     embedding_action = action == "embeddings/generate"
     audio_action = action == "audio/transcribe"
     if action not in {"claim", "complete", "fail", "heartbeat", "enqueue", "account-delete/step",
-                      "scene-index/source", "scene-index/start", "scene-index/stage", "scene-index/publish", "scene-index/finish", "processing/reserve", "transcription/source", "transcription/begin", "transcription/finish", "checkpoints/load", "checkpoints/initialize", "checkpoints/pending",
+                      "scene-index/source", "scene-index/start", "scene-index/stage", "scene-index/publish", "scene-index/finish", "processing/reserve", "transcription/source", "transcription/begin", "transcription/finish", "transcription/youtube-cache-get", "transcription/youtube-cache-put", "checkpoints/load", "checkpoints/initialize", "checkpoints/pending",
                       "checkpoints/state", "checkpoints/save", "checkpoints/failure", "checkpoints/segments", "checkpoints/reject", "checkpoints/finish", "visual/load", "visual/initialize", "visual/pending", "visual/chunks",
                       "visual/publish", "visual/ready", "visual/failure", "visual/begin-object", "reindex/page", "embeddings/generate", "audio/transcribe"}:
         raise ValueError("Invalid internal operation")
@@ -88,7 +88,7 @@ def call_internal_api(action: str, payload: dict[str, Any]) -> dict[str, Any]:
     # Never forward credentials across redirects or log provider response bodies.
     try:
         with build_opener(_NoRedirect()).open(request, timeout=120 if audio_action else 30) as response:
-            response_limit = 1_000_000 if audio_action else 2_100_000 if action in {"scene-index/source", "checkpoints/segments", "embeddings/generate"} else (100_000 if action in {"visual/chunks", "visual/pending"} else 8192)
+            response_limit = 1_000_000 if audio_action else 2_100_000 if action in {"scene-index/source", "checkpoints/segments", "embeddings/generate", "transcription/youtube-cache-get"} else (100_000 if action in {"visual/chunks", "visual/pending"} else 8192)
             raw = response.read(response_limit + 1)
             if len(raw) > response_limit:
                 raise ValueError("Internal response is too large")

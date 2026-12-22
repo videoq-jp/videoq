@@ -649,3 +649,47 @@ test("four internal header distinctions require unchanged actual bytes and prima
     ]) { const row = structuredClone(original); mutate(row); assert.throws(() => verifyInternalHeaderProof(row, path, review.inventoryFiles)); }
   }
 });
+
+function riskFixture() {
+  const f = fixture();
+  f.report.Results.push({Type: 'python-pkg', Vulnerabilities: [{PkgName: 'orjson', InstalledVersion: '3.13.0', Severity: 'CRITICAL',
+    VulnerabilityID: 'CVE-2026-120506', PkgIdentifier: {PURL: 'pkg:pypi/orjson@3.13.0'}}]});
+  f.policy.riskAcceptances = [{vulnerability: 'CVE-2026-120506', package: 'orjson', version: '3.13.0', purl: 'pkg:pypi/orjson@3.13.0',
+    status: 'affected_risk_accepted', acceptedBy: 'product owner', tracking: 'https://github.com/videoq-jp/videoq/issues/2230',
+    reviewedAt: '2026-11-10T00:00:00Z', expiresAt: '2026-11-20T00:00:00Z', impactStatement: 'Reachable; accepted for a short period', references: ['https://example.test/orjson']}];
+  return f;
+}
+test('risk acceptance keeps an exact reachable finding visible but non-blocking until it lapses', () => {
+  const f = riskFixture();
+  const result = run(f);
+  assert.deepEqual(result.riskAccepted.map(x => x.VulnerabilityID), ['CVE-2026-120506']);
+  assert.equal(result.blocking.length, 0);
+  assert.ok(!result.accepted.some(x => x.PkgName === 'orjson'), 'Risk-accepted findings are not reported as not_affected');
+  assert.throws(() => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-11-20T00:00:00Z')), /expired/);
+  assert.throws(() => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-11-09T00:00:00Z')), /expired or not yet valid/);
+});
+test('risk acceptance requires an exact tuple and never covers other findings', () => {
+  for (const [key, value] of [['version', '3.12.0'], ['purl', 'pkg:pypi/orjson@3.12.0'], ['vulnerability', 'CVE-2026-111186']]) {
+    const f = riskFixture();
+    f.policy.riskAcceptances[0][key] = value;
+    assert.equal(run(f).blocking.length, 1, key);
+  }
+});
+test('risk acceptance is bounded to 14 days, the policy expiry, reviewed packages and a tracking issue', () => {
+  const cases = [
+    [a => { a.reviewedAt = '2026-11-01T00:00:00Z'; a.expiresAt = '2026-11-16T00:00:00Z'; }, /14 days/],
+    [(a, p) => { p.expiresAt = '2026-11-15T00:00:00Z'; }, /outlive the policy/],
+    [a => { a.tracking = 'TODO'; }, /tracking issue/],
+    [a => { a.acceptedBy = ''; }, /owner decision/],
+    [a => { a.status = 'not_affected'; }, /affected_risk_accepted|Expected/],
+  ];
+  for (const [mutate, error] of cases) {
+    const f = riskFixture();
+    mutate(f.policy.riskAcceptances[0], f.policy);
+    assert.throws(() => run(f), error);
+  }
+  const f = riskFixture();
+  f.report.Results.at(-1).Vulnerabilities[0] = {...f.report.Results.at(-1).Vulnerabilities[0], PkgName: 'urllib3', PkgIdentifier: {PURL: 'pkg:pypi/urllib3@3.13.0'}};
+  Object.assign(f.policy.riskAcceptances[0], {package: 'urllib3', purl: 'pkg:pypi/urllib3@3.13.0'});
+  assert.throws(() => run(f), /limited to reviewed packages/);
+});

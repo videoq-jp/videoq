@@ -104,7 +104,7 @@ jobs:
         run: |
           python3 .github/scripts/whisper-candidate-publication.py --run > reviewed-run.json
           python3 .github/scripts/whisper-candidate-publication.py --directory candidate --architecture "$ARCH" > publication.json
-      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2
         with:
           url: https://github.com/oras-project/oras/releases/download/v1.3.6/oras_1.3.6_linux_amd64.tar.gz
           checksum: 66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0

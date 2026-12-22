@@ -11,6 +11,7 @@ import { requestId } from "./middleware/request-id";
 import { accessLogger } from "./middleware/logger";
 import { corsMiddleware } from "./middleware/cors";
 import { securityHeaders } from "./middleware/security-headers";
+import { csrfOriginCheck } from "./middleware/csrf-origin";
 import { onError } from "./middleware/error-handler";
 import { toErrorBody } from "./shared/errors";
 import { workerInternalRoutes } from "./features/worker-internal/routes";
@@ -23,6 +24,8 @@ import { classroomRoutes } from "./features/classroom/routes";
 import { ltiRoutes } from "./features/lti/routes";
 import { lmsRoutes } from "./features/lms/routes";
 import { mediaRoutes } from "./features/media/routes";
+import { publicCourseRoutes } from "./features/public-courses/routes";
+import { youtubeChannelRoutes } from "./features/youtube-channels/routes";
 import { billingRoutes } from "./features/billing/routes";
 import { withAuth } from "./persistence/auth";
 import { authBaseURL } from "./lib/auth";
@@ -64,6 +67,11 @@ export function createApp() {
   });
   for (const path of ["/api/auth/*", "/api/trpc/*", "/api/mcp/*", "/api/billing/*"]) {
     app.use(path, limitProtocolBody);
+  }
+
+  // Cookie-authenticated state-changing routes: defense in depth beyond SameSite=Lax.
+  for (const path of ["/api/trpc/*", "/api/videos", "/api/videos/*", "/api/chat/*"]) {
+    app.use(path, csrfOriginCheck);
   }
 
   app.onError(onError);
@@ -153,6 +161,8 @@ export function createApp() {
   app.route("/api/teaching", teachingRoutes);
   app.route("/api/lms", lmsRoutes);
   app.route("/api/media", mediaRoutes);
+  app.route("/api/public", publicCourseRoutes);
+  app.route("/api/youtube-channels", youtubeChannelRoutes);
 
   app.notFound((c) => c.json(toErrorBody("NOT_FOUND", "Not found"), 404));
 

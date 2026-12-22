@@ -113,6 +113,12 @@ migrationDescribe("Drizzle migration chain", () => {
               row.youtube_description_fetched_at = null;
               row.youtube_description_missing_at = null;
               row.youtube_description_pending_at = null;
+              // Public-course eligibility facts are unchecked until the YouTube Data API is asked (#2175).
+              row.youtube_channel_id = null;
+              row.youtube_embeddable = null;
+              row.youtube_made_for_kids = null;
+              row.youtube_privacy_status = null;
+              row.youtube_metadata_checked_at = null;
             }
           }
           if (table === "video_courses") {

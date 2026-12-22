@@ -173,7 +173,7 @@ describe('SettingsPage interactions', () => {
     ])
     const navigation = screen.getByRole('navigation', { name: 'settings.navigation' })
     for (const link of within(navigation).getAllByRole('link')) {
-      expect(document.querySelector(link.getAttribute('href')!)).toBeInTheDocument()
+      expect(document.getElementById(link.getAttribute('href')!.slice(1))).toBeInTheDocument()
     }
   })
 
@@ -698,5 +698,31 @@ describe('SettingsPage billing portal', () => {
     } finally {
       location.restore()
     }
+  })
+})
+
+describe('SettingsPage YouTube import funding (#2174)', () => {
+  it('shows the monthly allowance instead of the personal key form under operator funding', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 2, limit: 50, period_start: '2026-12-01T00:00:00.000Z' }))
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: true }))
+    render(<SettingsPage />)
+    expect(await screen.findByText(/settings.youtubeImport.usage/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'settings.youtubeImport.title' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('settings.searchApiKey.apiKeyLabel')).not.toBeInTheDocument()
+    expect(screen.queryByText('settings.searchApiKey.configured')).not.toBeInTheDocument()
+  })
+
+  it('shows no personal limit for exempt accounts (#2196)', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 323, limit: null, period_start: '2026-12-01T00:00:00.000Z' }))
+    render(<SettingsPage />)
+    expect(await screen.findByText(/settings.youtubeImport.usageUnlimited/)).toBeInTheDocument()
+  })
+
+  it('keeps the personal key form under user funding', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'user' }))
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
+    render(<SettingsPage />)
+    expect(await screen.findByLabelText('settings.searchApiKey.apiKeyLabel')).toBeInTheDocument()
+    expect(screen.queryByText(/settings.youtubeImport.usage/)).not.toBeInTheDocument()
   })
 })

@@ -41,6 +41,9 @@ function fixture() {
     release: vi
       .fn<ChatGenerationDependencies<string>["release"]>()
       .mockResolvedValue(undefined),
+    reservePublic: vi
+      .fn<ChatGenerationDependencies<string>["reservePublic"]>()
+      .mockResolvedValue({ reservation: { ...reservation, quotaSource: "public" } }),
     createLog: vi
       .fn<ChatGenerationDependencies<string>["createLog"]>()
       .mockResolvedValue({ id: 19, feedback: null }),
@@ -88,6 +91,37 @@ async function collect(
   });
   return events;
 }
+
+describe("public course answers (#2177)", () => {
+  const publicInput = { ...options, userId: null, shareSlug: "public:intro-ai" };
+
+  it("charges the public budget instead of the owner's allowance", async () => {
+    const { deps, service } = fixture();
+    const result = await service.send(publicInput);
+    expect(result.ok).toBe(true);
+    expect(deps.reservePublic).toHaveBeenCalledWith(7, "owner");
+    expect(deps.reserve).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ exceeded: "course" as const }, "PUBLIC_COURSE_DAILY_LIMIT"],
+    [{ exceeded: "global" as const }, "PUBLIC_COURSES_DAILY_LIMIT"],
+    [{ paused: true as const }, "FEATURE_PAUSED"],
+  ])("refuses before running the model when %o", async (outcome, code) => {
+    const { deps, service } = fixture();
+    deps.reservePublic.mockResolvedValue(outcome);
+    const result = await service.send(publicInput);
+    expect(result).toMatchObject({ ok: false, failure: { code } });
+    expect(deps.run).not.toHaveBeenCalled();
+  });
+
+  it("keeps share links on the owner's allowance", async () => {
+    const { deps, service } = fixture();
+    await service.send({ ...options, userId: null, shareSlug: "linear-algebra" });
+    expect(deps.reserve).toHaveBeenCalledWith("owner");
+    expect(deps.reservePublic).not.toHaveBeenCalled();
+  });
+});
 
 describe("answer application lifecycle without runtime adapters", () => {
   it('rejects NUL share slugs before context, quota or model access for send and stream', async () => {
@@ -366,5 +400,59 @@ describe("answer application lifecycle without runtime adapters", () => {
     ]);
     expect(deps.createLog).not.toHaveBeenCalled();
     expect(deps.finishCost).toHaveBeenCalledWith("ledger", "completed", true);
+  });
+});
+
+describe("public course quotation limits (#2196 B1)", () => {
+  const source = (id: number, title = `video ${id}`) => ({ id, video_id: id, title, start_time: "00:00:01", end_time: "00:00:05" });
+  const many: GeneratedAnswer = {
+    queryText: "question",
+    answer: {
+      segments: [{ text: "answer", sourceIds: [1, 2, 3, 4, 5, 6, 7] }],
+      sources: [1, 2, 3, 4, 5, 6, 7].map(id => source(id)),
+    },
+    retrievedContexts: [],
+  };
+  const longQuery = "字".repeat(250);
+  const streamed: GenerationChunk[] = [
+    ...[1, 2, 3, 4, 5, 6, 7].map(id => ({ source: source(id) })),
+    ...[1, 2, 3, 4, 5, 6, 7].map(sourceId => ({ part: { type: "citation" as const, segmentIndex: 0, sourceId } })),
+    { searching: longQuery, searchId: 1 },
+    { searchCompleted: { id: 1, query: longQuery, count: 3 } },
+    { final: many },
+  ];
+
+  it("keeps five excerpts and cuts long text on a public course", async () => {
+    const { deps, service } = fixture();
+    deps.run.mockResolvedValue(many);
+    deps.stream.mockImplementation(() => chunks(streamed));
+    const publicInput = { ...options, userId: null, shareSlug: "public:intro-ai" };
+    const sent = await service.send(publicInput);
+    expect(sent.ok && sent.message.answer.sources.map(s => s.id)).toEqual([1, 2, 3, 4, 5]);
+    expect(sent.ok && sent.message.answer.segments[0].sourceIds).toEqual([1, 2, 3, 4, 5]);
+    const events = await collect(service, publicInput);
+    expect(events.filter(e => e.type === "source")).toHaveLength(5);
+    expect(events.filter(e => e.type === "citation").map(e => e.type === "citation" && e.sourceId)).toEqual([1, 2, 3, 4, 5]);
+    const searching = events.find(e => e.type === "searching");
+    expect(searching?.type === "searching" && Array.from(searching.query)).toHaveLength(201);
+    expect(searching?.type === "searching" && searching.query.endsWith("…")).toBe(true);
+    // The full answer is still persisted for the owner.
+    expect(deps.createLog.mock.calls.at(-1)?.[0]).toBeDefined();
+  });
+
+  it("does not limit owner courses or share links", async () => {
+    for (const shareSlug of [null, "linear-algebra"]) {
+      const { deps, service } = fixture();
+      deps.run.mockResolvedValue(many);
+      deps.stream.mockImplementation(() => chunks(streamed));
+      const input = { ...options, userId: shareSlug ? null : "owner", shareSlug };
+      const sent = await service.send(input);
+      expect(sent.ok && sent.message.answer.sources).toHaveLength(7);
+      const events = await collect(service, input);
+      expect(events.filter(e => e.type === "source")).toHaveLength(7);
+      expect(events.filter(e => e.type === "citation")).toHaveLength(7);
+      const searching = events.find(e => e.type === "searching");
+      expect(searching?.type === "searching" && searching.query).toBe(longQuery);
+    }
   });
 });

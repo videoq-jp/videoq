@@ -39,7 +39,14 @@ export interface VideoManagementDependencies {
   mapDetail(row: VideoDetailRow): Promise<VideoDetail>;
   validateTranscript(value: string): string | null;
   requireYoutube(): void;
+  /** Reserve one import of the monthly allowance (#2174). A refused import creates nothing. */
+  admitYoutubeImport(userId: string, youtubeVideoId: string): Promise<
+    | { admitted: true; release(): Promise<void> }
+    | { admitted: false; reason: 'user_limit' | 'global_daily' | 'global_monthly' }
+  >;
   importYoutubeDescription(videoId: number, userId: string): Promise<YoutubeDescriptionImportStatus>;
+  /** Best effort: publication metadata, including Made for Kids (#2204). */
+  recordYoutubeMetadata?(youtubeVideoId: string): Promise<void>;
   storageBytes(fileKey: string | null): Promise<number | null>;
   dispatch(taskId: number): Promise<void>;
 }

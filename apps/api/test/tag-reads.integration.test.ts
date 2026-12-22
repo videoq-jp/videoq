@@ -30,7 +30,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
         description text NOT NULL DEFAULT '', file text NOT NULL DEFAULT 'videos/example.mp4',
         uploaded_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'completed',
         source_type text NOT NULL DEFAULT 'uploaded', source_url text NOT NULL DEFAULT '',
-        youtube_video_id text NOT NULL DEFAULT ''
+        youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean
       );
       CREATE TABLE video_tags (
         id bigint PRIMARY KEY, video_id bigint NOT NULL REFERENCES videos ON DELETE CASCADE,
