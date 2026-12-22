@@ -41,10 +41,11 @@ mediaRoutes.get("/*", async (c) => {
     userId: c.var.userId,
     shareSlug,
   });
-  if ("invalidShare" in authz) {
-    // 存在するスラッグは 404、存在しないスラッグは 401 になるため、この経路は
-    // 未認証で叩ける「スラッグ存在判定オラクル」になる。失敗した試行だけを
-    // 絞ることで、正規の視聴者を巻き込まずに総当りのコストを上げる。
+  // 共有スラッグで来た要求は、スラッグ不一致も「スラッグは正しいが動画が無い／コース外」も
+  // 同じ 401 にし、失敗として同じ枠で絞る。404 と 401 の差を、未認証で叩けるスラッグ存在判定の
+  // オラクルにしないため（存在するスラッグだけが制限を受けず 404 を返し続けていた）。
+  // 正規の視聴（認可に成功する要求）は絞らない。
+  if ("invalidShare" in authz || (shareSlug && "notFound" in authz)) {
     const denied = await enforceThrottles(c.env, [
       { scope: "share_slug_probe_ip", ident: clientIp(c) },
     ]);

@@ -24,7 +24,7 @@
 
 	# 本番ビルドの静的フロント（nginx）
 	handle {
-		reverse_proxy web:80
+		reverse_proxy web:8080
 	}
 }
 

@@ -8,7 +8,9 @@ RUN curl -fsSL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz" -o 
     && cd "/tmp/ffmpeg-${FFMPEG_VERSION}" \
     && printf '%s\n' "--package-metadata='{\"type\":\"generic\",\"name\":\"ffmpeg\",\"version\":\"${FFMPEG_VERSION}\",\"vendor\":\"FFmpeg\",\"license\":\"LGPL-2.1-or-later\",\"sourceRepo\":\"https://git.ffmpeg.org/ffmpeg.git\"}'" > /tmp/ffmpeg-package.rsp \
     && ./configure --extra-ldflags=-Wl,@/tmp/ffmpeg-package.rsp --prefix=/opt/ffmpeg --disable-autodetect --disable-doc --disable-debug \
-       --disable-ffplay --disable-network --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform --disable-demuxer=rtsp --disable-protocols \
+       --disable-ffplay --disable-network \
+       --disable-filters --enable-filter=abuffer,abuffersink,aformat,anull,aresample,buffer,buffersink,color,dynaudnorm,format,null,scale,sine,testsrc \
+       --disable-filter=adrawgraph,dctdnoiz,drawgraph,headphone,removelogo,showfreqs,showvolume,stereo3d,v360,waveform --disable-demuxer=rtsp --disable-protocols \
        --enable-protocol=file,pipe --enable-libmp3lame --enable-zlib --disable-shared --enable-static --enable-small \
     && make -j2 && make install \
     && mkdir -p /opt/ffmpeg/share/doc \

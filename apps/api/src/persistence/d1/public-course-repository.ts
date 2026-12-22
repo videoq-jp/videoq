@@ -4,7 +4,7 @@ import type { PublicCourseRepository, PublicCourseRow } from '../contracts/publi
 type CourseRecord = { owner_id: string; name: string; description: string; managed_by_lms: number; native_access_disabled: number };
 type VideoRecord = {
   video_id: number; source_type: string; status: string; youtube_video_id: string; youtube_channel_id: string | null;
-  youtube_embeddable: number | null; youtube_privacy_status: string | null; youtube_description_missing_at: string | null;
+  youtube_embeddable: number | null; youtube_privacy_status: string | null; youtube_made_for_kids: number | null; youtube_description_missing_at: string | null;
 };
 type PublicRecord = { course_id: number; slug: string; status: string; tier: string; indexable: number; published_at: string; status_reason: string; status_changed_at: string };
 
@@ -15,6 +15,7 @@ function mapVideo(row: VideoRecord) {
     videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,
     youtubeChannelId: row.youtube_channel_id, youtubeEmbeddable: row.youtube_embeddable === null ? null : Boolean(row.youtube_embeddable),
     youtubePrivacyStatus: row.youtube_privacy_status, youtubeMissing: row.youtube_privacy_status === 'missing',
+    youtubeMadeForKids: row.youtube_made_for_kids === null ? null : Boolean(row.youtube_made_for_kids),
   };
 }
 
@@ -33,7 +34,7 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
       if (!course) return null;
       const [videos, optedOut, publisher, currentResult] = await database.batch<unknown>([
         database.prepare(`SELECT v.id AS video_id, v.source_type, v.status, v.youtube_video_id, v.youtube_channel_id, v.youtube_embeddable,
-            v.youtube_privacy_status, v.youtube_description_missing_at
+            v.youtube_privacy_status, v.youtube_made_for_kids, v.youtube_description_missing_at
           FROM video_course_members m JOIN videos v ON v.id = m.video_id WHERE m.course_id = ? ORDER BY m."order", m.id`).bind(courseId),
         database.prepare(`SELECT DISTINCT o.channel_id FROM channel_opt_outs o JOIN videos v ON v.youtube_channel_id = o.channel_id
           JOIN video_course_members m ON m.video_id = v.id WHERE m.course_id = ? AND o.verified = 1`).bind(courseId),
@@ -86,7 +87,8 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
     async staleMetadata(courseId, checkedBefore) {
       const { results } = await database.prepare(`SELECT DISTINCT v.youtube_video_id FROM video_course_members m JOIN videos v ON v.id = m.video_id
         WHERE m.course_id = ? AND v.source_type = 'youtube' AND length(v.youtube_video_id) = 11
-          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < ?)`).bind(courseId, checkedBefore).all<{ youtube_video_id: string }>();
+          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < ?
+            OR (v.youtube_made_for_kids IS NULL AND coalesce(v.youtube_privacy_status, '') <> 'missing'))`).bind(courseId, checkedBefore).all<{ youtube_video_id: string }>();
       return results.map(row => row.youtube_video_id);
     },
     async staleStoredMetadata(checkedBefore, limit) {
@@ -113,7 +115,7 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
       if (!videoIds.length) return { videos: [], optedOutChannels: [] };
       const placeholders = videoIds.map(() => '?').join(',');
       const { results } = await database.prepare(`SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable,
-          youtube_privacy_status, youtube_description_missing_at FROM videos WHERE user_id = ? AND id IN (${placeholders})`)
+          youtube_privacy_status, youtube_made_for_kids, youtube_description_missing_at FROM videos WHERE user_id = ? AND id IN (${placeholders})`)
         .bind(ownerId, ...videoIds).all<VideoRecord>();
       const channels = [...new Set(results.map(row => row.youtube_channel_id).filter((id): id is string => id !== null))];
       const optedOut = channels.length ? (await database.prepare(`SELECT channel_id FROM channel_opt_outs WHERE verified = 1 AND channel_id IN (${channels.map(() => '?').join(',')})`)

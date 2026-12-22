@@ -30,9 +30,9 @@ function security(response, path, origins) {
 }
 
 for (const origins of [[], ['http://127.0.0.1:19000', 'https://s3.example.edu:9443']]) {
-  const id = command('run', '-d', '-p', '127.0.0.1::80', '-e', `VIDEOQ_CSP_STORAGE_ORIGINS=${origins.join(' ')}`, image);
+  const id = command('run', '-d', '-p', '127.0.0.1::8080', '-e', `VIDEOQ_CSP_STORAGE_ORIGINS=${origins.join(' ')}`, image);
   try {
-    const address = command('port', id, '80/tcp');
+    const address = command('port', id, '8080/tcp');
     const base = `http://${address}`;
     let ready = false;
     for (let i = 0; i < 50; i++) {

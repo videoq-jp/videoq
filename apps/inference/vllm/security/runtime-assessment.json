@@ -2,8 +2,8 @@
   "status": "not_affected",
   "owner": "VideoQ maintainers",
   "reviewer": "Codex applicability review",
-  "reviewedAt": "2026-12-09T04:54:46+00:00",
-  "expiresAt": "2026-12-30T04:54:46+00:00",
+  "reviewedAt": "2026-12-21T14:51:27+00:00",
+  "expiresAt": "2027-01-19T14:50:27+00:00",
   "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
   "scope": "Only the exact-image, numeric UID 10001, read-only VideoQ vLLM serving workloads rendered from the reviewed NVIDIA profiles; not a blanket upstream image approval. No image changes, installer operations, arbitrary hooks, downloaded Python model code or host-kernel claims. Includes the reviewed RTX 4090 profiles, their fixed memory fractions and eager configuration; site overrides still require review. Native video/Mooncake directories are masked by verified empty read-only mounts; the audio overlay includes a manifest-hashed local-input startup guard. Also includes the pinned Gemma 4 BF16 / EmbeddingGemma 2 / Whisper profile with gemma4 parsers, thinking disabled and bounded image input. This extension reviews command/filesystem applicability only; it does not attest GPU execution or model quality. Includes the RTX 4090 Gemma 4 BF16 command with 40 GiB CPU weight offload, eager execution, disabled processor cache and bounded multimodal input; GPU capacity and performance remain unverified.",
   "references": [
@@ -1504,7 +1504,7 @@
       "origin": "kernel-headers",
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impactStatement": "The exact linux-libc-dev package contains only verified non-executable UAPI headers/documentation (990 files), no kernel implementations or modules. Known kernel CVEs are not executable in this image. The 54 additions to the prior package review were checked against Linux CNA program-file records and affect kernel internal code, not installed UAPI headers. The host kernel is outside this container applicability statement. The 173 findings added on 2026-11-20 were individually matched to Linux CNA kernel implementation/internal-header paths; none list exported UAPI files. Pinned source records and hashes are retained in kernel-cve-review.json. The 233 findings added on 2026-12-21 (tracked in #1806) were individually matched to Linux CNA records pinned at CVEProject 43c0f5c1; none list exported UAPI files, and the four internal include/linux/{tcp,net,bpf,btf}.h paths were checked against the v6.8 UAPI headers. These additions lapse with this policy (2026-12-30T04:54:46Z).",
+      "impactStatement": "The exact linux-libc-dev package contains only verified non-executable UAPI headers/documentation (990 files), no kernel implementations or modules. Known kernel CVEs are not executable in this image. The 54 additions to the prior package review were checked against Linux CNA program-file records and affect kernel internal code, not installed UAPI headers. The host kernel is outside this container applicability statement. The 173 findings added on 2026-11-20 were individually matched to Linux CNA kernel implementation/internal-header paths; none list exported UAPI files. Pinned source records and hashes are retained in kernel-cve-review.json. The 233 findings added on 2026-12-21 (tracked in #1806) were individually matched to Linux CNA records pinned at CVEProject 43c0f5c1; none list exported UAPI files, and the four internal include/linux/{tcp,net,bpf,btf}.h paths were checked against the v6.8 UAPI headers. These additions lapse with this policy (2027-01-19T14:50:27Z).",
       "references": [
         "https://packages.ubuntu.com/noble/linux-libc-dev",
         "apps/inference/vllm/security/kernel-cve-review.json"
@@ -2379,7 +2379,7 @@
       "origin": "unused-tools",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impactStatement": "CVE-2026-143951 needs a system service that uses libdbus as its D-Bus client and a local attacker who can forge a reply on that bus. The reviewed workloads run only the fixed non-root vllm serve command with a read-only root filesystem and no D-Bus daemon, system bus or session bus; no reviewed code path opens a D-Bus connection. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "CVE-2026-143951 needs a system service that uses libdbus as its D-Bus client and a local attacker who can forge a reply on that bus. The reviewed workloads run only the fixed non-root vllm serve command with a read-only root filesystem and no D-Bus daemon, system bus or session bus; no reviewed code path opens a D-Bus connection. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/143xxx/CVE-2026-143951.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -2403,7 +2403,7 @@
       "origin": "unused-tools",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impactStatement": "CVE-2026-150246 is a --prefix symlink race in shadow-utils account management tools reached through privileged account changes. The reviewed workloads run only the fixed vllm serve command as numeric UID 10001 with allowPrivilegeEscalation=false, all capabilities dropped and a read-only root filesystem; no account management utility is executed. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "CVE-2026-150246 is a --prefix symlink race in shadow-utils account management tools reached through privileged account changes. The reviewed workloads run only the fixed vllm serve command as numeric UID 10001 with allowPrivilegeEscalation=false, all capabilities dropped and a read-only root filesystem; no account management utility is executed. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/150xxx/CVE-2026-150246.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -2435,7 +2435,7 @@
       "origin": "unused-tools",
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impactStatement": "CVE-2026-136270 requires an attacker who can influence OUTPUT_CHARSET and then execute a setuid (AT_SECURE) program. The reviewed workloads run only the fixed vllm serve command as UID 10001 with allowPrivilegeEscalation=false (no_new_privs, so setuid bits are not honored), all capabilities dropped and a chart-fixed environment; request data cannot set process environment variables. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "CVE-2026-136270 requires an attacker who can influence OUTPUT_CHARSET and then execute a setuid (AT_SECURE) program. The reviewed workloads run only the fixed vllm serve command as UID 10001 with allowPrivilegeEscalation=false (no_new_privs, so setuid bits are not honored), all capabilities dropped and a chart-fixed environment; request data cannot set process environment variables. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/136xxx/CVE-2026-136270.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3152,7 +3152,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151019.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3171,7 +3171,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151021.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3190,7 +3190,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151025.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3209,7 +3209,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151029.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3228,7 +3228,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151034.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3247,7 +3247,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151035.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3266,7 +3266,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151041.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3285,7 +3285,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151036.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3304,7 +3304,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151040.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3323,7 +3323,7 @@
         "/av.libs/libavutil-e158dbe9.so.61.19.100",
         "/av.libs/libswresample-ddc57576.so.7.6.100"
       ],
-      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2026-12-30T04:54:46Z). Tracked with the image update in #1806.",
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
       "references": [
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151042.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
@@ -3342,37 +3342,37 @@
   },
   "additionalKernelAffectedFileReview": {
     "file": "kernel-20261127-additional-review.json",
-    "sha256": "882f9f8200a4519f98133c6b7059b0900498a1119b7741cfb6f6d2aca0651fdc",
+    "sha256": "b80a841f32559a9e7a71adc6cda5b60d718f94f1e7fd92ffcf382c0dc259fe74",
     "count": 34
   },
   "additionalMaskedFfmpegReview": {
     "file": "masked-ffmpeg-20261127-additional-review.json",
-    "sha256": "5490301286b37ec29bb1350db7c1853301bed38d05afae7ed7f7efb96da6bb34",
+    "sha256": "1b51bc46ab9e576088d234d0118b574eba7fa5670f6b52fc42d80fdca4c9495c",
     "count": 2
   },
   "latestMaskedFfmpegReview": {
     "file": "masked-ffmpeg-20261128-review.json",
-    "sha256": "4e2733945d38498f856c2fe21dadb59d453a94c4668764e4bd21c6bf4d89fa08",
+    "sha256": "59b4255080a42673f8766d31a729517e0dc756f2f46928fb4e85247d162710b8",
     "count": 1
   },
   "latestKernelAffectedFileReview": {
     "file": "kernel-20261202-review.json",
-    "sha256": "6ea0d19d580a9ff9245808ce97c3a7067f0a7e82acfdbb972ecfb677dd934c58",
+    "sha256": "aa540cb511ced41f2823df670a33d501fe531019b9b75ca1f63feac5b852b3d4",
     "count": 2
   },
   "restorationKernelAffectedFileReview": {
     "file": "kernel-20261203-review.json",
-    "sha256": "04263e580cddb1ca732f6997b0a0ae0e658a0240f20ff721caedd554ef9c24ff",
+    "sha256": "b446b6ba6c40107528db3517212f9f5c58f24a525b2e9d4248ce7d73848cdbb4",
     "count": 153
   },
   "releaseKernelAffectedFileReview": {
     "file": "kernel-20261205-review.json",
-    "sha256": "2466b9c37417f600749a4d1472e3ae1bcd23654286f4d3a275e5d813e0c8c8b9",
+    "sha256": "091f661096aef6f5ca0accb40c0ca643ea9afeba6bd47d27b3feaf11604cfbbc",
     "count": 42
   },
   "followupKernelAffectedFileReview": {
     "file": "kernel-20261209-review.json",
-    "sha256": "cf77b451ad680839d5e365b38aaa8fa4ad75699c71e4fd79ac96c0ff4d713f03",
+    "sha256": "f8ddd4fafd9bdb1bc45a1a8328c9a7a6b04e6041c29391cecdcec89cd95d0d76",
     "count": 13
   },
   "riskAcceptances": [
@@ -3384,8 +3384,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T00:00:00+00:00",
-      "expiresAt": "2026-12-30T04:54:46+00:00",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
@@ -3400,8 +3400,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T00:00:00+00:00",
-      "expiresAt": "2026-12-30T04:54:46+00:00",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
@@ -3416,8 +3416,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T00:00:00+00:00",
-      "expiresAt": "2026-12-30T04:54:46+00:00",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",

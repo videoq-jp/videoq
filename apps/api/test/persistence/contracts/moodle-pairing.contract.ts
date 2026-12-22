@@ -13,14 +13,16 @@ export function moodlePairingContract(name:string,setup:()=>Promise<Fixture>){
     let f:Fixture;beforeEach(async()=>{f=await setup();});afterEach(async()=>{await f?.dispose();});
     const issuer='https://lms.example';
     const verifier='v'.repeat(43);
-    const issue=async(ownerUserId='owner',mode:PairingMode='materials',challenge?:string)=>{
+    const issue=async(ownerUserId='owner',mode:PairingMode='materials',challenge:string|undefined=undefined)=>{
+      // PKCE is mandatory for materials pairing (legacy codes cannot carry a challenge).
+      if(mode==='materials')challenge??=await pairingCodeChallenge(verifier);
       const secret=randomSecret(),codeHash=await sha256Hex('moodle-pairing:'+secret),ownerKey=await sha256Hex('moodle-pairing-owner:'+ownerUserId),receiptId=await sha256Hex('lti-materials-pairing:'+secret);
       await (await createMoodlePairingRepository(f.env,ltiMaterialsEnabled(f.env))).issue({ownerUserId,codeHash,ownerKey,payload:{ownerUserId,moodleUrl:issuer,mode,...(challenge?{codeChallenge:challenge}:{})},expiresAt:Date.now()+600_000});
       const input:PairingExchangeInput={secret,issuer,clientId:'client',deploymentId:'2',mode,...(mode==='materials'?{materialsService:{tokenEndpoint:issuer+'/token',endpoint:issuer+'/materials'}}:{syncToken:'a'.repeat(64)})};
       return {secret,codeHash,ownerKey,receiptId,input};
     };
     type Code=Awaited<ReturnType<typeof issue>>;
-    const exchange=async(code:Code,patch:Partial<PairingExchangeInput>={})=>(await createMoodlePairingRepository(f.env,ltiMaterialsEnabled(f.env))).exchange({...code.input,...patch},code.codeHash,code.receiptId);
+    const exchange=async(code:Code,patch:Partial<PairingExchangeInput>={})=>(await createMoodlePairingRepository(f.env,ltiMaterialsEnabled(f.env))).exchange({...code.input,...(code.input.mode==='materials'?{codeVerifier:verifier}:{}),...patch},code.codeHash,code.receiptId);
     it('issues only hashed credentials, initializes encrypted signing keys and invalidates older owner pointers',async()=>{
       const old=await issue();const current=await issue();
       expect((await f.credential(current.ownerKey))?.payload).toEqual({codeHash:current.codeHash});

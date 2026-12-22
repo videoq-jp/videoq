@@ -29,8 +29,8 @@ it('runs the unchanged router and real course workflow with no DB or external AP
   const { app } = await fixture();
   expect(await rpc(app, 'courses.create', { name: 'Learn', description: 'Original workflow' }, true)).toMatchObject({ status: 200, data: { id: 1, name: 'Learn' } });
   expect(await rpc(app, 'courses.get', { id: 1 })).toMatchObject({ status: 200, data: { name: 'Learn', access_role: 'owner' } });
-  expect(await rpc(app, 'courses.createShare', { id: 1, shareSlug: 'my-course' }, true)).toMatchObject({ status: 200, data: { share_slug: 'my-course' } });
-  expect(await rpc(app, 'courses.shared', { slug: 'my-course' })).toMatchObject({ status: 200, data: { access_role: 'public' } });
+  expect(await rpc(app, 'courses.createShare', { id: 1, shareSlug: 'my-course-link-1' }, true)).toMatchObject({ status: 200, data: { share_slug: 'my-course-link-1' } });
+  expect(await rpc(app, 'courses.shared', { slug: 'my-course-link-1' })).toMatchObject({ status: 200, data: { access_role: 'public' } });
   expect(await rpc(app, 'courses.update', { id: 1, name: 'Changed' }, true)).toMatchObject({ status: 200, data: { name: 'Changed' } });
   expect(await rpc(app, 'courses.list', {})).toMatchObject({ status: 200, data: { meta: { total: 1, limit: 24 } } });
   expect(await rpc(app, 'courses.delete', { id: 1 }, true)).toMatchObject({ status: 200, data: { success: true } });

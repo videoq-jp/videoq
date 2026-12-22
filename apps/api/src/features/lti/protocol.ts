@@ -1,5 +1,6 @@
 import { authorizeLtiLaunch } from "./launch-service";
-import { createRemoteJWKSet, type JWTVerifyGetKey } from "jose";
+import { createRemoteJWKSet, customFetch, type JWTVerifyGetKey } from "jose";
+import { assertPublicDestination } from "../../shared/public-https-url";
 import { verifyLearningIdToken } from '../../lib/learning-oidc';
 import { launchLocale } from "./locale";
 import { z } from "zod";
@@ -14,11 +15,29 @@ export const loginRecord = z.object({
 
 // Bound cache size and reuse keys across launches; keys never come from JWT headers.
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
+const MAX_JWKS_BYTES = 64 * 1024;
+
+/** Registered JWKS URLs are still user-influenced: check the destination and bound the body. */
+async function fetchJwks(url: string, options: { headers: Headers; method: "GET"; redirect: "follow" | "error" | "manual"; signal: AbortSignal }) {
+  await assertPublicDestination(url);
+  const response = await fetch(url, { ...options, redirect: "error" });
+  if (!response.ok || !response.body) return response;
+  const reader = response.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
+  const bytes = new Uint8Array(MAX_JWKS_BYTES); let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (total + value.byteLength > MAX_JWKS_BYTES) { await reader.cancel(); throw new Error("JWKS response too large"); }
+    bytes.set(value, total); total += value.byteLength;
+  }
+  return new Response(bytes.slice(0, total), { status: response.status, headers: response.headers });
+}
+
 export function platformKeys(url: string) {
   let keys = keySets.get(url);
   if (!keys) {
     if (keySets.size >= 100) keySets.delete(keySets.keys().next().value!);
-    keys = createRemoteJWKSet(new URL(url), { timeoutDuration: 5000 });
+    keys = createRemoteJWKSet(new URL(url), { timeoutDuration: 5000, [customFetch]: fetchJwks });
     keySets.set(url, keys);
   }
   return keys;

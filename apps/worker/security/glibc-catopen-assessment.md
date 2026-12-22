@@ -29,11 +29,35 @@ nowhere else, so it cannot be resolved through `dlsym` or Python `ctypes` either
 The worker also runs as `10001:10001`, the image sets no `LANG`, and requests cannot set
 the process environment. The justification does not rely on these points.
 
+## Re-check (2026-12-22)
+
+The checks above were repeated on linux/arm64 builds of both images that use this statement
+(`apps/worker/Dockerfile.onprem` target `runtime` and `apps/inference/whisper/Dockerfile`, same
+`wolfi-base` digest), and the expiry was moved to 2027-01-05.
+
+| Check | worker | Whisper |
+|---|---|---|
+| `glibc-2.44` in the image | `2.44-r38` | `2.44-r38` |
+| ELF files checked | 190 | 339 |
+| ELF files importing `catopen`, `catgets` or `catclose` | none | none |
+| Statically linked executables | none | none |
+| Files containing the word `catopen` | only `/usr/lib/libc.so.6` | only `/usr/lib/libc.so.6` |
+
+The newer check also found that `2.44-r38` already carries the fix. Wolfi's `glibc-2.44.yaml`
+(epoch 38) builds glibc `release/2.44/master` at `ee48e27846ae`. That commit already contains
+upstream `cea36da5af` ("CVE-2026-146837: catgets: Restrict path traversal in catopen (bug 35137)"),
+which falls back to the `C` locale when `LANG` contains `/` or `..`. A probe in the pinned
+`wolfi-base` (amd64 and arm64) confirmed it: with `NLSPATH=/tmp/t/%L`, `catopen()` with
+`LANG=evil/x` did not open the existing `/tmp/t/evil/x` and failed with `ENOENT`. With
+`LANG=plain`, it opened `/tmp/t/plain`. The Wolfi secdb does not yet record `2.44-r38` as fixed,
+so the scanner still reports the CVE. The statement stays until the secdb or a newer build
+clears the finding.
+
 ## Scope, review and removal
 
 - Only `glibc-2.44` `2.44-r38` (x86_64 and aarch64) is covered. Any other version is reported again.
   The checks above ran on x86_64; the aarch64 image is built from the same Dockerfile and packages.
-- The assessment expires on 2027-01-02, enforced by the `expiresAt` of
+- The assessment expires on 2027-01-05, enforced by the `expiresAt` of
   `apps/worker/security/grype.json` and tracked in issue #2182.
 - Re-run the checks when anything that ships ELF files changes in the runtime stage:
   a new apk package, the Python version, FFmpeg or the Python dependencies.

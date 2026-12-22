@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const failureCode = z.enum([
   "PUBLISHER_NOT_ALLOWED", "LMS_MANAGED", "DESCRIPTION_REQUIRED", "NO_VIDEOS", "NOT_YOUTUBE", "NOT_READY",
-  "METADATA_UNCHECKED", "NOT_PUBLIC_ON_YOUTUBE", "NOT_EMBEDDABLE", "CHANNEL_OPTED_OUT", "OWNER_LIMIT",
+  "METADATA_UNCHECKED", "NOT_PUBLIC_ON_YOUTUBE", "NOT_EMBEDDABLE", "CHANNEL_OPTED_OUT", "MADE_FOR_KIDS", "OWNER_LIMIT",
 ]);
 export const publicCourseFailureSchema = z.object({ code: failureCode, video_ids: z.array(z.number().int()).optional() });
 
