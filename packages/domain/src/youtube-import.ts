@@ -20,7 +20,7 @@ export function youtubeImportFunding(value: string | undefined | null): YoutubeI
 /** Which allowance an import consumes. `public` is reserved for public courses (#2175). */
 export type YoutubeImportAllowance = "plan" | "public";
 
-/** Monthly YouTube imports per plan while `operator` funding is on. Provisional (#2172 §10). */
+/** Monthly YouTube imports per plan while `operator` funding is on. Approved 2026-12-22 (#2196); revisit after 1–2 months of real usage. */
 export const YOUTUBE_IMPORT_MONTHLY_LIMITS: Record<PlanCode, number> = {
   free: 5,
   basic: 50,
