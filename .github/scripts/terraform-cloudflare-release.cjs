@@ -21,7 +21,7 @@ function singleReleaseVersion(state) {
 // values are created and rotated outside Terraform.
 // Account store "videoq" (created 2026-12-10, #1972). An empty store_id falls
 // back to inheriting the deployed Worker secret of the same name.
-const SECRETS_STORE = {api:{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY'}}};
+const SECRETS_STORE = {api:{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY',YOUTUBE_OAUTH_CLIENT_ID:'VIDEOQ_YOUTUBE_OAUTH_CLIENT_ID',YOUTUBE_OAUTH_CLIENT_SECRET:'VIDEOQ_YOUTUBE_OAUTH_CLIENT_SECRET'}}};
 const SECRET_BINDING_TYPES = new Set(['secret_text','secret_key']);
 const SECRET_VALUE_FIELDS = ['text','key_base64','key_jwk'];
 function secretsStoreBindings(component, catalog=SECRETS_STORE) {

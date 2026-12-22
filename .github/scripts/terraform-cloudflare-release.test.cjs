@@ -122,6 +122,8 @@ test('Secrets Store references replace legacy secrets by name and carry no value
  assert.deepEqual(secretsStoreBindings('web',catalog),[]);
  // Before the store exists, the deployed Worker secret keeps being inherited.
  assert.equal(SECRETS_STORE.api.secrets.YOUTUBE_DATA_API_KEY,'VIDEOQ_YOUTUBE_DATA_API_KEY');
+ assert.equal(SECRETS_STORE.api.secrets.YOUTUBE_OAUTH_CLIENT_ID,'VIDEOQ_YOUTUBE_OAUTH_CLIENT_ID');
+ assert.equal(SECRETS_STORE.api.secrets.YOUTUBE_OAUTH_CLIENT_SECRET,'VIDEOQ_YOUTUBE_OAUTH_CLIENT_SECRET');
  assert.deepEqual(secretsStoreBindings('api',{api:{...catalog.api,store_id:''}}),[]);
  assert.throws(()=>secretsStoreBindings('api',{api:{...catalog.api,store_id:'REPLACE_ME'}}),/INVALID_SECRETS_STORE_ID/);
  assert.throws(()=>secretsStoreBindings('api',{api:{store_id:store,secrets:{K:'bad name'}}}),/SECRET_NAME/);

@@ -53,7 +53,7 @@
 - 設定画面「YouTubeチャンネル」の「Googleでチャンネルを確認する」から、Google OAuth（スコープは `youtube.readonly` だけ、PKCE、オフラインアクセスなし）で、ログイン中のアカウントが持つチャンネル ID を取得し、`youtube_channel_verifications` に保存する。**アクセストークンは保存しない**（チャンネル一覧の取得に一度だけ使う）。
 - すべての動画が確認済みチャンネルの動画である公開講座は `owner_verified` になり、公開ページで YouTube の概要欄を表示できる。確認の追加・解除のたびに、その人の公開中の講座の種類を計算し直す。
 - 確認済みのチャンネルは、設定画面から「公開講座で使わせない」を選ぶと、すぐに利用停止になる（持ち主であることを OAuth で確認済みのため。#2179 の申請フォームは運営者の確認が必要）。
-- 設定（API Worker のシークレット）: `YOUTUBE_OAUTH_CLIENT_ID`、`YOUTUBE_OAUTH_CLIENT_SECRET`。未設定なら確認の入口は出ない。Google Cloud で OAuth クライアントを作り、リダイレクト URI `https://videoq.jp/api/youtube-channels/callback` を登録する。`youtube.readonly` は機密性の高いスコープのため、**Google の OAuth アプリ審査が必要**（`docs/operations/public-courses-legal-checklist.md` の A6）。保存してよい期間は YouTube API Services の開発者ポリシーで確認する（A7）。
+- 設定（Secrets Store）: `YOUTUBE_OAUTH_CLIENT_ID`、`YOUTUBE_OAUTH_CLIENT_SECRET`。本番は Cloudflare Secrets Store の `VIDEOQ_YOUTUBE_OAUTH_CLIENT_ID`・`VIDEOQ_YOUTUBE_OAUTH_CLIENT_SECRET` を参照する（`YOUTUBE_DATA_API_KEY` と同じ。`wrangler secret put` は Terraform 外の版を作り CD を止めるため使わない）。値の変更は `wrangler secrets-store secret update`。未設定なら確認の入口は出ない。Google Cloud（プロジェクト `videoq-504915`、クライアント「VideoQ YouTube channel verification」）で OAuth クライアントを作り、リダイレクト URI `https://videoq.jp/api/youtube-channels/callback` を登録する。`youtube.readonly` は機密性の高いスコープのため、**Google の OAuth アプリ審査が必要**（`docs/operations/public-courses-legal-checklist.md` の A6）。保存してよい期間は YouTube API Services の開発者ポリシーで確認する（A7）。
 
 ## 通報・削除・チャンネルの利用停止（#2179）
 - 公開ページの「この講座について通報する（権利者の方はこちら）」から、種類（著作権・個人情報・その他）、内容、連絡先メールアドレス、権利者かどうかを受け付ける（`public_course_reports`）。未認証で送れるため、IP ごとに10回/時（`public_report_ip`）。連絡先は確認のためにだけ使い、講座の作成者には伝えない。
