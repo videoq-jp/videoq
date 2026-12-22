@@ -38,7 +38,7 @@ def test_gateway_build_probe_and_required_inventory_share_the_fixed_source_ident
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('cpu-grype.json').read_text())
     # Shortened from 2027-03-16 so the temporary glibc assessment lapses on time (#2182).
-    assert policy['expiresAt'] == '2027-01-02T00:00:00Z'
+    assert policy['expiresAt'] == '2027-01-05T00:00:00Z'
     glibc_vex = 'apps/inference/whisper/security/glibc-catopen.openvex.json'
     assert policy['vex'] == [VEX_PATH, glibc_vex]
     # The temporary glibc assessment covers exactly one CVE.

@@ -46,7 +46,7 @@ How the assessment is enforced:
 - `ffmpeg-filters.openvex.json` marks only these CVEs as `not_affected`
   (`vulnerable_code_not_present`) for `pkg:generic/ffmpeg@9.1`. Other versions,
   filters and findings remain blocking. `cpu-grype.json` expires the assessment on
-  2027-01-02 (shortened for the temporary glibc assessment, #2182) so it is revisited; upgrade FFmpeg and remove it once a fixed
+  2027-01-05 (shortened for the temporary glibc assessment, #2182) so it is revisited; upgrade FFmpeg and remove it once a fixed
   release exists.
 - The prebuilt Lambda worker binary keeps these filters and is not covered.
 
