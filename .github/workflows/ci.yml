@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ always() && !(github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && inputs.mode == 'whisper-candidate-publish' && github.ref == 'refs/tags/videoq-whisper-candidate-publisher-20261209-v1') }}
-    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, moodle-installed, hono-test, hono-unit, ownership-controls, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
+    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, whisper-image, moodle-installed, hono-test, hono-unit, ownership-controls, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
     steps:
       - name: Require every selected CI job to pass
         env:
@@ -130,7 +130,8 @@ jobs:
               (name === 'worker-backport-amd64' && jobs.changes.outputs.worker === 'true') ||
               (name === 'moodle-installed' && jobs.changes.outputs.moodle === 'true') ||
               (name === 'onprem-validation' && jobs.changes.outputs.onprem === 'true') ||
-              (name === 'local-inference-basic' && jobs.changes.outputs.inference === 'true'))
+              (name === 'local-inference-basic' && jobs.changes.outputs.inference === 'true') ||
+              (name === 'whisper-image' && jobs.changes.outputs.whisper_image === 'true'))
               ? job.result !== 'success'
               : !['success', 'skipped'].includes(job.result)
           );
@@ -170,6 +171,7 @@ jobs:
       onprem: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.onprem == 'true' || steps.filter.outputs.onprem_lifecycle == 'true' || steps.filter.outputs.whisper_gpu == 'true' || steps.filter.outputs.upstream_images == 'true' }}
       onprem_lifecycle: ${{ steps.filter.outputs.onprem_lifecycle == 'true' }}
       inference: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.inference == 'true' }}
+      whisper_image: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.whisper_image == 'true' }}
       whisper_gpu: ${{ steps.filter.outputs.whisper_gpu }}
       upstream_images: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.upstream_images == 'true' }}
       real_cpu: ${{ steps.filter.outputs.real_cpu }}
@@ -433,6 +435,11 @@ jobs:
               - '.github/actions/setup-package-manager/**'
               - '.github/scripts/runtime-versions.py'
               - '.github/scripts/package-managers.py'
+            # The gateway image runs verify_ffmpeg.py while building, so building it
+            # is what proves the FFmpeg filter allowlist still holds.
+            whisper_image:
+              - 'apps/inference/whisper/**'
+              - '.github/workflows/ci.yml'
             inference:
               - 'apps/inference/**'
               - 'charts/videoq-inference/**'
@@ -563,6 +570,41 @@ jobs:
     uses: ./.github/workflows/local-inference-basic.yml
     permissions:
       contents: read
+
+  whisper-image:
+    name: Whisper Image FFmpeg Filters
+    needs: changes
+    if: needs.changes.outputs.whisper_image == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No build cache: a cached layer could skip the RUN that executes verify_ffmpeg.py.
+      - name: Build the gateway image (runs verify_ffmpeg.py during the build)
+        run: docker build --pull --no-cache --platform linux/amd64 -t videoq-whisper-gateway:ci apps/inference/whisper
+      - name: Re-run the FFmpeg verification in the built image
+        run: docker run --rm --network none --entrypoint /usr/local/bin/python videoq-whisper-gateway:ci /app/verify_ffmpeg.py
+      - name: Require a filter outside the allowlist to be rejected
+        run: |
+          set +e
+          output=$(docker run --rm --network none --entrypoint ffmpeg videoq-whisper-gateway:ci \
+            -hide_banner -f lavfi -i 'sine=duration=0.1' -af drawgraph -f null - 2>&1)
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          test "$status" -ne 0
+          printf '%s\n' "$output" | grep -E "No such filter: '?drawgraph"
+      - name: Require the gateway filters to still work
+        run: |
+          docker run --rm --network none --entrypoint ffmpeg videoq-whisper-gateway:ci \
+            -hide_banner -f lavfi -i 'sine=duration=0.1' -af 'aresample=16000,dynaudnorm' -f null -
+      - name: Remove the image
+        if: always()
+        run: docker image rm -f videoq-whisper-gateway:ci || true
 
   moodle-installed:
     name: Moodle installed acceptance
