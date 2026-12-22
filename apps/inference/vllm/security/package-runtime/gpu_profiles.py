@@ -12,7 +12,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[5]
 PLAN = Path('apps/inference/vllm/security/package-runtime/provenance/gpu-acceptance-plan.json')
-PLAN_SHA256 = '20f110428dc9514fd4c40f1f3783b00246b6464b1011c0b5960c316a32a19b4e'
+PLAN_SHA256 = '654819f8db2d8fed1e6b82d68fd98627f86c87574c965a4f1eb05a1fda6d3be2'
 CANDIDATE = re.compile(r'ghcr\.io/videoq-jp/videoq-vllm-package-candidate@sha256:[a-f0-9]{64}')
 ROLES = ('chat', 'embedding', 'whisper')
 

@@ -228,7 +228,7 @@
     }
   },
   "sourceSha256": {
-    "charts/videoq-inference/values.yaml": "17ca21736690fc4cc078f555f672c23dc08d70052c86a771fa1dc39a8f3fb472",
+    "charts/videoq-inference/values.yaml": "5421afeb9d3a586b6412ae9f0569d40c11bb819d855aaaee46592526869b1558",
     "charts/videoq-inference/examples/gpt-oss-embeddinggemma.yaml": "eb1e61a2b849b41e7e9a1e9e1257546a94578792630e80d0a23ca4cee7d061fe",
     "charts/videoq-inference/templates/_helpers.tpl": "7f93632a9f57a5441269a86b313e408995cc28aa52f20c87d4defafc32f188c3",
     "charts/videoq-inference/templates/networkpolicy.yaml": "4b695ea87c9465fc7614de6578728f27b8516717890d1aeec429771c140f48c3",
