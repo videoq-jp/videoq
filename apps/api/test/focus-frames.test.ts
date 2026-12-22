@@ -2,11 +2,11 @@ import { requestBodyText } from "./helpers/request-body";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readFocusFrames } from "../src/lib/focus-frames";
 import { inspectVideoClip } from "../src/lib/visual-inspection";
-import { readMediaBytes, readMediaRange } from "../src/integrations/media";
+import { readMediaBytes, readMediaRange } from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
 import { focusCacheFixture } from "./helpers/focus-cache";
 
-vi.mock("../src/integrations/media", () => ({ readMediaRange: vi.fn(), readMediaBytes: vi.fn() }));
+vi.mock("../src/lib/media", () => ({ readMediaRange: vi.fn(), readMediaBytes: vi.fn() }));
 const env = { OPENAI_API_KEY: "test", OPENAI_BASE_URL: "https://focus.test/v1" } as Bindings;
 const video = { id: 42, fileKey: "private/42.mp4" };
 let pack: Uint8Array;

@@ -8,7 +8,7 @@ import { getCourseDetail, getCourseDetailByShareSlug, getCourseInfo, listCourses
 import { getTagDetail } from "../src/repositories/tag-repository";
 import { callManagementTool } from "../src/tools/management";
 import { COURSE_DESCRIPTION_LIMIT, VIDEO_DESCRIPTION_LIMIT } from "../src/tools/course-info";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
 
 const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;

@@ -5,8 +5,8 @@ vi.mock("../../src/lib/task-scheduler", async importOriginal => ({
   ...await importOriginal<typeof import("../../src/lib/task-scheduler")>(),
   armMaintenance: () => Promise.resolve(),
 }));
-vi.mock("../../src/integrations/media", async importOriginal => ({
-  ...await importOriginal<typeof import("../../src/integrations/media")>(),
+vi.mock("../../src/lib/media", async importOriginal => ({
+  ...await importOriginal<typeof import("../../src/lib/media")>(),
   presignR2Put: () => Promise.resolve("https://upload.example.test/put"),
   getR2ObjectSize: () => Promise.resolve(1),
   deleteR2Object: () => Promise.resolve(),

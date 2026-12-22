@@ -707,6 +707,7 @@ ael.Component("api_persistence_core") {
         ]
     ] + [
         ael.Forbid(ref.component("api_repositories")) { per = [ref.decision("persistence_below_repository_facades")] }
+        ael.Forbid(ref.component("api_integrations")) { per = [ref.decision("persistence_below_integrations")] }
     ]
 }
 
@@ -726,6 +727,7 @@ ael.Component("api_persistence_d1") {
         ]
     ] + [
         ael.Forbid(ref.component("api_repositories")) { per = [ref.decision("persistence_below_repository_facades")] }
+        ael.Forbid(ref.component("api_integrations")) { per = [ref.decision("persistence_below_integrations")] }
     ]
 }
 
@@ -745,6 +747,7 @@ ael.Component("api_persistence_postgres") {
         ]
     ] + [
         ael.Forbid(ref.component("api_repositories")) { per = [ref.decision("persistence_below_repository_facades")] }
+        ael.Forbid(ref.component("api_integrations")) { per = [ref.decision("persistence_below_integrations")] }
     ]
 }
 
@@ -848,6 +851,17 @@ ael.Decision("persistence_below_repository_facades") {
     title = "Persistence implementations do not import repository facades"
     statement = "Repository facades are pass-throughs over persistence. Persistence implementations and the persistence factory must not import them; helpers they share live in persistence."
     rationale = "The only such imports were six D1 and PostgreSQL repositories using repositories/video-mapping. Moving it to persistence/video-mapping.ts, with repositories/video-repository.ts re-exporting it, removed them."
+    governs = [
+        ref.component("api_persistence_core"),
+        ref.component("api_persistence_d1"),
+        ref.component("api_persistence_postgres"),
+    ]
+}
+
+ael.Decision("persistence_below_integrations") {
+    title = "Persistence does not import integrations"
+    statement = "Integrations compose features and adapters above persistence. Persistence implementations and the persistence factory must not import them; storage helpers they need live in lib."
+    rationale = "The only such imports were persistence/video-mapping.ts and the D1 and PostgreSQL multipart upload repositories using integrations/media. Moving it to lib/media.ts, with integrations/media.ts re-exporting it, removed them."
     governs = [
         ref.component("api_persistence_core"),
         ref.component("api_persistence_d1"),

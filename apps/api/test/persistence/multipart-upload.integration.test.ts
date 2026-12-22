@@ -9,7 +9,7 @@ import {createD1Fixture} from './d1-fixture';
 import {isolatedPostgres} from './isolated-postgres';
 import type {Bindings} from '../../src/types/bindings';
 const media=vi.hoisted(()=>({create:vi.fn(),complete:vi.fn(),head:vi.fn(),sign:vi.fn(),abort:vi.fn(),remove:vi.fn(),visual:vi.fn()}));
-vi.mock('../../src/integrations/media',async original=>({...await original<typeof import('../../src/integrations/media')>(),createR2MultipartUpload:media.create,completeR2MultipartUpload:media.complete,getR2ObjectSize:media.head,presignR2UploadPart:media.sign,abortR2MultipartUpload:media.abort,deleteR2Object:media.remove,deleteVisualChunks:media.visual}));
+vi.mock('../../src/lib/media',async original=>({...await original<typeof import('../../src/lib/media')>(),createR2MultipartUpload:media.create,completeR2MultipartUpload:media.complete,getR2ObjectSize:media.head,presignR2UploadPart:media.sign,abortR2MultipartUpload:media.abort,deleteR2Object:media.remove,deleteVisualChunks:media.visual}));
 const url=process.env.PERSISTENCE_TEST_DATABASE_URL;
 for(const backend of ['d1','postgres']as const){
  describe.skipIf(backend==='postgres'&&!url)(`${backend} multipart persistence contract`,()=>{
