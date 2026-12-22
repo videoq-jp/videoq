@@ -53,11 +53,22 @@ which falls back to the `C` locale when `LANG` contains `/` or `..`. A probe in 
 so the scanner still reports the CVE. The statement stays until the secdb or a newer build
 clears the finding.
 
+## Re-check (2026-12-22, second pass)
+
+Rebuilt both images from main (no runtime-stage changes since the first pass) and
+repeated the checks: glibc `2.44-r38`, worker 190 and Whisper 339 ELF files, none import
+`catopen`/`catgets`/`catclose`, none static, and only `/usr/lib/libc.so.6` contains
+`catopen`. The Wolfi secdb now lists CVE-2026-146837 as fixed in `glibc-2.44` `2.44-r38`, the
+version already in both images. The grype DB (built 2026-12-22T06:20Z) still reports it, so the
+statement stays until a newer grype DB clears the finding. Then remove the statement, this file
+and the policy entries; no base-image change is needed. The expiry moved to 2027-01-05T14:00Z
+(14 days from this re-check).
+
 ## Scope, review and removal
 
 - Only `glibc-2.44` `2.44-r38` (x86_64 and aarch64) is covered. Any other version is reported again.
   The checks above ran on x86_64; the aarch64 image is built from the same Dockerfile and packages.
-- The assessment expires on 2027-01-05, enforced by the `expiresAt` of
+- The assessment expires on 2027-01-05T14:00Z, enforced by the `expiresAt` of
   `apps/worker/security/grype.json` and tracked in issue #2182.
 - Re-run the checks when anything that ships ELF files changes in the runtime stage:
   a new apk package, the Python version, FFmpeg or the Python dependencies.
