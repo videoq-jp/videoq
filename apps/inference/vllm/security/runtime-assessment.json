@@ -3384,8 +3384,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
@@ -3400,8 +3400,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
@@ -3416,8 +3416,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",

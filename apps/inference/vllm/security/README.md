@@ -278,4 +278,4 @@ and CVE-2026-98890), and all three are now REJECTED, so no affected file moved
 into the installed UAPI headers. The seven dependent reviews were renewed with
 the policy; their rows and evidence are unchanged. orjson 3.13.0 still has no
 fixed release, so its risk acceptance was renewed for 14 days, to
-`2027-01-04T14:50:27Z` (#2230).
+`2027-01-05T14:30:00Z` (#2230; renewed on 2026-12-22 because no fixed orjson release exists).
