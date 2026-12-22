@@ -279,3 +279,17 @@ into the installed UAPI headers. The seven dependent reviews were renewed with
 the policy; their rows and evidence are unchanged. orjson 3.13.0 still has no
 fixed release, so its risk acceptance was renewed for 14 days, to
 `2027-01-05T14:30:00Z` (#2230; renewed on 2026-12-22 because no fixed orjson release exists).
+
+## 2026-12-23 additions
+
+A grype DB update added seven High findings on the unchanged image:
+
+- `linux-libc-dev 6.8.0-147.147`: CVE-2026-146231, 146232, 146233, 146234, 146236 and 146237. Their
+  CVEProject primary records (`310ffe89`) affect only KVM implementation files and the internal
+  `virt/kvm/kvm_mm.h`. Nothing is under `include/` or UAPI. They are added to the generic
+  `kernel-headers` group, and `kernel-cve-review.json` (`additionalReview20261223`) records them.
+- `vllm 0.33.0`: CVE-2026-151508 (MRV1 speculative-decoding DoS, fixed in 0.34.0). In v0.33.0,
+  speculative decoding is enabled only by `--speculative-config` or the `--spec-*` engine arguments,
+  and no request can enable it. None of the 13 `allowedArgs` contains them, and `verifyWorkload`
+  pins every rendered vLLM container to an exact `allowedArgs` entry. Assessed as `unused-tools`
+  (`vulnerable_code_not_in_execute_path`) until the policy expiry. The upgrade is tracked in #1806.
