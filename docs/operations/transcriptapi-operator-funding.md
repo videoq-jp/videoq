@@ -7,7 +7,7 @@ YouTube 字幕の取得に使う TranscriptAPI の費用を、利用者負担か
 | 項目 | `user`（未設定・既定） | `operator` |
 | --- | --- | --- |
 | worker が使うキー | `TRANSCRIPTAPI_API_KEY`（あれば）→ 利用者が保存したキー | `TRANSCRIPTAPI_API_KEY` のみ。利用者のキーは読まず、API も worker に渡さない |
-| 取り込み回数の枠 | なし | プラン別の月の上限（`YOUTUBE_IMPORT_MONTHLY_LIMITS`。仮の値: Free 5 / Basic 50 / Pro 300）。毎月1日（UTC）にリセット。台帳 `youtube_import_events` で数え、動画を削除しても戻らない |
+| 取り込み回数の枠 | なし | プラン別の月の上限（`YOUTUBE_IMPORT_MONTHLY_LIMITS`。Free 5 / Basic 50 / Pro 300。2026-12-22 に運営者が承認、切り替え後1〜2か月の実績で見直す）。毎月1日（UTC）にリセット。台帳 `youtube_import_events` で数え、動画を削除しても戻らない |
 | 上限の対象外 | — | 管理者（`role = 'admin'`）と、利用枠を管理画面で個別に設定したアカウント（`quota_source = 'admin'`）には、取り込み回数の個別の上限をかけない（#2196。運営の講座づくりで1日100件以上取り込むことがあるため）。運営全体の上限は適用する |
 | 運営全体の上限 | なし | `YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT` / `YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT`（未設定は上限なし、不正な値は0として扱い、全停止） |
 | 字幕の使い回し | なし | `youtube_transcript_cache` に動画 ID ごとに30日保存し、期間内は TranscriptAPI を呼ばない |
@@ -25,7 +25,7 @@ YouTube 字幕の取得に使う TranscriptAPI の費用を、利用者負担か
 ## 効力発生日の手順
 1. マイグレーション（`0073_youtube_imports` / D1 `0028_youtube_imports`）が本番に適用済みであることを確認する。
 2. TranscriptAPI の運営アカウントで発行したキーを、API Worker と worker（Lambda）の両方の `TRANSCRIPTAPI_API_KEY` に設定する（シークレットとして設定し、Terraform の変数・state に値を入れない）。
-3. 運営全体の上限を API Worker に設定する（`YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT`、`YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT`）。
+3. 運営全体の上限を API Worker に設定する（`YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT=300`、`YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT=1000`。2026-12-22 承認の値）。
 4. API Worker と worker の両方に `YOUTUBE_IMPORT_FUNDING=operator` を設定する。片方だけだと、枠の消費とキーの選び方が食い違うため、続けて設定する。
 5. 文面 PR をマージしてデプロイする。
 6. 動作確認:
