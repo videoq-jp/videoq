@@ -1,5 +1,5 @@
-import ja from '../locales/ja/translation.json';
-import en from '../locales/en/translation.json';
+import ja from '@/i18n/locales/ja/translation.json';
+import en from '@/i18n/locales/en/translation.json';
 
 /**
  * `t(\`prefix.${value}\`)` の形で引かれる翻訳キーを、実際に来うる値と突き合わせる。

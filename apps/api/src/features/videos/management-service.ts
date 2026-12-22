@@ -3,6 +3,7 @@ import { youtubeUrlTextFailure } from '@videoq/domain/youtube';
 import { textValueFailure } from '@videoq/domain/text-value';
 import { videoTitleFailure } from '@videoq/domain/video-upload';
 import type { CreationIdempotency } from "../../persistence/contracts/creation-idempotency";
+import { rejectsYoutubeDescriptionInput, YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE } from "../../domain/media/youtube-description";
 import {
   INVALID_YOUTUBE_URL_MESSAGE,
 } from "../../domain/media/youtube";
@@ -64,22 +65,45 @@ export function createVideoManagementService(
       } as const;
     }
 
-    const created = await deps.createYoutube(
-      userId,
-      {
-        sourceUrl: body.youtube_url,
-        youtubeVideoId,
-        title: body.title,
-        description: body.description,
-      },
-      idempotency,
-    );
-    if ("idempotencyConflict" in created) return created;
+    // A replay of an already accepted creation writes nothing, so it neither carries new
+    // text nor consumes another import.
+    const replay = idempotency ? await deps.youtubeCreationRecorded(userId, idempotency) : false;
+    if (rejectsYoutubeDescriptionInput(body.description, "") && !replay) {
+      return { fieldError: { description: [YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE] } } as const;
+    }
+
+    const admission = replay ? null : await deps.admitYoutubeImport(userId, youtubeVideoId);
+    if (admission && !admission.admitted) return { youtubeImportRefused: admission.reason } as const;
+    let created: Awaited<ReturnType<typeof deps.createYoutube>>;
+    try {
+      created = await deps.createYoutube(
+        userId,
+        {
+          sourceUrl: body.youtube_url,
+          youtubeVideoId,
+          title: body.title,
+          description: "",
+        },
+        idempotency,
+      );
+    } catch (error) {
+      await admission?.release();
+      throw error;
+    }
+    if ("idempotencyConflict" in created) {
+      await admission?.release();
+      return created;
+    }
+    // A concurrent replay can still resolve to the earlier video; its import was already counted.
+    if (created.reused) await admission?.release();
+    const descriptionImport = created.reused ? undefined : await deps.importYoutubeDescription(created.videoId, userId);
+    if (!created.reused) await deps.recordYoutubeMetadata?.(youtubeVideoId);
     if (created.taskId !== null) {
       await deps.dispatch(created.taskId);
     }
+    const video = await deps.detail(created.videoId, userId);
     return {
-      video: await deps.detail(created.videoId, userId),
+      video: video && descriptionImport ? { ...video, youtube_description_import: descriptionImport } : video,
       reused: created.reused,
     } as const;
   }
@@ -88,6 +112,7 @@ export function createVideoManagementService(
     videoId: number,
     userId: string,
     fields: { title?: string; description?: string; transcript?: string },
+    precondition?: { expectedTranscript?: string },
   ) {
     for (const field of ['description', 'transcript'] as const) {
       const value = fields[field];
@@ -114,8 +139,21 @@ export function createVideoManagementService(
       }
     }
 
-    const res = await deps.update(videoId, userId, fields);
+    if (fields.description !== undefined) {
+      const current = await deps.metadata(videoId, userId);
+      if (!current) return { notFound: true } as const;
+      if (current.source_type === "youtube") {
+        const { description, ...editable } = fields;
+        if (rejectsYoutubeDescriptionInput(description, current.description)) {
+          return { fieldError: { description: [YOUTUBE_DESCRIPTION_READ_ONLY_MESSAGE] } } as const;
+        }
+        fields = editable;
+      }
+    }
+
+    const res = precondition ? await deps.update(videoId, userId, fields, precondition) : await deps.update(videoId, userId, fields);
     if ("notFound" in res) return { notFound: true } as const;
+    if ("conflict" in res) return { conflict: true } as const;
 
     if (res.reindexTaskId !== null) {
       await deps.dispatch(res.reindexTaskId);

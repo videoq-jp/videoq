@@ -29,21 +29,9 @@ Exit code `0` for `migrate` and `garage-init` is normal. If `/health` succeeds b
 
 ## Login fails
 
-In a local environment without email configured, check the [account promotion step in setup](../getting-started/local-setup.md). You must sign up before the account can be promoted.
+Sign in with the email link sent to your account address. Links expire after 15 minutes and work once. Request a new link if it has expired or has already been used. Check your spam folder and the API Mailgun settings if no email arrives. Cloud password login and reset pages have been retired.
 
-For migrated local accounts showing `Password not found`, use this recovery command:
-
-```bash
-read -rsp 'New local password (12–128 characters): ' VIDEOQ_LOCAL_PASSWORD
-echo
-export VIDEOQ_LOCAL_PASSWORD
-npm run user:password:local --workspace @videoq/api -- your-username
-unset VIDEOQ_LOCAL_PASSWORD
-```
-
-Run these commands in Bash. The password is read without echo and is never logged. Do not apply this procedure directly to shared or production login issues.
-
-If login attempts hit the local rate limit, stop the API, reset the RateLimiter's local state, and restart the API. See [reset-rate-limit.sh](https://github.com/videoq-jp/videoq/blob/main/apps/api/scripts/reset-rate-limit.sh) for its requirements.
+On-premises installations use username/password login without email delivery. If you forget your password, ask your administrator for a password-reset link. Operators can issue one with `npx tsx apps/api/scripts/provision-user.ts --reset <user-id>` using the on-premises runtime configuration.
 
 ## Video processing is stuck
 

@@ -1,0 +1,56 @@
+{
+  "source": "bb15e8b55717d45cd25580e08734f587ffd6945f",
+  "scope": "Original viewer disclosure shared by legacy and Server-prepared actions; complete owner action order, member leave, visible management-trigger return for deferred dialogs and cancelled delete confirmation",
+  "checks": {
+    "focused": {
+      "files": 3,
+      "passed": 43
+    },
+    "immutableMainMenuDom": {
+      "source": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+      "statesPassed": 4,
+      "states": [
+        "closed",
+        "open",
+        "escape",
+        "outside"
+      ],
+      "normalization": "Generated IDs/ARIA references and attribute order only",
+      "temporaryReference": "removed after passing"
+    },
+    "coverage": {
+      "files": 190,
+      "passed": 2109,
+      "lines": 96.16,
+      "branches": 86.89
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Server-prepared menu uses original Share/Participants/Dashboard/Edit/Delete order and original SVG/button/list presentation",
+    "Legacy and prepared menu share exact disclosure behavior, including ArrowDown, Escape, outside pointer, Tab and capture-phase close",
+    "All four original deferred dialogs return to visible management trigger rather than hidden menu item",
+    "Delete confirmation remains outside collapsed menu; cancellation restores visible management trigger without mutation",
+    "Members see original leave action only",
+    "Media DOM retained through each dialog close",
+    "CourseExit restores only while same lifetime active/admitted and connected; successful navigation does not focus removed trigger"
+  ],
+  "notAcceptance": [
+    "Main course detail Server route remains unconnected; full masthead and chat/history integration still pending",
+    "DOM comparison covers disclosure presentation only, not complete header/page or physical browser input",
+    "No final detail JS/Flight/CPU/transfer, history/BFCache or full screen acceptance",
+    "Shared-course, video-detail and admin remain over final JS targets",
+    "Existing Worker pre-header HTTP/1 disconnect TODO remains"
+  ]
+}

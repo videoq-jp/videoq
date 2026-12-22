@@ -34,6 +34,5 @@ export function accountWithDefaults<User extends RegistrationInput>(user: User, 
     usedStorageBytes: 0,
     firstName: "",
     lastName: "",
-    passwordResetRequired: false,
   };
 }

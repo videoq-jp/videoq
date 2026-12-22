@@ -53,6 +53,10 @@ it in a terminal applies to clients started from that terminal.
 See the [official Codex MCP configuration reference](https://developers.openai.com/codex/mcp)
 for `env_http_headers` and tool allow lists.
 
+## Use knowledge during implementation
+
+The same endpoint also serves a shared development skill. See [the development skill guide](videoq-development-skill.md) for discovery, activation timing, and client compatibility.
+
 ## Search and inspect
 
 Start by asking:

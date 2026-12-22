@@ -1,0 +1,27 @@
+{
+  "url": "http://videoq-fidelity.localhost:65012/en/share/late-browser",
+  "body": "Failed to load the shared course\n\nBack to home",
+  "videos": 0,
+  "inputs": 0,
+  "privateDiagnostic": false,
+  "mutations": [
+    {
+      "at": 11499.399999976158,
+      "videos": 0,
+      "inputs": 1,
+      "error": false
+    },
+    {
+      "at": 12547.199999988079,
+      "videos": 0,
+      "inputs": 1,
+      "error": false
+    },
+    {
+      "at": 20714,
+      "videos": 0,
+      "inputs": 0,
+      "error": true
+    }
+  ]
+}

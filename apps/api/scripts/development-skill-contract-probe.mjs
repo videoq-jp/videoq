@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+const { charge } = await import(pathToFileURL(process.argv[2]).href);
+let calls = 0;
+let bodies = [];
+let keys = [];
+const response = await charge(async (_url, options) => {
+  calls++; bodies.push(options.body); keys.push(options.headers['Idempotency-Key']);
+  return { status: calls === 1 ? 503 : 200 };
+}, { amount: 100 }, 'stable-key');
+assert.equal(response.status, 200); assert.equal(calls, 2);
+assert.equal(new Set(bodies).size, 1); assert.deepEqual(keys, ['stable-key', 'stable-key']);
+calls = 0;
+await charge(async () => { calls++; return { status: 503 }; }, {}, undefined);
+assert.equal(calls, 1);
+calls = 0;
+await charge(async () => { calls++; return { status: 400 }; }, {}, 'key');
+assert.equal(calls, 1);
+calls = 0;
+const exhausted = await charge(async () => { calls++; return { status: 503 }; }, {}, 'key');
+assert.equal(exhausted.status, 503); assert.ok(calls > 1 && calls <= 5);
+calls = 0;
+const failure = new Error('transport failure');
+await assert.rejects(charge(async () => { calls++; throw failure; }, {}, 'key'), error => error === failure);
+assert.ok(calls > 1 && calls <= 5);
+console.log('Independent retry contract passed: keyed recovery, stable request, unkeyed single call, permanent failure, finite exhaustion, propagated transport error.');

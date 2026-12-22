@@ -1,4 +1,8 @@
+import { VideoQCloudflareChatModel } from "./cloudflare-chat-model";
+import { WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
 import { VideoSelectionError } from "./video-selection-error";
+import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
+import { CloudflareAPIError, type ChatCloudflareWorkersAICallOptions } from "@videoq-jp/langchainjs-cloudflare";
 import { ChatOpenAICompletions } from "@langchain/openai";
 import type OpenAI from "openai";
 import type { Callbacks } from "@langchain/core/callbacks/manager";
@@ -36,7 +40,6 @@ class AnswerChatModel extends ChatOpenAICompletions {
   costLedger?: AnswerCostLedger;
   purpose: "answer_model" | "skill_generation" | "conversation_summary" = "answer_model";
   separateToolSchema = false;
-  nativeWorkersAi = false;
   preserveToolReasoning = false;
   // Scoped to this answer's model instance. LangChain's Chat Completions
   // converter drops provider reasoning fields when replaying tool messages.
@@ -98,25 +101,13 @@ class AnswerChatModel extends ChatOpenAICompletions {
         const remember = (ids: string[], reasoning: Record<string, string>) => {
           if (this.preserveToolReasoning) for (const id of ids) this.toolReasoning.set(id, { ...reasoning });
         };
-        const nativeWorkersAi = this.nativeWorkersAi;
         return (async function* () {
           let usage: unknown;
           const ids: string[] = [];
           const reasoning: Record<string, string> = {};
           try {
             for await (const received of chunks) {
-              let chunk = received;
-              if (nativeWorkersAi) {
-                // Native binding streams end with a usage envelope outside the
-                // OpenAI choices schema. Earlier usage fields are per-delta,
-                // not totals; only the final aggregate belongs in the ledger.
-                if (!received.choices) {
-                  if (!received.usage || (received as typeof received & { response?: string }).response !== "") {
-                    throw new LlmProviderError("Invalid Workers AI stream envelope.");
-                  }
-                  chunk = { ...received, choices: [] };
-                } else chunk = { ...received, usage: undefined };
-              }
+              const chunk = received;
               // Core's native completions events currently omit refusal deltas.
               // Reject at the boundary; do not reimplement message conversion.
               if (chunk.choices.some(choice => choice.delta?.refusal)) {
@@ -167,7 +158,16 @@ class AnswerChatModel extends ChatOpenAICompletions {
 export function createChatModel(
   env: Bindings,
   opts: { maxTokens?: number; timeoutMs: number; costLedger?: AnswerCostLedger; purpose?: "answer_model" | "skill_generation" | "conversation_summary"; callbacks?: Callbacks },
-): ChatOpenAICompletions {
+): BaseChatModel<ChatCloudflareWorkersAICallOptions> {
+  if (env.LLM_MODEL === WORKERS_AI_LLM_MODEL && !env.LLM_BASE_URL) {
+    if (!env.AI) throw new LlmConfigurationError("Gemma requires the AI binding or LLM_BASE_URL and LLM_API_KEY.");
+    return new VideoQCloudflareChatModel({
+      model: env.LLM_MODEL, binding: {run: (model,input,options) => env.AI!.run(model as typeof WORKERS_AI_LLM_MODEL,input as never,{...options,returnRawResponse:true})},
+      temperature:0, maxTokens:llmMaxTokens(env,opts.maxTokens), maxRetries:0,
+      modelKwargs:llmModelKwargs(env.LLM_MODEL), callbacks:opts.callbacks,
+      tags:opts.purpose === "conversation_summary" ? ["videoq:conversation-summary"] : [],
+    }, {timeoutMs:opts.timeoutMs,separateToolSchema:env.LLM_SEPARATE_TOOL_SCHEMA === "true",costLedger:opts.costLedger,purpose:opts.purpose ?? "answer_model"});
+  }
   const { apiKey, baseURL, fetch: inferenceFetch } = resolveLlmConnection(env);
   const model = env.LLM_MODEL || DEFAULT_LLM_MODEL;
   // useResponsesApi: false でも ChatOpenAI はモデル名で /responses を選ぶ。
@@ -187,7 +187,6 @@ export function createChatModel(
     callbacks: opts.callbacks,
     tags: opts.purpose === "conversation_summary" ? ["videoq:conversation-summary"] : [],
   });
-  chatModel.nativeWorkersAi = baseURL === "https://workers-ai.internal/v1";
   chatModel.costLedger = opts.costLedger;
   chatModel.purpose = opts.purpose ?? "answer_model";
   chatModel.separateToolSchema = env.LLM_SEPARATE_TOOL_SCHEMA === "true";
@@ -210,6 +209,17 @@ function statusOf(error: unknown): number | null {
  *   - それ以外       → LlmProviderError（HTTP 500 でマスク / SSE LLM_PROVIDER_ERROR）
  * AbortError は呼び出し側（クライアント切断）に委ねるのでそのまま投げ直す。
  */
+// Native API errors keep provider diagnostics separate from Error.message.
+// Use only known error fields for classification; do not expose request payloads.
+function cloudflareErrorMessage(value: unknown, depth = 0): string {
+  if (depth > 3 || value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(item => cloudflareErrorMessage(item, depth + 1)).join(" ");
+  if (typeof value !== "object") return "";
+  const fields = value as { message?: unknown; error?: unknown; errors?: unknown };
+  return [fields.message, fields.error, fields.errors].map(item => cloudflareErrorMessage(item, depth + 1)).join(" ");
+}
+
 export function toLlmError(error: unknown): unknown {
   if (error instanceof VideoSelectionError || error instanceof LlmConfigurationError || error instanceof LlmProviderError) {
     return error;
@@ -223,7 +233,9 @@ export function toLlmError(error: unknown): unknown {
     );
   }
   const message = error instanceof Error ? error.message : String(error);
-  if ((status === 400 || status === 422) && /response_format|json_schema|structured.output|strict|tool.*(?:unsupported|not.support)/i.test(message)) {
+  if ((status === 400 || status === 422) && /response_format|json_schema|structured.output|strict|tool.*(?:unsupported|not.support)/i.test(
+    error instanceof CloudflareAPIError ? cloudflareErrorMessage(error.errors) : message
+  )) {
     return new LlmConfigurationError("The configured LLM endpoint/model must support strict json_schema output and tool calling.");
   }
   return new LlmProviderError(

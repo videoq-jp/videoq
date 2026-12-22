@@ -1,6 +1,6 @@
 # Dependency update automation
 
-`dependency-queue.yml` (Dependency Automation) is the only entry point for update automation.
+`dependency-queue.yml` (Dependency Automation) is the only decision controller for update automation.
 It verifies PRs, permits repairs, and decides on automatic queueing. Execution order and
 integration checks and merges against latest main are handled by GitHub Merge Queue.
 PR validation for the app, containers, and Terraform runs in one `ci.yml` run.
@@ -11,6 +11,7 @@ See [WORKFLOWS.md](WORKFLOWS.md) for the overall structure.
 | --- | --- |
 | `runtime-updates.yml` | Daily discovery of official releases, or regeneration of a specified runtime. Creates consistent update PRs and published records |
 | `dependency-queue.yml` | Verifies Dependabot and managed runtime PRs, checks CI results, permits repairs, and queues to the standard queue |
+| `dependency-events.yml` | Receives PR lifecycle events without token permissions or a checkout; its completion wakes the main-branch controller |
 | `claude-dependency-worker.yml` | Repairs permitted CI failures, verifies and applies patches on a separate runner, and handles manual authentication tests |
 
 ```mermaid
@@ -34,6 +35,16 @@ See [DEPENDENCY-QUEUE.md](DEPENDENCY-QUEUE.md) for queue state and enable/stop s
 [RUNTIME-UPDATES.md](RUNTIME-UPDATES.md) for runtime update targets.
 Following main and queue processing are event-driven only; there is no scheduled polling.
 Runtime Updates' daily run exists to find new releases.
+
+PR lifecycle events use `pull_request`, including label changes, ready/draft transitions,
+edits, reopen and close. The signal job runs a static command with `permissions: {}`;
+it does not check out code, use secrets or exchange artifacts. Dependency Automation
+reacts to its `workflow_run` on main and independently rereads current PRs, their
+provenance, labels, head and required checks. Signal output and PR code are never
+executed by the controller, and signal completion cannot directly authorize a repair.
+Only the pre-existing CI/runtime/repair workflow names, push and manual dispatch
+remain repair authorization sources. This preserves event-driven reconciliation
+without opting out of GitHub's public-repository `pull_request_target` policy.
 
 - `DEPENDENCY_AUTOMERGE_ENABLED=true` enables the controller.
 - `RUNTIME_AUTOMERGE_ENABLED=false` sends runtime PRs to manual review.
@@ -78,7 +89,7 @@ To stop a queued PR, remove it in GitHub's queue view.
   It keeps the requested direct dependency update and main's other direct dependencies, creating a commit whose parents are the original head and the approved main.
   Changes to CI, protection rules, credentials, and infrastructure are not permitted.
 - The worker reverifies the actual controller run ID on main, the target CI (for CI repairs), the current head, main's SHA for conflict resolution, and the permission record.
-  A PR target event never starts the model directly; it hands off to a run on main. Reuse of the same permission is rejected.
+  A PR lifecycle signal never starts the model directly; it wakes a run on main. Reuse of the same permission is rejected.
 - Patches are applied by a GitHub App and return to normal CI. Claude itself is not trusted to push or merge.
   The controller queues by the current head, and GitHub performs the final merge.
 

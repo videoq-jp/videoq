@@ -1,7 +1,9 @@
+import { userFixture } from '@test/fixtures';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import LoginPage from '../LoginPage';
-import SettingsPage from '../SettingsPage';
+import LoginPage from '@/pages/OnpremLoginPage';
+import { apiClient } from '@/lib/api';
+import SettingsPage from '@/pages/SettingsPage';
 import { AppFooter } from '@/components/layout/AppFooter';
 import { AppNav } from '@/components/layout/AppNav';
 import { CourseParticipantsDialog } from '@/components/video/course-detail/CourseParticipantsDialog';
@@ -13,24 +15,36 @@ vi.mock('@/lib/deployment', () => ({ isOnprem: true, features: {
 
 beforeEach(() => {
   globalThis.__setMockAuthSession({ user: { id: "1", name: "operator" } });
-  globalThis.__setTrpcHandler('account.me', async () => ({ id: '1', username: 'operator', email: 'operator@example.test', is_admin: true }));
+  globalThis.__setTrpcHandler('account.me', async () => userFixture({ username: 'operator', email: 'operator@example.test', is_admin: true }));
   globalThis.__setTrpcHandler('account.integrationApiKeys', async () => []);
   globalThis.__setTrpcHandler('account.connectedApps', async () => []);
 });
+
+const linkHrefs = () => screen.queryAllByRole('link').map(link => link.getAttribute('href') ?? '');
 
 describe('on-prem user flows', () => {
   it('provides local sign-in with administrator help, without SaaS sign-up or Google actions', () => {
     render(<LoginPage />);
     expect(screen.getByText('onprem.loginHelp')).toBeInTheDocument();
-    expect(document.querySelector('a[href*="signup"], a[href*="forgot-password"]')).toBeNull();
-    expect(screen.queryByText('auth.login.orDivider')).not.toBeInTheDocument();
+    expect(linkHrefs().filter(href => href.includes('signup') || href.includes('forgot-password'))).toEqual([]);
     expect(screen.queryByText('auth.login.google')).not.toBeInTheDocument();
+  });
+  it('submits username and password without requesting an email link', async () => {
+    globalThis.__setMockAuthSession(null);
+    vi.mocked(apiClient.login).mockClear();
+    vi.mocked(apiClient.requestMagicLink).mockClear();
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/auth.fields.username.label/), { target: { value: 'operator' } });
+    fireEvent.change(screen.getByLabelText(/auth.fields.password.label/), { target: { value: 'onprem-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'auth.login.submit' }));
+    await waitFor(() => expect(apiClient.login).toHaveBeenCalledExactlyOnceWith({ username: 'operator', password: 'onprem-password' }));
+    expect(apiClient.requestMagicLink).not.toHaveBeenCalled();
   });
   it('excludes commercial pages from navigation and footer', async () => {
     render(<><AppNav /><AppFooter /></>);
-    expect(document.querySelector('a[href="/"]')).not.toBeNull();
+    expect(linkHrefs()).toContain('/');
     for (const page of ['pricing', 'terms', 'privacy', 'refund', 'legal', 'signup']) {
-      expect(document.querySelector(`a[href="/${page}"]`), page).toBeNull();
+      expect(linkHrefs(), page).not.toContain(`/${page}`);
     }
   });
   it('keeps account and local API settings while avoiding billing and TranscriptAPI requests', async () => {
@@ -38,8 +52,10 @@ describe('on-prem user flows', () => {
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', external);
     render(<SettingsPage />);
     await screen.findByText('settings.title');
-    expect(document.querySelector('#billing, #youtube')).toBeNull();
-    expect(document.querySelector('#account, #integrations')).not.toBeNull();
+    expect(document.getElementById('billing')).toBeNull();
+    expect(document.getElementById('youtube')).toBeNull();
+    expect(document.getElementById('account')).not.toBeNull();
+    expect(document.getElementById('integrations')).not.toBeNull();
     expect(external).not.toHaveBeenCalled();
   });
   it('lets an administrator create an account and receive a private setup link', async () => {
@@ -90,11 +106,11 @@ describe('on-prem user flows', () => {
     }
   });
   it('issues and reissues a course invitation as a private link without mail delivery controls', async () => {
-    const pending = { id: 7, email: 'member@example.test', status: 'pending', delivery_status: 'queued',
+    const pending = { id: 7, email: 'member@example.test', status: 'pending' as const, delivery_status: 'queued' as const,
       expires_at: '2026-10-30T00:00:00Z', created_at: '2026-10-23T00:00:00Z', last_sent_at: null, send_attempts: 0 };
     globalThis.__setTrpcHandler('courseMemberships.participants', async () => ({ invitations: [pending], members: [] }));
-    const invite = vi.fn(async () => ({ results: [{ email: 'new@example.test', status: 'queued', invitation_url: 'https://intranet.test/course-invitations/initial' }] }));
-    const reissue = vi.fn(async () => ({ invitation_url: 'https://intranet.test/course-invitations/renewed' }));
+    const invite = vi.fn(async () => ({ results: [{ email: 'new@example.test', status: 'queued' as const, invitation_url: 'https://intranet.test/course-invitations/initial' }] }));
+    const reissue = vi.fn(async () => ({ delivery_status: 'queued' as const, invitation_url: 'https://intranet.test/course-invitations/renewed' }));
     globalThis.__setTrpcHandler('courseMemberships.invite', invite);
     globalThis.__setTrpcHandler('courseMemberships.resend', reissue);
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);

@@ -1,7 +1,7 @@
 // The dedicated account is permanent. Only original fixture videos go through
 // normal upload/processing APIs; transcripts, scenes and embeddings are never seeded.
 import { createRequire } from 'node:module';
-import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(new URL('../operations-tools/package.json', import.meta.url));
 const { Client } = require('pg');
-const { hashPassword } = await import(require.resolve('better-auth/crypto'));
+const { signInWithMagicLink } = createRequire(import.meta.url)('./operations-magic-link.cjs');
 const { ORIGIN, SLUG, OWNER, ANSWERS, verifyOwner, verifyCourse } = createRequire(import.meta.url)('./public-demo-policy.cjs');
 const operation = process.env.OPERATION || 'audit';
 if (!['audit','provision'].includes(operation) || process.env.GITHUB_REF !== 'refs/heads/main' || process.env.GITHUB_REPOSITORY !== 'videoq-jp/videoq') throw new Error('MAIN_ONLY_DEMO_OPERATION');
@@ -47,17 +47,21 @@ try {
     report = { status:'public_demo_audit', readOnly:true, ownerPresent:!!owner, coursePresent:!!target.rows[0], monthlyAnswerLimit:owner?.ai_answers_limit ?? null, requestedMonthlyAnswerLimit:ANSWERS };
   } else {
     stage = 'prepare-dedicated-owner';
-    const password = randomBytes(32).toString('base64url'), hash = await hashPassword(password);
     // Usage counters are deliberately preserved by the scoped database function.
     const ownerId = owner?.id ?? randomUUID();
-    await db.query('SELECT videoq_security.demo_prepare($1::uuid,$2)', [ownerId, hash]);
+    await db.query('SELECT videoq_security.demo_prepare($1::uuid)', [ownerId]);
     owner = { id: ownerId, ...OWNER, is_over_quota: false };
-    await db.query('COMMIT');
     stage = 'login-dedicated-owner';
-    const login = await request('/api/auth/sign-in/email',{method:'POST',headers:{Origin:ORIGIN,'Content-Type':'application/json'},body:JSON.stringify({email:OWNER.email,password})});
-    if (!login.ok) throw new Error('DEMO_LOGIN_FAILED');
-    cookie = login.headers.getSetCookie().map(value=>value.split(';',1)[0]).join('; ');
-    if (!cookie.includes('session_token=')) throw new Error('DEMO_SESSION_MISSING');
+    let ownerCommitted = false;
+    cookie = await signInWithMagicLink({user: owner, request, issue: async digest => {
+      await db.query('SELECT videoq_security.demo_magic_link($1,$2)', [owner.id,digest]);
+      // The verifier uses another connection. Commit preparation and issuance
+      // together, after both scoped identity checks have succeeded.
+      if (!ownerCommitted) {
+        await db.query('COMMIT');
+        ownerCommitted = true;
+      }
+    }});
     directory = await mkdtemp(join(tmpdir(),'videoq-public-demo-'));
     const cookiePath = join(directory,'cookie'); await writeFile(cookiePath,cookie,{mode:0o600});
     stage = 'register-normal-api-course';

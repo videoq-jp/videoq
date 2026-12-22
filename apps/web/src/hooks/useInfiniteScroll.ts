@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefCallback } from 'react';
 
 interface InfiniteScrollQuery {
   hasNextPage: boolean;
@@ -12,19 +12,22 @@ export function useInfiniteScroll({
   isFetching,
   isFetchNextPageError,
   fetchNextPage,
-}: InfiniteScrollQuery): RefCallback<HTMLElement> {
+}: InfiniteScrollQuery, enabled = true): RefCallback<HTMLElement> {
   const [sentinelNode, setSentinelNode] = useState<HTMLElement | null>(null);
 
+  const admitted = useRef(enabled);
+  useLayoutEffect(() => { admitted.current = enabled; }, [enabled]);
   useEffect(() => {
-    if (!sentinelNode) return;
+    if (!sentinelNode || !enabled) return;
+    let active = true;
     const observer = new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting && hasNextPage && !isFetching && !isFetchNextPageError) {
+      if (active && admitted.current && entries[0]?.isIntersecting && hasNextPage && !isFetching && !isFetchNextPageError) {
         void fetchNextPage({ cancelRefetch: false });
       }
     });
     observer.observe(sentinelNode);
-    return () => observer.disconnect();
-  }, [sentinelNode, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage]);
+    return () => { active = false; observer.disconnect(); };
+  }, [enabled, sentinelNode, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage]);
 
   return setSentinelNode;
 }

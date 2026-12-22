@@ -3,11 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { VideoInCourse, VideoList as VideoListType } from '@/lib/api';
 import { apiClient } from '@/lib/api';
-import { formatDate, getStatusChipColor, getStatusLabel, getVideoDisplayStatus } from '@/lib/utils/video';
+import { formatDate, getStatusLabel, getVideoDisplayStatus } from '@/lib/utils/video';
 import { Link } from '@/lib/i18n';
 import { TagBadge } from './TagBadge';
-import { ChipLabel } from '@/components/ui/chip-label';
-import { cn } from '@/lib/digital-agency/cn';
+import { VideoCardView, VideoPlaceholder, MissingVideoPlaceholder } from './VideoCardView';
 
 interface VideoCardProps {
   video: VideoListType | VideoInCourse;
@@ -52,56 +51,6 @@ function getYoutubeThumbnailUrl(videoId?: string | null): string | null {
   return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 }
 
-function StatusIcon({ status }: { status: string }) {
-  if (status === 'completed') {
-    return (
-      <svg className="mr-1 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-      </svg>
-    );
-  }
-  if (status === 'processing' || status === 'indexing' || status === 'uploading') {
-    return (
-      <svg className="mr-1 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-        <path d="M6 2v6l2.5 2.5L6 13v6l6-2 6 2v-6l-2.5-2.5L18 8V2l-6 2-6-2z" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="mr-1 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-    </svg>
-  );
-}
-
-function StatusBadgeWithIcon({ status, label }: { status: string; label: string }) {
-  return (
-    <ChipLabel
-      variant="filled-1"
-      color={getStatusChipColor(status)}
-      className="inline-flex min-h-0 items-center text-oln-14N-100"
-    >
-      <StatusIcon status={status} />
-      {label}
-    </ChipLabel>
-  );
-}
-
-function VideoPlaceholder() {
-  return (
-    <div className="absolute inset-0 flex items-center justify-center bg-solid-gray-200">
-      <svg className="h-8 w-8 text-solid-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-        />
-      </svg>
-    </div>
-  );
-}
-
 function VideoThumbnail({
   video,
   videoRef,
@@ -137,22 +86,7 @@ function VideoThumbnail({
           <VideoPlaceholder />
         )
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <svg
-            className="h-8 w-8 text-solid-gray-420"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-            />
-          </svg>
-        </div>
+        <MissingVideoPlaceholder />
       )}
     </div>
   );
@@ -174,38 +108,17 @@ export function VideoCard({ video, showLink = true, className = '', onClick }: V
   }, []);
 
   const rowContent = (
-    <div
-      className={cn(
-        'group grid w-full cursor-pointer grid-cols-[7rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 px-2 py-6 sm:flex sm:items-center md:px-4',
-        className,
-      )}
+    <VideoCardView
+      className={className}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-    >
-      <div className="row-span-2 aspect-video w-28 shrink-0 overflow-hidden border border-solid-gray-420 bg-solid-gray-100 sm:w-36">
-        <VideoThumbnail video={video} videoRef={videoRef} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="break-words text-std-17B-170 text-solid-gray-800 group-hover:underline">
-          {video.title}
-        </p>
-        <p className="mt-1 text-dns-14N-130 text-solid-gray-600">
-          {formatDate(video.uploaded_at, 'full', i18n.language)}
-        </p>
-        {'tags' in video && video.tags && video.tags.length > 0 ? (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {video.tags.map((tag) => (
-              <TagBadge key={tag.id} tag={tag} size="sm" />
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      <div className="col-start-2 shrink-0">
-        <StatusBadgeWithIcon status={getVideoDisplayStatus(video)} label={t(getStatusLabel(getVideoDisplayStatus(video)))} />
-      </div>
-    </div>
+      title={video.title}
+      thumbnail={<VideoThumbnail video={video} videoRef={videoRef} />}
+      date={formatDate(video.uploaded_at, 'full', i18n.language)}
+      tags={'tags' in video && video.tags?.length ? video.tags.map(tag => <TagBadge key={tag.id} tag={tag} size="sm" />) : undefined}
+      status={getVideoDisplayStatus(video)}
+      statusLabel={t(getStatusLabel(getVideoDisplayStatus(video)))}
+    />
   );
 
   if (showLink && 'id' in video) {

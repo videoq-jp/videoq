@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { Vectorize } from '@cloudflare/workers-types';
 import { createD1Fixture } from './d1-fixture';
 import { createD1SceneIndexWriter } from '../../src/persistence/d1/scene-index-writer';
-import { synchronizeD1SceneIndex } from '../../src/persistence/d1/scene-index-sync';
+import { synchronizeD1SceneIndex } from '../../src/integrations/d1-maintenance/scene-index-sync';
 import { createD1SceneSearchRepository } from '../../src/persistence/d1/scene-search';
 import { embeddingFingerprint, embeddingIdentity, resolveEmbeddingConfig } from '../../src/lib/embedding-contract';
 
@@ -81,7 +81,7 @@ it('migrates unknown generations without adopting them, rejects reads/writes and
   expect(await releaseCheck()).toEqual(expect.objectContaining({ serving: true }));
   const vectorId = await db.prepare("SELECT vector_id FROM scenes WHERE id='new-scene'").first('vector_id');
   query.mockResolvedValue({ matches: [{ id: vectorId, score: .9, metadata: { vector_id: vectorId, scene_id: 'new-scene', revision: 'new', user_id: 'owner', video_id: 1, text: 'untrusted' } }] });
-  expect(await search.search(input)).toEqual([{ content: 'new', videoId: 1, videoTitle: 'Legacy', startTime: '0', endTime: '1', evidenceType: 'transcript' }]);
+  expect(await search.search(input)).toEqual([{ content: 'new', videoId: 1, videoTitle: 'Legacy', startTime: '0', endTime: '1', evidenceType: 'transcript', relevance: .9 }]);
   expect(query).toHaveBeenCalledOnce();
   const changedSearch = createD1SceneSearchRepository(db, { query } as unknown as Vectorize, 1536, await embeddingFingerprint({ ...config, revision: 'weights-2' }));
   await expect(changedSearch.search(input)).rejects.toThrow('FINGERPRINT_MISMATCH');

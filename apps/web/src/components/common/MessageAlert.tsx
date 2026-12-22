@@ -17,6 +17,9 @@ const typeMap: Record<MessageAlertProps['type'], NotificationBannerType> = {
   warning: 'warning',
 };
 
+// Immutable empty body is shared across Server-prepared alert variants.
+const emptyBody = <NotificationBannerBody />;
+
 export function MessageAlert({ message, type, role = 'alert', className }: MessageAlertProps) {
   return (
     <NotificationBanner
@@ -26,7 +29,7 @@ export function MessageAlert({ message, type, role = 'alert', className }: Messa
       role={role}
       className={className}
     >
-      <NotificationBannerBody />
+      {emptyBody}
     </NotificationBanner>
   );
 }

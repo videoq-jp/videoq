@@ -1,3 +1,4 @@
+import { provisionLmsInstallation } from '../src/integrations/lms-installation';
 import { runBackgroundJob } from '../src/integrations/background-jobs/execute';
 import { pruneLtiAudit } from '../src/features/lti/audit-retention';
 import pg from 'pg';
@@ -5,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { migrateDatabase } from '../scripts/migrate-database';
 import { lockConversationTestRoles } from './helpers/conversation-role-lock';
-import { provisionLmsInstallation } from '../src/repositories/lms-installation-repository';
 import { syncTeacherFixture as syncLmsResource } from './helpers/teaching-fixture';
 import { manageLtiMaterial, type ManagedMaterialScope } from '../src/features/lti/material-management';
 import { courseTags, type CourseTagScope } from '../src/features/lti/course-tags';
@@ -98,6 +98,17 @@ const moodleTables=['lti_credentials','lti_tool_keys','lms_installations','lms_c
     }finally{try{await admin?.end();}finally{await releaseRoles?.();}}
   },60000);
 
+  it('permits automatic recovery fencing without granting manual retry budget or generation updates', async () => {
+    const video = (await api.query<{id:number}>("INSERT INTO videos(user_id,title,description,file,uploaded_at,transcript,status,error_message,source_type,source_url,youtube_video_id) VALUES('owner','Recovery privilege fixture','','',now(),'','pending','','youtube','','abcdefghijk') RETURNING id")).rows[0];
+    await worker.query("INSERT INTO video_youtube_recovery(video_id,generation,automatic_attempts) VALUES($1,'',1) ON CONFLICT(video_id) DO UPDATE SET automatic_attempts=video_youtube_recovery.automatic_attempts+1,automatic_retry_pending=false RETURNING video_id", [video.id]);
+    await worker.query('UPDATE video_youtube_recovery SET automatic_attempts=2,automatic_retry_pending=true WHERE video_id=$1', [video.id]);
+    expect((await worker.query('SELECT generation,automatic_attempts,automatic_retry_pending FROM video_youtube_recovery WHERE video_id=$1', [video.id])).rows).toEqual([{ generation: '', automatic_attempts: 2, automatic_retry_pending: true }]);
+    for (const statement of ["UPDATE video_youtube_recovery SET generation='forged' WHERE false", 'UPDATE video_youtube_recovery SET manual_attempts=0 WHERE false', 'SELECT manual_attempt_times FROM video_youtube_recovery LIMIT 0', 'DELETE FROM video_youtube_recovery WHERE false']) {
+      await expect(worker.query(statement)).rejects.toMatchObject({ code: '42501' });
+    }
+    await api.query('DELETE FROM videos WHERE id=$1', [video.id]);
+  });
+
   it('grants every existing Moodle runtime table without DDL or retired-table access',async()=>{
     const result=await api.query<{name:string;allowed:boolean}>(`SELECT name,
       bool_and(has_table_privilege(current_user,name,privilege)) AS allowed FROM unnest($1::text[]) AS name
@@ -151,7 +162,7 @@ const moodleTables=['lti_credentials','lti_tool_keys','lms_installations','lms_c
     expect((await resolvedLtiConfig(env))?.registrations[0].resources[0]).toMatchObject({videoId:resource.videoId,learningAvailable:true});
     await putCredential(env,'c'.repeat(64),'test-role-proof',{checked:true},60);
     expect(await readCredential(env,'c'.repeat(64),'test-role-proof')).toEqual({checked:true});
-    await issueMoodlePairing(env,'owner','https://moodle.example','https://videoq.example');
+    await issueMoodlePairing(env,'owner','https://moodle.example','https://videoq.example','a'.repeat(43));
     expect((await toolJwks(env)).keys).toHaveLength(1);
     const identity=await privacySubject({id:'school',ownerUserId:'owner',issuer:'https://moodle.example',clientId:'client',deploymentId:'deployment'},'11');
     const sessionProof={sessionHash:'9'.repeat(64),registrationId:identity.registrationId,subjectHash:identity.subjectHash};

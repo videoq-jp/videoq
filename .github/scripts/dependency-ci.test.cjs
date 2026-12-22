@@ -29,6 +29,38 @@ test('the sole native controller cannot create synthetic check results or fall b
   assert.match(workflow('dependency-queue.yml'), /require\('\.\/\.github\/scripts\/native-dependency-queue\.cjs'\)/);
 });
 
+test('PR lifecycle wakeups have no permissions or executable PR inputs', () => {
+  const signal = workflow('dependency-events.yml');
+  assert.match(signal, /permissions: \{\}/);
+  assert.match(signal, /  pull_request:\n    branches: \[main\]/);
+  for (const event of ['opened', 'synchronize', 'reopened', 'closed', 'ready_for_review', 'labeled', 'unlabeled', 'edited', 'converted_to_draft']) {
+    assert.match(signal, new RegExp('\\b' + event + '\\b'));
+  }
+  assert.doesNotMatch(signal, /pull_request_target:|uses:|secrets\.|\$\{\{|upload-artifact|download-artifact/);
+  assert.match(workflow('dependency-queue.yml'), /workflows: \[CI, Runtime Updates, Claude Dependency Repair Worker, Dependency Events\]/);
+  assert.doesNotMatch(workflow('dependency-queue.yml'), /pull_request_target:/);
+});
+
+test('the actual controller invocation does not authorize repairs from PR lifecycle wakeups', async () => {
+  const source = workflow('dependency-queue.yml').split('          script: |\n')[1]
+    .split('\n').map(line => line.replace(/^            /, '')).join('\n');
+  const execute = new (Object.getPrototypeOf(async function() {}).constructor)('require', 'github', 'context', 'core', 'process', source);
+  for (const [eventName, name, expected] of [
+    ['push', null, true], ['workflow_dispatch', null, true],
+    ['workflow_run', 'CI', true], ['workflow_run', 'Runtime Updates', true],
+    ['workflow_run', 'Claude Dependency Repair Worker', true],
+    ['workflow_run', 'Dependency Events', false], ['workflow_run', 'Unknown', false],
+    ['workflow_run', undefined, false], ['pull_request', undefined, false],
+  ]) {
+    let captured;
+    const context = { eventName, payload: { workflow_run: { name } } };
+    await execute(() => ({ reconcile: async args => { captured = args; } }),
+      { constructor: class {} }, context, { summary: {} }, { env: {} });
+    assert.equal(captured.authorizeRepair, expected, eventName + '/' + name);
+    assert.equal(captured.context, context);
+  }
+});
+
 test('required container and Terraform wrappers reject skipped or failed selected components', () => {
   for (const id of ['container-result', 'terraform-result']) {
     const script = job(workflow('ci.yml'), id).split('        run: |\n')[1].trim().split('\n').map(line => line.replace(/^          /, '')).join('\n');

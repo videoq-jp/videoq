@@ -1,8 +1,10 @@
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 import { UtilityLink } from '@/components/ui/utility-link';
+import { NotificationBanner, NotificationBannerBody } from '@/components/ui/notification-banner';
 
 export type LegalPageId = 'terms' | 'privacy' | 'refund' | 'scta';
 
@@ -17,6 +19,9 @@ const ARTICLE_SECTIONS: Record<Exclude<LegalPageId, 'scta'>, readonly string[]> 
     'data',
     'liability',
     'changes',
+    'minors',
+    'antisocial',
+    'law',
     'contact',
   ],
   privacy: [
@@ -25,6 +30,7 @@ const ARTICLE_SECTIONS: Record<Exclude<LegalPageId, 'scta'>, readonly string[]> 
     'stripe',
     'purpose',
     'share',
+    'googleData',
     'retention',
     'rights',
     'cookies',
@@ -55,7 +61,15 @@ const RELATED_LINKS: { href: `/${string}`; titleKey: string }[] = [
   { href: '/legal', titleKey: 'legal.scta.title' },
 ];
 
+/** Turns the plain https URLs written in the legal copy into links. */
+function withLinks(text: string) {
+  return text.split(/(https:\/\/[A-Za-z0-9._~:/?#=&%-]*[A-Za-z0-9/_-])/).map((part, index) => index % 2
+    ? <UtilityLink key={index} href={part}>{part}</UtilityLink>
+    : part);
+}
+
 export default function LegalPage({ page }: { page: LegalPageId }) {
+  useMeasuredPageReady('legal');
   const { t } = useTranslation();
 
   return (
@@ -64,6 +78,17 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
         title={t(`legal.${page}.title`)}
         description={t(`legal.${page}.updated`)}
       />
+
+      {page === 'terms' && (
+        <>
+          <p className="mb-6 text-std-16N-170 text-solid-gray-700">{t('legal.terms.effective')}</p>
+          <NotificationBanner bannerStyle="standard" type="info1" title={t('legal.terms.notice.title')} headingLevel="h2" className="mb-10">
+            <NotificationBannerBody>
+              <p className="whitespace-pre-line">{withLinks(t('legal.terms.notice.body'))}</p>
+            </NotificationBannerBody>
+          </NotificationBanner>
+        </>
+      )}
 
       {page === 'scta' ? (
         <dl className="divide-y divide-solid-gray-200 border-y border-solid-gray-420">
@@ -91,14 +116,14 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
                 </HeadingTitle>
               </Heading>
               <p className="whitespace-pre-line text-std-17N-170 text-solid-gray-700">
-                {t(`legal.${page}.sections.${section}.body`)}
+                {withLinks(t(`legal.${page}.sections.${section}.body`))}
               </p>
             </section>
           ))}
         </div>
       )}
 
-      <nav className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-solid-gray-420 pt-6">
+      <nav aria-label={t('legal.relatedLinks')} className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-solid-gray-420 pt-6">
         {RELATED_LINKS.filter((link) => link.titleKey !== `legal.${page}.title`).map(
           (link) => (
             <UtilityLink asChild key={link.href}>

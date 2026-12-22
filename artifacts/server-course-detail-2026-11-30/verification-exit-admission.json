@@ -1,0 +1,28 @@
+{
+  "source": "9a88bf8e",
+  "applicationImplementation": "0bfcfe5b",
+  "cases": [
+    "Backend delete committed while write response held; real router revalidation reads404 before write response completes. Fresh root snapshot reveals error and list link; unmounted write aborted, late completion does not navigate. User list navigation succeeds once.",
+    "Revalidation reads old course while root session snapshot held. Write completes under paused admission. No navigation before fresh root commit; after commit, localized list navigation occurs once with no repeated delete."
+  ],
+  "composition": [
+    "React StrictMode",
+    "Real createMemoryRouter loaders/errorElement/useRevalidator/Outlet",
+    "Real SessionBoundary and SessionAdmission",
+    "Real CourseExit/feedback/operation lease",
+    "Deferred mutation transport and root loader, representative leaf404 UI"
+  ],
+  "checks": {
+    "newTests": 2,
+    "relatedSuiteTests": 32,
+    "relatedFiles": 3,
+    "webTypecheck": "passed",
+    "newFileEslint": "passed"
+  },
+  "limits": [
+    "Deterministic JSDOM/router integration, not browser or real RSC network race",
+    "Leaf404 is representative errorElement; actual RSC404 rendering and browser navigation verified separately in browser-delete",
+    "No app runtime code changed; no new JS/performance claim",
+    "Actual BFCache, cross-owner/late-Flight acceptance, remaining heavy-route migrations and full transfer/CPU comparisons remain outstanding"
+  ]
+}

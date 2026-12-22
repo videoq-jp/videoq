@@ -21,9 +21,9 @@ SCRIPTS = [
     "aws-canonical-migration.cjs", "owned-d1-migration.cjs", "migration-backend.cjs", "protect-api-deployment.cjs",
     "background-migration-fence.cjs", "background-queue-admission.cjs", "background-workflow-admission.cjs", "background-maintenance.cjs",
     "background-maintenance-store.cjs", "background-maintenance-transport.cjs", "canonical-background-maintenance.cjs",
-    "neon-admin.cjs", "neon-fence-audit.mjs", "neon-policy.cjs", "neon-profiles.json", "with-neon-credentials.py",
+    "apply-operations-auth.cjs", "neon-admin.cjs", "neon-fence-audit.mjs", "neon-policy.cjs", "neon-profiles.json", "with-neon-credentials.py",
     "d1-resource-smoke-guard.cjs", "d1-resource-journal.cjs",
-    "production-smoke.mjs", "production-smoke-policy.cjs", "production-smoke-result.cjs", "production-smoke-store.cjs", "aws-production-smoke.cjs", "owned-production-smoke.cjs", "production-stream-proof.cjs",
+    "production-smoke.mjs", "operations-magic-link.cjs", "production-smoke-policy.cjs", "production-smoke-result.cjs", "production-smoke-store.cjs", "aws-production-smoke.cjs", "owned-production-smoke.cjs", "production-stream-proof.cjs",
     "backup-restore.mjs", "backup-archive.mjs", "backup-download.mjs", "backup-d1-run.mjs", "backup-d1-export.mts", "provision-public-demo.mjs", "public-demo-policy.cjs",
 ]
 
@@ -46,7 +46,8 @@ def operator_files():
         operator.append((ROOT / ".github/operations-tools" / name, ".github/operations-tools/" + name))
     for name in ["runtime/job.cjs", "runtime/stage-proof.cjs", "runtime/cutover-hold.cjs", "runtime/backup.cjs", "runtime/setup-job.cjs", "runtime/policy.cjs", "fetch_migration.py"]:
         operator.append((ROOT / "infra/db-maintenance" / name, "infra/db-maintenance/" + name))
-    operator.append((ROOT / "infra/sql/neon-security.sql", "infra/sql/neon-security.sql"))
+    for name in ["neon-security.sql", "operations-auth.sql"]:
+        operator.append((ROOT / "infra/sql" / name, "infra/sql/" + name))
     # Minimal read-only export/fence-audit graph, not the application dependency tree.
     operator.append((ROOT / "infra/db-maintenance/operator-package.json", "package.json"))
     for name in ["scripts/d1-postgres-login-fence.ts", "scripts/migrations/d1/postgres-login-fence.ts", "scripts/migrations/d1/postgres-cutover-activity.ts", "scripts/d1-migration-manifest.ts", "scripts/d1-export.ts", "scripts/d1-preserve-legacy.ts",

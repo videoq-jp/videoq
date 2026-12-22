@@ -1,0 +1,44 @@
+{
+  "scope": "Full pinned production Dockerfile built for linux/amd64 and executed with AMD64 emulation on an ARM host. No security build/check steps skipped. API endpoint is synthetic/unavailable; no production calls. This is local startup/runtime evidence, not native CI lifecycle completion or a latency benchmark.",
+  "sourceParent": "f0ee500fbe712971b3a60eb1edab6497cdfed7cd",
+  "dockerfileSha256": "d302566d84dede1a654fda5655d0ac9ba48726024408289223bda417efacb3ed",
+  "before": {
+    "image": "sha256:cfc783ffbe599f2c92d89df6704cef97d41a2ad4f67a46f363fd6d65932e4a41",
+    "exitCode": 1,
+    "health": "unhealthy",
+    "startupErrors": [
+      "Error loading shared library libatomic.so.1: No such file or directory (needed by /usr/local/bin/node)",
+      "Error relocating /usr/local/bin/node: __atomic_compare_exchange: symbol not found",
+      "Error loading shared library libatomic.so.1: No such file or directory (needed by /usr/local/bin/node)",
+      "Error relocating /usr/local/bin/node: __atomic_compare_exchange: symbol not found"
+    ]
+  },
+  "after": {
+    "image": "sha256:3dab9646b9c20fbec6cb935b97c33119bc77c94afddb25c3019d542392e86619",
+    "architecture": "amd64",
+    "node": "v26.13.1",
+    "libatomic": "libatomic",
+    "running": true,
+    "health": "healthy",
+    "healthExitCodes": [
+      0
+    ],
+    "httpStatus": 200,
+    "release": {
+      "status": "ok",
+      "release": "85c13cdb76b527934b7fdb89f7355326cceb3353b32b9094c92c049854f37370"
+    },
+    "elapsedMs": 14202
+  },
+  "checks": {
+    "fullDockerfileBuild": true,
+    "buildTimeNodeExecution": true,
+    "imageSmokeCommand": "node apps/web/scripts/test-nginx.mjs videoq-web:rsc-amd64-fixed",
+    "staticAndRsc": true,
+    "cspWithAndWithoutExtraStorageOrigins": true,
+    "head304404AndApiFailure": true,
+    "invalidOriginsRejected": true,
+    "cleanStop": true,
+    "eitherChildFailureStopsImage": true
+  }
+}

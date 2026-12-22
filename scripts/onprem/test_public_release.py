@@ -12,6 +12,24 @@ SELECTED = {'run_id': '123', 'source_sha': SOURCE, 'run_attempt': 2, 'tag': f'on
 
 
 class PublicDownloadTests(unittest.TestCase):
+    def test_verifier_accepts_the_install_pin_and_rejects_a_stale_environment(self):
+        expected = (public.ROOT / 'scripts/onprem/requirements-verify.txt').read_text().strip().removeprefix('sigstore==')
+        installer = (public.ROOT / 'scripts/onprem/install-verify-tools.sh').read_text()
+        self.assertIn(f'importlib.metadata.version("sigstore") == "{expected}"', installer)
+        with tempfile.TemporaryDirectory() as folder:
+            python = Path(folder) / 'python'
+            python.touch()
+            for installed, ready in [(expected, True), ('4.5.1', False)]:
+                def probe(command, **kwargs):
+                    try:
+                        with patch('importlib.metadata.version', return_value=installed):
+                            exec(command[2], {})
+                        return public.subprocess.CompletedProcess(command, 0)
+                    except AssertionError:
+                        return public.subprocess.CompletedProcess(command, 1)
+                with self.subTest(installed=installed), patch.object(public, 'verifier_python', return_value=python), patch.object(public.subprocess, 'run', side_effect=probe):
+                    self.assertEqual(public.verifier_ready(), ready)
+
     def test_public_api_request_never_uses_environment_credentials(self):
         response = MagicMock()
         response.__enter__.return_value = response

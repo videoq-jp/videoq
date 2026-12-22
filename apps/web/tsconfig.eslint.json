@@ -2,6 +2,12 @@
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "noEmit": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@test/*": ["./test/*"],
+      "@fixtures/*": ["./.storybook/fixtures/*"],
+      "@mocks/*": ["./.storybook/mocks/*"]
+    },
     "types": [
       "vite/client",
       "node",
@@ -20,7 +26,7 @@
     "dist",
     "build",
     "coverage",
-    ".wrangler",
+    "**/.wrangler/**",
     ".docusaurus",
     "storybook-static",
     "worker-configuration.d.ts",

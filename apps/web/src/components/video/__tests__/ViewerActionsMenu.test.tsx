@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ViewerActionsMenu } from '../ViewerActionsMenu';
+import { ViewerActionsMenu } from '@/components/video/ViewerActionsMenu';
 
 function Example({ onAction = () => {} }: { onAction?: () => void }) {
   return <><ViewerActionsMenu label="Course actions"><button onClick={onAction}>Share</button><button>Edit</button></ViewerActionsMenu><button>Outside</button></>;

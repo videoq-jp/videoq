@@ -6,6 +6,7 @@ const videoRepository = vi.hoisted(() => ({
   getVideoFileKey: vi.fn(),
   confirmUploadedVideo: vi.fn(),
   getVideoDetail: vi.fn(),
+  getVideoMetadata: vi.fn(),
   mapVideoDetailRow: vi.fn(),
   reserveAndCreatePendingVideo: vi.fn(),
   deleteVideoCascade: vi.fn(),
@@ -85,16 +86,19 @@ describe("動画処理の原子性", () => {
 
   it("update metadata updates rely on the atomic ownership check", async () => {
     const fields = { title: "Edited", description: "Updated description" };
+    videoRepository.getVideoMetadata.mockResolvedValue({ id: 42, source_type: "uploaded", description: "" });
     expect(await patchUserVideo(env, 42, userId, fields)).toEqual({ video: { id: 42 } });
     expect(videoOwnedBy).not.toHaveBeenCalled();
     expect(videoRepository.updateVideo).toHaveBeenCalledExactlyOnceWith(env, 42, userId, fields);
+    // One metadata read learns the source type; the write itself stays atomic.
+    expect(videoRepository.getVideoMetadata).toHaveBeenCalledTimes(1);
     expect(videoRepository.getVideoDetail).not.toHaveBeenCalled();
     expect(externalTasks.processExternalTaskById).not.toHaveBeenCalled();
   });
 
   it("update does not reload missing or foreign videos", async () => {
     videoRepository.updateVideo.mockResolvedValue({ notFound: true });
-    expect(await patchUserVideo(env, 42, userId, { title: "Edited", description: "" })).toEqual({ notFound: true });
+    expect(await patchUserVideo(env, 42, userId, { title: "Edited" })).toEqual({ notFound: true });
     expect(videoOwnedBy).not.toHaveBeenCalled();
     expect(videoRepository.getVideoDetail).not.toHaveBeenCalled();
   });

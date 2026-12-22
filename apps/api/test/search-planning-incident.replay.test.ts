@@ -22,7 +22,7 @@ vi.mock('../src/repositories/video-evidence-repository', () => ({ getVideoEviden
   return { id, title: scenes[0].videoTitle, sourceType: 'uploaded', fileKey: 'replay', transcriptTooLarge: false,
     transcript: scenes.map((hit: any, index: number) => `${index + 1}\n${timestamp(hit.startTime)} --> ${timestamp(hit.endTime)}\n${hit.content}`).join('\n\n') };
 } }));
-const { runRag, streamRag } = await import('../src/lib/rag');
+const { runRag, streamRag } = await import('../src/features/chat/rag');
 const fetchProvider = globalThis.fetch;
 afterEach(() => vi.unstubAllGlobals());
 

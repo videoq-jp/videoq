@@ -1,0 +1,14 @@
+✔ an unkeyed charge returns a 503 after one request (0.555084ms)
+✔ an empty key leaves a rejected charge limited to one request (0.187917ms)
+✔ a keyed charge retries a rejection and a 503 with the same request data (0.108458ms)
+✔ a keyed charge returns a 400 without retrying (0.052917ms)
+✔ a keyed charge surfaces the final rejection after three attempts (0.080667ms)
+✔ a keyed charge returns the last server error after three attempts (0.055167ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.583167

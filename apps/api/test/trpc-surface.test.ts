@@ -7,8 +7,14 @@ const EXPECTED_PROCEDURES = [
   "account.deleteSearchApiKey",
   "account.integrationApiKeys",
   "account.me",
+  "account.optOutYoutubeChannel",
+  "account.removeYoutubeChannel",
   "account.saveSearchApiKey",
   "account.searchApiKeyStatus",
+  "account.youtubeChannels",
+  "account.youtubeImportStatus",
+  "admin.actOnPublicCourseReport",
+  "admin.channelOptOuts",
   "admin.createUser",
   "admin.deleteUser",
   "admin.getUser",
@@ -17,9 +23,14 @@ const EXPECTED_PROCEDURES = [
   "admin.patchFlags",
   "admin.patchQuota",
   "admin.patchUsage",
+  "admin.publicCourseMetrics",
+  "admin.publicCourseReports",
+  "admin.publicPublisherStatus",
   "admin.reindexAll",
   "admin.resetAccess",
   "admin.restartSearchWorkflow",
+  "admin.setPublicPublisher",
+  "admin.verifyChannelOptOut",
   "billing.checkout",
   "billing.plans",
   "billing.portal",
@@ -55,6 +66,11 @@ const EXPECTED_PROCEDURES = [
   "memberships.removeTag",
   "memberships.removeVideo",
   "memberships.reorderVideos",
+  "publicCourses.publish",
+  "publicCourses.report",
+  "publicCourses.requestChannelOptOut",
+  "publicCourses.status",
+  "publicCourses.unpublish",
   'qa.ask', 'qa.deleteQuestion', 'qa.deleteReply', 'qa.feature', 'qa.get', 'qa.list', 'qa.reply', 'qa.updateQuestion', 'qa.updateReply', 'qa.vote',
   "tags.create",
   "tags.delete",
@@ -69,6 +85,7 @@ const EXPECTED_PROCEDURES = [
   "videos.get",
   "videos.list",
   "videos.requestUpload",
+  "videos.retryYoutube",
   "videos.statusCounts",
   "videos.update",
   "videos.uploadPartUrl",
@@ -119,6 +136,7 @@ describe("tRPC public surface", () => {
     const caller = appRouter.createCaller({ userId: null, assertAdmin: async () => undefined, call });
     await expect(caller.videos.uploadPartUrl({ id: 1, partNumber: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(caller.videos.completeMultipartUpload({ id: 1, parts: [{ partNumber: 1, etag: "a".repeat(32) }] })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(caller.videos.retryYoutube({ id: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(caller.videos.abortUpload({ id: 1 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     expect(call).not.toHaveBeenCalled();
   });

@@ -1,0 +1,45 @@
+{
+  "source": "3b43755f9ba98e76f98e9561b6ec079deea8299b",
+  "scope": "Original composer and frame presentation shared for future Server-prepared initial chat UI; deferred full chat remains unconnected",
+  "checks": {
+    "chatPanel": {
+      "passed": 38
+    },
+    "priorHeadFrameDom": {
+      "source": "2a8ae58afab3cd37ae825b15ce674ce152733eab",
+      "statesPassed": 4,
+      "normalization": "Attribute order only",
+      "temporaryReference": "removed"
+    },
+    "coverage": {
+      "files": 190,
+      "passed": 2111,
+      "lines": 96.17,
+      "branches": 86.86
+    },
+    "typecheck": "passed",
+    "changedFilesLint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Existing ChatPanelFrame retains access checks and translations, passes labels and original heading level to stateless frame",
+    "Original frame classes, title/history variants, content and tab callbacks retained across four DOM comparisons",
+    "Existing ChatComposer and frame used by full ChatPanel tests; no chat operation replaced"
+  ],
+  "notAcceptance": [
+    "This extraction alone does not reduce initial chat JavaScript",
+    "Full deferred chat/history and main detail Server route remain unconnected",
+    "Admission controls for send/history/CSV/stream and draft retention remain to implement",
+    "No new browser fidelity/performance/history/BFCache acceptance",
+    "Shared-course/video-detail/admin final JS targets remain unmet"
+  ]
+}

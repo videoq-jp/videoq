@@ -45,6 +45,7 @@ const sidebars: SidebarsConfig = {
         'guides/frontend',
         'guides/api',
         'guides/codex-mcp',
+        'guides/videoq-development-skill',
         'guides/database',
         'guides/embeddings',
         'guides/visual-evidence',

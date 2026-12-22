@@ -18,24 +18,56 @@ import {
 import {
   applyChatFeedback,
   submitChatFeedback,
+  type ChatFeedbackReason,
   type ChatFeedbackValue,
 } from '@/lib/chatFeedback';
 
-export type Message = (
-  | { role: 'user'; content: string }
-  | { role: 'assistant'; answer: ChatAnswer }
-) & {
+export interface UserMessage {
+  role: 'user';
+  content: string;
+}
+
+export interface AssistantMessage {
+  role: 'assistant';
+  answer: ChatAnswer;
   chatLogId?: number;
   feedback?: ChatFeedbackValue;
+  feedbackReason?: ChatFeedbackReason | null;
   feedbackToken?: string;
   progress?: ChatProgress;
-};
+}
+
+export type Message = UserMessage | AssistantMessage;
+
+/** The single source of truth for whether a question is being answered. */
+type SendState =
+  | { status: 'idle' }
+  | { status: 'sending'; request: AbortController };
+const IDLE: SendState = { status: 'idle' };
+
+const isStreaming = (message: Message | undefined): message is AssistantMessage & { progress: ChatProgress } =>
+  message?.role === 'assistant' && !!message.progress && message.progress.phase !== 'complete' && message.progress.phase !== 'error';
+
+/**
+ * Settles the answer that was streaming when its request was cancelled: an empty
+ * placeholder is removed and a partial answer is marked as interrupted.
+ */
+function settleCancelledAnswer(messages: Message[]): Message[] {
+  const last = messages.at(-1);
+  if (!isStreaming(last)) return messages;
+  if (last.answer.segments.length === 0 && last.answer.sources.length === 0) return messages.slice(0, -1);
+  return [...messages.slice(0, -1), {
+    ...last, progress: updateChatProgress(last.progress, { type: 'error', code: 'STREAM_CANCELLED', message: '' }),
+  }];
+}
 
 interface UseChatMessagesOptions {
   conversationId?: string;
   initialMessages?: Message[];
+  initialInput?: string;
   existingConversation?: boolean;
   visible?: boolean;
+  admitted?: boolean;
   onSend?: () => void;
   onAnswer?: () => void;
   courseId?: number;
@@ -53,7 +85,7 @@ interface UseChatMessagesReturn {
   handleMessagesScroll: () => void;
   handleSend: (question?: string) => Promise<void>;
   handleKeyPress: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  handleFeedback: (chatLogId: number, value: 'good' | 'bad') => Promise<void>;
+  handleFeedback: (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => Promise<void>;
 }
 
 const CHAT_ERROR_KEYS: Record<string, string> = {
@@ -64,7 +96,7 @@ const CHAT_ERROR_KEYS: Record<string, string> = {
   LIMIT_EXCEEDED: 'chat.errorRateLimited',
 };
 
-export function useChatMessages({ courseId, shareToken, conversationId: providedId, initialMessages, existingConversation, visible = true, onSend, onAnswer }: UseChatMessagesOptions): UseChatMessagesReturn {
+export function useChatMessages({ courseId, shareToken, conversationId: providedId, initialMessages, initialInput = '', existingConversation, visible = true, admitted = true, onSend, onAnswer }: UseChatMessagesOptions): UseChatMessagesReturn {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const tRef = useRef(t);
@@ -74,13 +106,20 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
   const [messages, setMessages] = useState<Message[]>(() => initialMessages?.length ? initialMessages : [
     { role: 'assistant', answer: plainChatAnswer(t('chat.assistantGreeting')) },
   ]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [input, setInput] = useState(initialInput);
+  // The ref answers synchronously (double-click guard, abort); state re-renders.
+  // Both change only through setSendState so they cannot disagree.
+  const sendStateRef = useRef<SendState>(IDLE);
+  const [sendState, setSendStateValue] = useState<SendState>(IDLE);
+  const setSendState = useCallback((next: SendState) => {
+    sendStateRef.current = next;
+    setSendStateValue(next);
+  }, []);
+  const readSendState = useCallback((): SendState => sendStateRef.current, []);
+  const isLoading = sendState.status === 'sending';
   const feedbackInFlightRef = useRef(new Set<number>());
   const [feedbackUpdatingIds, setFeedbackUpdatingIds] = useState<ReadonlySet<number>>(new Set());
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-  const sendInFlightRef = useRef(false);
-  const streamAbortRef = useRef<AbortController | null>(null);
   const followLatestRef = useRef(true);
   useEffect(() => {
     tRef.current = t;
@@ -88,18 +127,14 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
 
   const applyDoneMetadata = useCallback((event: ChatStreamDoneEvent) => {
     setMessages((prev) => {
-      if (prev.length === 0) {
-        return prev;
-      }
-
-      const updated = [...prev];
-      updated[updated.length - 1] = {
-        ...updated[updated.length - 1],
+      const last = prev.at(-1);
+      if (last?.role !== 'assistant') return prev;
+      return [...prev.slice(0, -1), {
+        ...last,
         chatLogId: event.chat_log_id ?? undefined,
         feedback: event.feedback ?? null,
         feedbackToken: event.feedback_token,
-      };
-      return updated;
+      }];
     });
   }, []);
 
@@ -129,7 +164,7 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
       const last = updated[updated.length - 1];
       updated[updated.length - 1] = {
         role: 'assistant', answer: plainChatAnswer(content),
-        ...(last.progress ? { progress: updateChatProgress(last.progress, {
+        ...(last.role === 'assistant' && last.progress ? { progress: updateChatProgress(last.progress, {
           type: 'error', code: 'STREAM_FAILED', message: '',
         }) } : {}),
       };
@@ -158,7 +193,8 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
     });
     streamControllerRef.current = controller;
     return () => {
-      streamAbortRef.current?.abort();
+      const send = sendStateRef.current;
+      if (send.status === 'sending') send.request.abort();
       controller.dispose();
       streamControllerRef.current = null;
     };
@@ -177,36 +213,67 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
   const lastMessageText = lastMessage?.role === 'assistant' ? chatAnswerText(lastMessage.answer) : lastMessage?.content;
   const lastMessageCitationCount = lastMessage?.role === 'assistant'
     ? lastMessage.answer.segments.reduce((count, segment) => count + segment.sourceIds.length, 0) : 0;
+  const lastChatLogId = lastMessage?.role === 'assistant' ? lastMessage.chatLogId : undefined;
   useLayoutEffect(() => {
     const container = messagesContainerRef.current;
     if (container && followLatestRef.current) {
       container.scrollTop = container.scrollHeight;
     }
-  }, [messages.length, lastMessageText, lastMessageCitationCount, lastMessage?.chatLogId, isLoading, visible]);
+  }, [messages.length, lastMessageText, lastMessageCitationCount, lastChatLogId, isLoading, visible]);
+
+  const admission = useRef(admitted);
+  useLayoutEffect(() => {
+    admission.current = admitted;
+    const send = sendStateRef.current;
+    if (!admitted && send.status === 'sending') {
+      send.request.abort();
+      streamControllerRef.current?.abort();
+      setSendState(IDLE);
+      setMessages(settleCancelledAnswer);
+    }
+  }, [admitted, setSendState]);
+
+  const feedbackOwner = useRef({ active: true, courseId, shareToken, conversationId });
+  const deferredFeedbackRefresh = useRef(new Map<number, () => Promise<void>>());
+  useLayoutEffect(() => {
+    const owner = feedbackOwner.current;
+    if (owner.courseId !== courseId || owner.shareToken !== shareToken || owner.conversationId !== conversationId) {
+      owner.active = false;
+      feedbackOwner.current = { active: true, courseId, shareToken, conversationId };
+      deferredFeedbackRefresh.current.clear();
+    } else owner.active = true;
+  }, [courseId, shareToken, conversationId]);
+  useLayoutEffect(() => {
+    const queued = deferredFeedbackRefresh.current;
+    return () => { feedbackOwner.current.active = false; queued.clear(); };
+  }, []);
+  useEffect(() => {
+    if (!admitted) return;
+    const queued = [...deferredFeedbackRefresh.current.values()]; deferredFeedbackRefresh.current.clear();
+    for (const refresh of queued) void refresh();
+  }, [admitted]);
 
   const feedbackMutation = useMutation(trpc.chat.feedback.mutationOptions());
 
   const handleSend = useCallback(async (question?: string) => {
     const content = question ?? input;
     const streamController = streamControllerRef.current;
-    if (!content.trim() || sendInFlightRef.current || !streamController) return;
+    if (!admission.current || !content.trim() || sendStateRef.current.status === 'sending' || !streamController) return;
 
     const userMessage: Message = { role: 'user', content };
 
-    sendInFlightRef.current = true;
     if (shareToken === PUBLIC_DEMO_SHARE_SLUG) trackLandingEvent('demo_question');
     const request = new AbortController();
-    streamAbortRef.current = request;
+    setSendState({ status: 'sending', request });
     followLatestRef.current = true;
     streamController.start();
     setMessages((prev) => [...prev, userMessage, {
       role: 'assistant', answer: { segments: [], sources: [] }, progress: createChatProgress(),
     }]);
     setInput('');
-    setIsLoading(true);
 
     try {
-      await sendChatAnswer(!!shareToken, {
+      const outcome = await sendChatAnswer(!!shareToken, {
         cancelled: () => request.signal.aborted,
         started: () => onSend?.(),
         events: () => apiClient.chatStream({
@@ -237,20 +304,36 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
             trackLandingEvent('first_answer');
           }
         },
-        failed: error => {
-          console.error('Chat error:', error);
-          const errorMessage = tRef.current(
-            (error instanceof ApiError && error.code && CHAT_ERROR_KEYS[error.code]) || 'chat.error',
-          );
-          replaceLastAssistantMessage(errorMessage);
-        },
       });
-    } finally {
-      if (streamAbortRef.current === request) {
-        streamAbortRef.current = null;
-        sendInFlightRef.current = false;
-        if (!request.signal.aborted) setIsLoading(false);
+      switch (outcome.status) {
+        case 'done':
+        case 'error':
+          // The stream controller has already presented the answer or its error.
+          break;
+        case 'cancelled':
+          // Idempotent: the admission effect may already have settled it.
+          setMessages(settleCancelledAnswer);
+          break;
+        case 'truncated':
+          replaceLastAssistantMessage(tRef.current('chat.error'));
+          break;
+        case 'failed': {
+          const { error } = outcome;
+          console.error('Chat error:', error);
+          replaceLastAssistantMessage(tRef.current(
+            (error instanceof ApiError && error.code && CHAT_ERROR_KEYS[error.code]) || 'chat.error',
+          ));
+          break;
+        }
+        default: {
+          const unhandled: never = outcome;
+          throw new Error(`Unhandled chat send outcome: ${JSON.stringify(unhandled)}`);
+        }
       }
+    } finally {
+      // Read through a call: the guard above narrowed the ref, but it changes across awaits.
+      const current = readSendState();
+      if (current.status === 'sending' && current.request === request) setSendState(IDLE);
     }
   }, [
     courseId,
@@ -259,7 +342,9 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
     onSend,
     onAnswer,
     queryClient,
+    readSendState,
     replaceLastAssistantMessage,
+    setSendState,
     shareToken,
   ]);
 
@@ -271,14 +356,22 @@ export function useChatMessages({ courseId, shareToken, conversationId: provided
     }
   }, [handleSend]);
 
-  const handleFeedback = useCallback(async (chatLogId: number, value: 'good' | 'bad') => {
-    await submitChatFeedback({ chatLogId, selected: value, messages, shareToken, courseId }, {
+  const handleFeedback = useCallback(async (chatLogId: number, value: 'good' | 'bad', reason?: ChatFeedbackReason) => {
+    const owner = feedbackOwner.current;
+    const current = () => owner.active && feedbackOwner.current === owner;
+    if (!admission.current || !current()) return;
+    await submitChatFeedback({ chatLogId, selected: value, ...(reason ? { reason } : {}), messages, shareToken, courseId }, {
       pending: feedbackInFlightRef.current,
-      pendingChanged: () => setFeedbackUpdatingIds(new Set(feedbackInFlightRef.current)),
+      pendingChanged: () => { if (current()) setFeedbackUpdatingIds(new Set(feedbackInFlightRef.current)); },
       send: input => feedbackMutation.mutateAsync(input),
-      apply: (id, result) => setMessages(prev => applyChatFeedback(prev, id, result.feedback)),
-      refresh: (id, result) => updateAfterChatFeedback(queryClient, id, result),
-      failed: error => console.error('Failed to update feedback', error),
+      apply: (id, result) => { if (current()) setMessages(prev => applyChatFeedback(prev, id, result.feedback, result.reason)); },
+      refresh: async (id, result) => {
+        if (!current()) { await updateAfterChatFeedback(queryClient, id, result, { refetch: false }); return; }
+        const refresh = async () => { if (current()) await updateAfterChatFeedback(queryClient, id, result); };
+        if (admission.current) await refresh();
+        else deferredFeedbackRefresh.current.set(chatLogId, refresh);
+      },
+      failed: error => { if (current() && admission.current) console.error('Failed to update feedback', error); },
     });
   }, [courseId, feedbackMutation, messages, queryClient, shareToken]);
 

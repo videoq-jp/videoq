@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import {
   and,
   or,
@@ -64,7 +65,6 @@ import {
 } from "../../shared/material-management";
 import { ApiError, apiNotFound, asApiError } from "../../shared/errors";
 import { buildJobMessage, type JobMessage } from "../../lib/job-message";
-import { digest } from "../../features/lti/store";
 import { operationReservationKey } from "../../shared/lti-operation-key";
 import {
   enqueueCurrentSceneDeletes,
@@ -163,7 +163,7 @@ export function createD1MaterialManagementRepository(
           .where(eq(versions.videoId, videos.id));
         const videoQuery = db
           .select({
-            value: sql`json_object('title',${videos.title},'file',${videos.file},'status',${videos.status},'description',${inlineMaterialDescription(sql`${videos.description}`, sql`length(CAST(${videos.description} AS BLOB))`, contentDrizzleLogic)},'transcript',${inlineTranscript(sql`${videos.transcript}`, sql`length(CAST(${videos.transcript} AS BLOB))`, contentDrizzleLogic).value},'sourceRevision',${sourceRevision})`,
+            value: sql`json_object('title',${videos.title},'file',${videos.file},'status',${videos.status},'sourceType',${videos.sourceType},'description',${inlineMaterialDescription(sql`${videos.description}`, sql`length(CAST(${videos.description} AS BLOB))`, contentDrizzleLogic)},'transcript',${inlineTranscript(sql`${videos.transcript}`, sql`length(CAST(${videos.transcript} AS BLOB))`, contentDrizzleLogic).value},'sourceRevision',${sourceRevision})`,
           })
           .from(videos)
           .where(
@@ -266,7 +266,7 @@ export function createD1MaterialManagementRepository(
             input.action === "get" ? "" : input.operationId.toLowerCase(),
           key = await operationReservationKey("material", id),
           requestHash =
-            input.action === "get" ? "" : await digest(JSON.stringify(input));
+            input.action === "get" ? "" : await sha256Hex(JSON.stringify(input));
         for (let attempt = 0; attempt < 5; attempt++) {
           const snapshot = await runD1Batch<Record<string, unknown>>(database, [
             db

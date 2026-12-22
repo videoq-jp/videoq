@@ -1,0 +1,40 @@
+{
+  "runtime": "Node real HTTP adapter",
+  "free": {
+    "locale": "en",
+    "forms": [
+      {
+        "action": "/en/pricing/checkout",
+        "lookup": "basic_yearly",
+        "interval": "year"
+      },
+      {
+        "action": "/en/pricing/checkout",
+        "lookup": "pro_yearly",
+        "interval": "year"
+      }
+    ],
+    "selected": "Yearly",
+    "scripts": [
+      "http://videoq-pricing-node.localhost:52771/assets/public-document-C2jB7UZh.js"
+    ],
+    "js": [
+      {
+        "status": 200,
+        "bytes": 5369
+      }
+    ]
+  },
+  "subscriber": {
+    "locale": "ja",
+    "forms": [
+      "/pricing/portal",
+      "/pricing/portal",
+      "/pricing/portal"
+    ],
+    "overflow": false,
+    "selected": "年額",
+    "localeLink": "/en/pricing?interval=year"
+  },
+  "mutations": "Exercised against synthetic Stripe URL fixtures in HTTP tests; browser inspected forms without following external destinations"
+}

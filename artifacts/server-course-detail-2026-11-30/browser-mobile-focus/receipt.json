@@ -1,0 +1,55 @@
+{
+  "source": "0bfcfe5b",
+  "beforeSource": "2aaa9b33",
+  "original": "f6b9bb3e comparison build (not immutable-lockfile performance baseline)",
+  "browser": "Chrome fallback after confirmed Ego visibility/input failure",
+  "fixture": "local synthetic API, course 42; no real backend writes",
+  "viewports": {
+    "desktop": [
+      1440,
+      1000
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "imageResults": {
+    "enDesktopInitial": "RGB pixel difference: none",
+    "jaMobileInitial": "RGB difference bbox (143,143,241,209), entirely inside video loading indicator",
+    "jaMobileDraft": "Before fix: old player hidden while RSC player expanded. After fix: both hidden, draft retained. Screenshots differ in focus state at composer; do not claim pixel equality.",
+    "jaDesktop": "Not accepted: original browser language preference redirected to English; excluded from language parity claim."
+  },
+  "browserAcceptance": [
+    "Prepared composer focus immediately collapses mobile player",
+    "Draft retained after Videos → Ask AI round trip",
+    "Show video restores original 390x219.375 player and retains draft"
+  ],
+  "verification": {
+    "targetedTests": 22,
+    "webCoverageTests": 2153,
+    "webCoverageFiles": 195,
+    "coverageLines": 96.06,
+    "coverageBranches": 86.75,
+    "webTypecheck": "passed",
+    "changedFileLint": "passed",
+    "applicationAndRscBuild": "passed",
+    "nodeTests": 41,
+    "workerTests": 13,
+    "workerTodo": 1,
+    "workerTodoReason": "Pinned workerd HTTP/1 pre-header disconnect does not signal; explicit Request cancellation tested",
+    "initialCourseDetailGzipBytes": {
+      "ja": 178899,
+      "en": 177966
+    },
+    "courseDetailTargetBytes": 180000,
+    "allExistingRegressionBudgets": "passed",
+    "allMigrationTargets": "not achieved; heavy shared/video-detail/admin targets remain"
+  },
+  "remaining": [
+    "Full JA/EN desktop/mobile controls acceptance",
+    "Chat send/history and BFCache",
+    "Owner changes, late API/Flight isolation and delete success/detail404 navigation",
+    "Shared course, video detail and admin JS targets"
+  ]
+}

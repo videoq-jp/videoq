@@ -9,7 +9,7 @@ it("uses internal MCP in a production-like Worker without unsafe eval", async ()
       import { connectEvidenceMcp } from './src/integrations/evidence-mcp';
       export default { async fetch(request) {
         if (new URL(request.url).pathname === '/agent') {
-          const { runRag } = await import('./src/lib/rag');
+          const { runRag } = await import('./src/features/chat/rag');
           return Response.json(await runRag({ OPENAI_API_KEY: 'fixture', OPENAI_BASE_URL: 'https://provider.test/v1', LLM_MODEL: 'fixture-model', VIDEO_VISUAL_ENABLED: 'false' },
             { ownerUserId: 'owner', courseId: 1, videoIds: [], messages: [{ role: 'user', content: 'topic' }], locale: 'en' }));
         }

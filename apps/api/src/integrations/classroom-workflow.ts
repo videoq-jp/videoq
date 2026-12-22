@@ -1,10 +1,11 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import { createClassroomWorkflowService } from '../features/classroom/workflow-service';
 import { classroomAuthorizationDependencies } from './classroom-authorization';
 import { classroomSession } from '../features/classroom/authorization';
 import { attachmentSchema, googleJson, postUrl } from '../features/classroom/client';
 import { issueTeachingTicket } from '../features/teaching/service';
 import { classroomPlaybackVideo } from '../features/classroom/repository';
-import { randomSecret, digest, putCredential, readCredential } from '../features/lti/store';
+import { putCredential, readCredential } from '../features/lti/store';
 import { encryptServerSecret, decryptServerSecret } from '../lib/secret-encryption';
 import { resolveFileUrl } from './media';
 import type { Bindings } from '../types/bindings';

@@ -7,11 +7,11 @@ import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { useAuthSession } from '@/lib/authSession';
 import { ChatPanel } from './ChatPanel';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { answer, answerData, citations, longAnswer } from '../../../.storybook/fixtures/chat';
-import { englishCitations, englishQuestion, mixedHistory } from '../../../.storybook/fixtures/chatHistory';
-import { answerEvents, contentEvents, courseId, courseHistory, englishHistory, firstTokens, question, reviewedEvents, searchingEvents, searchQuery, shareToken } from '../../../.storybook/fixtures/chatPanel';
-import { chatRequest, createChatPanelMock, csvRequest, feedbackRequest, historyError, historyRequest, type ChatPanelScenario } from '../../../.storybook/mocks/chatPanel';
+import { authFixtures } from '@fixtures/auth';
+import { answer, answerData, citations, longAnswer } from '@fixtures/chat';
+import { englishCitations, englishQuestion, mixedHistory } from '@fixtures/chatHistory';
+import { answerEvents, contentEvents, courseId, courseHistory, englishHistory, firstTokens, question, reviewedEvents, searchingEvents, searchQuery, shareToken } from '@fixtures/chatPanel';
+import { chatRequest, createChatPanelMock, csvRequest, feedbackRequest, historyError, historyRequest, type ChatPanelScenario } from '@mocks/chatPanel';
 
 let network: ReturnType<typeof createChatPanelMock>;
 const label = (key: string) => i18n.t(`chat.${key}`);
@@ -48,8 +48,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 type Context = Parameters<NonNullable<Story['play']>>[0];
 const input = ({ canvas }: Context) => canvas.getByRole('textbox', { name: label('placeholder') });
-const chatButton = ({ canvas }: Context) => canvas.getByRole('button', { name: label('currentConversation') });
-const historyButton = ({ canvas }: Context) => canvas.getByRole('button', { name: label('history') });
+const chatButton = ({ canvas }: Context) => canvas.getByRole('tab', { name: label('currentConversation') });
+const historyButton = ({ canvas }: Context) => canvas.getByRole('tab', { name: label('history') });
 async function send(context: Context, text = english() ? englishQuestion : question) {
   await context.userEvent.type(input(context), text);
   await context.userEvent.click(context.canvas.getByRole('button', { name: i18n.t('common.actions.send') }));
@@ -257,7 +257,7 @@ export const HistoryDuringResponse: Story = { parameters: { chat: waiting }, asy
   await AwaitingResponse.play!(context); await openHistory(context);
   await context.canvas.findByText(courseHistory[0].asked_by!.email);
   network.emit(answerEvents()); network.finish();
-  await expect(historyButton(context)).toHaveAttribute('aria-pressed', 'true');
+  await expect(historyButton(context)).toHaveAttribute('aria-selected', 'true');
   await context.userEvent.click(chatButton(context));
   await context.canvas.findByRole('button', { name: label('feedbackGood') });
   await waitFor(() => expect(input(context)).toBeEnabled());
@@ -316,7 +316,7 @@ export const FeedbackToggleAndHistory: Story = { async play(context) {
   }
   await expect(bad).toHaveAttribute('aria-pressed', 'true');
   await openHistory(context); await context.canvas.findByText((english() ? englishHistory[0] : courseHistory[0]).question);
-  await expect(context.canvasElement.querySelector('.lucide-thumbs-down')).toBeInTheDocument();
+  await expect(context.canvas.getByRole('img', { name: label('feedbackBad') })).toBeVisible();
 } };
 export const FeedbackPending: Story = { parameters: { chat: { feedback: 'pending' } satisfies ChatPanelScenario }, async play(context) {
   await complete(context); await context.userEvent.click(context.canvas.getByRole('button', { name: label('feedbackGood') }));
@@ -358,6 +358,7 @@ export const EnglishMobile: Story = { globals: { locale: 'en', viewport: { value
 } };
 export const LongAnswerMobile: Story = { globals: { viewport: { value: 'mobile', isRotated: false } }, parameters: { chat: { events: [{ type: 'text_delta', segmentIndex: 0, text: longAnswer }, { type: 'done', chat_log_id: 101, feedback: null }] } satisfies ChatPanelScenario }, async play(context) {
   await complete(context);
+  // eslint-disable-next-line no-restricted-syntax -- decorative icon, scroll container and loading frame have no role or accessible name; only their position, scroll or presence is checked
   const scroller = context.canvasElement.querySelector('.overflow-y-auto')!;
   await expect(scroller.scrollTop).toBeGreaterThan(0);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
@@ -411,9 +412,9 @@ export const AutomaticConversationContinuityEnglishMobile: Story = { ...Automati
 
 export const ConstrainedSuggestions: Story = {
   args: { showTitle: false, showHistory: false, className: 'h-[150px]', suggestedQuestions: [question, '回転行列を使った練習問題を出してください。'] },
-  async play({ canvas, canvasElement }) {
+  async play({ canvas }) {
     const composer = await canvas.findByRole('textbox', { name: label('placeholder') });
-    const frame = canvasElement.querySelector('[data-testid="chat-panel-frame"]')!;
+    const frame = canvas.getByTestId('chat-panel-frame');
     await expect(composer.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.getBoundingClientRect().bottom);
   },
 };
@@ -436,6 +437,7 @@ export const LoadingToReady: Story = {
     mocked(useAuthSession).mockReturnValue({ ...session, isPending: true });
   },
   async play({ canvas, canvasElement, userEvent }) {
+    // eslint-disable-next-line no-restricted-syntax -- decorative icon, scroll container and loading frame have no role or accessible name; only their position, scroll or presence is checked
     const frame = () => canvasElement.querySelector('[data-chat-frame]')!.getBoundingClientRect();
     const composer = () => canvas.getByRole('textbox', { name: label('placeholder') }).getBoundingClientRect();
     await expect(canvas.getByRole('progressbar', { name: label('restoringConversation') })).toBeVisible();

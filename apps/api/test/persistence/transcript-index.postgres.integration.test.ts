@@ -24,14 +24,31 @@ const databaseUrl = process.env.PERSISTENCE_TEST_DATABASE_URL;
     await fixture.pool.query('CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public');
     schema = (await fixture.pool.query('SELECT current_schema() AS name')).rows[0].name;
     await fixture.pool.query('CREATE TABLE videos(id integer PRIMARY KEY,user_id text,title text,transcript text)');
+    await fixture.pool.query('CREATE TABLE video_youtube_recovery(video_id integer PRIMARY KEY REFERENCES videos(id), generation text NOT NULL)');
     await fixture.pool.query(`CREATE TABLE ${inactive}(video_id integer,user_id text)`);
     await fixture.pool.query(`CREATE TABLE ${table}(langchain_id uuid PRIMARY KEY,content text NOT NULL CHECK(content <> 'reject'),embedding public.vector(${dimensions}),user_id text,video_id integer,langchain_metadata jsonb)`);
   });
   afterAll(async () => { await fixture?.dispose(); });
   beforeEach(async () => {
-    await fixture.pool.query(`TRUNCATE videos,${table},${inactive}`);
+    await fixture.pool.query(`TRUNCATE video_youtube_recovery,videos,${table},${inactive}`);
     await fixture.pool.query('INSERT INTO videos VALUES(1,$1,$2,$3)', ['owner','Current title',transcript]);
     await fixture.pool.query(`INSERT INTO ${table} VALUES($1,'old',$2,'owner',1,'{}'),($3,'other owner',$2,'other',2,'{}')`, [crypto.randomUUID(),JSON.stringify(vector),crypto.randomUUID()]);
+  });
+  it('rejects an old retry generation before replacing any vectors', async () => {
+    const generation = crypto.randomUUID();
+    await fixture.pool.query('INSERT INTO video_youtube_recovery VALUES(1,$1)', [generation]);
+    await expect(replacePostgresTranscriptIndex(fixture.pool, storage(), { ...snapshot, retryGeneration: null }, scenes, [vector, vector])).rejects.toMatchObject({ code: 'INDEX_SOURCE_CHANGED' });
+    expect((await fixture.pool.query(`SELECT content FROM ${table} WHERE video_id=1`)).rows).toEqual([{ content: 'old' }]);
+    expect(await replacePostgresTranscriptIndex(fixture.pool, storage(), { ...snapshot, retryGeneration: generation }, scenes, [vector, vector])).toBe(2);
+  });
+  it('fences stale retry generations when clearing an empty transcript', async () => {
+    const generation = crypto.randomUUID();
+    await fixture.pool.query('INSERT INTO video_youtube_recovery VALUES(1,$1)', [generation]);
+    await fixture.pool.query("UPDATE videos SET transcript='' WHERE id=1");
+    await expect(clearPostgresTranscriptIndex(fixture.pool, { ...snapshot, transcript: '', retryGeneration: null })).rejects.toMatchObject({ code: 'INDEX_SOURCE_CHANGED' });
+    expect((await fixture.pool.query(`SELECT content FROM ${table} WHERE video_id=1`)).rows).toEqual([{ content: 'old' }]);
+    expect(await clearPostgresTranscriptIndex(fixture.pool, { ...snapshot, transcript: '', retryGeneration: generation })).toBe(1);
+    expect((await fixture.pool.query(`SELECT count(*)::int AS n FROM ${table} WHERE video_id=2`)).rows[0].n).toBe(1);
   });
   it('writes via the actual LangChain store and reads through the existing owner-filtered search', async () => {
     expect(await write()).toBe(2);

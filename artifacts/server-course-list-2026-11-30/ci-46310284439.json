@@ -1,0 +1,174 @@
+{
+  "runId": 46310284439,
+  "url": "https://github.com/videoq-jp/videoq/actions/runs/46310284439",
+  "event": "pull_request",
+  "sourceCommit": "b319fd35428b71a7be82cfa9ed4ca458f4070667",
+  "actualCheckout": "fa1348dd1c79d7eb8c6df75dc5cc4515f2a09694",
+  "sourceAndCheckoutTree": "c7f763a4f7c4f0b7128b5b7d7c133618e61a29eb",
+  "treeEqualityVerified": true,
+  "status": "completed",
+  "conclusion": "success",
+  "storybook": {
+    "filesPassed": 66,
+    "storiesPassed": 866,
+    "jobId": 141495151833,
+    "logSha256": "9cd09c27e6c95d8b559e713805070d721ee474e56595e83372c9d7c50f69bc68"
+  },
+  "jobs": [
+    {
+      "name": "Deployment Security Tests",
+      "id": 141494894604,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Detect Changes",
+      "id": 141494894773,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "delivery-regression / Deployed consumers and browser CORS",
+      "id": 141494894839,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Supply Chain Security",
+      "id": 141494894859,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "whisper-candidate-publish",
+      "id": 141494895486,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "whisper-candidate-dispatch",
+      "id": 141494896071,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Frontend Lint & Type Check",
+      "id": 141495151702,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Build",
+      "id": 141495151805,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Tests",
+      "id": 141495151822,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Frontend Storybook",
+      "id": 141495151833,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Documentation Build",
+      "id": 141495151893,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Terraform Plan",
+      "id": 141495152232,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Container Validation",
+      "id": 141495152252,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Moodle installed acceptance",
+      "id": 141495152801,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "container-checks",
+      "id": 141495152884,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Worker Python",
+      "id": 141495152892,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Local Inference Basic Checks",
+      "id": 141495152912,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Hono (apps/api)",
+      "id": 141495152913,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "lab-gitops",
+      "id": 141495152921,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "On-prem Validation",
+      "id": 141495153227,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "operations-fixture",
+      "id": 141495153300,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "terraform-checks",
+      "id": 141495153311,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Worker hashlib backport (native AMD64)",
+      "id": 141495153697,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Frontend Coverage",
+      "id": 141496298898,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "CI Success",
+      "id": 141496519064,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limits": [
+    "Storybook browser acceptance covers its existing stories, not a final visual comparison of all RSC routes.",
+    "Real physical pointer/touch, scrolling/BFCache and browser CPU/wire comparisons remain unverified.",
+    "Does not certify later course-detail preparation source or any unselected native/deployment job."
+  ]
+}

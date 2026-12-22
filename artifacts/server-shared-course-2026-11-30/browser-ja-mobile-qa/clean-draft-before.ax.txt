@@ -1,0 +1,6 @@
+Browser tab: 1741252809, Title: "計測用の講座 | VideoQ", URL: "http://127.0.0.1:61063/share/ja-mobile-qa-matrix".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~								48 text field (settable) 質問のタイトル, Value: モバイルの未送信質問
+~							50 text entry area (settable) 質問の内容, Value: モバイルの未送信内容
+~							52 button 質問を投稿
+The focused UI element is 50 text entry area (settable) 質問の内容, Value: モバイルの未送信内容

@@ -5,7 +5,7 @@ export function canEditVideoTranscript(video: { transcript?: string | null; stat
 }
 
 export type EditableVideo = {
-  title: string; description?: string | null; tags?: readonly { id: number }[];
+  title: string; description?: string | null; source_type?: string; tags?: readonly { id: number }[];
 };
 export type VideoEdits = { title: string; description: string; tagIds: readonly number[] };
 export type VideoEditRefresh<Video> = {
@@ -30,7 +30,8 @@ export async function saveVideoEdits<Video>(
   const tagsToRemove = currentTagIds.filter(id => !edits.tagIds.includes(id));
   const metadata: { title?: string; description?: string } = {};
   if (edits.title !== video.title) metadata.title = edits.title;
-  if (edits.description !== (video.description ?? '')) metadata.description = edits.description;
+  // A YouTube description is read-only (#1961), so it is never sent back.
+  if (video.source_type !== 'youtube' && edits.description !== (video.description ?? '')) metadata.description = edits.description;
   const metadataChanged = Object.keys(metadata).length > 0;
   if (!metadataChanged && !tagsToAdd.length && !tagsToRemove.length) return;
   let tagsChanged = false;

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { apiClient } from '@/lib/api';
 import { trpc } from '@/lib/trpc';
 import { refreshQuery } from '@/lib/cacheInvalidation';
@@ -146,17 +147,18 @@ function AccountField({ field, currentValue }: { field: 'username' | 'email'; cu
 }
 
 export function AccountSettingsSection() {
-  const { user } = useAuth();
+  const auth = useAuth();
   const { t } = useTranslation();
+  const profile = auth.status === 'authenticated' ? auth.user : { username: '', email: '' };
   return (
     <section id="account" aria-labelledby="account-heading" className="scroll-mt-24">
       <Heading size="32" className="text-std-24B-150 md:text-std-32B-150 mb-4">
         <HeadingTitle id="account-heading" level="h2">{t('settings.account.title')}</HeadingTitle>
       </Heading>
-      <div className="divide-y divide-solid-gray-200">
-        <AccountField field="username" currentValue={user?.username ?? ''} />
-        <AccountField field="email" currentValue={user?.email ?? ''} />
-      </div>
+      {auth.status === 'unavailable' ? <AuthUnavailableNotice onRetry={auth.retry} /> : <div className="divide-y divide-solid-gray-200">
+        <AccountField field="username" currentValue={profile.username ?? ''} />
+        <AccountField field="email" currentValue={profile.email ?? ''} />
+      </div>}
     </section>
   );
 }

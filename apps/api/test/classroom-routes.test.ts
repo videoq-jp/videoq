@@ -1,3 +1,4 @@
+import { sha256Hex } from '../src/shared/crypto';
 import { historyForCourse, exportHistoryCsv } from '../src/integrations/chat-history';
 import { teachingConnection } from '../src/features/teaching/service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,7 +6,7 @@ import { Hono } from 'hono';
 import type { AppEnv, Bindings } from '../src/types/bindings';
 import { classroomRoutes } from '../src/features/classroom/routes';
 import { securityHeaders } from '../src/middleware/security-headers';
-import { digest, putCredential } from '../src/features/lti/store';
+import { putCredential } from '../src/features/lti/store';
 import { saveAccount, exchangeCode, readAccount } from '../src/features/classroom/oauth';
 import { getCourseWithMembers } from '../src/repositories/chat-repository';
 import { getVideoEvidence } from '../src/repositories/video-evidence-repository';
@@ -135,13 +136,13 @@ describe('Classroom add-on', () => {
   });
   it('encrypts Google tokens at rest and binds login_hint to the verified subject', async () => {
     const token = await account();
-    const stored = JSON.stringify(records.get(await digest(token)));
+    const stored = JSON.stringify(records.get(await sha256Hex(token)));
     expect(stored).not.toContain('google-access-secret');expect(stored).not.toContain('google-refresh-secret');
     expect((await request('session', { launch: { ...student, login_hint: 'other-user' } }, token)).status).toBe(403);
   });
   it('creates a scoped student session, retrieves subtitles and passes only authorized videos to chat', async () => {
     teacher = false;const token = await session();
-    const stored = records.get(await digest(token))!.payload;
+    const stored = records.get(await sha256Hex(token))!.payload;
     expect(stored.transport).toBe('classroom');expect(JSON.stringify(stored)).not.toContain('accountToken');
     const transcript = await request('transcript', { videoId: 1 }, token);expect(transcript.status).toBe(200);
     expect((await request('transcript', { videoId: 2 }, token)).status).toBe(403);
@@ -190,8 +191,8 @@ describe('Classroom add-on', () => {
   });
   it('does not accept LTI/native credentials through Classroom', async () => {
     const token = await session();
-    const payload = { ...records.get(await digest(token))!.payload, transport: 'native' };
-    await putCredential(env, await digest(token), 'session', payload, 3600);
+    const payload = { ...records.get(await sha256Hex(token))!.payload, transport: 'native' };
+    await putCredential(env, await sha256Hex(token), 'session', payload, 3600);
     expect((await request('history', {}, token)).status).toBe(401);
   });
   it('uses PKCE, nonce, state and a secure popup cookie, and atomically prevents callback replay', async () => {
@@ -217,7 +218,7 @@ it('refreshes encrypted credentials once, keeps the original account handle, and
   expect((await readAccount(env, accountToken)).accessToken).toBe('fresh-access');
   expect((await readAccount(env, accountToken)).accessToken).toBe('fresh-access');
   expect(googleFetch).toHaveBeenCalledTimes(1);
-  expect(JSON.stringify(records.get(await digest(accountToken)))).not.toContain('fresh-access');
+  expect(JSON.stringify(records.get(await sha256Hex(accountToken)))).not.toContain('fresh-access');
   await request('disconnect', {}, accountToken);
   await expect(readAccount(env, accountToken)).rejects.toThrow();
 });
@@ -254,7 +255,7 @@ it('takes owner-visible identity from the verified account, never browser input'
   expect(response.status).toBe(200);
   const body = await response.json<{ token: string; classroomAuthor?: unknown }>();
   expect(body.classroomAuthor).toBeUndefined();
-  const stored = records.get(await digest(body.token))!.payload;
+  const stored = records.get(await sha256Hex(body.token))!.payload;
   expect(stored.classroomAuthor).toEqual({ user_id: expect.stringMatching(/^classroom:[a-f0-9]{64}$/), username: 'Student A', email: 'student@school.example' });
   expect((await request('session', { launch: student, classroomAuthor: { username: 'impersonated' } }, accountToken)).status).toBe(400);
 });

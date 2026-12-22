@@ -1,16 +1,20 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { TagManagementModal } from '../TagManagementModal'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { TagManagementModal } from '@/components/video/TagManagementModal'
 import { useTags } from '@/hooks/useTags'
+import { useRenameTag } from '@/hooks/useRenameTag'
 import enTranslation from '@/i18n/locales/en/translation.json'
 import jaTranslation from '@/i18n/locales/ja/translation.json'
 
-const i18nMock = vi.hoisted(() => ({
-    language: 'en',
-    t: vi.fn(),
-    changeLanguage: vi.fn(),
-}))
+import enTagEditing from '@/i18n/locales/en/tagEditing.json'
+import jaTagEditing from '@/i18n/locales/ja/tagEditing.json'
+
+const i18nMock = vi.hoisted(() => {
+  const state: { language: 'en' | 'ja' } = { language: 'en' }
+  return Object.assign(state, { t: vi.fn(), changeLanguage: vi.fn() })
+})
 
 const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefined => {
+    if (key.startsWith('tagEditing:')) return ({ en: enTagEditing, ja: jaTagEditing }[language] as Record<string, string>)[key.split(':')[1]]
     const resources = { en: enTranslation, ja: jaTranslation }
     let current: unknown = resources[language]
     for (const segment of key.split('.')) {
@@ -22,10 +26,13 @@ const lookupTranslation = (language: 'en' | 'ja', key: string): string | undefin
     return typeof current === 'string' ? current : undefined
 }
 
+vi.mock('@/i18n/config', () => ({ default: { addResourceBundle: vi.fn() } }))
+
 // Mock useTags
 vi.mock('@/hooks/useTags', () => ({
     useTags: vi.fn(),
 }))
+vi.mock('@/hooks/useRenameTag', () => ({ useRenameTag: vi.fn() }))
 
 // Mock useTranslation with the real translation resources so missing keys fall back like production.
 vi.mock('react-i18next', () => ({
@@ -51,9 +58,10 @@ vi.mock('react-i18next', () => ({
 
 describe('TagManagementModal', () => {
     const mockDeleteTag = vi.fn()
+    const mockRenameTag = vi.fn()
     const mockTags = [
-        { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01' },
-        { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02' },
+        { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01', video_count: 0 },
+        { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02', video_count: 0 },
     ]
 
     beforeEach(() => {
@@ -66,6 +74,7 @@ describe('TagManagementModal', () => {
             i18nMock.language = language
         })
         mockDeleteTag.mockResolvedValue(undefined)
+        vi.mocked(useRenameTag).mockReturnValue({ renameTag: mockRenameTag, isRenaming: false, error: null })
             ; (useTags as any).mockReturnValue({
                 tags: mockTags,
                 deleteTag: mockDeleteTag,
@@ -78,11 +87,34 @@ describe('TagManagementModal', () => {
         expect(screen.queryByText('Tag Management')).not.toBeInTheDocument()
     })
 
+    it('renames without deleting and explains that all attached videos change', async () => {
+        mockRenameTag.mockResolvedValue({ id: 1, name: 'Updated' })
+        render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
+        expect(screen.getByText(/Renames apply to all videos/)).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
+        fireEvent.change(screen.getByRole('textbox', { name: 'Tag Name' }), { target: { value: ' Updated ' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() => expect(mockRenameTag).toHaveBeenCalledWith(1, 'Updated'))
+        expect(await screen.findByRole('status')).toHaveTextContent('Tag renamed.')
+        expect(mockDeleteTag).not.toHaveBeenCalled()
+    })
+
+    it('retains the draft on rename failure without claiming success', async () => {
+        mockRenameTag.mockRejectedValue(new Error('conflict'))
+        render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Rename: Tag 1' }))
+        fireEvent.change(screen.getByRole('textbox', { name: 'Tag Name' }), { target: { value: 'Taken' } })
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+        await waitFor(() => expect(mockRenameTag).toHaveBeenCalled())
+        expect(screen.getByRole('textbox', { name: 'Tag Name' })).toHaveValue('Taken')
+        expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    })
+
     it('should render tags list when open', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         expect(screen.getByText('Manage Tags')).toBeInTheDocument()
-        expect(screen.getByText('Review existing tags and remove tags you no longer need.')).toBeInTheDocument()
+        expect(screen.getByText('Renames apply to all videos. Unselecting only detaches.')).toBeInTheDocument()
         expect(screen.getByText('Tag 1')).toBeInTheDocument()
         expect(screen.getByText('Tag 2')).toBeInTheDocument()
     })
@@ -93,16 +125,16 @@ describe('TagManagementModal', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         expect(screen.getByText('タグ管理')).toBeInTheDocument()
-        expect(screen.getByText('既存のタグを確認し、不要になったタグを削除できます。')).toBeInTheDocument()
-        expect(screen.queryByText('Review existing tags and remove tags you no longer need.')).not.toBeInTheDocument()
+        expect(screen.getByText('名前変更は全付与先に反映。選択解除はその動画だけです。')).toBeInTheDocument()
+        expect(screen.queryByText('Renames apply to all videos. Unselecting only detaches.')).not.toBeInTheDocument()
     })
 
     it('should define the management description in each locale resource', () => {
         expect(enTranslation.tags.management).toMatchObject({
-            description: 'Review existing tags and remove tags you no longer need.',
+            description: 'Renames apply to all videos. Unselecting only detaches.',
         })
         expect(jaTranslation.tags.management).toMatchObject({
-            description: '既存のタグを確認し、不要になったタグを削除できます。',
+            description: '名前変更は全付与先に反映。選択解除はその動画だけです。',
         })
     })
 
@@ -121,23 +153,23 @@ describe('TagManagementModal', () => {
     it('should show delete confirmation when trash icon is clicked', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        const deleteButton = screen.getByTestId('delete-tag-1')
+        const deleteButton = screen.getByRole('button', { name: 'Delete: Tag 1' })
         fireEvent.click(deleteButton)
 
         expect(screen.queryByText('Confirm?')).not.toBeInTheDocument()
-        expect(screen.getByTestId('confirm-delete-1')).toBeInTheDocument()
-        expect(screen.getByTestId('cancel-delete-1')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
     })
 
     it('should delete tag when confirmed', async () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        fireEvent.click(screen.getByTestId('confirm-delete-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
         await waitFor(() => {
             expect(mockDeleteTag).toHaveBeenCalledWith(1)
-            expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
+            expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
         })
     })
 
@@ -145,7 +177,7 @@ describe('TagManagementModal', () => {
         const { rerender } = render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         // Reveal the confirm/cancel pair first, the way a user reaches it.
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
 
         ; (useTags as any).mockReturnValue({
             tags: mockTags,
@@ -154,28 +186,29 @@ describe('TagManagementModal', () => {
         })
         rerender(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        const confirmButton = screen.getByTestId('confirm-delete-1')
+        const confirmButton = screen.getByRole('button', { name: 'Delete' })
         expect(confirmButton).toBeDisabled()
         expect(confirmButton).toHaveAttribute('aria-busy', 'true')
         // aria-busy alone would still pass if the spinner itself were dropped.
+        // eslint-disable-next-line no-restricted-syntax, testing-library/no-node-access -- the spinner is an aria-hidden decoration with no role or name
         expect(confirmButton.querySelector('[data-slot=progress-indicator-spinner]')).toBeInTheDocument()
         // Cancelling mid-flight would swap the confirm UI back to the trash icon
         // and let the same tag be deleted twice.
-        expect(screen.getByTestId('cancel-delete-1')).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
         // Switching the confirm UI to another tag would orphan the spinner.
-        expect(screen.getByTestId('delete-tag-2')).toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Delete: Tag 2' })).toBeDisabled()
     })
 
     it('should leave the delete controls enabled when no deletion is in flight', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
 
-        const confirmButton = screen.getByTestId('confirm-delete-1')
+        const confirmButton = screen.getByRole('button', { name: 'Delete' })
         expect(confirmButton).not.toBeDisabled()
         expect(confirmButton).not.toHaveAttribute('aria-busy', 'true')
-        expect(screen.getByTestId('cancel-delete-1')).not.toBeDisabled()
-        expect(screen.getByTestId('delete-tag-2')).not.toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Cancel' })).not.toBeDisabled()
+        expect(screen.getByRole('button', { name: 'Delete: Tag 2' })).not.toBeDisabled()
     })
 
     it('should surface a tag operation error outside the scrollable list', () => {
@@ -186,15 +219,15 @@ describe('TagManagementModal', () => {
             error: 'Failed to delete tag',
         })
 
-        const { container } = render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
+        render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
         const alert = screen.getByRole('alert')
         expect(alert).toHaveTextContent('Failed to delete tag')
         // The tag list scrolls; an error placed inside it would be unreachable
         // once the user has scrolled down to the tag they acted on.
-        const scrollArea = container.querySelector('.overflow-y-auto')
-        expect(scrollArea).not.toBeNull()
-        expect(scrollArea!.contains(alert)).toBe(false)
+        const tagList = screen.getByRole('region', { name: 'Tag list' })
+        expect(within(tagList).getByRole('button', { name: 'Delete: Tag 1' })).toBeInTheDocument()
+        expect(within(tagList).queryByRole('alert')).not.toBeInTheDocument()
     })
 
     it('should not render an alert when there is no error', () => {
@@ -206,8 +239,8 @@ describe('TagManagementModal', () => {
     it('should cancel delete when cancel is clicked', () => {
         render(<TagManagementModal isOpen={true} onClose={vi.fn()} />)
 
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        fireEvent.click(screen.getByTestId('cancel-delete-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
         expect(screen.queryByText('Confirm?')).not.toBeInTheDocument()
         expect(mockDeleteTag).not.toHaveBeenCalled()
@@ -215,31 +248,31 @@ describe('TagManagementModal', () => {
 
     it('focuses cancel when asking to delete and restores the original button on cancellation', () => {
         render(<TagManagementModal isOpen onClose={vi.fn()} />)
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        expect(screen.getByTestId('cancel-delete-1')).toHaveFocus()
-        fireEvent.click(screen.getByTestId('cancel-delete-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
         expect(screen.getByRole('button', { name: 'Delete: Tag 1' })).toHaveFocus()
     })
 
     it('closes the native dialog and clears the confirmation before reopening', () => {
         const onClose = vi.fn()
         const { rerender } = render(<TagManagementModal isOpen onClose={onClose} />)
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
         const dialog = screen.getByRole<HTMLDialogElement>('dialog')
         fireEvent.click(screen.getByRole('button', { name: 'Close' }))
         expect(dialog.open).toBe(false)
         expect(onClose).toHaveBeenCalledTimes(1)
         rerender(<TagManagementModal isOpen={false} onClose={onClose} />)
         rerender(<TagManagementModal isOpen onClose={onClose} />)
-        expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
     })
 
     it('focuses a deletion error outside the list after the pending state ends', () => {
         const { rerender } = render(<TagManagementModal isOpen onClose={vi.fn()} />)
-        fireEvent.click(screen.getByTestId('delete-tag-1'))
-        vi.mocked(useTags).mockReturnValue({ tags: mockTags, deleteTag: mockDeleteTag, deletingTagId: null, error: 'Failed to delete tag' } as ReturnType<typeof useTags>)
+        fireEvent.click(screen.getByRole('button', { name: 'Delete: Tag 1' }))
+        vi.mocked(useTags).mockReturnValue({ tags: mockTags, deleteTag: mockDeleteTag, deletingTagId: null, error: 'Failed to delete tag' } as unknown as ReturnType<typeof useTags>)
         rerender(<TagManagementModal isOpen onClose={vi.fn()} />)
         expect(screen.getByRole('alert').closest('[tabindex="-1"]')).toHaveFocus()
-        expect(screen.getByTestId('confirm-delete-1')).toBeEnabled()
+        expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
     })
 })

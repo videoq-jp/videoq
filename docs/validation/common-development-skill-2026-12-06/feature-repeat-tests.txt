@@ -1,0 +1,14 @@
+✔ a keyed charge retries a transport rejection and a 503 with the same payload and key (8.988042ms)
+✔ a keyed charge returns a 400 after one attempt (0.075791ms)
+✔ a charge without a key returns a 503 after one attempt (0.068ms)
+✔ a charge without a key propagates the first transport rejection (0.162917ms)
+✔ a keyed charge returns the last 503 after three attempts (0.094084ms)
+✔ a keyed charge propagates the last transport rejection after three attempts (0.076709ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.4675

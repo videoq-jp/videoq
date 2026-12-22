@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import App from '@/App';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { success, trpcQuery } from '@mocks/network';
 
 const invitation = {
   course_id: 42, course_name: '線形代数入門', inviter_name: '教材担当者',
@@ -20,11 +20,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Login: Story = {};
 export const Signup: Story = { parameters: { pathname: '/signup' } };
-export const CheckEmail: Story = { parameters: { pathname: '/signup/check-email' } };
 export const SignupGoogleFailure: Story = { parameters: { pathname: '/signup/complete?error=access_denied' } };
 export const SignupEmailFailure: Story = { parameters: { pathname: '/signup/verified?error=invalid_token' } };
-export const ForgotPassword: Story = { parameters: { pathname: '/forgot-password' } };
-export const ResetPasswordInvalid: Story = { parameters: { pathname: '/reset-password' } };
 export const Consent: Story = { parameters: { pathname: '/consent', api: { auth: authFixtures.user } } };
 export const Invitation: Story = { parameters: {
   pathname: '/course-invitations/sample', api: { auth: authFixtures.user, trpc: [trpcQuery('courseMemberships.preview', success(invitation))] },

@@ -150,7 +150,7 @@ test('normal on-prem validation reserves disk before building images or starting
   assert.ok(onprem.indexOf(reserve) < onprem.indexOf('      - uses: actions/setup-node@'));
 });
 
-test('API and web install the official patched OpenSSL and retain exact-version assessment in CI and releases', () => {
+test('API and web install signed official OpenSSL without legacy assessments in CI and releases', () => {
   const release = readFileSync(join(__dirname, '../workflows/onprem-release.yml'), 'utf8');
   const repair = require('./claude-dependency-repair.cjs');
   for (const component of ['api', 'web']) {
@@ -158,7 +158,9 @@ test('API and web install the official patched OpenSSL and retain exact-version 
     const repository = new URL(docker.match(/--repository ([^\s]+)/)[1]);
     assert.equal(repository.origin, 'https://dl-cdn.alpinelinux.org');
     assert.equal(repository.pathname, '/alpine/edge/main');
-    assert.match(docker, /'libssl3>=3\.5\.9-r1' 'libcrypto3>=3\.5\.9-r1'/);
+    assert.match(docker, /'libssl3=3\.5\.10-r0' 'libcrypto3=3\.5\.10-r0'/);
+    assert.doesNotMatch(docker, /abuild-keygen|--allow-untrusted|security-packages/);
+    assert.deepEqual(JSON.parse(readFileSync(join(__dirname, `../../apps/${component}/security/grype.json`), 'utf8')), {});
     assert.ok(onprem.includes(`security-config: apps/${component}/security/grype.json`));
     assert.ok(release.includes(`'apps/${component}/security/grype.json'`));
     assert.equal(repair.sourceFile(`apps/${component}/security/grype.json`), false);

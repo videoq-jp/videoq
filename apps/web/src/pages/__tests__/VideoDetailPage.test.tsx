@@ -1,6 +1,8 @@
+import { trpcMock } from '@test/trpc'
+import type { VideoStatus } from '@videoq/trpc'
 import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import { QueryObserver, useQueryClient } from '@tanstack/react-query'
-import VideoDetailPage from '../VideoDetailPage'
+import { QueryObserver, useQueryClient, type QueryKey } from '@tanstack/react-query'
+import VideoDetailPage from '@/pages/VideoDetailPage'
 import { ApiError } from '@/lib/api'
 import { trpc } from '@/lib/trpc'
 import { useI18nNavigate } from '@/lib/i18n'
@@ -16,9 +18,9 @@ const mockVideo = {
   id: 1,
   title: 'Test Video',
   description: 'Test Description',
-  status: 'completed',
+  status: 'completed' as VideoStatus,
   file: 'test.mp4',
-  source_type: 'uploaded',
+  source_type: 'uploaded' as 'uploaded' | 'youtube',
   youtube_embed_url: null as string | null,
   uploaded_at: '2024-01-01T00:00:00Z',
   transcript: '1\n00:00:00,000 --> 00:00:05,000\nHello world',
@@ -35,8 +37,8 @@ let mockUseVideoReturn = {
 
 let mockSearchParams = new URLSearchParams()
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
+vi.mock('react-router', async () => {
+  const actual = await vi.importActual('react-router')
   return {
     ...actual,
     useParams: () => ({ id: '1' }),
@@ -55,6 +57,12 @@ vi.mock('@/hooks/useTags', () => ({
   }),
 }))
 
+// <video> and the YouTube <iframe> player have no role or accessible name (TESTING.md exceptions).
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video>/<iframe> player has no role or accessible name */
+const playerVideo = (container: HTMLElement) => container.querySelector('video')
+const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+
 beforeEach(() => {
   mockSearchParams = new URLSearchParams()
   globalThis.__setTrpcHandler('videos.update', videoTrpcMocks.update)
@@ -64,6 +72,20 @@ beforeEach(() => {
 })
 
 describe('VideoDetailPage', () => {
+  it('renders imported description text inertly with line breaks and keeps it editable', () => {
+    const description = 'YouTube description\n00:00 Intro\n<script>alert(1)</script>\nhttps://example.test/path';
+    mockUseVideoReturn = { video: { ...mockVideo, description }, isLoading: false, error: null };
+    const { container } = render(<VideoDetailPage />);
+    const paragraph = screen.getByText((_text, node) => node?.tagName === 'P' && node.textContent === description);
+    // jsdom has no CSS, so the white-space class is the only signal that line breaks are preserved.
+    expect(paragraph).toHaveClass('whitespace-pre-wrap', 'break-words');
+    // eslint-disable-next-line no-restricted-syntax, testing-library/no-container, testing-library/no-node-access -- security check that must scan all markup
+    expect(container.querySelector('script')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'videos.detail.manage' }));
+    fireEvent.click(screen.getByText('videos.detail.editButton'));
+    expect(screen.getByDisplayValue(/YouTube description/)).toHaveValue(description);
+  });
+
   beforeEach(() => {
     vi.clearAllMocks()
     mockUseVideoReturn = { video: mockVideo, isLoading: false, error: null }
@@ -73,6 +95,37 @@ describe('VideoDetailPage', () => {
     globalThis.__setMockLanguage('en')
   })
 
+  it.each([
+    ['YOUTUBE_KEY_MISSING', 'missingKey'], ['YOUTUBE_AUTH_FAILED', 'auth'],
+    ['YOUTUBE_PROVIDER_QUOTA', 'quota'], ['YOUTUBE_CAPTIONS_UNAVAILABLE', 'captions'],
+    ['YOUTUBE_PROVIDER_UNAVAILABLE', 'temporary'], ['legacy error', 'unknown'],
+  ])('explains YouTube failure %s and retries the same video', async (error_message, reason) => {
+    mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message }
+    const retry = trpcMock('videos.retryYoutube').mockResolvedValue({ ...mockVideo, source_type: 'youtube', status: 'pending', error_message: '' })
+    globalThis.__setTrpcHandler('videos.retryYoutube', retry)
+    render(<VideoDetailPage />)
+    expect(await screen.findByText(`youtubeRecovery:${reason}`)).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'youtubeRecovery:retry' }))
+    await waitFor(() => expect(retry).toHaveBeenCalledWith({ id: 1 }))
+  })
+
+  it('prevents duplicate retries while pending and allows retry after failure', async () => {
+    mockUseVideoReturn.video = { ...mockVideo, source_type: 'youtube', status: 'error', error_message: 'YOUTUBE_AUTH_FAILED' }
+    let fail!: (reason: Error) => void
+    const retry = trpcMock('videos.retryYoutube').mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject }))
+      .mockResolvedValue({ ...mockVideo, status: 'pending' })
+    globalThis.__setTrpcHandler('videos.retryYoutube', retry)
+    render(<VideoDetailPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'youtubeRecovery:retry' }))
+    await waitFor(() => expect(retry).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: 'youtubeRecovery:retrying' })).toBeDisabled()
+    await act(async () => fail(new Error('private service detail')))
+    expect(await screen.findByText('youtubeRecovery:retryFailed')).toBeInTheDocument()
+    expect(screen.queryByText('private service detail')).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'youtubeRecovery:retry' }))
+    await waitFor(() => expect(retry).toHaveBeenCalledTimes(2))
+  })
+
   it.each(['processing', 'ready', 'error'] as const)('keeps visual %s to a compact badge without pipeline explanations', status => {
     mockUseVideoReturn.video = { ...mockVideo, visual_processing: { status, completed_chunks: 24, total_chunks: 155 } }
     render(<VideoDetailPage />)
@@ -80,6 +133,27 @@ describe('VideoDetailPage', () => {
     expect(screen.queryByText(/videos.detail.visual.progress/)).not.toBeInTheDocument()
     expect(screen.queryByText(`videos.detail.visual.${status}`)).not.toBeInTheDocument()
     expect(screen.getByText('Hello world')).toBeInTheDocument()
+  })
+
+  it('switches between the video and transcript on a narrow viewport', () => {
+    const width = window.innerWidth
+    window.innerWidth = 375
+    try {
+      render(<VideoDetailPage />)
+      const videoTab = screen.getByRole('tab', { name: 'videos.detail.video' })
+      const transcriptTab = screen.getByRole('tab', { name: 'videos.detail.transcriptSection' })
+      expect(videoTab).toHaveAttribute('aria-selected', 'true')
+      expect(transcriptTab).toHaveAttribute('aria-selected', 'false')
+
+      fireEvent.click(transcriptTab)
+      expect(transcriptTab).toHaveAttribute('aria-selected', 'true')
+      expect(videoTab).toHaveAttribute('aria-selected', 'false')
+
+      fireEvent.click(videoTab)
+      expect(videoTab).toHaveAttribute('aria-selected', 'true')
+    } finally {
+      window.innerWidth = width
+    }
   })
 
   it('should render video title', () => {
@@ -115,7 +189,7 @@ describe('VideoDetailPage', () => {
 
   it.each([false, true])('finishes deleting the original video without redirecting after leaving=%s', async leave => {
     let finishDelete!: () => void
-    videoTrpcMocks.delete.mockImplementation(() => new Promise<void>(resolve => { finishDelete = resolve }))
+    videoTrpcMocks.delete.mockImplementation(() => new Promise<{ success: true }>(resolve => { finishDelete = () => resolve({ success: true }) }))
     const navigate = useI18nNavigate() as ReturnType<typeof vi.fn>
     const { result } = renderHook(() => useQueryClient())
     const key = trpc.videos.get.queryKey({ id: 1 })
@@ -169,10 +243,10 @@ describe('VideoDetailPage', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
-  it('should not render a fixed sub-header below the nav', () => {
-    const { container } = render(<VideoDetailPage />)
-    const subHeader = container.querySelector('.fixed.top-16.z-40')
-    expect(subHeader).toBeNull()
+  it('should render only the app header, with no extra sub-header below it', () => {
+    // Role-based on purpose: a class selector would keep passing after the class is renamed.
+    render(<VideoDetailPage />)
+    expect(screen.getAllByRole('banner')).toHaveLength(1)
   })
 
 })
@@ -193,7 +267,7 @@ describe('VideoDetailPage - Edit modal', () => {
       trpc.courses.get.queryKey({ id: 2 }),
     ]
     const fetches = keys.map(() => vi.fn(async () => ({ cached: true })))
-    const unsubscribes = keys.map((queryKey, index) => {
+    const unsubscribes = keys.map((queryKey: QueryKey, index) => {
       result.current.setQueryData(queryKey, { cached: true })
       return new QueryObserver(result.current, {
         queryKey,
@@ -375,6 +449,42 @@ describe('VideoDetailPage - Transcript save error', () => {
 
     expect(screen.queryByText('Transcript must be in valid SRT format.')).not.toBeInTheDocument()
   })
+
+  it('sends the edit base so the server can reject a stale overwrite', async () => {
+    videoTrpcMocks.update.mockResolvedValue({ ...mockVideo, transcript: 'Edited' })
+    render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Edited' } })
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+    await waitFor(() => expect(videoTrpcMocks.update).toHaveBeenCalledWith(
+      { id: mockVideo.id, transcript: 'Edited', expectedTranscript: mockVideo.transcript },
+    ))
+  })
+
+  it('does not overwrite a transcript that was refetched with newer text while editing', () => {
+    const view = render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+
+    mockUseVideoReturn = { video: { ...mockVideo, transcript: 'Newer server transcript' }, isLoading: false, error: null }
+    view.rerender(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+
+    expect(screen.getByText('videos.detail.transcriptConflict')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+    expect(videoTrpcMocks.update).not.toHaveBeenCalled()
+  })
+
+  it('reports a server-side transcript conflict without leaving edit mode', async () => {
+    videoTrpcMocks.update.mockRejectedValue(new ApiError('The transcript was changed after editing started', 'CONFLICT'))
+    render(<VideoDetailPage />)
+    fireEvent.click(screen.getByText('videos.detail.editTranscriptButton'))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My draft' } })
+    fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
+
+    expect(await screen.findByText('videos.detail.transcriptConflict')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('My draft')
+  })
 })
 
 describe('VideoDetailPage - Transcript and playback', () => {
@@ -408,7 +518,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
       await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
     }
     expect(videoTrpcMocks.update.mock.calls.map(([input]) => input)).toEqual([
-      { id: 1, transcript: '' }, { id: 1, transcript },
+      { id: 1, transcript: '', expectedTranscript: transcript }, { id: 1, transcript, expectedTranscript: '' },
     ])
     expect(screen.getByText('First segment')).toBeInTheDocument()
   })
@@ -417,7 +527,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     mockUseVideoReturn.video = { ...mockVideo, transcript: '1\n00:00:05,250 --> 00:00:10,000\nFractional segment' }
     if (trigger === 'link') mockSearchParams = new URLSearchParams('t=5.25')
     const { container } = render(<VideoDetailPage />)
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     await act(async () => {
       if (trigger === 'link') fireEvent.loadedMetadata(player)
       else fireEvent.click(screen.getByRole('button', { name: /Fractional segment/ }))
@@ -433,20 +543,20 @@ describe('VideoDetailPage - Transcript and playback', () => {
     }
     const { container } = render(<VideoDetailPage />)
     for (let attempt = 0; attempt < 3; attempt++) {
-      const previous = container.querySelector('iframe')
+      const previous = playerIframe(container)
       fireEvent.click(screen.getByRole('button', { name: /Second segment/ }))
-      const current = container.querySelector('iframe')
+      const current = playerIframe(container)
       expect(current).not.toBe(previous)
       expect(current).toHaveAttribute('src', 'https://www.youtube.com/embed/video1?autoplay=1&start=5')
       fireEvent.change(screen.getByRole('searchbox'), { target: { value: attempt % 2 ? '' : 'Second' } })
-      expect(container.querySelector('iframe')).toBe(current)
+      expect(playerIframe(container)).toBe(current)
     }
   })
 
   it.each(['-1', 'Infinity', '30junk'])('ignores an invalid playback query (%s)', async value => {
     mockSearchParams = new URLSearchParams({ t: value })
     const { container } = render(<VideoDetailPage />)
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     await act(async () => fireEvent.loadedMetadata(player))
     expect(player.currentTime).toBe(0)
     expect(player.play).not.toHaveBeenCalled()
@@ -454,7 +564,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
 
   it('closes an unchanged transcript without updating or refetching cached data', async () => {
     const { result } = renderHook(() => useQueryClient())
-    const queryKey = trpc.courses.get.queryKey({ id: 2 })
+    const queryKey: QueryKey = trpc.courses.get.queryKey({ id: 2 })
     const fetch = vi.fn(async () => ({ cached: true }))
     result.current.setQueryData(queryKey, { cached: true })
     const unsubscribe = new QueryObserver(result.current, {
@@ -483,7 +593,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     fireEvent.click(screen.getByText('videos.detail.saveTranscriptButton'))
 
     await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument())
-    expect(videoTrpcMocks.update).toHaveBeenCalledExactlyOnceWith({ id: 1, transcript: editedTranscript })
+    expect(videoTrpcMocks.update).toHaveBeenCalledExactlyOnceWith({ id: 1, transcript: editedTranscript, expectedTranscript: transcript })
   })
 
   it('keeps the selected subtitle attached to the same segment when the search changes', () => {
@@ -507,7 +617,7 @@ describe('VideoDetailPage - Transcript and playback', () => {
     }
     if (trigger === 'link') mockSearchParams = new URLSearchParams('t=30')
     const { container } = render(<VideoDetailPage />)
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     await act(async () => {
       if (trigger === 'link') fireEvent.loadedMetadata(player)
       else fireEvent.click(screen.getByRole('button', { name: /Second segment/ }))

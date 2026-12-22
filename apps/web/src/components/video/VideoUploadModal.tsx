@@ -1,5 +1,5 @@
 import { features } from "@/lib/deployment";
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVideoUpload } from '@/hooks/useVideoUpload';
 import { Button } from '@/components/ui/button';
@@ -17,12 +17,13 @@ import { MessageAlert } from '@/components/common/MessageAlert';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RequirementBadge } from '@/components/ui/requirement-badge';
-import { Textarea } from '@/components/ui/textarea';
 import { VideoUploadFormFields } from './VideoUploadFormFields';
 import { VideoUploadButton } from './VideoUploadButton';
 import { useTags } from '@/hooks/useTags';
 import { TagSelector } from './TagSelector';
 import { TagCreateDialog } from './TagCreateDialog';
+
+const YoutubeDescriptionNotice = lazy(() => import('./YoutubeDescriptionNotice'));
 
 interface VideoUploadModalProps {
   isOpen: boolean;
@@ -102,13 +103,13 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
   }, [isUploading, onClose, reset, dialog.dialogProps.ref]);
 
   useEffect(() => {
-    if (isOpen && success && autoCloseDelayMs !== null) {
+    if (isOpen && success && !warning && autoCloseDelayMs !== null) {
       const timer = setTimeout(() => {
         handleClose();
       }, autoCloseDelayMs);
       return () => clearTimeout(timer);
     }
-  }, [isOpen, success, autoCloseDelayMs, handleClose]);
+  }, [isOpen, success, warning, autoCloseDelayMs, handleClose]);
 
   if (!isOpen) return null;
 
@@ -179,6 +180,7 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                     />
                   ) : (
                     <div className="space-y-4">
+                      <Suspense fallback={null}><YoutubeDescriptionNotice /></Suspense>
                       <div className="flex flex-col gap-2">
                         <Label htmlFor="youtube_url">
                           {t('videos.upload.youtubeUrlLabel')}
@@ -207,20 +209,6 @@ export function VideoUploadModal({ isOpen, onClose, autoCloseDelayMs = 2000 }: V
                           disabled={isUploading}
                           blockSize="md"
                           required
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor="youtube-description">
-                          {t('videos.upload.descriptionLabel')}
-                          <RequirementBadge isOptional>{t('common.labels.optional')}</RequirementBadge>
-                        </Label>
-                        <Textarea
-                          id="youtube-description"
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          disabled={isUploading}
-                          rows={4}
-                          className="resize-none"
                         />
                       </div>
                       {error && (

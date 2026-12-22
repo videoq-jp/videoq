@@ -29,5 +29,10 @@ export interface SceneIndexTaskRepository {
   reconcileObsolete(limit?: number): Promise<number>;
 }
 
-/** Verification is paced independently of write retries and propagation delay. */
-export const SCENE_INDEX_VERIFY_INTERVAL_MS = 60 * 60 * 1000;
+/**
+ * Verification is paced independently of write retries and propagation delay.
+ * Each verified batch schedules its own maintenance wakeup, so this interval sets
+ * how often the scheduler sweeps D1 when nothing else is happening. Daily keeps
+ * lost-vector detection within a day without hourly full sweeps.
+ */
+export const SCENE_INDEX_VERIFY_INTERVAL_MS = 24 * 60 * 60 * 1000;

@@ -1,3 +1,5 @@
+import { launchSchema } from '../../shared/classroom-launch';
+import { sha256Hex, randomSecret } from '../../shared/crypto';
 import { ClassroomAccessDeniedError } from '../../application/classroom';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -6,10 +8,10 @@ import { z } from 'zod';
 import type { AppEnv } from '../../types/bindings';
 import { toErrorBody } from '../../shared/errors';
 import { clientIp, enforceThrottles, throttledResponse } from '../../lib/rate-limit';
-import { digest, randomSecret, putCredential, readCredential, consumeCredential } from '../lti/store';
+import { putCredential, readCredential, consumeCredential } from '../lti/store';
 import { mountLearningRoutes } from '../lti/learning-routes';
 import { questionView, scriptJson } from '../lti/view';
-import { classroomConfig, launchSchema } from './config';
+import { classroomConfig } from './config';
 import { classroomAuthorizationURL, exchangeCode, readAccount, saveAccount } from './oauth';
 import { configFingerprint } from './authorization';
 import { classroomWorkflow } from '../../integrations/classroom-workflow';
@@ -63,7 +65,7 @@ classroomRoutes.post('/oauth/start', async c => {
   if (!input.success) return refused(c);
   const config = classroomConfig(c.env)!;
   const state = randomSecret(), verifier = randomSecret(), nonce = randomSecret(), cookie = randomSecret();
-  await putCredential(c.env, state, 'classroom-oauth', { verifier, nonce, cookieHash: await digest(cookie),
+  await putCredential(c.env, state, 'classroom-oauth', { verifier, nonce, cookieHash: await sha256Hex(cookie),
     loginHint: input.data.loginHint, configHash: await configFingerprint(c.env, config) }, 300);
   // Top-level popup only: Lax is sufficient for Google's callback; iframe cookies are unused.
   setCookie(c, '__Host-videoq-classroom-' + state, cookie, { httpOnly: true, secure: true, sameSite: 'Lax', path: '/', maxAge: 300 });
@@ -79,7 +81,7 @@ classroomRoutes.get('/oauth/callback', async c => {
     const record = oauthState.safeParse(await readCredential(c.env, state!, 'classroom-oauth'));
     const cookieName = '__Host-videoq-classroom-' + state, cookie = getCookie(c, cookieName);
     deleteCookie(c, cookieName, { secure: true, path: '/' });
-    if (record.success && cookie && record.data.cookieHash === await digest(cookie)
+    if (record.success && cookie && record.data.cookieHash === await sha256Hex(cookie)
       && record.data.configHash === await configFingerprint(c.env, config)
       && await consumeCredential(c.env, state!, 'classroom-oauth') && params.get('code') && !params.has('error')) {
       try { accountToken = await saveAccount(c.env, await exchangeCode(c.env, config, params.get('code')!,
@@ -137,7 +139,7 @@ async function authorize(c: Context<AppEnv>) {
 
 classroomRoutes.post('/disconnect', async c => {
   const token = bearer(c);if (!token) return refused(c, 401);
-  await consumeCredential(c.env, await digest(token), 'classroom-account');
+  await consumeCredential(c.env, await sha256Hex(token), 'classroom-account');
   return c.json({ disconnected: true });
 });
 classroomRoutes.post('/playback', async c => {

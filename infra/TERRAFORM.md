@@ -18,7 +18,7 @@ it does not refer to AWS S3. Terraform 1.15.1 is the reviewed runtime.
 | Root | R2 object key | Ownership |
 |---|---|---|
 | `infra/` | `videoq/prod/terraform.tfstate` | Media Lambda, SQS/DLQ, ECR, runtime IAM, SSM and alarms |
-| `infra/bootstrap/` | `videoq/bootstrap/terraform.tfstate` | Retained historical AWS state bucket |
+| `infra/bootstrap/` | `videoq/bootstrap/terraform.tfstate` | Retired: the legacy AWS state bucket was deleted on 2026-12-12 (#1973); the root only forgets it |
 | `infra/db-maintenance/terraform/` | `videoq/prod/db-maintenance.tfstate` | Retained archive, historical logs and worker boundary |
 | `infra/r2-state/` | `videoq/bootstrap/r2.tfstate` | Private state bucket and immutable recovery history |
 | `infra/cloudflare/` | `videoq/prod/cloudflare.tfstate` | Zone/DNS, Email Routing settings/rules/verified destination, Workers metadata, routes/domains, D1, R2/CORS/lifecycle, queues/consumers, Workflow and Vectorize/indexed metadata |
@@ -32,6 +32,17 @@ it does not refer to AWS S3. Terraform 1.15.1 is the reviewed runtime.
 The old AWS state bucket retains its original versions for recovery. It is not
 an active backend. Do not resume an older checkout against its former S3 state.
 Do not delete that archive while recovery retention is required.
+
+## Secrets are never in plans or state
+
+Terraform never holds a secret value. Values live in Workers Secrets, Cloudflare
+Secrets Store or SSM, and Terraform manages only references and write-only shells.
+Every CI plan passes `.github/scripts/terraform-secret-guard.cjs` before it can be
+applied; run the same guard on operator-run roots before applying a saved plan.
+Exceptions need a reviewed entry in `.github/terraform-secret-allowlist.json`.
+See [Terraform never holds secret values](../docs/operations/terraform-secrets.md)
+for the principles, provider-credential policy, the state inventory workflow and
+the review checklist.
 
 ## Credentials, locking and recovery
 
@@ -74,7 +85,11 @@ publish raw state, plans, provider responses or secret values as Actions artifac
   versions and deployments use create-before-destroy. The provider retains old
   versions/deployments for rollback; it does not delete their history.
 - Worker release code inherits each existing secret from the exact deployed
-  version. It never reads secret values. It preserves Durable Object namespace
+  version, or binds a Cloudflare Secrets Store secret by store ID and name. It
+  never reads secret values, and it refuses tfvars or plans in which a
+  `secret_text` / `secret_key` binding carries a value: provider 5.29 stores
+  `bindings[].text` in state and plans (Sensitive, not write-only). See
+  `docs/design/youtube-description-import.md` (#1972). It preserves Durable Object namespace
   IDs and rejects an unreviewed migration tag/class change. Adding or renaming
   classes requires a reviewed Terraform migration input, not an incidental CD.
 - Secret inheritance is a write-only upload operation: the API reads the result

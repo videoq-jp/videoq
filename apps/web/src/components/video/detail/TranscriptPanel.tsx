@@ -8,7 +8,7 @@ import type { Video } from '@/lib/api';
 import type { TranscriptSegment } from '@/lib/transcript/srt';
 import { Pencil, Save, Search } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 type MobileTab = 'transcript' | 'video';
 

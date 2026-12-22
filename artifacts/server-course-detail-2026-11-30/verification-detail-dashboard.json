@@ -1,0 +1,51 @@
+{
+  "source": "881cfefbf9a858350825f15ef94adaac4d5be2ea",
+  "scope": "Deferred original DashboardDialog, both Recharts visualizations and protected course analytics from prepared Server menu; main detail Server route remains unconnected",
+  "checks": {
+    "focused": {
+      "files": 3,
+      "passed": 26
+    },
+    "coverage": {
+      "files": 190,
+      "passed": 2103,
+      "lines": 96.15,
+      "branches": 86.87
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Original DashboardDialog and AnalyticsDashboard/QuestionTimeSeriesChart/FeedbackDonutChart reused with default enabled=true preserving legacy behavior",
+    "Expected user, owner role, course ID and locale checked before private analytics request",
+    "Closed/unadmitted dialogs do not fetch; original dialog hidden on pause and same query cache reused on return",
+    "Actual prepared dashboard item under share/participants/editor providers selects correct original dialog",
+    "Course lease blocks participants and video removal during dashboard use",
+    "Close returns focus to prepared trigger, preserves media DOM and does not revalidate an unchanged course",
+    "Initial permission lookup outage sanitizes diagnostics, mismatched identity requests root session check"
+  ],
+  "notAcceptance": [
+    "Full header disclosure integration and visible management-trigger focus restoration remain pending",
+    "Main detail Server route and full chat/history integration remain incomplete",
+    "No new actual browser comparison, chart tooltip/physical input or original-main static DOM comparison in this stage",
+    "Final detail JS/Flight/CPU/transfer, history/BFCache and full page fidelity remain unverified",
+    "Shared-course, video-detail and admin still exceed final targets",
+    "Worker HTTP/1 pre-header cancellation remains the existing TODO"
+  ],
+  "priorCI": {
+    "run": 46342823197,
+    "head": "5edd69e0a05cd2eb2ed8fd7abdbf63a050a3a045",
+    "statusAtObservation": "in_progress",
+    "scope": "Earlier participants head, not current dashboard source"
+  }
+}

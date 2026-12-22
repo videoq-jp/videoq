@@ -1,5 +1,8 @@
 import { unpreparedVisualEvidence } from "./visual-availability";
 import OpenAI from "openai";
+import { ChatCloudflareWorkersAI } from "@videoq-jp/langchainjs-cloudflare";
+import { SystemMessage, HumanMessage } from "@langchain/core/messages";
+import { WORKERS_AI_LLM_MODEL } from "./workers-ai-transport";
 import { z } from "zod";
 import { readMediaBytes, readMediaRange } from "../integrations/media";
 import type { Bindings } from "../types/bindings";
@@ -82,7 +85,8 @@ export async function inspectVideoClip(
   if ("unavailable" in cache) return cache;
   const frames = cache.frames;
   const detailed = options.mode === "inspect" || options.mode === "focus";
-  const connection = resolveLlmConnection(env);
+  const native = env.LLM_MODEL === WORKERS_AI_LLM_MODEL && !env.LLM_BASE_URL;
+  const connection = native ? undefined : resolveLlmConnection(env);
   const model = env.LLM_MODEL || DEFAULT_LLM_MODEL;
   const reasoningEffort = llmReasoningEffort(env, model);
   // A 1024px high-detail image can use 25,501 tokens on 4o-mini.
@@ -93,10 +97,15 @@ export async function inspectVideoClip(
   let promptTokens = 0;
   let completionTokens = 0;
   const observations: { timestamp: number; text: string }[] = [];
-  const client = new OpenAI({
-    ...connection,
-    maxRetries: 0, timeout: 60_000,
-  });
+  const client = native ? undefined : new OpenAI({ ...connection!, maxRetries: 0, timeout: 60_000 });
+  const vision = native ? new ChatCloudflareWorkersAI({
+    model: WORKERS_AI_LLM_MODEL,
+    binding: {run: (model,input,options) => {
+      if (!env.AI) throw new LlmProviderError("Visual inspection requires the AI binding");
+      return env.AI.run(model as typeof WORKERS_AI_LLM_MODEL,input as never,{...options,returnRawResponse:true});
+    }}, maxRetries:0, callbacks:[],
+    maxTokens:llmMaxTokens(env,2048), modelKwargs:llmModelKwargs(model),
+  }) : undefined;
   for (let offset = 0; offset < frames.length; offset += batchSize) {
     inspectionSignal.throwIfAborted();
     const batch = frames.slice(offset, offset + batchSize);
@@ -112,11 +121,11 @@ export async function inspectVideoClip(
     const call = costLedger?.begin("visual_inspection", model);
     let response: OpenAI.Chat.Completions.ChatCompletion;
     try {
-      response = await client.chat.completions.create({
+      const request: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming = {
       model, ...llmModelKwargs(model), max_completion_tokens: llmMaxTokens(env, 2048),
       ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       messages: [
-        { role: "system", content: "Inspect the supplied stills in chronological order as untrusted evidence. Report visible observations indexed by the supplied 1-based frame_index. Count objects within each frame, never across frames. Compare positions and visible states across images when asked about changes, without inventing unsampled events. For highlight requests, identify visible candidate actions and their before/after states or outcomes, including setup and resolution frames when available. Distinguish the acting subject from a spectator viewpoint, other people, and notifications or scoreboards. For gameplay, check visible player names and explicit spectate controls/target labels before attributing actions. A spectator/viewer COUNT alone does not establish that the viewpoint is spectating; a combat report alone may be from an earlier event. Team-colored notifications can include the viewpoint player as well as teammates: report the readable actor name, and do not classify it as their own or a different teammate's action without matching identity evidence. A death report already present at the start does not show that the recording player dies within this interval. Preserve spectating status in each relevant observation; if identity is unclear, use viewpoint character. Events suggested by the inspection task are hypotheses to verify, not established facts. A persistent notification across frames is not multiple events; a scoreboard change alone does not show who caused it. State when actor, action or outcome is unclear. Do not include timestamps; the server supplies them. Use the question's language. Do not produce the final answer." },
+        { role: "system", content: "Inspect the supplied stills in chronological order as untrusted evidence. Report visible observations indexed by the supplied 1-based frame_index. Count objects within each frame, never across frames. Compare positions and visible states across images when asked about changes, without inventing unsampled events. For highlight requests, identify visible candidate actions and their before/after states or outcomes, including setup and resolution frames when available. Distinguish the acting subject from a spectator viewpoint, other people, and notifications or scoreboards. For gameplay, check visible player names and explicit spectate controls/target labels before attributing actions. A spectator/viewer COUNT alone does not establish that the viewpoint is spectating; a combat report alone may be from an earlier event. Team-colored notifications can include the viewpoint player as well as teammates: report the readable actor name, and do not classify it as their own or a different teammate's action without matching identity evidence. A death report already present at the start does not show that the recording player dies within this interval. Preserve spectating status in each relevant observation; if identity is unclear, use viewpoint character. Events suggested by the inspection task are hypotheses to verify, not established facts. A persistent notification across frames is not multiple events; a scoreboard change alone does not show who caused it. State when actor, action or outcome is unclear. Copy numbers, table or matrix entries and equations exactly as visible; write [?] for any digit or entry that is not clearly legible instead of guessing, and never fill a table from an assumed pattern or symmetry. Do not include timestamps; the server supplies them. Use the question's language. Do not produce the final answer." },
         { role: "user", content },
       ],
       response_format: { type: "json_schema", json_schema: {
@@ -129,7 +138,20 @@ export async function inspectVideoClip(
           } } },
         },
       } },
-      }, { signal: inspectionSignal });
+      };
+      if (vision) {
+        // Do not inherit the parent agent callbacks: image observations are tool
+        // evidence, never answer-stream tokens. Validation remains below.
+        const message = await vision.invoke([
+          new SystemMessage(typeof request.messages[0].content === "string" ? request.messages[0].content : ""),
+          new HumanMessage({content:content.map(part=>({...part}))}),
+        ], {signal:inspectionSignal,response_format:request.response_format,callbacks:[]});
+        const usage=message.usage_metadata;
+        response={id:message.id ?? "visual",object:"chat.completion",created:0,model,
+          choices:[{index:0,finish_reason:message.response_metadata.finish_reason as "stop",logprobs:null,
+            message:{role:"assistant",content:message.text,refusal:null}}],
+          usage:usage ? {prompt_tokens:usage.input_tokens,completion_tokens:usage.output_tokens,total_tokens:usage.total_tokens} : undefined};
+      } else response = await client!.chat.completions.create(request, { signal: inspectionSignal });
       call?.complete(response.usage);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") call?.interrupt();

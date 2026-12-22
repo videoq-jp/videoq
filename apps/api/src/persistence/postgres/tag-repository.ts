@@ -1,7 +1,7 @@
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { isUniqueViolation } from "../../db/errors";
 import { TagNameConflictError } from "../contracts/tag-repository";
-import { mapVideoListRow } from "../../repositories/video-mapping";
+import { mapVideoListRow } from "../video-mapping";
 import type {
   TagListItem,
   TagDetail,
@@ -86,6 +86,7 @@ async function readTagDetail(db: Db, tagId: number, userId: string) {
       source_type: videos.sourceType,
       source_url: videos.sourceUrl,
       youtube_video_id: videos.youtubeVideoId,
+      youtube_made_for_kids: videos.youtubeMadeForKids,
       tags: videoTagsJson,
     })
     .from(videoTags)

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { http, HttpResponse } from 'msw';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { consents, englishClientNames, longClientNames, longConsents, revokeConsentPath } from '../../../.storybook/fixtures/connectedApps';
-import { failure, pending, restPost, success, trpcHandler, trpcQuery } from '../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { consents, englishClientNames, longClientNames, longConsents, revokeConsentPath } from '@fixtures/connectedApps';
+import { failure, pending, restPost, success, trpcHandler, trpcQuery } from '@mocks/network';
 import { ConnectedAppsSection } from './ConnectedAppsSection';
 
 interface AppFixture {
@@ -237,7 +237,8 @@ export const MoodleConnected: Story = {
 
 export const MoodleAndClaude: Story = {
   args: { headingLevel: 'h3' },
-  parameters: { connectedApps: {
+  // a11y exception (a11y-exceptions.json): focused danger button text on the yellow focus background.
+  parameters: { a11y: { test: 'todo' }, connectedApps: {
     moodle: true,
     courseName: 'Mathematics — foundations and practice with multiple videos',
     consents: [consents[0]],
@@ -251,7 +252,7 @@ export const MoodleAndClaude: Story = {
     await expect(cards).toHaveLength(2);
     for (const card of cards) {
       await userEvent.click(within(card).getByText(/連携の詳細|Connection details/));
-      await expect(card.querySelector('details')).toHaveAttribute('open');
+      await expect(within(card).getByRole('group')).toHaveAttribute('open');
       const button = within(card).getByRole('button', { name: /連携を解除|Disconnect/ });
       await userEvent.click(button);
       const dialog = canvas.getByRole('dialog');

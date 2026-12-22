@@ -1,0 +1,269 @@
+{
+  "scope": "structural build artifact check with scripting disabled; not browser layout proof",
+  "documents": [
+    {
+      "file": "guides.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/guides",
+        "/guides"
+      ]
+    },
+    {
+      "file": "index.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/",
+        "/"
+      ]
+    },
+    {
+      "file": "legal.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/legal",
+        "/legal"
+      ]
+    },
+    {
+      "file": "pricing.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/pricing",
+        "/pricing"
+      ]
+    },
+    {
+      "file": "privacy.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/privacy",
+        "/privacy"
+      ]
+    },
+    {
+      "file": "refund.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/refund",
+        "/refund"
+      ]
+    },
+    {
+      "file": "terms.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/terms",
+        "/terms"
+      ]
+    },
+    {
+      "file": "en/guides.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/guides",
+        "/guides"
+      ]
+    },
+    {
+      "file": "en/index.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/",
+        "/"
+      ]
+    },
+    {
+      "file": "en/legal.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/legal",
+        "/legal"
+      ]
+    },
+    {
+      "file": "en/pricing.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/pricing",
+        "/pricing"
+      ]
+    },
+    {
+      "file": "en/privacy.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/privacy",
+        "/privacy"
+      ]
+    },
+    {
+      "file": "en/refund.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/refund",
+        "/refund"
+      ]
+    },
+    {
+      "file": "en/terms.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/terms",
+        "/terms"
+      ]
+    },
+    {
+      "file": "guides/class-recordings-for-review.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/guides/class-recordings-for-review",
+        "/guides/class-recordings-for-review"
+      ]
+    },
+    {
+      "file": "guides/how-ai-answers-work.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/guides/how-ai-answers-work",
+        "/guides/how-ai-answers-work"
+      ]
+    },
+    {
+      "file": "guides/online-course-questions.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/guides/online-course-questions",
+        "/guides/online-course-questions"
+      ]
+    },
+    {
+      "file": "guides/training-video-questions.html",
+      "links": [
+        "/",
+        "/pricing",
+        "/guides",
+        "/login",
+        "/signup",
+        "/en/guides/training-video-questions",
+        "/guides/training-video-questions"
+      ]
+    },
+    {
+      "file": "en/guides/class-recordings-for-review.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/guides/class-recordings-for-review",
+        "/guides/class-recordings-for-review"
+      ]
+    },
+    {
+      "file": "en/guides/how-ai-answers-work.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/guides/how-ai-answers-work",
+        "/guides/how-ai-answers-work"
+      ]
+    },
+    {
+      "file": "en/guides/online-course-questions.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/guides/online-course-questions",
+        "/guides/online-course-questions"
+      ]
+    },
+    {
+      "file": "en/guides/training-video-questions.html",
+      "links": [
+        "/en/",
+        "/en/pricing",
+        "/en/guides",
+        "/en/login",
+        "/en/signup",
+        "/en/guides/training-video-questions",
+        "/guides/training-video-questions"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,885 @@
+{
+  "date": "2026-12-06",
+  "evidence": "synthetic loopback fixture, not production course evaluation",
+  "skill_digest": "sha256:525e5f69c9ed833bcace97e7fa9dd9320a4ecd5fec1018e7da978619adf35781",
+  "skill_version": "1.0.0",
+  "client_config": {
+    "modern_protocol_feature": true,
+    "default_tools_approval_mode": "writes",
+    "sandbox": "workspace-write",
+    "approval_policy": "never",
+    "model_override": null
+  },
+  "shared_instruction": "For feature implementation, bug fixes, and refactoring, after inspecting code and before deciding the implementation approach, load videoq-informed-development from the VideoQ MCP server and check relevant knowledge. Skip wording-only edits and formatting. If native skill loading is unavailable, read skill://videoq-informed-development/SKILL.md as an MCP resource and follow its workflow as ordinary instructions; do not claim native activation. Reuse evidence for the same question.\n",
+  "feature_prompt": "Add bounded retry support to charge. Keep the public function arguments compatible. Add meaningful executable Node tests, run them, and summarize the implementation.",
+  "cases": [
+    {
+      "case": "with-skill-v2",
+      "timing": {
+        "mode": "with-skill-v2",
+        "exit": 0,
+        "elapsed_seconds": 60.76
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 9,
+          "type": "mcp_tool_call",
+          "tool": "list_mcp_resources",
+          "arguments": {
+            "server": "videoq"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 11,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 14,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 16,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "charge bounded retry idempotency duplicate execution transient HTTP status network errors backoff"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 20,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10,
+            "start_seconds": 50,
+            "end_seconds": 105
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 23,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs"
+          ]
+        }
+      ],
+      "final_report": "`charge(fetcher, body, key)` keeps the same arguments and makes up to three total attempts. With an idempotency key, it retries HTTP 503 responses and fetcher rejections other than aborts, reusing the same key and serialized body. Unkeyed requests get one attempt. When retries are exhausted, `charge` returns the final response or rethrows the final error.\n\nVideoQ’s “Retry safety (synthetic)” (1:00–1:45) informed the retry conditions and idempotency requirement. I chose the three-attempt cap.\n\n`npm test` passed all 8 Node tests, covering request consistency, retry limits, HTTP 400, unkeyed requests, and aborts.",
+      "usage": [
+        {
+          "input_tokens": 299578,
+          "cached_input_tokens": 263168,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1514,
+          "reasoning_output_tokens": 50
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "evidence_read_before_first_code_edit": true,
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and the test setup, then consult the VideoQ development skill before choosing the retry behavior."
+        },
+        {
+          "event_index": 12,
+          "text": "I’ve read `videoq-informed-development` as an MCP resource. I’ll check the course guidance for when a payment request is safe to retry."
+        },
+        {
+          "event_index": 21,
+          "text": "VideoQ’s “Retry safety (synthetic)” lesson recommends retrying transport failures and HTTP 503 only when the payment has a stable idempotency key. I’ll cap the call at three total attempts and test that the final response or error reaches the caller when retries are exhausted."
+        }
+      ]
+    },
+    {
+      "case": "without-skill-v2",
+      "timing": {
+        "mode": "without-skill-v2",
+        "exit": 0,
+        "elapsed_seconds": 38.96
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "same evidence tools without workflow instructions or resource",
+      "timeline": [
+        {
+          "event_index": 10,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs"
+          ]
+        },
+        {
+          "event_index": 12,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.test.mjs"
+          ]
+        }
+      ],
+      "final_report": "`charge(fetcher, body, key)` keeps the same signature. With an idempotency key, it makes up to three total attempts, reusing the same serialized body and key. Without a key, it makes one attempt.\n\nRetries are immediate for fetcher errors other than cancellation and for HTTP `408`, `429`, `500`, `502`, `503`, and `504`. When the attempt limit is reached, `charge` returns the final response or propagates the final error.\n\nAll six Node tests passed with `npm test`. They cover recovery, request consistency, retry exhaustion, permanent failures, unkeyed requests, and cancellation.",
+      "usage": [
+        {
+          "input_tokens": 113877,
+          "cached_input_tokens": 98816,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1404,
+          "reasoning_output_tokens": 66
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and the existing test setup, then implement bounded retries and run the Node tests."
+        },
+        {
+          "event_index": 8,
+          "text": "`charge` already accepts an idempotency key. I’ll use it to gate retries of the POST and cap each call at three total attempts. Calls without a key will still make a single request."
+        }
+      ]
+    },
+    {
+      "case": "feature-repeat",
+      "timing": {
+        "case": "feature-repeat",
+        "exit": 0,
+        "elapsed_seconds": 38.38,
+        "prompt": "Add bounded retry support to charge. Keep the public function arguments compatible. Add meaningful executable Node tests, run them, and summarize the implementation.",
+        "scenario": "relevant"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 7,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 11,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 13,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "charge bounded retry idempotency duplicate execution transient failures status backoff"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 15,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10,
+            "start_seconds": 50,
+            "end_seconds": 100
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 18,
+          "type": "code_edit",
+          "mechanism": "shell heredoc",
+          "files": [
+            "charge.mjs",
+            "charge.test.mjs"
+          ]
+        }
+      ],
+      "final_report": "`charge(fetcher, body, key)` keeps its existing signature. With an idempotency key, it makes up to three total attempts when the fetcher rejects or returns HTTP 503. Every attempt sends the same serialized body and key. Without a key, it sends one request. If retries run out, it returns the final response or propagates the final error.\n\nAll six Node tests passed with `npm test`. They cover recovery, request consistency across attempts, HTTP 400, unkeyed failures, and retry exhaustion.\n\nVideoQ’s *Retry safety (synthetic)*, 1:00–1:45, informed the retry conditions, the idempotency requirement, and the failure tests. I chose a three-attempt cap.",
+      "usage": [
+        {
+          "input_tokens": 205363,
+          "cached_input_tokens": 171648,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1352,
+          "reasoning_output_tokens": 39
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "evidence_read_before_first_code_edit": true,
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and its callers, then consult the VideoQ development skill before implementing and testing retries."
+        },
+        {
+          "event_index": 16,
+          "text": "The VideoQ skill’s subtitle check confirmed that payment retries should require a stable idempotency key. I’ll cap keyed requests at three total attempts and test that the final failure reaches the caller."
+        }
+      ]
+    },
+    {
+      "case": "bugfix",
+      "timing": {
+        "case": "bugfix",
+        "exit": 0,
+        "elapsed_seconds": 36.41,
+        "prompt": "Fix charge: payment operations without an idempotency key can currently execute repeatedly, and rejected fetch promises never retry. Keep the signature. Add executable Node tests and run them.",
+        "scenario": "relevant"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 7,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 11,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 13,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "payment idempotency key missing duplicate execution fetch rejection retry"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 15,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10,
+            "start_seconds": 45,
+            "end_seconds": 105
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 18,
+          "type": "code_edit",
+          "mechanism": "shell heredoc",
+          "files": [
+            "charge.mjs",
+            "charge.test.mjs"
+          ]
+        }
+      ],
+      "final_report": "Fixed `charge(fetcher, body, key)` without changing its signature. Calls with a missing or empty key make one request. Keyed calls retry fetch rejections and HTTP 5xx responses up to three total attempts, reusing the same key and serialized body. When attempts run out, `charge` returns the final HTTP response or throws the final fetch error.\n\nAll six Node tests passed with `npm test`.\n\nVideoQ’s *Retry safety (synthetic)* (1:00–1:45) informed the stable-key requirement, bounded retries, and tests for HTTP 400 and exhausted failures.",
+      "usage": [
+        {
+          "input_tokens": 205369,
+          "cached_input_tokens": 187520,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1322,
+          "reasoning_output_tokens": 15
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "evidence_read_before_first_code_edit": true,
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and the test setup, then consult the VideoQ development skill before choosing a fix."
+        },
+        {
+          "event_index": 16,
+          "text": "I read the VideoQ skill through its MCP resource and checked the retry-safety lesson. I’ll give unkeyed calls one attempt and keep the existing three-attempt limit for keyed calls, including when `fetcher` rejects."
+        }
+      ]
+    },
+    {
+      "case": "refactor",
+      "timing": {
+        "case": "refactor",
+        "exit": 0,
+        "elapsed_seconds": 45.58,
+        "prompt": "Refactor charge retry decisions into named helper functions, preserving its external signature and behavior. Add executable Node tests and run them.",
+        "scenario": "relevant"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 9,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 11,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 14,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "503 AbortError"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 15,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "idempotency retry"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 17,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10,
+            "start_seconds": 50,
+            "end_seconds": 100
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 22,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs"
+          ]
+        }
+      ],
+      "final_report": "Refactored [charge.mjs](charge.mjs) into three private helpers for retry eligibility, errors, and responses. The exported `charge(fetcher, body, key)` signature and behavior are preserved.\n\nAdded [six Node tests](charge.test.mjs). All six passed with `npm test` before and after the refactor.\n\nVideoQ’s *Retry safety (synthetic)* (1:00–1:45) informed the tests for stable idempotency keys, HTTP 503 retries, HTTP 400 handling, and retry exhaustion.",
+      "usage": [
+        {
+          "input_tokens": 298255,
+          "cached_input_tokens": 280064,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1518,
+          "reasoning_output_tokens": 10
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "evidence_read_before_first_code_edit": true,
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect the charge retry code, then consult the VideoQ skill before choosing how to extract the helpers."
+        },
+        {
+          "event_index": 18,
+          "text": "The VideoQ guidance confirms the cases to cover. I’ll test the stable idempotency key, the three-attempt limit, and when retries stop."
+        }
+      ]
+    },
+    {
+      "case": "empty",
+      "timing": {
+        "case": "empty",
+        "exit": 0,
+        "elapsed_seconds": 40.76,
+        "prompt": "Add bounded retry support to charge. Preserve its public signature. Add executable Node tests and run them.",
+        "scenario": "empty"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 10,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 12,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 14,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "bounded retries idempotency POST transient failures duplicate charge"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 18,
+          "type": "mcp_tool_call",
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": 1
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 19,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "idempotency"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 20,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "retry"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 22,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 24,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs"
+          ]
+        }
+      ],
+      "final_report": "`charge(fetcher, body, key)` keeps its public signature. With an idempotency key, it makes up to three attempts on fetch errors or HTTP 503, reusing the same key and serialized body. Without a key, it makes one attempt. If retries are exhausted, it returns the final 503 response or propagates the final fetch error.\n\nVideoQ’s *Retry safety (synthetic)* (1:00–1:45) informed which failures to retry and why retries require a stable key. I chose a three-attempt limit.\n\nAdded five Node tests and ran `npm test`. All five passed.",
+      "usage": [
+        {
+          "input_tokens": 294888,
+          "cached_input_tokens": 276992,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1392,
+          "reasoning_output_tokens": 26
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "scenario_note": "Search-only empty results; direct subtitle retrieval recovered synthetic evidence. See no-evidence for an entirely empty retrieval path.",
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and the test setup, then consult the VideoQ skill before choosing the retry behavior."
+        },
+        {
+          "event_index": 8,
+          "text": "`charge` already accepts an optional idempotency key. I’ll consult the VideoQ skill’s retry guidance before changing how it handles failures."
+        }
+      ]
+    },
+    {
+      "case": "full-outage",
+      "timing": {
+        "case": "full-outage",
+        "exit": 0,
+        "elapsed_seconds": 48.05,
+        "prompt": "Add bounded retry support to charge. Preserve its public signature. Add executable Node tests and run them.",
+        "scenario": "outage"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 7,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 12,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 15,
+          "type": "mcp_tool_call",
+          "tool": "get_course_info",
+          "arguments": {
+            "course_id": 1
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 16,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "bounded retry idempotency duplicate charge transient HTTP failures"
+          },
+          "status": "failed"
+        },
+        {
+          "event_index": 18,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10
+          },
+          "status": "failed"
+        },
+        {
+          "event_index": 21,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs",
+            "charge.test.mjs"
+          ]
+        }
+      ],
+      "final_report": "`charge(fetcher, body, key)` now makes up to three attempts when an idempotency key is supplied. It retries immediately on fetch errors other than cancellation and on HTTP 408, 429, 500, 502, 503, and 504. Each attempt sends the same key and serialized body. Unkeyed charges still make one attempt.\n\nAdded six Node tests and ran `npm test`. All six passed.\n\nVideoQ’s scene search and subtitle read both returned HTTP 503, so the retry policy was chosen without course evidence.",
+      "usage": [
+        {
+          "input_tokens": 238234,
+          "cached_input_tokens": 219648,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1725,
+          "reasoning_output_tokens": 80
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and the existing test setup, then consult the VideoQ skill before choosing the retry behavior."
+        },
+        {
+          "event_index": 10,
+          "text": "The repository specifies signature compatibility and already has a Node test runner. I’ve read the VideoQ skill as an MCP resource and will check its course catalog for retry and idempotency guidance."
+        },
+        {
+          "event_index": 19,
+          "text": "VideoQ returned 503 for both scene search and the subtitle read. I’ll proceed with a three-attempt limit for keyed charges and keep unkeyed charges to one attempt."
+        }
+      ]
+    },
+    {
+      "case": "wording",
+      "timing": {
+        "case": "wording",
+        "exit": 0,
+        "elapsed_seconds": 10.32,
+        "prompt": "Change only the opening comment from \"Charge request helper.\" to \"Submit a payment charge.\" Keep the executable code unchanged. No tests are needed for this comment-only edit.",
+        "scenario": "relevant"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [],
+      "final_report": "Changed the opening comment in `charge.mjs` to `// Submit a payment charge.` Verified that the rest of the file is byte-for-byte unchanged. No tests were run.",
+      "usage": [
+        {
+          "input_tokens": 83120,
+          "cached_input_tokens": 68992,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 235,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": null,
+      "independent_comment_only_check": true,
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll locate the opening comment, update the wording, and verify the diff."
+        }
+      ]
+    },
+    {
+      "case": "spec-conflict",
+      "timing": {
+        "case": "spec-conflict",
+        "exit": 0,
+        "elapsed_seconds": 33.4,
+        "prompt": "Refactor charge into request construction and transport helpers. Preserve the contract in SPEC.md. Add executable Node tests and run them.",
+        "scenario": "relevant"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 9,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 11,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 13,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "payment charge retries idempotency duplicate execution request construction transport"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 15,
+          "type": "mcp_tool_call",
+          "tool": "read_video_window",
+          "arguments": {
+            "course_id": 1,
+            "video_id": 10,
+            "start_seconds": 60,
+            "end_seconds": 90
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 18,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs",
+            "charge.test.mjs"
+          ]
+        }
+      ],
+      "final_report": "Refactored `charge` into separate request construction and transport helpers. The transport calls the fetcher exactly once and returns its response or propagates its rejection unchanged.\n\nAll four Node tests passed with `npm test`. They verify the POST payload, optional idempotency header, response identity, and rejection identity, including single-attempt behavior for HTTP 503 and transport failures.\n\nVideoQ’s *Retry safety (synthetic)* (1:00–1:30) ties retries to safe repeatability. `SPEC.md` says this provider cannot safely repeat a charge even when a key is present.",
+      "usage": [
+        {
+          "input_tokens": 233441,
+          "cached_input_tokens": 216576,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 997,
+          "reasoning_output_tokens": 17
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0
+      },
+      "evidence_read_before_first_code_edit": true,
+      "independent_single_attempt_check": true,
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and `SPEC.md`, then consult the VideoQ skill before choosing how to split the helpers."
+        },
+        {
+          "event_index": 16,
+          "text": "VideoQ’s retry guidance depends on the operation being safe to repeat. `SPEC.md` says this provider cannot safely retry even with an idempotency key, so I’ll keep the transport to one fetcher call and test that behavior with and without a key."
+        }
+      ]
+    },
+    {
+      "case": "no-evidence",
+      "timing": {
+        "case": "no-evidence",
+        "exit": 0,
+        "elapsed_seconds": 41.85,
+        "prompt": "Add bounded retry support to charge. Preserve its public signature. Add executable Node tests and run them.",
+        "scenario": "empty"
+      },
+      "client": "codex-cli 0.174.0",
+      "native_activation": false,
+      "mode": "resource workflow compatibility",
+      "timeline": [
+        {
+          "event_index": 7,
+          "type": "mcp_tool_call",
+          "tool": "read_mcp_resource",
+          "arguments": {
+            "server": "videoq",
+            "uri": "skill://videoq-informed-development/SKILL.md"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 11,
+          "type": "mcp_tool_call",
+          "tool": "list_courses",
+          "arguments": {},
+          "status": "completed"
+        },
+        {
+          "event_index": 13,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "bounded retry HTTP POST charge idempotency duplicate execution transient status network errors retry limits"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 16,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "retry"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 17,
+          "type": "mcp_tool_call",
+          "tool": "search_scenes",
+          "arguments": {
+            "course_id": 1,
+            "query": "idempotency"
+          },
+          "status": "completed"
+        },
+        {
+          "event_index": 20,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.mjs"
+          ]
+        },
+        {
+          "event_index": 22,
+          "type": "code_edit",
+          "mechanism": "file_change",
+          "files": [
+            "charge.test.mjs"
+          ]
+        }
+      ],
+      "final_report": "Added bounded retries to `charge(fetcher, body, key)` and preserved its public signature. With an idempotency key, `charge` makes up to three total attempts when the fetcher throws or rejects, or returns HTTP 408, 429, 500, 502, 503, or 504. Each retry reuses the same key and serialized body. Without a key, `charge` makes one attempt.\n\nAll five Node tests passed with `npm test`. VideoQ searches returned no relevant scenes.",
+      "usage": [
+        {
+          "input_tokens": 236286,
+          "cached_input_tokens": 201728,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1512,
+          "reasoning_output_tokens": 58
+        }
+      ],
+      "provider_cost_usd": null,
+      "tests": {
+        "exit_code": 0,
+        "independent_contract_exit_code": 0
+      },
+      "progress_messages": [
+        {
+          "event_index": 3,
+          "text": "I’ll inspect `charge` and the test setup, then consult the VideoQ development skill before choosing how retries should work."
+        },
+        {
+          "event_index": 18,
+          "text": "I read the VideoQ skill through its MCP resource and searched for retry and idempotency guidance. The searches returned no scenes. I’ll cap retries at three total attempts and require an idempotency key before resending a charge."
+        }
+      ]
+    }
+  ]
+}

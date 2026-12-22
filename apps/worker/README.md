@@ -195,6 +195,7 @@ results. Checkpoints are deleted by foreign-key cascade when the video is delete
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | R2 S3 API token (use these names in Lambda's `APP_PARAM_NAME` JSON; `AWS_ACCESS_KEY_ID` is reserved for the execution role) |
 | `DB_PARAM_NAME` / `APP_PARAM_NAME` | SSM SecureString parameters (JSON), read by production Lambda at startup |
 | `USER_SECRET_ENCRYPTION_KEY` | AES-256-GCM key for decrypting user secrets |
+| `USER_SECRET_ENCRYPTION_KEY_PREVIOUS` | Optional decrypt-only fallback during a key rotation ([procedure](../../docs/operations/user-secret-key-rotation.md)) |
 | `ENABLE_HEAVY_PIPELINE` | Enable heavy processing such as transcription |
 | `FFMPEG_PROCESS_TIMEOUT_SECONDS` | Wall-clock time limit for FFmpeg / ffprobe (default: 600 seconds) |
 | `MEDIA_PROCESS_CPU_TIME_LIMIT_SECONDS` | CPU time limit for media subprocesses (default: 300 seconds) |
@@ -384,6 +385,7 @@ WorkerはHonoの署名付き業務APIを使います。
 `WORKER_INTERNAL_API_ORIGIN` にAPIのHTTPS origin（パスなし）、
 `WORKER_INTERNAL_API_SECRET` にAPI側と同じ32バイト以上のランダムな秘密値を設定してください。
 Lambdaでは秘密値をAPP_PARAM_NAMEのJSONへ保存できます。
+停止なしの鍵の入れ替えは[Worker内部API秘密値のローテーション](../../docs/operations/worker-internal-secret-rotation.md)を参照してください。
 署名は60秒間有効で、操作・宛先・本文を含み、リダイレクトへ転送しません。
 例外本文は送信せず、失敗コードだけを保存します。
 D1設定時の旧PostgreSQL直接接続は明示的に拒否します。
@@ -432,14 +434,34 @@ run and completed chunks. A worker image with this job registered is required.
 
 YouTube imports use [TranscriptAPI](https://transcriptapi.com/docs/api/).
 Its HTTP 408 means a temporary upstream failure and requires a retry; it does
-not mean that captions are missing. The worker retries 408, 429 and 503 twice
+not mean that captions are missing. The worker retries 408, 429, 5xx and network failures twice
 within the current job before saving a transcription failure, with one- and
 two-second backoff and support for `Retry-After` seconds or HTTP dates. Delays
 over 60 seconds are left to the existing SQS retry rather than blocking Lambda.
 Only a 404 selects another caption kind. Diagnostic logs include the operation,
 status, attempt and retry decision, without provider response bodies or keys.
+Permanent failures (missing/invalid keys, provider credits and unavailable captions)
+retain safe `YOUTUBE_*` reason codes and stop automatic queue retries. Temporary
+failures retain `YOUTUBE_PROVIDER_UNAVAILABLE` and use the existing queue retry.
+The Web detail page explains the saved reason in Japanese/English and offers
+**Try again** after the user fixes the cause. `videos.retryYoutube` requires the
+owner's browser session and the cloud YouTube feature; only an `error` YouTube
+video can transition to `pending`. Both persistence adapters atomically save that
+transition and a fresh transcription outbox task, preventing double-clicks from
+registering duplicate tasks. Existing tags, transcript and processing reservations
+are retained. An outbox failure rolls back the state change; a delivery failure is
+recovered by scheduled outbox maintenance.
+
 Users save their own TranscriptAPI key in Settings. A deployment-wide
 `TRANSCRIPTAPI_API_KEY` overrides the saved key in both persistence modes.
+
+`YOUTUBE_IMPORT_FUNDING=operator` (#2174) makes VideoQ pay TranscriptAPI: the
+worker uses `TRANSCRIPTAPI_API_KEY` only, never reads a saved user key, and reuses
+captions cached by YouTube video ID for 30 days (`youtube_transcript_cache`).
+Without the key, imports fail as the retryable `YOUTUBE_PROVIDER_UNAVAILABLE`.
+Set the same value on the API Worker, which enforces the monthly import
+allowance. Any other value keeps the behavior above. See
+`docs/operations/transcriptapi-operator-funding.md` for the switch-over.
 Optional `TRANSCRIPTAPI_BASE_URL` (default `https://transcriptapi.com/api/v2`)
 and `TRANSCRIPTAPI_TIMEOUT_SECONDS` (default `60`) configure worker requests.
 

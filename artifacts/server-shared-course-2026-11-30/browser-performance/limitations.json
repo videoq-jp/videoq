@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-11-30T08:32Z",
+  "normalCohortAggregation": {"accepted": false, "command": "node summarize.mjs", "exitCode": 1, "error": "Invalid observed trial", "reason": "Candidate trials 1 and 3 have hydration error418"},
+  "neutralizedOperation": {"accepted": false, "baseline1AnswerCompleted": true, "candidate1AnswerCompleted": false, "failure": "Ego fill hidden/inert timeout after 3138ms", "policy": "No repeat operation attempts; repetitions 2 and 3 initial-only"},
+  "isolatedContext": {
+    "create": {"method": "Target.createBrowserContext", "params": {"disposeOnDetach": true}, "result": "context ID returned"},
+    "target": {"method": "Target.createTarget", "params": {"url": "about:blank", "browserContextId": "B6D6ADDD17001954B0E1184FCB5EE92E"}, "error": "Target.createTarget is not allowed"},
+    "cleanup": {"method": "Target.disposeBrowserContext", "error": "Failed to find context with id B6D6ADDD17001954B0E1184FCB5EE92E"},
+    "usableExtensionFreeContextEstablished": false,
+    "noBypassOrExistingSettingsChanges": true
+  },
+  "verification": {"syntaxChecks": "measurement.mjs, summarize.mjs, summarize-diagnostic-initial.mjs, fixture harness passed", "diffCheck": "passed", "diagnosticInitialRows": 6, "newProductionSourceChanges": false},
+  "lcp": "Excluded: Ego extension cursor image observed as candidate",
+  "overallAcceptance": false
+}

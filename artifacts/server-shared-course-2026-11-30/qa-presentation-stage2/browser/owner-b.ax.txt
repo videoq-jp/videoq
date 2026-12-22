@@ -1,0 +1,53 @@
+Browser tab: 1741252848, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:49191/share/resize-stage2".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49191/share/resize-stage2
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:49191/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text 公開共有リンク
+		6 container
+			93 text 1.00
+			94 container
+				95 button
+				96 button
+				97 pop up button
+				98 slider 動画シークバー
+			99 heading 計測用の講義動画, Value: 2
+				100 text 計測用の講義動画
+			68 tab group 講座の詳細
+				69 tab (selectable, settable, boolean) 概要, Value: 0
+				70 tab (selected, settable, boolean) Q&A, Value: 1
+			71 container Q&A
+				101 heading この講座の質問（1件）, Value: 3
+					102 text この講座の質問（1件）
+				103 button 質問する
+				104 container
+					105 text 講座の質問を検索
+					106 search text field (settable) 講座の質問を検索
+					107 button 検索
+				108 container
+					109 checkbox Description: 現在のレクチャー, Value: 0
+					110 text 現在のレクチャー
+				111 container
+					112 checkbox Description: 未回答のみ, Value: 0
+					113 text 未回答のみ
+				114 combo box (collapsed) Description: 並び順, Value: 新しい順, Secondary Actions: Expand
+					115 text 新しい順
+				116 container
+					117 heading 幅変更中の遅い投稿, Value: 4
+						118 button 幅変更中の遅い投稿
+					119 text 応答を保留しても一度だけ反映する内容 Fixture member 2026/11/30
+					120 checkbox Description: 参考になった, Value: 0
+					121 text 回答 0件 ·  計測用の講義動画
+		35 container
+			36 tab group 講座パネル
+				67 tab (selectable, settable, boolean) 動画一覧, Value: 0
+				86 tab (selected, settable, boolean) AIに質問, Value: 1
+			87 container AIに質問
+				88 text AIアシスタント
+				89 text こんにちは！動画に関する質問にお答えします。何か質問はありますか？
+				90 container
+					91 text field (settable) メッセージを入力...
+					92 button (disabled) 送信
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49191/share/resize-stage2

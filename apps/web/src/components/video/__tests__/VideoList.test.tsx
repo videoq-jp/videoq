@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
-import { VideoList } from '../VideoList'
+import { VideoList } from '@/components/video/VideoList'
 
 // Mock VideoCard
-vi.mock('../VideoCard', () => ({
+vi.mock('@/components/video/VideoCard', () => ({
   VideoCard: ({ video }: { video: { id: number; title: string } }) => (
     <div data-testid={`video-card-${video.id}`}>{video.title}</div>
   ),
@@ -16,7 +16,7 @@ describe('VideoList', () => {
       uploaded_at: '2024-01-15T10:00:00Z',
       status: 'completed' as const,
       file: 'http://example.com/video1.mp4',
-      user: 1,
+      source_type: 'uploaded' as const,
       description: 'Description 1',
     },
     {
@@ -25,7 +25,7 @@ describe('VideoList', () => {
       uploaded_at: '2024-01-16T10:00:00Z',
       status: 'processing' as const,
       file: 'http://example.com/video2.mp4',
-      user: 1,
+      source_type: 'uploaded' as const,
       description: 'Description 2',
     },
   ]

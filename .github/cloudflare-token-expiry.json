@@ -13,7 +13,7 @@
     {
       "id": "cloudflare-resources",
       "name": "videoq-cloudflare-resources-20260918",
-      "expiresOn": "2026-12-17",
+      "expiresOn": "2027-03-12",
       "secrets": [
         "production-infra.CLOUDFLARE_INFRA_TOKEN"
       ]

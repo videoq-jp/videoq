@@ -1,0 +1,43 @@
+{
+  "environment": "Synthetic local workerd fixture; uncompressed local responses",
+  "release": "3ead9ae2-257a-4618-a933-64757ca25170",
+  "actualFiles": [
+    "assets/ApplicationLink-Dc6Mo95J.js",
+    "assets/dashboard-en-route--obaqjLl.js",
+    "assets/dashboard-route-CKen0g3y.js",
+    "assets/entry.rsc-C55osF1T.js",
+    "assets/index-Crh8t8zz.js",
+    "assets/react-Cx9H9Y9d.js",
+    "assets/rolldown-runtime-XKyaHtl9.js",
+    "assets/root-ChzK-gSm.js",
+    "assets/router-DQdxWJ5Q.js"
+  ],
+  "expectedFiles": [
+    "assets/ApplicationLink-Dc6Mo95J.js",
+    "assets/dashboard-en-route--obaqjLl.js",
+    "assets/dashboard-route-CKen0g3y.js",
+    "assets/entry.rsc-C55osF1T.js",
+    "assets/index-Crh8t8zz.js",
+    "assets/react-Cx9H9Y9d.js",
+    "assets/rolldown-runtime-XKyaHtl9.js",
+    "assets/root-ChzK-gSm.js",
+    "assets/router-DQdxWJ5Q.js"
+  ],
+  "gzipBudgetBytes": 123959,
+  "languageRoundTrip": true,
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390,
+    "h1": {
+      "x": 24,
+      "y": 206.78125,
+      "width": 342,
+      "height": 48,
+      "top": 206.78125,
+      "right": 366,
+      "bottom": 254.78125,
+      "left": 24
+    }
+  },
+  "observedAt": "2026-11-29T15:03:39.049Z"
+}

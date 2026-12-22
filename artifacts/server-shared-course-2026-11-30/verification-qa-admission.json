@@ -1,0 +1,46 @@
+{
+  "source": "b78115a2",
+  "problem": "QA active=false stopped automatic reads but did not invalidate queued confirmations, manual retries or late write UI transitions during admission checks.",
+  "implemented": [
+    "Optional admitted prop defaults to original behavior; paused QA inert, automatic reads disabled, manual retry/citation guarded",
+    "Scoped query cancellation, with tRPC abortOnUnmount enabled to propagate the query signal",
+    "Queued deletion confirmation rechecks an admission epoch before issuing the write; pause/resume cannot revive the old confirmation",
+    "Successful writes wait for same mounted scope to be re-admitted before applying success/refetch; no automatic repeated write",
+    "Leaving course/share/user scope invalidates queued success; failed old operation cannot overwrite resumed UI",
+    "Private QA island passes admission and disables FeedbackProvider during checking"
+  ],
+  "checks": {
+    "targetedTests": 24,
+    "coverageFiles": 201,
+    "coverageTests": 2220,
+    "coverageLines": 96.16,
+    "coverageBranches": 86.92,
+    "webTypecheck": "passed",
+    "changedFileEslint": "passed",
+    "applicationAndRscBuild": "passed",
+    "nodeTests": 43,
+    "workerTests": 14,
+    "workerTodo": 1,
+    "allJavascriptRegressionCaps": "passed",
+    "initialGzipBytes": {
+      "sharedCourse": 559667,
+      "privateCourseDetailJa": 179178,
+      "privateCourseDetailEn": 178246
+    }
+  },
+  "testScope": [
+    "Original QA posting/editing/voting/deleting and draft behavior retained",
+    "Paused submit blocked with draft retained",
+    "Question and reply confirmation invalid after pause/resume",
+    "Successful posting both before and after resume applied once to same scope",
+    "Queued success discarded after changing course",
+    "Late list result cannot replace resumed data; manual retry/citation blocked during checking"
+  ],
+  "limits": [
+    "JSDOM/component/transport tests, not full physical-browser QA acceptance",
+    "Public shared main page remains LegacyApp; public chat/QA islands and full Server view not yet connected",
+    "Shared JS target remains false; do not treat this safety fix as shared-page JS reduction",
+    "Need minimal Server capability/identity boundary and owner-local deferred public chat/QA cache without sending full course records to browser",
+    "Other #1816 migrations and real transfer/CPU/BFCache acceptance continue"
+  ]
+}

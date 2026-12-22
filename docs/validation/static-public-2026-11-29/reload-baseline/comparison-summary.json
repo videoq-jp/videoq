@@ -1,0 +1,692 @@
+{
+  "schemaVersion": 1,
+  "samples": 48,
+  "operations": 60,
+  "scope": "Same dependency lock and synthetic API; pre-public-migration source plus page-commit instrumentation versus current native documents. Three cold and explicitly primed warm visits per variant/page, 390x844, CPU 4x, 150ms latency and 200000 B/s down. ScriptDuration includes extension/instrumentation work; not isolated application CPU or field CWV. Transfer is browser-observed HTML/resources with cross-origin visibility limits. Native document navigation includes additional HTML/HTTP waits; operation wall time includes automation. API process CPU is not inferred.",
+  "rows": [
+    {
+      "scenario": "landing",
+      "control": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "76e4a49238db755154ee3c4e0ca60e692fc8a437b867a7c6b8c91c371cddd71d",
+          "nativeHtmlSha256": "5003fa5d0b4d4f19bb0e9636494f6b96f74db4c9177e3f81a75ecdc2cbb22f08",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 632973,
+              "htmlEncodedBodyBytes": 10327,
+              "cssTransferBytes": 24452,
+              "javascriptTransferBytes": 400218,
+              "javascriptEncodedBodyBytesTransferred": 396018,
+              "scriptDurationMs": 393.84200000000004,
+              "v8CompileDurationMs": 4.35,
+              "fcpMs": 3588,
+              "observedLcpMs": 3588,
+              "initialReactRootCommitMs": 26.30000001192093,
+              "longTaskCount": 3,
+              "apiRequestCountIncludingOperations": 2,
+              "initialBrowserApiRequestCount": 2,
+              "serverJavascriptEncodedBytesIncludingOperations": 409342,
+              "observedTtfbMs": 2.100000023841858,
+              "observedJourneyTransferBytes": 646597
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 4958.469667000696,
+                "sameDocumentScriptMedianMs": 70.91799999999998,
+                "observedEventMaxMedianMs": 1048,
+                "transferredResourceBytesMedian": 13624
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 86411,
+              "htmlEncodedBodyBytes": 10327,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 349.417,
+              "v8CompileDurationMs": 0.101,
+              "fcpMs": 468,
+              "observedLcpMs": 616,
+              "initialReactRootCommitMs": 18.600000023841858,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 2,
+              "initialBrowserApiRequestCount": 2,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 3.199999988079071,
+              "observedJourneyTransferBytes": 86411
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 3727.178459001705,
+                "sameDocumentScriptMedianMs": 72.95800000000003,
+                "observedEventMaxMedianMs": 1056,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          }
+        ]
+      },
+      "native": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "76e4a49238db755154ee3c4e0ca60e692fc8a437b867a7c6b8c91c371cddd71d",
+          "nativeHtmlSha256": "5003fa5d0b4d4f19bb0e9636494f6b96f74db4c9177e3f81a75ecdc2cbb22f08",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 235672,
+              "htmlEncodedBodyBytes": 8625,
+              "cssTransferBytes": 28594,
+              "javascriptTransferBytes": 2318,
+              "javascriptEncodedBodyBytesTransferred": 2018,
+              "scriptDurationMs": 198.743,
+              "v8CompileDurationMs": 0.6819999999999999,
+              "fcpMs": 1648,
+              "observedLcpMs": 1648,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 0,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 4036,
+              "observedTtfbMs": 1.600000023841858,
+              "observedJourneyTransferBytes": 396575
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 8472.144040999934,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 154108
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 78194,
+              "htmlEncodedBodyBytes": 8625,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 170.62199999999999,
+              "v8CompileDurationMs": 0.819,
+              "fcpMs": 416,
+              "observedLcpMs": 416,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 0,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 1.600000023841858,
+              "observedJourneyTransferBytes": 85662
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 2507.587249999866,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 673
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "guide",
+      "control": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "d223852b5c606e160aec38c5543042ad195bd7d7a7f723c93c6ef0f6f370f0ad",
+          "nativeHtmlSha256": "1dffad51cbbdaa61eea82512864563ff90790b0eba0b2b1b35edc2cb3bea9b08",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 558446,
+              "htmlEncodedBodyBytes": 5116,
+              "cssTransferBytes": 24452,
+              "javascriptTransferBytes": 401035,
+              "javascriptEncodedBodyBytesTransferred": 396535,
+              "scriptDurationMs": 283.77599999999995,
+              "v8CompileDurationMs": 1.201,
+              "fcpMs": 3196,
+              "observedLcpMs": 3196,
+              "initialReactRootCommitMs": 24.799999952316284,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 1,
+              "initialBrowserApiRequestCount": 1,
+              "serverJavascriptEncodedBytesIncludingOperations": 409859,
+              "observedTtfbMs": 1.100000023841858,
+              "observedJourneyTransferBytes": 572070
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 2071.434875000268,
+                "sameDocumentScriptMedianMs": 47.560000000000045,
+                "observedEventMaxMedianMs": 1048,
+                "transferredResourceBytesMedian": 13624
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 6393,
+              "htmlEncodedBodyBytes": 5116,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 210.69899999999998,
+              "v8CompileDurationMs": 0.08399999999999999,
+              "fcpMs": 320,
+              "observedLcpMs": 320,
+              "initialReactRootCommitMs": 13.599999964237213,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 1,
+              "initialBrowserApiRequestCount": 1,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 1.800000011920929,
+              "observedJourneyTransferBytes": 11067
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 181.1675420012325,
+                "sameDocumentScriptMedianMs": 17.498999999999988,
+                "observedEventMaxMedianMs": 72,
+                "transferredResourceBytesMedian": 4674
+              }
+            ]
+          }
+        ]
+      },
+      "native": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "d223852b5c606e160aec38c5543042ad195bd7d7a7f723c93c6ef0f6f370f0ad",
+          "nativeHtmlSha256": "1dffad51cbbdaa61eea82512864563ff90790b0eba0b2b1b35edc2cb3bea9b08",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 157253,
+              "htmlEncodedBodyBytes": 2845,
+              "cssTransferBytes": 24551,
+              "javascriptTransferBytes": 2318,
+              "javascriptEncodedBodyBytesTransferred": 2018,
+              "scriptDurationMs": 189.582,
+              "v8CompileDurationMs": 0.874,
+              "fcpMs": 1192,
+              "observedLcpMs": 1192,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 0,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 4036,
+              "observedTtfbMs": 1,
+              "observedJourneyTransferBytes": 318156
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 6289.138917000964,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 154108
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 3818,
+              "htmlEncodedBodyBytes": 2845,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 202.738,
+              "v8CompileDurationMs": 0.972,
+              "fcpMs": 340,
+              "observedLcpMs": 340,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 0,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 1.199999988079071,
+              "observedJourneyTransferBytes": 11286
+            },
+            "operations": [
+              {
+                "name": "read-course-guide",
+                "samples": 3,
+                "elapsedMedianMs": 643.2079999987036,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 673
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "legal",
+      "control": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "ceec98e6a4b5faad2cef4052a66907668b246bd1f796ba17cc909f3ccb6fcd34",
+          "nativeHtmlSha256": "e1d3c8629e3261253205ec14796c08a287b811296d807f235baf0a33595ebdab",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 560661,
+              "htmlEncodedBodyBytes": 6902,
+              "cssTransferBytes": 24452,
+              "javascriptTransferBytes": 401464,
+              "javascriptEncodedBodyBytesTransferred": 396964,
+              "scriptDurationMs": 241.395,
+              "v8CompileDurationMs": 0.924,
+              "fcpMs": 3168,
+              "observedLcpMs": 3168,
+              "initialReactRootCommitMs": 15.899999976158142,
+              "longTaskCount": 2,
+              "apiRequestCountIncludingOperations": 1,
+              "initialBrowserApiRequestCount": 1,
+              "serverJavascriptEncodedBytesIncludingOperations": 396964,
+              "observedTtfbMs": 2,
+              "observedJourneyTransferBytes": 560661
+            },
+            "operations": [
+              {
+                "name": "focus-privacy-navigation",
+                "samples": 3,
+                "elapsedMedianMs": 1046.612207999453,
+                "sameDocumentScriptMedianMs": 0.9370000000000211,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 8179,
+              "htmlEncodedBodyBytes": 6902,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 216.555,
+              "v8CompileDurationMs": 0.13699999999999998,
+              "fcpMs": 392,
+              "observedLcpMs": 392,
+              "initialReactRootCommitMs": 15.699999988079071,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 1,
+              "initialBrowserApiRequestCount": 1,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 1.899999976158142,
+              "observedJourneyTransferBytes": 8179
+            },
+            "operations": [
+              {
+                "name": "focus-privacy-navigation",
+                "samples": 3,
+                "elapsedMedianMs": 57.58845799975097,
+                "sameDocumentScriptMedianMs": 0.09699999999998599,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          }
+        ]
+      },
+      "native": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "ceec98e6a4b5faad2cef4052a66907668b246bd1f796ba17cc909f3ccb6fcd34",
+          "nativeHtmlSha256": "e1d3c8629e3261253205ec14796c08a287b811296d807f235baf0a33595ebdab",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 158930,
+              "htmlEncodedBodyBytes": 4522,
+              "cssTransferBytes": 24551,
+              "javascriptTransferBytes": 2318,
+              "javascriptEncodedBodyBytesTransferred": 2018,
+              "scriptDurationMs": 181.547,
+              "v8CompileDurationMs": 0.766,
+              "fcpMs": 1192,
+              "observedLcpMs": 1192,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 0,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 2018,
+              "observedTtfbMs": 1.0999999642372131,
+              "observedJourneyTransferBytes": 158930
+            },
+            "operations": [
+              {
+                "name": "focus-privacy-navigation",
+                "samples": 3,
+                "elapsedMedianMs": 1039.5535409990698,
+                "sameDocumentScriptMedianMs": 0.38900000000000046,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 5495,
+              "htmlEncodedBodyBytes": 4522,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 186.434,
+              "v8CompileDurationMs": 0.24899999999999997,
+              "fcpMs": 364,
+              "observedLcpMs": 364,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 0,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 1.300000011920929,
+              "observedJourneyTransferBytes": 5495
+            },
+            "operations": [
+              {
+                "name": "focus-privacy-navigation",
+                "samples": 3,
+                "elapsedMedianMs": 41.86441699974239,
+                "sameDocumentScriptMedianMs": 0.06599999999998274,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "pricing",
+      "control": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "53d5b99dfd3836b458f4463ce853ca8f5280e0ab4d1116f5b32722d4abe5bb4a",
+          "nativeHtmlSha256": "bad960a14a10cd0acd87fe8bfb5eb35319a04b65b792c116137bf8d867f950d0",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 561544,
+              "htmlEncodedBodyBytes": 5409,
+              "cssTransferBytes": 24452,
+              "javascriptTransferBytes": 402303,
+              "javascriptEncodedBodyBytesTransferred": 397803,
+              "scriptDurationMs": 256.967,
+              "v8CompileDurationMs": 0.673,
+              "fcpMs": 3156,
+              "observedLcpMs": 3156,
+              "initialReactRootCommitMs": 15.899999976158142,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 2,
+              "initialBrowserApiRequestCount": 2,
+              "serverJavascriptEncodedBytesIncludingOperations": 397803,
+              "observedTtfbMs": 1.399999976158142,
+              "observedJourneyTransferBytes": 561544
+            },
+            "operations": [
+              {
+                "name": "show-yearly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 1951.1722919996828,
+                "sameDocumentScriptMedianMs": 11.911999999999978,
+                "observedEventMaxMedianMs": 944,
+                "transferredResourceBytesMedian": 0
+              },
+              {
+                "name": "show-monthly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 1081.8851250000298,
+                "sameDocumentScriptMedianMs": 6.399999999999961,
+                "observedEventMaxMedianMs": 912,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 12897,
+              "htmlEncodedBodyBytes": 5409,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 234.16699999999997,
+              "v8CompileDurationMs": 1.026,
+              "fcpMs": 352,
+              "observedLcpMs": 352,
+              "initialReactRootCommitMs": 20.799999952316284,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 2,
+              "initialBrowserApiRequestCount": 2,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 1.5,
+              "observedJourneyTransferBytes": 12897
+            },
+            "operations": [
+              {
+                "name": "show-yearly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 1125.101124998182,
+                "sameDocumentScriptMedianMs": 20.89000000000002,
+                "observedEventMaxMedianMs": 88,
+                "transferredResourceBytesMedian": 0
+              },
+              {
+                "name": "show-monthly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 2060.721333000809,
+                "sameDocumentScriptMedianMs": 13.25599999999999,
+                "observedEventMaxMedianMs": 904,
+                "transferredResourceBytesMedian": 0
+              }
+            ]
+          }
+        ]
+      },
+      "native": {
+        "source": {
+          "revision": "18e9b39470e973e755e24c79ce91e3d0f07fa6ba",
+          "dirty": true,
+          "controlRevision": "dd9982fdcb7be1173eaa23b783dd111f2ac55e0c",
+          "controlSourcePatchSha256": "b7868c59a8691e316a54b939113142d2cf4f0b60c4fb7ffa9a4527e233507c2a",
+          "dependencyLockSha256": "cfff733c9cc9111ca5c9dba9d027afa3fb00084618fd43b1943a26edf0519212",
+          "fixtureSourceSha256": "43064a611629698fa0d628805f6087d3368d20edf4f6aa2b68b82b783df44ef1",
+          "pageReadinessInstrumentationSha256": "3f01915ecb7053b0721f4e4f90e5c26d7491beb6fd52a80c1f446175960a6412",
+          "controlHtmlSha256": "53d5b99dfd3836b458f4463ce853ca8f5280e0ab4d1116f5b32722d4abe5bb4a",
+          "nativeHtmlSha256": "bad960a14a10cd0acd87fe8bfb5eb35319a04b65b792c116137bf8d867f950d0",
+          "data": "Identical anonymous synthetic catalog/user API and gzip level 9 delivery. Control is the pre-public-migration source with page-commit instrumentation only, using the identical installed dependency lock. Native pricing uses the actual Node HTTP adapter plus same local API."
+        },
+        "summaries": [
+          {
+            "cache": "cold",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 157229,
+              "htmlEncodedBodyBytes": 2821,
+              "cssTransferBytes": 24551,
+              "javascriptTransferBytes": 2318,
+              "javascriptEncodedBodyBytesTransferred": 2018,
+              "scriptDurationMs": 182.611,
+              "v8CompileDurationMs": 0.13899999999999998,
+              "fcpMs": 1196,
+              "observedLcpMs": 1196,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 2,
+              "apiRequestCountIncludingOperations": 6,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 6054,
+              "observedTtfbMs": 8.699999988079071,
+              "observedJourneyTransferBytes": 467012
+            },
+            "operations": [
+              {
+                "name": "show-yearly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 4888.530541999266,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 154108
+              },
+              {
+                "name": "show-monthly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 4878.536334000528,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 154108
+              }
+            ]
+          },
+          {
+            "cache": "warm",
+            "samples": 3,
+            "medians": {
+              "observedHtmlAndResourceTransferBytes": 3794,
+              "htmlEncodedBodyBytes": 2821,
+              "cssTransferBytes": 0,
+              "javascriptTransferBytes": 0,
+              "javascriptEncodedBodyBytesTransferred": 0,
+              "scriptDurationMs": 172.059,
+              "v8CompileDurationMs": 0.103,
+              "fcpMs": 348,
+              "observedLcpMs": 348,
+              "initialReactRootCommitMs": null,
+              "longTaskCount": 1,
+              "apiRequestCountIncludingOperations": 6,
+              "initialBrowserApiRequestCount": 0,
+              "serverJavascriptEncodedBytesIncludingOperations": 0,
+              "observedTtfbMs": 7.900000035762787,
+              "observedJourneyTransferBytes": 11381
+            },
+            "operations": [
+              {
+                "name": "show-yearly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 565.6102920006961,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 673
+              },
+              {
+                "name": "show-monthly-pricing",
+                "samples": 3,
+                "elapsedMedianMs": 564.1772499997169,
+                "sameDocumentScriptMedianMs": null,
+                "observedEventMaxMedianMs": null,
+                "transferredResourceBytesMedian": 673
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

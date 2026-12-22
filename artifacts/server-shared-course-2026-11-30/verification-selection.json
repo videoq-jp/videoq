@@ -1,0 +1,36 @@
+{
+  "source": "05e6c874",
+  "implemented": [
+    "Original shared VideoItem markup extracted into a shared pure view; existing SPA still uses its original state/events",
+    "Server prepares selected/unselected rows with only IDs and original title/status markup",
+    "Anonymous JA/EN /share/:slug/_selection resource routes registered outside application layout",
+    "Selection response binds view nonce, request nonce, slug, courseId, videoId; sends native prepared media/heading/overview, not full course/video/transcript records",
+    "Each request authorizes via courses.shared; no session/profile/private video query",
+    "API-origin media retains share_slug; revoked or absent video recoverable404; outage503; admission statuses preserved"
+  ],
+  "checks": {
+    "targetedTests": 47,
+    "coverageFiles": 199,
+    "coverageTests": 2189,
+    "coverageLines": 96.06,
+    "coverageBranches": 86.81,
+    "webTypecheck": "passed",
+    "changedFileEslint": "passed",
+    "applicationAndRscBuild": "passed",
+    "nodeTests": 43,
+    "workerTests": 14,
+    "workerTodo": 1,
+    "existingJavascriptRegressionCaps": "all passed",
+    "initialGzipBytes": {
+      "sharedCourse": 559244,
+      "privateCourseDetailJa": 178920,
+      "privateCourseDetailEn": 177987
+    }
+  },
+  "limits": [
+    "Main shared route remains LegacyApp; new public resource not yet consumed by main viewer",
+    "Shared course final JS target remains false; no claimed reduction or browser fidelity for the new Server composition",
+    "Need public admission/visibility/selection lifetime, full original Server view and chat/QA islands",
+    "Full browser operations, revocation, account/language change, BFCache, real transfer/CPU measurements and remaining #1816 scope continue"
+  ]
+}

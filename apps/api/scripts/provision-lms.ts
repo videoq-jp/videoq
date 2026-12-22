@@ -1,6 +1,6 @@
 /** Operator-only initial connection. Reuses an existing VideoQ account. */
+import { provisionLmsInstallation, provisionLmsServiceInstallation, rotateLmsSyncToken } from '../src/integrations/lms-installation';
 import { open, readFile } from "node:fs/promises";
-import { provisionLmsInstallation, provisionLmsServiceInstallation, rotateLmsSyncToken } from "../src/repositories/lms-installation-repository";
 import type { Bindings } from "../src/types/bindings";
 
 const [command, inputFile, outputFile] = process.argv.slice(2);

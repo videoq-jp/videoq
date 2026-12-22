@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { ChatHistoryView } from './ChatHistoryView';
-import { citations, longAnswer, mathAnswer } from '../../../.storybook/fixtures/chat';
-import { englishAnswerData, englishQuestion, historyItem, mixedHistory } from '../../../.storybook/fixtures/chatHistory';
+import { citations, longAnswer, mathAnswer } from '@fixtures/chat';
+import { englishAnswerData, englishQuestion, historyItem, mixedHistory } from '@fixtures/chatHistory';
 
 const meta = {
   title: 'Chat/ChatHistoryView',
@@ -70,7 +70,8 @@ export const ExportingCsv: Story = {
   args: { isExportingHistoryCsv: true },
   play: async ({ canvas, userEvent, args }) => {
     const csv = canvas.getByRole('button', { name: 'CSV' });
-    const citation = canvas.getByRole('button', { name: `${citations[0].title} ${citations[0].start_time}` });
+    // Citations render inside the lazy-loaded MessageBody; wait until the Suspense fallback is replaced.
+    const citation = await canvas.findByRole('button', { name: `${citations[0].title} ${citations[0].start_time}` });
     await expect(csv).toBeDisabled();
     citation.focus();
     await userEvent.tab({ shift: true });
@@ -80,6 +81,8 @@ export const ExportingCsv: Story = {
 };
 export const KeyboardExportAndCitation: Story = {
   play: async ({ canvas, userEvent, args }) => {
+    // Citations render inside the lazy-loaded MessageBody; wait until the Suspense fallback is replaced.
+    await canvas.findByRole('button', { name: `${citations[0].title} ${citations[0].start_time}` });
     const csv = canvas.getByRole('button', { name: 'CSV' });
     csv.focus();
     await expect(csv).toHaveFocus();

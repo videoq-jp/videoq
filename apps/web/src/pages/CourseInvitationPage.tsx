@@ -1,14 +1,14 @@
 import { features } from "@/lib/deployment";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { appTrpcClient, trpc } from '@/lib/trpc';
 import { useAuthSession } from '@/lib/authSession';
 import { invalidateAfterCourseUpdate } from '@/lib/cacheInvalidation';
 import { Link, useI18nNavigate } from '@/lib/i18n';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { MessageAlert } from '@/components/common/MessageAlert';

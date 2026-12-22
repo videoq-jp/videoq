@@ -1,5 +1,7 @@
 /** Bounded, fixed-target disposable rehearsal driver. Never prints credentials. */
 import assert from 'node:assert/strict';
+import {cloudflareToken} from './cloudflare-token.mjs';
+import {signInFixture} from './sign-in.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -34,14 +36,11 @@ const job={type:'reindex_video_transcript',job_id:jobId,payload:{video_id:videoI
 const canonical=JSON.stringify({payload:job.payload,type:job.type});
 const workflowId=hash(job.job_id+'\n'+canonical);
 const privateSave=()=>workspace.write('private.json',JSON.stringify(state));
-function oauth() {
- if(process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN;
- const contents=readFileSync(process.env.HOME+'/Library/Preferences/.wrangler/config/default.toml','utf8');
- const token=contents.match(/^oauth_token\s*=\s*"([^"]+)"/m)?.[1];if(!token) throw Error('Cloudflare authentication missing');return token;
-}
+const token=cloudflareToken();
+
 async function cf(path,method='GET',body,allowMissing=false) {
  assert(path.startsWith('/accounts/'+account+'/'));
- const response=await fetch(cloudflareUrl(path),{method,redirect:'error',signal:AbortSignal.timeout(30000),headers:{authorization:'Bearer '+oauth(),'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const response=await fetch(cloudflareUrl(path),{method,redirect:'error',signal:AbortSignal.timeout(30000),headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const json=await response.json();if(allowMissing&&response.status===404)return {alreadyAbsent:true};if(!response.ok||json.success===false)throw Error('Cloudflare fixture operation failed: '+response.status+' '+JSON.stringify(json.errors?.map(e=>e.code).filter(Number.isSafeInteger)));return json.result;
 }
 async function sql(query,params=[]) {return (await cf(`/accounts/${account}/d1/database/${database}/query`,'POST',{sql:query,params}))[0];}
@@ -56,9 +55,8 @@ async function rpc(name,input,mutation=false,authenticated=true) {
  const json=await response.json();return {status:response.status,data:json.result?.data,error:json.error?.data?.code};
 }
 async function signIn() {
- const response=await fetch(applicationUrl('/api/auth/sign-in/email'),{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{origin,'content-type':'application/json'},body:JSON.stringify({email:'acceptance@example.test',password:state.password})});
- if(response.status!==200) {await response.body?.cancel();throw Error('Isolated sign in failed '+response.status);}
- state.cookie=response.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');privateSave();return {status:response.status,cookieFlags:response.headers.getSetCookie().every(value=>value.includes('HttpOnly'))};
+ const {cookie,...result}=await signInFixture({sql});
+ state.cookie=cookie;privateSave();return result;
 }
 const remoteDatabase=await cf(`/accounts/${account}/d1/database/${database}`);assert.equal(remoteDatabase.name,name);
 const wrangler=new URL('../../../../node_modules/.bin/wrangler',import.meta.url).pathname;
@@ -144,7 +142,7 @@ else if(command==='resume') {
  const reconciliationResponse=await app('/acceptance/reconcile','POST',{});assert.equal(reconciliationResponse.status,200);
  const reconciliation=await reconciliationResponse.json();
  for(const key of ['objectsEqual','vectorsEqual','postSnapshotMarkerLost','corruptionReverted']) assert.equal(reconciliation[key],true);
- const provenance=await releasePreflight.preflight(config,{CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:oauth()},fetch,{resume:true});
+ const provenance=await releasePreflight.preflight(config,{CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token},fetch,{resume:true});
  assert.equal(provenance.serving,true);assert.equal(provenance.dimensions,768);
  config.vars.MIGRATION_TRAFFIC_STATE='running';workspace.write('wrangler.json',JSON.stringify(config,null,2));const deployment=cli(['deploy']);workspace.write('resume.log',deployment);cli(['queues','resume-delivery',name]);
  result={reconciliation,provenance,queueResumed:true,workerVersion:deployment.match(/Current Version ID: ([a-f0-9-]+)/)?.[1],restoreToResumeMs:state.restoreStartedAt?Date.now()-state.restoreStartedAt:null};

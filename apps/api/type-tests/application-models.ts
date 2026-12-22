@@ -1,3 +1,5 @@
+import type { launchSchema } from '../src/shared/classroom-launch';
+import type { sessionRecord } from '../src/shared/lti-session-record';
 import type { ChatAnswer, ChatSource, VideoStatus, VideoSourceType } from '../src/application/models';
 import type { ChatAnswer as RpcChatAnswer, ChatSource as RpcChatSource } from '@videoq/trpc/chat';
 import type { VideoStatus as RpcVideoStatus, VideoSourceType as RpcVideoSourceType } from '@videoq/trpc';
@@ -19,7 +21,6 @@ export type TeachingTicketCompatibility = Assert<Equal<TeachingTicket, z.infer<t
 import type { AdminFlagsPatch } from '../src/domain/identity/admin';
 import type { RpcInputMap } from '@videoq/trpc';
 import type { LearningGrant, NativeLearningClaims } from '../src/domain/lms/native-learning';
-import type { sessionRecord } from '../src/features/lti/protocol';
 import type { nativeAssertionClaims } from '../src/features/lms/native-auth';
 export type AdminFlagsCompatibility = Assert<Equal<AdminFlagsPatch, Omit<RpcInputMap['admin.patchFlags'], 'id'>>>;
 export type LearningGrantCompatibility = Assert<Equal<LearningGrant, z.infer<typeof sessionRecord>>>;
@@ -35,7 +36,7 @@ import type { loginRecord } from '../src/features/lti/protocol';
 export type LoginRecordCompatibility = Assert<Equal<LtiLoginRecord, z.infer<typeof loginRecord>>>;
 
 import type { ClassroomConfig, ClassroomLaunch, ClassroomAccount, ClassroomMaterial } from '../src/application/classroom';
-import type { ClassroomConfig as Config, launchSchema, materialSchema } from '../src/features/classroom/config';
+import type { ClassroomConfig as Config, materialSchema } from '../src/features/classroom/config';
 import type { accountSchema } from '../src/features/classroom/oauth';
 export type ClassroomConfigCompatibility = Assert<Equal<ClassroomConfig, Config>>;
 export type ClassroomLaunchCompatibility = Assert<Equal<ClassroomLaunch, z.infer<typeof launchSchema>>>;

@@ -1,0 +1,56 @@
+{
+  "source": "2fa2149ea9ac85be576f10c3e6542899d57918de",
+  "scope": "Server-prepared original course video rows connected to selection, deferred feedback/membership writes and detached DND; main Server detail route still unconnected",
+  "checks": {
+    "focused": {
+      "files": 5,
+      "passed": 83
+    },
+    "immutableMainDomComparison": {
+      "source": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+      "statesPassed": 6,
+      "scope": "Original versus current legacy GroupVideoList including original row source; shared-list extraction",
+      "normalization": "Generated element IDs and DndDescribedBy numeric IDs only; initial mismatch was generated DND IDs, no product adjustment",
+      "temporaryReferenceModules": "removed after comparison"
+    },
+    "coverage": {
+      "files": 181,
+      "passed": 1998,
+      "lines": 95.78,
+      "branches": 86.26
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed for final production source; final test-only refinement covered by static and unit checks",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Prepared rows preserve original selected/status/title/remove/drag presentation",
+    "No drag or mutation module import before interaction",
+    "Original confirmation and cancellation precede deletion transport import",
+    "Removal events do not select rows, including disabled spinner wrapper",
+    "One confirmed deletion, retained newer media selection and actual Router revalidation",
+    "Failed removal retains selection and shows original error toast",
+    "Single-video desktop drag handle retained; members have selection without management controls",
+    "Mobile hides dragging and retains confirmed removal",
+    "Root admission check cancels confirmation and prevents writes",
+    "Actual deferred keyboard sensors bind div rows without replacing row/handle DOM and save full order",
+    "Leaving videos tab cancels input lifetime and rejects late module; returning clears loading state",
+    "Static Trash2 SVG matches original lucide component exactly"
+  ],
+  "notAcceptance": [
+    "Main course detail Server route and final detail Client/Flight closure",
+    "Library-add dialog/triggers supplied as prepared slots, not yet connected to their action controller",
+    "Other header management actions and original full chat/history",
+    "Actual API writes, physical mouse/touch drag or browser media/QA",
+    "Full browser fidelity/history/BFCache/CPU/transfer and remaining heavy routes"
+  ]
+}

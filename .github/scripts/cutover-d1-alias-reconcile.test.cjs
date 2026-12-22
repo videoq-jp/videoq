@@ -7,6 +7,7 @@ const sha=v=>createHash('sha256').update(v).digest('hex');
 function fixture(options={}){
  const run='a'.repeat(32),source=LEGACY_SOURCE,operatorSource='c'.repeat(40),version=randomUUID(),authVersion=randomUUID();
  const base={bindings:[{name:'DB',type:'d1',id:TARGET.databaseId},{name:'DEPLOYMENT_EDITION',type:'plain_text',text:'cloud'},{name:'PERSISTENCE_BACKEND',type:'plain_text',text:'d1'},{name:'MIGRATION_TRAFFIC_STATE',type:'plain_text',text:'paused'},{name:'SCENE_VECTORIZE_1536',type:'vectorize',index_name:TARGET.largeIndex},{name:'SCENE_VECTORIZE_768',type:'vectorize',index_name:TARGET.smallIndex},{name:'WORKER_INTERNAL_API_SECRET',type:'secret_text'},{name:'BETTER_AUTH_SECRET',type:'secret_text'},{name:'UNCHANGED',type:'plain_text',text:'preserve'}]};
+ if(options.previousKey)base.bindings.push({name:'WORKER_INTERNAL_API_SECRET_PREVIOUS',type:'secret_text'});
  const original={APP_PARAM_NAME:'/videoq/prod/app',DB_PARAM_NAME:'/videoq/prod/worker-db',UNCHANGED:'preserve'};
  const intended=['videoq-worker-prod','videoq-worker-search-prod','videoq-worker-account-prod'].map(name=>({name,revision:randomUUID(),codeSha256:'original-code',original:{...original},desired:desiredEnvironment(original)}));
  const profiles=intended.map(p=>({FunctionName:p.name,FunctionArn:'arn:aws:lambda:ap-northeast-1:257240362763:function:'+p.name,PackageType:'Image',State:'Active',LastUpdateStatus:'Successful',RevisionId:randomUUID(),CodeSha256:p.codeSha256,Environment:{Variables:structuredClone(p.desired)}}));
@@ -45,4 +46,7 @@ test('CLI verifies the new reviewed operator separately and refuses GitHub, bad 
  await assert.rejects(()=>main({args,env:{GITHUB_ACTIONS:'true'},verifySource:async()=>{checks++;}}));assert.equal(checks,0);
  await assert.rejects(()=>main({args,env:{},verifySource:async({source})=>{checks++;assert.equal(source,'c'.repeat(40));},execute:(_c,a)=>{assert.deepEqual(a,['merge-base','--is-ancestor',LEGACY_SOURCE,'c'.repeat(40)]);ancestry++;},aws:async()=>({Account:'wrong'})}),/FIXED_RECONCILIATION_ACCOUNT_REQUIRED/);
  assert.equal(checks,1);assert.equal(ancestry,1);
+});
+test('an optional rotation-only previous worker key binding does not block reconciliation',async()=>{
+ const f=fixture({previousKey:true});assert.deepEqual(await reconcileLegacyD1Alias(f.args),{reconciled:true,admissionPaused:true,productionSafe:false});assert.equal(f.writes,1);
 });

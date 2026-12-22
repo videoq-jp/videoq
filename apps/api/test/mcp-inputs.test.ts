@@ -4,14 +4,14 @@ import { getVideoMetadata, listVideosPage } from "../src/repositories/video-repo
 import { getCourseDetail, listCoursesPage } from "../src/repositories/course-repository";
 import { listTagsPage } from "../src/repositories/tag-repository";
 import { getCourseChatHistory } from "../src/repositories/chat-repository";
-import { addVideoToCourseOne } from "../src/features/membership/service";
+import { addVideoToCourseOne, removeVideoFromCourseOne } from "../src/features/membership/service";
 import { requestPresignedUpload } from "../src/features/videos/service";
 
 vi.mock("../src/repositories/video-repository", () => ({ getVideoMetadata: vi.fn(), listVideosPage: vi.fn() }));
 vi.mock("../src/repositories/course-repository", () => ({ getCourseDetail: vi.fn(), listCoursesPage: vi.fn() }));
 vi.mock("../src/repositories/tag-repository", () => ({ listTagsPage: vi.fn() }));
 vi.mock("../src/repositories/chat-repository", () => ({ getCourseChatHistory: vi.fn() }));
-vi.mock("../src/features/membership/service", () => ({ addVideoToCourseOne: vi.fn() }));
+vi.mock("../src/features/membership/service", () => ({ addVideoToCourseOne: vi.fn(), removeVideoFromCourseOne: vi.fn() }));
 vi.mock("../src/features/videos/service", () => ({ requestPresignedUpload: vi.fn() }));
 
 const context = { env: {} as never, userId: "user-1", canWrite: true };
@@ -36,6 +36,8 @@ describe("MCP numeric input boundaries", () => {
     for (const [name, args] of [
       ["get_video", { video_id: value }],
       ["add_video_to_course", { course_id: 7, video_id: value }],
+      ["remove_video_from_course", { course_id: 7, video_id: value }],
+      ["remove_video_from_course", { course_id: value, video_id: 7 }],
       ["request_video_upload", { ...upload, file_size: value }],
       ["list_videos", { limit: value }],
     ] as const) {
@@ -43,7 +45,7 @@ describe("MCP numeric input boundaries", () => {
         data: { status: 400, code: "VALIDATION_ERROR" },
       });
     }
-    for (const operation of [getVideoMetadata, addVideoToCourseOne, requestPresignedUpload, listVideosPage]) {
+    for (const operation of [getVideoMetadata, addVideoToCourseOne, removeVideoFromCourseOne, requestPresignedUpload, listVideosPage]) {
       expect(operation).not.toHaveBeenCalled();
     }
   });

@@ -16,6 +16,7 @@ __pycache__
 # Node / Frontend
 node_modules
 dist
+/apps/web/build/
 .wrangler
 
 # Test & analysis tools

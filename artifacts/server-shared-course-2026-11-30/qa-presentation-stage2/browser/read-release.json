@@ -1,0 +1,6 @@
+{
+  "id": "resize-read",
+  "phase": "released",
+  "owner": "member",
+  "procedure": "qa.list"
+}

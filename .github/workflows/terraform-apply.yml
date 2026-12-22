@@ -93,7 +93,7 @@ jobs:
             if (data.commit.sha !== context.sha) throw new Error('Main advanced; refusing a stale infrastructure apply.');
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_DEPLOY_ROLE_ARN }}
           role-session-name: videoq-terraform-apply
@@ -112,10 +112,15 @@ jobs:
       - name: Terraform init
         run: terraform init -input=false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      # Applies only a saved plan that passed the secret guard (#1974).
       - name: Terraform apply
         env:
           TF_VAR_operations_alert_email: ${{ secrets.OPERATIONS_ALERT_EMAIL }}
-        run: terraform apply -auto-approve -input=false
+        run: python scripts/terraform_preflight.py --apply
 
   terraform-dependency-apply:
     name: Terraform Apply (verified dependency update)
@@ -146,7 +151,7 @@ jobs:
             if (data.commit.sha !== context.sha) throw new Error('Main advanced; refusing a stale infrastructure apply.');
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_DEPLOY_ROLE_ARN }}
           role-session-name: videoq-terraform-apply
@@ -165,10 +170,15 @@ jobs:
       - name: Terraform init
         run: terraform init -lockfile=readonly -input=false
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      # Applies only a saved plan that passed the secret guard (#1974).
       - name: Terraform apply
         env:
           TF_VAR_operations_alert_email: ${{ secrets.OPERATIONS_ALERT_EMAIL }}
-        run: terraform apply -auto-approve -input=false
+        run: python scripts/terraform_preflight.py --apply
 
   preflight:
     name: Check Terraform changes before approval
@@ -197,7 +207,7 @@ jobs:
           terraform_version: 1.15.1
           terraform_wrapper: false
       - name: Configure read-only AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_PLAN_ROLE_ARN }}
           role-session-name: videoq-terraform-preflight

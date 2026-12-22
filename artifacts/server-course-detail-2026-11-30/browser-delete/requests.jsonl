@@ -1,0 +1,12 @@
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"delete","input":{"0":{"id":42}}}
+{"kind":"trpc","path":"/api/trpc/account.me,courses.list","input":"{\"1\":{\"limit\":24,\"cursor\":0}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/account.me,courses.list","input":"{\"1\":{\"limit\":24,\"cursor\":0}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}

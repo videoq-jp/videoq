@@ -7,7 +7,7 @@ import { chatAnswerText } from "@videoq/trpc/chat";
 import { describe, expect, it, vi } from "vitest";
 import type { SceneHit } from "../../src/repositories/vector-repository";
 import type { Bindings } from "../../src/types/bindings";
-import type { RagStreamChunk } from "../../src/lib/rag";
+import type { RagStreamChunk } from "../../src/features/chat/rag";
 
 /**
  * ReAct（createAgent / LangGraph）が Workers ランタイムで動くことの確認。
@@ -52,7 +52,7 @@ vi.mock("../../src/repositories/video-evidence-repository", () => ({
   getVideoEvidence: async () => null,
 }));
 
-const { runRag, streamRag } = await import("../../src/lib/rag");
+const { runRag, streamRag } = await import("../../src/features/chat/rag");
 
 const ENV = {
   OPENAI_API_KEY: "sk-test",

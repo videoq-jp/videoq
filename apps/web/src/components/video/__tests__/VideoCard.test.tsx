@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { VideoCard } from '../VideoCard'
+import { VideoCard } from '@/components/video/VideoCard'
 
 // Mock IntersectionObserver — immediately report elements as visible
 const mockIntersectionObserver = vi.fn()
@@ -26,6 +26,11 @@ vi.mock('@/lib/utils/video', async (importOriginal) => ({
   formatDate: vi.fn(() => '2024-01-15'),
 }))
 
+// The thumbnail <video> has no role or accessible name (TESTING.md exception).
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video> has no role or accessible name */
+const thumbnailVideo = (container: HTMLElement) => container.querySelector('video')
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+
 describe('VideoCard', () => {
   const mockVideo = {
     id: 1,
@@ -47,15 +52,14 @@ describe('VideoCard', () => {
   it('should render video with link when showLink is true', () => {
     render(<VideoCard video={mockVideo} showLink={true} />)
 
-    const link = screen.getByText('Test Video').closest('a')
-    expect(link).toHaveAttribute('href', '/videos/1')
+    expect(screen.getByRole('link', { name: /Test Video/ })).toHaveAttribute('href', '/videos/1')
   })
 
   it('should not render link when showLink is false', () => {
     render(<VideoCard video={mockVideo} showLink={false} />)
 
-    const link = screen.getByText('Test Video').closest('a')
-    expect(link).not.toBeInTheDocument()
+    expect(screen.getByText('Test Video')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('should call onClick when provided', () => {
@@ -88,10 +92,11 @@ describe('VideoCard', () => {
   })
 
   it('should apply custom className', () => {
-    const { container } = render(<VideoCard video={mockVideo} className="custom-class" />)
+    render(<VideoCard video={mockVideo} className="custom-class" />)
 
-    const card = container.querySelector('.custom-class')
-    expect(card).toBeInTheDocument()
+    // The class is the behavior under test (TESTING.md): the className prop must reach the card itself.
+    // eslint-disable-next-line testing-library/no-node-access -- the card has no role; its own marker attribute finds it
+    expect(screen.getByText('Test Video').closest('[data-video-card]')).toHaveClass('custom-class')
   })
 
   it('should render status and date', () => {
@@ -104,13 +109,12 @@ describe('VideoCard', () => {
   it('should play video on row mouse enter', () => {
     const { container } = render(<VideoCard video={mockVideo} />)
 
-    const video = container.querySelector('video')
+    const video = thumbnailVideo(container)
     expect(video).not.toBeNull()
     const playSpy = vi.spyOn(video!, 'play').mockResolvedValue(undefined)
-    const row = container.querySelector('.group')
-    expect(row).not.toBeNull()
 
-    fireEvent.mouseEnter(row!)
+    // Hover the way a user does: over the visible title, inside the row.
+    fireEvent.mouseEnter(screen.getByText('Test Video'))
 
     expect(playSpy).toHaveBeenCalled()
     playSpy.mockRestore()
@@ -119,17 +123,15 @@ describe('VideoCard', () => {
   it('should pause video and reset time on row mouse leave', () => {
     const { container } = render(<VideoCard video={mockVideo} />)
 
-    const video = container.querySelector('video')
+    const video = thumbnailVideo(container)
     expect(video).not.toBeNull()
     const pauseSpy = vi.spyOn(video!, 'pause').mockImplementation(() => {})
     Object.defineProperty(video!, 'currentTime', {
       writable: true,
       value: 0,
     })
-    const row = container.querySelector('.group')
-    expect(row).not.toBeNull()
 
-    fireEvent.mouseLeave(row!)
+    fireEvent.mouseLeave(screen.getByText('Test Video'))
 
     expect(pauseSpy).toHaveBeenCalled()
     expect(video!.currentTime).toBe(0)
@@ -139,14 +141,12 @@ describe('VideoCard', () => {
   it('should handle video play error gracefully', () => {
     const { container } = render(<VideoCard video={mockVideo} />)
 
-    const video = container.querySelector('video')
+    const video = thumbnailVideo(container)
     expect(video).not.toBeNull()
     const playSpy = vi.spyOn(video!, 'play').mockRejectedValue(new Error('Play failed'))
-    const row = container.querySelector('.group')
-    expect(row).not.toBeNull()
 
     expect(() => {
-      fireEvent.mouseEnter(row!)
+      fireEvent.mouseEnter(screen.getByText('Test Video'))
     }).not.toThrow()
 
     playSpy.mockRestore()

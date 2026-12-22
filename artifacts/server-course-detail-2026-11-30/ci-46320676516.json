@@ -1,0 +1,167 @@
+{
+  "headSha": "68a6eb3c90841d6ec60aaf7861a3ab00cabb4601",
+  "conclusion": "success",
+  "status": "completed",
+  "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516",
+  "scope": "Prior learning/QA source, excludes later membership changes",
+  "actualCheckout": "a1f4b6f2385bd01e3755f33758570dcaac38aabc",
+  "sourceAndCheckoutTree": "da4e337eadd386a0b2c74744d43f446849bc82b9",
+  "treeVerifiedBy": "Local source git tree and GitHub checkout commit tree; checkout SHA and test counts from job log",
+  "storybook": {
+    "job": 141527877634,
+    "filesPassed": 66,
+    "testsPassed": 866
+  },
+  "jobs": [
+    {
+      "name": "Supply Chain Security",
+      "databaseId": 141527827195,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527827195"
+    },
+    {
+      "name": "delivery-regression / Deployed consumers and browser CORS",
+      "databaseId": 141527827395,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527827395"
+    },
+    {
+      "name": "Deployment Security Tests",
+      "databaseId": 141527827493,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527827493"
+    },
+    {
+      "name": "Detect Changes",
+      "databaseId": 141527827509,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527827509"
+    },
+    {
+      "name": "whisper-candidate-dispatch",
+      "databaseId": 141527828476,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527828476"
+    },
+    {
+      "name": "whisper-candidate-publish",
+      "databaseId": 141527828569,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527828569"
+    },
+    {
+      "name": "Frontend Lint & Type Check",
+      "databaseId": 141527877525,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877525"
+    },
+    {
+      "name": "Frontend Tests",
+      "databaseId": 141527877530,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877530"
+    },
+    {
+      "name": "Frontend Storybook",
+      "databaseId": 141527877634,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877634"
+    },
+    {
+      "name": "Frontend Build",
+      "databaseId": 141527877641,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877641"
+    },
+    {
+      "name": "Documentation Build",
+      "databaseId": 141527877655,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877655"
+    },
+    {
+      "name": "Container Validation",
+      "databaseId": 141527877963,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877963"
+    },
+    {
+      "name": "Terraform Plan",
+      "databaseId": 141527877964,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527877964"
+    },
+    {
+      "name": "Local Inference Basic Checks",
+      "databaseId": 141527878591,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527878591"
+    },
+    {
+      "name": "Moodle installed acceptance",
+      "databaseId": 141527878644,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527878644"
+    },
+    {
+      "name": "Worker hashlib backport (native AMD64)",
+      "databaseId": 141527878814,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527878814"
+    },
+    {
+      "name": "On-prem Validation",
+      "databaseId": 141527878830,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527878830"
+    },
+    {
+      "name": "Worker Python",
+      "databaseId": 141527878950,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527878950"
+    },
+    {
+      "name": "container-checks",
+      "databaseId": 141527878953,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527878953"
+    },
+    {
+      "name": "Hono (apps/api)",
+      "databaseId": 141527879018,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527879018"
+    },
+    {
+      "name": "lab-gitops",
+      "databaseId": 141527879340,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527879340"
+    },
+    {
+      "name": "operations-fixture",
+      "databaseId": 141527879366,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527879366"
+    },
+    {
+      "name": "terraform-checks",
+      "databaseId": 141527879665,
+      "conclusion": "skipped",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141527879665"
+    },
+    {
+      "name": "Frontend Coverage",
+      "databaseId": 141528477173,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141528477173"
+    },
+    {
+      "name": "CI Success",
+      "databaseId": 141528930695,
+      "conclusion": "success",
+      "url": "https://github.com/videoq-jp/videoq/actions/runs/46320676516/job/141528930695"
+    }
+  ]
+}

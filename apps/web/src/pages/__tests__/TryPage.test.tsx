@@ -1,9 +1,11 @@
+import { courseFixture, courseVideoFixture } from '@test/fixtures'
+import { trpcMock } from '@test/trpc'
 import { render, screen } from '@testing-library/react'
 import { PUBLIC_DEMO_SHARE_SLUG } from '@videoq/trpc/public-demo'
 import { startLandingVisit, trackLandingEvent } from '@/lib/landingAnalytics'
-import TryPage from '../TryPage'
+import TryPage from '@/pages/TryPage'
 
-const getSharedCourse = vi.fn()
+const getSharedCourse = trpcMock('courses.shared')
 
 vi.mock('@/lib/landingAnalytics', () => ({ startLandingVisit: vi.fn(), trackLandingEvent: vi.fn() }))
 
@@ -26,10 +28,10 @@ describe('TryPage', () => {
     vi.clearAllMocks()
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     globalThis.__setTrpcHandler('courses.shared', getSharedCourse)
-    getSharedCourse.mockResolvedValue({
+    getSharedCourse.mockResolvedValue(courseFixture({
       id: 1, name: 'Sample', description: '',
-      videos: [{ id: 1, title: 'Lesson', description: '', status: 'completed', file: 'a.mp4', source_type: 'uploaded', order: 0 }],
-    })
+      videos: [courseVideoFixture({ id: 1, title: 'Lesson', description: '', status: 'completed', file: 'a.mp4', source_type: 'uploaded', order: 0 })],
+    }))
   })
 
   it('keeps the explanation and sample questions visible while the course loads', () => {
@@ -39,6 +41,8 @@ describe('TryPage', () => {
     expect(screen.getByText('tryDemo.intro')).toBeInTheDocument()
     expect(screen.getByText('tryDemo.questions.derivative')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'tryDemo.signup' })).toHaveAttribute('href', '/signup')
+    expect(screen.getByText('tryDemo.ownLecture')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'tryDemo.pricing', hidden: true })).toHaveAttribute('href', '/pricing')
     expect(screen.queryByTestId('chat-panel')).not.toBeInTheDocument()
   })
 
@@ -54,6 +58,12 @@ describe('TryPage', () => {
     expect(screen.queryByText('courseSharing.quotaAndHistory')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'tryDemo.signup' })).toHaveAttribute('href', '/signup')
     expect(startLandingVisit).toHaveBeenCalled()
+  })
+
+  it('preserves the existing signup event', () => {
+    render(<TryPage />)
+    screen.getByRole('link', { name: 'tryDemo.signup' }).click()
+    expect(trackLandingEvent).toHaveBeenCalledWith('signup_click', 'header')
   })
 
   it('counts citation playback as a demo event', async () => {

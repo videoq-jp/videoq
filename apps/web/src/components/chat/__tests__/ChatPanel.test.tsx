@@ -1,5 +1,8 @@
+import { expectConsoleError } from '@test/console'
+import { StrictMode } from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
-import { ChatPanel } from '../ChatPanel'
+import { ChatPanel } from '@/components/chat/ChatPanel'
+import { loadMessageBody } from '@/components/chat/loadMessageBody'
 import { apiClient } from '@/lib/api'
 
 const chatTrpcMocks = vi.hoisted(() => ({
@@ -46,6 +49,8 @@ async function sendMessage(input: HTMLElement, message: string) {
 }
 
 describe('ChatPanel', () => {
+  // Load the on-demand Markdown renderer up front so answers render synchronously.
+  beforeAll(() => loadMessageBody())
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -57,6 +62,39 @@ describe('ChatPanel', () => {
     ;(apiClient.chatStream as any).mockImplementation(
       makeStreamMock({ content: 'Test response', chat_log_id: 1, feedback: null }),
     )
+  })
+
+  it('retains the original composer draft and disables the panel during admission', async () => {
+    const { rerender, container } = render(<ChatPanel courseId={7} />)
+    const input = screen.getByLabelText('chat.placeholder')
+    fireEvent.change(input, { target: { value: 'Unsent draft' } })
+    rerender(<ChatPanel courseId={7} admitted={false} />)
+    expect(input).toBeDisabled()
+    expect(input).toHaveValue('Unsent draft')
+    // eslint-disable-next-line no-restricted-syntax -- the frame wrapper has no role; only its `inert` attribute is under test
+    expect(container.querySelector('[data-chat-frame]')).toHaveAttribute('inert')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(apiClient.chatStream).not.toHaveBeenCalled()
+    expect(screen.getByRole('tab', { name: 'chat.history' })).toBeDisabled()
+    rerender(<ChatPanel courseId={7} />)
+    expect(screen.getByLabelText('chat.placeholder')).toBe(input)
+    expect(input).toBeEnabled()
+    expect(input).toHaveValue('Unsent draft')
+    // eslint-disable-next-line no-restricted-syntax -- same wrapper as above
+    expect(container.querySelector('[data-chat-frame]')).not.toHaveAttribute('inert')
+    await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+    await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1))
+  })
+
+  it('accepts a prepared send exactly once even when the request props rerender', async () => {
+    const accepted = vi.fn()
+    const initialSend = { id: 'prepared-request', question: 'Prepared question' }
+    const root = render(<StrictMode><ChatPanel courseId={7} initialInput="Prepared question" initialSend={initialSend} onInitialSendAccepted={accepted} /></StrictMode>)
+    await waitFor(() => expect(apiClient.chatStream).toHaveBeenCalledTimes(1))
+    root.rerender(<StrictMode><ChatPanel courseId={7} initialSend={{ ...initialSend }} onInitialSendAccepted={accepted} /></StrictMode>)
+    await act(async () => {})
+    expect(apiClient.chatStream).toHaveBeenCalledTimes(1)
+    expect(accepted).toHaveBeenCalledExactlyOnceWith('prepared-request')
   })
 
   it('should render greeting message', () => {
@@ -416,19 +454,15 @@ describe('ChatPanel', () => {
       expect(screen.getByText('Response')).toBeInTheDocument()
     })
 
-    const thumbsDownButtons = screen.getAllByRole('button').filter(
-      btn => btn.querySelector('[class*="lucide-thumbs-down"]')
-    )
+    const thumbsDownButton = screen.getByRole('button', { name: 'chat.feedbackBad' })
 
-    if (thumbsDownButtons.length > 0) {
-      await act(async () => {
-        fireEvent.click(thumbsDownButtons[0])
-      })
+    await act(async () => {
+      fireEvent.click(thumbsDownButton)
+    })
 
-      await waitFor(() => {
-        expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: 'bad' })
-      })
-    }
+    await waitFor(() => {
+      expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: 'bad' })
+    })
   })
 
   it('should toggle feedback when clicking same button', async () => {
@@ -452,19 +486,15 @@ describe('ChatPanel', () => {
       expect(screen.getByText('Response')).toBeInTheDocument()
     })
 
-    const thumbsUpButtons = screen.getAllByRole('button').filter(
-      btn => btn.querySelector('[class*="lucide-thumbs-up"]')
-    )
+    const thumbsUpButton = screen.getByRole('button', { name: 'chat.feedbackGood' })
 
-    if (thumbsUpButtons.length > 0) {
-      await act(async () => {
-        fireEvent.click(thumbsUpButtons[0])
-      })
+    await act(async () => {
+      fireEvent.click(thumbsUpButton)
+    })
 
-      await waitFor(() => {
-        expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: null })
-      })
-    }
+    await waitFor(() => {
+      expect(chatTrpcMocks.feedback).toHaveBeenCalledWith({ chatLogId: 1, feedback: null })
+    })
   })
 
   it('keeps each answer disabled until its own feedback save completes', async () => {
@@ -613,7 +643,7 @@ describe('ChatPanel', () => {
     }
 
     await waitFor(() => {
-      expect(apiClient.exportChatHistoryCsv).toHaveBeenCalledWith(1)
+      expect(apiClient.exportChatHistoryCsv).toHaveBeenCalledWith(1, expect.any(AbortSignal))
     })
   })
 
@@ -700,6 +730,7 @@ describe('ChatPanel', () => {
   })
 
   it('should display error message when chat fails', async () => {
+    expectConsoleError()
     ;(apiClient.chatStream as any).mockImplementation(async function* () {
       throw new Error('Chat failed')
       yield // make it a generator
@@ -821,19 +852,15 @@ describe('ChatPanel', () => {
       expect(screen.getByText('Response')).toBeInTheDocument()
     })
 
-    const thumbsUpButtons = screen.getAllByRole('button').filter(
-      btn => btn.querySelector('[class*="lucide-thumbs-up"]')
-    )
+    const thumbsUpButton = screen.getByRole('button', { name: 'chat.feedbackGood' })
 
-    if (thumbsUpButtons.length > 0) {
-      await act(async () => {
-        fireEvent.click(thumbsUpButtons[0])
-      })
+    await act(async () => {
+      fireEvent.click(thumbsUpButton)
+    })
 
-      await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to update feedback', expect.any(Error))
-      })
-    }
+    await waitFor(() => {
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to update feedback', expect.any(Error))
+    })
 
     consoleErrorSpy.mockRestore()
   })

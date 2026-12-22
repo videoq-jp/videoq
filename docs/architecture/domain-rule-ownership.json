@@ -393,7 +393,7 @@
             "nativeSessionMatches"
           ],
           "consumers": [
-            "apps/api/src/features/lms/native-session-policy.ts"
+            "apps/api/src/application/native-session-policy.ts"
           ]
         }
       ],

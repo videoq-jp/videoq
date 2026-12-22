@@ -1,14 +1,14 @@
 import { createParser } from 'eventsource-parser';
-import { createChatStreamAdmission } from '../application/chat-stream-admission';
-import { uploadPreparedFile } from '../application/file-upload';
+import { createChatStreamAdmission } from '@/application/chat-stream-admission';
+import { uploadPreparedFile } from '@/application/file-upload';
 import { authClient } from './auth-client';
+import { notifySession, SESSION_CHANGING_EVENT, SESSION_CHECK_EVENT } from './session-events';
 import { getSafeNextPath } from './authRedirect';
 import { trackLandingEvent } from './landingAnalytics';
 import { API_URL } from './apiConfig';
 import { ApiError } from './api-error';
+import { reportServicePause } from './servicePause';
 import { createAppTrpcClient, TRPC_UNAUTHORIZED_EVENT } from './trpc';
-import { videoSchema } from '@videoq/trpc/schema';
-import { chatStreamEventSchema } from '@videoq/trpc/chat';
 import { MULTIPART_UPLOAD_THRESHOLD, videoUploadContentType } from '@videoq/domain/video-upload';
 import { uploadMultipartFile } from './multipartUpload';
 import i18n from '@/i18n/config';
@@ -19,12 +19,7 @@ import type {
   EmailChangeRequest,
   IntegrationApiKeyCreateRequest,
   IntegrationApiKeyCreateResponse,
-  LoginRequest,
-  PasswordResetConfirmRequest,
-  PasswordResetRequest,
-  SignupRequest,
   UsernameChangeRequest,
-  VerifyEmailRequest,
   Video,
   VideoUploadRequest,
 } from './api-types';
@@ -44,6 +39,10 @@ export interface ApiClientOptions {
   baseUrl?: string;
   fetchFn?: ApiFetch;
   onUnauthorized?: () => void | Promise<void>;
+  /** Direct storage upload (presigned PUT). Defaults to VITE_USE_S3_STORAGE. */
+  useS3?: boolean;
+  /** Factory for the XHR used by presigned PUT uploads (injectable for tests). */
+  createXhr?: () => XMLHttpRequest;
 }
 
 /** Strip trailing slashes from API paths (except root). Preserves query strings. */
@@ -64,12 +63,16 @@ export function apiPath(path: string): string {
 export class ApiClient {
   private baseUrl: string;
   private fetchFn: ApiFetch;
+  private useS3: boolean;
+  private createXhr: () => XMLHttpRequest;
   private onUnauthorized?: () => void | Promise<void>;
   private rpc: ReturnType<typeof createAppTrpcClient>;
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? API_URL).replace(/\/+$/, '');
     this.fetchFn = options.fetchFn ?? defaultFetch;
+    this.useS3 = options.useS3 ?? USE_S3_STORAGE;
+    this.createXhr = options.createXhr ?? (() => new XMLHttpRequest());
     this.onUnauthorized = options.onUnauthorized;
     this.rpc = createAppTrpcClient({
       baseUrl: this.baseUrl,
@@ -83,8 +86,14 @@ export class ApiClient {
   }
 
   async logout(): Promise<void> {
-    const { error } = await authClient.signOut();
-    if (error) throw new ApiError(error.message || 'Logout failed', error.code || 'LOGOUT_FAILED');
+    notifySession(SESSION_CHANGING_EVENT);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw new ApiError(error.message || 'Logout failed', error.code || 'LOGOUT_FAILED');
+    } catch (error) {
+      notifySession(SESSION_CHECK_EVENT);
+      throw error;
+    }
   }
 
   private async notifyUnauthorized(): Promise<void> {
@@ -102,6 +111,7 @@ export class ApiClient {
   }
 
   private async handleError(response: Response): Promise<never> {
+    await reportServicePause(response);
     const errorData = (await response.json().catch(() => ({
       detail: response.statusText,
     }))) as unknown;
@@ -133,33 +143,31 @@ export class ApiClient {
 
   private async handleAuthError(): Promise<never> {
     await this.notifyUnauthorized();
-    throw new Error("Authentication failed");
+    throw new ApiError('Authentication failed', 'UNAUTHORIZED');
   }
 
-  async signup(data: SignupRequest): Promise<void> {
-    const localePrefix = /^\/en(?:\/|$)/.test(window.location.pathname) ? '/en' : '';
-    const nextPath = getSafeNextPath(data.callbackURL ?? null) ?? `${localePrefix}/`;
-    const { error } = await authClient.signUp.email({
-      email: data.email,
-      password: data.password,
-      name: data.username,
-      username: data.username,
-      callbackURL: `${localePrefix}/signup/verified?next=${encodeURIComponent(nextPath)}`,
-    });
-    if (error) throw new ApiError(error.message || 'Signup failed', error.code || 'SIGNUP_FAILED');
-  }
-
-  async verifyEmail(data: VerifyEmailRequest): Promise<void> {
-    const { error } = await authClient.verifyEmail({ query: { token: data.token } });
-    if (error) throw new ApiError(error.message || 'Verification failed', error.code || 'VERIFY_FAILED');
-  }
-
-  async login(data: LoginRequest): Promise<void> {
-    const { error } = await authClient.signIn.username({
-      username: data.username,
-      password: data.password,
-    });
+  async login(data: { username: string; password: string }): Promise<void> {
+    const { error } = await authClient.signIn.username(data);
     if (error) throw new ApiError(error.message || 'Login failed', error.code || 'LOGIN_FAILED');
+    await authClient.getSession();
+  }
+
+  async confirmPasswordReset(data: { token: string; new_password: string }): Promise<void> {
+    const { error } = await authClient.resetPassword({ token: data.token, newPassword: data.new_password });
+    if (error) throw new ApiError(error.message || 'Reset failed', error.code || 'RESET_FAILED');
+  }
+
+  async requestMagicLink(data: { email: string; callbackURL?: string }): Promise<void> {
+    const localePrefix = /^\/en(?:\/|$)/.test(window.location.pathname) ? '/en' : '';
+    const next = getSafeNextPath(data.callbackURL ?? null) ?? `${localePrefix}/`;
+    const { error } = await authClient.signIn.magicLink({
+      email: data.email,
+      callbackURL: new URL(next, window.location.origin).href,
+      newUserCallbackURL: `${window.location.origin}${localePrefix}/signup/verified?next=${encodeURIComponent(next)}`,
+      errorCallbackURL: `${window.location.origin}${localePrefix}/login?next=${encodeURIComponent(next)}`,
+    });
+    if (error) throw new ApiError(error.message || 'Request failed', error.code || 'MAGIC_LINK_FAILED');
+    trackLandingEvent('email_auth_started');
   }
 
   /** Redirects to Google OAuth via Better Auth (`signIn.social`). */
@@ -177,22 +185,6 @@ export class ApiClient {
     if (error) {
       throw new ApiError(error.message || 'Google sign-in failed', error.code || 'GOOGLE_SIGN_IN_FAILED');
     }
-  }
-
-  async requestPasswordReset(data: PasswordResetRequest): Promise<void> {
-    const { error } = await authClient.requestPasswordReset({
-      email: data.email,
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) throw new ApiError(error.message || 'Request failed', error.code || 'RESET_FAILED');
-  }
-
-  async confirmPasswordReset(data: PasswordResetConfirmRequest): Promise<void> {
-    const { error } = await authClient.resetPassword({
-      token: data.token,
-      newPassword: data.new_password,
-    });
-    if (error) throw new ApiError(error.message || 'Reset failed', error.code || 'RESET_FAILED');
   }
 
   async requestEmailChange(data: EmailChangeRequest): Promise<void> {
@@ -270,6 +262,7 @@ export class ApiClient {
   }
 
   async *chatStream(data: ChatRequest, signal?: AbortSignal): AsyncGenerator<ChatStreamEvent> {
+    const { chatStreamEventSchema } = await import('@videoq/trpc/chat');
     const { share_slug, ...bodyData } = data;
     const params = new URLSearchParams();
     params.set('tool_progress', '1');
@@ -341,23 +334,28 @@ export class ApiClient {
     }
   }
 
-  async exportChatHistoryCsv(courseId: number): Promise<void> {
+  async exportChatHistoryCsv(courseId: number, signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     const url = this.buildUrl(`/chat/courses/${courseId}/history.csv`);
 
     const response = await this.fetchFn(url, {
       method: 'GET',
       credentials: 'include',
+      ...(signal ? { signal } : {}),
     });
+    signal?.throwIfAborted();
     if (response.status === 401) {
       await this.handleAuthError();
     }
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(text || `Failed to export CSV: ${response.statusText}`);
+      // The body may be an edge/proxy HTML page; never surface it as a message.
+      await response.body?.cancel().catch(() => {});
+      throw new ApiError(`Failed to export CSV (HTTP ${response.status})`, 'CHAT_HISTORY_EXPORT_FAILED');
     }
 
     const blob = await response.blob();
+    signal?.throwIfAborted();
     const disposition = response.headers.get('Content-Disposition') || '';
     const match = disposition.match(/filename="?([^";]+)"?/i);
     const filename = match?.[1] || `chat_history_course_${courseId}.csv`;
@@ -381,7 +379,7 @@ export class ApiClient {
     onProgress?: (percent: number) => void,
   ): Promise<void> {
     return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
+      const xhr = this.createXhr();
       xhr.open('PUT', url);
       xhr.setRequestHeader('Content-Type', contentType);
 
@@ -414,7 +412,7 @@ export class ApiClient {
   ): Promise<Video> {
     const contentType = videoUploadContentType(data.file);
     if (!contentType) throw new ApiError('Invalid video file type', 'INVALID_FILE_TYPE');
-    if (USE_S3_STORAGE) {
+    if (this.useS3) {
       return uploadPreparedFile({
         request: async () => {
           const { video, upload_url, multipart } = await this.rpc.videos.requestUpload.mutate({
@@ -451,6 +449,8 @@ export class ApiClient {
     });
     if (response.status === 401) await this.handleAuthError();
     if (!response.ok) await this.handleError(response);
+    // Upload response validation is only needed after the upload completes.
+    const { videoSchema } = await import('@videoq/trpc/schema');
     return videoSchema.parse(await response.json());
   }
 

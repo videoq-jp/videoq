@@ -1,0 +1,20 @@
+{
+  "runtime": "fresh local workerd asset manifest",
+  "englishDesktop": {
+    "nativePlayback": true,
+    "videoTimeAdvanced": true,
+    "horizontalOverflow": false,
+    "scriptCount": 1,
+    "observedEncodedJavascriptBytes": 2010,
+    "allLocalCssAndJavascriptStatus": 200
+  },
+  "japaneseMobile": {
+    "locale": "ja",
+    "width": 390,
+    "overflow": false,
+    "quotas": "動画の文字起こし\n月 45 分\nAIアシスタントの回答\n月 30 回\n動画の保存容量\n1 GB\n月間アップロード\n2 GB",
+    "controls": true
+  },
+  "scriptDisabledNativePointerDisclosure": true,
+  "nativeKeyboardDisclosure": true
+}

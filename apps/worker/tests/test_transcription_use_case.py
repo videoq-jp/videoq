@@ -88,3 +88,17 @@ def test_segmented_upload_delegates_without_inline_provider_or_save():
     deps.begin.assert_not_called()
     deps.transcribe.assert_not_called()
     deps.finish.assert_not_called()
+
+@pytest.mark.parametrize('retryable', [False, True])
+def test_youtube_provider_failures_save_safe_code_in_postgres_lifecycle(retryable):
+    from worker_python.domain.youtube_failure import YoutubeTranscriptionError
+    failure = YoutubeTranscriptionError('YOUTUBE_PROVIDER_UNAVAILABLE' if retryable else 'YOUTUBE_AUTH_FAILED',
+                                        'Provider status without private details', retryable=retryable)
+    deps = dependencies(transcribe=Mock(side_effect=failure), finish=Mock(return_value='error'))
+    if retryable:
+        with pytest.raises(TranscriptionExecutionFailedError):
+            execute_transcription(42, deps)
+    else:
+        execute_transcription(42, deps)
+    assert deps.finish.call_args.args[1:] == (None, failure.code)
+    deps.handoff.assert_not_called()

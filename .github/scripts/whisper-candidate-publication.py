@@ -9,26 +9,26 @@ import subprocess
 
 REPOSITORY = 'videoq-jp/videoq'
 PACKAGE = 'ghcr.io/videoq-jp/videoq-whispercpp-candidate'
-RUN = 46150445031
-HEAD = '5101d2adb949ee2ef1d88faa1c3af13030d957da'
-SOURCE = '4646c50a3bbaa2c38838a20997e9c6d403d3c9a0'
+RUN = 48172494459
+HEAD = '164d34a2850a8b9fd6cbc04a7e1941c310c540b7'
+SOURCE = '571d9c1214b769a2785e1849f6b0d333c50cbcd6'
 ATTEMPT = 1
-CANDIDATES = {'amd64': {'artifact': 15265287879,
-           'archiveDigest': 'sha256:9e34747b3f89e6951d7529e12930c31b967e9764a53a63a8b4f5bdab6c58ec94',
-           'manifest': 'sha256:fdded4d2d5fd197af632738eb8b9d7ffcd621a806173966d4c90abe9e25112c4',
+CANDIDATES = {'amd64': {'artifact': 16223671138,
+           'archiveDigest': 'sha256:37170ed96a2bcc1384a5388804716d5e6aeb7be16dda8f3e80d6113c0dca4669',
+           'manifest': 'sha256:c9ef2adfd412d79efeb4727437be50ee0811fb24552ae45114ef29f449782ab8',
            'upstream': 'ghcr.io/ggml-org/whisper.cpp@sha256:0b39b82d8febd2708a5abd2e3d8d373620604d558922f2cf921b7f4c365e6c73',
-           'evidenceHashes': {'identity.json': '8e921dc0a2bb3890cff50135d4306319f42cd0ed24efd17e916bae914482e692',
-                              'runtime-receipt.json': '5c94812adb40f6aafbb25da24166098dc541ce7c4f6f1181190731bbf92dcffe',
-                              'security.json.syft.json': '0788477145c23853c5dbde03a3f618aa26901f16fae679e8651fe690bb2186d9',
-                              'security.json.grype.json': '520f74ec28c5300dd98037b42681fb09a5b53ab34fbf958f61a0481c7001cc0a'}},
- 'arm64': {'artifact': 15265746867,
-           'archiveDigest': 'sha256:d17b98b4781397e62ac8cbc30d3e07fe664f49ce62eca837565740a94a416324',
-           'manifest': 'sha256:c4bc8f62d0e07241b8a5f15d00e111836bae240fd4ee4bd54930b14f0d81a27b',
+           'evidenceHashes': {'identity.json': 'abde3e998c0b84da8b0ba13bdf60631158f4ff74541fae452fbbe9d72dad4c53',
+                              'runtime-receipt.json': '080b115cdc02e5bc5ee6556ec370a5e763c11b9d427a908bb4e6b2e8986d7519',
+                              'security.json.syft.json': '588688d0c7ee43b3129817ba69bb2933a5f7d893479dfdbad08d0996e26b10f7',
+                              'security.json.grype.json': 'e30826201ac895b7522c3558754298c005a09227b6e1876062622f44c03c263e'}},
+ 'arm64': {'artifact': 16222218787,
+           'archiveDigest': 'sha256:ad0be7cf2b7838e61b242a7e715a7e422759a69f1b239d1e6b6a940f53cf888e',
+           'manifest': 'sha256:3ebe77bebd847a344a4582fd9864546aa0dd6839ac3b4e3272e8c3d8d236ccfe',
            'upstream': 'ghcr.io/ggml-org/whisper.cpp@sha256:f0fed3d3d54565cb37d2995fcaa28ca09a5c9f3ffb7fada2d790099af2bfeee0',
-           'evidenceHashes': {'identity.json': 'c8e41c3de814e5c202b7265878bc87a191b9331d899e80fb736dec2f8141935c',
-                              'runtime-receipt.json': '98e255f5fcd09b11a71ae09fed929863ff71062ed041184c3257ca0365203869',
-                              'security.json.syft.json': '785dbeb29f95525282b7809eee97c0312fe7a2cb2c5926a1d275fe4eb8335326',
-                              'security.json.grype.json': '5cdd8ab89738ca40b27890596df5fef6d79672c04c379d728e7fbdd2fea44b09'}}}
+           'evidenceHashes': {'identity.json': '836c65e8def3a21ff6c65f053efb156673c675c8fc94b410ca3636df991b8cbd',
+                              'runtime-receipt.json': '162549cf5efe8b4f531e0df74db022e71faefc422aa7e245da9574f763a14a39',
+                              'security.json.syft.json': '2f05fdf5e3e41454ea7a1784a4d92c1acc2aebda4635a3f8c8acc47d53eb9e59',
+                              'security.json.grype.json': '0b442d8192621104624286a8329a6e5abc493c8540dbc9ba12cb43a1523d8e64'}}}
 spec = importlib.util.spec_from_file_location('oci_identity', Path(__file__).with_name('whisper-candidate-artifact.py'))
 oci = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oci)

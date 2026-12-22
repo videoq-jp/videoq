@@ -1,0 +1,2 @@
+npm notice run videoq@0.0.0 npx
+npm notice run 'eslint' src/rsc/SharedCourseLearningQa.integration.test.tsx

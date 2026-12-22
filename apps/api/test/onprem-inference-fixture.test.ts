@@ -14,7 +14,7 @@ vi.mock('../src/repositories/vector-repository', () => ({
 }));
 vi.mock('../src/repositories/course-repository', () => ({ getCourseInfo: vi.fn() }));
 vi.mock('../src/repositories/video-evidence-repository', () => ({ getVideoEvidence: vi.fn() }));
-const { runRag, streamRag } = await import('../src/lib/rag');
+const { runRag, streamRag } = await import('../src/features/chat/rag');
 let server: Server;
 let baseUrl: string;
 beforeAll(async () => {

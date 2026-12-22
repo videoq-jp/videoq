@@ -4,6 +4,7 @@ import type { VideoEvidence } from '../../persistence/contracts/video-evidence-r
 import type { SceneHit } from '../../persistence/contracts/scene-search';
 import { transcriptQuality } from '@videoq/domain/transcript-quality';
 import { formatEvidenceTime, MAX_FOCUS_INTERVAL_SECONDS, transcriptWindow, transcriptTimeline } from '../../domain/conversation/video-evidence';
+import { checkVisualNumbersAgainstTranscript } from '../../domain/media/visual-transcript-check';
 
 export interface VisualEvidenceExecution {
   checkCancelled(): void;
@@ -37,6 +38,8 @@ export function createVideoEvidenceService(deps: VisualEvidenceDependencies) {
     ...(hit.evidenceType === "visual" ? {} : { transcript_quality: transcriptQuality(hit) }),
   });
   const visualEnabled = deps.visualEnabled;
+  // Speakers often read a slide's numbers shortly before or after it is shown.
+  const CROSSCHECK_CONTEXT_SECONDS = 30;
   const visualNote = "Sparse still-frame observations only. Unseen moments, motion, fine details and missing steps are not established. Empty observations do not prove content is absent. Narrow an interval only if useful; stop when sufficient evidence is collected.";
   const inspect = async (
     video: VideoEvidence,
@@ -60,8 +63,16 @@ export function createVideoEvidenceService(deps: VisualEvidenceDependencies) {
       const actualFrames = "unavailable" in result ? 0 : result.sampled_timestamps.length;
       reservation.settle(actualFrames);
       if ("unavailable" in result) return { ...result, status: "unavailable" };
+      // Detailed readings are the ones answers quote numbers from; sparse
+      // overview/skim stills only locate topics.
+      const crossCheck = (mode === "inspect" || mode === "focus") && result.observations.length && !video.transcriptTooLarge
+        ? { transcript_crosscheck: checkVisualNumbersAgainstTranscript(
+          result.observations.map(observation => observation.text),
+          transcriptWindow(video, start, end, CROSSCHECK_CONTEXT_SECONDS).scenes.map(scene => scene.content),
+        ) }
+        : {};
       return {
-        ...result,
+        ...result, ...crossCheck,
         status: result.observations.length ? "observed" : "no_observations",
         observations: result.observations.map(observation => ({ timestamp_seconds: observation.timestamp, ...describe({
           videoId: video.id, videoTitle: video.title,

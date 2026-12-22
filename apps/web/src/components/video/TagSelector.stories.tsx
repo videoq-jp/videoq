@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
 import { expect, fn } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { englishTags, longTag, manyTags, tags } from '../../../.storybook/fixtures/tags';
+import { englishTags, longTag, manyTags, tags } from '@fixtures/tags';
 import { TagSelector } from './TagSelector';
 
 function SelectorExample(args: ComponentProps<typeof TagSelector>) {
@@ -41,6 +41,7 @@ export const Disabled: Story = {
   args: { ...MultipleSelected.args, disabled: true },
   play: async ({ canvas, userEvent, args }) => {
     for (const button of canvas.getAllByRole('button')) await expect(button).toBeDisabled();
+    // eslint-disable-next-line no-restricted-syntax -- chip label is a styling slot inside a named button; its computed colors are checked
     for (const chip of canvas.getAllByRole('button').flatMap(button => Array.from(button.querySelectorAll('[data-slot=chip-label]')))) {
       await expect(getComputedStyle(chip).color).toBe('rgb(148, 148, 148)');
       await expect(getComputedStyle(chip).backgroundColor).toBe('rgb(242, 242, 242)');

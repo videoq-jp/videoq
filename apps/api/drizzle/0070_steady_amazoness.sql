@@ -1,0 +1,1 @@
+ALTER TABLE "video_youtube_recovery" ADD COLUMN "manual_attempt_times" jsonb DEFAULT '[]'::jsonb NOT NULL;

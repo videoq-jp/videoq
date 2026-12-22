@@ -2,14 +2,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
-import { hashPassword } from 'better-auth/crypto';
+import { loginFixture } from '../helpers/login-fixture';
 import { createD1Fixture } from './d1-fixture';
 import { createD1Auth } from '../../src/persistence/d1/auth';
 import { createD1JobRepository } from '../../src/persistence/d1/job-repository';
 import { createD1ExternalTaskRepository } from '../../src/persistence/d1/external-task-repository';
 import { createD1SceneSearchRepository } from '../../src/persistence/d1/scene-search';
 import { embeddingFingerprint, resolveEmbeddingConfig } from '../../src/lib/embedding-contract';
-import { streamRag } from '../../src/lib/rag';
+import { streamRag } from '../../src/features/chat/rag';
 import { chatCompletionResponse } from '../helpers/chat-completion-response';
 import { requestBodyText } from '../helpers/request-body';
 import { digest, distribution, frozenIdentity, measuredD1, timed, traces, type Trace } from '../../scripts/acceptance/measurement';
@@ -105,9 +105,8 @@ describe.skipIf(!enabled)('current 768 configuration isolated acceptance', () =>
     const fixture = await createD1Fixture();
     try {
       await seed(fixture.database, 1000);
-      await fixture.database.prepare("INSERT INTO account(id,user_id,account_id,provider_id,password) VALUES('credential','owner','owner','credential',?)").bind(await hashPassword('Synthetic acceptance password 2026!')).run();
       const database = measuredD1(fixture.database), env = environment(database), auth = createD1Auth(env,database,'browser');
-      const response = await auth.handler(new Request('https://acceptance.example.test/api/auth/sign-in/email', {method:'POST', headers:{origin:'https://acceptance.example.test','content-type':'application/json'}, body:JSON.stringify({email:'owner@example.test',password:'Synthetic acceptance password 2026!'})}));
+      const response = await loginFixture(auth, 'owner@example.test');
       expect(response.status).toBe(200);
       const cookie = response.headers.getSetCookie().map(value=>value.split(';')[0]).join('; ');
       const session = () => timed('authentication',()=>auth.api.getSession({headers:new Headers({cookie}),query:{disableCookieCache:true,disableRefresh:true}}));

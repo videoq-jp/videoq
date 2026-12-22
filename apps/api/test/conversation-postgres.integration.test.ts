@@ -9,12 +9,12 @@ import { openConversation, pruneConversations, ConversationBusyError, Conversati
 import { listConversations, getConversation, deleteConversation, conversationScope } from '../src/integrations/conversations';
 import { setupConversationCheckpoints } from '../scripts/migrations/conversation/setup';
 import { withDb } from '../src/db/pool';
-import { runRag, type RagResult } from '../src/lib/rag';
+import { runRag, type RagResult } from '../src/features/chat/rag';
 import { chatCompletionResponse } from './helpers/chat-completion-response';
 import { requestBodyText } from './helpers/request-body';
 import { lockConversationTestRoles } from './helpers/conversation-role-lock';
 import * as vectors from '../src/repositories/vector-repository';
-import { runChatRag, streamChatRag } from '../src/lib/conversation-execution';
+import { runChatRag, streamChatRag } from '../src/features/chat/conversation-execution';
 import type { Bindings } from '../src/types/bindings';
 
 const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
@@ -59,7 +59,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       CREATE TABLE video_course_memberships(course_id bigint, user_id text);
       CREATE TABLE videos(id bigint PRIMARY KEY, user_id text);
       CREATE TABLE chat_logs(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, course_id bigint, user_id text,
-        question text, response jsonb, retrieved_contexts jsonb, feedback text, is_shared_origin boolean, created_at timestamptz)`);
+        question text, response jsonb, retrieved_contexts jsonb, feedback text, feedback_reason varchar(32), is_shared_origin boolean, created_at timestamptz)`);
     await pool.query(readFileSync(new URL('../drizzle/0043_chat_conversation_memory.sql', import.meta.url), 'utf8').replaceAll('--> statement-breakpoint', ''));
     await pool.query(readFileSync(new URL('../drizzle/0044_resumable_conversations.sql', import.meta.url), 'utf8').replaceAll('--> statement-breakpoint', ''));
     const personalMigration: string = readFileSync(new URL('../drizzle/0052_lti_personal_conversations.sql', import.meta.url), 'utf8');

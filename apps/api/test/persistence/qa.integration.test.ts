@@ -1,4 +1,4 @@
-import {hashPassword} from 'better-auth/crypto';
+import { loginFixture } from '../helpers/login-fixture';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import * as authSchema from '../../src/db/schema/better-auth';
 import * as schema from '../../src/db/schema';
@@ -23,14 +23,14 @@ for(const backend of ['d1','postgres'] as const){
   beforeEach(async()=>{
    if(backend==='d1'){
     const fixture=await createD1Fixture();dispose=fixture.dispose;env={DB:fixture.database,DEPLOYMENT_EDITION:'cloud'} as Bindings;
-    signIn=()=>createD1Auth(env,fixture.database,'browser').api.signInEmail({body:{email:'alice@example.com',password:'Qa-contract-password-123'},asResponse:true});
+    signIn=()=>loginFixture(createD1Auth(env,fixture.database,'browser'), 'alice@example.com');
     pool={query:async(sql,args=[])=>{let rows:Record<string,unknown>[]=[];for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean)){
      const converted=statement.replace(/\$(\d+)/g,'?$1').replaceAll('::int','').replaceAll("repeat('0',64)","'"+'0'.repeat(64)+"'");
      const result=await fixture.database.prepare(converted).bind(...args).all<Record<string,unknown>>();rows=result.results.map(row=>({...row,...('managed_by_lms'in row?{managed_by_lms:Boolean(row.managed_by_lms)}:{})}));
     }return {rows,rowCount:rows.length};}};
    }else{
     const fixture=await isolatedPostgres(url!);dispose=fixture.dispose;env={DATABASE_POOL:fixture.pool,DEPLOYMENT_EDITION:'onprem'} as Bindings;
-    signIn=()=>createAuth(env,drizzle(fixture.pool,{schema}),'browser').api.signInEmail({body:{email:'alice@example.com',password:'Qa-contract-password-123'},asResponse:true});
+    signIn=()=>loginFixture(createAuth(env,drizzle(fixture.pool,{schema}),'browser'), 'alice@example.com');
     await fixture.pool.query((await generateMigration(generateDrizzleJson({}),generateDrizzleJson({users,videos,videoCourses,videoCourseMembers,videoCourseInvitations,videoCourseMemberships,courseQuestions,courseQuestionReplies,courseQuestionVotes,courseQuestionLtiVotes,courseQaModeration,ltiCredentials,...authSchema}))).map(s=>s.replaceAll('"public".','')).join('\n'));
     pool={query:async(sql,args)=>{const result=await fixture.pool.query(sql,args);return {rows:result.rows,rowCount:result.rowCount??0};}};
    }
@@ -98,7 +98,7 @@ for(const backend of ['d1','postgres'] as const){
     const questionId=await ask('alice'),replyId=await reply(questionId,'alice');
     const before=await get('alice',questionId);
     await pool.query("UPDATE users SET email_verified=true,password_reset_required=false WHERE id='alice'");
-    await pool.query("INSERT INTO account(id,account_id,user_id,provider_id,password) VALUES('account','alice','alice','credential',$1)",[await hashPassword('Qa-contract-password-123')]);
+
     const signedIn=await signIn();expect(signedIn.status).toBe(200);
     const cookie=signedIn.headers.getSetCookie().map(value=>value.split(';')[0]).join('; '),app=createApp();
     for(const [name,field] of [
@@ -132,7 +132,7 @@ for(const backend of ['d1','postgres'] as const){
 
   it('returns HTTP400 for invalid read text while preserving empty and notFound responses',async()=>{
     await pool.query("UPDATE users SET email_verified=true,password_reset_required=false WHERE id='alice'");
-    await pool.query("INSERT INTO account(id,account_id,user_id,provider_id,password) VALUES('account','alice','alice','credential',$1)",[await hashPassword('Qa-contract-password-123')]);
+
     const signedIn=await signIn();expect(signedIn.status).toBe(200);
     const cookie=signedIn.headers.getSetCookie().map(value=>value.split(';')[0]).join('; '),app=createApp();
     for(const [name,field,base] of [
@@ -373,7 +373,7 @@ for(const backend of ['d1','postgres'] as const){
   });
   it('uses a real cookie session through tRPC for posting and public reads',async()=>{
     await pool.query("UPDATE users SET email_verified=true,password_reset_required=false WHERE id='alice'");
-    await pool.query("INSERT INTO account(id,account_id,user_id,provider_id,password) VALUES('account','alice','alice','credential',$1)",[await hashPassword('Qa-contract-password-123')]);
+
     const signedIn=await signIn();expect(signedIn.status).toBe(200);
     const cookie=signedIn.headers.getSetCookie().map(value=>value.split(';')[0]).join('; '),app=createApp();
     const post=await app.request('/api/trpc/qa.ask',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify({courseId:1,title:'Cookie question',body:'Created by a real session',videoId:10})},env);

@@ -47,6 +47,10 @@ run "production_workers_cannot_read_the_retired_database" {
     )])
     error_message = "Production SSM reads must be limited to app secrets; the old worker database must not be readable."
   }
+  assert {
+    condition     = length(aws_ssm_parameter.db) == 0 && output.db_param_name == null
+    error_message = "Production must not manage the retired /videoq/prod/db parameter."
+  }
 }
 
 run "nonproduction_postgres_workers_keep_their_explicit_database_reference" {
@@ -66,8 +70,12 @@ run "nonproduction_postgres_workers_keep_their_explicit_database_reference" {
   assert {
     condition = anytrue([for statement in data.aws_iam_policy_document.worker_permissions.statement : (
       contains(statement.actions, "ssm:GetParameter") &&
-      contains(statement.resources, "${trimsuffix(aws_ssm_parameter.db.arn, "/db")}/worker-db")
+      contains(statement.resources, "${trimsuffix(aws_ssm_parameter.app.arn, "/app")}/worker-db")
     )])
     error_message = "Nonproduction PostgreSQL workers still need their scoped database parameter permission."
+  }
+  assert {
+    condition     = length(aws_ssm_parameter.db) == 1 && output.db_param_name == "/videoq/test/db"
+    error_message = "Nonproduction keeps its legacy PostgreSQL parameter shell."
   }
 }

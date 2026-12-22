@@ -9,7 +9,7 @@ import { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 import { chatAnswerText } from "@videoq/trpc/chat";
 import { embedQuery } from "../src/lib/embeddings";
-import { runRag } from "../src/lib/rag";
+import { runRag } from "../src/features/chat/rag";
 import type { Bindings } from "../src/types/bindings";
 
 // Explicit opt-in: real model calls incur charges. Never use an existing application DB.

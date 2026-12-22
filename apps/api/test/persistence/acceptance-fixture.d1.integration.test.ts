@@ -1,4 +1,6 @@
 import { it, expect } from 'vitest';
+import {signInFixture} from '../../scripts/acceptance/sign-in.mjs';
+import {acceptanceOrigin} from '../../scripts/acceptance/io-boundary.mjs';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -20,14 +22,16 @@ it('fresh private seed authenticates a native admin and labels synthetic policy 
     // This fixed synthetic template has no semicolons within SQL literals.
     const statements = readFileSync(directory + '/seed.sql', 'utf8').replace(/^--.*$/gm, '').split(';').map(value => value.trim()).filter(Boolean);
     await fixture.database.batch(statements.map(sql => fixture.database.prepare(sql)));
-    const origin = 'https://acceptance.example.test';
+    const origin = acceptanceOrigin;
     const env = { ENVIRONMENT: 'production', DEPLOYMENT_EDITION: 'cloud', PERSISTENCE_BACKEND: 'd1', DB: fixture.database,
       BETTER_AUTH_URL: origin, FRONTEND_URL: origin, CORS_ALLOW_ORIGIN: origin, BETTER_AUTH_SECRET: state.authSecret } as Bindings;
     const auth = createD1Auth(env, fixture.database, 'browser');
-    const response = await auth.handler(new Request(origin + '/api/auth/sign-in/email', { method: 'POST',
-      headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ email: 'acceptance@example.test', password: state.password }) }));
-    expect(response.status).toBe(200);
-    const cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    const {cookie} = await signInFixture({
+      sql: async (query: string, params: string[]) => fixture.database.prepare(query).bind(...params).all(),
+      fetcher: (url: string, options: RequestInit) => auth.handler(new Request(url, options)),
+    });
+    expect(state).not.toHaveProperty('password');
+    expect((await fixture.database.prepare('SELECT count(*) AS count FROM account').first())?.count).toBe(0);
     const session = await auth.api.getSession({ headers: new Headers({ cookie }), query: { disableCookieCache: true, disableRefresh: true } });
     expect(session?.user.id).toBe('owner');
     expect((await fixture.database.prepare("SELECT role FROM users WHERE id='owner'").first())?.role).toBe('admin');

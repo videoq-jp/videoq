@@ -17,7 +17,7 @@ function deploymentConfig(original, component, artifactRoot) {
   // allow custom build hooks, containers, or programmatic configuration here.
   const keys = ['name', 'compatibility_date', 'compatibility_flags', 'workers_dev', 'preview_urls',
     'observability', 'vars', 'routes', 'hyperdrive', 'r2_buckets', 'durable_objects',
-    'migrations', 'triggers', 'rules', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows'];
+    'migrations', 'triggers', 'rules', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows', 'version_metadata'];
   const config = Object.fromEntries(keys.filter(key => Object.hasOwn(production, key)).map(key => [key, production[key]]));
   if (component !== 'docs') config.main = join(artifactRoot, component, 'worker', 'index.js');
   if (component === 'web') {
@@ -49,6 +49,10 @@ if (require.main === module) {
   if (errors.length) throw new Error('Invalid trusted Wrangler configuration');
   const artifactRoot = resolve(artifactDirectory);
   rejectSymlinks(join(artifactRoot, component));
+  if (component === 'web') {
+    const source = process.argv[5] ?? require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    require('./spa-release-manifest.cjs').verify(artifactRoot, source);
+  }
   const config = deploymentConfig(original, component, artifactRoot);
   if (config.main && !existsSync(config.main)) throw new Error('Missing prebuilt Worker');
   if (config.assets && !existsSync(config.assets.directory)) throw new Error('Missing static assets');

@@ -1,6 +1,6 @@
+import { loginFixture } from '../../helpers/login-fixture';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { inspect } from "node:util";
-import { hashPassword } from "better-auth/crypto";
 import { withAuth } from "../../../src/persistence/auth";
 import { createMemoryRateLimitBackend } from "../../../src/lib/rate-limit";
 import type { Bindings } from "../../../src/types/bindings";
@@ -16,8 +16,6 @@ export type OAuthGrantFixture = {
   dispose(): Promise<void>;
 };
 const base = "https://oauth-grant-contract.example";
-const password = "Synthetic-grant-password-123456";
-let passwordHash: Promise<string> | undefined;
 
 /** Identical HTTP contract: real login, sensitive-session middleware, configured
  * auth adapter, real DB constraints and injected failures at late delete stages. */
@@ -39,8 +37,8 @@ export function oauthGrantContract(name: string, setup: () => Promise<OAuthGrant
       cookies = {};
       for (const id of ["owner", "peer"]) {
         await f.execute("INSERT INTO users(id,username,email,email_verified,is_over_quota,used_ai_answers,used_processing_seconds,used_storage_bytes,password_reset_required) VALUES(?,?,?,?,?,0,0,0,?)", [id, id, `${id}@example.invalid`, true, false, false]);
-        await f.execute("INSERT INTO account(id,account_id,user_id,provider_id,password) VALUES(?,?,?,?,?)", [`account-${id}`, id, id, "credential", await (passwordHash ??= hashPassword(password))]);
-        const login = await post("/sign-in/email", { email: `${id}@example.invalid`, password }, "");
+
+        const login = await withAuth(f.env, auth => loginFixture(auth, `${id}@example.invalid`));
         expect(login.status).toBe(200);
         cookies[id] = login.headers.getSetCookie().map(value => value.split(";")[0]).join("; ");
       }

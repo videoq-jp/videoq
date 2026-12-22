@@ -1,9 +1,9 @@
+import { syncLmsResource } from '../../../src/integrations/lms-resource';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {appendCourseHistory,readCourseHistory,courseHistoryId} from '../../../src/features/lti/history';
 import {readCredential} from '../../../src/features/lti/store';
 import {seedSyncOwner} from './lms-resource-sync.contract';
-import {syncLmsResource} from '../../../src/repositories/lms-resource-repository';
-import {resourceManifestSchema} from '../../../src/features/lms/resource';
+import { resourceManifestSchema } from '../../../src/features/lms/resource';
 import type {Bindings} from '../../../src/types/bindings';
 import type {CourseHistoryScope} from '../../../src/persistence/contracts/course-history-repository';
 export type HistoryFixture={env:Bindings;execute:(sql:string,args?:unknown[])=>Promise<void>;courseId:number;videoIds:number[];dispose:()=>Promise<void>};

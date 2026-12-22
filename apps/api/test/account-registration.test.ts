@@ -9,11 +9,11 @@ const quota = {
 it('preserves supplied identity fields while enforcing fresh usage and configured quotas', async () => {
   const deps = { usernameExists: vi.fn(), newId: vi.fn() };
   const user = { email: 'alice@example.com', username: ' Alice ', displayUsername: ' Display ',
-    name: ' ', emailVerified: true, firstName: 'untrusted', passwordResetRequired: true,
+    name: ' ', emailVerified: true, firstName: 'untrusted',
     usedAiAnswers: 99, aiAnswersLimit: 999, isOverQuota: true };
   await expect(initializeAccount(user, quota, deps)).resolves.toMatchObject({
     email: user.email, username: 'Alice', displayUsername: ' Display ', name: ' ',
-    emailVerified: true, ...quota, firstName: '', lastName: '', passwordResetRequired: false,
+    emailVerified: true, ...quota, firstName: '', lastName: '',
     usedAiAnswers: 0, usedProcessingSeconds: 0, usedStorageBytes: 0, isOverQuota: false,
   });
   expect(deps.usernameExists).not.toHaveBeenCalled();

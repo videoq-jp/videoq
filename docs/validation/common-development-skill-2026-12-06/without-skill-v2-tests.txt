@@ -1,0 +1,14 @@
+✔ retries a rejection and a transient response with the same keyed request (9.034708ms)
+✔ returns the last response after three transient HTTP failures (0.11525ms)
+✔ propagates the last error after three failed attempts (0.186291ms)
+✔ returns a permanent HTTP failure immediately (0.06975ms)
+✔ preserves single-attempt behavior without an idempotency key (0.073125ms)
+✔ propagates cancellation immediately (0.068417ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.74275

@@ -1,0 +1,1 @@
+ALTER TABLE "chat_logs" ADD COLUMN "feedback_reason" varchar(32);

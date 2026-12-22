@@ -1,8 +1,8 @@
 import { render, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { useLocaleSync } from '@/lib/i18n';
 
-vi.unmock('react-router-dom');
+vi.unmock('react-router');
 vi.unmock('react-i18next');
 vi.unmock('@/lib/i18n');
 vi.mock('@/lib/deployment', () => ({ isOnprem: true }));
@@ -19,7 +19,9 @@ it.each([{ path: '/settings', lang: 'ja' }, { path: '/en/settings', lang: 'en' }
       render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/settings" element={<Metadata />} /><Route path="/:locale/settings" element={<Metadata />} /></Routes></MemoryRouter>);
       await waitFor(() => expect(document.title).toBe('VideoQ'));
       expect(document.documentElement.lang).toBe(lang);
+      // eslint-disable-next-line no-restricted-syntax -- <meta>/<link> live in <head>, outside the accessibility tree
       expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+      // eslint-disable-next-line no-restricted-syntax -- <meta>/<link>/<script> live in <head>, outside the accessibility tree; scans all SEO markup
       expect(document.querySelector('link[rel="canonical"],link[hreflang],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]')).toBeNull();
     } finally {
       document.head.innerHTML = head;

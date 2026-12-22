@@ -1,12 +1,12 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { handleAsyncError } from '../errorHandling'
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock, type MockInstance } from 'vitest'
+import { handleAsyncError } from '@/lib/utils/errorHandling'
 
 describe('handleAsyncError', () => {
-  let mockSetError: ReturnType<typeof vi.fn>
-  let consoleErrorSpy: ReturnType<typeof vi.spyOn>
+  let mockSetError: Mock<(msg: string) => void>
+  let consoleErrorSpy: MockInstance<typeof console.error>
 
   beforeEach(() => {
-    mockSetError = vi.fn()
+    mockSetError = vi.fn<(msg: string) => void>()
     consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 

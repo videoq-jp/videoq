@@ -64,7 +64,7 @@ test('smoke and demo operators have no direct writes and use purpose-scoped envi
   const source=readFileSync('.github/scripts/'+file,'utf8');
   assert.doesNotMatch(source,/(?:UPDATE|INSERT INTO|DELETE FROM) (?:public\.)?(?:users|account|session)\b/);
  }
- const sql=readFileSync('infra/sql/neon-security.sql','utf8');
+ const sql=readFileSync('infra/sql/neon-security.sql','utf8')+readFileSync('infra/sql/operations-auth.sql','utf8');
  assert.match(sql,/REVOKE ALL ON ALL FUNCTIONS IN SCHEMA videoq_security FROM PUBLIC/);
  assert.match(sql,/SECURITY DEFINER SET search_path=pg_catalog,public/);
  assert.match(sql,/username='ops_smoke_' \|\| id/);

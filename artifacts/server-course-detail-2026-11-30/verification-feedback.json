@@ -1,0 +1,44 @@
+{
+  "source": "337cffcb4fe20980b55620a035fe2a3cf97af87b",
+  "scope": "Interaction-only bridge to original FeedbackProvider; prepared loading/retry/cancel controls; main detail route and video-row integration still incomplete",
+  "checks": {
+    "focused": {
+      "files": 3,
+      "passed": 39
+    },
+    "coverage": {
+      "files": 180,
+      "passed": 1986,
+      "lines": 95.78,
+      "branches": 86.29
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Real original confirmation accepts/cancels under StrictMode",
+    "No feedback module import until interaction",
+    "Original error toast renders",
+    "Chunk error supports fresh retry and cancel",
+    "Lost admission, disabled management, unmount, owner/course/locale changes settle old requests false",
+    "A to B to A cannot revive old pending confirmation",
+    "Closing active confirmation on owner lifetime loss",
+    "Import deadline 15 seconds, code present; not a separate elapsed-time test"
+  ],
+  "notAcceptance": [
+    "Original detail row/membership/DND wiring",
+    "Main detail Server route and full original actions/chat integration",
+    "Final detail initial closure and Flight payload",
+    "Actual browser dialog/physical drag/media/history/BFCache/performance"
+  ]
+}

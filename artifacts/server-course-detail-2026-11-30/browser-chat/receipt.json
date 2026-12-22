@@ -1,0 +1,60 @@
+{
+  "source": "ebf83d3e",
+  "implementationSource": "0bfcfe5b",
+  "original": "f6b9bb3e comparison build",
+  "fixture": "Synthetic API, immutable fixtureStreamEvents; fixed conversation response, empty course-wide history",
+  "browser": "Chrome fallback after confirmed Ego native visibility transitions during fill",
+  "checks": [
+    "One initial send in each UI, matching question/course/resume=false; distinct synthetic conversation UUIDs expected",
+    "Markdown, math, table, tool activity, citation and feedback UI match",
+    "History toggles to matching empty state; chat tab retains answer",
+    "RSC citation starts native video playback (observed time 0.6014 seconds, paused=false)",
+    "Both course list → browser Back paths fetch stored conversation and render fixture turn without composer interaction"
+  ],
+  "images": [
+    {
+      "kind": "answer",
+      "rscSize": [
+        1829,
+        928
+      ],
+      "originalSize": [
+        1829,
+        928
+      ],
+      "differenceBoundingBox": [
+        575,
+        351,
+        657,
+        449
+      ],
+      "interpretation": "All differing pixels are inside video playback/loading content; chat and surrounding UI match."
+    },
+    {
+      "kind": "restored",
+      "rscSize": [
+        1829,
+        928
+      ],
+      "originalSize": [
+        1829,
+        928
+      ],
+      "differenceBoundingBox": [
+        575,
+        383,
+        673,
+        449
+      ],
+      "interpretation": "All differing pixels are inside video playback/loading content; chat and surrounding UI match."
+    }
+  ],
+  "limits": [
+    "Fixture does not persist sent question; restored question is fixed server conversation data. This proves retrieval, not real backend persistence.",
+    "Empty history only; nonempty filtering and CSV remain unverified.",
+    "Browser Back uses application navigation; actual BFCache persisted pageshow not proven.",
+    "Real backend, Japanese/mobile send and all owner/late-response acceptance remain outstanding."
+  ],
+  "streamRequestCount": 2,
+  "sourceChecks": "No application source changes this turn; prior 195 files / 2153 unit tests and runtime checks are recorded in browser-mobile-focus."
+}

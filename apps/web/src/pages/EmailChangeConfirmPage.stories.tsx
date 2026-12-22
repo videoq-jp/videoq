@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { authFixtures } from '../../.storybook/fixtures/auth';
+import { authFixtures } from '@fixtures/auth';
 import EmailChangeConfirmPage from './EmailChangeConfirmPage';
 
 const meta = {

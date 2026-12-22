@@ -1,8 +1,12 @@
+import { trpcMock } from '@test/trpc'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
-import SettingsPage from '../SettingsPage'
+import SettingsPage from '@/pages/SettingsPage'
 import { apiClient, type IntegrationApiKey } from '@/lib/api'
 import { trpc } from '@/lib/trpc'
+import { mockLocationAssign } from '@/__tests__/helpers/locationAssign'
+
+const authUser = vi.hoisted(() => ({ plan_code: undefined as string | undefined }))
 
 const listApiKeys = vi.fn<() => Promise<IntegrationApiKey[]>>();
 beforeEach(() => {
@@ -13,12 +17,14 @@ beforeEach(() => {
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
+    status: 'authenticated',
     user: {
       id: 1,
       username: 'alice',
       email: 'alice@example.com',
       video_count: 0,
       max_video_upload_size_mb: 500,
+      plan_code: authUser.plan_code,
     },
     isLoading: false,
     refetch: vi.fn(),
@@ -167,7 +173,7 @@ describe('SettingsPage interactions', () => {
     ])
     const navigation = screen.getByRole('navigation', { name: 'settings.navigation' })
     for (const link of within(navigation).getAllByRole('link')) {
-      expect(document.querySelector(link.getAttribute('href')!)).toBeInTheDocument()
+      expect(document.getElementById(link.getAttribute('href')!.slice(1))).toBeInTheDocument()
     }
   })
 
@@ -208,7 +214,7 @@ describe('SettingsPage interactions', () => {
   })
 
   it('confirms TranscriptAPI deletion before calling the API', async () => {
-    const remove = vi.fn(() => ({ success: true }))
+    const remove = vi.fn(() => ({ success: true }) as const)
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: true }))
     globalThis.__setTrpcHandler('account.deleteSearchApiKey', remove)
     render(<SettingsPage />)
@@ -232,7 +238,7 @@ describe('SettingsPage interactions', () => {
 
   it('keeps one status retry in flight after a background load failure', async () => {
     let finish!: (value: { has_api_key: boolean }) => void
-    const read = vi.fn().mockRejectedValueOnce(new Error('Unavailable'))
+    const read = trpcMock('account.searchApiKeyStatus').mockRejectedValueOnce(new Error('Unavailable'))
       .mockImplementation(() => new Promise(resolve => { finish = resolve }))
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', read)
     const { result } = renderHook(() => useQueryClient())
@@ -278,7 +284,7 @@ describe('SettingsPage interactions', () => {
 
   it('saves a trimmed TranscriptAPI key and collapses the configured editor', async () => {
     let configured = false
-    const save = vi.fn(() => { configured = true; return { success: true } })
+    const save = vi.fn(() => { configured = true; return { success: true } as const })
     const read = vi.fn(() => ({ has_api_key: configured }))
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', read)
     globalThis.__setTrpcHandler('account.saveSearchApiKey', save)
@@ -297,9 +303,9 @@ describe('SettingsPage interactions', () => {
     const initial = { has_api_key: action === 'delete' }
     let finish!: (value: typeof initial) => void
     const pending = new Promise<typeof initial>(resolve => { finish = resolve })
-    const read = vi.fn().mockResolvedValueOnce(initial).mockReturnValueOnce(pending).mockResolvedValue(initial)
+    const read = trpcMock('account.searchApiKeyStatus').mockResolvedValueOnce(initial).mockReturnValueOnce(pending).mockResolvedValue(initial)
     globalThis.__setTrpcHandler('account.searchApiKeyStatus', read)
-    const mutation = vi.fn(() => ({ success: true }))
+    const mutation = vi.fn(() => ({ success: true }) as const)
     globalThis.__setTrpcHandler(`account.${action}SearchApiKey`, mutation)
     const { result } = renderHook(() => useQueryClient())
     render(<SettingsPage />)
@@ -472,7 +478,7 @@ describe('SettingsPage interactions', () => {
 
   it('creates a developer key with the selected permissions', async () => {
     vi.mocked(apiClient.createIntegrationApiKey).mockResolvedValueOnce({
-      id: 'key-1', name: 'Notes', prefix: 'vq_test', access_level: 'read_only',
+      id: 'key-1', config_id: 'default', name: 'Notes', prefix: 'vq_test', access_level: 'read_only',
       last_used_at: null, created_at: '2026-09-01T00:00:00Z', api_key: 'fixture-only-secret',
     })
     render(<SettingsPage />)
@@ -672,5 +678,51 @@ describe('integration key dialog recovery', () => {
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByText(key.name)).toBeInTheDocument()
+  })
+})
+
+describe('SettingsPage billing portal', () => {
+  afterEach(() => { authUser.plan_code = undefined })
+
+  it('moves paid users to the billing portal URL returned by the API', async () => {
+    authUser.plan_code = 'basic'
+    const portal = vi.fn().mockResolvedValue({ url: 'https://billing.stripe.test/p/session_2' })
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
+    globalThis.__setTrpcHandler('billing.portal', portal)
+    const location = mockLocationAssign()
+    try {
+      render(<SettingsPage />)
+      fireEvent.click(screen.getByRole('button', { name: 'settings.billing.manage' }))
+      await waitFor(() => expect(location.assign).toHaveBeenCalledWith('https://billing.stripe.test/p/session_2'))
+      expect(portal).toHaveBeenCalledTimes(1)
+    } finally {
+      location.restore()
+    }
+  })
+})
+
+describe('SettingsPage YouTube import funding (#2174)', () => {
+  it('shows the monthly allowance instead of the personal key form under operator funding', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 2, limit: 50, period_start: '2026-12-01T00:00:00.000Z' }))
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: true }))
+    render(<SettingsPage />)
+    expect(await screen.findByText(/settings.youtubeImport.usage/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'settings.youtubeImport.title' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('settings.searchApiKey.apiKeyLabel')).not.toBeInTheDocument()
+    expect(screen.queryByText('settings.searchApiKey.configured')).not.toBeInTheDocument()
+  })
+
+  it('shows no personal limit for exempt accounts (#2196)', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'operator', used: 323, limit: null, period_start: '2026-12-01T00:00:00.000Z' }))
+    render(<SettingsPage />)
+    expect(await screen.findByText(/settings.youtubeImport.usageUnlimited/)).toBeInTheDocument()
+  })
+
+  it('keeps the personal key form under user funding', async () => {
+    globalThis.__setTrpcHandler('account.youtubeImportStatus', () => ({ funding: 'user' }))
+    globalThis.__setTrpcHandler('account.searchApiKeyStatus', () => ({ has_api_key: false }))
+    render(<SettingsPage />)
+    expect(await screen.findByLabelText('settings.searchApiKey.apiKeyLabel')).toBeInTheDocument()
+    expect(screen.queryByText(/settings.youtubeImport.usage/)).not.toBeInTheDocument()
   })
 })

@@ -1,0 +1,31 @@
+# CI再発：CourseExitAdmission confirmation未到達
+
+53c7f44c、CI46391913550 attempt1。Frontend Tests 2293成功/1失敗、CourseExitAdmissionの最初のケースがconfirmDeletionのdialog待ちで失敗。削除/404競合assert未到達。以前c3abbbd6の同症状と分離して今回の全失敗ログを保持。CodeQL check141756674522 success/annotation0、他Frontend検査成功でもCI全体は不合格。
+
+無変更の単独2件成功、関連4files45件成功。これをflake認定や原因解消にしない。管理msg_eb3a91b77df5に従い、テスト限定で実際のcourse operation lock、cold feedback loader、実FeedbackIsland/FeedbackProviderのregister/confirmation promise/language/lifetimeを記録する。mock loaderは実moduleをimportし実dialogを返す。元のtimeout/StrictMode/確認・削除・再認可assertは維持し、API停止点を検査から除外しない。
+
+診断付き全209files/2294tests成功（full-diagnostic.txt、lock診断も含む）。正常traceはlock-start/Strict replay/start→click enabled→acquire accepted→import→ja initialized→language en→Strict cleanup/setup→register-null→register-service→confirmation-request→dialog-found→result true。これは成功経路の観測であり失敗原因の確定ではない。診断wrapperと追加microtaskがタイミングへ影響する限界もある。
+
+次は同じ診断をCIへ渡し、失敗時のlock/import/register/request/resultの停止点を確認する。無変更のCI再実行成功だけでは閉じない。application source9e7a231b/独立quality固定53c7f44cを変更せず、診断はtestのみ。共通UIやauthに原因修正が必要と判明すれば先に範囲を管理へ返す。全体受入未完了。
+
+## 元のcold component treeを保つ対照
+
+39fb5ee1の診断付きCI46393659376は209files/2294tests成功、CodeQL/CI Success成功。正常traceを得たが失敗原因は未確定。診断wrapper自身がmount/StrictModeのタイミングを変える限界を減らすため、再発した最初のcoldケースでは実際のFeedbackIsland moduleをそのまま返す。二番目は従来のregister診断を残して比較する。追加のi18n importはcold対照では行わない。operation lock/loaderの観測は実処理をそのまま呼び、元timeout/assertを維持する。
+
+dialog不在時にはReactのcurrent fiberから、CourseFeedback/Exitのrequested・active/admitted/epoch・service有無・waiter数、Islandのlanguage、Providerの確認要求有無を読み取る。Reactの非公開構造に依存する**診断だけ**で、assertやアプリ挙動は依存しない。フィールドの値を変更しない。成功時にも同じ読み取りを行って機能を確認し、認可済み/serviceあり/waiters0/Provider確認要求ありを取得した。通常の共有画面やproductionコードは変更しない。
+
+単独2件と関連4files45件、typecheck/lint成功（unwrapped-related.txt）。これは停止点診断の改善であり、confirmationの原因修正ではない。次のCIで元treeのcold対照を確認し、失敗の有無を正常診断と分けて報告する。
+
+## 69c337c6：実停止点とfixture修正
+
+CI46395047184で同じdialog不在が**二番目**に再発した。最初のunwrapped coldケースは成功。失敗traceは`lock-start → enabled click → acquire true → lock-stop/release → lock-start/release`で、import-startすらない。失敗時のcurrent stateはFeedback requested=false/generation1/serviceなし/waiters0、lifetime active=true/admitted=true/epoch2、Exit requestなし、Island未mount。原本ci-69c337c6-attempt1.txt。cold import/言語/register待ちという仮説はこの再発の原因ではない。
+
+非同期初期routerの描画が見つかっただけでテストが操作を始め、StrictMode初期effect replayのcleanupより先に要求を取得していた。CourseExitのcleanupがAbortControllerを中止・cancelFeedbackし、正しく旧要求を破棄したためdialogへ届かなかった。新wrapperはimport前にはmountされていないので、この取消しをwrapper内のregister処理のせいにはできない。従来c3abbbd6/53c7f44cの失敗はこの詳細traceを持たず、同じ原因と断定はしない。
+
+修正は当該test fixtureだけ。router.state.initializedをsubscribeで待ち、`await act`内で初期loader完了後に描画する。Testing Libraryの`reactStrictMode: true`でテストのquery/feedback wrapperも含むrootをStrictModeに置く（installed pure.jsのstrictModeIfNeeded/wrapUiIfNeeded順を確認）。操作前の実lock start/stop/startをassertし、初期cleanupを挟んだことを確認する。元の削除確認、遅延write、再認可/404、一覧への遷移、AbortSignal、取得回数とtimeoutは維持する。
+
+途中のactで初期renderも始める案ではstart1件しか観測されず、追加assertが2件とも失敗した（initialization-intermediate.txt）。その案は不採用。最終案は初期loaderを待ってからroot StrictModeでrenderし、関連4files45件成功。productionのcleanupを弱めず、React private fiber/診断wrapperは最終コードから除去した。旧診断sourceは69c337c6に固定済み。全体回帰と新CIの結果を別に記録する。
+
+最初の全体回帰はCourseExitAdmission成功、別のSharedCourseAccessの1件が失敗した（initialization-full-first.txt、2293成功/1失敗）。所有者不一致のRetry UIは表示済みだったが、同じcommit後のuseEffectがonIdentityMismatchを実行する前にmock回数を即時assertしていた（実0/期待1、SharedCourseAccess.test.tsx旧73行）。この通知はproductionで明示的にuseEffect内に置かれているため、通知の「ちょうど1回」をwaitForで待ってassertする。API要求2回/旧input非表示・disabled/新owner空inputの元assertは維持。通知を削除した実装は引き続き失敗する。timeoutの拡大や認可処理の変更はない。関連5files58件とtypecheck/lint成功（initialization-related-access.txt）。全体回帰をこの変更後に再実行する。
+
+最終の全体回帰は209files/2294tests成功、lines96.07/branches86.99%（initialization-full-final.txt）。型・変更2ファイルLint成功（initialization-typecheck.txt/initialization-lint.txt）。修正対象はtestsだけ、production source9e7a231bのまま。診断時69c337c6からの削除差分が大きいが、診断前53c7f44c比では初期fixtureの準備順/Strict root・lifecycle assertと通知待機のみ。新CIでの確認とquality独立受入は別扱い。

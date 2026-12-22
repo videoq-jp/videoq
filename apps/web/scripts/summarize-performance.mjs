@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
 const directory = resolve(import.meta.dirname, '../../../docs/validation/javascript-minimization-2026-11-29');
@@ -47,6 +48,7 @@ export function summarize(report) {
   });
 }
 
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 const scenarios = ['landing', 'guide', 'pricing', 'dashboard', 'library', 'detail', 'admin', 'shared', 'upload'];
 const rows = [];
 for (const name of scenarios) {
@@ -65,3 +67,5 @@ console.table(rows.flatMap(row => row.summaries.map(summary => ({ scenario: row.
   jsTransferBytes: summary.medians.javascriptTransferBytes, scriptMs: summary.medians.scriptDurationMs,
   rootCommitMs: summary.medians.initialReactRootCommitMs,
 }))));
+
+}

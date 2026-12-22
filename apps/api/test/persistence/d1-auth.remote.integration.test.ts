@@ -1,3 +1,4 @@
+import { loginFixture } from '../helpers/login-fixture';
 import {createTeachingRepository,createLinkedLearningRepository,createChatRepository,createLearningMediaRepository} from '../../src/persistence/factory';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -18,7 +19,7 @@ describe.skipIf(process.env.PERSISTENCE_REMOTE_REHEARSAL_TEST!=='1')('synthetic 
   const settings={ENVIRONMENT:'test',DEPLOYMENT_EDITION:'cloud',DB:db,BETTER_AUTH_URL:'https://rehearsal.example.test',FRONTEND_URL:'https://rehearsal.example.test',BETTER_AUTH_SECRET:'synthetic-rehearsal-secret-01234567890123456789'};
   const auth=createD1Auth(settings as Bindings,db,'browser');let sessionId:string|undefined;const before=new Set((await db.prepare("SELECT id FROM session WHERE user_id='migration-rehearsal-owner'").all<{id:string}>()).results.map(row=>row.id));
   try{
-   const signedIn=await auth.api.signInEmail({body:{email:owner!.email,password:'Synthetic-rehearsal-password-2026'},asResponse:true});expect(signedIn.status).toBe(200);
+   const signedIn=await loginFixture(auth, owner!.email);expect(signedIn.status).toBe(200);
    const cookie=signedIn.headers.getSetCookie().map(value=>value.split(';')[0]).join('; '),session=await auth.api.getSession({headers:new Headers({cookie}),query:{disableCookieCache:true}});sessionId=session?.session.id;
    expect(session?.user.id).toBe(owner!.id);expect(sessionId).toBeTruthy();
    expect(await db.prepare("SELECT count(*) AS count FROM session WHERE id='rehearsal-session' AND user_id='migration-rehearsal-owner'").first('count')).toBe(1);

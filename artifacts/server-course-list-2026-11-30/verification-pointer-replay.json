@@ -1,0 +1,47 @@
+{
+  "sourceCommit": "e3cfb643a7dc18ee7c2600954e3651f0b2f93265",
+  "status": "Pointer handoff implemented; deferred engine loading still disabled",
+  "checks": {
+    "focusedUnit": {
+      "files": 4,
+      "passed": 31
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "rscBuild": "passed",
+    "nodePassed": 39
+  },
+  "covered": [
+    "Normal loaded pointer path still delegates to the original PointerSensor",
+    "Completed-before-handoff drag produces one target move through actual DND collision handling",
+    "Immediate native release after handoff is retained",
+    "New native coordinates supersede buffered motion",
+    "Disposed owners, removed bindings and native pointercancel cannot drop",
+    "Eight-pixel activation and previously crossed threshold are retained",
+    "Released replay disables further auto-scroll"
+  ],
+  "browserExecuted": false,
+  "javascriptBudgetRemeasured": false,
+  "limitations": [
+    "Unit pointer geometry is synthetic; real pointer/touch and scrolling behavior remain unverified.",
+    "Deferred loading, activation wiring, module failure/retry and final performance target remain outstanding.",
+    "No new full-unit-suite, Worker acceptance or native CI result is claimed for this pointer source."
+  ],
+  "logs": {
+    "tests": {
+      "sha256": "1f159820d4748367a0c2322c161e3367ceebb5b9d912b8f58efdf2d8eebd9c73"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "7505d4f46acfa893222d6d43353f8cb76ba11ebd181f54183f5bdf811a87ecb9"
+    },
+    "build": {
+      "sha256": "b3ceafc21af834a60e90d77f35aa487368587a88ffa534e93929dc51b62667a4"
+    },
+    "node": {
+      "sha256": "36147fde2996fcfe3564a2b3af4e1f950b78acaf742668119bf2e53900f7e44c"
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { migrateDatabase } from "../scripts/migrate-database";
 import { nodeBindings } from "../src/runtime/node-config";
 import { createNodeApp } from "../src/runtime/node-app";
@@ -124,6 +124,44 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
     key = (await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "member" } }))).key;
   });
 
+  it('imports original descriptions through authenticated MCP and preserves them on idempotent replay', async () => {
+    const saved = { DEPLOYMENT_EDITION: env.DEPLOYMENT_EDITION, PERSISTENCE_BACKEND: env.PERSISTENCE_BACKEND, MIGRATION_ALLOW_CLOUD_POSTGRES: env.MIGRATION_ALLOW_CLOUD_POSTGRES, YOUTUBE_DATA_API_KEY: env.YOUTUBE_DATA_API_KEY };
+    // Exercise the existing cloud feature on the disposable PostgreSQL migration backend.
+    Object.assign(env, { DEPLOYMENT_EDITION: 'cloud', PERSISTENCE_BACKEND: 'postgres', MIGRATION_ALLOW_CLOUD_POSTGRES: 'true', YOUTUBE_DATA_API_KEY: 'metadata-private-key' });
+    const actualFetch = globalThis.fetch;
+    let metadataRequests = 0;
+    const providerText = 'Original description 😀\n00:00 Introduction\nhttps://example.test/reference';
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.startsWith('https://www.googleapis.com/youtube/v3/videos?')) {
+        metadataRequests++;
+        return new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [{ id: 'abcdefghijk', snippet: { description: providerText } }] }));
+      }
+      return actualFetch(input, init);
+    });
+    try {
+      const writeKey = (await withAuth(env, auth => auth.api.createApiKey({ body: { userId: 'owner', configId: 'read-write' } }))).key;
+      const client = await external(writeKey);
+      const args = { youtube_url: 'https://youtu.be/abcdefghijk', title: 'Imported lesson', idempotency_key: 'youtube-description-mcp-http' };
+      const typed = await call(client, 'create_youtube_video', { ...args, description: 'Manual note' });
+      expect(typed.isError).toBe(true);
+      expect(JSON.stringify(typed)).toContain('cannot be edited');
+      const created = await call(client, 'create_youtube_video', args);
+      expect(created.isError).not.toBe(true);
+      expect(created.structuredContent).toMatchObject({ video: { youtube_description_import: 'imported' } });
+      const value = created.structuredContent as { video: { id: number; description: string }; reused: boolean };
+      expect(value.video.description).toBe(providerText);
+      const fetched = await call(client, 'get_video', { video_id: value.video.id });
+      expect(fetched.structuredContent).toMatchObject({ video: { description: value.video.description } });
+      const replay = await call(client, 'create_youtube_video', args);
+      expect(replay.structuredContent).toMatchObject({ reused: true, video: { id: value.video.id, description: value.video.description } });
+      // One request for the description, one for the Made for Kids status (#2204).
+      expect(metadataRequests).toBe(2);
+      expect(JSON.stringify(fetched)).not.toContain('metadata-private-key');
+      expect((await call(await external(), 'get_video', { video_id: value.video.id })).isError).toBe(true);
+    } finally { fetcher.mockRestore(); Object.assign(env, saved); }
+  });
+
   afterAll(async () => {
     await Promise.all(clients.map(client => client.close()));
     await stop(apiServer);
@@ -146,7 +184,7 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
   it("discovers all tools and runs search → subtitles → visual inspection without an agent", async () => {
     const client = await external();
     const tools = (await client.listTools()).tools;
-    expect(tools).toHaveLength(19);
+    expect(tools).toHaveLength(25);
     expect(tools.some(tool => tool.name === "get_skill")).toBe(false);
     const scenes = await call(client, "search_scenes", { course_id: 3, query: "red graph", video_ids: null });
     expect(scenes.structuredContent).toMatchObject({ result: { scenes: [{ videoId: 42, text: "A red line rises on the graph." }] } });
@@ -157,6 +195,30 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
     expect(embeddings).toBe(1);
     expect(inspections).toBe(1);
     expect(JSON.stringify([scenes, subtitles, images])).not.toMatch(/private\/|sourceId|ownerUserId|fixture_key/);
+  });
+
+  it("deletes tags over authenticated MCP HTTP without deleting videos or course membership", async () => {
+    const writerKey = await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "owner", configId: "read-write" } }));
+    const readerKey = await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "owner" } }));
+    const strangerKey = await withAuth(env, auth => auth.api.createApiKey({ body: { userId: "member", configId: "read-write" } }));
+    const writer = await external(writerKey.key), reader = await external(readerKey.key), stranger = await external(strangerKey.key);
+    const create = async (name: string) => {
+      const result = await call(writer, "create_tag", { name });
+      expect(result.isError).toBe(false);
+      return (result.structuredContent as { tag: { id: number } }).tag.id;
+    };
+    const target = await create("Global deletion"), retained = await create("Retained tag"), empty = await create("Empty tag");
+    for (const id of [42, 99]) expect((await call(writer, "add_tags_to_video", { video_id: id, tag_ids: [target, retained] })).isError).toBe(false);
+    const beforeVideos = (await db.query("SELECT id,title,transcript FROM videos ORDER BY id")).rows;
+    const beforeMembership = (await db.query("SELECT course_id,video_id FROM video_course_members ORDER BY course_id,video_id")).rows;
+    expect(await call(reader, "delete_tag", { tag_id: target })).toMatchObject({ isError: true, structuredContent: { status: 403 } });
+    expect(await call(stranger, "delete_tag", { tag_id: target })).toMatchObject({ isError: true, structuredContent: { status: 404 } });
+    for (const id of [empty, target]) expect(await call(writer, "delete_tag", { tag_id: id })).toMatchObject({ isError: false, structuredContent: { success: true } });
+    expect(await call(writer, "delete_tag", { tag_id: target })).toMatchObject({ isError: true, structuredContent: { status: 404, code: "NOT_FOUND" } });
+    expect(await call(writer, "list_tags", {})).toMatchObject({ isError: false, structuredContent: { tags: [{ id: retained, video_count: 2 }] } });
+    for (const id of [42, 99]) expect(await call(writer, "get_video", { video_id: id })).toMatchObject({ isError: false, structuredContent: { video: { tags: [{ id: retained }] } } });
+    expect((await db.query("SELECT id,title,transcript FROM videos ORDER BY id")).rows).toEqual(beforeVideos);
+    expect((await db.query("SELECT course_id,video_id FROM video_course_members ORDER BY course_id,video_id")).rows).toEqual(beforeMembership);
   });
 
   it("matches internal evidence for the same authorized course and question", async () => {
@@ -172,7 +234,13 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
         const externalResult = await call(client, name, { course_id: 3, ...args });
         const internalResult = await call(internal.client, name, args);
         expect(externalResult.isError).not.toBe(true);
-        expect(externalResult.structuredContent).toEqual(internalResult.structuredContent);
+        // External calls open one scope each, so they report a per-call budget marker
+        // instead of remaining counts; everything else must match.
+        const { budget: externalBudget, ...externalRest } = (externalResult.structuredContent as { result: Record<string, unknown> }).result;
+        const { budget: internalBudget, ...internalRest } = (internalResult.structuredContent as { result: Record<string, unknown> }).result;
+        expect(externalRest).toEqual(internalRest);
+        expect(externalBudget === undefined).toBe(internalBudget === undefined);
+        if (externalBudget !== undefined) expect(externalBudget).toMatchObject({ scope: "this_call_only" });
       }
     } finally { await internal.close(); }
   });

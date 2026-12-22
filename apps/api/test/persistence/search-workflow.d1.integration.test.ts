@@ -3,7 +3,7 @@ import type { WorkflowEvent, WorkflowStep } from 'cloudflare:workers';
 import { createD1Fixture } from './d1-fixture';
 import type { Bindings } from '../../src/types/bindings';
 import type { Vectorize } from '@cloudflare/workers-types';
-import { synchronizeD1SceneIndex } from '../../src/persistence/d1/scene-index-sync';
+import { synchronizeD1SceneIndex } from '../../src/integrations/d1-maintenance/scene-index-sync';
 
 // Use the real workflow body and D1 migrations, with a durable-step simulator to
 // inject a lost acknowledgement. Workerd platform tests cover the entrypoint.

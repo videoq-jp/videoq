@@ -1,0 +1,35 @@
+{
+  "browser": {
+    "release": "synthetic-a",
+    "marker": null
+  },
+  "server": {
+    "mode": "a",
+    "versions": {
+      "a": "4c96b6b9",
+      "b": "c779bd9d"
+    },
+    "requests": [
+      {
+        "path": "/en/login.rsc",
+        "release": "a",
+        "status": 200
+      },
+      {
+        "path": "/en/login",
+        "release": "a",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/get-session",
+        "release": "a",
+        "status": 200
+      },
+      {
+        "path": "/.manifest",
+        "release": "a",
+        "status": 200
+      }
+    ]
+  }
+}

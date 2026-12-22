@@ -1,6 +1,8 @@
+import { INVITATION_QUEUED_STALE_MS, RETENTION_CRON } from '../src/features/maintenance/service';
 import { inspect } from "node:util";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as persistence from "../src/persistence/factory";
+import * as persistence from "../src/integrations/worker-maintenance";
+import * as materials from "../src/features/lti/materials-sync";
 
 const tasks = vi.hoisted(() => ({ processExternalTasks: vi.fn() }));
 const uploads = vi.hoisted(() => ({
@@ -16,26 +18,28 @@ const invitations = vi.hoisted(() => ({ failInvitationsWithoutLiveDelivery: vi.f
 const mcpIdempotency = vi.hoisted(() => ({ pruneMcpIdempotencyRecords: vi.fn() }));
 const conversations = vi.hoisted(() => ({ pruneConversations: vi.fn() }));
 const audit = vi.hoisted(() => ({ pruneLtiAudit: vi.fn() }));
+const youtube = vi.hoisted(() => ({ refreshYoutubeDescriptions: vi.fn() }));
 const lti = vi.hoisted(() => ({ pruneLtiCredentials: vi.fn() }));
 const scheduler = vi.hoisted(() => ({ refreshMaintenanceSchedule: vi.fn() }));
+const publicCourses = vi.hoisted(() => ({
+  expireChannelVerifications: vi.fn(async () => ({ expiredOwners: 0 })),
+  refreshStoredMetadata: vi.fn(async () => ({ metadataRefreshed: 0, metadataCleared: 0 })),
+  recheckPublished: vi.fn(async () => ({ checked: 0, unpublished: 0 })),
+}));
 
 vi.mock("../src/lib/external-tasks", () => tasks);
 vi.mock("../src/lib/upload-reconcile", () => uploads);
 vi.mock("../src/repositories/external-task-repository", () => repository);
 vi.mock("../src/repositories/course-invitation-repository", () => invitations);
-vi.mock("../src/repositories/mcp-idempotency-repository", () => mcpIdempotency);
+vi.mock("../src/integrations/mcp-idempotency", () => mcpIdempotency);
 vi.mock("../src/lib/task-scheduler", () => scheduler);
 vi.mock("../src/features/lti/store", () => lti);
+vi.mock("../src/integrations/youtube-description-refresh", () => youtube);
 vi.mock("../src/features/lti/audit-retention", () => audit);
 vi.mock("../src/repositories/conversation-repository", () => conversations);
+vi.mock("../src/integrations/public-courses", () => ({ publicCourseService: async () => publicCourses }));
 
-import {
-  INVITATION_QUEUED_STALE_MS,
-  MAINTENANCE_WINDOWS,
-  RETENTION_CRON,
-  runMaintenanceSweep,
-  runScheduledMaintenance,
-} from "../src/lib/scheduled-maintenance";
+import { MAINTENANCE_WINDOWS, runMaintenanceSweep, runScheduledMaintenance } from "../src/lib/scheduled-maintenance";
 
 const env = {} as never;
 
@@ -106,6 +110,14 @@ describe("maintenance sweep", () => {
       now,
       INVITATION_QUEUED_STALE_MS,
     );
+  });
+
+  it("廃止した教材ポーリングを回さない", async () => {
+    const sweep = vi.spyOn(materials, "sweepMaterials");
+    try {
+      await runMaintenanceSweep(env);
+      expect(sweep).not.toHaveBeenCalled();
+    } finally { sweep.mockRestore(); }
   });
 
   it("起床は呼び出し側が管理するので保険のアラームを張らない", async () => {
@@ -192,9 +204,22 @@ describe("scheduled maintenance", () => {
     expect(repository.pruneDeliveryHistory).toHaveBeenCalledOnce();
     expect(mcpIdempotency.pruneMcpIdempotencyRecords).toHaveBeenCalledOnce();
     expect(audit.pruneLtiAudit).toHaveBeenCalledOnce();
+    expect(youtube.refreshYoutubeDescriptions).toHaveBeenCalledOnce();
+    expect(publicCourses.expireChannelVerifications).toHaveBeenCalledOnce();
+    expect(publicCourses.refreshStoredMetadata).toHaveBeenCalledOnce();
+    expect(publicCourses.recheckPublished).toHaveBeenCalledOnce();
     expect(tasks.processExternalTasks).toHaveBeenCalledOnce();
     expect(uploads.reconcileAbandonedUploads).toHaveBeenCalledOnce();
     expect(invitations.failInvitationsWithoutLiveDelivery).toHaveBeenCalledOnce();
+  });
+
+  it("不要ベクトルの全件照合は日次cronだけが求め、アラーム起床の回復では求めない", async () => {
+    const maintain = vi.spyOn(persistence, "maintainSceneIndex").mockResolvedValue({} as never);
+    await runMaintenanceSweep(env);
+    expect(maintain).toHaveBeenLastCalledWith(env, {});
+    await runScheduledMaintenance(env, RETENTION_CRON);
+    expect(maintain).toHaveBeenLastCalledWith(env, { reconcileObsolete: "always" });
+    maintain.mockRestore();
   });
 
   it("監査記録の保存期限処理にも同じ時計を渡す", async () => {

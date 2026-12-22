@@ -1,10 +1,10 @@
+import { sha256Hex } from '../../src/shared/crypto';
 import {afterEach,beforeEach,expect,it} from 'vitest';
 import {createD1PrivacyFixture,privacyFixtureInstallation as installation} from './privacy-fixture.d1';
 import {createD1PrivacyEraser} from '../../src/persistence/d1/privacy-eraser';
 import {createD1PrivacyReader} from '../../src/persistence/d1/privacy-reader';
 import {privacyCollections,privacySubject} from '../../src/shared/privacy';
 import {operationReservationKey} from '../../src/shared/lti-operation-key';
-import {digest} from '../../src/features/lti/store';
 let f:Awaited<ReturnType<typeof createD1PrivacyFixture>>;
 const erase=()=>createD1PrivacyEraser(f.database).execute(installation,{action:'erase',subject:'11',contexts:['context']});
 const count=async(table:string)=>Number(await f.database.prepare(`SELECT count(*) AS n FROM ${table}`).first('n'));
@@ -16,7 +16,7 @@ beforeEach(async()=>{
  }
  await f.execute("INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES('own-log-feedback','lti-feedback','{\"logId\":1}',?)",[new Date(Date.now()+60000).toISOString()]);
  await f.execute("INSERT INTO lti_credentials(id,kind,payload,expires_at) VALUES('native-marker','moodle-native-started','{}',?)",[new Date(Date.now()+120000).toISOString()]);
- const peer=await privacySubject(installation,'22'),peerQa=await digest(JSON.stringify(['lti-course-qa-v1',peer.registrationId,peer.subjectHash,f.courseId]));
+ const peer=await privacySubject(installation,'22'),peerQa=await sha256Hex(JSON.stringify(['lti-course-qa-v1',peer.registrationId,peer.subjectHash,f.courseId]));
  await f.execute("INSERT INTO course_question_replies(id,question_id,body,lti_author_id) VALUES(?,?,'Peer reply survives',?)",[crypto.randomUUID(),f.own.question,peerQa]);
  await f.execute('INSERT INTO course_question_lti_votes(question_id,lti_author_id) VALUES(?,?)',[f.own.question,peerQa]);
 });

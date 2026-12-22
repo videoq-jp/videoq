@@ -1,0 +1,81 @@
+{
+  "sourceCommit": "72b0d01fa74d5afdd008491bb79e453310b28189",
+  "status": "Owner-scoped course page history implemented; browser history/scroll/BFCache acceptance pending",
+  "checks": {
+    "focusedUnit": {
+      "files": 2,
+      "passed": 34
+    },
+    "fullUnit": {
+      "files": 168,
+      "passed": 1828
+    },
+    "coverage": {
+      "statements": 92.94,
+      "branches": 85.49,
+      "functions": 90.95,
+      "lines": 95.45
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "nodePassed": 39,
+    "workerPassed": 12,
+    "workerExistingTodo": 1,
+    "javascriptRegression": "all passed",
+    "courseLibraryDashboardTarget": "all below unchanged 150000 B"
+  },
+  "covered": [
+    "Restores accepted owned and joined rows on same-owner same-locale route return",
+    "Refreshes each restored page exactly once while retaining rows",
+    "Failed refresh retains rows and retries the same page",
+    "Unaccepted pending pages and late responses are never restored",
+    "Different locale or changed verified owner cannot restore the old range",
+    "Five-minute expiry and fresh first-page end clear continuation"
+  ],
+  "cacheContract": {
+    "lifetime": "Document-local provider; new verified owner creates new stores",
+    "identity": "Subject plus localized resource action; separate library/course stores",
+    "stored": "Accepted owned/joined prepared rows and contiguous page count only",
+    "ttlMilliseconds": 300000
+  },
+  "browserExecuted": false,
+  "ci": {
+    "previousRun": "https://github.com/videoq-jp/videoq/actions/runs/46309671529",
+    "previousConclusion": "failure: two LandingPage stories still expected removed details/summary instead of restored original audience buttons",
+    "fix": "c44336f3 on public branch; equivalent commit cbd0a657 included here",
+    "correctedStoriesExecutedLocally": false,
+    "freshRemoteAcceptance": "pending next push"
+  },
+  "limitations": [
+    "Memory router tests do not establish real browser scroll restoration, BFCache or Flight history behavior.",
+    "Final original-screen visual parity, physical input, locale additional-range UX and CPU/wire measurements remain pending.",
+    "New source CI/native acceptance not claimed; three heavier route targets still fail."
+  ],
+  "logs": {
+    "tests": {
+      "sha256": "8c94fab0cf3f766d32eecde3a26b584524f0565955b701081130ef1df4c62513"
+    },
+    "coverage": {
+      "sha256": "f33592a91e9954511a8f23b5f3649e9d7e08af59b639ce42ec7ad386e7945c9a"
+    },
+    "build": {
+      "sha256": "db691fb75c6c514fc1bdb4a2603d9085dc72137858abb42780b6d7a4bd32afe7"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "c772889270d3d8ab486054bdc16317efac08c74dec11e0d09a844dff14b1fe85"
+    },
+    "node": {
+      "sha256": "c0094a406b3fd28d29b286ad0afbb158df6296b24cc1671489e1261cbba66f6f"
+    },
+    "worker": {
+      "sha256": "1a2eddb7511b03570012a1ad3f85121c92634a8dcfe590a0ddc03e4f19d76391"
+    },
+    "budget": {
+      "sha256": "ce46513756a587a8dce88fc7e6b30bb77caf84518a9604ba200749054d802cfb"
+    }
+  }
+}

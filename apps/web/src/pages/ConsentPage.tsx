@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
+import { consentDestination } from '@/lib/consentRequest';
 
 /**
  * OAuth consent page for Better Auth oauth-provider.
@@ -13,6 +14,7 @@ export default function ConsentPage() {
   const { t } = useTranslation();
   const params = new URLSearchParams(window.location.search);
   const clientName = params.get('client_name') || params.get('client_id') || 'Application';
+  const destination = consentDestination(params.get('redirect_uri'));
   const requestedScopes = new Set((params.get('scope') ?? '').split(/\s+/).filter(Boolean));
   const canReadVideoq = requestedScopes.has('videoq.read');
   const canWriteVideoq = requestedScopes.has('videoq.write');
@@ -54,6 +56,28 @@ export default function ConsentPage() {
           name: clientName,
         })}
       </p>
+      <div
+        role="note"
+        className="mb-6 rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-4 text-std-17N-170 text-solid-gray-700"
+      >
+        <p className="mb-2 font-bold">
+          {t('auth.consent.unverifiedTitle', { defaultValue: 'Unverified application' })}
+        </p>
+        <p>
+          {t('auth.consent.unverifiedBody', {
+            defaultValue:
+              'VideoQ has not verified this application, and its name was chosen by whoever registered it. Allow access only if you started this request yourself.',
+          })}
+        </p>
+        {destination && (
+          <p className="mt-2 break-all">
+            {t('auth.consent.destination', {
+              defaultValue: 'After you decide, you will be sent to: {{destination}}',
+              destination,
+            })}
+          </p>
+        )}
+      </div>
       {(canReadVideoq || canWriteVideoq) && (
         <div className="mb-6 rounded-8 border border-solid-gray-300 bg-solid-gray-50 p-4 text-std-17N-170 text-solid-gray-700">
           <p className="mb-2 font-bold">

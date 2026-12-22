@@ -1,0 +1,2 @@
+npm notice run @videoq/web@0.0.0 typecheck
+npm notice run tsc -p tsconfig.application.json && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.storybook.json --noEmit && tsc -p worker/tsconfig.json --noEmit

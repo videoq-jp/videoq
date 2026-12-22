@@ -1,13 +1,13 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
 import { canManageLearningMaterials, learningManagedMaterialScope, type LearningOperationAccess } from './operation-policy';
 import { executeLearningMaterialOperation } from '../material-management/service';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../../types/bindings';
 import { materialManagementInput, manageLtiMaterial } from './material-management';
-import { ltiSubjectKey } from './identity';
+import { ltiSubjectKey } from '../../shared/lti-identity';
 import { ltiSessionProof } from './data-lock';
 import { ApiError, toErrorBody } from '../../shared/errors';
-import { LmsSyncError } from '../lms/resource';
 import { processExternalTaskById } from '../../lib/external-tasks';
 
 type Authorization = LearningOperationAccess;

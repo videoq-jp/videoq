@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resourceManifestSchema } from '../src/features/lms/resource';
-import { materialsManifestSchema } from '../src/features/lti/materials-client';
+import { materialsManifestSchema } from '../src/features/lms/connector-client';
 
 const base = { generation: 1, contextId: '42', resourceLinkId: 'lti-1', title: 'Source', enabled: true };
 const file = { filename: 'source.mp4', contentType: 'video/mp4', size: 3, contentHash: 'a'.repeat(40) };

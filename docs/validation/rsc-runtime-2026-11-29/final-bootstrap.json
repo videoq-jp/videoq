@@ -1,0 +1,11 @@
+{
+  "workerd": {
+    "passwordToggle": true,
+    "rscSignupNavigation": true
+  },
+  "node": {
+    "runtime": "Node image",
+    "passwordType": "text",
+    "signupPresent": false
+  }
+}

@@ -1,22 +1,23 @@
-import { changedFields, saveAdminUserEdits, adminUserActions } from '@/application/admin-user-editing';
+import { changedFields, adminUserActions } from '@/application/admin-user-editing';
 import { isOnprem } from "@/lib/deployment";
 import { OnpremUserProvisioning, ResetUserAccessButton } from "@/components/auth/OnpremUserProvisioning";
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
-import { adminInputSchemas } from '@videoq/trpc/admin';
+import { adminQuotaSettingsSchema, adminUsageSettingsSchema } from '@videoq/trpc/admin-user-limits';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { useI18nNavigate } from '@/lib/i18n';
 import type { AdminUser } from '@/lib/api';
 import { getApiError } from '@/lib/api-error';
-import { appTrpcClient, trpc } from '@/lib/trpc';
-import { refreshQuery } from '@/lib/cacheInvalidation';
+import { useAdminUsers, useDeleteAdminUser, useReindexAll, useSaveAdminUser } from '@/hooks/useAdminUsers';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { MessageAlert } from '@/components/common/MessageAlert';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Checkbox } from '@/components/ui/checkbox';
+import { PublicPublisherToggle } from '@/components/admin/PublicPublisherToggle';
+import { PublicCourseModeration } from '@/components/admin/PublicCourseModeration';
 import { FormField } from '@/components/auth/FormField';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -45,10 +46,10 @@ import {
 const SECTION_CLASS = 'pt-8';
 const PAGE_SIZE = 20;
 
-const quotaFormSchema = adminInputSchemas['admin.patchQuota']
-  .omit({ id: true, quota_source: true }).required();
-const usageFormSchema = adminInputSchemas['admin.patchUsage']
-  .omit({ id: true, usage_period_start: true }).required();
+const quotaFormSchema = adminQuotaSettingsSchema
+  .omit({ quota_source: true }).required();
+const usageFormSchema = adminUsageSettingsSchema
+  .omit({ usage_period_start: true }).required();
 const QUOTA_ERRORS = {
   monthly_upload_limit_gb: 'admin.users.errors.invalidMonthlyUploadGb',
   storage_limit_gb: 'admin.users.errors.invalidStorageGb',
@@ -65,20 +66,15 @@ const FIELD_IDS = {
   used_ai_answers: 'admin-used-ai',
 } as const;
 type FieldErrors = Partial<Record<keyof typeof FIELD_IDS, string>>;
-type UserSettingsInput = {
-  quota: ReturnType<typeof quotaFormSchema.parse>;
-  usage: ReturnType<typeof usageFormSchema.parse>;
-};
 
 function numberInput(value: string): number | null {
   return value.trim() === '' ? null : Number(value);
 }
 
 export default function AdminPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
   const { t } = useTranslation();
   const navigate = useI18nNavigate();
-  const queryClient = useQueryClient();
   const usersTableId = useId();
   const usersHeadingRef = useRef<HTMLHeadingElement>(null);
   const userActionTriggerRef = useRef<HTMLButtonElement>(null);
@@ -111,13 +107,13 @@ export default function AdminPage() {
   const [isActive, setIsActive] = useState(true);
   const [isAdminFlag, setIsAdminFlag] = useState(false);
 
-  const isAdmin = !!user?.is_admin;
+  const isAdmin = auth.status === 'authenticated' && !!auth.user.is_admin;
+  const isNonAdmin = auth.status === 'authenticated' && !auth.user.is_admin;
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!user) return;
-    if (!isAdmin) navigate('/');
-  }, [authLoading, user, isAdmin, navigate]);
+    // Only a loaded, non-admin profile proves the lack of permission.
+    if (isNonAdmin) navigate('/');
+  }, [isNonAdmin, navigate]);
 
   const restoreUserListFocus = () => {
     const trigger = userActionTriggerRef.current;
@@ -146,37 +142,10 @@ export default function AdminPage() {
     setIsEditOpen(true);
   };
 
-  const usersQuery = useQuery(trpc.admin.listUsers.queryOptions({
-    q: query || undefined,
-    limit: PAGE_SIZE,
-    offset,
-  }, {
-    enabled: isAdmin,
-  }));
+  const { usersQuery } = useAdminUsers({ query, offset, limit: PAGE_SIZE, enabled: isAdmin });
 
-  const saveMutation = useMutation({
+  const saveMutation = useSaveAdminUser({
     onMutate: () => setFormError(null),
-    mutationFn: async (input: UserSettingsInput) => {
-      if (!selectedUser) throw new Error('No user selected');
-
-      const quota = changedFields(selectedUser, input.quota);
-      const usage = changedFields(selectedUser, input.usage);
-      const flags = changedFields(selectedUser, {
-        is_active: isActive,
-        is_admin: isAdminFlag,
-      });
-
-      const id = selectedUser.id;
-      await saveAdminUserEdits<Partial<AdminUser>>({
-        flags: { patch: flags, save: () => appTrpcClient.admin.patchFlags.mutate({ id, ...flags }) },
-        quota: { patch: quota, save: () => appTrpcClient.admin.patchQuota.mutate({ id, ...quota }) },
-        usage: { patch: usage, save: () => appTrpcClient.admin.patchUsage.mutate({ id, ...usage }) },
-      }, {
-        // Do not adopt unrelated server changes when remembering saved edits.
-        acknowledged: patch => setSelectedUser(current => current?.id === id ? { ...current, ...patch } : current),
-        refresh: () => refreshQuery(queryClient, trpc.admin.listUsers.pathFilter()),
-      });
-    },
     onSuccess: () => {
       setStatusMessage({ type: 'success', text: t('admin.users.saveSuccess') });
       setIsEditOpen(false);
@@ -203,25 +172,39 @@ export default function AdminPage() {
       is_over_quota: isOverQuota,
     });
     const errors: FieldErrors = {};
+    // Issues without a known field path (e.g. a cross-field refine) belong to the whole form.
+    let unmatchedIssue = false;
     if (!quotaInput.success) {
       for (const issue of quotaInput.error.issues) {
-        const field = issue.path[0] as keyof typeof QUOTA_ERRORS;
-        errors[field] = t(QUOTA_ERRORS[field]);
+        const field = issue.path[0];
+        if (typeof field === 'string' && field in QUOTA_ERRORS) {
+          errors[field as keyof typeof QUOTA_ERRORS] = t(QUOTA_ERRORS[field as keyof typeof QUOTA_ERRORS]);
+        } else unmatchedIssue = true;
       }
     }
     if (!usageInput.success) {
       for (const issue of usageInput.error.issues) {
-        const field = issue.path[0] as keyof typeof FIELD_IDS;
-        errors[field] = t('admin.users.errors.invalidUsage');
+        const field = issue.path[0];
+        if (typeof field === 'string' && field in FIELD_IDS) {
+          errors[field as keyof typeof FIELD_IDS] = t('admin.users.errors.invalidUsage');
+        } else unmatchedIssue = true;
       }
     }
     setFieldErrors(errors);
-    setFormError(null);
-    if (!quotaInput.success || !usageInput.success) return;
-    saveMutation.mutate({ quota: quotaInput.data, usage: usageInput.data });
+    setFormError(unmatchedIssue ? t('admin.users.errors.invalidSettings') : null);
+    if (!quotaInput.success || !usageInput.success || !selectedUser) return;
+    const id = selectedUser.id;
+    saveMutation.mutate({
+      id,
+      quota: changedFields(selectedUser, quotaInput.data),
+      usage: changedFields(selectedUser, usageInput.data),
+      flags: changedFields(selectedUser, { is_active: isActive, is_admin: isAdminFlag }),
+      // Do not adopt unrelated server changes when remembering saved edits.
+      acknowledged: patch => setSelectedUser(current => current?.id === id ? { ...current, ...patch } : current),
+    });
   };
 
-  const reindexMutation = useMutation(trpc.admin.reindexAll.mutationOptions({
+  const reindexMutation = useReindexAll({
     onSuccess: (result) => {
       setStatusMessage({
         type: 'success',
@@ -235,11 +218,10 @@ export default function AdminPage() {
       setStatusMessage({ type: 'error', text: message });
       setIsReindexOpen(false);
     },
-  }));
+  });
 
-  const deleteMutation = useMutation({
-    mutationFn: (target: AdminUser) => appTrpcClient.admin.deleteUser.mutate({ id: target.id }),
-    onSuccess: async (result, target) => {
+  const deleteMutation = useDeleteAdminUser({
+    onSuccess: (result, target) => {
       setStatusMessage({
         type: 'success',
         text: t('admin.users.deleteSuccess', {
@@ -250,7 +232,6 @@ export default function AdminPage() {
       setIsDeleteOpen(false);
       setUserToDelete(null);
       setPendingDeleteIds((prev) => new Set(prev).add(target.id));
-      await refreshQuery(queryClient, trpc.admin.listUsers.pathFilter());
     },
     onError: (error) => {
       const message =
@@ -326,8 +307,9 @@ export default function AdminPage() {
           total,
         });
 
-  if (authLoading && !user) return <LoadingSpinner fullScreen />;
-  if (!user || !isAdmin) return <LoadingSpinner fullScreen />;
+  if (auth.status === 'unavailable') return <AuthUnavailableNotice className="py-8" onRetry={auth.retry} />;
+  if (auth.status !== 'authenticated' || !isAdmin) return <LoadingSpinner fullScreen />;
+  const { user } = auth;
 
   return (
     <>
@@ -521,6 +503,8 @@ export default function AdminPage() {
         </Button>
       </section>
 
+      {!isOnprem && <div className={`${SECTION_CLASS} mt-10`}><PublicCourseModeration /></div>}
+
       <Dialog {...editDialog.dialogProps} onClose={restoreUserListFocus} width="min(42rem, 92vw)">
         <DialogContent>
           <DialogHeader>
@@ -560,6 +544,7 @@ export default function AdminPage() {
                 {selectedUser?.id === user.id && (
                   <SupportText>{t('admin.users.selfFlagsHint')}</SupportText>
                 )}
+                {selectedUser && <PublicPublisherToggle userId={selectedUser.id} />}
               </fieldset>
               <div className="grid grid-cols-1 gap-4 @min-[32rem]:grid-cols-2">
                 <FormField

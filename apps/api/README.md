@@ -208,7 +208,7 @@ an identical set of layers:
   errors. Existing `ApiError` callers keep their existing response envelopes.
 - `features/chat/evidence-registry.ts` owns restored citation identities, source
   deduplication and allowed-video projection; LangChain state/callbacks remain in
-  `lib/rag.ts`. `features/billing/cost-ledger.ts` owns numeric-only usage and call
+  `features/chat/rag.ts`. `application/answer-cost-ledger-state.ts` owns numeric-only usage and call
   lifecycle through injected clock/identity capabilities. Its runtime compatibility
   adapter still supplies UUID/time and persists anonymous attempt outcomes.
 - `features/account/service.ts` owns search-credential status/save/removal.
@@ -300,7 +300,7 @@ an identical set of layers:
   Missing or already consumed credentials still defer to the native provider;
   narrowed scopes are checked against current consent without caching it.
 - `application/agent-execution.ts` owns per-answer tool-round budgets and capability
-  selection from an already-authorized course/video scope. `lib/rag.ts` retains
+  selection from an already-authorized course/video scope. `features/chat/rag.ts` retains
   LangGraph-specific step accounting and middleware composition. Visible-text
   acceptance is in `domain/conversation/answer-generation.ts`; SDK schema decoding and
   provider error translation stay in `lib/structured-answer.ts`.
@@ -450,7 +450,7 @@ Better Auth (`/api/auth/*`) is the source of truth.
 ### Browser sessions
 
 - Cookie sessions through Better Auth. The SPA uses `credentials: "include"` + `better-auth/react`
-- Email verification, password resets, and email changes use Better Auth verification flows
+- Cloud email sign-in uses Better Auth magic links (15-minute expiry, hashed tokens, single use) with password authentication/reset APIs disabled. On-premises deployments retain username/password login and administrator-issued password reset links without a mail service. Email changes retain the Better Auth approval flow
 - Secret: `BETTER_AUTH_SECRET` / public URL: `BETTER_AUTH_URL`
 - Google sign-in (optional): `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`
   Redirect URI: `{BETTER_AUTH_URL}/api/auth/callback/google`
@@ -481,6 +481,14 @@ User-specific external API keys are encrypted with AES-256-GCM.
 
 Manage `BETTER_AUTH_SECRET`, any fixed AI provider keys, and S3/SQS credentials through
 `wrangler secret` or a local `.dev.vars` file.
+
+The optional `YOUTUBE_DATA_API_KEY` secret enables retrieval of original YouTube
+descriptions. In production it is a Cloudflare Secrets Store binding (`SECRETS_STORE` in the
+release script); locally it is a
+`.dev.vars` string. See [YouTube original description](../../docs/design/youtube-description-import.md)
+for setup, retention and quota checks. The description of a YouTube video is
+read-only. Existing descriptions are replaced only when
+`YOUTUBE_DESCRIPTION_BACKFILL` is `true`; read the same document before setting it.
 
 ## Q&A agent
 

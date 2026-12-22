@@ -1,0 +1,25 @@
+{
+  "source": "2d555e2e0ea996715bc3b0396221ab9d2c995b8b",
+  "originalSource": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+  "browser": "Ego Browser TaskSpace395, finished keep[]",
+  "fixture": "Local production renderer and original SPA dist with synthetic API/media; no real account or backend writes",
+  "verified": [
+    "Both initial desktop pages render same masthead, video, overview, tab and chat composition",
+    "Current Server page native fixture video renders; management menu opened with original five actions"
+  ],
+  "failure": [
+    "Input fill timed out on disabled input while root admission revalidations were occurring",
+    "Management click also encountered checking-status overlay during repeated visibility changes",
+    "Observation recorded111 .rsc resource requests alongside repeated visibilitychange/input blur/focus events; cause not proven",
+    "Emulation.setFocusEmulationEnabled allowed one menu activation but did not resolve repeated visibility/revalidation while input activated"
+  ],
+  "limitations": [
+    "Different browser-controlled viewport sizes: RSC1841x940, original1829x928; no pixel/geometry-equality claim",
+    "DeviceMetricsOverride did not persist expected1440x1000 dimensions",
+    "No successful draft/send/dialog/browser acceptance claimed",
+    "Original SPA uses prior temporary compatible build/aliases, not immutable-lockfile performance baseline",
+    "No mobile/JA/BFCache/CPU/wire acceptance",
+    "No app admission guards disabled or bypassed; next investigate browser events versus app revalidation loop"
+  ],
+  "cleanup": "TaskSpace395 closed; fixture server process55506 exited0"
+}

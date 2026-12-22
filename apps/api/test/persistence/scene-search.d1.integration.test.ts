@@ -39,10 +39,17 @@ describe("D1 + LangChain Vectorize scene search", () => {
     expect(await repository().search({ queryEmbedding: embedding, userId: "owner", videoIds: [1, 2, 5], limit: 20 })).toEqual([]);
     query.mockResolvedValue({ matches: [match("scene-1")] });
     expect(await repository().search({ queryEmbedding: embedding, userId: "owner", videoIds: [1], limit: 20 })).toEqual([{
-      content: "D1 authoritative content 1", videoId: 1, videoTitle: "Title 1", startTime: "00:01", endTime: "00:02", evidenceType: "transcript",
+      content: "D1 authoritative content 1", videoId: 1, videoTitle: "Title 1", startTime: "00:01", endTime: "00:02", evidenceType: "transcript", relevance: 0.9,
     }]);
     query.mockResolvedValue({ matches: [match("scene-4")] });
     expect(await repository().search({ queryEmbedding: embedding, userId: "inactive", videoIds: [4], limit: 20 })).toEqual([]);
+  });
+  it("keeps all 50 provider candidates before authoritative D1 filtering", async () => {
+    query.mockReset();
+    const candidates = [...Array.from({ length: 49 }, (_, i) => match(`untrusted-${i}`, "r1", 1)), match("scene-1", "r1", 0.5)];
+    query.mockImplementation(async (_vector, options) => ({ matches: candidates.slice(0, options.topK) }));
+    expect((await repository().search({ queryEmbedding: embedding, userId: "owner", videoIds: [1], limit: 20 })).map(hit => hit.videoId)).toEqual([1]);
+    expect(query).toHaveBeenCalledWith(embedding, expect.objectContaining({ topK: 50, returnMetadata: "all", returnValues: false }));
   });
   it("splits large selections within filter limits and merges cosine scores", async () => {
     query.mockClear();
@@ -123,7 +130,7 @@ describe("D1 + LangChain Vectorize scene search", () => {
     query.mockResolvedValue({ matches: [match("scene-1"), match("scene-2")] });
     const hits = await repository().search({ queryEmbedding: embedding, userId: "other", videoIds: [1, 2], limit: 20 });
     expect(hits).toEqual([{
-      content: "D1 authoritative content 2", videoId: 2, videoTitle: "Title 2", startTime: "00:01", endTime: "00:02", evidenceType: "transcript",
+      content: "D1 authoritative content 2", videoId: 2, videoTitle: "Title 2", startTime: "00:01", endTime: "00:02", evidenceType: "transcript", relevance: 0.9,
     }]);
   });
   it("does not accept a physical vector ID forged through metadata", async () => {

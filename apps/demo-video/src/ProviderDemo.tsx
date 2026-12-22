@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { AbsoluteFill, Audio, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { AppPageShell } from '@/components/layout/AppPageShell';
 import { VideoCourseDetailView } from '@/components/video/course-detail/VideoCourseDetailView';

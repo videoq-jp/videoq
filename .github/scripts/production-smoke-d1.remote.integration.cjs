@@ -14,11 +14,11 @@ async function main(){
  const store=d1SmokeStore({env,fetcher:(url,options)=>url.endsWith('/workers/scripts/videoq-api/settings')?Promise.resolve(Response.json({success:true,result:{bindings:[{name:'DEPLOYMENT_EDITION',type:'plain_text',text:'cloud'},{name:'DB',type:'d1',id}]}})):fetch(url,options)});
  const uuid=randomUUID(),user={id:uuid,username:'ops_smoke_'+uuid,email:uuid+'@example.invalid',name:'VideoQ automated smoke check',role:'user',quota_source:'admin'};let created=false;
  try{
-  stage='connect';await store.connect();stage='create';await store.createUser(user,'synthetic-hash-'.repeat(5),false);created=true;
-  stage='lookup';assert.deepEqual((await store.oldUsers()).map(v=>v.id),[uuid]);stage='password';await store.password(user,'synthetic-new-hash-'.repeat(4));stage='expire';await store.expire(user);
+  stage='connect';await store.connect();stage='create';await store.createUser(user,false);created=true;
+  stage='lookup';assert.deepEqual((await store.oldUsers()).map(v=>v.id),[uuid]);stage='magic-link';await store.magicLink(user,randomBytes(32).toString('base64url'));stage='expire';await store.expire(user);
   stage='business-reads';assert.deepEqual(await store.videos(user),[]);assert.deepEqual(await store.courses(user),[]);assert.equal(await store.processingVisuals(user),0);assert.equal(await store.pendingCleanup(user),0);assert.equal(await store.sceneCount(user,1),0);assert.equal(await store.hasChatLog(user,1),false);
   stage='cleanup';assert.equal(await store.deleteUser(user),true);created=false;assert.deepEqual(await store.oldUsers(),[]);
-  console.log(JSON.stringify({realDisposableD1:true,actualMigratedSchema:true,syntheticCreatePasswordExpiryCleanup:true,productionWorkerMetadataMocked:true,productionAccess:false}));
+  console.log(JSON.stringify({realDisposableD1:true,actualMigratedSchema:true,syntheticCreateMagicLinkExpiryCleanup:true,productionWorkerMetadataMocked:true,productionAccess:false}));
  }finally{if(created)await store.deleteUser(user);await store.close();}
 }
 main().catch(()=>{console.error('DISPOSABLE_D1_SMOKE_CONTRACT_FAILED:'+stage);process.exitCode=1;});

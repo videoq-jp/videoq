@@ -27,6 +27,8 @@ async function runCanonicalMigration({env=process.env,root=resolve('migration-so
     if(verificationOnly)throw Error('BACKGROUND_VERIFICATION_D1_REQUIRED');
     execute('python3',[join(operatorRoot,'.github/scripts/with-neon-credentials.py'),'migration','sh','apps/api/scripts/db-migrate.sh'],
       {cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024,env:{...env,STRUCTURED_ANSWER_WRITERS_STOPPED:env.MAINTENANCE_WRITERS_STOPPED==='true'?'1':'0'}});
+    execute('python3',[join(operatorRoot,'.github/scripts/with-neon-credentials.py'),'migration','node',join(root,'.github/scripts/apply-operations-auth.cjs')],
+      {cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:65536,env});
     return {backend:'postgres',source_sha:source};
   }
   const arn='arn:aws:states:ap-northeast-1:257240362763:execution:videoq-db-maintenance-prod:db-'+run;

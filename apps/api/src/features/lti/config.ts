@@ -1,5 +1,5 @@
-import { materialsServiceSchema } from '../lms/contracts';
-import { legacyAuthoritySchema } from '../lms/provider-registry';
+import { materialsServiceSchema } from '../../shared/lms-contracts';
+import { legacyAuthoritySchema } from '../../shared/lms-contracts';
 import { isS3Storage } from "../../integrations/media";
 import { hasSecretEncryptionKey } from "../../lib/secret-encryption";
 import { z } from "zod";

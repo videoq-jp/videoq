@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { z } from 'zod';
 import { bootstrapNativeTeacher, nativeLearningPlayback } from '../../integrations/native-learning';
 import { Hono, type Context, type MiddlewareHandler } from "hono";
@@ -6,7 +7,6 @@ import type { AppEnv } from "../../types/bindings";
 import { ApiError, toErrorBody } from "../../shared/errors";
 import { clientIp, enforceThrottles, throttledResponse } from "../../lib/rate-limit";
 import { mountLearningRoutes, type LearningRefusal } from "../lti/learning-routes";
-import { digest } from "../lti/store";
 import { authorizeNativeRequest, verifyNativeAssertion } from "./native-auth";
 
 export const nativeLearningRoutes = new Hono<AppEnv>();
@@ -34,7 +34,7 @@ nativeLearningRoutes.use("*", async (c: Context<AppEnv, string>, next) => {
   const assertion = c.req.header("Authorization")?.match(/^Bearer (\S+)$/)?.[1];
   if (!assertion) return refuse(c, 401);
   // Hash the bounded original bytes without consuming the downstream body.
-  const bodySha256 = await digest(await c.req.raw.clone().text());
+  const bodySha256 = await sha256Hex(await c.req.raw.clone().text());
   if (c.req.path.endsWith('/teacher/connect')) {
     const input = z.object({ title: z.string().min(1).max(500).optional() }).strict().safeParse(await c.req.raw.clone().json());
     if (!input.success) return refuse(c);

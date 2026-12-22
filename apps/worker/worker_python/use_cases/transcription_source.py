@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import math
 from typing import Callable, Generic, Protocol, TypeVar
+from worker_python.domain.youtube_failure import YoutubeTranscriptionError
 
 
 class TranscriptionMedia(Protocol):
@@ -27,7 +28,7 @@ class TranscriptionSourceDependencies(Generic[Video]):
 
 def require_transcription_source_allowed(source_type: str, youtube_allowed: bool) -> None:
     if source_type == "youtube" and not youtube_allowed:
-        raise RuntimeError("YouTube integration is disabled in the on-prem edition")
+        raise YoutubeTranscriptionError("YOUTUBE_DISABLED", "YouTube integration is disabled in the on-prem edition", retryable=False)
 
 
 def transcribe_source(video: Video, deps: TranscriptionSourceDependencies[Video]) -> str:

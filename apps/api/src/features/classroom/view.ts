@@ -1,6 +1,6 @@
-import { classroomPageStyles, classroomMark } from './styles';
+import type { ClassroomLaunch } from '../../shared/classroom-launch';
+import { classroomPageStyles, classroomMark } from '../lti/classroom-styles';
 import { scriptJson } from '../lti/view';
-import type { ClassroomLaunch } from './config';
 
 export function page(nonce: string, title: string, markup: string, script: string) {
   return `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style nonce="${nonce}">${classroomPageStyles}</style><main class="material-page"><header class="material-header">${classroomMark}<div class="material-heading"><div class="material-context">Classroom 連携</div><h1>${title}</h1></div></header><section class="material-content">${markup}</section><footer class="material-footer">VideoQ による学習サポート</footer></main><script nonce="${nonce}">${script}</script></html>`;

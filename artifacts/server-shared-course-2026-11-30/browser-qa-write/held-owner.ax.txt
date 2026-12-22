@@ -1,0 +1,10 @@
+Browser tab: 1741252747, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:52245/en/share/qa-write-browser".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~				45 button (disabled) Back to questions
+~					53 checkbox (disabled) Description: Helpful, Value: 0
+~					54 button (disabled) Edit
+~					55 button (disabled) Delete question
+~						67 button (disabled) Edit answer
+~						68 button (disabled) Delete answer
+~					62 text entry area (disabled) Your answer, Value: Member committed reply before owner switch
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:52245/en/share/qa-write-browser

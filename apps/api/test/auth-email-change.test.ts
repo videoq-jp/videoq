@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { hashPassword } from "better-auth/crypto";
 
 // Keep the production auth endpoints and token verification. Replace only
 // persistence and outbound email, so no real account or mailbox is touched.
@@ -10,15 +9,14 @@ vi.mock("@better-auth/drizzle-adapter", async () => {
 });
 vi.mock("../src/lib/mail", () => ({ sendMail: vi.fn().mockResolvedValue(undefined) }));
 
-import { createAuth } from "../src/persistence/postgres/auth";
 import { sendMail } from "../src/lib/mail";
+import { createAuth } from "../src/persistence/postgres/auth";
 import type { Bindings } from "../src/types/bindings";
 import type { Db } from "../src/db/pool";
 
 const BASE = "https://email-change.example";
 const CURRENT_EMAIL = "owner@example.test";
 const NEW_EMAIL = "new-address@example.test";
-const PASSWORD = "isolated-email-change-password";
 const env = {
   ENVIRONMENT: "production",
   BETTER_AUTH_SECRET: "isolated-email-change-secret-01234567890123456789",
@@ -29,7 +27,7 @@ const env = {
 const makeAuth = () => createAuth(env, {} as Db);
 type Auth = ReturnType<typeof makeAuth>;
 
-beforeEach(async () => {
+beforeEach(() => {
   vi.clearAllMocks();
   store.data = Object.fromEntries([
     "user", "account", "session", "verification", "apikey", "jwks",
@@ -42,11 +40,6 @@ beforeEach(async () => {
     name: "Email owner", username: "emailowner", displayUsername: "emailowner",
     role: "user", isActive: true, banned: false, createdAt: now, updatedAt: now,
   });
-  store.data.account.push({
-    id: "credential-account", userId: "email-owner", accountId: "email-owner",
-    providerId: "credential", issuer: "local:credential",
-    password: await hashPassword(PASSWORD), createdAt: now, updatedAt: now,
-  });
 });
 
 function post(auth: Auth, path: string, body: unknown, cookie = "") {
@@ -57,9 +50,16 @@ function post(auth: Auth, path: string, body: unknown, cookie = "") {
   }));
 }
 
+async function magicLogin(auth: Auth, email: string) {
+  await post(auth, "/sign-in/magic-link", { email });
+  const url = vi.mocked(sendMail).mock.calls.at(-1)![3].find(line => line.startsWith(`${BASE}/api/auth/`))!;
+  const response = await auth.handler(new Request(url));
+  vi.mocked(sendMail).mockClear();
+  return response;
+}
 async function login(auth: Auth) {
-  const response = await post(auth, "/sign-in/username", { username: "emailowner", password: PASSWORD });
-  expect(response.status, await response.clone().text()).toBe(200);
+  const response = await magicLogin(auth, "owner@example.test");
+  expect(response.status, await response.clone().text()).toBe(302);
   return response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
 }
 

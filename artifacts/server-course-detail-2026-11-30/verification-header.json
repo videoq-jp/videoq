@@ -1,0 +1,42 @@
+{
+  "source": "af30751a8dc44b95c7b60bd500106ce23d261f1f",
+  "scope": "Original ViewerHeaderView and brand with localized Router back link, complete prepared management actions, composed owner/course/locale-scoped management providers",
+  "checks": {
+    "focused": {
+      "files": 1,
+      "passed": 25
+    },
+    "coverage": {
+      "files": 190,
+      "passed": 2111,
+      "lines": 96.16,
+      "branches": 86.89
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Header reuses original ViewerHeaderView and BrandLogo, including title attribute, h1, sizing and classes",
+    "JA and EN back links use /videos/courses and /en/videos/courses with actual Router navigation",
+    "Complete header actions under composed feedback/exit/share/participants/dashboard/editor scope retain all existing integration tests",
+    "Original dialogs return focus to visible management button, member sees leave, media DOM preserved"
+  ],
+  "notAcceptance": [
+    "Main detail Server route remains unconnected; no final detail initial JS/Flight/CPU/transfer conclusion",
+    "No new immutable main header DOM comparison or real browser full-screen comparison in this stage",
+    "Full original chat/history and default assistant composer integration remains pending",
+    "Full history/BFCache, physical input and performance acceptance remain incomplete",
+    "Shared-course, video-detail and admin still exceed final JS targets",
+    "Worker HTTP/1 pre-header cancellation remains existing TODO"
+  ]
+}

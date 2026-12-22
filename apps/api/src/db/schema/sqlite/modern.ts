@@ -204,6 +204,22 @@ export const videos = sqliteTable("videos", {
     sourceType: text("source_type").notNull(),
     sourceUrl: text("source_url").notNull(),
     youtubeVideoId: text("youtube_video_id").notNull(),
+    /** Set only when the Description came from the YouTube Data API. */
+    youtubeDescriptionFetchedAt: text("youtube_description_fetched_at"),
+    /** First observation that the video is no longer returned by the API. */
+    youtubeDescriptionMissingAt: text("youtube_description_missing_at"),
+    /**
+     * Set when VideoQ creates a YouTube video, whose Description only it can write, and
+     * moved forward after each unsuccessful fetch. Null for rows that may hold typed text.
+     */
+    youtubeDescriptionPendingAt: text("youtube_description_pending_at"),
+    /** YouTube Data API facts used to decide public-course eligibility (#2175). */
+    youtubeChannelId: text("youtube_channel_id"),
+    youtubeEmbeddable: integer("youtube_embeddable", { mode: "boolean" }),
+    /** YouTube "Made for Kids" (#2204): embeds of such videos must not be tracked. */
+    youtubeMadeForKids: integer("youtube_made_for_kids", { mode: "boolean" }),
+    youtubePrivacyStatus: text("youtube_privacy_status"),
+    youtubeMetadataCheckedAt: text("youtube_metadata_checked_at"),
 }, (table) => [
     index("videos_user_id_idx").on(asc(table.userId)),
     index("videos_status_idx").on(asc(table.status)),
@@ -446,6 +462,8 @@ export const chatLogs = sqliteTable("chat_logs", {
     response: text({ mode: "json" }).$type<ChatAnswer>().notNull(),
     isSharedOrigin: integer("is_shared_origin", { mode: "boolean" }).notNull(),
     feedback: text(),
+    /** Optional reason for a "bad" rating; cleared whenever feedback is rewritten. */
+    feedbackReason: text("feedback_reason"),
     createdAt: text("created_at").notNull(),
     userId: text("user_id").notNull(),
     courseId: integer("course_id").notNull(),

@@ -31,13 +31,13 @@ Session reads use the database, without a cookie cache. Better Auth's Admin plug
 
 The native Admin endpoints also enforce the two-role policy and prevent administrators from removing their own administrator role, including through `set-role` and `update-user`.
 
-Prefer Better Auth's documented options, plugins and server/client APIs. It owns password hashing, session cookies, email verification, Google token verification, OAuth protocol validation and provider-token encryption. Use its inferred API types. Session lookup failures caused by an outage must not be treated as logout; server-side authentication refusals must be translated into the application's normal unauthorized response.
+Prefer Better Auth's documented options, plugins and server/client APIs. It owns magic-link verification, session cookies, email verification, Google token verification, OAuth protocol validation and provider-token encryption. Use its inferred API types. Session lookup failures caused by an outage must not be treated as logout; server-side authentication refusals must be translated into the application's normal unauthorized response.
 
 The implementation follows this boundary:
 
 | Requirement | Better Auth implementation |
 |---|---|
-| Password and username login, Google login, email verification/change, recovery, cookies | Core options, Google provider and the `username` plugin |
+| Email-link login/signup, Google login, email verification/change, cookies | `magicLink` plugin, core options, Google provider and the `username` plugin (profile names only) |
 | Administrator roles and account banning | `admin` plugin's `setRole`, `banUser`, `unbanUser` and `adminUpdateUser` APIs |
 | API key creation, storage, permissions, verification and revocation | `@better-auth/api-key` configurations and `permissions`; native `verifyApiKey` and access-control helper |
 | OAuth/OIDC, PKCE, refresh rotation and replay detection | `@better-auth/oauth-provider` and `jwt` |
@@ -53,7 +53,9 @@ The companion plugins add only application policy that the installed standard pl
 - Resource verification is available only through `auth.api.verifyVideoqApiKey` and `auth.api.verifyVideoqOAuth`. Both use the standard credential verifiers and add VideoQ account/access policy. MCP uses the signed scopes and native JWT expiry without querying consent or client records on each request. Hono only selects the credential mechanism and maps the result to application permissions and HTTP responses.
 - The standard request verifier currently requires a remote JWKS URL. Because a Cloudflare Worker cannot fetch its own same-zone Route, the resource plugin composes Better Auth's public JWT and DPoP helpers with the JWT plugin's in-process JWKS endpoint. DPoP replay prevention uses Better Auth's standard database-backed `createDpopReplayStore`, shared across Worker instances.
 
-Password reset uses core `verification.storeIdentifier` with a `reset-password:` override of `"hashed"`, a 15-minute lifetime and `revokeSessionsOnPasswordReset: true`. Better Auth atomically consumes each link once. There is no custom digest or bulk reset-link invalidation. Separately issued links remain valid until their own expiry or use, including after a password or email change; the new shorter expiry bounds this standard behavior. A reset callback only clears the application's legacy `passwordResetRequired` bookkeeping field.
+In cloud deployments, email login and signup use Better Auth's `magicLink` plugin with `storeToken: "hashed"`, a 15-minute expiry and atomic single use. The email link verifies ownership and signs in the existing user, or creates a verified account when public signup is enabled. Password authentication, registration, reset, change and administrator password-setting endpoints are disabled. Old password hashes remain inert in storage; no schema migration or password conversion is needed. Previously issued reset links no longer work. Google login and email-change approval remain available.
+
+On-premises deployments retain username/password authentication and do not load the magic-link plugin. Public signup and email delivery stay disabled. Operators and administrators issue password-setup/reset links through the existing provisioning workflow and hand them to users directly. Links expire after 15 minutes, are stored hashed and can be consumed once. Resetting a password revokes prior sessions. Users then sign in with their password on later visits; no mail service is required. `/reset-password` exists only in the on-premises UI. The old cloud `/forgot-password` and `/reset-password` routes are removed. Cloud deployments require working Mailgun settings before rollout.
 
 Better Auth's configured logger excludes provider responses, token-bearing URLs and SQL details from library logs.
 
@@ -68,7 +70,7 @@ Keep the real-route regression tests when upgrading Better Auth. Remove a workar
 | Keep every authorization generation isolated after explicit reconnection | Remove. Check the user's current consent and scopes; the provider owns code expiry, single use, PKCE and rotation. |
 | Reject banned accounts | Keep the owner check. Native API-key/JWT verification alone does not apply the Admin ban. |
 | Delete every OAuth integration when an account is banned | Remove. Use native session revocation and deny access while banned; explicit app disconnection owns token deletion. |
-| Invalidate every other reset link after recovery or email/password changes | Remove. Use native hashed storage, 15-minute expiry, atomic single use and session revocation. |
+| Password recovery | Retired. Request a new magic link; the plugin owns hashed storage, 15-minute expiry and atomic single use. |
 | Fetch JWKS within the Worker | Keep the small adapter while the official verifier requires HTTP JWKS fetching. |
 
 The remaining policy uses documented hooks, callbacks and adapter operations. It no longer injects a consent ID into codes or refresh tokens and does not reject otherwise valid credentials because they lack a private generation marker. After the user explicitly reconnects the same client, a still-valid pending authorization code can complete within the newly granted scopes. Deleted refresh tokens remain deleted; a token that survived a concurrent rotation is checked against current consent on its next use. An attempted exchange while disconnected is rejected, and the native provider consumes that code so it cannot be retried after reconnection.
@@ -81,7 +83,7 @@ The official [MCP](https://better-auth.com/docs/plugins/mcp) plugin was also rev
 
 Before deploying the native permission/account-state implementation, apply `0021_better_auth_permissions_and_account_state.sql` through the normal Drizzle migration command. Pause legacy authentication/admin writes for the migration and deployment so the old application cannot create metadata-only keys or change legacy flags after backfill. The migration copies the previously enforced API-key access levels into `permissions`, inactive accounts into `banned`, and legacy administrator flags into `role`. Existing key hashes remain unchanged; no key reissue is needed. Runtime authorization does not read historical columns. Migration `0028_remove_legacy_user_roles` removes `is_staff` and `is_superuser` while preserving the native `role`. Production has completed this cleanup. Older installations must switch away from the API that reads these columns before applying `0028`.
 
-Also apply `0022_standard_password_reset_identifiers.sql` before deploying native reset-token hashing. It converts the previous prefixed hex SHA-256 identifiers into Better Auth's base64url SHA-256 encoding, preserving outstanding reset links and their original expiry. Unrelated verification records and plaintext legacy links are unchanged. Pause authentication writes through migration and deployment so old code cannot create identifiers in the retired format afterwards. Newly requested links expire after 15 minutes; previously issued links retain their original lifetime.
+`0022_standard_password_reset_identifiers.sql` is a historical migration for the retired password-reset flow. Keep it in the migration chain; cloud deployments do not accept reset links; on-premises deployments retain native hashed reset storage. Magic links use the existing verification table and require no new migration.
 
 ## tRPC checks
 

@@ -1,0 +1,3 @@
+Browser tab: 1741252848, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:49191/share/resize-stage2".
+There has been no change in the accessibility tree.
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49191/share/resize-stage2

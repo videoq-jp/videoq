@@ -287,8 +287,8 @@
     {
       "area": "course tag and material management business policies",
       "evidence": [
-        "apps/api/src/features/course-tags/policy.ts",
-        "apps/api/src/features/material-management/policy.ts",
+        "apps/api/src/application/course-tags-policy.ts",
+        "apps/api/src/application/material-management-policy.ts",
         "apps/api/test/management-policy.test.ts"
       ],
       "remaining": "輸送スキーマとエラー変換はsharedアダプター、書き込み時の再認可はDB内で維持。全体監査は継続対象"
@@ -297,8 +297,8 @@
       "area": "privacy identity, report and course history validation",
       "evidence": [
         "apps/api/src/application/subject-identity.ts",
-        "apps/api/src/features/course-reports/policy.ts",
-        "apps/api/src/features/course-history/policy.ts"
+        "apps/api/src/application/course-report-policy.ts",
+        "apps/api/src/application/course-history-policy.ts"
       ],
       "remaining": "privacy export/erase等の実行オーケストレーションは全体監査対象"
     },
@@ -306,7 +306,7 @@
       "area": "signup quota and native session policy",
       "evidence": [
         "apps/api/src/application/signup-quota.ts",
-        "apps/api/src/features/lms/native-session-policy.ts",
+        "apps/api/src/application/native-session-policy.ts",
         "apps/api/src/shared/native-session.ts"
       ],
       "remaining": "設定取得・署名/スキーマ検証・DB原子操作は外部に維持。その他の入口の監査は継続中"
@@ -334,7 +334,7 @@
       "area": "conversation generation commit and cleanup",
       "evidence": [
         "apps/api/src/features/chat/execution-service.ts",
-        "apps/api/src/lib/conversation-execution.ts",
+        "apps/api/src/features/chat/conversation-execution.ts",
         "apps/api/test/conversation-execution-service.test.ts"
       ],
       "remaining": "生成・チェックポイントのSDK実装はアダプター。全体の実行経路と最終回帰検証は継続対象"
@@ -458,10 +458,10 @@
       "area": "answer citation and incremental content policies",
       "evidence": [
         "apps/api/src/features/chat/citation-policy.ts",
-        "apps/api/src/features/chat/answer-text-service.ts",
+        "apps/api/src/application/answer-text-service.ts",
         "apps/api/src/features/chat/answer-content-service.ts",
         "apps/api/src/lib/structured-answer.ts",
-        "apps/api/src/lib/answer-content-stream.ts",
+        "apps/api/src/features/chat/answer-content-stream.ts",
         "apps/api/test/answer-policy.test.ts"
       ],
       "remaining": "Citation authorization, safe text boundaries, monotonic Unicode-safe text and final streamed-content consistency now use domain models and injected decoders. SDK message checks, JSON/Zod decoding and error/log adapters remain outside. Overall module audit and final full regression remain open."
@@ -534,7 +534,7 @@
         "apps/api/src/features/maintenance/visual-object-service.ts",
         "apps/api/src/persistence/contracts/visual-object-cleanup.ts",
         "apps/api/src/application/media-path.ts",
-        "apps/api/src/persistence/d1/visual-object-maintenance.ts",
+        "apps/api/src/integrations/d1-maintenance/visual-object-maintenance.ts",
         "apps/api/test/persistence/visual-objects.d1.integration.test.ts"
       ],
       "remaining": "Identity/key validation, bounded processing and retry decisions separated; atomic task claim and lease fencing remain in D1."
@@ -544,8 +544,8 @@
       "evidence": [
         "apps/api/src/features/maintenance/scene-index-service.ts",
         "apps/api/src/persistence/contracts/scene-index-verification.ts",
-        "apps/api/src/persistence/d1/scene-index-sync.ts",
-        "apps/api/src/persistence/d1/scene-index-reconciliation.ts",
+        "apps/api/src/integrations/d1-maintenance/scene-index-sync.ts",
+        "apps/api/src/integrations/d1-maintenance/scene-index-reconciliation.ts",
         "apps/api/test/persistence/scene-index-sync.d1.integration.test.ts"
       ],
       "remaining": "Workflow owns supplied-vector validation, immutable-ID compensation, acceptance/readiness retries, lease-loss outcomes, parallel drain, repair selection/deduplication and progress ordering. SDK/document projection and provider read batching remain adapters; guarded writes and outbox insertion remain SQL."
@@ -642,7 +642,7 @@
       "area": "RAG evidence registry and question selection",
       "evidence": [
         "apps/api/src/features/chat/evidence-registry.ts",
-        "apps/api/src/lib/rag.ts",
+        "apps/api/src/features/chat/rag.ts",
         "apps/api/test/extracted-answer-account-state.test.ts",
         "apps/api/test/rag-agent.test.ts"
       ],
@@ -651,7 +651,7 @@
     {
       "area": "Answer cost ledger state and numeric-only usage policy",
       "evidence": [
-        "apps/api/src/features/billing/cost-ledger.ts",
+        "apps/api/src/application/answer-cost-ledger-state.ts",
         "apps/api/src/lib/answer-cost-ledger.ts",
         "apps/api/test/answer-cost-ledger.test.ts",
         "apps/api/test/extracted-answer-account-state.test.ts"
@@ -1012,7 +1012,7 @@
       "evidence": [
         "apps/api/src/application/agent-execution.ts",
         "apps/api/src/application/answer-generation.ts",
-        "apps/api/src/lib/rag.ts",
+        "apps/api/src/features/chat/rag.ts",
         "apps/api/src/lib/structured-answer.ts",
         "apps/api/test/agent-execution-policy.test.ts",
         "apps/api/test/answer-text-policy.test.ts"
@@ -1316,7 +1316,7 @@
       "evidence": [
         "apps/api/src/application/material-management.ts",
         "apps/api/src/application/material-mutation.ts",
-        "apps/api/src/features/material-management/policy.ts",
+        "apps/api/src/application/material-management-policy.ts",
         "apps/api/src/persistence/contracts/material-management-repository.ts",
         "apps/api/src/persistence/postgres/material-management-repository.ts",
         "apps/api/src/persistence/d1/material-management-repository.ts",
@@ -1341,7 +1341,7 @@
       "area": "Application-owned course tag mutation admission",
       "evidence": [
         "apps/api/src/application/course-tags.ts",
-        "apps/api/src/features/course-tags/policy.ts",
+        "apps/api/src/application/course-tags-policy.ts",
         "apps/api/src/shared/course-tags.ts",
         "apps/api/src/persistence/contracts/course-tag-repository.ts",
         "apps/api/src/persistence/postgres/course-tag-repository.ts",
@@ -1369,7 +1369,7 @@
       "evidence": [
         "apps/api/src/application/course-report.ts",
         "apps/api/src/persistence/course-report-policy-sql.ts",
-        "apps/api/src/features/course-reports/policy.ts",
+        "apps/api/src/application/course-report-policy.ts",
         "apps/api/src/persistence/postgres/course-report-repository.ts",
         "apps/api/src/persistence/d1/course-report-repository.ts",
         "apps/api/test/course-persistence-policy.test.ts",
@@ -1381,7 +1381,7 @@
       "area": "Application-owned native session marker deadline",
       "evidence": [
         "apps/api/src/application/native-session-marker.ts",
-        "apps/api/src/features/lms/native-session-policy.ts",
+        "apps/api/src/application/native-session-policy.ts",
         "apps/api/src/persistence/postgres/native-session-repository.ts",
         "apps/api/src/persistence/d1/native-session-repository.ts",
         "apps/api/test/persistence/contracts/native-session.contract.ts"
@@ -1813,13 +1813,13 @@
       "apps/api/src/features/billing/account-deletion.ts",
       "apps/api/src/features/billing/catalog.ts",
       "apps/api/src/features/billing/checkout-disclosure.ts",
-      "apps/api/src/features/billing/cost-ledger.ts",
+      "apps/api/src/application/answer-cost-ledger-state.ts",
       "apps/api/src/features/billing/ports.ts",
       "apps/api/src/features/billing/routes.ts",
       "apps/api/src/features/billing/service.ts",
       "apps/api/src/features/billing/stripe.ts",
       "apps/api/src/features/chat/answer-content-service.ts",
-      "apps/api/src/features/chat/answer-text-service.ts",
+      "apps/api/src/application/answer-text-service.ts",
       "apps/api/src/features/chat/body-limit.ts",
       "apps/api/src/features/chat/citation-policy.ts",
       "apps/api/src/features/chat/conversation-service.ts",
@@ -1835,22 +1835,22 @@
       "apps/api/src/features/classroom/authorization.ts",
       "apps/api/src/features/classroom/client.ts",
       "apps/api/src/features/classroom/config.ts",
-      "apps/api/src/features/classroom/layout.ts",
+      "apps/api/src/features/lti/classroom-layout.ts",
       "apps/api/src/features/classroom/oauth.ts",
       "apps/api/src/features/classroom/repository.ts",
       "apps/api/src/features/classroom/routes.ts",
-      "apps/api/src/features/classroom/styles.ts",
+      "apps/api/src/features/lti/classroom-styles.ts",
       "apps/api/src/features/classroom/view.ts",
       "apps/api/src/features/classroom/workflow-service.ts",
-      "apps/api/src/features/course-history/policy.ts",
+      "apps/api/src/application/course-history-policy.ts",
       "apps/api/src/features/course-history/service.ts",
       "apps/api/src/features/course-memberships/core.ts",
       "apps/api/src/features/course-memberships/delivery-service.ts",
       "apps/api/src/features/course-memberships/ports.ts",
       "apps/api/src/features/course-memberships/service.ts",
-      "apps/api/src/features/course-reports/policy.ts",
+      "apps/api/src/application/course-report-policy.ts",
       "apps/api/src/features/course-reports/service.ts",
-      "apps/api/src/features/course-tags/policy.ts",
+      "apps/api/src/application/course-tags-policy.ts",
       "apps/api/src/features/courses/service.ts",
       "apps/api/src/features/evidence/course-info-service.ts",
       "apps/api/src/features/evidence/external-service.ts",
@@ -1860,7 +1860,7 @@
       "apps/api/src/features/lms/authority.ts",
       "apps/api/src/features/lms/connector-client.ts",
       "apps/api/src/features/lms/content-upload.ts",
-      "apps/api/src/features/lms/contracts.ts",
+      "apps/api/src/shared/lms-contracts.ts",
       "apps/api/src/features/lms/installation-service.ts",
       "apps/api/src/features/lms/installation.ts",
       "apps/api/src/features/lms/management-context.ts",
@@ -1871,7 +1871,7 @@
       "apps/api/src/features/lms/native-auth.ts",
       "apps/api/src/features/lms/native-learning-service.ts",
       "apps/api/src/features/lms/native-routes.ts",
-      "apps/api/src/features/lms/native-session-policy.ts",
+      "apps/api/src/application/native-session-policy.ts",
       "apps/api/src/features/lms/native-session.ts",
       "apps/api/src/features/lms/native-teacher-service.ts",
       "apps/api/src/features/lms/pairing-routes.ts",
@@ -1881,9 +1881,7 @@
       "apps/api/src/features/lms/privacy-authorization-service.ts",
       "apps/api/src/features/lms/privacy-data.ts",
       "apps/api/src/features/lms/privacy-routes.ts",
-      "apps/api/src/features/lms/provider-registry.ts",
       "apps/api/src/features/lms/providers/moodle/authority.ts",
-      "apps/api/src/features/lms/providers/moodle/contracts.ts",
       "apps/api/src/features/lms/providers/moodle/management-context.ts",
       "apps/api/src/features/lms/providers/moodle/pairing.ts",
       "apps/api/src/features/lms/providers/moodle/routes.ts",
@@ -1905,7 +1903,7 @@
       "apps/api/src/features/lti/credential-service.ts",
       "apps/api/src/features/lti/data-lock.ts",
       "apps/api/src/features/lti/history.ts",
-      "apps/api/src/features/lti/identity.ts",
+      "apps/api/src/shared/lti-identity.ts",
       "apps/api/src/features/lti/launch-service.ts",
       "apps/api/src/features/lti/learning-routes.ts",
       "apps/api/src/features/lti/learning-service.ts",
@@ -1913,7 +1911,6 @@
       "apps/api/src/features/lti/management-routes.ts",
       "apps/api/src/features/lti/management-view.ts",
       "apps/api/src/features/lti/material-management.ts",
-      "apps/api/src/features/lti/materials-client.ts",
       "apps/api/src/features/lti/materials-sync.ts",
       "apps/api/src/features/lti/materials-view.ts",
       "apps/api/src/features/lti/operation-policy.ts",
@@ -1945,7 +1942,7 @@
       "apps/api/src/features/maintenance/service.ts",
       "apps/api/src/features/maintenance/upload-reconcile-service.ts",
       "apps/api/src/features/maintenance/visual-object-service.ts",
-      "apps/api/src/features/material-management/policy.ts",
+      "apps/api/src/application/material-management-policy.ts",
       "apps/api/src/features/material-management/service.ts",
       "apps/api/src/features/mcp/evidence-tools.ts",
       "apps/api/src/features/mcp/routes.ts",
@@ -2114,7 +2111,6 @@
       "apps/api/src/repositories/user-repository.ts",
       "apps/api/src/repositories/vector-repository.ts",
       "apps/api/src/repositories/video-evidence-repository.ts",
-      "apps/api/src/repositories/video-mapping.ts",
       "apps/api/src/repositories/video-repository.ts"
     ],
     "apps/api/src/persistence": [
@@ -2240,10 +2236,10 @@
       "apps/api/src/persistence/d1/processing-quota.ts",
       "apps/api/src/persistence/d1/qa-repository.ts",
       "apps/api/src/persistence/d1/reindex-repository.ts",
-      "apps/api/src/persistence/d1/scene-index-maintenance.ts",
+      "apps/api/src/integrations/d1-maintenance/scene-index-maintenance.ts",
       "apps/api/src/persistence/d1/scene-index-readiness.ts",
-      "apps/api/src/persistence/d1/scene-index-reconciliation.ts",
-      "apps/api/src/persistence/d1/scene-index-sync.ts",
+      "apps/api/src/integrations/d1-maintenance/scene-index-reconciliation.ts",
+      "apps/api/src/integrations/d1-maintenance/scene-index-sync.ts",
       "apps/api/src/persistence/d1/scene-index-tasks.ts",
       "apps/api/src/persistence/d1/scene-index-writer.ts",
       "apps/api/src/persistence/d1/scene-search.ts",
@@ -2259,7 +2255,7 @@
       "apps/api/src/persistence/d1/video-read-repository.ts",
       "apps/api/src/persistence/d1/video-upload-repository.ts",
       "apps/api/src/persistence/d1/visual-checkpoints.ts",
-      "apps/api/src/persistence/d1/visual-object-maintenance.ts",
+      "apps/api/src/integrations/d1-maintenance/visual-object-maintenance.ts",
       "apps/api/src/persistence/d1/visual-objects.ts",
       "apps/api/src/persistence/d1/worker-account-deletion.ts",
       "apps/api/src/persistence/d1/worker-transcription.ts",
@@ -2339,10 +2335,11 @@
       "apps/api/src/persistence/scene-retrieval-policy-sql.ts",
       "apps/api/src/persistence/scene-search.ts",
       "apps/api/src/persistence/video-mutation-policy-sql.ts",
-      "apps/api/src/persistence/video-read-policy-sql.ts"
+      "apps/api/src/persistence/video-read-policy-sql.ts",
+      "apps/api/src/persistence/video-mapping.ts"
     ],
     "apps/api/src/lib": [
-      "apps/api/src/lib/answer-content-stream.ts",
+      "apps/api/src/features/chat/answer-content-stream.ts",
       "apps/api/src/lib/answer-cost-ledger.ts",
       "apps/api/src/lib/api-key-policy.ts",
       "apps/api/src/lib/auth-access.ts",
@@ -2354,8 +2351,8 @@
       "apps/api/src/lib/chat-feedback-token.ts",
       "apps/api/src/lib/chat-model.ts",
       "apps/api/src/lib/conversation-compaction.ts",
-      "apps/api/src/lib/conversation-execution.ts",
-      "apps/api/src/lib/conversation.ts",
+      "apps/api/src/features/chat/conversation-execution.ts",
+      "apps/api/src/features/chat/conversation.ts",
       "apps/api/src/lib/course-invitations.ts",
       "apps/api/src/lib/deployment.ts",
       "apps/api/src/lib/embedding-contract.ts",
@@ -2375,7 +2372,7 @@
       "apps/api/src/lib/openrouter-federation.ts",
       "apps/api/src/lib/prompts/index.ts",
       "apps/api/src/lib/rag-mcp-tools.ts",
-      "apps/api/src/lib/rag.ts",
+      "apps/api/src/features/chat/rag.ts",
       "apps/api/src/lib/rate-limit.ts",
       "apps/api/src/lib/request-timeout.ts",
       "apps/api/src/lib/scheduled-maintenance.ts",
@@ -7435,7 +7432,7 @@
       "evidence": [
         "apps/api/src/persistence/factory.ts",
         "apps/api/src/persistence/contracts",
-        "apps/api/src/repositories/video-mapping.ts",
+        "apps/api/src/persistence/video-mapping.ts",
         "apps/api/src/shared"
       ],
       "finding": "Conditional authorization plus writes stay in one transaction/batch. Public schema decoding, URL formatting and SDK projection in adapters do not introduce reverse dependencies into business workflows. Shared policy compatibility modules delegate to inner policies."
@@ -7499,7 +7496,7 @@
         "apps/api/src/shared/course-report.ts": "d0bf46d0a5fc5386746dbf779c53720ce01c534f043e6f596c5e05dabb15df20",
         "apps/api/src/shared/course-tags.ts": "3f84e06e00c675c364469e979080b0621d215766bbb540e9f82faac9e9e5e9b8",
         "apps/api/src/shared/privacy.ts": "7d732289d0bac5a43b4fb1955b15e579b33f6a048ae1edc47d9350352cc4c4d4",
-        "apps/api/src/shared/teaching.ts": "ed104a06783a40b223c752607f2ab64a9fa6ff26516602c9cb59eb1a520ef1af",
+        "apps/api/src/shared/teaching.ts": "746ac6800416238c4f4b1a19cecdf2a543f15d4f23f3551ea8cb2bb18e8b5697",
         "apps/api/src/shared/material-management.ts": "b53016031f58bdbc35a051ec9b5f775884a4c5abb09f955825f1365c4feaafb4",
         "apps/api/src/shared/errors.ts": "29f841b00520dfea3632d46de6c0d741ab5c6a39172a458a9c6476d282b61d20"
       },
@@ -7647,7 +7644,7 @@
         "apps/api/src/integrations/courses.ts": "a289952e742277a01420715bd0317e51ca01b6c82e66521c8da2e1efbab2c743",
         "apps/api/src/integrations/external-tasks.ts": "0de0c9db9825953086397692e1fdfcd4afe34e04e00b4439377e4263dcaa46c1",
         "apps/api/src/integrations/lti-course-access.ts": "b043c45d7303adf8b5a6595c195a260464ef61245c2beb95cc31a51b59fd85da",
-        "apps/api/src/integrations/lti-credentials.ts": "d2cbd001ea23aa2d6aa48ee4b8b1c6310c3b671d6084bed039e55d5567aca700",
+        "apps/api/src/integrations/lti-credentials.ts": "31cf64c501d5013f1764fcad80ed42d290020a6b1eeef8e2bb1c7314d99a6d4a",
         "apps/api/src/integrations/lti-registrations.ts": "45e6b80ca9ad9145309cf83ac342fdfaed89f84190c33fe7a63b87b4636bbb8c",
         "apps/api/src/integrations/lti-session.ts": "1e32ca94f064122942752dd9a32f58690c7d934ad74eee1793c2840ef8f915fb",
         "apps/api/src/integrations/materials-sync.ts": "d7f159b71e8932538958e868db01d246e6fabec796a5b27e386337d615ddca7d",
@@ -7657,10 +7654,10 @@
         "apps/api/src/integrations/native-learning.ts": "fca38a58ada060af8da5622f412288c7bc3532d12a86758b080402bb160edbf5",
         "apps/api/src/integrations/qa.ts": "30c2cb8bcb87e84f13194c27d8260aec56e70f95d32000da0a45adb832ff8969",
         "apps/api/src/integrations/scheduled-maintenance.ts": "26dd5eb702cc14ce345920c143b840e2683aa7191c41c82d3d2ee935dcbcf96f",
-        "apps/api/src/integrations/tags.ts": "d434c07c01ed0f7d66dc9adc9684e4001d70a6cf1d007d86b398dfc5f99b537e",
+        "apps/api/src/integrations/tags.ts": "6fd2a23165abb40842cfd04bac878793d29f2eb27a91d0d4bdcc51c294398fe8",
         "apps/api/src/integrations/upload-reconcile.ts": "318507821dbfaf4ab84f9c57f0fb5cf9a1c1f83c64d5c2be7612daec826fbe6e",
         "apps/api/src/integrations/video-management.ts": "80d11a1700db8600418e0c7c38d2dad3aa4b94c2bdeeb6586e0f0ea26279c7c2",
-        "apps/api/src/integrations/video-upload.ts": "992e7bc42a183ec7ce98f1a4dfd8ea4316f935b2921bbafe8877fc6272caa70a"
+        "apps/api/src/integrations/video-upload.ts": "53261485610d7bf86cccd58175d852e3b552b3f6039d53e2c00a5664b824c6ad"
       },
       "finding": "Factories provide inner workflows with repository, configuration, clock/identity, transport decoder and external operation capabilities. Runtime-specific DTO/error conversions stay here; scope, authorization, retries and lifecycle decisions live in protected services/policies. Compatibility entrypoints delegate to those services. Native LMS teacher bootstrap and learning playback also now delegate to protected pure services; this changed composition module was reread."
     },
@@ -7752,7 +7749,7 @@
         "apps/api/src/repositories/user-repository.ts",
         "apps/api/src/repositories/vector-repository.ts",
         "apps/api/src/repositories/video-evidence-repository.ts",
-        "apps/api/src/repositories/video-mapping.ts",
+        "apps/api/src/persistence/video-mapping.ts",
         "apps/api/src/repositories/video-repository.ts"
       ],
       "source_sha256": {
@@ -7766,18 +7763,18 @@
         "apps/api/src/repositories/external-task-repository.ts": "0fe8cc73eba419c33b021d9ef43d89b5e8f878bfe90890fc1bd5398da7884e08",
         "apps/api/src/repositories/linked-learning-repository.ts": "48f0b0315bd84253fcee8d6bd9b978dbd1e78c8d040dab780adc464cda04b667",
         "apps/api/src/repositories/lms-resource-repository.ts": "113ccfd8504446f1f310317bc328ce059c870921be6b93e8ae926c16728c913a",
-        "apps/api/src/repositories/maintenance-schedule-repository.ts": "72373c7818872118bc8e1b4821b2bb7d73d9d0a63cff596ca4fa839eb31c7fcb",
-        "apps/api/src/repositories/mcp-idempotency-repository.ts": "b3a0ddc5ba545d8fea381d99b7ab0bcd1831b9e4833633a500c5f5ed37c33d74",
+        "apps/api/src/repositories/maintenance-schedule-repository.ts": "ce175a8b2fca3f3152b3fcb3f418f7b8357dad58a1f4d56a64bedcd5a6173b57",
+        "apps/api/src/repositories/mcp-idempotency-repository.ts": "e4378a995b12b15576747be7b85a2bb43c228bff8a3f5790091274dcbc273b78",
         "apps/api/src/repositories/media-repository.ts": "3d599c4d6acc6b47a554b474bf1cffa2e3cd8f22097d2974bd250644e75bb67c",
         "apps/api/src/repositories/membership-repository.ts": "dbcdcfe92a29474215cefd954245a531390a433b2c0cb599bde0a38d352d1810",
         "apps/api/src/repositories/multipart-upload-repository.ts": "8064945bbf3b525451882afb5a739d103a5099575f510530a42b6f401269cff2",
         "apps/api/src/repositories/quota-repository.ts": "bf25c50d0358dfe20758c4b9b2b0aa275525d94cd804773bc5d4b4381663a810",
-        "apps/api/src/repositories/tag-repository.ts": "6037d10081158337e0572db116365892da579a8a99bd3c5508c842e5334637f1",
+        "apps/api/src/repositories/tag-repository.ts": "4b716424163f424b23796936ad6af7248c5fde806d248c01702a0e0958ac4f27",
         "apps/api/src/repositories/user-repository.ts": "254356dcae0cf26dd203f8691555d0ee622aa1e40fa195aae70fdbe7ec37c2a9",
         "apps/api/src/repositories/vector-repository.ts": "2b1769a1856744b2d0477c82a64d04d8f9d9e520031909753c722b3264a5f3fd",
         "apps/api/src/repositories/video-evidence-repository.ts": "8ef085da040eee80f9e0403997502abe7dabe2f39e62d978779d54fe57b38fac",
-        "apps/api/src/repositories/video-mapping.ts": "356940143e48f03b23bba45a60fcd6ddbd54ea1d613dfb8d9be15603579a1c9a",
-        "apps/api/src/repositories/video-repository.ts": "8b0dd6965ecb26993f6329de7a7bd3b9635a8f091ab5c9b2be0803b2df3901a3"
+        "apps/api/src/repositories/video-repository.ts": "8b0dd6965ecb26993f6329de7a7bd3b9635a8f091ab5c9b2be0803b2df3901a3",
+        "apps/api/src/persistence/video-mapping.ts": "0385ecb462f7fc0b22ec11470762f935641412c243143ceb89f7c5cc9cdc0e06"
       },
       "finding": "All 22 files reread in the current source. Atomic writes, ownership/lease checks and DB paging stay in persistence ports/implementations. Cursor iteration is streaming I/O, video mapping decodes public schemas and resolves media URLs, API-key scope projection is display metadata and does not grant permissions. Tag, idempotency-retention and LMS sync decisions delegate to inner services. LMS installation provisioning is tracked separately for remaining orchestration."
     },
@@ -7788,7 +7785,7 @@
         "apps/api/src/repositories/lms-installation-repository.ts"
       ],
       "source_sha256": {
-        "apps/api/src/repositories/lms-installation-repository.ts": "6e901571155af176ba0c715af82bccf7139e525f8c622fc5d8322d8d946ccf15"
+        "apps/api/src/repositories/lms-installation-repository.ts": "8639d4716b1eb9a778228c04b4f96c9aa8aaec8ff61d5e9ff5ff6192b7085099"
       },
       "finding": "Schema decoding and cryptographic implementation remain outer; provision/authenticate/rotate order delegates to the protected installation service. Disconnect and active list remain simple persistence port delegation."
     },
@@ -7805,7 +7802,7 @@
         "apps/api/src/features/lms/routes.ts": "8184a73567a851c267550a8e8f58a3d3d21e6695e24f165e2ed1bc432204ad48",
         "apps/api/src/features/lms/native-routes.ts": "b8a2f34001081e4d3f1adcd6318caf5a4b847ca446b17c3752eaefb9e98d43ec",
         "apps/api/src/features/lms/content-upload.ts": "0622f1f54c04a6ac11d1bbb6d0a52b1e30f1c03529df670899190a7789fd5192",
-        "apps/api/src/features/lms/native-auth.ts": "cef2b4351660bc31c3485047ad3c09f4515d9d6c55552a81f37e1590b91af2c7"
+        "apps/api/src/features/lms/native-auth.ts": "b7c8ad346f5d538effa0b9eab8af225500f61d3f5bdcd93761a9c3466002eee4"
       },
       "finding": "Retains operation allowlist, method/origin/body bounds, throttling, header/body parsing, SHA/JWT purpose verification, external config/capability response, media URL signing and error/DTO formatting. Resource sync recovery, teacher bootstrap, playback scope/source choice and pre-header generation decisions delegate to protected pure services. Atomic nonce/upload transitions remain repository operations."
     },
@@ -7875,29 +7872,27 @@
         "apps/api/src/features/lms/material-state-key.ts",
         "apps/api/src/features/lms/native-session.ts",
         "apps/api/src/features/lms/privacy-routes.ts",
-        "apps/api/src/features/lms/provider-registry.ts",
+        "apps/api/src/shared/lms-contracts.ts",
         "apps/api/src/features/lms/providers/moodle/authority.ts",
         "apps/api/src/features/lms/providers/moodle/management-context.ts",
         "apps/api/src/features/lms/providers/moodle/pairing.ts",
         "apps/api/src/features/lms/providers/moodle/routes.ts",
         "apps/api/src/features/lms/resource.ts",
-        "apps/api/src/features/lms/installation.ts",
-        "apps/api/src/features/lms/contracts.ts"
+        "apps/api/src/features/lms/installation.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/lms/authority.ts": "1744327e97e7cfd17d46ee9b789fafe9ddf64491b6c4c31ff532a8805880d518",
+        "apps/api/src/features/lms/authority.ts": "662720db6e0b5f70cc9d4ab13254ee297cf52363f7e4fb2774748e794423f369",
         "apps/api/src/features/lms/connector-client.ts": "7519667e9b06b6d6e6ff56785c475b027288ee5b9aeeab22d98de62f9777bc94",
         "apps/api/src/features/lms/material-state-key.ts": "3247fcd603280c1826fe1034d2c37d9885c1bc57b3bf0d641532b2ec6c0e94b3",
         "apps/api/src/features/lms/native-session.ts": "0d69414197bd2a428396f4aa9d44c0612bd34e8ead7a446bffcd7bce4e21ac16",
         "apps/api/src/features/lms/privacy-routes.ts": "8d65a997df6c13efebb02ae897cad5b7edbc3f8521862c3aa48a99579a646c55",
-        "apps/api/src/features/lms/provider-registry.ts": "2a5f812f5e473dc1ee0657f27938c983d7bb1935a23bc36ebc1bcd135018cbb9",
-        "apps/api/src/features/lms/providers/moodle/authority.ts": "6fd7f775bbe4563cecc2b55a7dc7f3b2a12f499aaf4eb2ad6a0cd78ffce8137f",
+        "apps/api/src/shared/lms-contracts.ts": "4af0595220c5c5c498ba85b996cacbb1e1ad7872943fee9c5db8fbcd55fe4b1f",
+        "apps/api/src/features/lms/providers/moodle/authority.ts": "0dca35fc7b78e0ecbcc16d9a9da53e5b70a8a34259dc50b53f8bcdb577adcf79",
         "apps/api/src/features/lms/providers/moodle/management-context.ts": "c22308c0a3c5d6c3d875cc18b1abc37c69436b0cab16aa4e1e1d369f07563ca7",
         "apps/api/src/features/lms/providers/moodle/pairing.ts": "a76092190777047ee44a23f3904794f177d3dfb53a9dfc73a750f0600d64862c",
         "apps/api/src/features/lms/providers/moodle/routes.ts": "88ca124ee524814762b546523988d3d50db60a912dfdae75a84bd4720b73a279",
         "apps/api/src/features/lms/resource.ts": "1548fb36aa689a8fccc2509e6c312afa2f822cf3d09255a573d45e58572d3b81",
-        "apps/api/src/features/lms/installation.ts": "ae5ca7905367cda021baeb860734a84b8a6bea274cbb07ddd0d876c02d9ebd9f",
-        "apps/api/src/features/lms/contracts.ts": "c5c87f17ac9e62501d1ce1aa873d50f14f2c662aa1375d2869b3e4a78178e394"
+        "apps/api/src/features/lms/installation.ts": "ae5ca7905367cda021baeb860734a84b8a6bea274cbb07ddd0d876c02d9ebd9f"
       },
       "finding": "Provider selection, registered endpoint/deployment/access-proof requirements, bounded JSON/body decoding, OAuth client assertions and short token cache, context-bound remote receipts, canonical persisted state-key hashing, native session persistence delegation, privacy assertion ingress and pairing HTTP/origin/throttle/credential protections stay outer. Provider management and pairing decisions delegate to protected inner policies. Snapshot identity/count and source-kind/state coherence decisions now call pure policies; schemas retain shape/byte/endpoint/identity decoding and existing messages."
     },
@@ -7916,7 +7911,7 @@
         "apps/api/src/features/lms/pairing.ts",
         "apps/api/src/features/lms/privacy-auth.ts",
         "apps/api/src/features/lms/privacy-data.ts",
-        "apps/api/src/features/lms/providers/moodle/contracts.ts",
+        "apps/api/src/shared/lms-contracts.ts",
         "apps/api/src/features/lti/audit-retention.ts",
         "apps/api/src/features/lti/course-access.ts",
         "apps/api/src/features/lti/course-permissions.ts",
@@ -7924,9 +7919,9 @@
         "apps/api/src/features/lti/course-tags.ts",
         "apps/api/src/features/lti/data-lock.ts",
         "apps/api/src/features/lti/history.ts",
-        "apps/api/src/features/lti/identity.ts",
+        "apps/api/src/shared/lti-identity.ts",
         "apps/api/src/features/lti/material-management.ts",
-        "apps/api/src/features/lti/materials-client.ts",
+        "apps/api/src/features/lms/connector-client.ts",
         "apps/api/src/features/lti/materials-sync.ts",
         "apps/api/src/features/lti/registrations.ts",
         "apps/api/src/features/lti/session-authorization.ts",
@@ -7946,17 +7941,17 @@
         "apps/api/src/features/lms/pairing.ts": "38f3234b66bd86d7b1aad5024a5d18cca2abbe70e99f04689bad821cf01f59a1",
         "apps/api/src/features/lms/privacy-auth.ts": "ee0ae3ff267d1f8b66ab4d03dcac5c1312ca106827959e0b29b7e721089a0e9b",
         "apps/api/src/features/lms/privacy-data.ts": "7e2eb431f4496d405a75a33caf30371cf4d09d5898526e9f2294f2961fbcb0f7",
-        "apps/api/src/features/lms/providers/moodle/contracts.ts": "b9479196828a976b5bb779bdb0e0a41866e257fc68957548948a500edb165333",
+        "apps/api/src/shared/lms-contracts.ts": "4af0595220c5c5c498ba85b996cacbb1e1ad7872943fee9c5db8fbcd55fe4b1f",
         "apps/api/src/features/lti/audit-retention.ts": "c4eaf67e9db86dead72e22f643ed0029da2d82b99a2c5b522f039429530e5990",
         "apps/api/src/features/lti/course-access.ts": "038f37a20dbd0062c119007e0e3176129b2f55c45779fae37de54a9bc91fa5e7",
-        "apps/api/src/features/lti/course-permissions.ts": "7d24af07bffa2a73684dccd23a4c38cbde2e5c55c4587e3ddbf1cdcea8611503",
+        "apps/api/src/features/lti/course-permissions.ts": "61c0603556198afcab86d88399ed3ba0cd068379ceff33ecd647922722917ca3",
         "apps/api/src/features/lti/course-reports.ts": "74e77087486eacd2b7f6a65627653d16d0731693650c8325a9fc2bf02edc299d",
         "apps/api/src/features/lti/course-tags.ts": "abeb054a0dadf8474e8c06cbb0b0cfdc15278074346a99eed82003ab9282d10b",
         "apps/api/src/features/lti/data-lock.ts": "b90ec78a718423d3c811e352d7259da7aa7bac6d05388ae7eec1c55df2d4aa88",
         "apps/api/src/features/lti/history.ts": "3ac921fa92c0dfbafe7cde6366d28071642ce3580a5889d298b4e1dc2e12e1d4",
-        "apps/api/src/features/lti/identity.ts": "64995000c2dc58519669f0f22e6f084652b93d4f9c061a3fa0237bb8dd647427",
+        "apps/api/src/shared/lti-identity.ts": "64995000c2dc58519669f0f22e6f084652b93d4f9c061a3fa0237bb8dd647427",
         "apps/api/src/features/lti/material-management.ts": "ff4ff15e441b738d2ea89b3af5970296de1ae7f8c99a50957c42adaceb352859",
-        "apps/api/src/features/lti/materials-client.ts": "327c697ea0f1e6a055fcd56a14e2aafa439d57e809d0059af5c9b14f8f22f2e4",
+        "apps/api/src/features/lms/connector-client.ts": "851d372826907998f2d3d37ae5c06aae52ef5817265313255bdd96c7c60877fa",
         "apps/api/src/features/lti/materials-sync.ts": "f02de18b71e273455601c6481c74473adf7673e1d3d16de07c74792e84fbcea1",
         "apps/api/src/features/lti/registrations.ts": "1f836834108d4310a91d8787e4fd1424d51731bfaccaccf9b3f7d80db69b38b9",
         "apps/api/src/features/lti/session-authorization.ts": "cbc45cfbbaa816b49e14ae7a9d191d69bc76fbd1dd608f53931a24b94f74f5e6",
@@ -7980,8 +7975,8 @@
         "apps/api/src/features/billing/routes.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/classroom/client.ts": "f3a15fb97442796936b588289040c2615ed2cd55c74be63d983b9bfe7822f9da",
-        "apps/api/src/features/classroom/config.ts": "4da3a4f42a241e23a01873caa81f46e64b9b3f89796821af358562e024fcc507",
+        "apps/api/src/features/classroom/client.ts": "63dddd21d165920e127d669f30e280467c66ccea1aec59c378cba5b96b62ee16",
+        "apps/api/src/features/classroom/config.ts": "b5917dd4fb83c6bfa01b1dc3e5c65d5384dbdd79d4ecb440be327b9e3a2ee15d",
         "apps/api/src/features/classroom/oauth.ts": "84f110d7aa3f37ebf7180793e38373bfb11bd2476fa94ed25fdaadde752d77fc",
         "apps/api/src/features/lti/tool-keys.ts": "b7660936799450222bf32427c1de7a2e9e90e54b8ddea6fa363c8ddfcfb5c548",
         "apps/api/src/features/lti/protocol.ts": "fc2e289dd5d2c99bfd024baca16df652d25eec6190bd6846d7494e4c88232b1e",
@@ -8067,7 +8062,7 @@
         "apps/api/src/features/lti/locale.ts",
         "apps/api/src/features/lti/course-history-view.ts",
         "apps/api/src/features/lti/view-styles.ts",
-        "apps/api/src/features/classroom/styles.ts"
+        "apps/api/src/features/lti/classroom-styles.ts"
       ],
       "source_sha256": {
         "apps/api/src/features/lti/course-history-client.ts": "df97ccdecffd0a010ae32ce8517eb4120d3b9249a902fc3027db8330169e4955",
@@ -8075,7 +8070,7 @@
         "apps/api/src/features/lti/locale.ts": "5ef99d48537619adcb45729494afc50c8aef2abfb481006aca7836b6ac3746c5",
         "apps/api/src/features/lti/course-history-view.ts": "c2aff21c9ce6fc24b520b286fe371175d48d714dcbef28c3eaf968984cc35800",
         "apps/api/src/features/lti/view-styles.ts": "bce432a1b6d58ca9ae811e9d45a874bd1af656af6c595f9ca6950140dfd8b033",
-        "apps/api/src/features/classroom/styles.ts": "c30515c502f8720b17d6db34ce0491e2b07b645996989bb5026d4bac36a4bda9"
+        "apps/api/src/features/lti/classroom-styles.ts": "c30515c502f8720b17d6db34ce0491e2b07b645996989bb5026d4bac36a4bda9"
       },
       "finding": "History scripts own DOM tabs, stale-response suppression, text rendering and CSV object URLs. Stream client decodes/normalizes SSE frames, renders indexed segments/sources and keeps feedback bearer references inside the API frame; availability controls are UI only and server capability checks remain authoritative. Locale parsing chooses supported presentation copy, including unverified launch hints only for UI. Styles modules were also AST-checked: all top-level exports are static string/template literals or concatenations of preceding static strings, with no calls or interpolation."
     },
@@ -8083,8 +8078,8 @@
       "scope": "Remaining LMS/Classroom browser presenters and frame clients",
       "role": "Current source-reviewed rendering, DOM state and browser protocol adaptation",
       "evidence": [
-        "apps/api/src/features/classroom/layout.ts",
         "apps/api/src/features/classroom/view.ts",
+        "apps/api/src/features/lti/classroom-layout.ts",
         "apps/api/src/features/lti/management-view.ts",
         "apps/api/src/features/lti/materials-view.ts",
         "apps/api/src/features/lti/personal-history-view.ts",
@@ -8094,15 +8089,15 @@
         "apps/api/src/features/lti/view.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/classroom/layout.ts": "987123e1f3d432b3bdc8d5c199140fe650c5b59e204bf3f736f602ade89f0063",
-        "apps/api/src/features/classroom/view.ts": "c5a15d3e8b1f6819d685090b6fb2d11395754eb260dd8e3186bb36ab08867b4a",
+        "apps/api/src/features/lti/classroom-layout.ts": "579bc01f0acc22224a92d8d6b7519b97a50cdf6d4e5e2f31d735919ff86d4a49",
+        "apps/api/src/features/classroom/view.ts": "80726efc62005942f3f2900f932a1a4948c46b3da770bb5554f21d8c135963ba",
         "apps/api/src/features/lti/management-view.ts": "b525db134e648234c753c8ea92646ec644481a046fdb5e7608d0fa86e4ca1b28",
         "apps/api/src/features/lti/materials-view.ts": "49513c45d0c9a1c29da9acd932c65080588e4a9ed8b17295e8bac54b623b7a27",
         "apps/api/src/features/lti/personal-history-view.ts": "da3295561737719a44646e0a28397c0c88661579b294622d2b14b6878eadab8d",
         "apps/api/src/features/lti/qa-view.ts": "68a17336c6683ba23e163b411002ecd495974fd558ffaf2c4623da30f9042ccc",
         "apps/api/src/features/lti/report-view.ts": "cc429406480bdddf43497b5cd3cf3907781e68e8ddd462822da011007a64b621",
         "apps/api/src/features/lti/tag-view.ts": "410565e388f60c58ab862c4f281aa59e40a17a7268f83925631073daa1a4bb61",
-        "apps/api/src/features/lti/view.ts": "80fb1551b6b05ff6f9f5334f632634c01c509ae4f260f32d9c8f79fb64056720"
+        "apps/api/src/features/lti/view.ts": "b7a29ce4496322612b5a1f796c1368f15f224811634d2556d9c9db789feb531e"
       },
       "finding": "All nine modules read, including embedded scripts. Own literal-text rendering, accessible responsive tabs/player placement, popup/frame origin/channel binding, bearer/session storage, view availability from server capabilities, stale-response suppression, draft preservation, revision/operation-ID request encoding, bounded polling, HTTP paging and CSV/NDJSON downloads. Q&A edit/moderation and material/tag permissions are server-supplied display flags; every mutation/read is reauthorized by the protected server workflow/atomic persistence adapter. No browser-supplied account/role grants authority. No business quota, owner selection or source lifecycle transition remains here."
     },
@@ -8195,7 +8190,7 @@
       "source_sha256": {
         "apps/api/src/durable-objects/chat-execution.ts": "7e5d98596fbc4baf31155a9d17a8f88eff91f149f055b658a6280862fb49cb88",
         "apps/api/src/durable-objects/rate-limiter.ts": "cf8aed0d5d6765bf774d371f1eefefc9be5f5d66aeae34ca62dac55bb788e61a",
-        "apps/api/src/durable-objects/task-scheduler.ts": "afab3a953ac8aa7f157a5559c7e3f03036f557b88636e15e509b3efae159e55c"
+        "apps/api/src/durable-objects/task-scheduler.ts": "c27533a977e46e203b0fa94ec1d110ea06ca4d03c4ab49c88879f655dd7d9278"
       },
       "finding": "Read all three modules. Chat DO re-enters the complete HTTP pipeline; scheduler delegates wake/backoff choices to application policy while retaining storage/alarm/input-gate operations and paused traffic handling. RateLimiter implements external per-key sliding-window storage/eviction/alarm behavior. Current Workers tests cover actual alarm storage, eviction and paused scheduler paths; unpaused scheduler DB path uses separate inner-policy and DB regression evidence. Corrected stale test-coverage comments without changing execution."
     },
@@ -8241,7 +8236,7 @@
       "evidence": [
         "apps/api/src/lib/structured-answer.ts",
         "apps/api/src/lib/conversation-compaction.ts",
-        "apps/api/src/lib/answer-content-stream.ts",
+        "apps/api/src/features/chat/answer-content-stream.ts",
         "apps/api/src/lib/prompts/index.ts",
         "apps/api/src/lib/chat-model.ts",
         "apps/api/src/lib/sqs.ts",
@@ -8250,7 +8245,7 @@
       "source_sha256": {
         "apps/api/src/lib/structured-answer.ts": "74bf143570ffdd30af3bd0a7ee3b5d29c803e6ac651b424e800818ffecd5cc6a",
         "apps/api/src/lib/conversation-compaction.ts": "b7a3461e7a09d6c034c531e3a1de9844d6bcef75d71c63ea6c5e8bf907c95415",
-        "apps/api/src/lib/answer-content-stream.ts": "3d3312cf90c867751621791a1ca0b663ff83043447ea0063e1b8970dc2fd3bec",
+        "apps/api/src/features/chat/answer-content-stream.ts": "3d3312cf90c867751621791a1ca0b663ff83043447ea0063e1b8970dc2fd3bec",
         "apps/api/src/lib/prompts/index.ts": "4b233b9d696333ecf4a8a3a2969250ef2880ff3973c24c11d0c65eb2bf52ed56",
         "apps/api/src/lib/chat-model.ts": "12f0aaf88d2a8e07ad8377fd20c9ab443a8e6c3a0b25088c8d125ed2f8bcf418",
         "apps/api/src/lib/sqs.ts": "f8faef28ff7fc0e86ed0eb74a9b9ad93381c67e2cefdc992202dc1dd74fc4a99",
@@ -8350,7 +8345,7 @@
       "scope": "RAG execution, provider protocol and recovery wake adapter composition",
       "role": "Source-reviewed outer SDK/runtime orchestration",
       "evidence": [
-        "apps/api/src/lib/rag.ts",
+        "apps/api/src/features/chat/rag.ts",
         "apps/api/src/lib/rag-mcp-tools.ts",
         "apps/api/src/lib/llm.ts",
         "apps/api/src/lib/openai.ts",
@@ -8358,7 +8353,7 @@
         "apps/api/src/lib/task-scheduler.ts"
       ],
       "source_sha256": {
-        "apps/api/src/lib/rag.ts": "1b82fbdedf66742d2e57b9f8e7bb7cd91300547e97252f9663efd2e1d5e29fe6",
+        "apps/api/src/features/chat/rag.ts": "1b82fbdedf66742d2e57b9f8e7bb7cd91300547e97252f9663efd2e1d5e29fe6",
         "apps/api/src/lib/rag-mcp-tools.ts": "24f012d5a53c6e2f981312a9552ec09c59d5dfaf30e179144005e75ab58d2924",
         "apps/api/src/lib/llm.ts": "46303863a92ff5000ccb40f09223f120ee0fcd825bbdb58f6f6e0ea3b1d4d97f",
         "apps/api/src/lib/openai.ts": "2cda1143c68a0200c9fd8a0ae910c1c0d28aaaa79af9a20de727b0afc70bf249",
@@ -9261,7 +9256,7 @@
         "apps/api/src/persistence/d1/material-management-repository.ts",
         "apps/api/src/persistence/contracts/material-management-repository.ts",
         "apps/api/src/application/material-management.ts",
-        "apps/api/src/features/material-management/policy.ts",
+        "apps/api/src/application/material-management-policy.ts",
         "apps/api/src/shared/material-management.ts"
       ],
       "source_sha256": {
@@ -9272,7 +9267,7 @@
         "apps/api/src/persistence/d1/material-management-repository.ts": "ccd63b9e55478e843a0f461f7fe4b709ec7376397ad7e1336c2ff5422b1df7be",
         "apps/api/src/persistence/contracts/material-management-repository.ts": "9e7dea9092a1d154a09ea62a27822e62e52f1a53c885c746d2dc81cb6ad948a0",
         "apps/api/src/application/material-management.ts": "f8ba3dd43252b45378cd20050d14c1313ba7caf19578b002b313e0ef5caa7eb2",
-        "apps/api/src/features/material-management/policy.ts": "4e4ef7e688f9c918eaf6da6646b5a07fba800ee2a141e519b196798fc5a531aa",
+        "apps/api/src/application/material-management-policy.ts": "4e4ef7e688f9c918eaf6da6646b5a07fba800ee2a141e519b196798fc5a531aa",
         "apps/api/src/shared/material-management.ts": "b53016031f58bdbc35a051ec9b5f775884a4c5abb09f955825f1365c4feaafb4"
       },
       "finding": "Read both complete evidence repositories and material management repositories, with initial truncated D1 header recovered separately, plus all listed contracts/models/policy/codec bridge. Existing inner material policy already owns command validation, view capability display and revision digest format; do not re-extract those blindly. Evidence still duplicates scope/completed-owner and transcript byte cap/projection rules. Material persistence retains staged source-generation/reference/replay/revision/status decisions and job selection. D1 additionally enforces a physical transcript binding cap inside the update path. PG and D1 differ in the staging of busy/size checks, so a single eager preflight can change error precedence. Current byte measurement/locking/snapshot/receipt/decoding primitives must stay outer."
@@ -9323,7 +9318,7 @@
       "evidence": [
         "apps/api/src/application/material-management.ts",
         "apps/api/src/application/material-mutation.ts",
-        "apps/api/src/features/material-management/policy.ts",
+        "apps/api/src/application/material-management-policy.ts",
         "apps/api/src/persistence/contracts/material-management-repository.ts",
         "apps/api/src/persistence/postgres/material-management-repository.ts",
         "apps/api/src/persistence/d1/material-management-repository.ts",
@@ -9333,7 +9328,7 @@
       "source_sha256": {
         "apps/api/src/application/material-management.ts": "20ca0d424e24fe3839d37903911ea8eb8c2ac2803ef92acab810bce749bdaa40",
         "apps/api/src/application/material-mutation.ts": "06d402bd8c8a4b6e557fc9e7156b97c051b842c305c06549e048b0777111b793",
-        "apps/api/src/features/material-management/policy.ts": "e2480631d27652d1c0e8275f6b93f15ba4289a09bf534de3df4a5e916a2a6bcc",
+        "apps/api/src/application/material-management-policy.ts": "e2480631d27652d1c0e8275f6b93f15ba4289a09bf534de3df4a5e916a2a6bcc",
         "apps/api/src/persistence/contracts/material-management-repository.ts": "2d30d116a63df32c7a1476d5470856a33f6ddfe7c2402372032492e5ab1c99cd",
         "apps/api/src/persistence/postgres/material-management-repository.ts": "d59cf43e95ded9a1497c3f74fa7521b0b8bcba73ea02c769693be0ada517e126",
         "apps/api/src/persistence/d1/material-management-repository.ts": "33c850e945324817352f390e1efb45c8c59a32c77bba121e676cab36a1a0e38d",
@@ -9373,10 +9368,10 @@
         "apps/api/src/persistence/d1/course-tag-repository.ts",
         "apps/api/src/persistence/postgres/course-report-repository.ts",
         "apps/api/src/persistence/d1/course-report-repository.ts",
-        "apps/api/src/features/course-history/policy.ts",
+        "apps/api/src/application/course-history-policy.ts",
         "apps/api/src/features/course-history/service.ts",
-        "apps/api/src/features/course-tags/policy.ts",
-        "apps/api/src/features/course-reports/policy.ts",
+        "apps/api/src/application/course-tags-policy.ts",
+        "apps/api/src/application/course-report-policy.ts",
         "apps/api/src/features/course-reports/service.ts"
       ],
       "source_sha256": {
@@ -9386,11 +9381,11 @@
         "apps/api/src/persistence/d1/course-tag-repository.ts": "9d156a7bde1dbda73badced773e128ec465a4b8d80568f1d5d44610daf07bf16",
         "apps/api/src/persistence/postgres/course-report-repository.ts": "6f67eb096c6140c69d926185191c17b30510e189f2e66e4dd4905622136f0cfa",
         "apps/api/src/persistence/d1/course-report-repository.ts": "42902a5a977be18a519bae03e695bfc5789c6702ec3637c5a9e8b4bd881b53a3",
-        "apps/api/src/features/course-history/policy.ts": "b9228d0313534441b903ccdd340b495b1f37f43f6aa36b93b7472935eb78f368",
+        "apps/api/src/application/course-history-policy.ts": "b9228d0313534441b903ccdd340b495b1f37f43f6aa36b93b7472935eb78f368",
         "apps/api/src/features/course-history/service.ts": "66cb0e2f3081c7fcf33b9fc85a2aac7014800ddf339884756db33a805d17569b",
-        "apps/api/src/features/course-tags/policy.ts": "4979bbce2b0210bbcaedbdfbf2496790be9ec2058d90b65078c64a61b5ab3776",
-        "apps/api/src/features/course-reports/policy.ts": "4f4fd160833795f24910928178b99ca872340308001b327807dd3b3e443b0333",
-        "apps/api/src/features/course-reports/service.ts": "ad1e34b191cf51c0b93fb2aa1084c8746c7cf93b71be0d06b21293b0821d8add"
+        "apps/api/src/application/course-tags-policy.ts": "4979bbce2b0210bbcaedbdfbf2496790be9ec2058d90b65078c64a61b5ab3776",
+        "apps/api/src/application/course-report-policy.ts": "4f4fd160833795f24910928178b99ca872340308001b327807dd3b3e443b0333",
+        "apps/api/src/features/course-reports/service.ts": "c3d283858f94a0dd24d8267053732f473f872be3cb74ce1d18fb35e0d4e936df"
       },
       "finding": "Read the complete current repositories and listed inner policies/services. Existing validation, tag visibility/current resource refinement and history answer filtering/report totals are already inner. Unextracted history append rules include current-scope normalization, retain prior turns only for live compatible scope and 50-turn bound; SQL JSON shape/coercion differs across engines and must remain semantically identical and atomic. Course tag mutation admission remains duplicated (catalog cap/create cap, replay collision/retirement, assign visibility/managed IDs/revision and update/delete visibility/revision); PG versus D1 overflow/replay precedence differs. Reports still select only current completed managed granted resources and admit log subjects/sources that fit the entire current scope before UTC aggregation. These are concrete incomplete-migration findings, not evidence of completion. No implementation changes to this group yet."
     },
@@ -9402,7 +9397,7 @@
         "apps/api/src/persistence/d1/native-session-repository.ts",
         "apps/api/src/persistence/contracts/native-session-repository.ts",
         "apps/api/src/shared/native-session.ts",
-        "apps/api/src/features/lms/native-session-policy.ts",
+        "apps/api/src/application/native-session-policy.ts",
         "apps/api/src/application/native-learning.ts"
       ],
       "source_sha256": {
@@ -9410,7 +9405,7 @@
         "apps/api/src/persistence/d1/native-session-repository.ts": "4c776988f40dbcb1ca98c225c4b23cda9114fc0449b63c349558046f58c01332",
         "apps/api/src/persistence/contracts/native-session-repository.ts": "5e85491ca06d94e7804e90df2fd0ee323a29f275488891d6553e57a96eace3e9",
         "apps/api/src/shared/native-session.ts": "f5627ba15cfff09eec42bda99abf9f2347ca00616aa3c4b20e7c5f63a6020e61",
-        "apps/api/src/features/lms/native-session-policy.ts": "3e0f94a4d387e28d42155e9531b1298261e7401e76d441627759451f53c3f9ec",
+        "apps/api/src/application/native-session-policy.ts": "3e0f94a4d387e28d42155e9531b1298261e7401e76d441627759451f53c3f9ec",
         "apps/api/src/application/native-learning.ts": "df848e4327f203c977e8527a922482637a936b64bc474e3128b6a7fc68e36dbb"
       },
       "finding": "Read all complete modules. Input/grant matching already delegates inner policy; opaque nonce uniqueness, credential-kind checks, owner existence and existing-session snapshot fences protect atomic replay/revocation. Shared marker lifetime offset 120 seconds remains duplicated in validation and both persistence implementations; move the deadline computation inward without reordering nonce/marker/session operations or changing retry semantics. Unchanged this turn; no new test claim."
@@ -9437,7 +9432,7 @@
       "role": "Current-source responsibility review",
       "evidence": [
         "apps/api/src/application/course-tags.ts",
-        "apps/api/src/features/course-tags/policy.ts",
+        "apps/api/src/application/course-tags-policy.ts",
         "apps/api/src/shared/course-tags.ts",
         "apps/api/src/persistence/contracts/course-tag-repository.ts",
         "apps/api/src/persistence/postgres/course-tag-repository.ts",
@@ -9446,7 +9441,7 @@
       ],
       "source_sha256": {
         "apps/api/src/application/course-tags.ts": "5be9a9a02a8e5439a4a113da58f215883cc8549e410115db90201df9709197b1",
-        "apps/api/src/features/course-tags/policy.ts": "6e3cfb5e6bee3d06c347eea6347a0b44ee1fa7fe0cbd0f37233e662ad69552c0",
+        "apps/api/src/application/course-tags-policy.ts": "6e3cfb5e6bee3d06c347eea6347a0b44ee1fa7fe0cbd0f37233e662ad69552c0",
         "apps/api/src/shared/course-tags.ts": "381a40dc775683caa64a2c7898f40a0cbca35cfc66b40d0231e43bcf727face0",
         "apps/api/src/persistence/contracts/course-tag-repository.ts": "7642c949a7910027771d90e5fb0ab733032a6f387a7a1894eb5af10fb373c4bc",
         "apps/api/src/persistence/postgres/course-tag-repository.ts": "4410aa0d6918ae0c129af25ee9d22ef6476432825d62b1d795d5e3cc01ac800b",
@@ -9486,7 +9481,7 @@
       "evidence": [
         "apps/api/src/application/course-report.ts",
         "apps/api/src/persistence/course-report-policy-sql.ts",
-        "apps/api/src/features/course-reports/policy.ts",
+        "apps/api/src/application/course-report-policy.ts",
         "apps/api/src/persistence/postgres/course-report-repository.ts",
         "apps/api/src/persistence/d1/course-report-repository.ts",
         "apps/api/test/course-persistence-policy.test.ts",
@@ -9495,7 +9490,7 @@
       "source_sha256": {
         "apps/api/src/application/course-report.ts": "f70815647b1074cbd3fc31258a8e62a88faabf68e75a98b846c73ae7d8140a30",
         "apps/api/src/persistence/course-report-policy-sql.ts": "2c26f112ec3ff615af6aabc17ab21923135ed6d311993054b3f093b4a52c8a7a",
-        "apps/api/src/features/course-reports/policy.ts": "4f515b4933c86e04302e322e4384fcaf409dad5d22d1cc9c66f6d6d7d004bc78",
+        "apps/api/src/application/course-report-policy.ts": "4f515b4933c86e04302e322e4384fcaf409dad5d22d1cc9c66f6d6d7d004bc78",
         "apps/api/src/persistence/postgres/course-report-repository.ts": "d169ca27777336b86e4a4ffa37515166ee5ac09b0a10b80184b8437a9869298c",
         "apps/api/src/persistence/d1/course-report-repository.ts": "e08b844b05731db3c94e4373d95f8bbbb82ad4c3d02d3822684c8d23c56b04e3",
         "apps/api/test/course-persistence-policy.test.ts": "dae071c46256731839e689b4a43b21598e2f75d557a7b97d7c5c02ec373ddfee",
@@ -9508,14 +9503,14 @@
       "role": "Current-source responsibility review",
       "evidence": [
         "apps/api/src/application/native-session-marker.ts",
-        "apps/api/src/features/lms/native-session-policy.ts",
+        "apps/api/src/application/native-session-policy.ts",
         "apps/api/src/persistence/postgres/native-session-repository.ts",
         "apps/api/src/persistence/d1/native-session-repository.ts",
         "apps/api/test/persistence/contracts/native-session.contract.ts"
       ],
       "source_sha256": {
         "apps/api/src/application/native-session-marker.ts": "b7ecbbb270f7dd685a2f057e39477534d04a6de9e351b6a9459d875fdeda5498",
-        "apps/api/src/features/lms/native-session-policy.ts": "f05cc5e3345e5b7b47e953b27b308ff06577d34a61af91c525bf813abda1059f",
+        "apps/api/src/application/native-session-policy.ts": "f05cc5e3345e5b7b47e953b27b308ff06577d34a61af91c525bf813abda1059f",
         "apps/api/src/persistence/postgres/native-session-repository.ts": "efcb73507608b5c225a4d260ae66411ab4ff6b4cbe512535962060b9c6f4a5bb",
         "apps/api/src/persistence/d1/native-session-repository.ts": "85549630c52cc66c6c4be284761921ddf0c386a87822afbdc136f214e50db06c",
         "apps/api/test/persistence/contracts/native-session.contract.ts": "9b081421b2af6d1bb96462389ad02d60564c47e3aa1ab104787991a585342e64"
@@ -9537,7 +9532,7 @@
         "apps/api/src/persistence/d1/tag-repository.ts": "b8405faf41fe38304f59fa8bba8698cbfbcdcb90ec476758c9471e90b0186d16",
         "apps/api/src/features/tags/core.ts": "93c9d70a3c7711459dabd5de00f035583a90e34c80c4fc73fb0095ed29b93f18",
         "apps/api/src/persistence/contracts/tag-repository.ts": "938436debb7d295e5fe0ab58e1a67f44870c90c76d1f453e701fe5c215aee62b",
-        "apps/api/src/integrations/tags.ts": "d434c07c01ed0f7d66dc9adc9684e4001d70a6cf1d007d86b398dfc5f99b537e"
+        "apps/api/src/integrations/tags.ts": "6fd2a23165abb40842cfd04bac878793d29f2eb27a91d0d4bdcc51c294398fe8"
       },
       "finding": "Read complete current modules. Core already owns name/color validation, no-partial-write admission, notFound precedence and conflict translation. Repositories implement owned CRUD, pagination/count projections, stable association order, signed media mapping and exact named unique-constraint normalization. Empty patch performs an owned read as required by the port. No new implementation change or separate fresh test claim for this group."
     },
@@ -9583,7 +9578,7 @@
         "apps/api/src/persistence/contracts/video-read-repository.ts",
         "apps/api/src/features/videos/management-service.ts",
         "apps/api/src/features/videos/management-ports.ts",
-        "apps/api/src/repositories/video-mapping.ts",
+        "apps/api/src/persistence/video-mapping.ts",
         "apps/api/src/persistence/postgres/video-upload-repository.ts"
       ],
       "source_sha256": {
@@ -9595,8 +9590,8 @@
         "apps/api/src/persistence/contracts/video-read-repository.ts": "7ee3bcacf76c4e9fd1e37ad26f3260de294338dc2c420ed296d1c4e124635a93",
         "apps/api/src/features/videos/management-service.ts": "5e51db603254724bb4a81935c3d7cfd04d62bf50842e95adc45b48e3467f8b77",
         "apps/api/src/features/videos/management-ports.ts": "a4901eb916ec610b50293c49338c791c45acf95617a10744d3db325e69c593cf",
-        "apps/api/src/repositories/video-mapping.ts": "356940143e48f03b23bba45a60fcd6ddbd54ea1d613dfb8d9be15603579a1c9a",
-        "apps/api/src/persistence/postgres/video-upload-repository.ts": "741e1ceb657ae622218c60c9396774305751933b71cbe5a7f95b26dcdbc67892"
+        "apps/api/src/persistence/postgres/video-upload-repository.ts": "741e1ceb657ae622218c60c9396774305751933b71cbe5a7f95b26dcdbc67892",
+        "apps/api/src/persistence/video-mapping.ts": "0385ecb462f7fc0b22ec11470762f935641412c243143ceb89f7c5cc9cdc0e06"
       },
       "finding": "Read current complete modules (recovered actual PG read header/filter separately). Native mutation adapters retain change-driven title metadata/reindex effects, conditional deletion admission, cleanup byte fallback and unconfirmed current-period upload refund selection. Read adapters retain status filter normalization, accepted sort choice/default, named status-count projection and metadata availability projection. PG keyword search uses escaped literal ILIKE; D1 uses bounded pages and Unicode/literal JS matching, so do not infer an absent PG filter from partial output. SQL comparisons/row locks, D1 snapshots, byte discovery outside transaction, generated URLs and codecs stay outer. PG upload creation/confirmation also encodes pending transition plus once-only job effects; inspect matching already-reviewed D1 adapter before extraction."
     },
@@ -9676,11 +9671,11 @@
         "apps/api/src/persistence/d1/transcription-checkpoints.ts",
         "apps/api/src/persistence/d1/visual-checkpoints.ts",
         "apps/api/src/persistence/d1/visual-objects.ts",
-        "apps/api/src/persistence/d1/visual-object-maintenance.ts",
-        "apps/api/src/persistence/d1/scene-index-maintenance.ts",
+        "apps/api/src/integrations/d1-maintenance/visual-object-maintenance.ts",
+        "apps/api/src/integrations/d1-maintenance/scene-index-maintenance.ts",
         "apps/api/src/persistence/d1/scene-index-readiness.ts",
-        "apps/api/src/persistence/d1/scene-index-reconciliation.ts",
-        "apps/api/src/persistence/d1/scene-index-sync.ts",
+        "apps/api/src/integrations/d1-maintenance/scene-index-reconciliation.ts",
+        "apps/api/src/integrations/d1-maintenance/scene-index-sync.ts",
         "apps/api/src/persistence/d1/scene-index-tasks.ts",
         "apps/api/src/features/maintenance/scene-index-service.ts"
       ],
@@ -9690,11 +9685,11 @@
         "apps/api/src/persistence/d1/transcription-checkpoints.ts": "18a7910a98ca62ea4ce6d7864a0cd916cd32b2dd4243da73f9a16339b70ca8c2",
         "apps/api/src/persistence/d1/visual-checkpoints.ts": "d786d2735d9e18dd46bfb389ad7f9092932b000705d09ed3e291382d81551340",
         "apps/api/src/persistence/d1/visual-objects.ts": "6a4555ed5c59576f0d2ca00354d3614af9db40c01831a5dcc270ab58803c80db",
-        "apps/api/src/persistence/d1/visual-object-maintenance.ts": "91b3145fe002b61d03a91c3e1496f75005afaefb504b7fc4c148f364840b25ea",
-        "apps/api/src/persistence/d1/scene-index-maintenance.ts": "cd8e6ca6c2fda323f8c45cb22959e709d156c2fbc5561a55f62f3b9ba6e22f3a",
+        "apps/api/src/integrations/d1-maintenance/visual-object-maintenance.ts": "91b3145fe002b61d03a91c3e1496f75005afaefb504b7fc4c148f364840b25ea",
+        "apps/api/src/integrations/d1-maintenance/scene-index-maintenance.ts": "cd8e6ca6c2fda323f8c45cb22959e709d156c2fbc5561a55f62f3b9ba6e22f3a",
         "apps/api/src/persistence/d1/scene-index-readiness.ts": "ab57c104108ccfa2c22960076644f2a0bc5617bd913d277d5cc9dac7b2829d95",
-        "apps/api/src/persistence/d1/scene-index-reconciliation.ts": "d6893392c8f66c85b48cb2cffab1de6bbeb5d8ed2e04ed90c3a833c043869fee",
-        "apps/api/src/persistence/d1/scene-index-sync.ts": "5bab190a9164256836cf14ebd3d6b6e642cee9bb4619d43eb0d44ea335aaf9a9",
+        "apps/api/src/integrations/d1-maintenance/scene-index-reconciliation.ts": "d6893392c8f66c85b48cb2cffab1de6bbeb5d8ed2e04ed90c3a833c043869fee",
+        "apps/api/src/integrations/d1-maintenance/scene-index-sync.ts": "5bab190a9164256836cf14ebd3d6b6e642cee9bb4619d43eb0d44ea335aaf9a9",
         "apps/api/src/persistence/d1/scene-index-tasks.ts": "ce0056d383648bc71026153961bdfffe12c00afa6c8df2e96da3641e8ed20ede",
         "apps/api/src/features/maintenance/scene-index-service.ts": "88c60929b57b0f6a7197ce8c6e2d404689a76cc8809d923124225f01e1c3f499"
       },
@@ -9922,7 +9917,7 @@
         "apps/api/src/persistence/contracts/transcription-checkpoints.ts": "b01559d8c3c8c8f86384e3caa8d3543af982d6986a371bd790a4a0dff1dc3937",
         "apps/api/src/persistence/contracts/worker-transcription.ts": "d05a85eeec70ab1eb264bbeec2e24511e550e7be803c70a115c566b8fb4e1d54",
         "apps/api/test/transcription-policy.test.ts": "259db14499bf8353bc2930ed2adb4e5bcbf2e50715bcb19b841d58d6a10624a6",
-        "apps/api/test/persistence/transcription-checkpoints.d1.integration.test.ts": "4a09a2ec72b9a69c1e9e90b150e9ae54694c6898e2a1b734c058e1ffc6e5de3c",
+        "apps/api/test/persistence/transcription-checkpoints.d1.integration.test.ts": "d21eb4216f2f7921a7485d0b902bd8e6215223e5a70f4fbecb7626f71591d876",
         "apps/api/test/architecture-boundaries.test.ts": "ecd08af766d2fd5c7ec6fcfa3cd1115bddea57b97f05bdde4a49e8417d7bcb8a"
       },
       "finding": "Application owns cloud transcription plan validation/count/billing seconds, segment semantics, begin/failure admission, eligible states, incomplete same-source run reuse/current-write admission, reservation selection via shared quota policy, four lanes/five-failure threshold, optional run no-audio gate, finish eligibility and success/error/stale-source outcomes. Closed SQL compiler evaluates these under original atomic receipt/batch fences, preserving bound parameter order, once-only billing, source/file/run/version checks, complete chunk requirement, scene invalidation and outbox rollback. Run/segment models now owned inward and re-exported by ports. Routes delegate refinements; Zod transport shape/limits remain at edge. Epoch calculation, safe-integer physical representability, D1 payload/page caps, codecs/queries/UUID allocation remain outer. Initial SQL boolean grouping defect was caught by real D1 source/quota/no-audio tests and fixed; a newly added fixture missed required video columns and was corrected. Final validation pending current run; whole-project completion unproven. Latest current-state verification: 53 related and 61 runtime tests passed; full API types/lint/build passed."
@@ -9947,7 +9942,7 @@
         "apps/api/src/persistence/contracts/visual-checkpoints.ts": "5250afa3a0a4bfe92bbc6e4b811dc0f68bfbdd10d91e06d1203a455fd1da11c5",
         "apps/api/test/visual-checkpoint-policy.test.ts": "b064af6073a2ae73470eaffc1e51dd98338865577baf0495674e2cf311eb397b",
         "apps/api/test/persistence/visual-checkpoints.d1.integration.test.ts": "f9fa7286641c0fce50d906ad88cc76587fb2fefa5f9a783460339c8d9be71564",
-        "apps/api/test/persistence/visual-objects.d1.integration.test.ts": "385ac23cbcb067b90a8217f564f6481bb73131d53457e6b5477bfeed46f82a20"
+        "apps/api/test/persistence/visual-objects.d1.integration.test.ts": "d6b7e8f316868e7fcd971e68a479db115ef862a389f11e474006450deb9b1bca"
       },
       "finding": "Application owns visual duration/count/frame/version admission and model, current uploaded-source and mutable-run admission, optional-chunk registration/failure gate, live-attempt chunk publication, all-error-cleared recovery, complete versioned nonempty-video readiness, and winning object retention. SQL compiler groups whole predicates and keeps values bound. Physical time comparisons, one-hour attempt registration, five-minute cleanup leases/backoff, SQL/key codecs, batch receipts and immutable coalesce pointers remain outer. Existing Python publication workflow already owns losing-object deletion and manifest assembly. No stronger gate added to the final adopted-attempt bookkeeping update."
     },
@@ -10060,12 +10055,12 @@
         "apps/api/src/lib/transcript-quality.ts",
         "apps/api/src/lib/course-invitations.ts",
         "apps/api/src/lib/external-tasks.ts",
-        "apps/api/src/lib/conversation-execution.ts",
+        "apps/api/src/features/chat/conversation-execution.ts",
         "apps/api/src/lib/jobs.ts",
         "apps/api/src/lib/url.ts",
         "apps/api/src/lib/invitation-delivery.ts",
         "apps/api/src/lib/share-slug.ts",
-        "apps/api/src/lib/conversation.ts",
+        "apps/api/src/features/chat/conversation.ts",
         "apps/api/src/lib/upload-reconcile.ts",
         "apps/api/src/lib/deployment.ts",
         "apps/api/src/lib/mcp-auth.ts",
@@ -10078,8 +10073,8 @@
         "apps/api/src/lib/api-key-policy.ts": "9e6a067d27f07c817632272708352ffb182da7fdaa0849960b46265d43c60ee1",
         "apps/api/src/lib/chat-execution.ts": "df7877b85553e9fb6db21ee57187d3288be7ea9304f2cf0811ab13cee5604792",
         "apps/api/src/lib/chat-feedback-token.ts": "1a0200b807d6a92cda9f37b3ae608eee72001c2bbb8511d9dc2001cadd23233d",
-        "apps/api/src/lib/answer-cost-ledger.ts": "07bab0d001fea2ba287b49fffa8366e6e4e8c757ce284c72c0c1ae199f1d1aa2",
-        "apps/api/src/lib/scheduled-maintenance.ts": "2de831072e721a28e0192a564c8f8156d4be27c77f92010fe589e4e9d7876319",
+        "apps/api/src/lib/answer-cost-ledger.ts": "f3cf58ead7a33fe01e26c7740489cdcdbacbaa91ffd583a8c9b45e093a7b32f7",
+        "apps/api/src/lib/scheduled-maintenance.ts": "8601aba81341f979d9b09486843bb37c02087c625185af04fb861482e6e1b612",
         "apps/api/src/lib/auth-security.ts": "37dc92f6a69c773b2124774974c2d4af8231934048235bda5dee2c9fb3913332",
         "apps/api/src/lib/auth-error-log.ts": "2e25f6357ff84df619222d1bd8e2707f42f02a2adc2b83428256e5bd5e72e84e",
         "apps/api/src/lib/migration-traffic.ts": "8e32e55b2a6b42ce9b3561d911a5668564e6062a26d1879ae699011a055ed027",
@@ -10090,14 +10085,14 @@
         "apps/api/src/lib/srt.ts": "45e4f9df60e3ccfd27bf4adef6b6a473309f7993a5c9c3786e4de98452284ed0",
         "apps/api/src/lib/transcript-quality.ts": "77aaf44741a35fe0f9e92640b55fb5d762395287b82ea8e313af30b972726e36",
         "apps/api/src/lib/course-invitations.ts": "1a8e4f87bc0647ccbd944d4fb1684dc16c2841a9e76c9877770417ffb3cfdc9a",
-        "apps/api/src/lib/external-tasks.ts": "e9fb63e382383b5e6da14d1d9f715a1811cedae331ee27be727e8cfd40330f06",
-        "apps/api/src/lib/conversation-execution.ts": "0f3f8c6e6ede9ba0cda2204bd57de1d4c90dced2edff0435fa56d230a06a98b1",
+        "apps/api/src/lib/external-tasks.ts": "a893e203ccdf3bcb5d39edfb6df57027bede44f5a5589a10cf3ba1939af49d74",
+        "apps/api/src/features/chat/conversation-execution.ts": "0f3f8c6e6ede9ba0cda2204bd57de1d4c90dced2edff0435fa56d230a06a98b1",
         "apps/api/src/lib/jobs.ts": "ffcaf0ace2ab0b430e46dd05940188267920c3c46e46f7cbc5a248922b621f8e",
         "apps/api/src/lib/url.ts": "54cbe26c309bb83d7ff5e97af6827113ccb090c166e4442548e231aa7b59743b",
-        "apps/api/src/lib/invitation-delivery.ts": "aa83a407b07ee65ccd492fd8720ad8430bbe4bc3d5174e6e58388b57d47b3e4f",
+        "apps/api/src/lib/invitation-delivery.ts": "2e248bf021bab9b39f7dc819b1b141d1ab42d56d0fe10734842ceb8e480d7c74",
         "apps/api/src/lib/share-slug.ts": "3cb5949e6e38f941bb0b18f762d3ae89e8a29edee58a719a0f52e61b5ab7c0fc",
-        "apps/api/src/lib/conversation.ts": "82a8af2d20733eae55d9dd26be1e3e4acee7929e4c924f3f8ad0501d630d86e8",
-        "apps/api/src/lib/upload-reconcile.ts": "04cc25dd9b6bedbdf594e4f512a89c936bf95c9ea0fa1e8da7053766bb235e50",
+        "apps/api/src/features/chat/conversation.ts": "82a8af2d20733eae55d9dd26be1e3e4acee7929e4c924f3f8ad0501d630d86e8",
+        "apps/api/src/lib/upload-reconcile.ts": "74e5139584c17110d416cc9419224f8674da4b694458b1c9354fc6ee53d1fb48",
         "apps/api/src/lib/deployment.ts": "a6c0f8a9506ca7e2b2b14d147fd533b880b5d301214caf3292ffcdf38c4d1811",
         "apps/api/src/lib/mcp-auth.ts": "1b4f0347f56a8c56b670c9635d1fa7757ad3125cfbb642eba3018b5bd26d5468",
         "apps/api/src/lib/upload.ts": "ee4d7858b3b05ff3f475b3e079e03ebf4c4083d4afe7e921831ce13efbda0187",
@@ -10137,7 +10132,7 @@
         "apps/api/src/features/chat/citation-policy.ts",
         "apps/api/src/features/chat/evidence-registry.ts",
         "apps/api/src/features/chat/answer-content-service.ts",
-        "apps/api/src/features/chat/answer-text-service.ts",
+        "apps/api/src/application/answer-text-service.ts",
         "apps/api/src/features/chat/execution-service.ts",
         "apps/api/src/features/chat/service.ts",
         "apps/api/src/features/evidence/course-info-service.ts",
@@ -10146,7 +10141,7 @@
         "apps/api/src/features/worker-internal/transcription-service.ts",
         "apps/api/src/features/account/service.ts",
         "apps/api/src/features/billing/account-deletion-service.ts",
-        "apps/api/src/features/billing/cost-ledger.ts",
+        "apps/api/src/application/answer-cost-ledger-state.ts",
         "apps/api/src/features/media/learning-playback-service.ts"
       ],
       "source_sha256": {
@@ -10161,7 +10156,7 @@
         "apps/api/src/features/chat/citation-policy.ts": "e8e7cd516c04a76f2ccb78085203c0631dd8effe9b6c1e85bc96ce401f531c7b",
         "apps/api/src/features/chat/evidence-registry.ts": "3094d595c45f3eae0f399d79a30f584440859d08a0381b7ebce8f9e2d9dbfba2",
         "apps/api/src/features/chat/answer-content-service.ts": "cef38fbe8e0c687d058ccc2b1a8d0a92f3147ba537220d98a9badd005ce6b118",
-        "apps/api/src/features/chat/answer-text-service.ts": "455fb37d0c0c0b72a3fca43717d47bf739b4203c24cb8b429e04b556fb115d92",
+        "apps/api/src/application/answer-text-service.ts": "455fb37d0c0c0b72a3fca43717d47bf739b4203c24cb8b429e04b556fb115d92",
         "apps/api/src/features/chat/execution-service.ts": "7cf4ee3e4fdabd079db30b156e8ae79e9aa1e3d0bc96f08e5a6426795065a00d",
         "apps/api/src/features/chat/service.ts": "958e62d32b6a9e20fc096eab2b28856fcd4da6d38c2b2e9387cf76299c094a8d",
         "apps/api/src/features/evidence/course-info-service.ts": "3c581eb3895cc3be8b6b7f8d03f5173d2fb3ae0b61ad9373fb837281a443f81f",
@@ -10170,7 +10165,7 @@
         "apps/api/src/features/worker-internal/transcription-service.ts": "122faaff30795b94584ce043a35e486a6dab7e890013f61b6f7f1fa452ce4764",
         "apps/api/src/features/account/service.ts": "9d37f5802ca4605f622fb77d364dda985ce6884db16bd879d8a621dfd0aa0ece",
         "apps/api/src/features/billing/account-deletion-service.ts": "fcd48768846ed9a0dda2dff42b115abb08284abff68dc3472126e150a11b9abd",
-        "apps/api/src/features/billing/cost-ledger.ts": "eb14595e8e89dc6f94fd98ab08ce3d9965ecdd4029ec368e4fab7c4126aa58d5",
+        "apps/api/src/application/answer-cost-ledger-state.ts": "eb14595e8e89dc6f94fd98ab08ce3d9965ecdd4029ec368e4fab7c4126aa58d5",
         "apps/api/src/features/media/learning-playback-service.ts": "8d741b400a5886b1b6dff9014233806a7a91249a5a0ed6d71fd4f963f8a0d6fc"
       },
       "finding": "Read complete sources. These modules own LMS upload/generation/lease/nonce/teacher/learning and recovery decisions, citation/source provenance and monotonic streamed structured answers, conversation commit and feedback scope, paid evidence quota consumption/refunds, credential/billing deletion ordering, numeric-only per-answer ledger, and playback admission. Clock/ID/digest/provider/storage/repository capabilities are injected; imports remain application/shared domain/pure ports. Wire/storage SDKs, HTTP objects, env and ORM types are absent. Existing all-inner source/dependency guards still apply; this read does not imply unreviewed feature modules are complete."
@@ -10420,7 +10415,7 @@
         "apps/api/test/lti-view.test.ts"
       ],
       "source_sha256": {
-        "apps/api/src/features/lti/view.ts": "80fb1551b6b05ff6f9f5334f632634c01c509ae4f260f32d9c8f79fb64056720",
+        "apps/api/src/features/lti/view.ts": "b7a29ce4496322612b5a1f796c1368f15f224811634d2556d9c9db789feb531e",
         "apps/api/test/lti-view.test.ts": "fa1e21e5f3c56ced939620826890f25dc49e3a9e5f6407f0516ac227e1a15059"
       },
       "result": "Inspected question renderer and first two original browser scenarios. Real ego-browser operations reproduce proof/render/history/mobile/English behavior with current renderer and local HTTP fixture. No source changes; browser proof does not establish complete UI or full role audit."

@@ -1,0 +1,20 @@
+{
+  "probe": {
+    "id": "92c6cd53-52c0-4950-8c88-6621f24ba70d",
+    "events": [
+      {
+        "type": "pagehide",
+        "persisted": true,
+        "time": 270.30000001192093
+      },
+      {
+        "type": "pageshow",
+        "persisted": true,
+        "time": 10855.099999964237
+      }
+    ]
+  },
+  "text": "Failed to load the shared course\n\nBack to home",
+  "video": 0,
+  "input": 0
+}

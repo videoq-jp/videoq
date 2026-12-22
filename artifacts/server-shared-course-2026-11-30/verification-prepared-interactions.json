@@ -1,0 +1,34 @@
+{
+  "source": "83a2dcc3",
+  "implemented": [
+    "Server prepared public chat greeting/input/send markup matches original ChatPanel DOM",
+    "Thin Client controller imports interaction runtime only on focus/input/send",
+    "Prepared question queues once, binds only after verified owner and waits Server capability before original stream",
+    "Observed owner changes reset prepared draft and queued payload; scope changes remount controller",
+    "Composer focus, selection start/end/direction transferred across held access/lazy handoff",
+    "QA tabs activate lazy runtime once, preserve hidden draft and update selected video metadata"
+  ],
+  "checks": {
+    "targetedTests": 9,
+    "unitFiles": 208,
+    "unitTests": 2277,
+    "coverageLines": 96.15,
+    "coverageBranches": 87.01,
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "applicationAndRscBuild": "passed",
+    "javascriptRegressionCaps": "passed"
+  },
+  "evidence": [
+    "Real memory-router, StrictMode, real original ChatPanel and synthetic chatStream for prepared Enter send, repeat Enter ignored",
+    "Server cookie owner B versus cached client owner A rejects queued question and clears old input after verified B",
+    "Original public chat initial DOM normalized only by attribute ordering",
+    "QA uses real router/prepared tab markup with controlled selection/island probe, not physical browser acceptance"
+  ],
+  "limits": [
+    "Main shared route still LegacyApp; complete Server viewer composition and main route connection remain",
+    "Saved shared conversation restoration before interaction still needs owner discovery strategy",
+    "No physical browser shared input/citation/QA/revocation/BFCache acceptance or actual transfer/CPU results",
+    "Shared initial JS final target still unmet; no claim of complete shared migration or other #1816 scope"
+  ]
+}

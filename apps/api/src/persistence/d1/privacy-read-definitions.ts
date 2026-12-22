@@ -169,7 +169,7 @@ export function privacyReadQueries(scope: D1PrivacySubjectScope) {
           fields(
             chatLogs.id,
             logContext,
-            sql`json_object('question',${chatLogs.question},'answer',json(${chatLogs.response}),'feedback',${chatLogs.feedback},'retrievedContexts',json(${chatLogs.retrievedContexts}),'createdAt',${chatLogs.createdAt},'resourceVideoIds',json(${logSubjects.resourceVideoIds}),'registrationId',${logSubjects.registrationId},'contextId',${logSubjects.contextId},'questionAuthor',json(${logSubjects.classroomAuthor}))`,
+            sql`json_object('question',${chatLogs.question},'answer',json(${chatLogs.response}),'feedback',${chatLogs.feedback},'feedbackReason',${chatLogs.feedbackReason},'retrievedContexts',json(${chatLogs.retrievedContexts}),'createdAt',${chatLogs.createdAt},'resourceVideoIds',json(${logSubjects.resourceVideoIds}),'registrationId',${logSubjects.registrationId},'contextId',${logSubjects.contextId},'questionAuthor',json(${logSubjects.classroomAuthor}))`,
           ),
         )
         .from(p)

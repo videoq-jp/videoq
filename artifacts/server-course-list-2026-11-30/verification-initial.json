@@ -1,0 +1,62 @@
+{
+  "sourceCommit": "3df7dd10c944609e0e2b12f9ede879733179224b",
+  "status": "Draft implementation; JavaScript target fails and browser acceptance is outstanding",
+  "toolchain": {
+    "node": "26.13.1",
+    "npm": "12.2.3"
+  },
+  "checks": {
+    "initialApplicationBuild": "passed before prepared-element correction",
+    "finalRscBuild": "passed with normal SSR entry restored; no diagnostic logger retained",
+    "typecheck": "passed",
+    "lint": "passed",
+    "focusedUnit": {
+      "files": 9,
+      "passed": 73
+    },
+    "node": {
+      "passed": 39,
+      "failed": 0
+    },
+    "worker": {
+      "passed": 12,
+      "failed": 0,
+      "todo": 1
+    }
+  },
+  "javascriptBudget": "javascript-initial.json",
+  "courseGzipBytes": {
+    "ja": 192508,
+    "en": 191077,
+    "limit": 150000,
+    "passed": false
+  },
+  "browserExecuted": false,
+  "deployed": false,
+  "limitations": [
+    "DND initial dependencies and repeated prepared presentation exceed the new course route target. No existing budget or gate was relaxed.",
+    "Back/forward loaded-range caching, final pointer/touch/keyboard browser behavior, CPU and actual transfer remain unverified.",
+    "Local pre-header HTTP disconnect TODO persists.",
+    "Full frontend unit suite has not been rerun at this course integration source."
+  ],
+  "logs": {
+    "rscBuild": {
+      "sha256": "2bd9763a6ec38b783f3c254edea28aa9008c0721d372aeabdc99a2322e96aaca"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "c772889270d3d8ab486054bdc16317efac08c74dec11e0d09a844dff14b1fe85"
+    },
+    "unit": {
+      "sha256": "8dd4fe10c9d240255c6c33a57bf2d1d5939bd0929c781533d12bfb6c9fcd89f2"
+    },
+    "node": {
+      "sha256": "ee16ab1d55cf45d5b259f7691d437a36d2c149b585b13ee2329c0a698193522a"
+    },
+    "worker": {
+      "sha256": "3c8c3acd47cf7372d46e44ce0f29e7f579864e0fee86db7611e1609797246caa"
+    }
+  }
+}

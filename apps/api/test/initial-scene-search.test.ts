@@ -19,7 +19,7 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
   id, title: "CNN LeNet", fileKey: "fixture", sourceType: "uploaded", transcriptTooLarge: false,
   transcript: "1\n00:01:00,000 --> 00:01:30,000\nWINDOW_EVIDENCE: LeNet uses convolutions.",
 }) }));
-const { runRag, streamRag } = await import("../src/lib/rag");
+const { runRag, streamRag } = await import("../src/features/chat/rag");
 const { planInitialSceneSearch, retrieveInitialScenes } = await import("../src/lib/initial-scene-search");
 const providerFetch = globalThis.fetch;
 const env = { OPENAI_API_KEY: "sk-test", OPENAI_BASE_URL: "https://openai.test/v1" } as Bindings;
@@ -280,6 +280,11 @@ it("restores checkpoint history for follow-ups and persists native evidence/cita
   const saved = await saver.get({ configurable: { thread_id: "mandatory" } });
   expect(JSON.stringify(saved?.channel_values)).toContain("initial_search_");
   expect(JSON.stringify(saved?.channel_values)).toContain("evidenceSources");
+});
+it("resolves \"this video\" to the only authorized video without prior scope", async () => {
+  plan = { ...plan, requested_video: "this video", video_ids: null };
+  await runRag(env, { ...params, videoIds: [61], messages: [{ role: "user", content: "What is said in this video? Summarize it and cite the transcript evidence." }] });
+  expect(fixture.search.mock.calls[0][1]).toEqual([61]);
 });
 it("does not inherit a confirmed selection when resetting a conversation", async () => {
   const saver = new MemorySaver();

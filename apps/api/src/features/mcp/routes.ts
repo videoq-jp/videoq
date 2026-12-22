@@ -19,6 +19,7 @@ import { MANAGEMENT_WRITE_TOOLS, type ManagementToolName } from "../../tools/man
 import { toErrorBody } from "../../shared/errors";
 import type { AppEnv } from "../../types/bindings";
 import { createVideoqMcpServer } from "./server";
+import { handleModernMcp } from "./modern-http";
 
 /**
  * MCP Streamable HTTP（@hono/mcp）。
@@ -131,6 +132,8 @@ mcpRoutes.all("/", async (c) => {
     requestId: c.var.requestId,
     canWrite: isScopeAllowed(c.var.apiKeyAccessLevel ?? "", "write"),
   });
+  const modern = await handleModernMcp(c, server);
+  if (modern) return modern;
   await server.connect(transport);
   return transport.handleRequest(c);
 });

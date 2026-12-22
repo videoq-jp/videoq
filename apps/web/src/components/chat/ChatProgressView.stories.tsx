@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { ChatProgressView } from './ChatProgressView';
-import { interrupted, searched, searching } from '../../../.storybook/fixtures/chat';
+import { interrupted, searched, searching } from '@fixtures/chat';
 
 const meta = {
   title: 'Chat/ChatProgressView',

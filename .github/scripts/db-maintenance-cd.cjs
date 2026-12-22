@@ -11,7 +11,7 @@ function relevant(path) {
   if (['package.json','package-lock.json','Dockerfile','fixtures/smoke.mp4']
     .some(name => path === '.github/operations-tools/' + name)) return true;
   if (path.startsWith('apps/demo-video/public/lessons/')) return true;
-  if (path === 'apps/demo-video/content/course.json' || path === 'infra/sql/neon-security.sql') return true;
+  if (path === 'apps/demo-video/content/course.json' || ['infra/sql/neon-security.sql','infra/sql/operations-auth.sql','.github/scripts/apply-operations-auth.cjs'].includes(path)) return true;
   if (['.github/scripts/aws-canonical-migration.cjs','.github/scripts/owned-d1-migration.cjs','.github/scripts/migration-backend.cjs','.github/scripts/protect-api-deployment.cjs',
     '.github/scripts/background-migration-fence.cjs','.github/scripts/background-queue-admission.cjs','.github/scripts/background-workflow-admission.cjs','.github/scripts/background-maintenance.cjs',
     '.github/scripts/background-maintenance-store.cjs','.github/scripts/background-maintenance-transport.cjs','.github/scripts/canonical-background-maintenance.cjs'].includes(path)) return true;
@@ -23,7 +23,7 @@ function relevant(path) {
   if (['.github/scripts/cutover-postgres-activity.mjs','.github/scripts/cutover-postgres-fence.mjs'].includes(path)) return true;
   if (path === '.github/scripts/neon-fence-audit.mjs') return true;
   if (['.github/scripts/d1-resource-smoke-guard.cjs','.github/scripts/d1-resource-journal.cjs'].includes(path)) return true;
-  if (['.github/scripts/production-smoke-store.cjs','.github/scripts/aws-production-smoke.cjs','.github/scripts/owned-production-smoke.cjs','.github/scripts/production-smoke-result.cjs'].includes(path)) return true;
+  if (['.github/scripts/operations-magic-link.cjs','.github/scripts/production-smoke-store.cjs','.github/scripts/aws-production-smoke.cjs','.github/scripts/owned-production-smoke.cjs','.github/scripts/production-smoke-result.cjs'].includes(path)) return true;
   if (['.github/scripts/backup-archive.mjs','.github/scripts/backup-download.mjs'].includes(path)) return true;
   if (['.github/scripts/backup-d1-export.mts','.github/scripts/backup-d1-run.mjs'].includes(path)) return true;
   if (['scripts/d1-postgres-login-fence.ts','scripts/migrations/d1/postgres-login-fence.ts','scripts/migrations/d1/postgres-cutover-activity.ts','scripts/d1-migration-manifest.ts','scripts/d1-export.ts','scripts/d1-preserve-legacy.ts',

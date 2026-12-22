@@ -1,15 +1,16 @@
+import { syncLmsResource } from './lms-resource';
+import { LmsSyncError } from '../application/lms-sync-error';
 import * as workflow from '../features/lms/materials-sync-service';
 import type { MaterialsSyncDependencies } from '../features/lms/materials-sync-ports';
 import { teachingConnection } from '../features/teaching/service';
 import { materialStateKey } from '../features/lms/material-state-key';
 import { ltiMaterialsEnabled } from '../features/lti/config';
 import { createMaterialsSyncRepository } from '../persistence/factory';
-import { getLmsResource, syncLmsResource } from '../repositories/lms-resource-repository';
+import { getLmsResource } from '../repositories/lms-resource-repository';
 import { getR2ObjectSize, presignR2Put } from './media';
 import { processExternalTaskById } from '../lib/external-tasks';
 import { armMaintenance } from '../lib/task-scheduler';
-import { MaterialsClient } from '../features/lti/materials-client';
-import { LmsSyncError } from '../features/lms/resource';
+import { MaterialsClient } from '../features/lms/connector-client';
 import type { Bindings } from '../types/bindings';
 
 function dependencies(env: Bindings): MaterialsSyncDependencies {

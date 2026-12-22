@@ -6,7 +6,7 @@ import pg from 'pg';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import {generateDrizzleJson,generateMigration} from 'drizzle-kit/api';
 import {PostgresSaver} from '@langchain/langgraph-checkpoint-postgres';
-import {hashPassword} from 'better-auth/crypto';
+import {loginFixture} from '../helpers/login-fixture';
 import {exportJWK,generateKeyPair,SignJWT} from 'jose';
 import * as schema from '../../src/db/schema';
 import {createAuth} from '../../src/persistence/postgres/auth';
@@ -29,8 +29,8 @@ describe.skipIf(!url)('authentication and job continuity across PG/D1/PG',()=>{
   const env={ENVIRONMENT:'production',DEPLOYMENT_EDITION:'cloud',PERSISTENCE_BACKEND:'postgres',MIGRATION_ALLOW_CLOUD_POSTGRES:'true',BETTER_AUTH_URL:base,FRONTEND_URL:base,CORS_ALLOW_ORIGIN:base,BETTER_AUTH_SECRET:'synthetic-continuity-secret-012345678901234567890123',GOOGLE_CLIENT_ID:'synthetic-google-client',GOOGLE_CLIENT_SECRET:'synthetic-google-secret',DATABASE_POOL:pool} as Bindings;
   try{
    await client.connect();await client.query('CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public');await client.query('CREATE SCHEMA '+q(name));created=true;await client.query('SET search_path TO '+q(name)+',public');await client.query((await generateMigration(generateDrizzleJson({}),generateDrizzleJson(schema))).map(s=>s.replaceAll('"public".','')).join('\n'));await saver.setup();
-   const db=drizzle(client),owner='continuity-owner';await db.insert(schema.users).values({id:owner,username:'continuity-owner',email:'continuity@gmail.com',emailVerified:true,isOverQuota:false,usedAiAnswers:0,usedProcessingSeconds:0,usedStorageBytes:0});await db.insert(schema.account).values({id:'credential',userId:owner,accountId:owner,providerId:'credential',password:await hashPassword('Synthetic continuity password 2026!')});
-   const postgres=()=>createAuth(env,drizzle(pool),'browser'),signIn=await postgres().handler(new Request(base+'/api/auth/sign-in/email',{method:'POST',headers:{origin:base,'content-type':'application/json'},body:JSON.stringify({email:'continuity@gmail.com',password:'Synthetic continuity password 2026!'})}));expect(signIn.status).toBe(200);
+   const db=drizzle(client),owner='continuity-owner';await db.insert(schema.users).values({id:owner,username:'continuity-owner',email:'continuity@gmail.com',emailVerified:true,isOverQuota:false,usedAiAnswers:0,usedProcessingSeconds:0,usedStorageBytes:0});
+   const postgres=()=>createAuth(env,drizzle(pool),'browser'),signIn=await loginFixture(postgres(),'continuity@gmail.com');expect(signIn.status).toBe(200);
    const originalCookie=cookie(signIn);expect(signIn.headers.getSetCookie().some(s=>s.includes('session_token=')&&/;\s*Secure/i.test(s)&&/;\s*HttpOnly/i.test(s)&&/SameSite=Lax/i.test(s))).toBe(true);
    const manifest=buildMigrationManifest(await loadMigrationSnapshot(resolve('drizzle')),await loadMigrationSnapshot(resolve('drizzle-d1'))),d1=fixture.database;
    for(const n of manifest.target_insert_order){const table=manifest.tables.find(t=>t.target&&t.source===n);if(!table)continue;const columns=table.columns,expressions=columns.map(c=>(c.source_type==='text[]'?'to_json('+q(c.name)+')':q(c.name))+'::text AS '+q(c.name));const source=(await client.query('SELECT '+expressions.join(',')+' FROM '+q(name)+'.'+q(n))).rows;for(const r of source){const values=columns.map(c=>convertMigrationValue(r[c.name],c.conversion!,c.nullable));await d1.prepare('INSERT INTO '+q(n)+' ('+columns.map(c=>q(c.name)).join(',')+') VALUES ('+columns.map(()=>'?').join(',')+')').bind(...values).run();}}

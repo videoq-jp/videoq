@@ -1,3 +1,4 @@
+import { loginFixture } from './helpers/login-fixture';
 import { URL } from "node:url";
 import { migrateDatabase } from "../scripts/migrate-database";
 import { convertHistoricalAnswer } from "../scripts/migrations/structured-answer/convert";
@@ -109,6 +110,15 @@ migrationDescribe("Drizzle migration chain", () => {
               row.multipart_upload = null;
               row.upload_heartbeat_at = null;
               row.upload_usage_period_start = null;
+              row.youtube_description_fetched_at = null;
+              row.youtube_description_missing_at = null;
+              row.youtube_description_pending_at = null;
+              // Public-course eligibility facts are unchecked until the YouTube Data API is asked (#2175).
+              row.youtube_channel_id = null;
+              row.youtube_embeddable = null;
+              row.youtube_made_for_kids = null;
+              row.youtube_privacy_status = null;
+              row.youtube_metadata_checked_at = null;
             }
           }
           if (table === "video_courses") {
@@ -129,7 +139,8 @@ migrationDescribe("Drizzle migration chain", () => {
         expect((await targetClient.query("SELECT response FROM chat_logs")).rows[0].response).toBeNull();
         await targetClient.query("UPDATE chat_logs SET citations = $1::jsonb", [JSON.stringify(oldChat.citations)]);
         const { answer, citations, ...unchanged } = oldChat;
-        preservedRows.chat_logs = [{ row: { ...unchanged, response: convertHistoricalAnswer(answer as string, citations) } }];
+        // Existing logs gain a nullable bad-rating reason without other changes.
+        preservedRows.chat_logs = [{ row: { ...unchanged, response: convertHistoricalAnswer(answer as string, citations), feedback_reason: null } }];
         await expect(migrateDatabase(targetClient, { writersStopped: true, phase: "before-deploy" }))
           .rejects.toThrow("Complete the previous release's post-deploy role cleanup");
         // Reproduce the previous release's pre-deploy boundary before testing
@@ -302,7 +313,7 @@ migrationDescribe("Drizzle migration chain", () => {
         name: "Native Admin", email: "created-admin@example.test", role: "admin",
       } });
       expect(createdAdmin.user.role).toBe("admin");
-      const signedIn = await auth.api.signInEmail({ body: { email: "admin@example.test", password }, asResponse: true });
+      const signedIn = await loginFixture(auth, "admin@example.test");
       expect(signedIn.status).toBe(200);
       const headers = new Headers({ cookie: signedIn.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ") });
       expect(await isAdmin(env, targetId)).toBe(false);

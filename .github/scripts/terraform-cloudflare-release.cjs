@@ -4,13 +4,59 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const {spawnSync} = require('node:child_process');
+const {assertPlanFree} = require('./terraform-secret-guard.cjs');
 const ACCOUNT = '12daec56fdba43f677f2766ee26a5a39';
 const WORKERS = {api:'videoq-api',web:'videoq-web',docs:'videoq-docs',maintenance:'videoq-maintenance-prod'};
-function releaseVersion(config, settings, versionId, migrationTag) {
+function singleReleaseVersion(state) {
+  const versions=(state.resources || []).filter(resource=>resource.type==='cloudflare_worker_version')
+    .flatMap(resource=>resource.instances || []).filter(instance=>!instance.deposed);
+  const version=versions[0]?.attributes;
+  if(versions.length!==1 || typeof version?.id!=='string' || !/^[a-zA-Z0-9_-]+$/.test(version.id)) throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
+  return version;
+}
+// Terraform must never receive a secret value (#1971, #1972): `text` of a
+// cloudflare_worker_version binding is Sensitive but not write-only, so it is
+// stored in the plan and the R2 state. Secrets are either inherited from the
+// deployed version or bound by reference from Cloudflare Secrets Store, whose
+// values are created and rotated outside Terraform.
+// Account store "videoq" (created 2026-12-10, #1972). An empty store_id falls
+// back to inheriting the deployed Worker secret of the same name.
+const SECRETS_STORE = {api:{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY'}}};
+const SECRET_BINDING_TYPES = new Set(['secret_text','secret_key']);
+const SECRET_VALUE_FIELDS = ['text','key_base64','key_jwk'];
+function secretsStoreBindings(component, catalog=SECRETS_STORE) {
+  const entry=catalog[component];
+  if(!entry?.store_id)return [];
+  if(!/^[a-f0-9]{32}$/.test(entry.store_id))throw Error('INVALID_SECRETS_STORE_ID');
+  return Object.entries(entry.secrets).map(([name,secretName])=>{
+    if(!/^[A-Za-z0-9_-]{1,255}$/.test(secretName))throw Error('INVALID_SECRETS_STORE_SECRET_NAME');
+    return {type:'secrets_store_secret',name,store_id:entry.store_id,secret_name:secretName};
+  });
+}
+// Fail closed before anything secret-shaped reaches the tfvars file or is applied.
+function assertNoSecretValues(bindings, {allowSecretTypes=false}={}) {
+  for(const binding of bindings || []) {
+    const carries=SECRET_VALUE_FIELDS.some(field=>binding[field] !== undefined && binding[field] !== null);
+    if(SECRET_BINDING_TYPES.has(binding.type) && (carries || !allowSecretTypes))throw Error('SECRET_VALUE_MUST_NOT_REACH_TERRAFORM');
+    if(binding.type!=='plain_text' && binding.type!=='json' && carries)throw Error('SECRET_VALUE_MUST_NOT_REACH_TERRAFORM');
+  }
+}
+// Plan JSON carries sensitive values in clear; check the proposed versions too.
+function assertPlanHasNoSecretValues(plan) {
+  for(const resource of plan.resource_changes || []) {
+    if(resource.type==='cloudflare_worker_version')assertNoSecretValues(resource.change?.after?.bindings,{allowSecretTypes:true});
+  }
+}
+function releaseVersion(config, settings, versionId, migrationTag, stored=[]) {
   const existing = new Map(settings.bindings.map(binding=>[binding.name,binding]));
   const bindings = new Map();
   const add = binding=>{if(bindings.has(binding.name))throw Error('DUPLICATE_BINDING');bindings.set(binding.name,binding);};
-  for (const binding of settings.bindings) if (binding.type === 'secret_text' || binding.type === 'secret_key') add({type:'inherit',name:binding.name,version_id:versionId});
+  // A Secrets Store reference replaces a legacy Worker secret of the same name.
+  for (const binding of stored) {
+    if (existing.has(binding.name) && !['secret_text','secrets_store_secret'].includes(existing.get(binding.name).type)) throw Error('SECRETS_STORE_BINDING_NAME_CONFLICT');
+    add(binding);
+  }
+  for (const binding of settings.bindings) if ((SECRET_BINDING_TYPES.has(binding.type) || binding.type === 'secrets_store_secret') && !bindings.has(binding.name)) add({type:'inherit',name:binding.name,version_id:versionId});
   for (const [name,value] of Object.entries(config.vars || {})) {
     if (bindings.has(name)) throw Error('SECRET_BINDING_CANNOT_BECOME_PLAINTEXT');
     add(typeof value === 'string' ? {type:'plain_text',name,text:value} : {type:'json',name,json:JSON.stringify(value)});
@@ -27,7 +73,15 @@ function releaseVersion(config, settings, versionId, migrationTag) {
   }
   if (config.ai) add({type:'ai',name:config.ai.binding});
   if (config.assets?.binding) add({type:'assets',name:config.assets.binding});
-  if (config.hyperdrive?.length || config.services?.length || config.kv_namespaces?.length) throw Error('UNREVIEWED_BINDING_TYPE');
+  // cloudflare_worker_version 5.29.0: service and version_metadata bindings.
+  for (const binding of config.services || []) {
+    if (!binding.binding || !binding.service) throw Error('INVALID_SERVICE_BINDING');
+    add({type:'service',name:binding.binding,service:binding.service,
+      ...(binding.environment ? {environment:binding.environment}:{}),
+      ...(binding.entrypoint ? {entrypoint:binding.entrypoint}:{})});
+  }
+  if (config.version_metadata) add({type:'version_metadata',name:config.version_metadata.binding});
+  if (config.hyperdrive?.length || config.kv_namespaces?.length) throw Error('UNREVIEWED_BINDING_TYPE');
   const crons=config.triggers?.crons || [];
   const expected=config.name==='videoq-api'?['17 3 * * *']:[];
   if(JSON.stringify(crons)!==JSON.stringify(expected))throw Error('CRON_DEFINITIONS_BELONG_TO_TERRAFORM_FOUNDATION');
@@ -77,9 +131,10 @@ async function main() {
   const root=path.resolve(__dirname,'../..');const work=fs.mkdtempSync(path.join(os.tmpdir(),'videoq-release-'));
   const wrapper=path.join(root,'infra/bin/terraform-r2.cjs');const rootArg='-chdir='+path.join(root,'infra/cloudflare-releases',component);
   function tf(args,{json=false}={}) {
-    const result=spawnSync(process.execPath,[wrapper,rootArg,...args],{encoding:'utf8',maxBuffer:96*1024*1024});
+    const result=spawnSync(process.execPath,[wrapper,rootArg,...args],{encoding:'utf8',maxBuffer:512*1024*1024});
     fs.writeFileSync(path.join(work,`terraform-${args[0]}.log`),result.stdout+result.stderr,{mode:0o600});
     if(result.status!==0) {
+      if(result.error)console.error('terraform '+args[0]+' spawn error: '+(result.error.code||result.error.name));
       for(const line of result.stdout.split('\n'))try{const e=JSON.parse(line);if(e.type==='diagnostic' && e.diagnostic.severity==='error')console.error(e.diagnostic.summary);}catch{}
       throw Error(`TERRAFORM_${args[0].toUpperCase()}_FAILED`);
     }
@@ -92,30 +147,35 @@ async function main() {
   try {
     tf(['init','-lockfile=readonly','-input=false']);
     const state=tf(['state','pull'],{json:true});
-    const versions=state.resources.find(resource=>resource.type==='cloudflare_worker_version')?.instances.filter(instance=>!instance.deposed) || [];
-    if(versions.length!==1)throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
-    const version=versions[0].attributes;
-    if(!version?.id)throw Error('TERRAFORM_RELEASE_MUST_BE_ADOPTED_FIRST');
+    const version=singleReleaseVersion(state);
     async function assertActive() {
       const live=await api('deployments');const active=live.deployments[0]?.versions;
       if(active?.length!==1 || active[0].version_id!==version.id || active[0].percentage!==100)throw Error('ACTIVE_VERSION_DRIFT_REQUIRES_RECONCILIATION');
     }
     await assertActive();
     const migrationTag=releaseMigrationTag(version,await api('versions/'+version.id));
-    const release={version:releaseVersion(config,await api('settings'),version.id,migrationTag)};
+    const release={version:releaseVersion(config,await api('settings'),version.id,migrationTag,secretsStoreBindings(component))};
+    assertNoSecretValues(release.version.bindings);
     if(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||''))release.version.annotations={workers_tag:process.env.GITHUB_SHA,workers_message:'VideoQ reviewed main '+process.env.GITHUB_SHA};
     const variables=path.join(work,'release.tfvars.json');fs.writeFileSync(variables,JSON.stringify({release}),{mode:0o600});
     const plan=path.join(work,'release.tfplan');
     tf(['plan','-json','-input=false','-var-file='+variables,'-out='+plan]);
     const proposed=tf(['show','-json',plan],{json:true});
+    assertPlanHasNoSecretValues(proposed);
+    // Repository-wide guard (#1974): any secret material in the next state blocks the apply.
+    assertPlanFree(proposed,{root:'infra/cloudflare-releases/'+component});
     for(const resource of proposed.resource_changes || []) {
       if(!['module.release.cloudflare_worker_version.release','module.release.cloudflare_workers_deployment.active'].includes(resource.address))throw Error('UNEXPECTED_RELEASE_RESOURCE');
       if(resource.change.actions.includes('delete') && !['cloudflare_worker_version','cloudflare_workers_deployment'].includes(resource.type))throw Error('UNEXPECTED_INFRASTRUCTURE_DELETION');
     }
     await assertActive();
     tf(['apply','-json','-input=false',plan]);
+    if(component==='web' && process.env.GITHUB_OUTPUT) {
+      const deployed=singleReleaseVersion(tf(['state','pull'],{json:true}));
+      fs.appendFileSync(process.env.GITHUB_OUTPUT,`version_id=${deployed.id}\n`);
+    }
     console.log(`Deployed ${name} through Terraform with R2 state.`);
   } finally {fs.rmSync(work,{recursive:true,force:true});}
 }
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={releaseVersion,releaseMigrationTag};
+module.exports={releaseVersion,secretsStoreBindings,assertNoSecretValues,assertPlanHasNoSecretValues,releaseMigrationTag,singleReleaseVersion,SECRETS_STORE};

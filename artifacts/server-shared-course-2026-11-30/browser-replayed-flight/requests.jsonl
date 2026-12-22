@@ -1,0 +1,15 @@
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"replay-browser\"}}"}
+{"kind":"shared-authorize","slugs":["replay-browser"],"revokedSlugs":[]}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"replay-browser\"}}"}
+{"kind":"shared-authorize","slugs":["replay-browser"],"revokedSlugs":[]}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"replay-browser\"}}"}
+{"kind":"shared-authorize","slugs":["replay-browser"],"revokedSlugs":[]}
+{"kind":"replayed-flight","id":"selection-nonce","phase":"captured","capturedRequest":"33b45205-0196-42e3-8483-e6c7e7edf30d","bytes":8569,"sha256":"e970ed21f85f95e7e26be58be0a52685f546469e609eb00dee9d75f9b6527546","aborted":false,"finished":false}
+{"kind":"browser-flight-delivery","status":200,"bytes":8569,"requestedNonce":"33b45205-0196-42e3-8483-e6c7e7edf30d","deliveredNonce":"33b45205-0196-42e3-8483-e6c7e7edf30d","deliveredView":"839217eb-c79d-4f98-994d-cf3695769970","deliveredVideoId":8,"sha256":"e970ed21f85f95e7e26be58be0a52685f546469e609eb00dee9d75f9b6527546"}
+{"kind":"replayed-flight","id":"selection-nonce","phase":"holding-replay","capturedRequest":"33b45205-0196-42e3-8483-e6c7e7edf30d","liveRequest":"4dd3ca21-a5e0-4ed3-b96f-c5eaed12c4da","bytes":8569,"sha256":"e970ed21f85f95e7e26be58be0a52685f546469e609eb00dee9d75f9b6527546","aborted":false,"finished":false}
+{"kind":"replayed-flight","id":"selection-nonce","phase":"released","capturedRequest":"33b45205-0196-42e3-8483-e6c7e7edf30d","liveRequest":"4dd3ca21-a5e0-4ed3-b96f-c5eaed12c4da","bytes":8569,"sha256":"e970ed21f85f95e7e26be58be0a52685f546469e609eb00dee9d75f9b6527546","aborted":false,"finished":false}
+{"kind":"replayed-flight","id":"selection-nonce","phase":"released","capturedRequest":"33b45205-0196-42e3-8483-e6c7e7edf30d","liveRequest":"4dd3ca21-a5e0-4ed3-b96f-c5eaed12c4da","bytes":8569,"sha256":"e970ed21f85f95e7e26be58be0a52685f546469e609eb00dee9d75f9b6527546","aborted":false,"finished":true}
+{"kind":"browser-flight-delivery","status":200,"bytes":8569,"requestedNonce":"4dd3ca21-a5e0-4ed3-b96f-c5eaed12c4da","deliveredNonce":"33b45205-0196-42e3-8483-e6c7e7edf30d","deliveredView":"839217eb-c79d-4f98-994d-cf3695769970","deliveredVideoId":8,"sha256":"e970ed21f85f95e7e26be58be0a52685f546469e609eb00dee9d75f9b6527546"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"replay-browser\"}}"}
+{"kind":"shared-authorize","slugs":["replay-browser"],"revokedSlugs":[]}
+{"kind":"browser-flight-delivery","status":200,"bytes":8569,"requestedNonce":"d3ddbd15-9d94-4a5f-be8b-8b2d52b27a41","deliveredNonce":"d3ddbd15-9d94-4a5f-be8b-8b2d52b27a41","deliveredView":"839217eb-c79d-4f98-994d-cf3695769970","deliveredVideoId":8,"sha256":"14e516c64669b79adc18cd30955062a706d43609b0d4a3490592763d64085888"}

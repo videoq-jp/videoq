@@ -57,9 +57,9 @@ test('privileged jobs do not build images or execute application dependencies',(
     for(const action of text.matchAll(/uses: actions\/attest@(\S+)/g)) assert.match(action[1],/^[a-f0-9]{40}$/);
     if(text.includes('uses: actions/checkout@')) assert.match(text,/persist-credentials: false/);
   }
-  assert.match(job('publish'),/needs: \[source, build, upstream-vllm\]/);
+  assert.match(job('publish'),/needs: \[source, build, upstream-vllm, transfer-inputs\]/);
   assert.match(job('indexes'),/needs: \[source, publish\]/);
-  assert.match(job('release'),/needs: \[source, indexes, chart\]/);
+  assert.match(job('release'),/needs: \[source, indexes, chart, transfer-inputs\]/);
 });
 
 test('staging verifies signed artifacts before loading or exercising them',()=>{
@@ -90,11 +90,21 @@ test('each registry-writing job installs pinned ORAS before using it and logs ou
   }
 });
 
-test('release retries cannot mix artifacts from different attempts',()=>{
+test('release outputs stay attempt scoped; only verified same-run build/chart IDs may be retained',()=>{
+  const allowedIds = [
+    "${{ fromJSON(needs.transfer-inputs.outputs.builds)[format('{0}-{1}', matrix.component, matrix.arch)] }}",
+    '${{ needs.transfer-inputs.outputs.chart }}',
+  ];
+  let verifiedDownloads=0;
   for (const match of workflow.matchAll(/uses: actions\/(?:upload|download)-artifact@[^\n]+\n        with:\n([\s\S]*?)(?=^      -|^  [a-z-]+:|$(?![\s\S]))/gm)) {
+    const id=match[1].match(/^          artifact-ids: (.+)$/m)?.[1];
+    if(id){assert(allowedIds.includes(id),id);verifiedDownloads++;continue;}
     const identity = match[1].match(/^          (?:name|pattern): (.+)$/m)?.[1];
     assert(identity?.includes('${{ github.run_attempt }}'), identity);
   }
+  assert.equal(verifiedDownloads,2);
+  assert.match(job('transfer-inputs'),/resolveTransfers\(\{github, context, attempt:Number\(process.env.GITHUB_RUN_ATTEMPT\)\}\)/);
+  assert.doesNotMatch(job('transfer-inputs'),/packages: write|id-token: write|attestations: write/);
   assert.doesNotMatch(workflow,/overwrite: true/);
 });
 

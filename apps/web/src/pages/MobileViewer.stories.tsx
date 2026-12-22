@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
 import App from '@/App';
 import i18n from '@/i18n/config';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { course, courseVideos } from '../../.storybook/fixtures/detail';
-import { landingCourse, landingDemoEvents } from '../../.storybook/fixtures/landing';
-import { createChatPanelMock } from '../../.storybook/mocks/chatPanel';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { course, courseVideos } from '@fixtures/detail';
+import { landingCourse, landingDemoEvents } from '@fixtures/landing';
+import { createChatPanelMock } from '@mocks/chatPanel';
+import { success, trpcQuery } from '@mocks/network';
 
 const demo = {
   ...landingCourse,
@@ -61,8 +61,9 @@ export const Trial: Story = {
     if (window.innerWidth < 1024) {
       await userEvent.click(input);
       await expect(canvas.getByRole('button', { name: i18n.t('videos.shared.showPlayer') })).toHaveAttribute('aria-expanded', 'false');
-      await userEvent.click(citation);
-      await expect(canvas.getByRole('button', { name: i18n.t('videos.shared.hidePlayer') })).toHaveAttribute('aria-expanded', 'true');
+      // The lazily loaded message body replaces the fallback; query the live citation.
+      await userEvent.click(await canvas.findByRole('button', { name: '伝わる説明のつくり方 00:00:23,400' }));
+      await expect(await canvas.findByRole('button', { name: i18n.t('videos.shared.hidePlayer') }, { timeout: 10000 })).toHaveAttribute('aria-expanded', 'true');
       await userEvent.click(canvas.getByRole('tab', { name: tabName('details') }));
       await expect(canvas.getByRole('tab', { name: tabName('qa') })).toBeVisible();
       await expect(canvas.getByText('国語・数学・理科・社会・英語を学び直す講座です。')).toBeVisible();
@@ -103,6 +104,7 @@ export const KeyboardViewport: Story = {
     try {
       Object.defineProperty(viewport, 'height', { configurable: true, value: 460 });
       viewport.dispatchEvent(new Event('resize'));
+      // eslint-disable-next-line no-restricted-syntax -- the viewer root, player frame and <video> are measured for layout and have no role or accessible name
       await waitFor(() => expect(canvasElement.querySelector('[data-course-viewer]')!.getBoundingClientRect().height).toBe(460));
       await expect(input.getBoundingClientRect().bottom).toBeLessThanOrEqual(460);
       await expect(input).toHaveValue('入力した質問を保持する');
@@ -142,11 +144,13 @@ export const CompactCoursePlayer: Story = {
   globals: { locale: 'ja', viewport: { value: 'compactCourse', isRotated: false } },
   async play({ canvasElement, canvas }) {
     await canvas.findByRole('heading', { level: 1, name: course.name });
+    // eslint-disable-next-line no-restricted-syntax -- the viewer root, player frame and <video> are measured for layout and have no role or accessible name
     const frame = canvasElement.querySelector<HTMLElement>('[data-course-viewer] .aspect-video')!;
     const rect = frame.getBoundingClientRect();
     const parent = frame.parentElement!.getBoundingClientRect();
     await expect(Math.abs(rect.width - parent.width)).toBeLessThan(1);
     await expect(Math.abs(rect.left - parent.left)).toBeLessThan(1);
+    // eslint-disable-next-line no-restricted-syntax -- the viewer root, player frame and <video> are measured for layout and have no role or accessible name
     const video = frame.querySelector('video')!;
     await expect(Math.abs(video.getBoundingClientRect().width - rect.width)).toBeLessThan(1);
     await expect(rect.height).toBeGreaterThan(0);

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { Bindings } from '../../types/bindings';
 import { hasSecretEncryptionKey } from '../../lib/secret-encryption';
+import { identifier } from '../../shared/classroom-launch';
 
-const identifier = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 export const materialSchema = z.object({
   id: identifier, title: z.string().min(1).max(500),
   videoIds: z.array(z.number().int().positive().safe()).min(1).max(1000),
@@ -21,12 +21,4 @@ export function classroomConfig(env: Bindings): ClassroomConfig | null {
   if (!parsed.success) throw new Error('Invalid CLASSROOM_CONFIG');
   return parsed.data;
 }
-export const launchSchema = z.object({
-  courseId: identifier, itemId: identifier,
-  itemType: z.enum(['courseWork', 'announcements', 'courseWorkMaterials']),
-  attachmentId: identifier.optional(), addOnToken: z.string().min(1).max(4096).optional(),
-  login_hint: z.string().min(1).max(255).optional(),
-  view: z.enum(['discovery', 'teacher', 'student']),
-}).strict().refine(value => value.view === 'discovery' ? !!value.addOnToken && !value.attachmentId : !!value.attachmentId);
-export type ClassroomLaunch = z.infer<typeof launchSchema>;
 export { classroomFeatures } from './workflow-service';

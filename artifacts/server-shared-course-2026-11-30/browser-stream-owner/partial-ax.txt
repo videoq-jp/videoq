@@ -1,0 +1,43 @@
+Browser tab: 1741252717, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:50232/en/share/stream-owner-browser".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:50232/en/share/stream-owner-browser
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:50232/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+	6 container
+		31 container
+			32 text 1.00
+			33 container
+				34 button
+				35 button
+				36 pop up button
+			37 slider 動画シークバー
+		13 heading 計測用の講義動画, Value: 2
+			14 text 計測用の講義動画
+		15 tab group Course details
+			16 tab (selected, settable, boolean) Overview, Value: 1
+			17 tab (selectable, settable, boolean) Q&A, Value: 0
+		18 container Overview
+			19 container
+				20 heading Overview, Value: 3
+					21 text Overview
+				22 text 固定データで初期表示と操作を計測します。
+			23 container
+				24 heading About this course, Value: 3
+					25 text About this course
+				26 text 固定データの講座です。
+		27 tab group Course panel
+			28 tab (selectable, settable, boolean) Videos, Value: 0
+			29 tab (selected, settable, boolean) Ask AI, Value: 1
+		30 container Ask AI
+			38 text AI Assistant
+			42 text Hello! Ask me anything about your videos.
+			43 text Stream ownership question
+			44 text AI Assistant
+			45 text OLD OWNER PARTIAL ANSWER
+			39 container
+				40 text field (disabled) Type a message...
+				41 button (disabled) Send
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:50232/en/share/stream-owner-browser

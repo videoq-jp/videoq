@@ -1,0 +1,56 @@
+{
+  "source": "158a1c025ba5addeecedbe2d096c8219913cd063",
+  "scope": "Original edit dialog and prepared menu item connected to deferred private metadata flow; shared owner/course operation lock connects edit/library/removal/reorder; full header/main Server route still incomplete",
+  "checks": {
+    "focused": {
+      "files": 8,
+      "passed": 124,
+      "note": "Final full suite also covers the later strengthened background-query error assertions"
+    },
+    "immutableMainEditDom": {
+      "source": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+      "statesPassed": 5,
+      "normalization": "Generated IDs/ARIA references only",
+      "temporaryReference": "removed after pass"
+    },
+    "coverage": {
+      "files": 185,
+      "passed": 2038,
+      "lines": 95.94,
+      "branches": 86.6
+    },
+    "typecheck": "passed, including final strengthened test assertions",
+    "lint": "full lint passed; final changed test assertions also passed targeted lint",
+    "fullBuild": "passed final production source",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Original edit form shared by legacy and deferred island; current values read only on open",
+    "Changed fields only; unchanged form avoids API write; blank-name validation preserved",
+    "Original error presentation, retained failed draft, explicit save retry and pending/cancel guards",
+    "Real prepared edit item saves via typed test HTTP and refreshes prepared title while retaining selected video",
+    "Root checks retain same-owner form/cache and disable edits; expected account/management role/course identity/locale gates checked",
+    "One synchronous lease covers edit/library/row writes; old release cannot unlock later operation",
+    "Nested providers of the same scope share a lock; editor/library/pending rows disable each other",
+    "Role loss releases the dialog lifetime; owner/course/locale changes ignore old callbacks",
+    "Existing library controller now uses same deferred dialog lifecycle and retains prior tested behavior",
+    "Pending edit/add remains mounted across a failed background course refresh with cached permitted data",
+    "Initial lookup outage remains recoverable failure; admission-denied forms disabled and root check requested",
+    "Prepared Pencil SVG matches original Lucide markup"
+  ],
+  "notAcceptance": [
+    "Full header disclosure integration and final actual-browser focus/menus",
+    "Delete/leave/share/participants/dashboard action integration",
+    "Main detail Server route, complete chat/history, final Client/Flight closure",
+    "Production API writes, real media/QA/physical input/history/BFCache/CPU/transfer",
+    "Submitted mutations are not claimed undone or abortable after API acceptance"
+  ]
+}

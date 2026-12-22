@@ -4,6 +4,32 @@
 > schedule is disabled. Current D1 operation is described in
 > [database maintenance](db-maintenance/README.md).
 
+## Retired Neon parameters
+
+The SSM parameters named below held legacy credentials that leaked, and SSM keeps
+every old version until the parameter is deleted. They are no longer read by
+the production Lambda (`/videoq/prod/app` only) and no longer declared by Terraform:
+
+| Parameter | Terraform root |
+|---|---|
+| `/videoq/prod/db` | `infra` (`aws_ssm_parameter.db`, now `count = 0` in prod) |
+| `/videoq/prod/worker-db` and `/videoq/security/prod/{db-migration,db-backup,db-audit,db-smoke,db-demo,db-admin,db-rotation,hyperdrive-credentials}` | `infra/identity` (`removed` blocks in `retired-neon-parameters.tf`) |
+
+Non-production environments keep `/videoq/<env>/db` and `/videoq/<env>/worker-db`.
+Operator steps (operator credential, never print values):
+
+1. `node infra/bin/terraform-r2.cjs -chdir=infra plan -var-file=<prod tfvars> -out=prod.plan`;
+   check that the only SSM change is destroying `aws_ssm_parameter.db[0]`
+   (moved from `aws_ssm_parameter.db`), run the secret guard, then apply that plan.
+2. `node infra/bin/terraform-r2.cjs -chdir=infra/identity plan -out=identity.plan`;
+   check that it destroys exactly the nine `retained_secret_{2,4,5,6,7,8,12,13,14}`
+   parameters, run the secret guard with `--root infra/identity`, then apply.
+3. Delete any of the ten parameters that a plan did not destroy (not in state):
+   `aws ssm delete-parameter --region ap-northeast-1 --name <name>`.
+4. Confirm with `aws ssm describe-parameters --region ap-northeast-1
+   --parameter-filters Key=Name,Option=Equals,Values=<name>` (metadata only) that
+   each returns no parameter.
+
 # Production database access
 
 The service keeps Cloudflare Workers → Hyperdrive → Neon. PostgreSQL password
@@ -164,3 +190,22 @@ when `CLOUDFLARE_INFRA_TOKEN` is renewed. Existing infrastructure review rules a
 preserved; scheduled rotation needs no human approval.
 
 Conversation checkpoints use the library-owned `chat_memory` schema. The deployment migration initializes `PostgresSaver` and grants the stable API role schema usage and DML on its checkpoint tables and the public conversation registry/transcript. The backup role receives schema usage and read-only access, including the checkpoint migration table. Runtime roles receive no schema/table creation rights. Reapplying `infra/sql/neon-security.sql` preserves these grants. Local/on-prem installations without the optional stable roles use their configured owner connection.
+
+### Operations login functions
+
+Cloud smoke and public-demo operators use single-use magic links, scoped to their
+dedicated identities. `sql/operations-auth.sql` owns these function definitions and
+grants. Bootstrap applies `neon-security.sql` followed by `operations-auth.sql` in
+one transaction, both as the stable schema owner. When applying the profile
+manually, apply both files in that order with the same owner role.
+
+The canonical PostgreSQL migration job applies `operations-auth.sql` after the
+application migrations using the existing migration login. A failure blocks the
+job before deployment or smoke continues. Deploy the updated maintenance bundle
+and complete this migration before running the updated PostgreSQL smoke or demo
+operator, or rotating PostgreSQL logins. D1 does not run these PostgreSQL steps;
+on-prem password authentication is unchanged. No admin credential is added to the
+migration or smoke job.
+
+Local PostgreSQL verification (creates and removes a private disposable cluster):
+`VIDEOQ_TEST_PG_BIN=/path/to/postgres/bin node --test .github/scripts/operations-auth.postgres.test.cjs`.

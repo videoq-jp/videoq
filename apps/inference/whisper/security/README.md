@@ -1,7 +1,7 @@
 # Audio gateway runtime security
 
 The CPU gateway uses a digest-pinned Wolfi runtime with maintained Python 3.12,
-SQLite 3.54.1, zlib 1.4, glibc and C++ runtime packages. Build tools and pip are
+SQLite (>= 3.54.1, from Wolfi `sqlite-libs`), zlib 1.4, glibc and C++ runtime packages. Build tools and pip are
 absent from the serving image; its shell and package-manager executables are
 removed. It runs as numeric UID 10001 with a read-only root in the chart.
 

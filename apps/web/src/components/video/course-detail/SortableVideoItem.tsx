@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { getVideoDisplayStatus } from '@/lib/utils/video';
+import { CourseVideoRowView } from './CourseVideoRowView';
 
 interface SortableVideoItemProps {
   video: VideoInCourse;
@@ -44,17 +45,10 @@ export function SortableVideoItem({
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      onClick={() => onSelect(video.id)}
-      className={`group flex cursor-pointer items-center gap-3 rounded-8 px-4 py-3.5 transition-colors ${
-        isSelected
-          ? 'border-l-4 border-key-900 bg-blue-50'
-          : 'hover:bg-solid-gray-50'
-      } ${isDragging ? 'z-50 border border-solid-gray-420 bg-white' : ''}`}
-    >
-      {!isMobile && canManage && (
+    <CourseVideoRowView title={video.title} isSelected={isSelected} isDragging={isDragging}
+      rootProps={{ ref: setNodeRef, style, onClick: () => onSelect(video.id) }}
+      status={<StatusBadge status={getVideoDisplayStatus(video)} size="xs" className="mt-1 ml-0" />}
+      dragHandle={!isMobile && canManage && (
         <button
           ref={setActivatorNodeRef}
           type="button"
@@ -68,13 +62,7 @@ export function SortableVideoItem({
           <GripVertical className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
-      <button type="button" aria-pressed={isSelected} title={video.title} className="flex-1 min-w-0 text-left rounded-8 app-focus">
-        <span className={`block truncate text-std-17N-170 ${isSelected ? 'font-bold text-key-900' : 'text-solid-gray-800'}`}>
-          {video.title}
-        </span>
-        <StatusBadge status={getVideoDisplayStatus(video)} size="xs" className="mt-1 ml-0" />
-      </button>
-      {canManage ? (
+      removal={canManage ? (
         // The wrapper keeps swallowing row-level events even while the button
         // is disabled: a disabled Button gets `pointer-events: none`, so
         // without it a click on the spinner would fall through and select the
@@ -99,6 +87,6 @@ export function SortableVideoItem({
           </Button>
         </span>
       ) : null}
-    </div>
+    />
   );
 }

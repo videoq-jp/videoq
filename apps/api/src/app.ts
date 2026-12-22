@@ -1,5 +1,6 @@
 import { applicationTrafficPaused, migrationPausedResponse } from "./lib/migration-traffic";
 import { features } from "./lib/deployment";
+import { featureKillSwitchResponse } from "./lib/feature-kill-switch";
 import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -10,6 +11,7 @@ import { requestId } from "./middleware/request-id";
 import { accessLogger } from "./middleware/logger";
 import { corsMiddleware } from "./middleware/cors";
 import { securityHeaders } from "./middleware/security-headers";
+import { csrfOriginCheck } from "./middleware/csrf-origin";
 import { onError } from "./middleware/error-handler";
 import { toErrorBody } from "./shared/errors";
 import { workerInternalRoutes } from "./features/worker-internal/routes";
@@ -22,6 +24,8 @@ import { classroomRoutes } from "./features/classroom/routes";
 import { ltiRoutes } from "./features/lti/routes";
 import { lmsRoutes } from "./features/lms/routes";
 import { mediaRoutes } from "./features/media/routes";
+import { publicCourseRoutes } from "./features/public-courses/routes";
+import { youtubeChannelRoutes } from "./features/youtube-channels/routes";
 import { billingRoutes } from "./features/billing/routes";
 import { withAuth } from "./persistence/auth";
 import { authBaseURL } from "./lib/auth";
@@ -49,7 +53,9 @@ export function createApp() {
   app.use("*", corsMiddleware);
   app.use("*", async (c, next) => {
     const liveness = c.req.path === "/health" && ["GET", "HEAD"].includes(c.req.method);
-    if (!liveness && applicationTrafficPaused(c.env)) return migrationPausedResponse();
+    if (!liveness && applicationTrafficPaused(c.env)) return migrationPausedResponse(c.env);
+    const featurePaused = featureKillSwitchResponse(c.env, c.req.method, c.req.path);
+    if (featurePaused) return featurePaused;
     await next();
   });
 
@@ -61,6 +67,11 @@ export function createApp() {
   });
   for (const path of ["/api/auth/*", "/api/trpc/*", "/api/mcp/*", "/api/billing/*"]) {
     app.use(path, limitProtocolBody);
+  }
+
+  // Cookie-authenticated state-changing routes: defense in depth beyond SameSite=Lax.
+  for (const path of ["/api/trpc/*", "/api/videos", "/api/videos/*", "/api/chat/*"]) {
+    app.use(path, csrfOriginCheck);
   }
 
   app.onError(onError);
@@ -77,6 +88,7 @@ export function createApp() {
       "/api/auth/change-email", "/api/auth/update-user/email",
     ].includes(path)) return c.json(toErrorBody("FEATURE_DISABLED", "This feature is unavailable in this deployment."), 404);
     const browserOnly = [
+      "/api/auth/sign-in/magic-link", "/api/auth/magic-link/verify",
       "/api/auth/get-session", "/api/auth/sign-in/social", "/api/auth/callback/google",
     ].includes(new URL(c.req.url).pathname);
     return withAuth(c.env, auth => auth.handler(c.req.raw), browserOnly ? "browser" : "full");
@@ -149,6 +161,8 @@ export function createApp() {
   app.route("/api/teaching", teachingRoutes);
   app.route("/api/lms", lmsRoutes);
   app.route("/api/media", mediaRoutes);
+  app.route("/api/public", publicCourseRoutes);
+  app.route("/api/youtube-channels", youtubeChannelRoutes);
 
   app.notFound((c) => c.json(toErrorBody("NOT_FOUND", "Not found"), 404));
 

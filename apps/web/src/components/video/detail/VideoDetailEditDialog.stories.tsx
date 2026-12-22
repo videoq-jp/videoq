@@ -3,9 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { detailVideo, longText } from '../../../../.storybook/fixtures/detail';
-import { tags, englishTags, longTag } from '../../../../.storybook/fixtures/tags';
+import { detailVideo, longText } from '@fixtures/detail';
+import { tags, englishTags, longTag } from '@fixtures/tags';
 import { VideoDetailEditDialog } from './VideoDetailEditDialog';
+/* eslint-disable no-restricted-syntax -- every control must be disabled while busy, and the dialog content is measured for overflow */
 
 const label = (key: string) => i18n.t(key);
 const saveError = '動画情報を保存できませんでした / Could not save video information.';
@@ -36,6 +37,23 @@ type Context = Parameters<NonNullable<Story['play']>>[0];
 async function open(context: Context) { await meta.play(context); return within(context.canvas.getByRole('dialog')); }
 export const Editing: Story = { async play(context) { const dialog = await open(context); await expect(dialog.getByRole('textbox', { name: label('videos.detail.editTitleLabel') })).toHaveValue(detailVideo.title); } };
 export const ChangeFieldsAndTags: Story = { async play(context) { const dialog = await open(context); await context.userEvent.clear(dialog.getByRole('textbox', { name: label('videos.detail.editTitleLabel') })); await context.userEvent.type(dialog.getByRole('textbox', { name: label('videos.detail.editTitleLabel') }), '更新した動画'); await context.userEvent.type(dialog.getByRole('textbox', { name: label('videos.detail.editDescriptionLabel') }), '\n追加の説明'); const tag = dialog.getByRole('button', { name: tags[1].name }); await context.userEvent.click(tag); await expect(tag).toHaveAttribute('aria-pressed', 'true'); } };
+export const YoutubeDescriptionReadOnly: Story = {
+  args: { descriptionReadOnly: true },
+  async play(context) {
+    const dialog = await open(context);
+    const description = dialog.getByRole('textbox', { name: label('videos.detail.editDescriptionLabel') });
+    await expect(description).toHaveAttribute('readonly');
+    await waitFor(() => expect(description).toHaveAccessibleDescription(label('youtubeDescription:readOnly')));
+    await context.userEvent.type(description, '追記');
+    await expect(description).toHaveValue(detailVideo.description);
+    await context.userEvent.type(dialog.getByRole('textbox', { name: label('videos.detail.editTitleLabel') }), '（改訂）');
+    await expect(dialog.getByRole('button', { name: label('common.actions.save') })).toBeEnabled();
+  },
+};
+export const YoutubeDescriptionReadOnlyEnglishMobile: Story = {
+  ...YoutubeDescriptionReadOnly,
+  globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
+};
 export const EmptyTitle: Story = { args: { editedTitle: '   ' }, async play(context) { const dialog = await open(context); await expect(dialog.getByRole('button', { name: label('common.actions.save') })).toBeDisabled(); } };
 export const NoTags: Story = { args: { tags: [], editedTagIds: [] }, async play(context) { const dialog = await open(context); await expect(dialog.getByRole('button', { name: label('common.actions.save') })).toBeEnabled(); } };
 export const Saving: Story = { parameters: { outcome: 'pending' }, async play(context) { const dialog = await open(context); await context.userEvent.click(dialog.getByRole('button', { name: label('common.actions.save') })); for (const control of context.canvas.getByRole('dialog').querySelectorAll('input,textarea,button')) await expect(control).toBeDisabled(); context.canvas.getByRole('dialog').dispatchEvent(new Event('cancel', { cancelable: true })); await expect(context.canvas.getByRole('dialog')).toBeVisible(); await expect(context.args.onOpenChange).not.toHaveBeenCalled(); } };

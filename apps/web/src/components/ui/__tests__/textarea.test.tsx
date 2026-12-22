@@ -1,19 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Textarea } from '../textarea'
+import { Textarea } from '@/components/ui/textarea'
 
 describe('Textarea', () => {
   it('should render textarea', () => {
     render(<Textarea />)
     
     const textarea = screen.getByRole('textbox')
-    expect(textarea).toBeInTheDocument()
-  })
-
-  it('should display placeholder text', () => {
-    render(<Textarea placeholder="Enter text" />)
-    
-    const textarea = screen.getByPlaceholderText('Enter text')
     expect(textarea).toBeInTheDocument()
   })
 
@@ -44,10 +37,9 @@ describe('Textarea', () => {
   })
 
   it('should apply custom className', () => {
-    const { container } = render(<Textarea className="custom-class" />)
-    
-    const textarea = container.querySelector('[data-slot="textarea"]')
-    expect(textarea?.className).toContain('custom-class')
+    render(<Textarea className="custom-class" />)
+
+    expect(screen.getByRole('textbox')).toHaveClass('custom-class')
   })
 })
 

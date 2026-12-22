@@ -1,0 +1,6 @@
+.pricing-document { border: 0; min-width: 0; padding: 0; }
+.pricing-document > input:checked + label { background: var(--color-blue-900); color: white; }
+.pricing-document > input:focus-visible + label { outline: 4px solid black; outline-offset: 4px; }
+.pricing-document [data-pricing-period="year"] { display: none; }
+.pricing-document:has(> input[value="year"]:checked) [data-pricing-period="month"] { display: none; }
+.pricing-document:has(> input[value="year"]:checked) [data-pricing-period="year"] { display: grid; }

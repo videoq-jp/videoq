@@ -1,0 +1,23 @@
+{
+  "missingKey": "A TranscriptAPI key is required. Save your key in Settings, then try again.",
+  "auth": "The TranscriptAPI key could not be verified. Save a valid key in Settings.",
+  "quota": "The caption service quota is exhausted. Check your TranscriptAPI allowance, then try again.",
+  "captions": "Captions could not be retrieved. Check that the YouTube video is public and has available captions.",
+  "temporary": "The caption service could not be reached. If automatic retries fail, wait a while and try again.",
+  "processingQuota": "Your video processing allowance is exhausted. Try again when allowance is available.",
+  "unknown": "YouTube processing failed. Check your settings and video availability, then try again.",
+  "retry": "Try again",
+  "retrying": "Sending…",
+  "retryFailed": "Could not start the retry. Refresh the page to check processing status.",
+  "settings": "Open Settings",
+  "disabled": "YouTube imports are unavailable in this environment. Ask your administrator about restoring access.",
+  "accepted": "Retry accepted. The video status will show the processing result.",
+  "automaticPending": "Waiting for an automatic retry. A manual retry supersedes the older scheduled attempt.",
+  "automaticStopped": "Automatic retries have stopped. Review the failure reason before requesting another attempt.",
+  "limits": "Manual retries require a one-minute interval and are limited to five per rolling 24 hours. Reserved video processing allowance is reused, but TranscriptAPI requests may incur additional charges.",
+  "remaining": "Manual retries remaining in this 24-hour window: {{count}}",
+  "waitSeconds": "You can retry in {{seconds}} seconds.",
+  "waitUntil": "You can retry after {{time}}.",
+  "operatorUnavailable": "The caption service is temporarily unavailable. Try again later, and contact support if the problem continues.",
+  "limitsOperator": "Manual retries require a one-minute interval and are limited to five per rolling 24 hours. Reserved video processing allowance is reused, and no additional import is consumed."
+}

@@ -661,5 +661,18 @@
     "name": "array-message",
     "message": [],
     "accepted": false
+  },
+  {
+    "name": "recovery generation carried by the existing job identity",
+    "message": {
+      "type": "index_video_transcript",
+      "job_id": "yt-retry:12345678-1234-1234-1234-123456789abc:12345678123412341234123456789abc",
+      "payload": {
+        "video_id": 42
+      }
+    },
+    "accepted": true,
+    "canonical": "{\"payload\":{\"video_id\":42},\"type\":\"index_video_transcript\"}",
+    "sha256": "dfbcf31e5c12ce2cac3c028e0b307cef0e215afaecd69091a999fa6875c80109"
   }
 ]

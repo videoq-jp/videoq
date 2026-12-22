@@ -4,7 +4,7 @@ import { createD1MaintenanceRepository } from "../../src/persistence/d1/maintena
 
 it("derives D1 recovery deadlines from task leases and upload heartbeats", async () => {
   const { database, dispose } = await createD1Fixture();
-  const repo = createD1MaintenanceRepository(database, false);
+  const repo = createD1MaintenanceRepository(database);
   const windows = { leaseMs: 300_000, abandonedUploadMs: 3_600_000, staleInvitationMs: 60_000 };
   try {
     expect(await repo.getNextWakeup(windows)).toEqual({ nextAt: null, nextFutureAt: null });
@@ -26,7 +26,7 @@ it("derives D1 recovery deadlines from task leases and upload heartbeats", async
   } finally { await dispose(); }
 }, 20_000);
 
-it("schedules active materials polling independently of installer state", async () => {
+it("does not schedule retired materials polling", async () => {
   const { database, dispose } = await createD1Fixture();
   const windows = { leaseMs: 300_000, abandonedUploadMs: 3_600_000, staleInvitationMs: 60_000 };
   try {
@@ -34,11 +34,6 @@ it("schedules active materials polling independently of installer state", async 
       VALUES ('owner','owner','owner@example.test',0,0,0,0)`).run();
     await database.prepare(`INSERT INTO lms_installations(id,owner_user_id,name,issuer,client_id,deployment_id,authorization_url,jwks_url,materials_service,next_materials_sync_at)
       VALUES ('installation','owner','LMS','https://lms.example','client','1','https://lms.example/auth','https://lms.example/jwks','{}','2030-01-01T00:00:00.000Z')`).run();
-    expect((await createD1MaintenanceRepository(database, false).getNextWakeup(windows)).nextAt).toBeNull();
-    expect((await createD1MaintenanceRepository(database, true).getNextWakeup(windows)).nextAt).toEqual(new Date("2030-01-01"));
-    await database.prepare("UPDATE users SET banned=1 WHERE id='owner'").run();
-    expect((await createD1MaintenanceRepository(database, true).getNextWakeup(windows)).nextAt).toEqual(new Date("2030-01-01"));
-    await database.prepare("UPDATE lms_installations SET active=0").run();
-    expect((await createD1MaintenanceRepository(database, true).getNextWakeup(windows)).nextAt).toBeNull();
+    expect(await createD1MaintenanceRepository(database).getNextWakeup(windows)).toEqual({ nextAt: null, nextFutureAt: null });
   } finally { await dispose(); }
 }, 20_000);

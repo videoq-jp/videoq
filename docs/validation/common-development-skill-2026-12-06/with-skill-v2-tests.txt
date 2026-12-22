@@ -1,0 +1,16 @@
+✔ retries a transport failure and a 503 with the same payment request (0.613666ms)
+✔ returns a 400 with a key after one attempt (0.079ms)
+✔ returns a 503 without a key after one attempt (0.039958ms)
+✔ returns a successful response with a key after one attempt (0.038917ms)
+✔ returns the last 503 after three attempts (0.060417ms)
+✔ surfaces the last error after a keyed transport failure (0.188334ms)
+✔ surfaces the last error after a unkeyed transport failure (0.051833ms)
+✔ surfaces the last error after a aborted request (0.044459ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.919208

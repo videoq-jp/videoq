@@ -19,11 +19,27 @@ npm test --workspace @videoq/web
 npm run build --workspace @videoq/web
 ```
 
+## Public pages and deployment
+
+The standard build creates the Vite SPA and prerenders localized public pages
+through `entry-prerender.tsx`. The browser entry hydrates a prerendered root or
+mounts the application shell. Pricing and billing use the existing API from the
+application; no request-time web renderer is required.
+
+Cloudflare uses `worker/index.ts` to serve `dist`, select the shell, and rewrite
+SEO metadata. The on-premises image serves `dist` through nginx. Its gateway
+routes `/api`, `/health`, and `/ready` to the API service. On-premises editions
+disable marketing and billing pages at build time.
+
+See [the browser architecture](../../docs/architecture/browser-javascript.md)
+for rendering boundaries and [the removal report](../../docs/validation/rsc-removal-2026-12-05.md)
+for the retired implementation's historical evidence.
+
 ## Routing and layouts
 
 Shared layouts are managed by parent routes in `src/App.tsx`. Add new pages as children of the appropriate parent route.
 
-- `AppRouteLayout`: Home, lists, settings, administration, pricing, terms, and video/course details. The header persists across routes; detail pages omit the footer. Each View manages its content width and tab layout.
+- `AppRouteLayout`: Home, lists, settings, administration, pricing, terms, and video/course details. The header persists across routes; detail pages omit the footer. Content width and region layout follow [docs/design/ui-layout-principles.md](../../docs/design/ui-layout-principles.md); viewer screens use `VIEWER_GRID_CLASS` from `layoutTokens.ts` and tabs use `components/ui/tabs.tsx`.
 - `AuthRouteLayout`: Sign-in, sign-up, email verification, course invitations, and related pages. Shares the authentication header and content width.
 - Public shared pages and the `/try` demo have their own layouts.
 
@@ -239,9 +255,20 @@ Component polling and subscriptions stop on unmount. Always clean up story-speci
 Because stories use the same singleton cache as the app, isolate API-dependent Docs in separate iframes with `inline: false`, as shown above.
 For incremental SSE responses and interruptions, see the [ChatPanel stories](src/components/chat/ChatPanel.stories.tsx) and [dedicated mock](.storybook/mocks/chatPanel.ts).
 
-`npm test` and `test:coverage` run the existing jsdom tests (the unit project).
+`npm test` and `test:coverage` run the unit projects. The file name picks the environment:
+`*.test.ts` runs in node (`unit:node`) and `*.test.tsx` runs in jsdom with `vitest.setup.ts` (`unit:dom`).
+ESLint rejects DOM APIs, Testing Library and `@vitest-environment` comments in `*.test.ts`.
+
+Unit test conventions:
+
+- Mock tRPC with `trpcMock('router.procedure')` and `__setTrpcHandler` from `test/trpc.ts`. Procedure names, inputs and outputs are checked against `AppRouter`, and a thrown `TRPCError` (or `trpcFailure(code)`) returns the same status and error envelope as the server.
+- Build contract-typed data with `test/fixtures.ts`; it reuses `.storybook/fixtures` (`@fixtures/*`) so stories and unit tests share samples.
+- Any `console.error` fails the test. When a test expects one, call `expectConsoleError()` from `test/console.ts`.
+- To exercise real HTTP, call `useNetworkTrpcTransport()` and answer with `msw/node` using the handlers in `.storybook/mocks/trpcHttp.ts` (see `src/pages/__tests__/SharePage.msw.test.tsx`).
+- Coverage includes `src/pages/**`; `vitest.config.ts` sets floors for the whole report, pages and key modules. Do not lower them to land a change.
+
 Storybook runs as a separate browser project and does not reuse the API mocks in `vitest.setup.ts`.
-`typecheck` checks the app and Storybook separately.
+`typecheck` checks the app, Storybook and unit tests separately.
 CI runs a static build and verifies stories in Chromium.
 Accessibility checks are required for the components and pages listed in the workflow guide, including shared notifications, loading indicators, forms, and the landing page; violations fail CI. Other components report findings only. See the [workflow guide](STORYBOOK.md#accessibility-checks) for the covered components and how to add more.
 
@@ -324,21 +351,23 @@ npm run ui:sync  # synchronize
 
 The component list is managed in `scripts/sync-digital-agency-ui.mjs`.
 
-### VideoQ color theme
+### Styles and theme
 
-Load `src/styles/videoq-theme.css` after the generated `digital-agency.css`.
-Edit this file when changing landing page and shared UI colors.
-Keep `digital-agency.css` and `digital-agency.tokens.json` as upstream data.
+`src/index.css` loads the styles in this order. There is no separate VideoQ color theme file.
 
-- `brand` is the blue used on the landing page and primary buttons; `ink` / `ink-muted` are main and secondary text colors.
-- `page` / `surface` / `sage` are used for pages, inputs/cards, and subtle backgrounds.
-- `key-*` and `blue-*` are aligned across buttons, links, selected states, and headings.
-- `solid-gray-*` provides navy-toned text colors and neutral colors with pale green tones.
-- `line` / `border-border` are for decorative separators. Input borders use the existing `solid-gray-600` to maintain the contrast needed to identify them.
-- Pair `lime-accent` with `on-lime-accent`. Preserve the meanings of error, warning, success, and keyboard focus colors.
+| File | Role | Edit? |
+|---|---|---|
+| `src/styles/digital-agency.css`, `digital-agency.tokens.json` | Upstream Digital Agency tokens (colors such as `key-*`, `solid-gray-*`, `lime-*`; type scales such as `text-std-*`, `text-oln-*`). | No. Regenerated by `npm run ui:sync`. |
+| `src/styles/digital-site.css` | Rules measured from digital.go.jp: header, footer, cards, inline links, input borders. | Yes, for site-wide chrome. |
+| `src/styles/landing.css` | Landing page only (`--lp-*` aliases of upstream colors). Imported by `LandingPage.tsx`. | Yes, landing page only. |
+| `src/styles/pricing.css` | Pricing page period toggle. | Yes, pricing page only. |
 
-Use the `Design system/VideoQ theme` story to review buttons, forms, and selected states together.
-After synchronizing upstream files, verify that `index.css` still loads `videoq-theme.css` last.
+- Use upstream tokens directly: `key-900` for primary actions, links and selected states; `solid-gray-800` for body text, `solid-gray-600` for secondary text; `solid-gray-420` / `solid-gray-200` for separators.
+- Preserve the meanings of error, warning, success and keyboard focus (`yellow-300` + black outline) colors.
+- Layout widths live in `src/components/layout/layoutTokens.ts`. Screen layout and component choice rules are in [docs/design/ui-layout-principles.md](../../docs/design/ui-layout-principles.md); versioning and ownership in [docs/design/design-system-governance.md](../../docs/design/design-system-governance.md).
+
+Use the `Design system/VideoQ theme` story to review buttons, forms and selected states together, and the `UI/*` stories for each `components/ui/` primitive.
+After synchronizing upstream files, verify that `index.css` still imports `digital-site.css` after `digital-agency.css`.
 
 ## Instructor landing page
 

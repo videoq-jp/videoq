@@ -25,7 +25,7 @@ test('D1 executes only the fixed Wrangler command with no AWS/OIDC/Node/PG crede
  assert.equal(options.stdio[1],'pipe');
 });
 test('PostgreSQL preserves its credential wrapper and never reads a Cloudflare secret',async()=>{
- const f=fixture();f.production.vars={ENVIRONMENT:'production'};assert.equal((await runCanonicalMigration(f.options)).backend,'postgres');assert.equal(f.parameters.length,0);assert.equal(f.calls[0][0],'python3');assert.deepEqual(f.calls[0][1],['/operator/.github/scripts/with-neon-credentials.py','migration','sh','apps/api/scripts/db-migrate.sh']);
+ const f=fixture();f.production.vars={ENVIRONMENT:'production'};assert.equal((await runCanonicalMigration(f.options)).backend,'postgres');assert.equal(f.parameters.length,0);assert.equal(f.calls.length,2);assert.deepEqual(f.calls[1][1],['/operator/.github/scripts/with-neon-credentials.py','migration','node','/canonical/.github/scripts/apply-operations-auth.cjs']);assert.equal(f.calls[0][0],'python3');assert.deepEqual(f.calls[0][1],['/operator/.github/scripts/with-neon-credentials.py','migration','sh','apps/api/scripts/db-migrate.sh']);
 });
 test('missing pause, stopped-writer acknowledgement, lock ownership or source prevents any migration',async()=>{
  for(const mutate of [f=>f.settings.bindings=[],f=>f.settings.bindings[0].text='running',f=>f.env.MAINTENANCE_WRITERS_STOPPED='false',f=>f.state.lock.execution_arn.S='other',f=>f.state.lock.input.S=JSON.stringify({source_sha:'c'.repeat(40)}),f=>f.env.GITHUB_ACTIONS='true',f=>f.env.CODEBUILD_BUILD_ARN=f.env.CODEBUILD_BUILD_ARN.replace('migration-prod','rotation-prod')]){

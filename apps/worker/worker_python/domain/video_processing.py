@@ -18,6 +18,8 @@ class VideoRow:
     youtube_video_id: str | None
     transcript_hash: str | None = None
     transcription_language: str | None = None
+    retry_generation: str | None = None
+    automatic_attempts: int = 0
 
 
 @dataclass(frozen=True)

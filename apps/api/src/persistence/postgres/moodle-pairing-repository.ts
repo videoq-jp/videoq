@@ -1,3 +1,5 @@
+import { LmsSyncError } from '../../application/lms-sync-error';
+import { sha256Hex as digest } from '../../shared/crypto';
 import { pairingMaterialsUnavailable, pairingSupportsReplay, pairingCanReplay, matchingPairingPayload, pairingConnectionConflict, pairingInstallationFields, pairingSyncTokenHash, pairingExpiry } from '../../domain/lms/pairing-exchange';
 import { pairingBooleanLogic } from '../../domain/lms/pairing-exchange';
 import {and,eq,gt} from 'drizzle-orm';
@@ -5,13 +7,10 @@ import {withDb} from '../../db/pool';
 import {lmsInstallations,ltiCredentials,users} from '../../db/schema';
 import {activeLmsOwner} from './lms-owner-policy';
 import {ensureToolKeys} from './tool-keys';
-import {digest} from '../../features/lti/store';
-import {ltiMaterialsEnabled} from '../../features/lti/config';
-import {LmsSyncError} from '../../features/lms/resource';
 import {pairingPayloadSchema,requireProof} from '../../shared/moodle-pairing-policy';
 import type {Bindings} from '../../types/bindings';
 import type {MoodlePairingRepository} from '../contracts/moodle-pairing-repository';
-export function createPostgresMoodlePairingRepository(env:Bindings):MoodlePairingRepository {
+export function createPostgresMoodlePairingRepository(env:Bindings,materialsEnabled:boolean):MoodlePairingRepository {
   return {
     async issue(input){
       const {ownerUserId,ownerKey,codeHash,payload}=input;
@@ -27,13 +26,13 @@ export function createPostgresMoodlePairingRepository(env:Bindings):MoodlePairin
     },
     async exchange(input,codeHash,receiptId){
       return withDb(env, db => db.transaction(async tx => {
-        if(pairingMaterialsUnavailable(input.mode,ltiMaterialsEnabled(env)))throw new LmsSyncError(403,'LTI_MATERIALS_DISABLED');
+        if(pairingMaterialsUnavailable(input.mode,materialsEnabled))throw new LmsSyncError(403,'LTI_MATERIALS_DISABLED');
         const replay=async()=>{
           if(!pairingSupportsReplay(input.mode))return null;
           const [receipt] = await tx.select().from(ltiCredentials).where(and(eq(ltiCredentials.id, receiptId),
             eq(ltiCredentials.kind, "materials-pairing"), gt(ltiCredentials.expiresAt, new Date())));
           if (receipt && pairingCanReplay(input,receipt.payload)) {
-            await requireProof(receipt.payload.codeChallenge, input.codeVerifier);
+            await requireProof(receipt.payload.codeChallenge, input.codeVerifier, input.mode);
             const [connection] = await tx.select({ id: lmsInstallations.id, ownerUserId: lmsInstallations.ownerUserId }).from(lmsInstallations)
               .innerJoin(users, eq(users.id, lmsInstallations.ownerUserId))
               .where(and(eq(lmsInstallations.id, String(receipt.payload.installationId)), eq(lmsInstallations.active, true), activeLmsOwner()));
@@ -51,7 +50,7 @@ export function createPostgresMoodlePairingRepository(env:Bindings):MoodlePairin
         const parsed = pairingPayloadSchema.safeParse(row?.payload);
         const payload = matchingPairingPayload(parsed.success?parsed.data:null,input);
         if (!payload) throw new LmsSyncError(401, "INVALID_PAIRING_CODE");
-        await requireProof(payload.codeChallenge, input.codeVerifier);
+        await requireProof(payload.codeChallenge, input.codeVerifier, input.mode);
         const ownerKey = await digest("moodle-pairing-owner:" + payload.ownerUserId);
         const [owner] = await tx.select({ id: users.id }).from(users)
           .where(and(eq(users.id, payload.ownerUserId), activeLmsOwner())).for("update");

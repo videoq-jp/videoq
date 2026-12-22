@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { expect } from 'storybook/test';
 import i18n from '@/i18n/config';
 import VideoCourseDetailPage from './VideoCourseDetailPage';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { course } from '../../.storybook/fixtures/detail';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { course } from '@fixtures/detail';
+import { success, trpcQuery } from '@mocks/network';
 
 const meta = {
   title: 'Pages/Course management menu', component: VideoCourseDetailPage,

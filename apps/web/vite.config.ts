@@ -1,8 +1,18 @@
-import { defineConfig, type PluginOption } from 'vite'
+import { defineConfig, loadEnv, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import path from 'path'
 import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { deploymentEdition } from '../../packages/domain/src/deployment'
+import { deploymentAliases } from './deployment-aliases'
+import { assertProductionApiUrl } from './api-url-env'
+
+// Production builds (Cloudflare and on-premises images alike) must not fall back to localhost.
+const requireApiUrl: PluginOption = {
+  name: 'videoq-require-api-url',
+  config(_config, { command, mode }) {
+    assertProductionApiUrl(command, mode, loadEnv(mode, import.meta.dirname, 'VITE_').VITE_API_URL)
+  },
+}
 
 // plugin-react-swc resolves the hoisted vite copy, whose Plugin type differs from this workspace's vite.
 const reactPlugin = react() as unknown as PluginOption
@@ -26,10 +36,15 @@ const javascriptGraph: PluginOption = {
 const onprem = deploymentEdition(process.env.VITE_DEPLOYMENT_EDITION) === 'onprem'
 
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8787'
+// React (and small libraries the shell shares with recharts) must be claimed before
+// recharts' group captures them as dependencies; otherwise every page preloads
+// vendor-charts (#2007). Higher priority wins when groups overlap.
+const chunkPriority: Record<string, number> = { 'vendor-react': 30, 'vendor-ui': 20 }
 const vendorChunks: Record<string, string[]> = {
-  'vendor-router': ['react-router-dom'],
+  'vendor-react': ['react', 'react-dom', 'scheduler', 'use-sync-external-store', 'react-is'],
+  'vendor-router': ['react-router'],
   'vendor-i18n': ['i18next', 'react-i18next'],
-  'vendor-ui': ['lucide-react'],
+  'vendor-ui': ['lucide-react', 'clsx'],
   'vendor-charts': ['recharts'],
   'vendor-dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
   'vendor-query': ['@tanstack/react-query', '@trpc/client', '@trpc/tanstack-react-query'],
@@ -39,7 +54,7 @@ const vendorChunks: Record<string, string[]> = {
 // https://vite.dev/config/
 export default defineConfig({
   publicDir: onprem ? false : 'public',
-  plugins: [reactPlugin, javascriptGraph, ...(onprem ? [{
+  plugins: [requireApiUrl, reactPlugin, javascriptGraph,...(onprem ? [{
     name: 'videoq-onprem-assets',
     transformIndexHtml: {
       order: 'pre' as const,
@@ -57,13 +72,7 @@ export default defineConfig({
     },
   }] : [])],
   resolve: {
-    alias: [
-      ...(onprem ? ['LandingPage', 'TryPage', 'PricingPage', 'LegalPage', 'SignupPage', 'SignupCheckEmailPage',
-        'SignupCompletePage', 'ForgotPasswordPage', 'VerifyEmailPage', 'EmailChangeConfirmPage', 'GuideIndexPage', 'GuidePage'].map(page => ({
-        find: new RegExp(`^@/pages/${page}$`), replacement: path.resolve(__dirname, 'src/pages/UnavailablePage.tsx'),
-      })) : []),
-      { find: '@', replacement: path.resolve(__dirname, './src') },
-    ],
+    alias: deploymentAliases(import.meta.dirname, onprem),
   },
   server: {
     // CLI `--host 0.0.0.0` (compose) overrides; default stays loopback for host-only Vite.
@@ -89,10 +98,12 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        manualChunks(id) {
-          return Object.entries(vendorChunks).find(([, packages]) =>
-            packages.some((dependency) => id.includes(`/node_modules/${dependency}/`)),
-          )?.[0]
+        codeSplitting: {
+          groups: Object.entries(vendorChunks).map(([name, packages]) => ({
+            name,
+            test: (id: string) => packages.some(dependency => id.includes(`/node_modules/${dependency}/`)),
+            priority: chunkPriority[name] ?? 10,
+          })),
         },
       },
     },

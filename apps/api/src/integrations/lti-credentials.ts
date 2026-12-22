@@ -1,6 +1,6 @@
+import { sessionRecord } from '../shared/lti-session-record';
 import { createCredentialRepository } from '../persistence/factory';
 import { createCredentialService } from '../features/lti/credential-service';
-import { sessionRecord } from '../features/lti/protocol';
 import { asApiError } from '../shared/errors';
 import type { Bindings } from '../types/bindings';
 

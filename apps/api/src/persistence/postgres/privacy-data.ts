@@ -167,7 +167,7 @@ function privacyQueries(
           fields(
             chatLogs.id,
             logContext,
-            sql`jsonb_build_object('question',${chatLogs.question},'answer',${chatLogs.response},'feedback',${chatLogs.feedback},'retrievedContexts',${chatLogs.retrievedContexts},'createdAt',${chatLogs.createdAt},'resourceVideoIds',${logSubjects.resourceVideoIds},'registrationId',${logSubjects.registrationId},'contextId',${logSubjects.contextId},'questionAuthor',${logSubjects.classroomAuthor})`,
+            sql`jsonb_build_object('question',${chatLogs.question},'answer',${chatLogs.response},'feedback',${chatLogs.feedback},'feedbackReason',${chatLogs.feedbackReason},'retrievedContexts',${chatLogs.retrievedContexts},'createdAt',${chatLogs.createdAt},'resourceVideoIds',${logSubjects.resourceVideoIds},'registrationId',${logSubjects.registrationId},'contextId',${logSubjects.contextId},'questionAuthor',${logSubjects.classroomAuthor})`,
           ),
         )
         .from(chatLogs)

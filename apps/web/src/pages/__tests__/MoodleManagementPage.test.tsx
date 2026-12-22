@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useAuthSession } from '@/lib/authSession';
 import { authClient } from '@/lib/auth-client';
 import { useI18nNavigate } from '@/lib/i18n';
-import MoodleManagementPage from '../MoodleManagementPage';
+import MoodleManagementPage from '@/pages/MoodleManagementPage';
 
 vi.mock('@/lib/authSession', () => ({ useAuthSession: vi.fn() }));
 vi.mock('@/lib/auth-client', () => ({ authClient: { signOut: vi.fn() } }));
@@ -33,7 +33,7 @@ describe('Moodle account management handoff', () => {
   });
 
   it('offers account navigation only after checking the exact tuple with session credentials', async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(context()))); vi.stubGlobal('fetch', fetcher);
+    const fetcher = vi.fn().mockResolvedValue(Response.json(context())); vi.stubGlobal('fetch', fetcher);
     render(<MoodleManagementPage />);
     expect(await screen.findByRole('link', { name: 'auth.moodleManagement.library' })).toHaveAttribute('href', '/videos');
     expect(screen.getByRole('link', { name: 'auth.moodleManagement.billing' })).toHaveAttribute('href', '/settings#billing');
@@ -46,14 +46,14 @@ describe('Moodle account management handoff', () => {
   });
 
   it('does not offer another account’s library, secrets or billing', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(context(false)))));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(context(false))));
     render(<MoodleManagementPage />);
     expect(await screen.findByRole('alert')).toHaveTextContent('auth.moodleManagement.notOwner');
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
   it('uses the independent server admin decision without granting ownership of the connection', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(context(false, true)))));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(context(false, true))));
     render(<MoodleManagementPage />);
     expect(await screen.findByRole('link', { name: 'auth.moodleManagement.admin' })).toHaveAttribute('href', '/admin');
     expect(screen.queryByRole('link', { name: 'auth.moodleManagement.billing' })).not.toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('Moodle account management handoff', () => {
 
   it('keeps on-prem navigation free of unavailable billing and search-key links', async () => {
     deployment.billing = false; deployment.youtube = false;
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(context()))));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(context())));
     render(<MoodleManagementPage />);
     await screen.findByRole('link', { name: 'auth.moodleManagement.library' });
     expect(screen.queryByRole('link', { name: 'auth.moodleManagement.billing' })).not.toBeInTheDocument();
@@ -70,7 +70,7 @@ describe('Moodle account management handoff', () => {
   });
 
   it.each([500, 401])('fails closed when context verification returns HTTP %s', async status => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status })));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({}, { status })));
     render(<MoodleManagementPage />);
     if (status === 401) await screen.findByRole('button', { name: 'auth.moodleConnect.login' });
     else expect(await screen.findByRole('alert')).toHaveTextContent('auth.moodleManagement.error');
@@ -80,19 +80,19 @@ describe('Moodle account management handoff', () => {
   it('ignores a late response for an account that has been switched', async () => {
     let finish!: (response: Response) => void;
     const fetcher = vi.fn().mockReturnValueOnce(new Promise<Response>(resolve => { finish = resolve; }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(context(false))));
+      .mockResolvedValueOnce(Response.json(context(false)));
     vi.stubGlobal('fetch', fetcher);
     const view = render(<MoodleManagementPage />);
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
     vi.mocked(useAuthSession).mockReturnValue(signedIn('other'));
     view.rerender(<MoodleManagementPage />);
     await screen.findByRole('alert');
-    await act(async () => finish(new Response(JSON.stringify(context()))));
+    await act(async () => finish(Response.json(context())));
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
   it('requires an explicit account-switch action and preserves the registration context', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(context(false)))));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(context(false))));
     vi.mocked(authClient.signOut).mockResolvedValue({ data: { success: true }, error: null });
     render(<MoodleManagementPage />); await screen.findByRole('alert');
     expect(authClient.signOut).not.toHaveBeenCalled();

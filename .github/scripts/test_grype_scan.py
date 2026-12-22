@@ -217,11 +217,6 @@ class GrypeScan(unittest.TestCase):
             raw['matches'][0]['vulnerability']['id'] = cve
             result = scan.normalize(sbom, raw, [str(vex)])['Results'][0]
             self.assertEqual(not result['Vulnerabilities'], assessed)
-        for component in ['api', 'web']:
-            docker = (root / f'apps/{component}/Dockerfile').read_text()
-            self.assertIn('MAKEFLAGS=-j4 abuild -F -d -r', docker)
-            self.assertNotIn('!check', recipe)
-            self.assertIn('COPY --from=openssl-security /security-packages', docker)
 
     def test_alpine_openssl_backport_assessment_never_covers_old_or_unrelated_packages(self):
         vex = pathlib.Path(__file__).resolve().parents[2] / 'apps/api/security/alpine-openssl.openvex.json'

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, mocked, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { courseForm, createCourseError, englishCourseForm, longCourseForm } from '../../../.storybook/fixtures/createDialogs';
+import { courseForm, createCourseError, englishCourseForm, longCourseForm } from '@fixtures/createDialogs';
 import { VideoCourseCreateModal } from './VideoCourseCreateModal';
 
 function CourseCreateExample({ isOpen, onClose, onCreate }: ComponentProps<typeof VideoCourseCreateModal>) {

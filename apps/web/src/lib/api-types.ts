@@ -5,6 +5,7 @@ type RouterInputs = inferRouterInputs<AppRouter>;
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 export type User = RouterOutputs['account']['me'];
 export type AdminUser = RouterOutputs['admin']['getUser'];
+export type PublicCourseState = RouterOutputs['publicCourses']['status'];
 
 type ChatMessage = RouterOutputs['chat']['send'];
 export type Citation = ChatMessage['answer']['sources'][number];
@@ -33,26 +34,6 @@ export interface IntegrationApiKeyCreateResponse extends IntegrationApiKey {
   api_key: string;
 }
 
-export interface SignupRequest {
-  username: string;
-  email: string;
-  password: string;
-  callbackURL?: string;
-}
-
-export interface VerifyEmailRequest {
-  token: string;
-}
-
-export interface PasswordResetRequest {
-  email: string;
-}
-
-export interface PasswordResetConfirmRequest {
-  token: string;
-  new_password: string;
-}
-
 export interface EmailChangeRequest {
   email: string;
 }
@@ -63,11 +44,6 @@ export interface EmailChangeConfirmRequest {
 
 export interface UsernameChangeRequest {
   username: string;
-}
-
-export interface LoginRequest {
-  username: string;
-  password: string;
 }
 
 export interface ChatRequest {

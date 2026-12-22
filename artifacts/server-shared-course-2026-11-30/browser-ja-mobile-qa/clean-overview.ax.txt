@@ -1,0 +1,37 @@
+Browser tab: 1741252809, Title: "計測用の講座 | VideoQ", URL: "http://127.0.0.1:61063/share/ja-mobile-qa-matrix".
+0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:61063/share/ja-mobile-qa-matrix
+	1 container
+		2 link Description: VideoQ, Value: 127.0.0.1:61063/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text 公開共有リンク
+		6 container
+			7 text 1.00
+			8 container
+				9 button
+				10 button
+				11 pop up button
+				12 slider 動画シークバー
+			13 heading 計測用の講義動画, Value: 2
+				14 text 計測用の講義動画
+			15 button (expanded) たたむ, Secondary Actions: Collapse
+		28 container
+			29 tab group 講座パネル
+				31 tab (selectable, settable, boolean) AIに質問, Value: 0
+				32 tab (selectable, settable, boolean) 動画一覧, Value: 0
+				33 tab (selected, settable, boolean) 講座情報, Value: 1
+			34 container 講座情報
+				35 tab group 講座の詳細
+					36 tab (selected, settable, boolean) 概要, Value: 1
+					37 tab (selectable, settable, boolean) Q&A, Value: 0
+				38 container 概要
+					39 container
+						40 heading 概要, Value: 3
+							41 text 概要
+						42 text 固定データで初期表示と操作を計測します。
+					43 container
+						44 heading この講座について, Value: 3
+							45 text この講座について
+						46 text 固定データの講座です。
+
+The focused UI element is 36 tab (selected, settable, boolean) 概要, Value: 1

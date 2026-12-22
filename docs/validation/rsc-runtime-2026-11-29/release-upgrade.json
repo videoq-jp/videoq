@@ -1,0 +1,60 @@
+{
+  "browser": {
+    "release": "synthetic-b",
+    "marker": "b"
+  },
+  "server": {
+    "mode": "b",
+    "versions": {
+      "a": "4c96b6b9",
+      "b": "c779bd9d"
+    },
+    "requests": [
+      {
+        "path": "/en/signup.rsc",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/en/signup",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-BrFthbqc.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/SignupPage-DgDi2K-V.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/get-session",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/.manifest",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/.manifest",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-BrFthbqc.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/SignupPage-DgDi2K-V.js",
+        "release": "b",
+        "status": 200
+      }
+    ]
+  }
+}

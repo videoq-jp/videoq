@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import VideoLibraryPage from '../VideoLibraryPage'
+import VideoLibraryPage from '@/pages/VideoLibraryPage'
 
 // Keep the tag modal, useTags, and query client real to exercise their lifecycle.
 vi.mock('@/hooks/useVideos', () => ({
@@ -14,7 +14,7 @@ vi.mock('@/hooks/useVideoStats', () => ({
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: { id: 1 }, isLoading: false, refetch: vi.fn() }),
+  useAuth: () => ({ status: 'authenticated', user: { id: 1 } }),
 }))
 
 vi.mock('@/components/video/VideoUploadModal', () => ({ VideoUploadModal: () => null }))
@@ -34,10 +34,10 @@ function requestClose(method: CloseMethod) {
 async function startDeletion() {
   render(<VideoLibraryPage />)
   fireEvent.click(await screen.findByRole('button', { name: 'videos.list.manageTags' }))
-  fireEvent.click(screen.getByTestId('delete-tag-1'))
-  fireEvent.click(screen.getByTestId('confirm-delete-1'))
+  fireEvent.click(screen.getByRole('button', { name: 'common.actions.delete: Tag 1' }))
+  fireEvent.click(screen.getByRole('button', { name: 'common.actions.delete' }))
   await waitFor(() => expect(deleteTag).toHaveBeenCalledWith({ id: 1 }))
-  await waitFor(() => expect(screen.getByTestId('confirm-delete-1')).toBeDisabled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'common.actions.delete' })).toBeDisabled())
 }
 
 describe('VideoLibraryPage tag deletion lifecycle', () => {
@@ -69,7 +69,7 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
         rejectDelete(new Error('Failed to delete tag'))
         expect(await screen.findByRole('alert')).toHaveTextContent('Failed to delete tag')
         expect(deleteTag).toHaveBeenCalledTimes(1)
-        expect(screen.getByTestId('confirm-delete-1')).not.toBeDisabled()
+        expect(screen.getByRole('button', { name: 'common.actions.delete' })).not.toBeDisabled()
         expect(screen.getByRole('button', { name: 'common.actions.close' })).not.toBeDisabled()
 
         requestClose(closeMethod)
@@ -78,8 +78,8 @@ describe('VideoLibraryPage tag deletion lifecycle', () => {
         fireEvent.click(screen.getByRole('button', { name: 'videos.list.manageTags' }))
         expect(screen.getByRole('dialog')).toBeInTheDocument()
         expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-        expect(screen.getByTestId('delete-tag-1')).not.toBeDisabled()
-        expect(screen.queryByTestId('confirm-delete-1')).not.toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'common.actions.delete: Tag 1' })).not.toBeDisabled()
+        expect(screen.queryByRole('button', { name: 'common.actions.delete' })).not.toBeInTheDocument()
       } finally {
         log.mockRestore()
       }

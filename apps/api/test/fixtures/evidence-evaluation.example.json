@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "cases": [
+    { "kind": "search", "id": "smoothing-kernel", "course_id": 1, "query": "5×5の加重平均フィルタの係数", "video_ids": null,
+      "expected": [{ "video_id": 10, "start_seconds": 85, "end_seconds": 100 }], "tags": ["clean_subtitles"] },
+    { "kind": "absent", "id": "outside-transformer", "course_id": 1, "query": "Transformerの自己注意", "tags": ["absent"] },
+    { "kind": "visual_numbers", "id": "kernel-slide", "course_id": 1, "tool": "focus_clip", "video_id": 10,
+      "start_seconds": 88, "end_seconds": 100, "query": "フィルタの係数と分母",
+      "expected_numbers": ["1", "4", "6", "16", "24", "36", "256"], "tags": ["slide_numbers"] }
+  ]
+}

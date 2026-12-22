@@ -1,3 +1,4 @@
+import { sha256Hex as digest } from '../shared/crypto';
 import { decodeJwt, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 import { authorizePrivacyRequest } from '../features/lms/privacy-authorization-service';
@@ -6,7 +7,6 @@ import { privacyRequest } from '../shared/privacy';
 import { asApiError } from '../shared/errors';
 import { ltiConfig } from '../features/lti/config';
 import { platformKeys } from '../features/lti/protocol';
-import { digest } from '../features/lti/store';
 import type { Bindings } from '../types/bindings';
 
 const claims=z.object({iss:z.string().min(1).max(2048),sub:z.string().min(1).max(255),aud:z.string().min(1).max(2200),

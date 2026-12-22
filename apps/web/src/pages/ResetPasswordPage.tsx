@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@/lib/i18n';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
@@ -9,7 +9,7 @@ import { InlineSpinner } from '@/components/common/InlineSpinner';
 import { apiClient } from '@/lib/api';
 import { PASSWORD_MIN_LENGTH } from '@/lib/authConfig';
 import { FormField } from '@/components/auth/FormField';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { Button } from '@/components/ui/button';
 import { UtilityLink } from '@/components/ui/utility-link';

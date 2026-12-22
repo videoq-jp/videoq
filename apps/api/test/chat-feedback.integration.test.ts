@@ -28,7 +28,7 @@ const wrongShare = { forbidden: "Share token mismatch" };
       CREATE TABLE chat_logs (
         id bigint PRIMARY KEY, course_id bigint NOT NULL REFERENCES video_courses ON DELETE CASCADE,
         user_id text, feedback text CHECK (feedback IN ('good', 'bad')),
-        is_shared_origin boolean NOT NULL
+        is_shared_origin boolean NOT NULL, feedback_reason varchar(32)
       );
     `);
     const url = new URL(databaseUrl!);
@@ -65,7 +65,7 @@ const wrongShare = { forbidden: "Share token mismatch" };
     const connect = vi.spyOn(pg.Client.prototype, "connect");
     const end = vi.spyOn(pg.Client.prototype, "end");
     const query = vi.spyOn(pg.Client.prototype, "query");
-    expect(await submitFeedback(env, id, "bad", authorizedOpts)).toEqual({ ok: true, chat_log_id: id, feedback: "bad" });
+    expect(await submitFeedback(env, id, "bad", authorizedOpts)).toEqual({ ok: true, chat_log_id: id, feedback: "bad", reason: null });
     expect(query).toHaveBeenCalledTimes(1);
     expect(connect).toHaveBeenCalledTimes(1);
     expect(end).toHaveBeenCalledTimes(1);
@@ -78,7 +78,7 @@ const wrongShare = { forbidden: "Share token mismatch" };
 
   it.each(["good", "bad", null] as const)("preserves the feedback value %s", async feedback => {
     expect(await submitFeedback(env, 2, feedback, { userId: "owner" }))
-      .toEqual({ ok: true, chat_log_id: 2, feedback });
+      .toEqual({ ok: true, chat_log_id: 2, feedback, reason: null });
     expect((await rows())[1].feedback).toBe(feedback);
   });
 
@@ -152,7 +152,7 @@ const wrongShare = { forbidden: "Share token mismatch" };
         expect(blocked.rows).toHaveLength(1);
       });
       await admin.query(commit ? "COMMIT" : "ROLLBACK");
-      await expect(saving).resolves.toEqual(commit ? missing : { ok: true, chat_log_id: 1, feedback: "good" });
+      await expect(saving).resolves.toEqual(commit ? missing : { ok: true, chat_log_id: 1, feedback: "good", reason: null });
       if (!commit) expect((await rows())[0].feedback).toBe("good");
     } finally {
       await admin.query("ROLLBACK");
@@ -161,7 +161,7 @@ const wrongShare = { forbidden: "Share token mismatch" };
   });
 
   it.each([
-    { shareSlug: "shared-course", status: 200, expected: { result: { data: { chat_log_id: 2, feedback: null } } } },
+    { shareSlug: "shared-course", status: 200, expected: { result: { data: { chat_log_id: 2, feedback: null, reason: null } } } },
     { shareSlug: "wrong-course", status: 403, expected: { error: { message: wrongShare.forbidden, data: { code: "FORBIDDEN" } } } },
     { shareSlug: undefined, status: 401, expected: { error: { data: { code: "UNAUTHORIZED" } } } },
   ])("preserves anonymous feedback authorization (status=$status)", async ({ shareSlug, status, expected }) => {
@@ -177,7 +177,7 @@ const wrongShare = { forbidden: "Share token mismatch" };
   });
 
   it.each([
-    { userId: "owner", id: 1, status: 200, expected: { result: { data: { chat_log_id: 1, feedback: "good" } } } },
+    { userId: "owner", id: 1, status: 200, expected: { result: { data: { chat_log_id: 1, feedback: "good", reason: null } } } },
     { userId: "outsider", id: 1, status: 403, expected: { error: { message: forbidden.forbidden, data: { code: "FORBIDDEN" } } } },
     { userId: "owner", id: 99, status: 404, expected: { error: { message: missing.notFound, data: { code: "NOT_FOUND" } } } },
   ])("preserves the tRPC response and status $status", async ({ userId, id, status, expected }) => {

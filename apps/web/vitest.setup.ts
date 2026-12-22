@@ -5,76 +5,16 @@ import React from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createAppQueryClient } from './src/lib/queryClient'
 import { FeedbackProvider } from './src/components/common/FeedbackProvider'
-import enTranslation from './src/i18n/locales/en/translation.json'
-import jaTranslation from './src/i18n/locales/ja/translation.json'
+import { clearTrpcHandlers, setTrpcHandler, trpcTestFetch } from './test/trpc'
 
 // Register on this workspace's Vitest; a hoisted jest-dom can resolve the API's Vitest 4.
 expect.extend(matchers)
 
-type MockAuthUser = { id: string; name?: string; email?: string };
-type TrpcTestHandler = (input: unknown) => unknown;
+type MockAuthUser = { id: string; name?: string; email?: string; emailVerified?: boolean };
+type MockAuthSession = { user: MockAuthUser } | null;
 
-const trpcTestHandlers = new Map<string, TrpcTestHandler>();
 // Share defaults and cache between tRPC options and React, with a fresh client per test.
 let testQueryClient = createAppQueryClient();
-
-function decodeTrpcInput(value: unknown): unknown {
-  if (
-    value !== null
-    && typeof value === 'object'
-    && 'json' in value
-  ) {
-    return (value).json;
-  }
-  return value;
-}
-
-async function trpcTestFetch(
-  input: RequestInfo | URL,
-  init?: RequestInit,
-): Promise<Response> {
-  const url = new URL(input instanceof Request ? input.url : input.toString(), 'http://localhost');
-  const procedures = decodeURIComponent(url.pathname.split('/trpc/')[1] ?? '')
-    .split(',')
-    .filter(Boolean);
-  const encodedInput = init?.method === 'POST'
-    ? typeof init.body === 'string' ? init.body : null
-    : url.searchParams.get('input');
-  const batchInput = encodedInput
-    ? JSON.parse(encodedInput) as Record<string, unknown>
-    : {};
-
-  const responses = await Promise.all(procedures.map(async (procedure, index) => {
-    const handler = trpcTestHandlers.get(procedure);
-    if (!handler) {
-      return {
-        error: {
-          message: `No tRPC test handler registered for ${procedure}`,
-          code: -32601,
-          data: { code: 'NOT_FOUND', httpStatus: 404 },
-        },
-      };
-    }
-
-    try {
-      const data = await handler(decodeTrpcInput(batchInput[String(index)]));
-      return { result: { data } };
-    } catch (error) {
-      return {
-        error: {
-          message: error instanceof Error ? error.message : String(error),
-          code: -32000,
-          data: { code: 'INTERNAL_SERVER_ERROR', httpStatus: 500 },
-        },
-      };
-    }
-  }));
-
-  return new Response(JSON.stringify(responses), {
-    status: 200,
-    headers: { 'content-type': 'application/json' },
-  });
-}
 
 vi.mock('@/lib/trpc', async () => {
   const actual = await vi.importActual<typeof import('./src/lib/trpc')>('@/lib/trpc')
@@ -91,7 +31,7 @@ vi.mock('@/lib/trpc', async () => {
 })
 
 /** Mutable BA session for tests — gate auth UI without hitting /api/auth/get-session. */
-const authSessionState = vi.hoisted(() => ({
+const authSessionState = vi.hoisted((): { data: MockAuthSession; isPending: boolean; refetch: () => Promise<void> } => ({
   data: { user: { id: '1', name: 'testuser', email: 'test@example.com' } },
   isPending: false,
   refetch: vi.fn(async () => {}),
@@ -110,32 +50,32 @@ vi.mock('@/lib/authSession', () => ({
 vi.mock('@testing-library/react', async () => {
   const actual = await vi.importActual<typeof import('@testing-library/react')>('@testing-library/react')
 
-  const createWrapper = (UserWrapper?: React.ComponentType<any>) => {
+  const createWrapper = (UserWrapper?: React.JSXElementConstructor<{ children: React.ReactNode }>) => {
     const TestQueryWrapper = ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => {
       const [queryClient] = React.useState(() => testQueryClient)
       const content = React.createElement(
         QueryClientProvider,
         { client: queryClient },
-        React.createElement(FeedbackProvider, {}, children),
+        React.createElement(FeedbackProvider, null, children),
       )
       if (!UserWrapper) {
         return content
       }
-      return React.createElement(UserWrapper, props, content)
+      return React.createElement(UserWrapper, { ...props, children: content })
     }
 
     return TestQueryWrapper
   }
 
-  const render: typeof actual.render = (ui: any, options?: any) => {
+  const render = ((ui: React.ReactNode, options?: Parameters<typeof actual.render>[1]) => {
     const wrapper = createWrapper(options?.wrapper)
     return actual.render(ui, { ...options, wrapper })
-  }
+  }) as typeof actual.render
 
-  const renderHook: typeof actual.renderHook = (callback: any, options?: any) => {
+  const renderHook = ((callback: (props: unknown) => unknown, options?: Parameters<typeof actual.renderHook>[1]) => {
     const wrapper = createWrapper(options?.wrapper)
     return actual.renderHook(callback, { ...options, wrapper })
-  }
+  }) as typeof actual.renderHook
 
   return {
     ...actual,
@@ -145,31 +85,47 @@ vi.mock('@testing-library/react', async () => {
 })
 
 declare global {
-  interface GlobalThis {
-    __setMockAuthSession: (data: { user: MockAuthUser } | null, isPending?: boolean) => void
-    __setMockPathname: (pathname: string) => void
-    __setMockSearchParams: (search: string) => void
-    __getMockSetSearchParams: () => ReturnType<typeof vi.fn>
-    __setMockLanguage: (language: 'en' | 'ja') => void
-    __setTrpcHandler: (procedure: string, handler: TrpcTestHandler) => void
-    __clearTrpcHandlers: () => void
-  }
+  var __setMockAuthSession: (data: MockAuthSession, isPending?: boolean) => void
+  var __setMockPathname: (pathname: string) => void
+  var __setMockSearchParams: (search: string) => void
+  var __getMockSetSearchParams: () => typeof mockSetSearchParams
+  var __setMockLanguage: (language: 'en' | 'ja') => void
+  /** Procedure name, input and output are checked against AppRouter. */
+  var __setTrpcHandler: typeof setTrpcHandler
+  var __clearTrpcHandlers: typeof clearTrpcHandlers
 }
 
 globalThis.__setMockAuthSession = (data, isPending = false) => {
   authSessionState.data = data
   authSessionState.isPending = isPending
 }
-globalThis.__setTrpcHandler = (procedure, handler) => {
-  trpcTestHandlers.set(procedure, handler)
-}
-globalThis.__clearTrpcHandlers = () => {
-  trpcTestHandlers.clear()
-}
+globalThis.__setTrpcHandler = setTrpcHandler
+globalThis.__clearTrpcHandlers = clearTrpcHandlers
+
+// An unexpected console.error (React act/DOM nesting warnings, unhandled logs)
+// fails the test. Tests that expect one replace this with
+// vi.spyOn(console, 'error').mockImplementation(() => {}).
+let unexpectedConsoleErrors: unknown[][] = []
+const originalConsoleError = console.error
+beforeEach(() => {
+  unexpectedConsoleErrors = []
+  vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    unexpectedConsoleErrors.push(args)
+    originalConsoleError(...args)
+  })
+})
+afterEach(() => {
+  const errors = unexpectedConsoleErrors
+  unexpectedConsoleErrors = []
+  if (errors.length > 0) {
+    const first = errors[0].map((arg) => (arg instanceof Error ? arg.stack ?? arg.message : String(arg))).join(' ')
+    throw new Error(`Unexpected console.error (${errors.length} call(s)). Suppress intentional logs in the test.\n${first}`)
+  }
+})
 
 beforeEach(() => {
   testQueryClient = createAppQueryClient()
-  trpcTestHandlers.clear()
+  clearTrpcHandlers()
   authSessionState.data = { user: { id: '1', name: 'testuser', email: 'test@example.com' } }
   authSessionState.isPending = false
 })
@@ -177,9 +133,13 @@ beforeEach(() => {
 class MockIntersectionObserver implements IntersectionObserver {
   readonly root = null
   readonly rootMargin = '0px'
+  readonly scrollMargin = '0px'
   readonly thresholds = [0]
+  private readonly callback: IntersectionObserverCallback
 
-  constructor(private callback: IntersectionObserverCallback) {}
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback
+  }
 
   disconnect(): void {}
   observe(target: Element): void {
@@ -221,7 +181,7 @@ afterEach(() => {
 
 // Mock React Router
 const mockNavigate = vi.fn()
-const mockSetSearchParams = vi.fn((nextInit: URLSearchParams | string) => {
+const mockSetSearchParams = vi.fn((nextInit: URLSearchParams | string, _options?: { replace?: boolean }) => {
   const next = nextInit instanceof URLSearchParams
     ? nextInit
     : new URLSearchParams(nextInit)
@@ -237,27 +197,6 @@ const mockLocation: {
 } = { pathname: '/', search: '', hash: '', state: null, key: 'default' }
 let mockLanguage: 'en' | 'ja' = 'en'
 
-const seoTranslations = {
-  en: enTranslation.seo,
-  ja: jaTranslation.seo,
-} as const
-
-const lookupSeoTranslation = (language: 'en' | 'ja', key: string): string | undefined => {
-  if (!key.startsWith('seo.')) {
-    return undefined
-  }
-
-  let current: unknown = seoTranslations[language]
-  for (const segment of key.split('.').slice(1)) {
-    if (!current || typeof current !== 'object' || !(segment in current)) {
-      return undefined
-    }
-    current = (current as Record<string, unknown>)[segment]
-  }
-
-  return typeof current === 'string' ? current : undefined
-}
-
 // Allow tests to control the (de-localized) pathname returned by useLocation/useI18nLocation
 globalThis.__setMockPathname = (pathname: string) => {
   mockLocation.pathname = pathname
@@ -271,8 +210,14 @@ globalThis.__setMockLanguage = (language: 'en' | 'ja') => {
   mockLanguage = language
 }
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
+// Router-only Link props are not valid <a> attributes.
+const routerOnlyLinkProps = new Set(['reloadDocument', 'replace', 'state', 'preventScrollReset', 'relative', 'viewTransition', 'discover', 'prefetch'])
+function anchorProps(props: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(props).filter(([key]) => !routerOnlyLinkProps.has(key)))
+}
+
+vi.mock('react-router', async () => {
+  const actual = await vi.importActual('react-router')
   type MockLinkProps = {
     children?: React.ReactNode
     to?: unknown
@@ -281,10 +226,9 @@ vi.mock('react-router-dom', async () => {
     ...actual,
     useNavigate: () => mockNavigate,
     useLocation: () => mockLocation,
-    useParams: () => ({}),
     useSearchParams: () => [new URLSearchParams(mockLocation.search), mockSetSearchParams],
     Link: ({ children, to, ...props }: MockLinkProps) =>
-      React.createElement('a', { href: typeof to === 'string' ? to : '', ...props }, children),
+      React.createElement('a', { href: typeof to === 'string' ? to : '', ...anchorProps(props) }, children),
   }
 })
 
@@ -296,10 +240,6 @@ vi.mock('react-i18next', () => ({
   },
   useTranslation: () => ({
     t: (key: string, optionsOrDefault?: string | Record<string, unknown>) => {
-      const resolved = lookupSeoTranslation(mockLanguage, key)
-      if (resolved) {
-        return resolved
-      }
       if (typeof optionsOrDefault === 'string') {
         return key
       }
@@ -326,11 +266,6 @@ vi.mock('react-i18next', () => ({
   I18nextProvider: ({ children }: { children?: React.ReactNode }) => children,
 }))
 
-// Mock AppNav to prevent useMutation/useQueryClient side effects in page tests
-vi.mock('@/components/layout/AppNav', () => ({
-  AppNav: () => null,
-}))
-
 // Mock i18n routing helpers
 vi.mock('@/lib/i18n', () => ({
   useI18nNavigate: () => mockNavigate,
@@ -340,7 +275,7 @@ vi.mock('@/lib/i18n', () => ({
   useLocale: () => mockLanguage,
   setPreferredLocale: vi.fn(),
   Link: ({ children, to, href, ...props }: { children?: React.ReactNode; to?: unknown; href?: string } & Record<string, unknown>) =>
-    React.createElement('a', { href: href || (typeof to === 'string' ? to : ''), ...props }, children),
+    React.createElement('a', { href: href || (typeof to === 'string' ? to : ''), ...anchorProps(props) }, children),
 }))
 
 // Mock the API client
@@ -349,12 +284,10 @@ vi.mock('@/lib/api', async (importOriginal) => {
   return {
   ...actual,
   apiClient: {
-    signup: vi.fn(() => Promise.resolve()),
-    verifyEmail: vi.fn(() => Promise.resolve()),
     login: vi.fn(() => Promise.resolve()),
-    loginWithGoogle: vi.fn(() => Promise.resolve()),
-    requestPasswordReset: vi.fn(() => Promise.resolve()),
     confirmPasswordReset: vi.fn(() => Promise.resolve()),
+    requestMagicLink: vi.fn(() => Promise.resolve()),
+    loginWithGoogle: vi.fn(() => Promise.resolve()),
     requestEmailChange: vi.fn(() => Promise.resolve()),
     updateUsername: vi.fn(() => Promise.resolve()),
     confirmEmailChange: vi.fn(() => Promise.resolve()),

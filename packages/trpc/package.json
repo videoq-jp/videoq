@@ -32,6 +32,10 @@
       "types": "./src/router.ts",
       "default": "./src/router.ts"
     },
+    "./resource-id": {
+      "types": "./src/resource-id.ts",
+      "default": "./src/resource-id.ts"
+    },
     "./schema": {
       "types": "./src/schema.ts",
       "default": "./src/schema.ts"
@@ -71,6 +75,14 @@
     "./text-value": {
       "types": "./src/text-value.ts",
       "default": "./src/text-value.ts"
+    },
+    "./transport-limits": {
+      "types": "./src/transport-limits.ts",
+      "default": "./src/transport-limits.ts"
+    },
+    "./admin-user-limits": {
+      "types": "./src/admin-user-limits.ts",
+      "default": "./src/admin-user-limits.ts"
     }
   },
   "scripts": {
@@ -78,7 +90,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@trpc/server": "^11.29.5",
+    "@trpc/server": "^11.36.15",
     "zod": "^4.6.5",
     "@videoq/domain": "0.1.0"
   },

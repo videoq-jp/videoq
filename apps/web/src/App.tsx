@@ -1,6 +1,6 @@
 import { isOnprem } from "@/lib/deployment";
 import { lazy, useSyncExternalStore } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router';
 import { addLocalePrefix, getSavedLocale, useLocaleSync } from '@/lib/i18n';
 import { defaultLocale, locales, type Locale } from '@/i18n/config';
 import { withQueryAndHash } from '@/lib/seo';
@@ -9,13 +9,12 @@ import { RouteContent } from '@/components/layout/RouteContent';
 import HomePage from '@/pages/HomePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
-const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const LoginPage = isOnprem
+  ? lazy(() => import('@/pages/OnpremLoginPage'))
+  : lazy(() => import('@/pages/LoginPage'));
+const ResetPasswordPage = isOnprem ? lazy(() => import('@/pages/ResetPasswordPage')) : null;
 const SignupPage = isOnprem ? null : lazy(() => import('@/pages/SignupPage'));
-const SignupCheckEmailPage = isOnprem ? null : lazy(() => import('@/pages/SignupCheckEmailPage'));
 const SignupCompletePage = isOnprem ? null : lazy(() => import('@/pages/SignupCompletePage'));
-const ForgotPasswordPage = isOnprem ? null : lazy(() => import('@/pages/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('@/pages/ResetPasswordPage'));
-const VerifyEmailPage = isOnprem ? null : lazy(() => import('@/pages/VerifyEmailPage'));
 const EmailChangeConfirmPage = isOnprem ? null : lazy(() => import('@/pages/EmailChangeConfirmPage'));
 const ConsentPage = lazy(() => import('@/pages/ConsentPage'));
 const TeachingConnectPage = lazy(() => import('@/pages/TeachingConnectPage'));
@@ -26,6 +25,7 @@ const VideoDetailPage = lazy(() => import('@/pages/VideoDetailPage'));
 const VideoCoursesPage = lazy(() => import('@/pages/VideoCoursesPage'));
 const VideoCourseDetailPage = lazy(() => import('@/pages/VideoCourseDetailPage'));
 const SharePage = lazy(() => import('@/pages/SharePage'));
+const PublicCoursePage = lazy(() => import('@/pages/PublicCoursePage'));
 const CourseInvitationPage = lazy(() => import('@/pages/CourseInvitationPage'));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 const TryPage = isOnprem ? null : lazy(() => import('@/pages/TryPage'));
@@ -109,12 +109,9 @@ const routeChildren = (
     <Route element={<AuthRouteLayout />}>
       <Route path="login" element={<LoginPage />} />
       {SignupPage && <Route path="signup" element={<SignupPage />} />}
-      {SignupCheckEmailPage && <Route path="signup/check-email" element={<SignupCheckEmailPage />} />}
       {SignupCompletePage && <Route path="signup/complete" element={<SignupCompletePage method="google" />} />}
       {SignupCompletePage && <Route path="signup/verified" element={<SignupCompletePage method="email" />} />}
-      {ForgotPasswordPage && <Route path="forgot-password" element={<ForgotPasswordPage />} />}
-      <Route path="reset-password" element={<ResetPasswordPage />} />
-      {VerifyEmailPage && <Route path="verify-email" element={<VerifyEmailPage />} />}
+      {ResetPasswordPage && <Route path="reset-password" element={<ResetPasswordPage />} />}
       {EmailChangeConfirmPage && <Route path="change-email" element={<EmailChangeConfirmPage />} />}
       <Route path="consent" element={<ConsentPage />} />
       <Route path="teaching/connect" element={<TeachingConnectPage />} />
@@ -126,6 +123,7 @@ const routeChildren = (
     {/* Public shared courses have their own header and full-screen UI. */}
     <Route element={<RouteContent />}>
       <Route path="share/:token" element={<SharePage />} />
+      <Route path="c/:slug" element={<PublicCoursePage />} />
       {TryPage && <Route path="try" element={<TryPage />} />}
     </Route>
   </>

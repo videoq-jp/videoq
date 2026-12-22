@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
-import { VideoUploadFormFields } from '../VideoUploadFormFields'
+import { VideoUploadFormFields } from '@/components/video/VideoUploadFormFields'
 
 describe('VideoUploadFormFields', () => {
   const defaultProps = {

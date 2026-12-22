@@ -1,0 +1,31 @@
+{
+  "browser": {
+    "release": "synthetic-b",
+    "marker": "b",
+    "noticePresent": false
+  },
+  "server": {
+    "mode": "b",
+    "versions": {
+      "a": "4c96b6b9",
+      "b": "c779bd9d"
+    },
+    "requests": [
+      {
+        "path": "/en/login",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/get-session",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/.manifest",
+        "release": "b",
+        "status": 200
+      }
+    ]
+  }
+}

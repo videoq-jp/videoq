@@ -1,6 +1,8 @@
+import { YoutubeRecovery } from './YoutubeRecovery';
 import { features } from "@/lib/deployment";
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Tabs } from '@/components/ui/tabs';
 import {
   AlignLeft,
   ArrowLeft,
@@ -13,12 +15,14 @@ import {
 import { Link, useLocale } from '@/lib/i18n';
 import { apiClient, type Tag, type Video } from '@/lib/api';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
+import { embedMustNotTrack, usePauseTrackingForKids } from '@/lib/video/kidsTracking';
 import { formatDate, getVideoDisplayStatus } from '@/lib/utils/video';
 import type { TranscriptSegment } from '@/lib/transcript/srt';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
-import { DetailLoading } from '@/components/common/DetailLoading';
+import { DetailLoading } from './DetailLoading';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { TagCreateDialog } from '@/components/video/TagCreateDialog';
 import { TagBadge } from '@/components/video/TagBadge';
 import { ViewerHeader } from '@/components/video/ViewerHeader';
@@ -28,6 +32,7 @@ import { useViewerViewport } from '@/hooks/useViewerViewport';
 import { UtilityLink } from '@/components/ui/utility-link';
 import { TranscriptPanel } from './TranscriptPanel';
 import { VideoDetailEditDialog } from './VideoDetailEditDialog';
+import { VIEWER_GRID_CLASS } from '@/components/layout/layoutTokens';
 
 type MobileTab = 'transcript' | 'video';
 
@@ -35,6 +40,8 @@ interface VideoDetailViewProps {
   video: Video | null;
   isLoading: boolean;
   error: string | null;
+  /** Present when the account could not be loaded; offers a retry instead of "not found". */
+  onRetryAuth?: (() => void) | null;
   videoRef: RefObject<HTMLVideoElement | null>;
   youtubeStartSeconds: number | null;
   youtubeSeekId: number;
@@ -87,34 +94,16 @@ function VideoDetailMobileTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="flex shrink-0 border-b border-solid-gray-200 bg-white">
-      <button
-        type="button"
-        onClick={() => onChange('video')}
-        aria-pressed={activeTab === 'video'}
-        className={`app-focus min-h-12 flex-1 flex items-center justify-center gap-2 py-3 text-oln-16B-100 transition-colors ${
-          activeTab === 'video'
-            ? 'text-key-900 border-b-2 border-key-900'
-            : 'text-solid-gray-536 hover:text-solid-gray-800'
-        }`}
-      >
-        <Play className="w-4 h-4" />
-        {t('videos.detail.video')}
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange('transcript')}
-        aria-pressed={activeTab === 'transcript'}
-        className={`app-focus min-h-12 flex-1 flex items-center justify-center gap-2 py-3 text-oln-16B-100 transition-colors ${
-          activeTab === 'transcript'
-            ? 'text-key-900 border-b-2 border-key-900'
-            : 'text-solid-gray-536 hover:text-solid-gray-800'
-        }`}
-      >
-        <AlignLeft className="w-4 h-4" />
-        {t('videos.detail.transcriptSection')}
-      </button>
-    </div>
+    <Tabs
+      variant="stretch"
+      label={t('videos.detail.mobileTabsLabel')}
+      value={activeTab}
+      onChange={onChange}
+      items={[
+        { id: 'video', icon: <Play className="w-4 h-4" aria-hidden="true" />, label: t('videos.detail.video') },
+        { id: 'transcript', icon: <AlignLeft className="w-4 h-4" aria-hidden="true" />, label: t('videos.detail.transcriptSection') },
+      ]}
+    />
   );
 }
 
@@ -132,6 +121,7 @@ function VideoPlayerPanel({
   onVideoLoaded: () => void;
 }) {
   const { t } = useTranslation();
+  usePauseTrackingForKids(features.youtube && video.source_type === 'youtube' && embedMustNotTrack(video));
 
   return (
     <div className="w-full aspect-video overflow-hidden bg-black">
@@ -188,11 +178,13 @@ function VideoMetaPanel({
         </div>
       )}
 
-      {video.error_message && <ErrorMessage message={video.error_message} />}
+      {features.youtube && video.source_type === 'youtube' && video.status === 'error'
+        ? <YoutubeRecovery video={video} />
+        : video.error_message && <ErrorMessage message={video.error_message} />}
 
       {video.description && (
         <div className="border-t border-solid-gray-200 pt-4">
-          <p className="text-std-17N-170 text-solid-gray-700">{video.description}</p>
+          <p className="whitespace-pre-wrap break-words text-std-17N-170 text-solid-gray-700">{video.description}</p>
         </div>
       )}
 
@@ -205,6 +197,7 @@ export function VideoDetailView({
   video,
   isLoading,
   error,
+  onRetryAuth,
   videoRef,
   youtubeStartSeconds,
   youtubeSeekId,
@@ -255,7 +248,7 @@ export function VideoDetailView({
         <DetailLoading backHref="/videos" isMobile={isMobile} mobileTab={mobileTab} mobileTabs={isMobile && <VideoDetailMobileTabs activeTab={mobileTab} onChange={onMobileTabChange} />} />
       ) : error && !video ? (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
-          <ErrorMessage message={error} />
+          {onRetryAuth ? <AuthUnavailableNotice onRetry={onRetryAuth} /> : <ErrorMessage message={error} />}
           <UtilityLink asChild>
             <Link href="/videos" className="inline-flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" />
@@ -277,6 +270,7 @@ export function VideoDetailView({
             tags={tags}
             editedTitle={editedTitle}
             editedDescription={editedDescription}
+            descriptionReadOnly={video.source_type === 'youtube'}
             editedTagIds={editedTagIds}
             isUpdating={isUpdating}
             updateError={updateError}
@@ -308,7 +302,7 @@ export function VideoDetailView({
               </ViewerActionsMenu>
             </ViewerHeader>
             {isMobile && <VideoDetailMobileTabs activeTab={mobileTab} onChange={onMobileTabChange} />}
-            <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(22rem,3fr)]">
+            <main className={VIEWER_GRID_CLASS}>
               <div className={`min-w-0 min-h-0 overflow-y-auto ${isMobile && mobileTab !== 'video' ? 'hidden' : ''}`}>
                 <VideoPlayerPanel
                   video={video}

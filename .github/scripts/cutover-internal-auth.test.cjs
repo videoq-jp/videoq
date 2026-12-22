@@ -12,6 +12,7 @@ function fixture(options={}){
  const owner={kind:{S:'cutover-hold'},execution_arn:{S:arn}};let version=1,keyParameter=null;
  const app={BETTER_AUTH_SECRET:'synthetic-user-auth-must-stay',OPENAI_API_KEY:'synthetic-llm-must-stay',nested:{unknown:'preserve'},parameterVersion:'legitimate-application-field'};if(options.existingAppKey)app.WORKER_INTERNAL_API_SECRET=secret;
  const settings={compatibility_date:'2026-11-14',bindings:[{name:'ENVIRONMENT',type:'plain_text',text:'production'},{name:'MIGRATION_TRAFFIC_STATE',type:'plain_text',text:'paused'},{name:'HYPERDRIVE',type:'hyperdrive',id:'synthetic-hyperdrive'},{name:'BETTER_AUTH_SECRET',type:'secret_text'}]};if(options.preexistingBinding)settings.bindings.push({name:'WORKER_INTERNAL_API_SECRET',type:'secret_text'});
+ if(options.previousKey)settings.bindings.push({name:'WORKER_INTERNAL_API_SECRET_PREVIOUS',type:'secret_text'});
  let activeVersion=randomUUID(),cfWrites=0,appWrites=0,serverSecret;
  const env={VIDEOQ_CUTOVER_FINAL_HANDOFF:'true',MAINTENANCE_KIND:'cutover-hold',MAINTENANCE_STAGE:'cutover-internal-auth',MAINTENANCE_TABLE:'videoq-db-maintenance-prod',MAINTENANCE_RUN_ID:run,MAINTENANCE_SOURCE_SHA:source,MAINTENANCE_HANDOFF_ACTION_ID:action,CODEBUILD_BUILD_ARN:'arn:aws:codebuild:ap-northeast-1:257240362763:build/videoq-db-rotation-prod:'+randomUUID()};
  const aws=async(service,command,input)=>{
@@ -74,4 +75,7 @@ test('the fixed internal-auth stage uses only builtin tools and rejects other pr
 });
 test('local/GitHub and wrong-project contexts cannot reach production parameters',async()=>{
  const f=fixture();for(const change of [{GITHUB_ACTIONS:'true'},{VIDEOQ_CUTOVER_FINAL_HANDOFF:'false'},{CODEBUILD_BUILD_ARN:f.args.env.CODEBUILD_BUILD_ARN.replace('rotation-prod','smoke-prod')}])await assert.rejects(()=>provisionInternalAuth({...f.args,env:{...f.args.env,...change},aws:()=>{throw Error('unexpected AWS');},readParameter:()=>{throw Error('unexpected parameter');}}),/FIXED_AWS_INTERNAL_AUTH_REQUIRED/);
+});
+test('an optional previous worker key binding is inherited and the current key stays a single binding',async()=>{
+ const f=fixture({previousKey:true});await provisionInternalAuth(f.args);assert.equal(f.settings.bindings.filter(b=>b.name==='WORKER_INTERNAL_API_SECRET').length,1);assert.equal(f.settings.bindings.filter(b=>b.name==='WORKER_INTERNAL_API_SECRET_PREVIOUS').length,1);
 });

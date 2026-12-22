@@ -54,7 +54,6 @@ export type MaintenanceSweepResult = {
 };
 
 function sweepProgressed(results: Record<string, unknown>): boolean {
-  const materials = results.ltiMaterials as { synchronized?: number } | undefined;
   const tasks = results.externalTasks as ExternalTaskRunResult | undefined;
   const uploads = results.abandonedUploads as ReconcileResult | undefined;
   const visualObjects = results.visualObjects as {claimed?:number} | undefined;
@@ -63,7 +62,6 @@ function sweepProgressed(results: Record<string, unknown>): boolean {
   const invitations = results.staleInvitations as { failed?: number } | undefined;
   return (
     (policy?.delivered ?? 0) > 0 ||
-    (materials?.synchronized ?? 0) > 0 ||
     (tasks?.claimed ?? 0) > 0 ||
     (sceneIndex?.claimed ?? 0) > 0 || (sceneIndex?.reconciled ?? 0) > 0 || (sceneIndex?.verified ?? 0) > 0 || (sceneIndex?.repairQueued ?? 0) > 0 ||
     (visualObjects?.claimed ?? 0) > 0 ||
@@ -82,13 +80,13 @@ function sweepProgressed(results: Record<string, unknown>): boolean {
 export async function runMaintenanceSweep(
   deps: MaintenanceDependencies,
   now: Date,
+  options: { fullSceneReconcile?: boolean } = {},
 ): Promise<MaintenanceSweepResult> {
   if (deps.paused) return { progressed: false };
   const results = await settleAndReport(deps, "scheduled_delivery_recovery", {
     externalTasks: deps.recoverTasks(),
-    sceneIndex: deps.maintainScenes(),
+    sceneIndex: deps.maintainScenes(options.fullSceneReconcile ? { reconcileObsolete: "always" } : {}),
     visualObjects: deps.maintainVisuals(),
-    ltiMaterials: deps.sweepMaterials(),
     abandonedUploads: deps.reconcileUploads(),
     staleInvitations: deps.failInvitations(
       now,
@@ -122,8 +120,11 @@ export async function runScheduledMaintenance(
       conversations: deps.pruneConversations(),
       ltiCredentials: deps.pruneCredentials(),
       ltiAudit: deps.pruneAudit(now),
+      youtubeDescriptions: deps.refreshYoutubeDescriptions(now),
+      publicCourses: deps.recheckPublicCourses?.(now) ?? Promise.resolve(null),
     }),
-    runMaintenanceSweep(deps, now),
+    // 日次の cron だけが、全シーンの不要ベクトル照合を毎回行う。
+    runMaintenanceSweep(deps, now, { fullSceneReconcile: true }),
   ]);
 
   // 回復が空振り・失敗でも張り直す。ここを飛ばすと、アラームを失った対象が

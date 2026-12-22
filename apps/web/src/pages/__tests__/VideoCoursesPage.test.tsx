@@ -1,7 +1,8 @@
+import { expectConsoleError } from '@test/console'
 import { act, render, renderHook, screen, fireEvent, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
-import VideoCoursesPage from '../VideoCoursesPage'
+import VideoCoursesPage from '@/pages/VideoCoursesPage'
 import { useI18nNavigate } from '@/lib/i18n'
 
 let mockNavigate: ReturnType<typeof vi.fn>
@@ -30,6 +31,7 @@ const trpcApi = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
+    status: 'authenticated',
     user: { id: 1, username: 'testuser' },
     isLoading: false,
   }),
@@ -274,6 +276,7 @@ describe('VideoCoursesPage - Error Handling', () => {
   })
 
   it('retries an initial failure without claiming that the course list is empty', async () => {
+    expectConsoleError()
     trpcApi.listCourses.mockRejectedValueOnce(new Error('Load failed')).mockResolvedValue(mockPaginatedGroups())
 
     render(<VideoCoursesPage />)
@@ -289,6 +292,7 @@ describe('VideoCoursesPage - Error Handling', () => {
   })
 
   it('retries only the failed next page and keeps one request in flight', async () => {
+    expectConsoleError()
     const firstPage = { ...mockPaginatedGroups(), meta: { total: 3, limit: 24, offset: 0 } }
     const lastPage = {
       data: [{ ...mockCourses[0], id: 3, name: 'Course 3' }],
@@ -319,6 +323,7 @@ describe('VideoCoursesPage - Error Handling', () => {
   })
 
   it('refreshes loaded pages after a background failure instead of appending a page', async () => {
+    expectConsoleError()
     const firstPage = { ...mockPaginatedGroups(), meta: { total: 3, limit: 24, offset: 0 } }
     const lastPage = {
       data: [{ ...mockCourses[0], id: 3, name: 'Course 3' }],

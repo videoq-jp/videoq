@@ -1,8 +1,9 @@
+import { useMeasuredPageReady } from '@/lib/useMeasuredPageReady';
 import { startLandingVisit } from '@/lib/landingAnalytics';
 import { planPurchaseAction } from '@/application/plan-purchase';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { trpc } from '@/lib/trpc';
 import { useAuthSession } from '@/lib/authSession';
@@ -42,6 +43,7 @@ export default function PricingPage() {
   const canceled = searchParams.get('billing') === 'cancel';
   const currentPlan = hasSession ? account.data?.plan_code : undefined;
   const awaitingAccount = session.isPending || (hasSession && account.isPending);
+  useMeasuredPageReady('pricing', !catalog.isLoading && !awaitingAccount);
   const loadError = catalog.error ?? (hasSession ? account.error : null);
   const cards = (catalog.data ?? []).filter(plan => plan.code === 'free' || plan.interval === interval);
 
@@ -95,14 +97,14 @@ export default function PricingPage() {
       <div className="mb-8 flex gap-2">
         <Button
           type="button"
-          variant={interval === 'month' ? 'solid-fill' : 'outline'}
+          variant={interval === 'month' ? 'solid' : 'outline'}
           onClick={() => setInterval('month')}
         >
           {t('pricing.monthly')}
         </Button>
         <Button
           type="button"
-          variant={interval === 'year' ? 'solid-fill' : 'outline'}
+          variant={interval === 'year' ? 'solid' : 'outline'}
           onClick={() => setInterval('year')}
         >
           {t('pricing.yearly')}
@@ -158,7 +160,7 @@ export default function PricingPage() {
                   </li>
                 </ul>
                 {!hasSession && !session.isPending ? (
-                  <Button asChild variant={plan.code === 'free' ? 'outline' : 'solid-fill'}>
+                  <Button asChild variant={plan.code === 'free' ? 'outline' : 'solid'}>
                     <Link href={plan.code === 'free' ? '/signup' : `/signup?next=${encodeURIComponent(`${locale === 'en' ? '/en' : ''}/pricing?interval=${interval}`)}`}>{t(plan.code === 'free' ? 'pricing.startFree' : 'pricing.signUpToSubscribe')}</Link>
                   </Button>
                 ) : awaitingAccount || !account.data ? (

@@ -1,12 +1,15 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import AdminPage from '../AdminPage'
+import { trpcMock, type TrpcOutput } from '@test/trpc'
 
-const listUsers = vi.fn()
-const patchFlags = vi.fn()
-const patchQuota = vi.fn()
-const patchUsage = vi.fn()
-const reindexAll = vi.fn()
-const deleteUser = vi.fn()
+type UserPage = TrpcOutput<'admin.listUsers'>
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import AdminPage from '@/pages/AdminPage'
+
+const listUsers = trpcMock('admin.listUsers')
+const patchFlags = trpcMock('admin.patchFlags')
+const patchQuota = trpcMock('admin.patchQuota')
+const patchUsage = trpcMock('admin.patchUsage')
+const reindexAll = trpcMock('admin.reindexAll')
+const deleteUser = trpcMock('admin.deleteUser')
 
 const navigateMock = vi.fn()
 
@@ -24,9 +27,10 @@ vi.mock('@/hooks/useAuth', () => ({
 
 import { useAuth } from '@/hooks/useAuth'
 
-const sampleUser = {
-  id: 9,
+const sampleUser: TrpcOutput<'admin.getUser'> = {
+  id: '9',
   username: 'bob',
+  max_video_upload_size_mb: 500,
   email: 'bob@example.com',
   is_active: true,
   is_admin: false,
@@ -53,8 +57,9 @@ describe('AdminPage', () => {
     globalThis.__setTrpcHandler('admin.reindexAll', reindexAll)
     globalThis.__setTrpcHandler('admin.deleteUser', deleteUser)
     ;(useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
+      status: 'authenticated',
       user: {
-        id: 1,
+        id: '1',
         username: 'admin',
         email: 'admin@example.com',
         is_admin: true,
@@ -99,7 +104,7 @@ describe('AdminPage', () => {
   })
 
   it('keeps self-protection with the single administrator control', async () => {
-    listUsers.mockResolvedValue({ data: [{ ...sampleUser, id: 1, is_admin: true }], meta: { total: 1, limit: 20, offset: 0 } })
+    listUsers.mockResolvedValue({ data: [{ ...sampleUser, id: '1', is_admin: true }], meta: { total: 1, limit: 20, offset: 0 } })
     render(<AdminPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'admin.users.edit' }))
     expect(screen.getByLabelText('admin.users.fields.isAdmin')).toBeChecked()
@@ -110,7 +115,7 @@ describe('AdminPage', () => {
 
   it('announces loading and empty search results through the same status region', async () => {
     let finishLoading!: (value: { data: typeof sampleUser[]; meta: { total: number; limit: number; offset: number } }) => void
-    listUsers.mockImplementation(() => new Promise(resolve => { finishLoading = resolve }))
+    listUsers.mockImplementation(() => new Promise<UserPage>(resolve => { finishLoading = resolve }))
     render(<AdminPage />)
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent('common.messages.loading')
@@ -138,7 +143,7 @@ describe('AdminPage', () => {
     render(<AdminPage />)
     await screen.findByText('bob')
     let finishReload!: (value: { data: typeof sampleUser[]; meta: { total: number; limit: number; offset: number } }) => void
-    listUsers.mockImplementation(() => new Promise(resolve => { finishReload = resolve }))
+    listUsers.mockImplementation(() => new Promise<UserPage>(resolve => { finishReload = resolve }))
     const status = screen.getByRole('status')
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.search' }))
     await waitFor(() => expect(finishReload).toBeDefined())
@@ -152,10 +157,10 @@ describe('AdminPage', () => {
   })
 
   it('keeps the latest search visible when an earlier search responds later', async () => {
-    const alice = { ...sampleUser, id: 10, username: 'alice', email: 'alice@example.com' }
+    const alice = { ...sampleUser, id: '10', username: 'alice', email: 'alice@example.com' }
     let finishEarlierSearch!: (value: { data: typeof sampleUser[]; meta: { total: number; limit: number; offset: number } }) => void
-    listUsers.mockImplementation(({ q }) => q === 'bob'
-      ? new Promise(resolve => { finishEarlierSearch = resolve })
+    listUsers.mockImplementation(({ q } = {}) => q === 'bob'
+      ? new Promise<UserPage>(resolve => { finishEarlierSearch = resolve })
       : Promise.resolve({ data: q === 'alice' ? [alice] : [sampleUser], meta: { total: 1, limit: 20, offset: 0 } }))
     render(<AdminPage />)
     await screen.findByText('bob')
@@ -181,7 +186,7 @@ describe('AdminPage', () => {
     render(<AdminPage />)
     await screen.findByText('bob')
     let finishEarlierRefresh!: (value: { data: typeof sampleUser[]; meta: { total: number; limit: number; offset: number } }) => void
-    listUsers.mockImplementationOnce(() => new Promise(resolve => { finishEarlierRefresh = resolve }))
+    listUsers.mockImplementationOnce(() => new Promise<UserPage>(resolve => { finishEarlierRefresh = resolve }))
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.search' }))
     await waitFor(() => expect(finishEarlierRefresh).toBeDefined())
     try {
@@ -196,13 +201,13 @@ describe('AdminPage', () => {
     }
     expect(screen.getByText('admin.users.flags.admin')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(patchFlags).toHaveBeenCalledExactlyOnceWith({ id: 9, is_admin: true })
+    expect(patchFlags).toHaveBeenCalledExactlyOnceWith({ id: '9', is_admin: true })
     expect(listUsers).toHaveBeenCalledTimes(3)
   })
 
   it('preserves pagination controls while loading and lets users return after a page fails', async () => {
     let failPage!: (reason: Error) => void
-    listUsers.mockImplementation(({ offset }) => offset === 0
+    listUsers.mockImplementation(({ offset } = {}) => offset === 0
       ? Promise.resolve({ data: [sampleUser], meta: { total: 41, limit: 20, offset } })
       : new Promise((_, reject) => { failPage = reject }))
     render(<AdminPage />)
@@ -235,6 +240,7 @@ describe('AdminPage', () => {
 
   it('redirects non-admins home', async () => {
     ;(useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
+      status: 'authenticated',
       user: {
         id: 2,
         username: 'alice',
@@ -252,6 +258,19 @@ describe('AdminPage', () => {
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith('/')
     })
+    expect(listUsers).not.toHaveBeenCalled()
+  })
+
+  it('shows a retryable account error instead of redirecting when the profile cannot be read', async () => {
+    const retry = vi.fn()
+    ;(useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ status: 'unavailable', error: new Error('down'), retry })
+
+    render(<AdminPage />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('auth.unavailable.message')
+    fireEvent.click(screen.getByRole('button', { name: 'auth.unavailable.retry' }))
+    expect(retry).toHaveBeenCalledTimes(1)
+    expect(navigateMock).not.toHaveBeenCalled()
     expect(listUsers).not.toHaveBeenCalled()
   })
 
@@ -275,15 +294,15 @@ describe('AdminPage', () => {
 
     await waitFor(() => {
       expect(patchFlags).toHaveBeenCalledWith({
-        id: 9,
+        id: '9',
         is_admin: true,
       })
       expect(patchQuota).toHaveBeenCalledWith({
-        id: 9,
+        id: '9',
         monthly_upload_limit_gb: 750,
       })
       expect(patchUsage).toHaveBeenCalledWith({
-        id: 9,
+        id: '9',
         used_storage_bytes: 2048,
       })
     })
@@ -317,10 +336,10 @@ describe('AdminPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(patchQuota).not.toHaveBeenCalled()
     if (section === 'flags') {
-      expect(patchFlags).toHaveBeenCalledExactlyOnceWith({ id: 9, is_admin: true })
+      expect(patchFlags).toHaveBeenCalledExactlyOnceWith({ id: '9', is_admin: true })
       expect(patchUsage).not.toHaveBeenCalled()
     } else {
-      expect(patchUsage).toHaveBeenCalledExactlyOnceWith({ id: 9, used_ai_answers: 0 })
+      expect(patchUsage).toHaveBeenCalledExactlyOnceWith({ id: '9', used_ai_answers: 0 })
       expect(patchFlags).not.toHaveBeenCalled()
     }
     expect(listUsers).toHaveBeenCalledTimes(2)
@@ -333,7 +352,7 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.save' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(patchQuota).toHaveBeenCalledExactlyOnceWith({ id: 9, storage_limit_gb: null })
+    expect(patchQuota).toHaveBeenCalledExactlyOnceWith({ id: '9', storage_limit_gb: null })
     expect(patchFlags).not.toHaveBeenCalled()
     expect(patchUsage).not.toHaveBeenCalled()
   })
@@ -362,9 +381,9 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.save' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(patchFlags).toHaveBeenCalledExactlyOnceWith({ id: 9, is_admin: true })
+    expect(patchFlags).toHaveBeenCalledExactlyOnceWith({ id: '9', is_admin: true })
     expect(patchQuota).toHaveBeenCalledTimes(2)
-    expect(patchQuota).toHaveBeenLastCalledWith({ id: 9, monthly_upload_limit_gb: 750 })
+    expect(patchQuota).toHaveBeenLastCalledWith({ id: '9', monthly_upload_limit_gb: 750 })
     expect(patchUsage).not.toHaveBeenCalled()
     expect(currentUser.used_ai_answers).toBe(3)
     expect(listUsers).toHaveBeenCalledTimes(3)
@@ -445,11 +464,11 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.save' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(patchQuota).toHaveBeenCalledExactlyOnceWith({ id: 9,
+    expect(patchQuota).toHaveBeenCalledExactlyOnceWith({ id: '9',
       monthly_upload_limit_gb: 2147483647, storage_limit_gb: 0.5,
       processing_limit_minutes: 0, ai_answers_limit: null,
     })
-    expect(patchUsage).toHaveBeenCalledExactlyOnceWith({ id: 9,
+    expect(patchUsage).toHaveBeenCalledExactlyOnceWith({ id: '9',
       used_storage_bytes: 9007199254740991, used_processing_seconds: 2147483647, used_ai_answers: 0,
     })
   })
@@ -457,7 +476,7 @@ describe('AdminPage', () => {
   it('keeps inputs and closing disabled until saving and refetching finish', async () => {
     let finishSave!: (value: typeof sampleUser) => void
     let finishReload!: (value: { data: typeof sampleUser[]; meta: { total: number; limit: number; offset: number } }) => void
-    patchFlags.mockImplementation(() => new Promise(resolve => { finishSave = resolve }))
+    patchFlags.mockImplementation(() => new Promise<typeof sampleUser>(resolve => { finishSave = resolve }))
     render(<AdminPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'admin.users.edit' }))
     fireEvent.click(screen.getByLabelText('admin.users.fields.isAdmin'))
@@ -471,7 +490,7 @@ describe('AdminPage', () => {
       expect(screen.getByRole('button', { name: 'admin.users.save' })).toHaveAttribute('aria-busy', 'true')
       fireEvent.click(screen.getByRole('button', { name: 'admin.users.save' }))
       expect(patchFlags).toHaveBeenCalledTimes(1)
-      listUsers.mockImplementation(() => new Promise(resolve => { finishReload = resolve }))
+      listUsers.mockImplementation(() => new Promise<UserPage>(resolve => { finishReload = resolve }))
       await act(async () => finishSave({ ...sampleUser, is_admin: true }))
       await waitFor(() => expect(finishReload).toBeDefined())
       expect(screen.getByLabelText('admin.users.fields.usedAiAnswers')).toBeDisabled()
@@ -523,7 +542,7 @@ describe('AdminPage', () => {
   ])('keeps the %s action named and prevents closing while it is pending', async (action, openLabel, confirmLabel) => {
     let finishAction!: (value: { job_id: string }) => void
     const mutation = action === 'delete' ? deleteUser : reindexAll
-    mutation.mockImplementation(() => new Promise(resolve => { finishAction = resolve }))
+    mutation.mockImplementation(() => new Promise<{ job_id: string }>(resolve => { finishAction = resolve }))
     render(<AdminPage />)
     fireEvent.click(await screen.findByRole('button', { name: openLabel }))
     fireEvent.click(screen.getByRole('button', { name: confirmLabel }))
@@ -562,7 +581,7 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.deleteConfirm' }))
 
     await waitFor(() => {
-      expect(deleteUser).toHaveBeenCalledWith({ id: 9 })
+      expect(deleteUser).toHaveBeenCalledWith({ id: '9' })
     })
     expect(
       await screen.findByText((content) => content.includes('admin.users.deleteSuccess')),
@@ -577,11 +596,11 @@ describe('AdminPage', () => {
   })
 
   it('prevents opening another deletion until the previous deletion finishes refreshing the list', async () => {
-    const otherUser = { ...sampleUser, id: 10, username: 'alice' }
+    const otherUser = { ...sampleUser, id: '10', username: 'alice' }
     const response = { data: [sampleUser, otherUser], meta: { total: 2, limit: 20, offset: 0 } }
     let finishReload!: (value: typeof response) => void
     listUsers.mockResolvedValueOnce(response)
-      .mockImplementation(() => new Promise(resolve => { finishReload = resolve }))
+      .mockImplementation(() => new Promise<UserPage>(resolve => { finishReload = resolve }))
     deleteUser.mockResolvedValue({ job_id: 'job-del' })
     render(<AdminPage />)
     const bobRow = within((await screen.findByText('bob')).closest('tr')!)
@@ -604,10 +623,10 @@ describe('AdminPage', () => {
   })
 
   it('does not subtract queued deletions from another search and keeps the next page reachable', async () => {
-    const otherUser = { ...sampleUser, id: 10, username: 'alice', email: 'alice@example.com' }
-    listUsers.mockImplementation(async ({ q, offset }) => ({
+    const otherUser = { ...sampleUser, id: '10', username: 'alice', email: 'alice@example.com' }
+    listUsers.mockImplementation(async ({ q, offset } = {}) => ({
       data: q === 'alice' ? [otherUser] : [sampleUser],
-      meta: { total: q === 'alice' ? 21 : 1, limit: 20, offset },
+      meta: { total: q === 'alice' ? 21 : 1, limit: 20, offset: offset ?? 0 },
     }))
     deleteUser.mockResolvedValue({ job_id: 'job-del' })
     render(<AdminPage />)
@@ -624,7 +643,7 @@ describe('AdminPage', () => {
   })
 
   it('uses the new server count after a deletion completes without subtracting it twice', async () => {
-    const otherUser = { ...sampleUser, id: 10, username: 'alice' }
+    const otherUser = { ...sampleUser, id: '10', username: 'alice' }
     let deleted = false
     listUsers.mockImplementation(async () => ({
       data: deleted ? [otherUser] : [sampleUser, otherUser],
@@ -646,9 +665,9 @@ describe('AdminPage', () => {
 
   it('returns to the last available page when deletion empties the current page', async () => {
     let deleted = false
-    listUsers.mockImplementation(async ({ offset }) => ({
+    listUsers.mockImplementation(async ({ offset } = {}) => ({
       data: offset === 20 && deleted ? [] : [sampleUser],
-      meta: { total: deleted ? 20 : 21, limit: 20, offset },
+      meta: { total: deleted ? 20 : 21, limit: 20, offset: offset ?? 0 },
     }))
     deleteUser.mockImplementation(async () => {
       deleted = true
@@ -665,16 +684,16 @@ describe('AdminPage', () => {
   })
 
   it('can revisit a cached empty page after the user count grows again', async () => {
-    const firstUser = { ...sampleUser, id: 10, username: 'alice' }
+    const firstUser = { ...sampleUser, id: '10', username: 'alice' }
     let total = 21
     let lastUser = sampleUser
     let delayLastPage = false
     let finishLastPage!: (value: { data: typeof sampleUser[]; meta: { total: number; limit: number; offset: number } }) => void
-    listUsers.mockImplementation(async ({ offset }) => {
-      if (offset === 20 && delayLastPage) return new Promise(resolve => { finishLastPage = resolve })
+    listUsers.mockImplementation(async ({ offset } = {}) => {
+      if (offset === 20 && delayLastPage) return new Promise<UserPage>(resolve => { finishLastPage = resolve })
       return {
         data: offset === 0 ? [firstUser] : total > 20 ? [lastUser] : [],
-        meta: { total, limit: 20, offset },
+        meta: { total, limit: 20, offset: offset ?? 0 },
       }
     })
     deleteUser.mockImplementation(async () => {
@@ -690,7 +709,7 @@ describe('AdminPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
     total = 21
-    lastUser = { ...sampleUser, id: 11, username: 'charlie' }
+    lastUser = { ...sampleUser, id: '11', username: 'charlie' }
     fireEvent.click(screen.getByRole('button', { name: 'admin.users.search' }))
     await screen.findByText('admin.users.pageRange {"from":1,"to":20,"total":21}')
     delayLastPage = true

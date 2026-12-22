@@ -11,4 +11,6 @@ export type SceneHit = {
   startTime: string;
   endTime: string;
   evidenceType?: "transcript" | "visual";
+  /** Cosine similarity between the query and scene embeddings, when the store reports it. */
+  relevance?: number;
 };

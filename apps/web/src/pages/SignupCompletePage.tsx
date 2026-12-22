@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthPageIntro } from '@/components/layout/AuthPageIntro';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { Link, useLocale } from '@/lib/i18n';
 import { useAuthSession } from '@/lib/authSession';
+import { OAUTH_AUTHORIZE_PATH } from '@/lib/oauthResume';
 import { getSafeNextPath } from '@/lib/authRedirect';
 import { completeSignupTracking } from '@/lib/landingAnalytics';
 
@@ -26,7 +27,11 @@ export default function SignupCompletePage({ method }: { method: 'google' | 'ema
   useEffect(() => {
     if (callbackFailed || session.isPending || session.error || !userId || !verificationReady) return;
     completeSignupTracking(method);
-    navigate(next, { replace: true });
+    if (new URL(next, window.location.origin).pathname === OAUTH_AUTHORIZE_PATH) {
+      window.location.replace(next);
+    } else {
+      void navigate(next, { replace: true });
+    }
   }, [callbackFailed, session.isPending, session.error, userId, verificationReady, method, navigate, next]);
 
   if (callbackFailed || (!session.isPending && (session.error || !userId || !verificationReady))) {

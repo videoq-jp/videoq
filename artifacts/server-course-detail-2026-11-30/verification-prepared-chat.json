@@ -1,0 +1,45 @@
+{
+  "source": "7dfbc6d4d88bd5b38422888eb04bbb39a9099a30",
+  "scope": "Prepared original course chat initial frame/greeting/composer with interaction-only deferred full chat, owner history and exactly-once prepared Enter handoff; main detail route unconnected",
+  "checks": {
+    "integration": {
+      "files": 3,
+      "passed": 51
+    },
+    "coverage": {
+      "files": 194,
+      "passed": 2144,
+      "lines": 96.24,
+      "branches": 86.75
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Initial prepared owner chat DOM matches current original ChatPanel under test labels, attribute order normalized only",
+    "Original assistant bubble, message typography and composer structure shared rather than restyled",
+    "Prepared history click loads actual CourseChatIsland and original ChatPanel; protected course history requested once",
+    "Prepared Enter starts actual original ChatPanel stream once with expected question and course ID, then clears composer",
+    "Initial tab supplied once to original ChatPanel and members never start in owner history",
+    "Unmounted successful feedback patches original course cache and invalidates aggregates without private refetch, preserving existing cache contract"
+  ],
+  "notAcceptance": [
+    "Main course detail Server route and complete page placement remain unconnected",
+    "Returning stored conversation automatic restoration before interaction still needs integration",
+    "Initial DOM comparison uses test label translations, not immutable-main JA/EN full screen browser comparison",
+    "Actual browser focus/selection/IME/physical inputs, history/BFCache and final detail JS/Flight/CPU/transfer remain incomplete",
+    "No claim that standalone prepared module proves final browser JS reduction",
+    "Shared-course, video-detail and admin remain above final JS targets",
+    "Worker HTTP/1 pre-header cancellation remains existing TODO"
+  ]
+}

@@ -1,19 +1,21 @@
+import { trpcFailure, trpcMock } from '@test/trpc'
+import { chatHistoryItemFixture, courseListItemFixture, userFixture, videoFixture } from '@test/fixtures'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
-import HomePage from '../HomePage'
+import HomePage from '@/pages/HomePage'
 import { useI18nNavigate } from '@/lib/i18n'
 
 const mockUseVideoStatusCounts = vi.hoisted(() => vi.fn())
-const getAccount = vi.fn()
-const listVideos = vi.fn()
-const listCourses = vi.fn()
-const chatHistory = vi.fn()
+const getAccount = trpcMock('account.me')
+const listVideos = trpcMock('videos.list')
+const listCourses = trpcMock('courses.list')
+const chatHistory = trpcMock('chat.history')
 
 beforeEach(() => {
   globalThis.__setTrpcHandler('account.me', getAccount)
   globalThis.__setTrpcHandler('videos.list', listVideos)
   globalThis.__setTrpcHandler('courses.list', listCourses)
   globalThis.__setTrpcHandler('chat.history', chatHistory)
-  chatHistory.mockResolvedValue({ data: [{ id: 1 }], meta: { total: 1, limit: 1, offset: 0 } })
+  chatHistory.mockResolvedValue({ data: [chatHistoryItemFixture()], meta: { total: 1, limit: 1, offset: 0 } })
 })
 
 vi.mock('@/hooks/useVideoStats', () => ({
@@ -23,25 +25,23 @@ vi.mock('@/hooks/useVideoStats', () => ({
 let mockNavigate: ReturnType<typeof vi.fn>
 
 const mockVideos = [
-  { id: 1, title: 'Video 1', status: 'completed', file: 'v1.mp4', uploaded_at: '2024-01-03T00:00:00Z' },
-  { id: 2, title: 'Video 2', status: 'pending', file: 'v2.mp4', uploaded_at: '2024-01-02T00:00:00Z' },
-  { id: 3, title: 'Video 3', status: 'processing', file: 'v3.mp4', uploaded_at: '2024-01-01T00:00:00Z' },
-  { id: 4, title: 'Video 4', status: 'indexing', file: 'v4.mp4', uploaded_at: '2024-01-04T00:00:00Z' },
-  { id: 5, title: 'Video 5', status: 'error', file: 'v5.mp4', uploaded_at: '2024-01-05T00:00:00Z' },
+  videoFixture({ id: 1, title: 'Video 1', status: 'completed', file: 'v1.mp4', uploaded_at: '2024-01-03T00:00:00Z' }),
+  videoFixture({ id: 2, title: 'Video 2', status: 'pending', file: 'v2.mp4', uploaded_at: '2024-01-02T00:00:00Z' }),
+  videoFixture({ id: 3, title: 'Video 3', status: 'processing', file: 'v3.mp4', uploaded_at: '2024-01-01T00:00:00Z' }),
+  videoFixture({ id: 4, title: 'Video 4', status: 'indexing', file: 'v4.mp4', uploaded_at: '2024-01-04T00:00:00Z' }),
+  videoFixture({ id: 5, title: 'Video 5', status: 'error', file: 'v5.mp4', uploaded_at: '2024-01-05T00:00:00Z' }),
 ]
 
 const mockCourses = [
-  { id: 1, name: 'Course 1', video_count: 2, access_role: 'owner' },
-  { id: 2, name: 'Course 2', video_count: 3, access_role: 'owner' },
+  courseListItemFixture({ id: 1, name: 'Course 1', video_count: 2, access_role: 'owner' }),
+  courseListItemFixture({ id: 2, name: 'Course 2', video_count: 3, access_role: 'owner' }),
 ]
 
 describe('HomePage - authenticated', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockNavigate = useI18nNavigate() as ReturnType<typeof vi.fn>
-    getAccount.mockResolvedValue({
-      id: 1,
-      username: 'testuser',
+    getAccount.mockResolvedValue(userFixture({
       used_storage_bytes: 2.5 * 1024 ** 3,
       storage_limit_bytes: 10 * 1024 ** 3,
       used_processing_seconds: 65 * 60,
@@ -49,7 +49,7 @@ describe('HomePage - authenticated', () => {
       used_ai_answers: 12,
       ai_answers_limit: 100,
       is_over_quota: false,
-    })
+    }))
     listVideos.mockResolvedValue({
       data: mockVideos,
       meta: { total: mockVideos.length, limit: 24, offset: 0 },
@@ -236,7 +236,7 @@ describe('HomePage - getting started guide', () => {
     vi.clearAllMocks()
     window.localStorage.clear()
     mockNavigate = useI18nNavigate() as ReturnType<typeof vi.fn>
-    getAccount.mockResolvedValue({ id: 'u1', username: 'newcomer', used_ai_answers: 0 })
+    getAccount.mockResolvedValue(userFixture({ id: 'u1', username: 'newcomer', used_ai_answers: 0 }))
     listVideos.mockResolvedValue({ data: [], meta: { total: 0, limit: 5, offset: 0 } })
     listCourses.mockResolvedValue({ data: [], meta: { total: 0, limit: 1, offset: 0 } })
     mockUseVideoStatusCounts.mockReturnValue({ stats: emptyStats, isLoading: false, error: null })
@@ -324,7 +324,7 @@ describe('HomePage - getting started guide', () => {
 describe('HomePage - Data Loading', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    getAccount.mockResolvedValue({ id: 1, username: 'testuser' })
+    getAccount.mockResolvedValue(userFixture())
     listVideos.mockResolvedValue({
       data: mockVideos,
       meta: { total: mockVideos.length, limit: 24, offset: 0 },
@@ -358,6 +358,49 @@ describe('HomePage - Data Loading', () => {
     view.rerender(<HomePage />)
     await screen.findByText('home.welcome.greeting {"username":"testuser"}')
     expect(screen.queryByText('landing.title')).not.toBeInTheDocument()
+  })
+
+  describe('signed-in hint from the Worker', () => {
+    const landingHeading = () => screen.queryByRole('heading', { level: 1, name: /landing\.title.*landing\.titleAccent/ })
+    afterEach(() => { delete document.documentElement.dataset.signedIn })
+
+    it('shows the dashboard skeleton, not the landing page, while the session is checked', () => {
+      document.documentElement.dataset.signedIn = '1'
+      globalThis.__setMockAuthSession(null, true)
+      render(<HomePage />)
+      expect(landingHeading()).not.toBeInTheDocument()
+      expect(screen.getByText('home.actions.library.title')).toBeInTheDocument()
+      // The hint carries no identity, so the skeleton greets without a username.
+      expect(screen.getByText('home.welcome.greeting {}')).toBeInTheDocument()
+    })
+
+    it('falls back to the landing page and drops the hint when the check ends without a session', async () => {
+      document.documentElement.dataset.signedIn = '1'
+      globalThis.__setMockAuthSession(null, true)
+      const view = render(<HomePage />)
+      expect(landingHeading()).not.toBeInTheDocument()
+
+      globalThis.__setMockAuthSession(null, false)
+      view.rerender(<HomePage />)
+      expect(await screen.findByRole('heading', { level: 1, name: /landing\.title.*landing\.titleAccent/ })).toBeInTheDocument()
+      expect(document.documentElement.dataset.signedIn).toBeUndefined()
+    })
+
+    it('does nothing without the hint', () => {
+      globalThis.__setMockAuthSession(null, true)
+      render(<HomePage />)
+      expect(landingHeading()).toBeInTheDocument()
+    })
+
+    it('shows the dashboard once the session resolves, and drops the hint', async () => {
+      document.documentElement.dataset.signedIn = '1'
+      globalThis.__setMockAuthSession(null, true)
+      const view = render(<HomePage />)
+      globalThis.__setMockAuthSession({ user: { id: '1', name: 'testuser' } })
+      view.rerender(<HomePage />)
+      await screen.findByText('home.welcome.greeting {"username":"testuser"}')
+      expect(document.documentElement.dataset.signedIn).toBeUndefined()
+    })
   })
 
   it('keeps actions, usage and loaded videos available while courses are pending', async () => {
@@ -412,7 +455,7 @@ describe('HomePage - unauthenticated', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     ;(globalThis as any).__setMockAuthSession?.(null)
-    getAccount.mockResolvedValue(null)
+    getAccount.mockImplementation(() => trpcFailure('UNAUTHORIZED'))
   })
 
   afterEach(() => {

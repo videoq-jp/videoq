@@ -1,0 +1,11 @@
+{
+  "probe": null,
+  "text": "Failed to load the shared course\n\nBack to home",
+  "errors": [
+    {
+      "name": "AbortError",
+      "message": "signal is aborted without reason",
+      "stack": "AbortError: signal is aborted without reason\n    at Oe (http://videoq-fidelity.localhost:52245/assets/router-ADcY2bWD.js:1:26504)\n    at Object.U [as revalidate] (http://videoq-fidelity.localhost:52245/assets/router-ADcY2bWD.js:1:26207)\n    at http://videoq-fidelity.localhost:52245/assets/router-ADcY2bWD.js:1:74480\n    at http://videoq-fidelity.localhost:52245/assets/SharedCourseControls-BXYIze8N.js:1:1800\n    at i (http://videoq-fidelity.localhost:52245/assets/SharedCourseControls-BXYIze8N.js:1:2572)"
+    }
+  ]
+}

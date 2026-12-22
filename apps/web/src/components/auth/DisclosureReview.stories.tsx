@@ -4,8 +4,8 @@ import { expect } from 'storybook/test';
 import { OnpremUserProvisioning } from './OnpremUserProvisioning';
 import { ConnectedAppCard } from './ConnectedAppCard';
 import { TrialIntroduction } from '@/pages/TryPage';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { success, trpcMutation } from '../../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { success, trpcMutation } from '@mocks/network';
 
 function DisclosureReview() {
   const { i18n } = useTranslation();
@@ -26,6 +26,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Keyboard: Story = {
   async play({ canvasElement, userEvent }) {
+    // eslint-disable-next-line no-restricted-syntax -- <summary> has no role in the accessibility tree testing-library reads; focus, size and open state are checked on it
     const summaries = [...canvasElement.querySelectorAll('summary')];
     await expect(summaries).toHaveLength(3);
     for (const summary of summaries) {

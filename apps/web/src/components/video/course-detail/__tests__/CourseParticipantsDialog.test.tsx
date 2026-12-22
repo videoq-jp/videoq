@@ -1,26 +1,23 @@
+import { trpcMock, type TrpcOutput } from '@test/trpc'
+import { invitation } from '@fixtures/courseParticipants'
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc';
 import { trackLandingEvent } from '@/lib/landingAnalytics';
-import { CourseParticipantsDialog } from '../CourseParticipantsDialog';
+import { CourseParticipantsDialog } from '@/components/video/course-detail/CourseParticipantsDialog';
 
 vi.mock('@/lib/landingAnalytics', () => ({ trackLandingEvent: vi.fn() }));
 
-const getParticipants = vi.fn();
-const inviteMembers = vi.fn();
-const removeMember = vi.fn();
-const resendInvitation = vi.fn();
-const revokeInvitation = vi.fn();
+const getParticipants = trpcMock('courseMemberships.participants');
+const inviteMembers = trpcMock('courseMemberships.invite');
+const removeMember = trpcMock('courseMemberships.removeMember');
+const resendInvitation = trpcMock('courseMemberships.resend');
+const revokeInvitation = trpcMock('courseMemberships.revoke');
 
-const pendingInvitation = (id: number, email: string) => ({
-  id,
-  email,
-  status: 'pending',
-  delivery_status: 'sent',
+const pendingInvitation = (id: number, email: string) => invitation(id, email, {
   expires_at: '2026-08-29T00:00:00.000Z',
   created_at: '2026-08-22T00:00:00.000Z',
   last_sent_at: '2026-08-22T00:00:00.000Z',
-  send_attempts: 1,
 });
 
 describe('CourseParticipantsDialog', () => {
@@ -32,18 +29,7 @@ describe('CourseParticipantsDialog', () => {
     globalThis.__setTrpcHandler('courseMemberships.resend', resendInvitation);
     globalThis.__setTrpcHandler('courseMemberships.revoke', revokeInvitation);
     getParticipants.mockResolvedValue({
-      invitations: [
-        {
-          id: 7,
-          email: 'pending@example.com',
-          status: 'pending',
-          delivery_status: 'sent',
-          expires_at: '2026-08-29T00:00:00.000Z',
-          created_at: '2026-08-22T00:00:00.000Z',
-          last_sent_at: '2026-08-22T00:00:00.000Z',
-          send_attempts: 1,
-        },
-      ],
+      invitations: [pendingInvitation(7, 'pending@example.com')],
       members: [
         {
           user_id: 'student-user',
@@ -56,6 +42,44 @@ describe('CourseParticipantsDialog', () => {
   });
 
   afterEach(() => vi.useRealTimers());
+
+  it('pauses reads and preserves the invitation draft until admission resumes', async () => {
+    const { rerender } = render(<CourseParticipantsDialog courseId={3} isOpen enabled={false} onOpenChange={vi.fn()} />);
+    expect(getParticipants).not.toHaveBeenCalled();
+    rerender(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    await screen.findByText('student@example.com');
+    const input = screen.getByLabelText('videos.courseMembers.emailLabel');
+    fireEvent.change(input, { target: { value: 'draft@example.com' } });
+    rerender(<CourseParticipantsDialog courseId={3} isOpen enabled={false} onOpenChange={vi.fn()} />);
+    expect(input).toBeDisabled();
+    expect(input).toHaveValue('draft@example.com');
+    rerender(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    expect(screen.getByLabelText('videos.courseMembers.emailLabel')).toHaveValue('draft@example.com');
+    expect(screen.getByLabelText('videos.courseMembers.emailLabel')).toBeEnabled();
+  });
+
+  it('rejects a member removal confirmed after admission is paused', async () => {
+    const { rerender } = render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    await screen.findByText('student@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'videos.courseMembers.remove' }));
+    const confirmation = await screen.findByRole('dialog', { name: /confirmations\.removeMember/ });
+    rerender(<CourseParticipantsDialog courseId={3} isOpen enabled={false} onOpenChange={vi.fn()} />);
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'videos.courseMembers.remove' }));
+    await waitFor(() => expect(confirmation).not.toBeInTheDocument());
+    expect(removeMember).not.toHaveBeenCalled();
+  });
+
+  it('rejects confirmation from an earlier course lifetime after returning to the same course', async () => {
+    const { rerender } = render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    await screen.findByText('student@example.com');
+    fireEvent.click(screen.getByRole('button', { name: 'videos.courseMembers.remove' }));
+    const confirmation = await screen.findByRole('dialog', { name: /confirmations\.removeMember/ });
+    rerender(<CourseParticipantsDialog courseId={4} isOpen onOpenChange={vi.fn()} />);
+    rerender(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'videos.courseMembers.remove' }));
+    await waitFor(() => expect(confirmation).not.toBeInTheDocument());
+    expect(removeMember).not.toHaveBeenCalled();
+  });
 
   it('renders the invitation textarea as a full-width block below its label', () => {
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
@@ -176,19 +200,23 @@ describe('CourseParticipantsDialog', () => {
   });
 
   it.each([
-    { action: 'resend' as const, handler: () => resendInvitation },
-    { action: 'revoke' as const, handler: () => revokeInvitation },
-  ])('shows a spinner on the invitation being $action-ed and not on the other rows', async ({ action, handler }) => {
+    {
+      action: 'resend' as const,
+      handler: () => resendInvitation,
+      hold: (release: (finish: () => void) => void) => resendInvitation.mockImplementation(() => new Promise(resolve => release(() => resolve({ delivery_status: 'sent' })))),
+    },
+    {
+      action: 'revoke' as const,
+      handler: () => revokeInvitation,
+      hold: (release: (finish: () => void) => void) => revokeInvitation.mockImplementation(() => new Promise(resolve => release(() => resolve({ success: true })))),
+    },
+  ])('shows a spinner on the invitation being $action-ed and not on the other rows', async ({ action, handler, hold }) => {
     getParticipants.mockResolvedValue({
       invitations: [pendingInvitation(7, 'first@example.com'), pendingInvitation(8, 'second@example.com')],
       members: [],
     });
     let resolveAction: () => void = () => {};
-    handler().mockImplementation(
-      () => new Promise((resolve) => {
-        resolveAction = () => resolve({});
-      }),
-    );
+    hold(finish => { resolveAction = finish; });
 
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
 
@@ -224,7 +252,7 @@ describe('CourseParticipantsDialog', () => {
     let resolveResend: () => void = () => {};
     resendInvitation.mockImplementation(
       () => new Promise((resolve) => {
-        resolveResend = () => resolve({});
+        resolveResend = () => resolve({ delivery_status: 'sent' });
       }),
     );
 
@@ -251,7 +279,7 @@ describe('CourseParticipantsDialog', () => {
     let resolveResend: () => void = () => {};
     resendInvitation.mockImplementation(
       () => new Promise((resolve) => {
-        resolveResend = () => resolve({});
+        resolveResend = () => resolve({ delivery_status: 'sent' });
       }),
     );
 
@@ -287,6 +315,7 @@ describe('CourseParticipantsDialog', () => {
     fireEvent.click(within(confirmDialog).getByRole('button', { name: 'videos.courseMembers.remove' }));
 
     const alert = await screen.findByRole('alert');
+    // eslint-disable-next-line no-restricted-syntax -- the dialog's scroll container has no role or name; the test measures where the alert sits relative to it
     const scrollArea = document.querySelector('.modal-dialog-scroll-area');
     expect(scrollArea).not.toBeNull();
     // Inside the scroll area the message sits above both lists, so acting on a
@@ -354,7 +383,23 @@ describe('CourseParticipantsDialog', () => {
     await waitFor(() => expect(revoke).toBeEnabled());
   });
 
+  const participantRemovals = {
+    revoke: {
+      confirm: async () => {},
+      gone: () => screen.queryByRole('button', { name: 'videos.courseMembers.revoke' }),
+      expected: (original: TrpcOutput<'courseMemberships.participants'>) => ({ invitations: [{ ...original.invitations[0], status: 'revoked' }, ...original.invitations.slice(1)], members: original.members }),
+    },
+    remove: {
+      confirm: async () => {
+        const confirmation = await screen.findByRole('dialog', { name: /confirmations\.removeMember/ });
+        fireEvent.click(within(confirmation).getByRole('button', { name: 'videos.courseMembers.remove' }));
+      },
+      gone: () => screen.queryByText('student@example.com'),
+      expected: (original: TrpcOutput<'courseMemberships.participants'>) => ({ invitations: original.invitations, members: [] }),
+    },
+  };
   it.each(['revoke', 'remove'] as const)('applies %s without reloading and ignores an older participant response', async (action) => {
+    const removal = participantRemovals[action];
     const { result } = renderHook(() => useQueryClient());
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
     await screen.findByText('pending@example.com');
@@ -370,23 +415,11 @@ describe('CourseParticipantsDialog', () => {
     revokeInvitation.mockResolvedValue({ success: true });
     removeMember.mockResolvedValue({ success: true });
     fireEvent.click(screen.getByRole('button', { name: `videos.courseMembers.${action}` }));
-    if (action === 'remove') {
-      const confirmation = await screen.findByRole('dialog', { name: /confirmations\.removeMember/ });
-      fireEvent.click(within(confirmation).getByRole('button', { name: 'videos.courseMembers.remove' }));
-    }
-    await waitFor(() => {
-      if (action === 'revoke') expect(screen.queryByRole('button', { name: 'videos.courseMembers.revoke' })).not.toBeInTheDocument();
-      else expect(screen.queryByText('student@example.com')).not.toBeInTheDocument();
-    });
+    await removal.confirm();
+    await waitFor(() => expect(removal.gone()).not.toBeInTheDocument());
     await act(async () => { finish(original); await loading; });
     const current = result.current.getQueryData(key)!;
-    if (action === 'revoke') {
-      expect(current.invitations[0]).toEqual({ ...original.invitations[0], status: 'revoked' });
-      expect(current.members).toEqual(original.members);
-    } else {
-      expect(current.members).toEqual([]);
-      expect(current.invitations).toEqual(original.invitations);
-    }
+    expect(current).toEqual(removal.expected(original));
     expect(getParticipants).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -410,7 +443,7 @@ describe('CourseParticipantsDialog', () => {
     return { ...view, onOpenChange };
   }
 
-  it.each(['sent', 'failed'])('stops polling when delivery becomes %s', async (deliveryStatus) => {
+  it.each(['sent', 'failed'] as const)('stops polling when delivery becomes %s', async (deliveryStatus) => {
     await startDeliveryPolling();
     getParticipants.mockResolvedValue({
       members: [],
@@ -446,10 +479,11 @@ describe('CourseParticipantsDialog', () => {
     expect(getParticipants).toHaveBeenCalledTimes(2);
   });
 
-  it.each(['hidden', 'unmounted'])('stops polling when the dialog is %s', async (state) => {
-    const { rerender, unmount, onOpenChange } = await startDeliveryPolling();
-    if (state === 'unmounted') unmount();
-    else rerender(<CourseParticipantsDialog courseId={3} isOpen={false} onOpenChange={onOpenChange} />);
+  it.each([
+    { state: 'hidden', stop: ({ rerender, onOpenChange }: Awaited<ReturnType<typeof startDeliveryPolling>>) => rerender(<CourseParticipantsDialog courseId={3} isOpen={false} onOpenChange={onOpenChange} />) },
+    { state: 'unmounted', stop: ({ unmount }: Awaited<ReturnType<typeof startDeliveryPolling>>) => unmount() },
+  ])('stops polling when the dialog is $state', async ({ stop }) => {
+    stop(await startDeliveryPolling());
     const reads = getParticipants.mock.calls.length;
     await act(() => vi.advanceTimersByTimeAsync(9000));
     expect(getParticipants).toHaveBeenCalledTimes(reads);
@@ -473,7 +507,7 @@ describe('CourseParticipantsDialog', () => {
   });
 
   it('removes the member only after the confirmation is accepted', async () => {
-    removeMember.mockResolvedValue({});
+    removeMember.mockResolvedValue({ success: true });
 
     render(<CourseParticipantsDialog courseId={3} isOpen onOpenChange={vi.fn()} />);
 
@@ -498,7 +532,7 @@ describe('CourseParticipantsDialog', () => {
     let resolveRemove: () => void = () => {};
     removeMember.mockImplementation(
       () => new Promise((resolve) => {
-        resolveRemove = () => resolve({});
+        resolveRemove = () => resolve({ success: true });
       }),
     );
 

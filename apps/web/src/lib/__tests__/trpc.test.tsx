@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
 import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import { TRPCClientError } from '@trpc/client';
-import { ApiError, getApiError } from '../api-error';
-import { createAppQueryClient } from '../queryClient';
-import { createAppTrpcClient } from '../trpc';
+import { ApiError, getApiError } from '@/lib/api-error';
+import { createAppQueryClient } from '@/lib/queryClient';
+import { createAppTrpcClient } from '@/lib/trpc';
 import i18n from '@/i18n/config';
 
 // Exercise our actual Provider and transport, without the suite's mock tRPC wrapper.

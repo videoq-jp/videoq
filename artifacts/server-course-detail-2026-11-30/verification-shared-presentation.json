@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "6df10ed6ca7cf9ab5066c38679af8a0d8d23379a",
+  "subsequentDocsOnlyMerge": "a952af64bf88b45b026ec54a269acefaa7409c78",
+  "docsOnlyDiffVerified": [
+    "artifacts/server-course-list-2026-11-30/ci-46310284439.json",
+    "docs/validation/server-course-list-2026-11-30.md"
+  ],
+  "status": "Original row and badge presentation extracted; Server detail route remains unconnected",
+  "checks": {
+    "courseDetailConsumerTests": {
+      "files": 1,
+      "passed": 47
+    },
+    "fullUnit": {
+      "files": 169,
+      "passed": 1855
+    },
+    "coverage": {
+      "statements": 92.98,
+      "branches": 85.54,
+      "functions": 90.99,
+      "lines": 95.48
+    },
+    "typecheck": "passed",
+    "changedSourceLint": "passed",
+    "fullApplicationAndRscBuild": "passed",
+    "existingRegressionBudgets": "all passed",
+    "existingDashboardLibraryCourseTargets": "all below unchanged 150000 B"
+  },
+  "covered": [
+    "Existing course detail selection, removal, member controls, pending operations and keyboard sorting tests retained",
+    "Row DND references and event handlers remain in the existing controller",
+    "Status label translation remains in the existing wrapper; badge colors, sizes and classes are shared with server-ready presentation",
+    "Common viewer header and detail server preparation included in the full suite"
+  ],
+  "browserExecuted": false,
+  "limitations": [
+    "No new detail Server route or controller integration yet.",
+    "No new detail JS/CPU reduction, physical touch/drag, scrolling or visual parity acceptance is claimed.",
+    "Current-source remote CI and Storybook acceptance remain pending; prior course-list CI does not certify these row changes.",
+    "Three heavier existing route targets remain unmet; regression caps were not relaxed."
+  ],
+  "logs": {
+    "tests": {
+      "sha256": "d8f2900f83684219b6d751d5eba10ec1f01944293a06abf00c0f48773fbf798e"
+    },
+    "coverage": {
+      "sha256": "545d4cffaee58ebbe2065e64ec057890f5ab23e7de6a050cfa383355435b280f"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "006884b5573b6516c1f10fbc8e6b87a47f0f92248c30bf5bda5f9744601eedfe"
+    },
+    "build": {
+      "sha256": "c72a4857f98543eb3b5fa1419c2f497f38c6b7e9cefb8d61478393da25692775"
+    },
+    "budget": {
+      "sha256": "fceb2e3d39da53a73465c16ef147e5378898add939a88bcd6ec6ce624b6066e8"
+    }
+  }
+}

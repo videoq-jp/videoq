@@ -292,7 +292,9 @@ The version-read/checksum behavior follows the [AWS GetObject reference](https:/
    and `videoq-terraform-deploy` managed policies before creating the independent state. Confirm the GitHub
    deployment role cannot write `videoq/prod/db-maintenance.tfstate` or its lock.
    Initialize `infra/db-maintenance/terraform` with the existing state bucket.
-   Plan using `../dist/terraform.tfvars.json`, review the saved plan, and apply it.
+   Plan using `../dist/terraform.tfvars.json`, review the saved plan, run the
+   [secret guard](../../docs/operations/terraform-secrets.md#enforcement) on it
+   (`--root infra/db-maintenance/terraform`), and apply it only if the guard passes.
    The new AWS schedule is disabled initially. No NAT gateway, VPC endpoint or
    Neon plan upgrade is created. Install the emitted worker permissions boundary
    on `videoq-worker-prod` with the operator session. It caps SSM to worker/app,

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { VideoUploadModal } from '../VideoUploadModal'
+import { VideoUploadModal } from '@/components/video/VideoUploadModal'
 import { useVideoUpload } from '@/hooks/useVideoUpload'
 
 vi.mock('@/hooks/useTags', () => ({
@@ -13,21 +13,29 @@ vi.mock('@/hooks/useVideoUpload', () => ({
   useVideoUpload: vi.fn(),
 }))
 
-vi.mock('../VideoUploadFormFields', () => ({
+vi.mock('@/components/video/VideoUploadFormFields', () => ({
   VideoUploadFormFields: (props: any) => (
     <div data-testid="file-fields" data-progress={props.progress}>file fields</div>
   ),
 }))
 
 describe('VideoUploadModal', () => {
-  const baseHook = {
-    file: null,
+  const baseHook: ReturnType<typeof useVideoUpload> = {
     title: '',
     description: '',
     youtubeUrl: '',
-    sourceMode: 'file' as const,
+    sourceMode: 'file',
     tagIds: [],
     isUploading: false,
+    transcriptionLanguage: 'auto',
+    setTranscriptionLanguage: vi.fn(),
+    isCompressing: false,
+    compressionPreset: '1080p',
+    compressionSupported: false,
+    compressedSizes: null,
+    setCompressionPreset: vi.fn(),
+    cancelCompression: vi.fn(),
+    progress: 0,
     error: null,
     errorParams: {},
     warning: null,
@@ -74,6 +82,17 @@ describe('VideoUploadModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps successful YouTube registration open when the description needs attention', async () => {
+    vi.useFakeTimers()
+    vi.mocked(useVideoUpload).mockReturnValue({ ...baseHook, sourceMode: 'youtube', progress: 100, success: true, warning: 'youtubeDescription:tooLarge' })
+    const onClose = vi.fn()
+    render(<VideoUploadModal isOpen onClose={onClose} />)
+    await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByText('youtubeDescription:tooLarge')).toBeInTheDocument()
+    expect(screen.getByRole<HTMLDialogElement>('dialog').open).toBe(true)
+  })
+
   it('keeps success open when auto close is disabled and permits manual close', async () => {
     vi.useFakeTimers()
     vi.mocked(useVideoUpload).mockReturnValue({ ...baseHook, progress: 100, success: true })
@@ -104,8 +123,8 @@ describe('VideoUploadModal', () => {
     const handleSubmit = vi.fn().mockRejectedValue(new Error('Upload failed'))
     vi.mocked(useVideoUpload).mockReturnValue({ ...baseHook, progress: 0, handleSubmit })
     const onClose = vi.fn()
-    const { container } = render(<VideoUploadModal isOpen onClose={onClose} />)
-    fireEvent.submit(container.querySelector('form')!)
+    render(<VideoUploadModal isOpen onClose={onClose} />)
+    fireEvent.submit(screen.getByRole('button', { name: 'videos.upload.compression.submit' }))
     await waitFor(() => expect(handleSubmit).toHaveBeenCalledTimes(1))
     expect(onClose).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
@@ -137,7 +156,7 @@ describe('VideoUploadModal', () => {
 
     expect(screen.getByLabelText(/videos\.upload\.youtubeUrlLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/videos\.upload\.titleLabel/)).toBeInTheDocument()
-    expect(screen.getByLabelText(/videos\.upload\.descriptionLabel/)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/videos\.upload\.descriptionLabel/)).not.toBeInTheDocument()
   })
 
   it('renders upload warning in youtube mode', async () => {

@@ -8,10 +8,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { API_URL, apiClient } from './api';
 import { appQueryClient } from './queryClient';
 import { createAppTrpcClient, trpc } from './trpc';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { integrationApiKeys, emptyTagPage, tagPage } from '../../.storybook/fixtures/api';
-import { englishTags, longTag } from '../../.storybook/fixtures/tags';
-import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { integrationApiKeys, emptyTagPage, tagPage } from '@fixtures/api';
+import { englishTags, longTag } from '@fixtures/tags';
+import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '@mocks/network';
 
 const listInput = { limit: 100, offset: 0 };
 const createdTag = { ...tagPage.data[0], id: 99, name: '追加したタグ' };
@@ -20,7 +20,7 @@ const createdTag = { ...tagPage.data[0], id: 99, name: '追加したタグ' };
 function ApiExample() {
   const { i18n } = useTranslation();
   const en = i18n.language === 'en';
-  const { user, isLoading } = useAuth();
+  const auth = useAuth();
   const client = useQueryClient();
   const tags = useQuery(trpc.tags.list.queryOptions(listInput));
   const keys = useQuery(trpc.account.integrationApiKeys.queryOptions());
@@ -37,28 +37,29 @@ function ApiExample() {
     <main className="mx-auto max-w-xl space-y-5 rounded-xl border border-gray-200 bg-white p-5 text-gray-900">
       <h1 className="text-xl font-bold">{en ? 'Learning workspace' : '学習ワークスペース'}</h1>
       <section aria-label={en ? 'Account' : 'アカウント'} className="break-words">
-        {isLoading ? <p role="status">{en ? 'Checking account…' : 'アカウントを確認中…'}</p>
-          : user ? <p>{user.username} · {user.is_admin ? (en ? 'Administrator' : '管理者') : (en ? 'Member' : '一般ユーザー')}</p>
-            : <p>{en ? 'Signed out' : '未ログイン'}</p>}
+        {auth.status === 'loading' ? <p role="status">{en ? 'Checking account…' : 'アカウントを確認中…'}</p>
+          : auth.status === 'authenticated' ? <p>{auth.user.username} · {auth.user.is_admin ? (en ? 'Administrator' : '管理者') : (en ? 'Member' : '一般ユーザー')}</p>
+            : auth.status === 'unavailable' ? <p role="alert">{en ? 'Account unavailable' : 'アカウントを読み込めません'}</p>
+              : <p>{en ? 'Signed out' : '未ログイン'}</p>}
       </section>
       <section aria-label={en ? 'Tags' : 'タグ'} className="space-y-2">
         <h2 className="font-semibold">{en ? 'Tags' : 'タグ'}</h2>
         {tags.isPending ? <p role="status">{en ? 'Loading tags…' : 'タグを読み込み中…'}</p>
-          : tags.error ? <p role="alert" className="text-red-700">{tags.error.message}</p>
+          : tags.error ? <p role="alert" className="text-red-900">{tags.error.message}</p>
             : tags.data.data.length ? <ul className="space-y-1 break-words">{tags.data.data.map((tag) => <li key={tag.id}>{tag.name}</li>)}</ul>
               : <p>{en ? 'No tags yet' : 'タグはまだありません'}</p>}
       </section>
       <section aria-label={en ? 'Integrations' : '連携'} className="space-y-2">
         <h2 className="font-semibold">{en ? 'Integrations' : '連携'}</h2>
         {keys.isPending ? <p role="status">{en ? 'Loading integrations…' : '連携を読み込み中…'}</p>
-          : keys.error ? <p role="alert" className="text-red-700">{keys.error.message}</p>
+          : keys.error ? <p role="alert" className="text-red-900">{keys.error.message}</p>
             : keys.data.length ? <ul className="break-words">{keys.data.map((key) => <li key={key.id}>{key.name}</li>)}</ul>
               : <p>{en ? 'No integrations yet' : '連携はまだありません'}</p>}
       </section>
-      {create.error && <p role="alert" className="text-red-700">{create.error.message}</p>}
+      {create.error && <p role="alert" className="text-red-900">{create.error.message}</p>}
       <div className="flex flex-wrap gap-2">
         <Button disabled={waiting} onClick={() => { void tags.refetch(); void keys.refetch(); }}>{en ? 'Refresh' : '再読み込み'}</Button>
-        <Button disabled={waiting || !user} onClick={() => create.mutate({ name: createdTag.name, color: 'blue' })}>{en ? 'Add tag' : 'タグを追加'}</Button>
+        <Button disabled={waiting || auth.status !== 'authenticated'} onClick={() => create.mutate({ name: createdTag.name, color: 'blue' })}>{en ? 'Add tag' : 'タグを追加'}</Button>
       </div>
     </main>
   );

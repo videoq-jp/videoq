@@ -49,7 +49,7 @@ assert "transcript" not in source
 snapshot = {key: source[key] for key in ["videoId", "userId", "fileKey", "sourceRevision"]}
 assert call_internal_api("transcription/begin", {**snapshot, "expectedStatus": "pending"}) == {"accepted": True}
 for transcript in ["署名付き字幕 🌸", "duplicate must not overwrite"]:
-    assert call_internal_api("transcription/finish", {**snapshot, "transcript": transcript, "errorCode": None}) == {"status": "indexing"}
+    assert call_internal_api("transcription/finish", {**snapshot, "transcript": transcript, "errorCode": None}) == {"status": "indexing", "automaticRetryPending": True}
 
 scene_source = call_internal_api("scene-index/source", {"videoId": 1})["source"]
 assert scene_source["transcript"] == "署名付き字幕 🌸"

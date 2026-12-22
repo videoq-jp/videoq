@@ -1,0 +1,28 @@
+{
+  "source": "a20703c69d2f669970c83841913bd99c00c879de",
+  "checks": {
+    "focused": {
+      "files": 2,
+      "passed": 34
+    },
+    "coverage": {
+      "files": 173,
+      "passed": 1920,
+      "lines": 95.57,
+      "branches": 85.93
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed, unchanged"
+  },
+  "scope": "Prepared-media selection controller; main course detail Server route remains unconnected. No browser fidelity or execution acceptance."
+}

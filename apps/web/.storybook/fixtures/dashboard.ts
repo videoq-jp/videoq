@@ -15,7 +15,10 @@ export const manyDays: ChatAnalytics['time_series'] = Array.from({ length: 90 },
   count: (index * 7) % 23,
 }));
 
-export const feedback: ChatAnalytics['feedback'] = { good: 24, bad: 6, none: 10 };
+export const feedback: ChatAnalytics['feedback'] = {
+  good: 24, bad: 6, none: 10,
+  bad_reasons: { wrong_evidence: 2, not_answered: 1, incorrect: 2, other: 0, unspecified: 1 },
+};
 
 export const analytics: ChatAnalytics = {
   summary: {
@@ -29,5 +32,5 @@ export const analytics: ChatAnalytics = {
 export const emptyAnalytics: ChatAnalytics = {
   summary: { total_questions: 0, date_range: { first: null, last: null } },
   time_series: [],
-  feedback: { good: 0, bad: 0, none: 0 },
+  feedback: { good: 0, bad: 0, none: 0, bad_reasons: { wrong_evidence: 0, not_answered: 0, incorrect: 0, other: 0, unspecified: 0 } },
 };

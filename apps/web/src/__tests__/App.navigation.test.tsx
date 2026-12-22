@@ -1,12 +1,14 @@
+import { page, userFixture } from '@test/fixtures';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 import App from '@/App';
 import i18n from '@/i18n/config';
 import { trpc } from '@/lib/trpc';
+import { pendingResponse, trpcFailure, trpcMock } from '@test/trpc';
 
 // Exercise the real router, translated links, and persistent layout together.
-vi.unmock('react-router-dom');
+vi.unmock('react-router');
 vi.unmock('react-i18next');
 vi.unmock('@/lib/i18n');
 vi.unmock('@/components/layout/AppNav');
@@ -34,11 +36,11 @@ vi.mock('@/pages/LegalPage', async (importOriginal) => {
   };
 });
 
-const profile = { id: '1', username: 'testuser', is_admin: false };
-const emptyPage = { data: [], meta: { total: 0, limit: 24, offset: 0 } };
-const getAccount = vi.fn();
-const listVideos = vi.fn();
-const listCourses = vi.fn();
+const profile = userFixture({ is_admin: false });
+const emptyPage = page([]);
+const getAccount = trpcMock('account.me');
+const listVideos = trpcMock('videos.list');
+const listCourses = trpcMock('courses.list');
 
 beforeAll(async () => {
   // Only HomeDashboard's module delay is under test. Prepare other modules before
@@ -112,6 +114,16 @@ it.each(['/', '/en/'])('renders the landing page immediately while the session i
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
 });
 
+// Observe React's click handling before cancelling the browser default action.
+// JSDOM cannot follow a real document navigation.
+function expectsNativeDocument(link: HTMLElement) {
+  let prevented = true;
+  const observe = (event: MouseEvent) => { prevented = event.defaultPrevented; event.preventDefault(); };
+  document.addEventListener('click', observe, { once: true });
+  fireEvent.click(link);
+  expect(prevented).toBe(false);
+}
+
 it('keeps the same layout and intercepts navigation while the dashboard module loads', async () => {
   renderApp();
   await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
@@ -141,9 +153,12 @@ it('keeps the same layout and intercepts navigation while the dashboard module l
 it.each(['account', 'videos', 'courses'] as const)(
   'keeps navigation usable while %s data is pending, then preserves the open menu',
   async (resource) => {
-    const handler = { account: getAccount, videos: listVideos, courses: listCourses }[resource];
-    let finish!: (value: unknown) => void;
-    handler.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    // Each resource answers with its own fixture once the test releases it.
+    let finish!: () => void;
+    const release = <T,>(value: T) => new Promise<T>((resolve) => { finish = () => resolve(value); });
+    const handler = resource === 'account' ? getAccount.mockReturnValue(release(profile))
+      : resource === 'videos' ? listVideos.mockReturnValue(release(emptyPage))
+        : listCourses.mockReturnValue(release(emptyPage));
     renderApp('/');
     await waitFor(() => expect(handler).toHaveBeenCalled());
     const nav = primaryNav();
@@ -153,7 +168,7 @@ it.each(['account', 'videos', 'courses'] as const)(
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
-    await act(async () => { finish(resource === 'account' ? profile : emptyPage); });
+    await act(async () => { finish(); });
     await screen.findByRole('heading', { name: i18n.t('home.welcome.greeting', { username: profile.username }), level: 1 });
     expect(primaryNav()).toBe(nav);
     expect(screen.getByRole('contentinfo')).toBe(footer);
@@ -171,7 +186,6 @@ it.each(['ja', 'en'] as const)('preserves the layout across standard pages and h
     ['navigation.home', '/', 'home.welcome.greeting'],
     ['navigation.videoLibrary', '/videos', 'videos.list.title'],
     ['navigation.coursesNav', '/videos/courses', 'videos.courses.title'],
-    ['navigation.pricing', '/pricing', 'pricing.title'],
   ]) {
     const link = within(nav).getByRole('link', { name: i18n.t(label) });
     expect(fireEvent.click(link)).toBe(false);
@@ -182,6 +196,10 @@ it.each(['ja', 'en'] as const)('preserves the layout across standard pages and h
     expect(screen.getByRole('contentinfo')).toBe(footer);
     expect(screen.getAllByRole('main')).toHaveLength(1);
   }
+  const pricing = within(nav).getByRole('link', { name: i18n.t('navigation.pricing') });
+  expect(pricing).toHaveAttribute('href', locale === 'en' ? '/en/pricing' : '/pricing');
+  expectsNativeDocument(pricing);
+  expect(window.location.pathname).toBe(locale === 'en' ? '/en/videos/courses' : '/videos/courses');
 });
 
 it.each([
@@ -202,8 +220,9 @@ it('keeps navigation available after an API failure and allows leaving the page'
   renderApp('/videos');
   await screen.findByText('Network error');
   const nav = primaryNav();
-  expect(fireEvent.click(within(nav).getByRole('link', { name: i18n.t('navigation.pricing') }))).toBe(false);
-  await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
+  const pricing = within(nav).getByRole('link', { name: i18n.t('navigation.pricing') });
+  expect(pricing).toHaveAttribute('href', '/pricing');
+  expectsNativeDocument(pricing);
   expect(primaryNav()).toBe(nav);
 });
 
@@ -218,31 +237,26 @@ it('keeps the search input mounted and focused when query parameters change', as
   expect(input).toHaveValue('matrix');
 });
 
-it.each([
-  ['/VIDEOS/7/', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-  ['/%65n/videos/7', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-  ['/ja/videos/7', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-  ['/%6Aa/videos/7', 'videos.get', 'navigation.videoLibrary', 'common.messages.videoNotFound'],
-])('uses the matched page’s viewer layout at %s', async (path, procedure, activeLabel, message) => {
-  globalThis.__setTrpcHandler(procedure, () => null);
+it.each(['/VIDEOS/7/', '/%65n/videos/7', '/ja/videos/7', '/%6Aa/videos/7'])('uses the matched page’s viewer layout at %s', async (path) => {
+  globalThis.__setTrpcHandler('videos.get', () => trpcFailure('NOT_FOUND'));
   renderApp(path);
-  await screen.findByText(i18n.t(message));
+  await screen.findByRole('link', { name: i18n.t('common.actions.backToList') });
   expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
 });
 
 it.each(['/en/%76ideos/courses/7', '/e%6e/videos/courses/7'])(
   'uses the full-screen course viewer without the app navigation at %s', async path => {
-    globalThis.__setTrpcHandler('courses.get', () => null);
+    globalThis.__setTrpcHandler('courses.get', () => trpcFailure('NOT_FOUND'));
     renderApp(path);
-    await screen.findByText(i18n.t('common.messages.courseNotFound'));
+    await screen.findByRole('link', { name: i18n.t('common.actions.backToList') });
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
   },
 );
 
 it('keeps the app navigation out of a pending course viewer', async () => {
-  const load = vi.fn(() => new Promise(() => {}));
+  const load = vi.fn(() => pendingResponse<never>());
   globalThis.__setTrpcHandler('courses.get', load);
   renderApp('/videos/courses/7');
   await waitFor(() => expect(load).toHaveBeenCalled());
@@ -253,11 +267,11 @@ it('keeps the app navigation out of a pending course viewer', async () => {
 });
 
 it('normalizes the matched locale without decoding the remaining path or losing query and hash', async () => {
-  const getVideo = vi.fn(() => null);
+  const getVideo = vi.fn(() => trpcFailure('NOT_FOUND'));
   globalThis.__setTrpcHandler('videos.get', getVideo);
   const historyLength = window.history.length;
   renderApp('/%65%6e/%76ideos/%37?t=12&next=%2Fvideos#transcript');
-  await screen.findAllByText(i18n.t('common.messages.videoNotFound'));
+  await screen.findByRole('link', { name: i18n.t('common.actions.backToList') });
   expect(window.location.pathname).toBe('/en/%76ideos/%37');
   expect(window.location.search).toBe('?t=12&next=%2Fvideos');
   expect(window.location.hash).toBe('#transcript');
@@ -283,7 +297,7 @@ it('keeps app navigation out of a pending video viewer', async () => {
   const cache = renderHook(() => useQueryClient());
   await cache.result.current.ensureQueryData(trpc.account.me.queryOptions());
   cache.unmount();
-  const load = vi.fn(() => new Promise(() => {}));
+  const load = vi.fn(() => pendingResponse<never>());
   globalThis.__setTrpcHandler('videos.get', load);
   renderApp('/videos/7');
   await waitFor(() => expect(load).toHaveBeenCalled());
@@ -296,6 +310,7 @@ it.each(['/no-such-page', '/en/no/such/page'])('shows the 404 page at %s without
   renderApp(path);
   expect(await screen.findByRole('heading', { level: 1, name: i18n.t('notFound.title') })).toBeInTheDocument();
   expect(window.location.pathname).toBe(path);
+  // eslint-disable-next-line no-restricted-syntax -- <meta> lives in <head> and is not in the accessibility tree
   expect(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? 'noindex, nofollow').toContain('noindex');
 });
 
@@ -327,11 +342,22 @@ it('keeps one authentication layout across login and signup', async () => {
 
 it('opens the no-signup demo for signed-out visitors with its own page title', async () => {
   globalThis.__setMockAuthSession(null);
-  globalThis.__setTrpcHandler('courses.shared', () => ({ id: 1, name: 'Sample course', description: '', videos: [] }));
+  globalThis.__setTrpcHandler('courses.shared', () => ({ id: 1, name: 'Sample course', description: '', display_order: 0, created_at: '2026-09-01T09:00:00Z', video_count: 0, videos: [] }));
   renderApp('/try');
   await screen.findByText(i18n.t('tryDemo.intro'));
   expect(window.location.pathname).toBe('/try');
   expect(document.title).toBe(i18n.t('tryDemo.title'));
+});
+
+it('opens a public course for signed-out visitors without community Q&A (#2178)', async () => {
+  globalThis.__setMockAuthSession(null);
+  const shared = vi.fn(() => ({ id: 1, name: 'Public course', description: '', display_order: 0, created_at: '2026-09-01T09:00:00Z', video_count: 0, videos: [] }));
+  globalThis.__setTrpcHandler('courses.shared', shared);
+  renderApp('/c/intro-ai');
+  await screen.findByText(i18n.t('publicCourse.notice.questions'));
+  expect(window.location.pathname).toBe('/c/intro-ai');
+  await waitFor(() => expect(shared).toHaveBeenCalledWith({ slug: 'public:intro-ai' }));
+  expect(screen.queryByRole('tab', { name: i18n.t('videos.shared.tabs.qa') })).not.toBeInTheDocument();
 });
 
 it('contains a page render error inside the layout and recovers on navigation', async () => {
@@ -351,4 +377,13 @@ it('contains a page render error inside the layout and recovers on navigation', 
   } finally {
     errorLog.mockRestore();
   }
+});
+
+
+it('leaves the app through a native public home link for a known anonymous session', async () => {
+  globalThis.__setMockAuthSession(null);
+  renderApp('/pricing');
+  await screen.findByRole('heading', { name: i18n.t('pricing.title'), level: 1 });
+  expectsNativeDocument(homeLink());
+  expect(window.location.pathname).toBe('/pricing');
 });

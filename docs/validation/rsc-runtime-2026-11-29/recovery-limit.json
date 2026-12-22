@@ -1,0 +1,190 @@
+{
+  "browser": {
+    "release": "synthetic-a",
+    "recovery": {
+      "version": "4c96b6b9",
+      "time": 1795950775762,
+      "attempts": 2
+    },
+    "notice": "The application could not finish loading. Reload page"
+  },
+  "server": {
+    "mode": "broken",
+    "versions": {
+      "a": "4c96b6b9",
+      "b": "c779bd9d"
+    },
+    "requests": [
+      {
+        "path": "/en/login",
+        "release": "a",
+        "status": 200
+      },
+      {
+        "path": "/assets/legacy-route-CQMAM3JU.css",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/router-DX9A6ICa.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/react-Dxkl_UGa.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/rolldown-runtime-XKyaHtl9.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/legacy-route-BA_bIAgm.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-CIj9OSlS.js",
+        "release": "b",
+        "status": 404
+      },
+      {
+        "path": "/assets/i18n-DD69LRPP.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/config-Bhv2EmFv.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/utility-link-DgU5gZ8Y.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/dist-CaVbtayB.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/favicon.ico",
+        "release": "a",
+        "status": 404
+      },
+      {
+        "path": "/assets/cn-C12MI75N.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/query-CGzVcuRu.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/trpc-CHSjQyue.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/auth-client-DCWJavDe.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/apiConfig-91jwmUBU.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/schemas-DDv1cIf9.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/useQuery-DpDk4BIk.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/dist-D9nq7CIk.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/landingAnalytics-B4ePkVn1.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/LoadingSpinner-BRvtXaIb.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/progress-indicator-D7GMEgdI.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/notification-banner-DyosqcwK.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/MessageAlert-Bh56O43x.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/button-BbxdGKe9.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/createLucideIcon-C1q_kmvW.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/arrow-down-fd292A3V.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/arrow-right-nd2xHOcm.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/entry.rsc-Wh3MdXOy.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/root-DD08dgRi.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/assets/sparkles-DeDVVMRE.js",
+        "release": "b",
+        "status": 200
+      },
+      {
+        "path": "/en/login",
+        "release": "a",
+        "status": 200
+      },
+      {
+        "path": "/assets/index-CIj9OSlS.js",
+        "release": "b",
+        "status": 404
+      }
+    ]
+  }
+}

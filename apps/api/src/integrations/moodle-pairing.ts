@@ -1,6 +1,6 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import { createMoodlePairingService } from '../features/lms/pairing-service';
 import { ltiConfig, ltiMaterialsEnabled } from '../features/lti/config';
-import { digest, randomSecret } from '../features/lti/store';
 import { createMoodlePairingRepository } from '../persistence/factory';
 import { armMaintenance } from '../lib/task-scheduler';
 import { presignR2Put } from './media';
@@ -10,8 +10,8 @@ export function moodlePairingService(env: Bindings) {
   // Keep repository creation lazy: rejected commands must not touch persistence.
   return createMoodlePairingService({
     repository: {
-      issue: async input => (await createMoodlePairingRepository(env)).issue(input),
-      exchange: async (input, hash, receipt) => (await createMoodlePairingRepository(env)).exchange(input, hash, receipt),
+      issue: async input => (await createMoodlePairingRepository(env, ltiMaterialsEnabled(env))).issue(input),
+      exchange: async (input, hash, receipt) => (await createMoodlePairingRepository(env, ltiMaterialsEnabled(env))).exchange(input, hash, receipt),
     },
     get mode() { return ltiMaterialsEnabled(env) ? 'materials' : 'legacy'; },
     now: Date.now, randomSecret, digest,

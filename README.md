@@ -33,7 +33,7 @@ See how students check cited lecture scenes and ask questions, then follow the i
 
 ## Quick Start
 
-Choose the environment you want to run:
+Choose the environment you want to run. On-prem evaluation and use are subject to the [LICENSE](LICENSE).
 
 | Goal | Start here |
 |---|---|
@@ -96,10 +96,12 @@ runtime and private backing services described below.
 | Web API | Hono + tRPC, Zod, Drizzle ORM → Cloudflare Workers |
 | Authentication | Better Auth cookie sessions, API keys, OAuth provider; optional Google sign-in |
 | Async jobs | Python worker → Amazon SQS / AWS Lambda |
-| Database | Neon PostgreSQL + pgvector through Hyperdrive (local: PostgreSQL 17 + pgvector) |
+| Database | Cloud production: Cloudflare D1 + Vectorize (local and on-prem: PostgreSQL 17 + pgvector) |
 | Object storage | Cloudflare R2 (local: Garage) |
 | Edge state | Durable Objects (rate limits, task recovery scheduling, and chat execution) |
 | External services | Workers AI (cloud) / OpenAI-compatible on-premises AI, TranscriptAPI for YouTube transcripts, Mailgun email, Stripe billing |
+
+Users are responsible for complying with the terms of the third-party services they connect (YouTube, TranscriptAPI, Moodle, Google Classroom, Stripe).
 
 Locally, `docker compose` runs Postgres, Garage, ElasticMQ, the Hono API (`wrangler dev`), the Python worker, a static frontend build, and a Caddy gateway on port 80.
 
@@ -249,7 +251,7 @@ and administrator-issued accounts.
 
 ### Hosted service
 
-The hosted topology is Cloudflare Workers (separate frontend, API, and docs) + Hyperdrive, Neon PostgreSQL, Cloudflare R2, and an ARM64 Python Lambda consuming SQS. Follow [`infra/DEPLOY.md`](infra/DEPLOY.md) for provisioning, secrets, migrations, CORS, and deployment checks.
+The hosted topology is Cloudflare Workers (separate frontend, API, and docs) + D1, Vectorize, Cloudflare R2, and an ARM64 Python Lambda consuming SQS. Follow [`infra/DEPLOY.md`](infra/DEPLOY.md) for provisioning, secrets, migrations, CORS, and deployment checks.
 
 - Frontend: `videoq-web` Worker + Static Assets, configured in `apps/web/wrangler.jsonc`; GitHub Actions CD deploys after successful main CI.
 - API and worker: [GitHub Actions CD](.github/workflows/cd.yml) applies database migrations before deployment. Terraform in `infra/` manages AWS resources.
@@ -268,7 +270,7 @@ VideoQ exposes a remote MCP server at `/api/mcp` (Streamable HTTP via `@hono/mcp
 
 ### Available tools
 
-VideoQ exposes 7 read-only management tools, 5 write management tools, 7 evidence tools. MCP metadata and tests enforce their schemas and access annotations.
+VideoQ exposes 7 read-only management tools, 11 write management tools, 7 evidence tools. MCP metadata and tests enforce their schemas and access annotations.
 
 | Tool | Purpose |
 |---|---|
@@ -278,9 +280,14 @@ VideoQ exposes 7 read-only management tools, 5 write management tools, 7 evidenc
 | `list_courses` / `get_course` | List courses and their member videos |
 | `create_course` | Create a course |
 | `add_video_to_course` | Add an uploaded video to a course |
-| `list_tags` | List tags |
+| `remove_video_from_course` | Remove one video from one owned course; only the membership is removed (the video, transcript and tags stay). A non-member returns `NOT_FOUND` |
+| `list_tags` / `create_tag` / `update_tag` | List, create, and rename owned tags |
+| `add_tags_to_video` / `remove_tag_from_video` | Attach tags or detach one tag from one video |
+| `delete_tag` | Delete an owned tag globally and detach it from all videos; preserves videos, transcripts, courses, and other tags |
 | `get_chat_history` | Chat history for a course (with feedback) |
 | `get_chat_analytics` | Question counts, period, daily time series, feedback aggregates |
+
+Global tag deletion requires explicit authorization and write permission (`all` API key or OAuth `videoq.write`). `delete_tag({tag_id})` returns `{success: true}`; missing, other-owner, and already deleted tags return `NOT_FOUND`. Use `list_tags` and `get_video` to verify an uncertain result. Use `remove_tag_from_video` to detach a tag from only one video instead.
 
 List tools support `limit` / `offset` pagination. General lists default to 20 and allow at most 100 items; chat history defaults to 10 and allows at most 25. `get_course` paginates member videos separately with `video_limit` / `video_offset`. `get_video` omits the transcript by default; request bounded chunks with `include_transcript`, `transcript_offset`, and `transcript_limit`.
 
@@ -405,4 +412,4 @@ For frontend UI changes, follow the [Storybook change and review workflow](apps/
 
 ## License
 
-See the [LICENSE](LICENSE) file for details.
+This repository is licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE). Use is limited to the permitted purposes defined there. The installation guides describe technical procedures only and do not grant additional rights. For uses outside LICENSE, contact support@videoq.jp. Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

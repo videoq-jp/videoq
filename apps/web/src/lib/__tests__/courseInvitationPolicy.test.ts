@@ -1,6 +1,6 @@
 import { isValidInvitationEmail } from "@videoq/trpc/course-invitations";
 import { expect, it } from 'vitest';
-import { invitationDeliveryPollInterval, previewInvitationRecipients, splitInvitationEmails } from '../../application/course-invitations';
+import { invitationDeliveryPollInterval, previewInvitationRecipients, splitInvitationEmails } from '@/application/course-invitations';
 
 it('preserves invalid input and classifies normalized duplicates before membership and pending state', () => {
   const inputs = splitInvitationEmails('Member@example.test, member@example.test;pending@example.test\nnew@example.test\ninvalid');

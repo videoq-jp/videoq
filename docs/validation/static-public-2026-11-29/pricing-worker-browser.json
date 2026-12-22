@@ -1,0 +1,28 @@
+{
+  "runtime": "local workerd",
+  "scriptDisabledYearlyNavigation": true,
+  "liveFixtureYearlyBasic": "USD 123.40",
+  "state": {
+    "url": "http://videoq-pricing.localhost:52622/en/pricing?interval=year",
+    "title": "Pricing | VideoQ",
+    "language": "en",
+    "localeLink": "/pricing?interval=year",
+    "scripts": [
+      "http://videoq-pricing.localhost:52622/assets/public-document-C2jB7UZh.js"
+    ],
+    "overflow": false,
+    "forms": 0,
+    "assets": [
+      {
+        "name": "http://videoq-pricing.localhost:52622/assets/public-document-C2jB7UZh.js",
+        "status": 0,
+        "bytes": 0
+      },
+      {
+        "name": "http://videoq-pricing.localhost:52622/assets/index-DPytdAKs.css",
+        "status": 200,
+        "bytes": 24414
+      }
+    ]
+  }
+}

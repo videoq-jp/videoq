@@ -1,8 +1,9 @@
+import { syncLmsResource } from '../../../src/integrations/lms-resource';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {createMaterialsSyncRepository} from '../../../src/persistence/factory';
 import {materialStateKey} from '../../../src/features/lms/material-state-key';
-import {getLmsResource,syncLmsResource} from '../../../src/repositories/lms-resource-repository';
-import {resourceManifestSchema} from '../../../src/features/lms/resource';
+import { getLmsResource } from '../../../src/repositories/lms-resource-repository';
+import { resourceManifestSchema } from '../../../src/features/lms/resource';
 import type {Bindings} from '../../../src/types/bindings';
 import type {MaterialsLease} from '../../../src/persistence/contracts/materials-sync-repository';
 type Fixture={taskCount:()=>Promise<number>;env:Bindings;execute:(sql:string,args?:unknown[])=>Promise<void>;state:(id:string)=>Promise<{payload:Record<string,unknown>;expiresAt:string}|null>;cursor:()=>Promise<number>;dispose:()=>Promise<void>};

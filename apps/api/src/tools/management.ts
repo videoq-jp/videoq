@@ -1,12 +1,16 @@
+import { publicCourseService } from "../integrations/public-courses";
 import { textValueSchema } from '@videoq/trpc/text-value';
 import { youtubeUrlSchema, videoTitleSchema, uploadFilenameSchema, uploadContentTypeSchema, uploadFileSizeSchema } from '@videoq/trpc/video-upload';
+import { inputSchemas } from "@videoq/trpc/inputs";
+import * as tagService from "../integrations/tags";
+import { asApiError } from "../shared/errors";
 import { courseNameSchema } from '@videoq/trpc/course-name';
 import { z } from "zod";
 import { defineTool, type ToolDefinition, type ToolMetadata } from "./definition";
 import { ToolError } from "./errors";
 export { ToolError } from "./errors";
 import { videoSourceTypeSchema, videoStatusSchema } from "@videoq/trpc";
-import { visualProcessingSchema } from "@videoq/trpc/schema";
+import { visualProcessingSchema, youtubeDescriptionImportSchema } from "@videoq/trpc/schema";
 import type { Bindings } from "../types/bindings";
 import { sha256Hex } from "../shared/crypto";
 import { listVideosPage, getVideoDetail, getVideoMetadata } from "../repositories/video-repository";
@@ -129,7 +133,7 @@ export const managementToolSchemas = {
     idempotency_key: idempotencyKey,
     youtube_url: youtubeUrlSchema,
     title: videoTitleSchema,
-    description,
+    description: description.describe("Leave empty or omit. A YouTube video's description comes from YouTube; any other text is rejected."),
   }),
   list_courses: z.strictObject({
     ...listPaginationShape,
@@ -148,9 +152,19 @@ export const managementToolSchemas = {
     course_id: intId,
     video_id: intId,
   }),
+  remove_video_from_course: z.strictObject({
+    course_id: intId,
+    video_id: intId,
+  }),
   list_tags: z.strictObject({
     ...listPaginationShape,
   }),
+  create_tag: z.strictObject({ name: inputSchemas["tags.create"].shape.name.trim().min(1), color: inputSchemas["tags.create"].shape.color }),
+  update_tag: z.strictObject({ tag_id: intId, name: inputSchemas["tags.create"].shape.name.trim().min(1).optional(), color: inputSchemas["tags.update"].shape.color })
+    .refine(args => args.name !== undefined || args.color !== undefined, { message: "Provide name or color" }),
+  delete_tag: z.strictObject({ tag_id: intId }),
+  add_tags_to_video: z.strictObject({ video_id: intId, tag_ids: z.array(intId).min(1).max(100).transform(ids => [...new Set(ids)]) }),
+  remove_tag_from_video: z.strictObject({ video_id: intId, tag_id: intId }),
   get_chat_history: z.strictObject({
     course_id: intId,
     ...chatPaginationShape,
@@ -190,6 +204,7 @@ const transcriptChunk = z.object({
  * Detail responses may expose a bounded transcript chunk and transcript metadata.
  */
 const compactVideoOutput = z.object({
+  youtube_description_import: youtubeDescriptionImportSchema.optional(),
   id: z.number().int().positive(),
   title: z.string(),
   description: z.string(),
@@ -200,6 +215,7 @@ const compactVideoOutput = z.object({
   source_url: z.string().nullable(),
   youtube_video_id: z.string().nullable(),
   youtube_embed_url: z.string().nullable(),
+  youtube_made_for_kids: z.boolean().nullable().optional(),
   tags: z.array(videoTag),
   error_message: z.string().nullable().optional(),
   transcript_available: z.boolean().optional(),
@@ -278,6 +294,11 @@ const chatAnalytics = z.object({
     good: z.number().int().nonnegative(),
     bad: z.number().int().nonnegative(),
     none: z.number().int().nonnegative(),
+    rated_ratio: z.number().min(0).max(1).nullable(),
+    bad_reasons: z.object({
+      wrong_evidence: z.number().int().nonnegative(), not_answered: z.number().int().nonnegative(),
+      incorrect: z.number().int().nonnegative(), other: z.number().int().nonnegative(), unspecified: z.number().int().nonnegative(),
+    }),
   }),
 });
 
@@ -313,7 +334,13 @@ export const managementToolOutputSchemas = {
       reused: z.boolean(),
     }),
   },
+  remove_video_from_course: { success: z.literal(true) },
   list_tags: { meta: pageMeta, tags: z.array(tagListItem) },
+  create_tag: { tag: tagListItem },
+  update_tag: { tag: tagListItem },
+  delete_tag: { success: z.literal(true) },
+  add_tags_to_video: { video: compactVideoOutput },
+  remove_tag_from_video: { video: compactVideoOutput },
   get_chat_history: { meta: pageMeta, history: z.array(chatHistoryItem) },
   get_chat_analytics: { analytics: chatAnalytics },
 } as const;
@@ -324,6 +351,8 @@ export const MANAGEMENT_WRITE_TOOLS = new Set<ManagementToolName>([
   "create_youtube_video",
   "create_course",
   "add_video_to_course",
+  "remove_video_from_course",
+  "create_tag", "update_tag", "delete_tag", "add_tags_to_video", "remove_tag_from_video",
 ]);
 
 export const MANAGEMENT_TOOL_TITLES: Record<ManagementToolName, string> = {
@@ -336,7 +365,11 @@ export const MANAGEMENT_TOOL_TITLES: Record<ManagementToolName, string> = {
   get_course: "Get course details",
   create_course: "Create course",
   add_video_to_course: "Add video to course",
+  remove_video_from_course: "Remove video from course",
   list_tags: "List tags",
+  create_tag: "Create tag", update_tag: "Update tag",
+  delete_tag: "Delete tag everywhere",
+  add_tags_to_video: "Add tags to video", remove_tag_from_video: "Remove tag from video",
   get_chat_history: "Get chat history",
   get_chat_analytics: "Get chat analytics",
 };
@@ -356,21 +389,31 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
   confirm_video_upload:
     "Confirm that a file was uploaded with request_video_upload and start processing it.",
   create_youtube_video:
-    "Idempotently register a YouTube video by URL and start importing it into VideoQ.",
+    "Idempotently register a YouTube video by URL. The description is read-only: it is YouTube's original description when it can be retrieved (refreshed periodically), so do not supply one. Retrieval failure does not block registration or caption processing.",
   list_courses: "List your video courses. Supports limit/offset pagination.",
   get_course:
     "Get a video course and a bounded page of member videos. Use video_limit/video_offset to continue.",
   create_course: "Idempotently create a video course owned by the authenticated user.",
   add_video_to_course:
     "Idempotently add one of the authenticated user's videos to a course they own.",
+  remove_video_from_course:
+    "Remove one video from one owned course. Only the course membership is removed: the video, its transcript, tags and other course memberships remain. " +
+    "A video that is not in the course, or a missing or other-owner course or video, returns NOT_FOUND; get_course verifies the result.",
   list_tags: "List your tags. Supports limit/offset pagination.",
+  create_tag: "Create an owned tag. Names are unique per owner; a duplicate returns conflict without creating another tag. Use list_tags to read back.",
+  update_tag: "Rename and/or recolor an owned tag globally: every video using it sees the change. Provide name, color, or both. Does not change attachments.",
+  delete_tag: "Delete an owned tag and detach it from ALL videos. Preserves videos, transcripts, courses and other tags. Unlike remove_tag_from_video, this removes the tag itself globally. Missing, other-owner and already deleted tags return NOT_FOUND. Requires explicit authorization for global deletion; list_tags and get_video verify the result.",
+  add_tags_to_video: "Add owned tags to an owned video without replacing existing tags. Repeats do not duplicate attachments. Returns current video tags.",
+  remove_tag_from_video: "Detach one owned tag from one owned video. Does not delete the tag or change other videos. An already absent attachment returns NOT_FOUND; get_video confirms current tags.",
   get_chat_history:
     "Get chat history for an owned course. Each entry includes question, answer, " +
     "author, feedback (good/bad/null), citations, and timestamps. " +
     "Supports limit/offset pagination.",
   get_chat_analytics:
     "Get aggregated chat analytics for a course: total question count, " +
-    "date range, daily time series, and feedback breakdown (good/bad/none).",
+    "date range, daily time series, and feedback breakdown (good/bad/none) with rated_ratio, " +
+    "the share of answers that received any rating (null without questions), and bad_reasons, the reasons learners chose for bad ratings " +
+    "(unspecified when none was chosen). A low rated_ratio means good/bad counts are not representative.",
 } as const;
 
 function requireWrite(ctx: ToolActorContext): void {
@@ -458,7 +501,14 @@ const MANAGEMENT_TOOL_ANNOTATIONS: Record<ManagementToolName, NonNullable<ToolMe
   get_course: readOnly,
   create_course: additiveIdempotent,
   add_video_to_course: additiveIdempotent,
+  // A repeated call returns NOT_FOUND, so it is not idempotent.
+  remove_video_from_course: { ...additiveIdempotent, destructiveHint: true, idempotentHint: false },
   list_tags: readOnly,
+  create_tag: { ...additiveIdempotent, idempotentHint: false },
+  update_tag: { ...additiveIdempotent, destructiveHint: true },
+  delete_tag: { ...additiveIdempotent, destructiveHint: true, idempotentHint: false },
+  add_tags_to_video: additiveIdempotent,
+  remove_tag_from_video: { ...additiveIdempotent, destructiveHint: true },
   get_chat_history: readOnly,
   get_chat_analytics: readOnly,
 };
@@ -466,6 +516,20 @@ const MANAGEMENT_TOOL_ANNOTATIONS: Record<ManagementToolName, NonNullable<ToolMe
 const managementOutputContracts: Record<string, z.ZodObject> = Object.fromEntries(
   Object.entries(managementToolOutputSchemas).map(([name, shape]) => [name, z.object(shape)]),
 );
+
+async function tagOperation<T>(operation: () => Promise<T>): Promise<T> {
+  try { return await operation(); }
+  catch (error) {
+    const api = asApiError(error);
+    if (api?.expose) throw new ToolError(api.message, { status: api.status, code: api.code });
+    throw error;
+  }
+}
+async function readTaggedVideo(ctx: ToolActorContext, id: number) {
+  const video = await getVideoMetadata(ctx.env, id, ctx.userId);
+  if (!video) throw new ToolError("Video not found", { status: 404, code: "NOT_FOUND" });
+  return compactVideo(video);
+}
 
 /** Actor-scoped definitions shared by every transport. */
 export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
@@ -741,6 +805,13 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
     }),
     define("add_video_to_course", async args => {
       requireWrite(ctx);
+      const refusal = await (await publicCourseService(ctx.env)).guardAddVideos(ctx.userId, args.course_id, [args.video_id]);
+      if (refusal) {
+        throw new ToolError("This video cannot be added to a public course: " + refusal.publicCourseIneligible.map(failure => failure.code).join(", "), {
+          status: 412,
+          code: "PUBLIC_COURSE_INELIGIBLE_VIDEO",
+        });
+      }
       const result = await membershipService.addVideoToCourseOne(
         ctx.env,
         ctx.userId,
@@ -755,10 +826,57 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
       }
       return { result };
     }),
+    define("remove_video_from_course", async args => {
+      requireWrite(ctx);
+      const result = await membershipService.removeVideoFromCourseOne(
+        ctx.env,
+        ctx.userId,
+        args.course_id,
+        args.video_id,
+      );
+      if ("notFound" in result) {
+        throw new ToolError(result.notFound ?? "Resource not found", {
+          status: 404,
+          code: "NOT_FOUND",
+        });
+      }
+      return { success: true };
+    }),
     define("list_tags", async args => {
       const { limit, offset } = args;
       const page = await listTagsPage(ctx.env, ctx.userId, limit, offset);
       return envelope(page.results, page.count, "tags", limit, offset);
+    }),
+    define("create_tag", async args => {
+      requireWrite(ctx);
+      const result = await tagOperation(() => tagService.createUserTag(ctx.env, ctx.userId, args.name, args.color));
+      if ("error" in result) throw new ToolError(result.error ?? "Invalid tag", { status: 400, code: "VALIDATION_ERROR" });
+      return { tag: result.tag };
+    }),
+    define("update_tag", async args => {
+      requireWrite(ctx);
+      const result = await tagOperation(() => tagService.updateUserTag(ctx.env, args.tag_id, ctx.userId, { name: args.name, color: args.color }));
+      if ("notFound" in result) throw new ToolError("Tag not found", { status: 404, code: "NOT_FOUND" });
+      if ("error" in result) throw new ToolError(result.error ?? "Invalid tag", { status: 400, code: "VALIDATION_ERROR" });
+      return { tag: result.tag };
+    }),
+    define("delete_tag", async args => {
+      requireWrite(ctx);
+      const result = await tagOperation(() => tagService.removeTag(ctx.env, args.tag_id, ctx.userId));
+      if ("notFound" in result) throw new ToolError("Tag not found", { status: 404, code: "NOT_FOUND" });
+      return { success: true };
+    }),
+    define("add_tags_to_video", async args => {
+      requireWrite(ctx);
+      const result = await membershipService.addTagsToVideo(ctx.env, ctx.userId, args.video_id, args.tag_ids);
+      if ("notFound" in result) throw new ToolError("Video or tag not found", { status: 404, code: "NOT_FOUND" });
+      return { video: await readTaggedVideo(ctx, args.video_id) };
+    }),
+    define("remove_tag_from_video", async args => {
+      requireWrite(ctx);
+      const result = await membershipService.removeTagFromVideo(ctx.env, ctx.userId, args.video_id, args.tag_id);
+      if ("notFound" in result) throw new ToolError("Video, tag or attachment not found", { status: 404, code: "NOT_FOUND" });
+      return { video: await readTaggedVideo(ctx, args.video_id) };
     }),
     define("get_chat_history", async args => {
       const { limit, offset } = args;
@@ -789,7 +907,7 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
           code: "NOT_FOUND",
         });
       }
-      return { analytics: res };
+      return { analytics: { ...res, feedback: { ...res.feedback, rated_ratio: feedbackRatedRatio(res.feedback) } } };
     }),
   ];
 }
@@ -799,4 +917,10 @@ export async function callManagementTool(name: string, args: Json, ctx: ToolActo
   const definition = createManagementTools(ctx).find(tool => tool.name === name);
   if (!definition) throw new ToolError(`Unknown tool: ${name}`);
   return await definition.invoke(args, { signal: ctx.signal ?? new AbortController().signal }) as Json;
+}
+
+/** Share of answers with any rating; null when there is nothing to rate. */
+export function feedbackRatedRatio(feedback: { good: number; bad: number; none: number }): number | null {
+  const total = feedback.good + feedback.bad + feedback.none;
+  return total ? Math.round((feedback.good + feedback.bad) / total * 1000) / 1000 : null;
 }

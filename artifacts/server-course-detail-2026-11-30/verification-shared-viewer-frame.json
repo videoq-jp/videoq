@@ -1,0 +1,27 @@
+{
+  "source": "5cd1d5abb989020e57f67d2553be9ca42e0a5cc4",
+  "reference": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+  "scope": "Original viewer frame and panel tabs only; not whole-page/browser acceptance",
+  "checks": {
+    "focused": {
+      "files": 3,
+      "passed": 50
+    },
+    "temporaryOriginalSourceComparison": {
+      "cases": 5,
+      "exactStaticMarkupComparisons": 9,
+      "passed": true,
+      "variants": [
+        "player expanded/collapsed",
+        "desktop tabs, each selected",
+        "mobile tabs, each selected",
+        "overview/qa tabs, each selected"
+      ],
+      "referenceMethod": "git show origin/main original modules, same renderToStaticMarkup fixtures; temporary modules and comparison test removed after successful run"
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "unchangedJavascriptRegressionBudgets": "passed"
+  }
+}

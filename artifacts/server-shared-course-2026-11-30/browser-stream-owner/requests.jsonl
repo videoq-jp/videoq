@@ -1,0 +1,19 @@
+{"kind":"fixture-owner-change","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"stream-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["stream-owner-browser"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"member"}
+{"kind":"session-read","owner":"member"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"stream-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["stream-owner-browser"],"revokedSlugs":[]}
+{"kind":"stream","path":"/api/chat/messages/stream?tool_progress=1&generation_progress=1&share_slug=stream-owner-browser","input":{"messages":[{"role":"user","content":"Stream ownership question"}],"conversation_id":"92379faf-0895-49c5-8be3-d05bea373a06","resume_conversation":false,"course_id":42}}
+{"kind":"held-stream","id":"owner-stream","phase":"partial","aborted":false,"cancelled":false,"released":false,"tailDelivered":false}
+{"kind":"fixture-owner-change","owner":"admin"}
+{"kind":"session-read","owner":"admin"}
+{"kind":"held-stream","id":"owner-stream","phase":"partial","aborted":true,"cancelled":false,"released":false,"tailDelivered":false}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"stream-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["stream-owner-browser"],"revokedSlugs":[]}
+{"kind":"session-read","owner":"admin"}
+{"kind":"trpc","path":"/api/trpc/courses.shared","input":"{\"0\":{\"slug\":\"stream-owner-browser\"}}"}
+{"kind":"shared-authorize","slugs":["stream-owner-browser"],"revokedSlugs":[]}
+{"kind":"held-stream","id":"owner-stream","phase":"released","aborted":true,"cancelled":false,"released":true,"tailDelivered":true}
+{"kind":"stream","path":"/api/chat/messages/stream?tool_progress=1&generation_progress=1&share_slug=stream-owner-browser","input":{"messages":[{"role":"user","content":"Admin question after interrupted stream"}],"conversation_id":"1d9c7aae-6bc0-4ca6-80fd-7a4fc94b1b2c","resume_conversation":false,"course_id":42}}

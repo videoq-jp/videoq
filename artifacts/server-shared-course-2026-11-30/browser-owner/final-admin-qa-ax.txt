@@ -1,0 +1,46 @@
+Browser tab: 1741252708, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:49328/en/share/owner-browser".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49328/en/share/owner-browser
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:49328/en/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text Public share link
+		6 container
+			40 text 1.00
+			41 container
+				43 button
+				44 button
+				45 pop up button
+				46 slider 動画シークバー
+			47 heading 計測用の講義動画, Value: 2
+				48 text 計測用の講義動画
+			15 tab group Course details
+				16 tab (selectable, settable, boolean) Overview, Value: 0
+				17 tab (selected, settable, boolean) Q&A, Value: 1
+			18 container Q&A
+				49 heading Questions in this course (0), Value: 3
+					50 text Questions in this course (0)
+				70 container
+					71 heading Ask a question, Value: 3
+						72 text Ask a question
+					73 text Lecture: 計測用の講義動画
+					74 container
+						75 text Question title
+						76 text field (settable) Question title
+					77 text Question details
+					78 text entry area (settable) Question details
+					79 text Posts are visible to everyone who can access this course.
+					80 button (disabled) Post question
+					81 button Cancel
+		35 container
+			36 tab group Course panel
+				37 tab (selectable, settable, boolean) Videos, Value: 0
+				38 tab (selected, settable, boolean) Ask AI, Value: 1
+			39 container Ask AI
+				65 text AI Assistant
+				66 text Hello! Ask me anything about your videos.
+				67 container
+					68 text field (settable) Type a message...
+					69 button (disabled) Send
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49328/en/share/owner-browser

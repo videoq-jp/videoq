@@ -75,6 +75,8 @@ export const billingPlanSchema = z.object({
 export const citationSchema = chatSourceSchema;
 
 export const chatFeedbackSchema = z.enum(["good", "bad"]).nullable();
+/** Mirrors CHAT_FEEDBACK_REASONS in the API domain. */
+export const chatFeedbackReasonSchema = z.enum(["wrong_evidence", "not_answered", "incorrect", "other"]);
 
 export const chatMessageSchema = z.object({
   role: z.literal("assistant"),
@@ -104,7 +106,12 @@ export const chatAnalyticsSchema = z.object({
     }),
   }),
   time_series: z.array(z.object({ date: z.string(), count: z.number() })),
-  feedback: z.object({ good: z.number(), bad: z.number(), none: z.number() }),
+  feedback: z.object({
+    good: z.number(), bad: z.number(), none: z.number(),
+    bad_reasons: z.object({
+      wrong_evidence: z.number(), not_answered: z.number(), incorrect: z.number(), other: z.number(), unspecified: z.number(),
+    }),
+  }),
 });
 
 export const videoStatusCountsSchema = z.object({

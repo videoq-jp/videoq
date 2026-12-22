@@ -4,9 +4,9 @@ import type { Vectorize } from "@cloudflare/workers-types";
 import { createD1Fixture } from "./d1-fixture";
 import { createD1SceneIndexWriter, finishD1WorkerSceneIndex } from "../../src/persistence/d1/scene-index-writer";
 import { createD1SceneIndexTaskRepository } from "../../src/persistence/d1/scene-index-tasks";
-import { synchronizeD1SceneIndex } from "../../src/persistence/d1/scene-index-sync";
-import { maintainD1SceneIndex } from "../../src/persistence/d1/scene-index-maintenance";
-import { reconcileMissingSceneVectors } from "../../src/persistence/d1/scene-index-reconciliation";
+import { synchronizeD1SceneIndex } from "../../src/integrations/d1-maintenance/scene-index-sync";
+import { maintainD1SceneIndex } from "../../src/integrations/d1-maintenance/scene-index-maintenance";
+import { reconcileMissingSceneVectors } from "../../src/integrations/d1-maintenance/scene-index-reconciliation";
 import { createD1MaintenanceRepository } from "../../src/persistence/d1/maintenance-repository";
 import { createD1SceneSearchRepository } from "../../src/persistence/d1/scene-search";
 import { deleteVideoCascade } from "../../src/repositories/video-repository";
@@ -129,7 +129,8 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await finishD1WorkerSceneIndex(fixture.database, { videoId: 1, userId: "owner", sourceRevision, fileKey: "", dimensions: 1536 })).toBe("completed");
     expect(await fixture.database.prepare("SELECT count(*) AS n FROM external_tasks").first("n")).toBe(0);
   });
-  it("requires every scene to be queryable, preserves accepted writes and queues completion exactly once", async () => {
+  it.each([null, '12345678-1234-1234-1234-123456789abc'])("preserves generation %s while requiring every scene and queuing completion exactly once", async generation => {
+    if (generation) await fixture.database.prepare("INSERT INTO video_youtube_recovery(video_id,generation) VALUES(1,?)").bind(generation).run();
     await fixture.database.prepare("UPDATE videos SET status='indexing' WHERE id=1").run();
     expect(await writer.start({ runId: "visibility", userId: "owner", videoId: 1, sourceRevision, dimensions: 1536, expectedScenes: 3 })).toBe(true);
     expect(await writer.stage("visibility", "owner", [0, 1, 2].map(i => ({ ...scene(), id: "scene-" + i })))).toBe(true);
@@ -154,7 +155,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await fixture.database.prepare("SELECT pending_vectors FROM scene_index_runs WHERE id='visibility'").first("pending_vectors")).toBe(0);
     expect(upsert).toHaveBeenCalledTimes(3);
     expect(await fixture.database.prepare("SELECT count(*) AS n FROM external_tasks").first("n")).toBe(1);
-    expect(JSON.parse((await fixture.database.prepare("SELECT payload FROM external_tasks").first<string>("payload"))!)).toMatchObject({ message: { type: "index_video_transcript", payload: { video_id: 1 } } });
+    expect(JSON.parse((await fixture.database.prepare("SELECT payload FROM external_tasks").first<string>("payload"))!)).toMatchObject({ message: { type: "index_video_transcript", payload: { video_id: 1 }, ...(generation ? { job_id: expect.stringMatching(new RegExp('^yt-retry:' + generation + ':')) } : {}) } });
     expect(await finish()).toBe("completed");
     expect(await finish()).toBe("completed");
     expect((await sync()).claimed).toBe(0);
@@ -252,7 +253,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(upsert).toHaveBeenCalledTimes(1);
     const vector = [...vectors.values()][0];
     expect(vector.values).toEqual(embedding);
-    expect(vector.metadata).toMatchObject({ user_id: "owner", video_id: 1, scene_id: "scene", revision: "run", vector_id: vector.id, text: "" });
+    expect(vector.metadata).toMatchObject({ user_id: "owner", video_id: 1, scene_id: "scene", revision: "run", vector_id: vector.id });
     expect(JSON.stringify(vector.metadata)).not.toContain("Authoritative D1 content");
     expect(await search()).toMatchObject([{ content: "Authoritative D1 content", videoTitle: "Lesson" }]);
     expect(await fixture.database.prepare("SELECT embedding FROM scene_index_tasks WHERE operation='upsert'").first("embedding")).toBeNull();
@@ -397,6 +398,29 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(vectors.size).toBe(0);
     expect(await tasks.reconcileObsolete()).toBe(0);
   });
+  it("checks every live vector for obsolescence only on the full pass or after completing index work", async () => {
+    await publish("run"); await sync();
+    expect(vectors.size).toBe(1);
+    await fixture.database.prepare("DELETE FROM scenes").run();
+    // An idle sweep completes nothing, so it must not scan the live vectors.
+    expect(await maintainD1SceneIndex(fixture.database, { 1536: index }, 1536)).toMatchObject({ completed: 0, reconciled: 0 });
+    expect(vectors.size).toBe(1);
+    // The daily full pass reconciles first, so the same sweep already deletes the vector.
+    expect(await maintainD1SceneIndex(fixture.database, { 1536: index }, 1536, undefined, { reconcileObsolete: "always" }))
+      .toMatchObject({ completed: 1, reconciled: 1 });
+    expect(vectors.size).toBe(0);
+  });
+  it("reconciles after a sweep completes index work so racing writes are cleaned up promptly", async () => {
+    await publish("active"); await sync();
+    await fixture.database.prepare(`INSERT INTO scene_index_tasks(id,operation,vector_id,scene_id,revision,video_id,user_id,dimensions,completed_at)
+      VALUES ('obsolete','upsert','old-vector','old-scene','obsolete',1,'owner',1536,strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).run();
+    await publish("replacement", "Replacement content");
+    const first = await maintainD1SceneIndex(fixture.database, { 1536: index }, 1536);
+    expect(first.completed).toBeGreaterThan(0);
+    expect(first.reconciled).toBeGreaterThanOrEqual(1);
+    expect(await fixture.database.prepare("SELECT last_error_code FROM scene_index_tasks WHERE id='obsolete'").first("last_error_code")).toBe("SUPERSEDED");
+    expect(await fixture.database.prepare("SELECT count(*) AS n FROM scene_index_tasks WHERE id='d:1536:old-vector' AND completed_at IS NULL").first("n")).toBe(1);
+  });
   it("reserves ingestion capacity while older deletion work still progresses", async () => {
     await fixture.database.prepare(`WITH RECURSIVE rows(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM rows WHERE n<20)
       INSERT INTO scene_index_tasks(id,operation,vector_id,scene_id,revision,video_id,user_id,dimensions,available_at)
@@ -454,7 +478,7 @@ describe("LangChain Vectorize synchronization from durable D1 tasks", () => {
     expect(await reconcileMissingSceneVectors(fixture.database, index, 1536)).toEqual({ verified: 0, repairQueued: 0 });
     await fixture.database.prepare("UPDATE scene_index_tasks SET completed_at='2000-01-01T00:00:00.000Z' WHERE operation='upsert'").run();
     const windows = { leaseMs: 300000, abandonedUploadMs: 3600000, staleInvitationMs: 60000 };
-    const maintenance = createD1MaintenanceRepository(fixture.database, false);
+    const maintenance = createD1MaintenanceRepository(fixture.database);
     expect((await maintenance.getNextWakeup(windows)).nextAt!.getTime()).toBeLessThan(Date.now());
     vectors.clear();
     expect(await reconcileMissingSceneVectors(fixture.database, index, 1536)).toEqual({ verified: 1, repairQueued: 1 });

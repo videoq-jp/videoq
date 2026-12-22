@@ -1,14 +1,22 @@
 {
   "schemaVersion": 1,
-  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums.",
+  "note": "Regression ceilings preserve the measured pre-migration baseline. Target budgets are mandatory migration exit gates, run with --target; they are not claimed achieved by the initial guard. Bytes are individual gzip level 9 sums. Issue #1929 adds 100 bytes to the admin regression ceiling for the shared bilingual storage-provider disclosure; target budgets remain unchanged. Issues #2018/#2023 add 1300 bytes to the admin regression ceiling for the profile-unavailable retry notice and the new bilingual error strings; target budgets remain unchanged. Static public routes (landing-ja, landing-en, guide-index, guide, legal) ship only the small public-document script instead of the SPA entry, so their `source` fields were removed on purpose and their regression ceilings are set to their target budgets with the SPA libraries forbidden (issue #2010). The guide budget measures one representative slug (guides/online-course-questions); all slugs share the same template and script.",
   "routes": [
     {
       "name": "landing-ja",
       "path": "/",
       "html": "index.html",
-      "regressionLimitGzipBytes": 416000,
+      "regressionLimitGzipBytes": 20000,
       "targetGzipBytes": 20000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -23,9 +31,17 @@
       "name": "landing-en",
       "path": "/en/",
       "html": "en/index.html",
-      "regressionLimitGzipBytes": 416000,
+      "regressionLimitGzipBytes": 20000,
       "targetGzipBytes": 20000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -40,10 +56,17 @@
       "name": "guide-index",
       "path": "/guides",
       "html": "guides.html",
-      "source": "/src/pages/GuideIndexPage.tsx",
-      "regressionLimitGzipBytes": 416000,
+      "regressionLimitGzipBytes": 10000,
       "targetGzipBytes": 10000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -58,10 +81,17 @@
       "name": "guide",
       "path": "/guides/:slug",
       "html": "guides/online-course-questions.html",
-      "source": "/src/pages/GuidePage.tsx",
-      "regressionLimitGzipBytes": 430000,
+      "regressionLimitGzipBytes": 10000,
       "targetGzipBytes": 10000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -76,10 +106,17 @@
       "name": "legal",
       "path": "/terms",
       "html": "terms.html",
-      "source": "/src/pages/LegalPage.tsx",
-      "regressionLimitGzipBytes": 417000,
+      "regressionLimitGzipBytes": 5000,
       "targetGzipBytes": 5000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
         "node_modules/mediabunny/",
@@ -94,13 +131,25 @@
       "name": "pricing",
       "path": "/pricing",
       "html": "pricing.html",
-      "source": "/src/pages/PricingPage.tsx",
-      "regressionLimitGzipBytes": 418000,
+      "regressionLimitGzipBytes": 20000,
       "targetGzipBytes": 20000,
-      "forbiddenModules": [],
+      "forbiddenModules": [
+        "node_modules/recharts/",
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
+      ],
       "targetForbiddenModules": [
         "node_modules/recharts/",
-        "node_modules/mediabunny/"
+        "node_modules/mediabunny/",
+        "node_modules/react/",
+        "node_modules/react-dom/",
+        "node_modules/better-auth/",
+        "node_modules/@tanstack/react-query/",
+        "node_modules/katex/"
       ]
     },
     {
@@ -160,7 +209,7 @@
       "path": "/admin",
       "html": "app-shell.html",
       "source": "/src/pages/AdminPage.tsx",
-      "regressionLimitGzipBytes": 428000,
+      "regressionLimitGzipBytes": 429400,
       "targetGzipBytes": 150000,
       "forbiddenModules": [],
       "targetForbiddenModules": [
@@ -168,5 +217,17 @@
         "node_modules/mediabunny/"
       ]
     }
-  ]
+  ],
+  "unmetTargets": {
+    "issue": "#2010",
+    "routes": [
+      "shared-course",
+      "dashboard",
+      "video-detail",
+      "video-library",
+      "admin"
+    ],
+    "reason": "These routes still start from the full application entry (React, router, i18n, react-query, auth). Issue #2010 covers only the static public documents (landing, guides, legal, pricing); the others are application routes.",
+    "nextStep": "Application routes: split the app entry so route chunks load only what they use and lazy-load recharts/mediabunny, then ratchet each regressionLimitGzipBytes down toward its target. `npm run check:javascript -- --target` is expected to fail for these routes until then."
+  }
 }

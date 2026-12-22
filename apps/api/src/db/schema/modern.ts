@@ -320,6 +320,22 @@ export const videos = pgTable(
 		sourceType: varchar("source_type", { length: 20 }).notNull(),
 		sourceUrl: varchar("source_url", { length: 200 }).notNull(),
 		youtubeVideoId: varchar("youtube_video_id", { length: 32 }).notNull(),
+		/** Set only when the Description came from the YouTube Data API. */
+		youtubeDescriptionFetchedAt: timestamp("youtube_description_fetched_at", { withTimezone: true, mode: "string" }),
+		/** First observation that the video is no longer returned by the API. */
+		youtubeDescriptionMissingAt: timestamp("youtube_description_missing_at", { withTimezone: true, mode: "string" }),
+		/**
+		 * Set when VideoQ creates a YouTube video, whose Description only it can write, and
+		 * moved forward after each unsuccessful fetch. Null for rows that may hold typed text.
+		 */
+		youtubeDescriptionPendingAt: timestamp("youtube_description_pending_at", { withTimezone: true, mode: "string" }),
+		/** YouTube Data API facts used to decide public-course eligibility (#2175). */
+		youtubeChannelId: text("youtube_channel_id"),
+		youtubeEmbeddable: boolean("youtube_embeddable"),
+		/** YouTube "Made for Kids" (#2204): embeds of such videos must not be tracked. */
+		youtubeMadeForKids: boolean("youtube_made_for_kids"),
+		youtubePrivacyStatus: text("youtube_privacy_status"),
+		youtubeMetadataCheckedAt: timestamp("youtube_metadata_checked_at", { withTimezone: true, mode: "string" }),
 	},
 	(table) => [
 		index("videos_user_id_idx").using("btree", table.userId.asc().nullsLast()),
@@ -661,6 +677,8 @@ export const chatLogs = pgTable(
 		response: jsonb().$type<ChatAnswer>().notNull(),
 		isSharedOrigin: boolean("is_shared_origin").notNull(),
 		feedback: varchar({ length: 4 }),
+		/** Optional reason for a "bad" rating; cleared whenever feedback is rewritten. */
+		feedbackReason: varchar("feedback_reason", { length: 32 }),
 		createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
 		userId: text("user_id").notNull(),
 		courseId: bigint("course_id", { mode: "number" }).notNull(),

@@ -905,12 +905,12 @@
         "bypass": {
           "testFile": "test/persistence/scene-search.d1.integration.test.ts",
           "test": "D1 + LangChain Vectorize scene search revalidates owner, selection, revision, existence and visibility against D1",
-          "error": "AssertionError: expected [] to deeply equal [ { …(6) } ]"
+          "error": "AssertionError: expected [] to deeply equal [ { …(7) } ]"
         },
         "ignore-result": {
           "testFile": "test/persistence/scene-search.d1.integration.test.ts",
           "test": "D1 + LangChain Vectorize scene search revalidates owner, selection, revision, existence and visibility against D1",
-          "error": "AssertionError: expected [] to deeply equal [ { …(6) } ]"
+          "error": "AssertionError: expected [] to deeply equal [ { …(7) } ]"
         }
       }
     },
@@ -1131,7 +1131,7 @@
       "id": "ts-38",
       "issue": 1721,
       "owner": "apps/api/src/domain/lms/native-session-policy.ts",
-      "consumer": "apps/api/src/features/lms/native-session-policy.ts",
+      "consumer": "apps/api/src/application/native-session-policy.ts",
       "symbols": [
         "nativeSessionInputAllowed",
         "nativeSessionMatches"
@@ -1453,12 +1453,12 @@
         "bypass": {
           "testFile": "test/account-registration.test.ts",
           "test": "preserves supplied identity fields while enforcing fresh usage and configured quotas",
-          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(16) }"
+          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(15) }"
         },
         "ignore-result": {
           "testFile": "test/account-registration.test.ts",
           "test": "preserves supplied identity fields while enforcing fresh usage and configured quotas",
-          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(16) }"
+          "error": "Error: expected undefined to match object { email: 'alice@example.com', …(15) }"
         }
       }
     },

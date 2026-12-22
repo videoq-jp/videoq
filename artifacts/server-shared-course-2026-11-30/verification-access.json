@@ -1,0 +1,35 @@
+{
+  "source": "4bdb4a3b",
+  "implemented": [
+    "JA/EN minimal public interaction resource rechecks shared API and cookie session within request scope",
+    "Only nonce, slug, course ID, owner ID and expiry leave server; private no-store",
+    "Public capability and owner scope gate rejects late responses, invalidates scope changes, aborts suspended checks and preserves same-owner mounted drafts",
+    "Expired or mismatched identity stays blocked until verified adapter update or explicit retry; no polling loop",
+    "Node request counts isolated by renderer request ID to exclude unrelated late failed requests"
+  ],
+  "checks": {
+    "unitFiles": 203,
+    "unitTests": 2248,
+    "targetedTests": 28,
+    "coverageLines": 96.19,
+    "coverageBranches": 87.07,
+    "typecheck": "passed",
+    "changedFileLint": "passed",
+    "applicationAndRscBuild": "passed",
+    "nodeTests": 44,
+    "workerTests": 15,
+    "workerTodo": 1,
+    "javascriptRegressionCaps": "passed",
+    "initialGzipBytes": {
+      "sharedCourse": 559667,
+      "privateCourseDetailJa": 179229,
+      "privateCourseDetailEn": 178299
+    }
+  },
+  "limits": [
+    "Shared main route remains LegacyApp; access gate not connected to public chat/QA yet",
+    "Expected owner must come from verified lazy session adapter; owner-local caches and composer reset still required",
+    "Component and transport checks do not prove browser BFCache, account switching or real backend persistence",
+    "Shared JS final target remains unmet; remaining #1816 routes and transfer/CPU acceptance remain open"
+  ]
+}

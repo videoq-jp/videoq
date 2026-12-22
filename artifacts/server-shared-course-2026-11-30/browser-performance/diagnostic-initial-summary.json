@@ -1,0 +1,171 @@
+{
+  "comparisonAccepted": false,
+  "scope": "DOM-removal diagnostic initial-only control; extensions still running; not a general performance acceptance baseline",
+  "readiness": "Enabled composer with own property starting __reactFiber; timeout 60000ms; then two requestAnimationFrame waits per capture. React internal property, not a public hydration or whole-page readiness contract.",
+  "exclusions": [
+    "LCP contaminated by Ego extension cursor",
+    "Operation comparison incomplete: candidate1 fill hidden/inert timeout; no retries or fabricated answer rows",
+    "Original matched production cohort retained and rejected on hydration error418"
+  ],
+  "conditions": "Same production builds, identity encoding, target cache disabled, viewport1440x1000@1, CPU4x, network150ms/200000Bps/93750Bps; no Flight clone observer; vsc-controller removed in both builds by MutationObserver",
+  "rows": [
+    {
+      "label": "baseline",
+      "repetition": 1,
+      "jsEncodedBytes": 1805675,
+      "jsTransferBytes": 1813475,
+      "jsRequests": 26,
+      "documentPlusJsEncodedBytes": 1810485,
+      "scriptMs": 964.572,
+      "compileMs": 13.117,
+      "taskMs": 3706.495,
+      "vscRemovals": 0
+    },
+    {
+      "label": "baseline",
+      "repetition": 2,
+      "jsEncodedBytes": 1805675,
+      "jsTransferBytes": 1813475,
+      "jsRequests": 26,
+      "documentPlusJsEncodedBytes": 1810485,
+      "scriptMs": 1194.98,
+      "compileMs": 32.870999999999995,
+      "taskMs": 4984.518999999999,
+      "vscRemovals": 0
+    },
+    {
+      "label": "baseline",
+      "repetition": 3,
+      "jsEncodedBytes": 1805675,
+      "jsTransferBytes": 1813475,
+      "jsRequests": 26,
+      "documentPlusJsEncodedBytes": 1810485,
+      "scriptMs": 1017.6,
+      "compileMs": 3.282,
+      "taskMs": 4719.365,
+      "vscRemovals": 1
+    },
+    {
+      "label": "candidate",
+      "repetition": 1,
+      "jsEncodedBytes": 408360,
+      "jsTransferBytes": 414960,
+      "jsRequests": 22,
+      "documentPlusJsEncodedBytes": 480228,
+      "scriptMs": 473.063,
+      "compileMs": 3.725,
+      "taskMs": 2562.477,
+      "vscRemovals": 0
+    },
+    {
+      "label": "candidate",
+      "repetition": 2,
+      "jsEncodedBytes": 408360,
+      "jsTransferBytes": 414960,
+      "jsRequests": 22,
+      "documentPlusJsEncodedBytes": 480228,
+      "scriptMs": 930.783,
+      "compileMs": 8.839,
+      "taskMs": 4071.4240000000004,
+      "vscRemovals": 0
+    },
+    {
+      "label": "candidate",
+      "repetition": 3,
+      "jsEncodedBytes": 408360,
+      "jsTransferBytes": 414960,
+      "jsRequests": 22,
+      "documentPlusJsEncodedBytes": 480228,
+      "scriptMs": 508.659,
+      "compileMs": 3.307,
+      "taskMs": 2482.535,
+      "vscRemovals": 0
+    }
+  ],
+  "summaries": {
+    "baseline": {
+      "jsEncodedBytes": {
+        "min": 1805675,
+        "median": 1805675,
+        "max": 1805675
+      },
+      "jsTransferBytes": {
+        "min": 1813475,
+        "median": 1813475,
+        "max": 1813475
+      },
+      "jsRequests": {
+        "min": 26,
+        "median": 26,
+        "max": 26
+      },
+      "documentPlusJsEncodedBytes": {
+        "min": 1810485,
+        "median": 1810485,
+        "max": 1810485
+      },
+      "scriptMs": {
+        "min": 964.572,
+        "median": 1017.6,
+        "max": 1194.98
+      },
+      "compileMs": {
+        "min": 3.282,
+        "median": 13.117,
+        "max": 32.870999999999995
+      },
+      "taskMs": {
+        "min": 3706.495,
+        "median": 4719.365,
+        "max": 4984.518999999999
+      },
+      "vscRemovals": {
+        "min": 0,
+        "median": 0,
+        "max": 1
+      }
+    },
+    "candidate": {
+      "jsEncodedBytes": {
+        "min": 408360,
+        "median": 408360,
+        "max": 408360
+      },
+      "jsTransferBytes": {
+        "min": 414960,
+        "median": 414960,
+        "max": 414960
+      },
+      "jsRequests": {
+        "min": 22,
+        "median": 22,
+        "max": 22
+      },
+      "documentPlusJsEncodedBytes": {
+        "min": 480228,
+        "median": 480228,
+        "max": 480228
+      },
+      "scriptMs": {
+        "min": 473.063,
+        "median": 508.659,
+        "max": 930.783
+      },
+      "compileMs": {
+        "min": 3.307,
+        "median": 3.725,
+        "max": 8.839
+      },
+      "taskMs": {
+        "min": 2482.535,
+        "median": 2562.477,
+        "max": 4071.4240000000004
+      },
+      "vscRemovals": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      }
+    }
+  }
+}

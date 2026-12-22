@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import { and, eq, inArray, exists, notExists, sql } from "drizzle-orm";
 import { createD1Connection } from "../../db/d1/connection";
 import {
@@ -40,7 +41,6 @@ import {
   checkCourseTags,
   type TagResource,
 } from "../../shared/course-tags";
-import { digest } from "../../features/lti/store";
 import { operationReservationKey } from "../../shared/lti-operation-key";
 export function createD1CourseTagRepository(
   database: D1Database,
@@ -186,7 +186,7 @@ export function createD1CourseTagRepository(
       const operationId =
         input.action === "list" ? "" : input.operationId.toLowerCase();
       const hash =
-          input.action === "list" ? "" : await digest(JSON.stringify(input)),
+          input.action === "list" ? "" : await sha256Hex(JSON.stringify(input)),
         key = await operationReservationKey("tag", operationId);
       for (let retry = 0; retry < 5; retry++) {
         const snapshot = await runD1Batch<Record<string, unknown>>(database, [

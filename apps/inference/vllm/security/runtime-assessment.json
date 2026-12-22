@@ -2,8 +2,8 @@
   "status": "not_affected",
   "owner": "VideoQ maintainers",
   "reviewer": "Codex applicability review",
-  "reviewedAt": "2026-11-20T19:36:35.346250+00:00",
-  "expiresAt": "2026-12-10T21:05:42.246607+00:00",
+  "reviewedAt": "2026-12-21T14:51:27+00:00",
+  "expiresAt": "2027-01-19T14:50:27+00:00",
   "image": "vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3",
   "scope": "Only the exact-image, numeric UID 10001, read-only VideoQ vLLM serving workloads rendered from the reviewed NVIDIA profiles; not a blanket upstream image approval. No image changes, installer operations, arbitrary hooks, downloaded Python model code or host-kernel claims. Includes the reviewed RTX 4090 profiles, their fixed memory fractions and eager configuration; site overrides still require review. Native video/Mooncake directories are masked by verified empty read-only mounts; the audio overlay includes a manifest-hashed local-input startup guard. Also includes the pinned Gemma 4 BF16 / EmbeddingGemma 2 / Whisper profile with gemma4 parsers, thinking disabled and bounded image input. This extension reviews command/filesystem applicability only; it does not attest GPU execution or model quality. Includes the RTX 4090 Gemma 4 BF16 command with 40 GiB CPU weight offload, eager execution, disabled processor cache and bounded multimodal input; GPU capacity and performance remain unverified.",
   "references": [
@@ -1266,12 +1266,245 @@
         "CVE-2026-99306",
         "CVE-2026-99310",
         "CVE-2026-99311",
-        "CVE-2026-99999"
+        "CVE-2026-99999",
+        "CVE-2026-139281",
+        "CVE-2026-142965",
+        "CVE-2026-142967",
+        "CVE-2026-143002",
+        "CVE-2026-143009",
+        "CVE-2026-143036",
+        "CVE-2026-143041",
+        "CVE-2026-143042",
+        "CVE-2026-143044",
+        "CVE-2026-143047",
+        "CVE-2026-143060",
+        "CVE-2026-143061",
+        "CVE-2026-143062",
+        "CVE-2026-143063",
+        "CVE-2026-143066",
+        "CVE-2026-143067",
+        "CVE-2026-143068",
+        "CVE-2026-143069",
+        "CVE-2026-143070",
+        "CVE-2026-143082",
+        "CVE-2026-143083",
+        "CVE-2026-143089",
+        "CVE-2026-143090",
+        "CVE-2026-143093",
+        "CVE-2026-143099",
+        "CVE-2026-143107",
+        "CVE-2026-143108",
+        "CVE-2026-143109",
+        "CVE-2026-143112",
+        "CVE-2026-143113",
+        "CVE-2026-143122",
+        "CVE-2026-143128",
+        "CVE-2026-143136",
+        "CVE-2026-143137",
+        "CVE-2026-143138",
+        "CVE-2026-143142",
+        "CVE-2026-143147",
+        "CVE-2026-143148",
+        "CVE-2026-143149",
+        "CVE-2026-143150",
+        "CVE-2026-143151",
+        "CVE-2026-143152",
+        "CVE-2026-143158",
+        "CVE-2026-143159",
+        "CVE-2026-143160",
+        "CVE-2026-143161",
+        "CVE-2026-143165",
+        "CVE-2026-143173",
+        "CVE-2026-143188",
+        "CVE-2026-143197",
+        "CVE-2026-143198",
+        "CVE-2026-143201",
+        "CVE-2026-143202",
+        "CVE-2026-143203",
+        "CVE-2026-143205",
+        "CVE-2026-143207",
+        "CVE-2026-143210",
+        "CVE-2026-143216",
+        "CVE-2026-143217",
+        "CVE-2026-143219",
+        "CVE-2026-143222",
+        "CVE-2026-143228",
+        "CVE-2026-143232",
+        "CVE-2026-143234",
+        "CVE-2026-143235",
+        "CVE-2026-143240",
+        "CVE-2026-143242",
+        "CVE-2026-143253",
+        "CVE-2026-143254",
+        "CVE-2026-143256",
+        "CVE-2026-143262",
+        "CVE-2026-143267",
+        "CVE-2026-143270",
+        "CVE-2026-143272",
+        "CVE-2026-143273",
+        "CVE-2026-143276",
+        "CVE-2026-143277",
+        "CVE-2026-143284",
+        "CVE-2026-143285",
+        "CVE-2026-143287",
+        "CVE-2026-143290",
+        "CVE-2026-143292",
+        "CVE-2026-143300",
+        "CVE-2026-143302",
+        "CVE-2026-143309",
+        "CVE-2026-143311",
+        "CVE-2026-143314",
+        "CVE-2026-143315",
+        "CVE-2026-143332",
+        "CVE-2026-143344",
+        "CVE-2026-143345",
+        "CVE-2026-143346",
+        "CVE-2026-143354",
+        "CVE-2026-143355",
+        "CVE-2026-143356",
+        "CVE-2026-143359",
+        "CVE-2026-143365",
+        "CVE-2026-143382",
+        "CVE-2026-143399",
+        "CVE-2026-143400",
+        "CVE-2026-143414",
+        "CVE-2026-143426",
+        "CVE-2026-143434",
+        "CVE-2026-143440",
+        "CVE-2026-143441",
+        "CVE-2026-143448",
+        "CVE-2026-143461",
+        "CVE-2026-143466",
+        "CVE-2026-143471",
+        "CVE-2026-143477",
+        "CVE-2026-143483",
+        "CVE-2026-143489",
+        "CVE-2026-143490",
+        "CVE-2026-143504",
+        "CVE-2026-143507",
+        "CVE-2026-143510",
+        "CVE-2026-143514",
+        "CVE-2026-143516",
+        "CVE-2026-143522",
+        "CVE-2026-143524",
+        "CVE-2026-143528",
+        "CVE-2026-143532",
+        "CVE-2026-143534",
+        "CVE-2026-143542",
+        "CVE-2026-143551",
+        "CVE-2026-143552",
+        "CVE-2026-143553",
+        "CVE-2026-143554",
+        "CVE-2026-143556",
+        "CVE-2026-143557",
+        "CVE-2026-143558",
+        "CVE-2026-143559",
+        "CVE-2026-143568",
+        "CVE-2026-143571",
+        "CVE-2026-143572",
+        "CVE-2026-143574",
+        "CVE-2026-143575",
+        "CVE-2026-143578",
+        "CVE-2026-143582",
+        "CVE-2026-143604",
+        "CVE-2026-143606",
+        "CVE-2026-143620",
+        "CVE-2026-143624",
+        "CVE-2026-143625",
+        "CVE-2026-143630",
+        "CVE-2026-143632",
+        "CVE-2026-143633",
+        "CVE-2026-143638",
+        "CVE-2026-143639",
+        "CVE-2026-143642",
+        "CVE-2026-143643",
+        "CVE-2026-143645",
+        "CVE-2026-143647",
+        "CVE-2026-143661",
+        "CVE-2026-143663",
+        "CVE-2026-143675",
+        "CVE-2026-143678",
+        "CVE-2026-143681",
+        "CVE-2026-143697",
+        "CVE-2026-143702",
+        "CVE-2026-143703",
+        "CVE-2026-143705",
+        "CVE-2026-143717",
+        "CVE-2026-143720",
+        "CVE-2026-143725",
+        "CVE-2026-143726",
+        "CVE-2026-143743",
+        "CVE-2026-143753",
+        "CVE-2026-143754",
+        "CVE-2026-143755",
+        "CVE-2026-143758",
+        "CVE-2026-143763",
+        "CVE-2026-143765",
+        "CVE-2026-143777",
+        "CVE-2026-143780",
+        "CVE-2026-143781",
+        "CVE-2026-145903",
+        "CVE-2026-145913",
+        "CVE-2026-145919",
+        "CVE-2026-145923",
+        "CVE-2026-145924",
+        "CVE-2026-145925",
+        "CVE-2026-145926",
+        "CVE-2026-145927",
+        "CVE-2026-145930",
+        "CVE-2026-145931",
+        "CVE-2026-145951",
+        "CVE-2026-145964",
+        "CVE-2026-145992",
+        "CVE-2026-145997",
+        "CVE-2026-146010",
+        "CVE-2026-146014",
+        "CVE-2026-146025",
+        "CVE-2026-146027",
+        "CVE-2026-146036",
+        "CVE-2026-146038",
+        "CVE-2026-146050",
+        "CVE-2026-146062",
+        "CVE-2026-146063",
+        "CVE-2026-146079",
+        "CVE-2026-146082",
+        "CVE-2026-146083",
+        "CVE-2026-146090",
+        "CVE-2026-146105",
+        "CVE-2026-146107",
+        "CVE-2026-146116",
+        "CVE-2026-146117",
+        "CVE-2026-146123",
+        "CVE-2026-146131",
+        "CVE-2026-146132",
+        "CVE-2026-146140",
+        "CVE-2026-146141",
+        "CVE-2026-146151",
+        "CVE-2026-146152",
+        "CVE-2026-146153",
+        "CVE-2026-146163",
+        "CVE-2026-146166",
+        "CVE-2026-146167",
+        "CVE-2026-146174",
+        "CVE-2026-146177",
+        "CVE-2026-146178",
+        "CVE-2026-146180",
+        "CVE-2026-146195",
+        "CVE-2026-146197",
+        "CVE-2026-146199",
+        "CVE-2026-146206",
+        "CVE-2026-146209",
+        "CVE-2026-146212",
+        "CVE-2026-146213",
+        "CVE-2026-146224",
+        "CVE-2026-146226",
+        "CVE-2026-146227",
+        "CVE-2026-99286"
       ],
       "origin": "kernel-headers",
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impactStatement": "The exact linux-libc-dev package contains only verified non-executable UAPI headers/documentation (990 files), no kernel implementations or modules. Known kernel CVEs are not executable in this image. The 54 additions to the prior package review were checked against Linux CNA program-file records and affect kernel internal code, not installed UAPI headers. The host kernel is outside this container applicability statement. The 173 findings added on 2026-11-20 were individually matched to Linux CNA kernel implementation/internal-header paths; none list exported UAPI files. Pinned source records and hashes are retained in kernel-cve-review.json.",
+      "impactStatement": "The exact linux-libc-dev package contains only verified non-executable UAPI headers/documentation (990 files), no kernel implementations or modules. Known kernel CVEs are not executable in this image. The 54 additions to the prior package review were checked against Linux CNA program-file records and affect kernel internal code, not installed UAPI headers. The host kernel is outside this container applicability statement. The 173 findings added on 2026-11-20 were individually matched to Linux CNA kernel implementation/internal-header paths; none list exported UAPI files. Pinned source records and hashes are retained in kernel-cve-review.json. The 233 findings added on 2026-12-21 (tracked in #1806) were individually matched to Linux CNA records pinned at CVEProject 43c0f5c1; none list exported UAPI files, and the four internal include/linux/{tcp,net,bpf,btf}.h paths were checked against the v6.8 UAPI headers. These additions lapse with this policy (2027-01-19T14:50:27Z).",
       "references": [
         "https://packages.ubuntu.com/noble/linux-libc-dev",
         "apps/inference/vllm/security/kernel-cve-review.json"
@@ -1404,7 +1637,17 @@
         "CVE-2026-135740",
         "CVE-2026-135737",
         "CVE-2026-135738",
-        "CVE-2026-135723"
+        "CVE-2026-135723",
+        "CVE-2026-151019",
+        "CVE-2026-151021",
+        "CVE-2026-151025",
+        "CVE-2026-151029",
+        "CVE-2026-151034",
+        "CVE-2026-151035",
+        "CVE-2026-151036",
+        "CVE-2026-151040",
+        "CVE-2026-151041",
+        "CVE-2026-151042"
       ],
       "packages": {
         "ffmpeg": {
@@ -1492,7 +1735,10 @@
         "GO-2026-6617",
         "GO-2026-6629",
         "GO-2026-6859",
-        "GO-2026-6860"
+        "GO-2026-6860",
+        "GO-2026-7037",
+        "GO-2026-7051",
+        "GO-2026-7052"
       ],
       "packages": {
         "go.etcd.io/etcd/client/pkg/v3": {
@@ -1620,7 +1866,160 @@
         "CVE-2026-99591",
         "CVE-2026-99599",
         "CVE-2026-99601",
-        "CVE-2026-99602"
+        "CVE-2026-99602",
+        "CVE-2026-139115",
+        "CVE-2026-139112",
+        "CVE-2026-139113",
+        "CVE-2026-138816",
+        "CVE-2026-139114",
+        "CVE-2026-139103",
+        "CVE-2026-100051",
+        "CVE-2026-139150",
+        "CVE-2026-138813",
+        "CVE-2026-139159",
+        "CVE-2026-139316",
+        "CVE-2026-138889",
+        "CVE-2026-139288",
+        "CVE-2026-139149",
+        "CVE-2026-139195",
+        "CVE-2026-100026",
+        "CVE-2026-139739",
+        "CVE-2026-138814",
+        "CVE-2026-139082",
+        "CVE-2026-139326",
+        "CVE-2026-139293",
+        "CVE-2026-100098",
+        "CVE-2026-139041",
+        "CVE-2026-138887",
+        "CVE-2026-139046",
+        "CVE-2026-139061",
+        "CVE-2026-139044",
+        "CVE-2026-139116",
+        "CVE-2026-139716",
+        "CVE-2026-139117",
+        "CVE-2026-139377",
+        "CVE-2026-139089",
+        "CVE-2026-139101",
+        "CVE-2026-139102",
+        "CVE-2026-139104",
+        "CVE-2026-139065",
+        "CVE-2026-139042",
+        "CVE-2026-139077",
+        "CVE-2026-139098",
+        "CVE-2026-139080",
+        "CVE-2026-139718",
+        "CVE-2026-139710",
+        "CVE-2026-139085",
+        "CVE-2026-139724",
+        "CVE-2026-139728",
+        "CVE-2026-139075",
+        "CVE-2026-139124",
+        "CVE-2026-139715",
+        "CVE-2026-139076",
+        "CVE-2026-139742",
+        "CVE-2026-139559",
+        "CVE-2026-139096",
+        "CVE-2026-138932",
+        "CVE-2026-139642",
+        "CVE-2026-139565",
+        "CVE-2026-138941",
+        "CVE-2026-139020",
+        "CVE-2026-100024",
+        "CVE-2026-138843",
+        "CVE-2026-100090",
+        "CVE-2026-139415",
+        "CVE-2026-139268",
+        "CVE-2026-139099",
+        "CVE-2026-139100",
+        "CVE-2026-139590",
+        "CVE-2026-139506",
+        "CVE-2026-100050",
+        "CVE-2026-139424",
+        "CVE-2026-139007",
+        "CVE-2026-139386",
+        "CVE-2026-139151",
+        "CVE-2026-139189",
+        "CVE-2026-139368",
+        "CVE-2026-139282",
+        "CVE-2026-138987",
+        "CVE-2026-139302",
+        "CVE-2026-139473",
+        "CVE-2026-139651",
+        "CVE-2026-139581",
+        "CVE-2026-139584",
+        "CVE-2026-139267",
+        "CVE-2026-139673",
+        "CVE-2026-138922",
+        "CVE-2026-139371",
+        "CVE-2026-139179",
+        "CVE-2026-139315",
+        "CVE-2026-139242",
+        "CVE-2026-139294",
+        "CVE-2026-138947",
+        "CVE-2026-139313",
+        "CVE-2026-139416",
+        "CVE-2026-139573",
+        "CVE-2026-139661",
+        "CVE-2026-139165",
+        "CVE-2026-139300",
+        "CVE-2026-139291",
+        "CVE-2026-139186",
+        "CVE-2026-139244",
+        "CVE-2026-100033",
+        "CVE-2026-100034",
+        "CVE-2026-139449",
+        "CVE-2026-139381",
+        "CVE-2026-139493",
+        "CVE-2026-139422",
+        "CVE-2026-139307",
+        "CVE-2026-139308",
+        "CVE-2026-139653",
+        "CVE-2026-139540",
+        "CVE-2026-139235",
+        "CVE-2026-139636",
+        "CVE-2026-139400",
+        "CVE-2026-139389",
+        "CVE-2026-138921",
+        "CVE-2026-138914",
+        "CVE-2026-139325",
+        "CVE-2026-139304",
+        "CVE-2026-139310",
+        "CVE-2026-139296",
+        "CVE-2026-139204",
+        "CVE-2026-139361",
+        "CVE-2026-139358",
+        "CVE-2026-139320",
+        "CVE-2026-100095",
+        "CVE-2026-138875",
+        "CVE-2026-138881",
+        "CVE-2026-139359",
+        "CVE-2026-139219",
+        "CVE-2026-138928",
+        "CVE-2026-139348",
+        "CVE-2026-139384",
+        "CVE-2026-100017",
+        "CVE-2026-139521",
+        "CVE-2026-139470",
+        "CVE-2026-139426",
+        "CVE-2026-139674",
+        "CVE-2026-100038",
+        "CVE-2026-100091",
+        "CVE-2026-100016",
+        "CVE-2026-100053",
+        "CVE-2026-139574",
+        "CVE-2026-139643",
+        "CVE-2026-139365",
+        "CVE-2026-139273",
+        "CVE-2026-138907",
+        "CVE-2026-139303",
+        "CVE-2026-139700",
+        "CVE-2026-139621",
+        "CVE-2026-100032",
+        "CVE-2026-139145",
+        "CVE-2026-139355",
+        "CVE-2026-100039",
+        "CVE-2026-100055",
+        "CVE-2026-139131"
       ],
       "packages": {
         "linux-libc-dev": {
@@ -1781,6 +2180,265 @@
       ],
       "exactFindingReview": [
         "CVE-2026-137907"
+      ]
+    },
+    {
+      "type": "ubuntu",
+      "origin": "kernel-headers-exact-files",
+      "status": "not_affected",
+      "impactStatement": "Only the exact two primary records for Bluetooth kernel implementation net/bluetooth/l2cap_core.c, absent from the verified 990 user-space linux-libc-dev header/document files. No host-kernel, GPU-driver, patch, severity downgrade or general-image safety claim. Unknown CVEs/identities remain blocking.",
+      "references": [
+        "apps/inference/vllm/security/kernel-20261202-review.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc/cves/2026/99xxx/CVE-2026-99806.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc/cves/2026/99xxx/CVE-2026-99807.json"
+      ],
+      "vulnerabilities": [
+        "CVE-2026-99806",
+        "CVE-2026-99807"
+      ],
+      "packages": {
+        "linux-libc-dev": {
+          "version": "6.8.0-147.147",
+          "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
+        }
+      }
+    },
+    {
+      "type": "ubuntu",
+      "origin": "kernel-headers-exact-files",
+      "status": "not_affected",
+      "impactStatement": "Exact 2026-12-05 CVE primary records identify kernel implementation and test files absent from the verified user-space header-only package. This does not assess the host kernel. Each identity, location and primary record is checked against kernel-20261205-review.json; raw findings remain retained.",
+      "references": [
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99858.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99894.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99895.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139770.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99891.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99851.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99852.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99896.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99890.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99901.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99902.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99889.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99904.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99854.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99822.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99915.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139782.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139775.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99957.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139795.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99943.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99950.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99979.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99990.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99820.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99821.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99813.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99819.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99814.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99815.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99812.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99816.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139801.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139792.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139786.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/139xxx/CVE-2026-139788.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99857.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99861.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99862.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99863.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99860.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/7d33369aa49597b7f48ce3d84ba29f4c024e7a22/cves/2026/99xxx/CVE-2026-99835.json"
+      ],
+      "vulnerabilities": [
+        "CVE-2026-99858",
+        "CVE-2026-99894",
+        "CVE-2026-99895",
+        "CVE-2026-139770",
+        "CVE-2026-99891",
+        "CVE-2026-99851",
+        "CVE-2026-99852",
+        "CVE-2026-99896",
+        "CVE-2026-99890",
+        "CVE-2026-99901",
+        "CVE-2026-99902",
+        "CVE-2026-99889",
+        "CVE-2026-99904",
+        "CVE-2026-99854",
+        "CVE-2026-99822",
+        "CVE-2026-99915",
+        "CVE-2026-139782",
+        "CVE-2026-139775",
+        "CVE-2026-99957",
+        "CVE-2026-139795",
+        "CVE-2026-99943",
+        "CVE-2026-99950",
+        "CVE-2026-99979",
+        "CVE-2026-99990",
+        "CVE-2026-99820",
+        "CVE-2026-99821",
+        "CVE-2026-99813",
+        "CVE-2026-99819",
+        "CVE-2026-99814",
+        "CVE-2026-99815",
+        "CVE-2026-99812",
+        "CVE-2026-99816",
+        "CVE-2026-139801",
+        "CVE-2026-139792",
+        "CVE-2026-139786",
+        "CVE-2026-139788",
+        "CVE-2026-99857",
+        "CVE-2026-99861",
+        "CVE-2026-99862",
+        "CVE-2026-99863",
+        "CVE-2026-99860",
+        "CVE-2026-99835"
+      ],
+      "packages": {
+        "linux-libc-dev": {
+          "version": "6.8.0-147.147",
+          "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
+        }
+      }
+    },
+    {
+      "type": "ubuntu",
+      "origin": "kernel-headers-exact-files",
+      "status": "not_affected",
+      "impactStatement": "Exact 2026-12-09 CVE primary records identify kernel implementation files absent from the verified user-space header-only package. This does not assess the host kernel. Each identity, location and primary record is checked against kernel-20261209-review.json; raw findings remain retained.",
+      "references": [
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142790.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142808.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142815.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142820.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142844.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142870.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142901.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142907.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142910.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142913.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142918.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142924.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/40b476fa6420e1efb37f101dea0c8944fbf617ef/cves/2026/142xxx/CVE-2026-142930.json"
+      ],
+      "vulnerabilities": [
+        "CVE-2026-142790",
+        "CVE-2026-142808",
+        "CVE-2026-142815",
+        "CVE-2026-142820",
+        "CVE-2026-142844",
+        "CVE-2026-142870",
+        "CVE-2026-142901",
+        "CVE-2026-142907",
+        "CVE-2026-142910",
+        "CVE-2026-142913",
+        "CVE-2026-142918",
+        "CVE-2026-142924",
+        "CVE-2026-142930"
+      ],
+      "packages": {
+        "linux-libc-dev": {
+          "version": "6.8.0-147.147",
+          "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
+        }
+      }
+    },
+    {
+      "type": "ubuntu",
+      "packages": {
+        "dbus": {
+          "version": "1.14.10-4ubuntu4.1",
+          "purl": "pkg:deb/ubuntu/dbus@1.14.10-4ubuntu4.1?arch=amd64&distro=ubuntu-24.04"
+        },
+        "dbus-bin": {
+          "version": "1.14.10-4ubuntu4.1",
+          "purl": "pkg:deb/ubuntu/dbus-bin@1.14.10-4ubuntu4.1?arch=amd64&distro=ubuntu-24.04"
+        },
+        "dbus-daemon": {
+          "version": "1.14.10-4ubuntu4.1",
+          "purl": "pkg:deb/ubuntu/dbus-daemon@1.14.10-4ubuntu4.1?arch=amd64&distro=ubuntu-24.04"
+        },
+        "dbus-session-bus-common": {
+          "version": "1.14.10-4ubuntu4.1",
+          "purl": "pkg:deb/ubuntu/dbus-session-bus-common@1.14.10-4ubuntu4.1?arch=all&distro=ubuntu-24.04"
+        },
+        "dbus-system-bus-common": {
+          "version": "1.14.10-4ubuntu4.1",
+          "purl": "pkg:deb/ubuntu/dbus-system-bus-common@1.14.10-4ubuntu4.1?arch=all&distro=ubuntu-24.04"
+        },
+        "libdbus-1-3": {
+          "version": "1.14.10-4ubuntu4.1",
+          "purl": "pkg:deb/ubuntu/libdbus-1-3@1.14.10-4ubuntu4.1?arch=amd64&distro=ubuntu-24.04"
+        }
+      },
+      "vulnerabilities": [
+        "CVE-2026-143951"
+      ],
+      "origin": "unused-tools",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impactStatement": "CVE-2026-143951 needs a system service that uses libdbus as its D-Bus client and a local attacker who can forge a reply on that bus. The reviewed workloads run only the fixed non-root vllm serve command with a read-only root filesystem and no D-Bus daemon, system bus or session bus; no reviewed code path opens a D-Bus connection. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/143xxx/CVE-2026-143951.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "type": "ubuntu",
+      "packages": {
+        "login": {
+          "version": "1:4.13+dfsg1-4ubuntu3.2",
+          "purl": "pkg:deb/ubuntu/login@1%3A4.13%2Bdfsg1-4ubuntu3.2?arch=amd64&distro=ubuntu-24.04"
+        },
+        "passwd": {
+          "version": "1:4.13+dfsg1-4ubuntu3.2",
+          "purl": "pkg:deb/ubuntu/passwd@1%3A4.13%2Bdfsg1-4ubuntu3.2?arch=amd64&distro=ubuntu-24.04"
+        }
+      },
+      "vulnerabilities": [
+        "CVE-2026-150246"
+      ],
+      "origin": "unused-tools",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impactStatement": "CVE-2026-150246 is a --prefix symlink race in shadow-utils account management tools reached through privileged account changes. The reviewed workloads run only the fixed vllm serve command as numeric UID 10001 with allowPrivilegeEscalation=false, all capabilities dropped and a read-only root filesystem; no account management utility is executed. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/150xxx/CVE-2026-150246.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "type": "ubuntu",
+      "packages": {
+        "libc-bin": {
+          "version": "2.39-0ubuntu8.9",
+          "purl": "pkg:deb/ubuntu/libc-bin@2.39-0ubuntu8.9?arch=amd64&distro=ubuntu-24.04"
+        },
+        "libc-dev-bin": {
+          "version": "2.39-0ubuntu8.9",
+          "purl": "pkg:deb/ubuntu/libc-dev-bin@2.39-0ubuntu8.9?arch=amd64&distro=ubuntu-24.04"
+        },
+        "libc6": {
+          "version": "2.39-0ubuntu8.9",
+          "purl": "pkg:deb/ubuntu/libc6@2.39-0ubuntu8.9?arch=amd64&distro=ubuntu-24.04"
+        },
+        "libc6-dev": {
+          "version": "2.39-0ubuntu8.9",
+          "purl": "pkg:deb/ubuntu/libc6-dev@2.39-0ubuntu8.9?arch=amd64&distro=ubuntu-24.04"
+        }
+      },
+      "vulnerabilities": [
+        "CVE-2026-136270"
+      ],
+      "origin": "unused-tools",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impactStatement": "CVE-2026-136270 requires an attacker who can influence OUTPUT_CHARSET and then execute a setuid (AT_SECURE) program. The reviewed workloads run only the fixed vllm serve command as UID 10001 with allowPrivilegeEscalation=false (no_new_privs, so setuid bits are not honored), all capabilities dropped and a chart-fixed environment; request data cannot set process environment variables. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/136xxx/CVE-2026-136270.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
       ]
     }
   ],
@@ -2480,6 +3138,196 @@
         "https://www.vulncheck.com/advisories/ffmpeg-through-9.0.2-vvc-decoder-heap-out-of-bounds-write-via-refs-c",
         "apps/inference/vllm/security/native-codec-cve-review.json"
       ]
+    },
+    {
+      "vulnerability": "CVE-2026-151019",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151019.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151021",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151021.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151025",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151025.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151029",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151029.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151034",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151034.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151035",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151035.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151041",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151041.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151036",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151036.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151040",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151040.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-151042",
+      "package": "ffmpeg",
+      "version": "9.1",
+      "purl": "pkg:generic/ffmpeg@9.1",
+      "locations": [
+        "/av.libs/libavcodec-603659c5.so.63.24.100",
+        "/av.libs/libavdevice-2c5bc585.so.63.5.100",
+        "/av.libs/libavfilter-2f2a3af1.so.12.8.100",
+        "/av.libs/libavformat-11e44de1.so.63.16.100",
+        "/av.libs/libavutil-e158dbe9.so.61.19.100",
+        "/av.libs/libswresample-ddc57576.so.7.6.100"
+      ],
+      "impactStatement": "This exact FFmpeg 9.1 finding is in a libavfilter video or visualization filter (drawgraph, v360, stereo3d, showfreqs, showvolume, removelogo, waveform, headphone or dctdnoiz). The audio path only decodes local MP3/WAV/FLAC through the hash-locked startup guard and never builds a filter graph from request data, so request input cannot select these filters. Reviewed on 2026-12-21; lapses with this policy (2027-01-19T14:50:27Z). Tracked with the image update in #1806.",
+      "references": [
+        "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/151xxx/CVE-2026-151042.json",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
     }
   ],
   "kernelAffectedFileReview": {
@@ -2494,17 +3342,87 @@
   },
   "additionalKernelAffectedFileReview": {
     "file": "kernel-20261127-additional-review.json",
-    "sha256": "d6bf6f0b3d46b90e1ab11c8e12efae1b705b194f35ea8252533128d7702953d7",
+    "sha256": "b80a841f32559a9e7a71adc6cda5b60d718f94f1e7fd92ffcf382c0dc259fe74",
     "count": 34
   },
   "additionalMaskedFfmpegReview": {
     "file": "masked-ffmpeg-20261127-additional-review.json",
-    "sha256": "f8e8699cf9651cb208a859a247a814df9a3566e853ad5590652e21f942897753",
+    "sha256": "1b51bc46ab9e576088d234d0118b574eba7fa5670f6b52fc42d80fdca4c9495c",
     "count": 2
   },
   "latestMaskedFfmpegReview": {
     "file": "masked-ffmpeg-20261128-review.json",
-    "sha256": "c22315f878bffed1d71b2e9ca75ec17e6855680a1d1d498aff743baca9168fcc",
+    "sha256": "59b4255080a42673f8766d31a729517e0dc756f2f46928fb4e85247d162710b8",
     "count": 1
-  }
+  },
+  "latestKernelAffectedFileReview": {
+    "file": "kernel-20261202-review.json",
+    "sha256": "aa540cb511ced41f2823df670a33d501fe531019b9b75ca1f63feac5b852b3d4",
+    "count": 2
+  },
+  "restorationKernelAffectedFileReview": {
+    "file": "kernel-20261203-review.json",
+    "sha256": "b446b6ba6c40107528db3517212f9f5c58f24a525b2e9d4248ce7d73848cdbb4",
+    "count": 153
+  },
+  "releaseKernelAffectedFileReview": {
+    "file": "kernel-20261205-review.json",
+    "sha256": "091f661096aef6f5ca0accb40c0ca643ea9afeba6bd47d27b3feaf11604cfbbc",
+    "count": 42
+  },
+  "followupKernelAffectedFileReview": {
+    "file": "kernel-20261209-review.json",
+    "sha256": "f8ddd4fafd9bdb1bc45a1a8328c9a7a6b04e6041c29391cecdcec89cd95d0d76",
+    "count": 13
+  },
+  "riskAcceptances": [
+    {
+      "vulnerability": "CVE-2026-111182",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-111186",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-120506",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/"
+      ]
+    }
+  ]
 }

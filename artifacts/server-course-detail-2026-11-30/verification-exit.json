@@ -1,0 +1,51 @@
+{
+  "source": "a770568e98571a9e13eacacd6bad8615088ef1c0",
+  "scope": "Prepared original delete/leave controls, confirmation, shared course lock, deferred typed writes and localized navigation; main detail Server route remains unconnected",
+  "checks": {
+    "focused": {
+      "files": 6,
+      "passed": 57
+    },
+    "coverage": {
+      "files": 187,
+      "passed": 2064,
+      "lines": 96,
+      "branches": 86.64
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed unchanged"
+  },
+  "verified": [
+    "Owner delete and member leave retain original labels/confirmation description and inline error presentation",
+    "No mutation import before confirmation; cancellation releases the shared lease",
+    "Duplicate activation, pending spinner and edit/library/row blocking checked together",
+    "Existing protected API procedures receive required ID, credentials and locale once",
+    "HTTP/procedure 401/403 request one root check; non-JSON diagnostics rejected; cancellation retained; no automatic write retry",
+    "Localized actual Router navigation after a successful exit",
+    "Navigation failure retains completed-write state and retries only navigation without resending the mutation",
+    "Success during a root admission check waits for same-owner return",
+    "Held importer rechecks current admission before sending a write",
+    "Owner/course/locale/role changes abort old requests, close owned obsolete confirmation and ignore late completion",
+    "Account A to B to A cannot revive queued success navigation",
+    "Unmount drops old callbacks",
+    "Existing video mutation contract passes after shared transport extraction",
+    "Shared original error view and exact original LogOut SVG"
+  ],
+  "notAcceptance": [
+    "Full header disclosure/share/participants/dashboard and main detail Server route integration",
+    "Successful exit while actual Server detail revalidation returns 404 after API commit: integration transition still needs verification",
+    "Complete chat/history and final detail Client/Flight closure",
+    "Production protected API writes and physical browser focus/media/QA/history/BFCache/performance",
+    "Abort is not claimed to undo an accepted write or a navigation already started"
+  ]
+}

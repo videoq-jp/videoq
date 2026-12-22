@@ -1,7 +1,8 @@
 import {fileURLToPath} from 'node:url';
 const {test}=await import(process.env.VITEST==='true'?'vitest':'node:test');
 import assert from 'node:assert/strict';
-import {mkdtempSync,chmodSync,writeFileSync,readFileSync,symlinkSync,statSync,readdirSync,rmSync} from 'node:fs';
+import {cloudflareToken} from './cloudflare-token.mjs';
+import {mkdtempSync,mkdirSync,chmodSync,writeFileSync,readFileSync,symlinkSync,statSync,readdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {withPrivateWorkspace,cloudflareUrl,applicationUrl,databaseId,acceptanceAccount,acceptanceOrigin} from './io-boundary.mjs';
@@ -53,4 +54,30 @@ test('actual cleanup verifier rejects a substituted resource before any request'
   assert.throws(()=>execFileSync(process.execPath,['--import',mockModule,fileURLToPath(new URL('./verify-read-replay-cleanup.mjs',import.meta.url))],{stdio:'pipe',env:{...process.env,ACCEPTANCE_PRIVATE_DIR:dir,ACCEPTANCE_MOCK_MODE:'forbid',CLOUDFLARE_API_TOKEN:'fixture-token'}}));
   assert(!readdirSync(dir).includes('network-attempt'));assert(!readdirSync(dir).includes('read-replay-independent-cleanup.json'));assert(!readdirSync(dir).includes('.acceptance-io.lock'));
  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('Cloudflare credential is explicit and cannot inject headers',()=>{
+ assert.equal(cloudflareToken({CLOUDFLARE_API_TOKEN:'fixture-token'}),'fixture-token');
+ for(const token of [undefined,'',' ','a\nb','a\rb','a\tb','a\0b','a'+String.fromCharCode(127)+'b']){
+  assert.throws(()=>cloudflareToken({CLOUDFLARE_API_TOKEN:token}),/must be explicitly supplied/);
+ }
+});
+test('all cloud tools refuse cached Wrangler credentials before making a request',()=>{
+ const dir=fixture(),home=fixture();try{
+  mkdirSync(home+'/Library/Preferences/.wrangler/config',{recursive:true});
+  writeFileSync(home+'/Library/Preferences/.wrangler/config/default.toml','oauth_token = "cached-token-must-not-be-used"');
+  const name='videoq-acceptance-20261125-c33d';
+  writeFileSync(dir+'/wrangler.json',JSON.stringify({name,account_id:acceptanceAccount,main:fileURLToPath(new URL('./deployed.worker.ts',import.meta.url)),d1_databases:[{database_name:name,database_id:'ca70322e-c692-44b2-9052-de5d01a60e61'}],r2_buckets:[{bucket_name:name}],vectorize:[{index_name:name}],workflows:[{name}],vars:{BETTER_AUTH_URL:acceptanceOrigin,OPERATIONAL_POLICY_WEBHOOK_URL:'https://'+name+'-sink.yukiharada1228.workers.dev/'}}));
+  writeFileSync(dir+'/private.json','{}');
+  const env={...process.env,HOME:home,ACCEPTANCE_PRIVATE_DIR:dir,ACCEPTANCE_MOCK_MODE:'forbid'};
+  delete env.CLOUDFLARE_API_TOKEN;
+  for(const script of ['cloud-control.mjs','collect-d1-insights.mjs','verify-read-replay-cleanup.mjs']){
+   assert.throws(()=>execFileSync(process.execPath,['--import',mockModule,fileURLToPath(new URL('./'+script,import.meta.url)),'status'],{stdio:'pipe',env}),error=>{
+    assert.match(error.stderr.toString(),/CLOUDFLARE_API_TOKEN must be explicitly supplied/);
+    assert(!error.stderr.toString().includes('cached-token-must-not-be-used'));return true;
+   });
+   assert(!readdirSync(dir).includes('network-attempt'));
+   assert(!readdirSync(dir).includes('.acceptance-io.lock'));
+  }
+ }finally{rmSync(dir,{recursive:true,force:true});rmSync(home,{recursive:true,force:true});}
 });

@@ -67,19 +67,19 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
   });
 
   it.each([
-    { path: "videos/other.mp4", slug: "shared", status: 404 },
-    { path: "videos/owned.mp4", slug: "empty", status: 404 },
-    { path: "videos/missing.mp4", slug: "shared", status: 404 },
+    { path: "videos/other.mp4", slug: "shared", status: 401 },
+    { path: "videos/owned.mp4", slug: "empty", status: 401 },
+    { path: "videos/missing.mp4", slug: "shared", status: 401 },
     { path: "videos/owned.mp4", slug: "missing", status: 401 },
-    { path: "videos//owned.mp4", slug: "shared", status: 404 },
-    { path: "videos/%2e%2e%2fprivate.mp4", slug: "shared", status: 404 },
-    { path: "videos/%5cprivate.mp4", slug: "shared", status: 404 },
+    { path: "videos//owned.mp4", slug: "shared", status: 401 },
+    { path: "videos/%2e%2e%2fprivate.mp4", slug: "shared", status: 401 },
+    { path: "videos/%5cprivate.mp4", slug: "shared", status: 401 },
     { path: "videos/%2e%2e%2fprivate.mp4", slug: "missing", status: 401 },
-    { path: "videos/%ZZ.mp4", slug: "shared", status: 404 },
+    { path: "videos/%ZZ.mp4", slug: "shared", status: 401 },
     { path: "videos/%ZZ.mp4", slug: "missing", status: 401 },
-    { path: "videos/%00.mp4", slug: "shared", status: 404 },
+    { path: "videos/%00.mp4", slug: "shared", status: 401 },
     { path: "videos/%00.mp4", slug: "missing", status: 401 },
-  ])("rejects $path through $slug with $status without reading storage", async ({ path, slug, status }) => {
+  ])("rejects $path through $slug with $status (same answer for real and unknown slugs) without reading storage", async ({ path, slug, status }) => {
     const connect = vi.spyOn(pg.Client.prototype, "connect");
     const query = vi.spyOn(pg.Client.prototype, "query");
     const response = await mediaRoutes.request(`/${path}?share_slug=${slug}`, {}, env);
@@ -108,8 +108,8 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
   });
 
   it.each([
-    { userId: "other", path: "other", slug: "shared", status: 404 },
-    { userId: "owner", path: "owned", slug: "other", status: 404 },
+    { userId: "other", path: "other", slug: "shared", status: 401 },
+    { userId: "owner", path: "owned", slug: "other", status: 401 },
     { userId: "owner", path: "owned", slug: "missing", status: 401 },
   ])("keeps an explicit share scoped even for $userId: $path/$slug", async ({ userId, path, slug, status }) => {
     vi.mocked(auth.sessionMethod).mockResolvedValue({ kind: "ok", userId, via: "session" });
@@ -167,7 +167,8 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
     });
     const response = await mediaRoutes.request("/videos/owned.mp4?share_slug=shared", {}, env);
     expect(changed).toBe(true);
-    expect(response.status).toBe(404);
+    // A share link that stops matching mid-request is indistinguishable from an unknown one.
+    expect(response.status).toBe(401);
     expect(getObject).not.toHaveBeenCalled();
     expect((await mediaRoutes.request("/videos/owned.mp4?share_slug=shared", {}, env)).status).toBe(401);
   });
@@ -201,7 +202,8 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
       expect((await request("missing")).status).toBe(401);
     }
     expect((await request("missing")).status).toBe(429);
-    expect((await request("shared", "videos/other.mp4")).status).toBe(404);
+    // A real slug with a video outside the course counts as a failed attempt, like an unknown slug.
+    expect((await request("shared", "videos/other.mp4")).status).toBe(429);
     const valid = await request("shared");
     expect(valid.status).toBe(200);
     expect(await valid.text()).toBe("video");

@@ -1,10 +1,11 @@
 import { isPaidPlan } from "@videoq/domain/billing-catalog";
 import { features } from "@/lib/deployment";
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { Link, useLocale } from '@/lib/i18n';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
@@ -27,7 +28,8 @@ import { Button } from '@/components/ui/button';
 import { AccountSettingsSection } from '@/components/auth/AccountSettingsSection';
 import { IntegrationApiKeysSection } from '@/components/auth/IntegrationApiKeysSection';
 import { ConnectedAppsSection } from '@/components/auth/ConnectedAppsSection';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { YoutubeChannelsSection } from '@/components/auth/YoutubeChannelsSection';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { MessageAlert } from '@/components/common/MessageAlert';
 import { trpc } from '@/lib/trpc';
 
@@ -35,7 +37,8 @@ const SETTINGS_SECTION_CLASS =
   'scroll-mt-28';
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const auth = useAuth();
+  const planCode = (auth.status === 'authenticated' ? auth.user.plan_code : undefined) ?? 'free';
   const { t } = useTranslation();
   const locale = useLocale();
   const [searchParams] = useSearchParams();
@@ -51,7 +54,14 @@ export default function SettingsPage() {
   const [editingSearchApiKey, setEditingSearchApiKey] = useState(false);
   const [confirmDeleteSearchApiKey, setConfirmDeleteSearchApiKey] = useState(false);
 
-  const searchApiKeyStatusQuery = useQuery({ ...trpc.account.searchApiKeyStatus.queryOptions(), enabled: features.youtube });
+  const youtubeImportStatusQuery = useQuery({ ...trpc.account.youtubeImportStatus.queryOptions(), enabled: features.youtube });
+  // Under operator funding VideoQ pays TranscriptAPI, so the personal key form is not offered (#2174).
+  const youtubeImportStatus = youtubeImportStatusQuery.data;
+  const operatorFunded = youtubeImportStatus?.funding === 'operator';
+  const searchApiKeyStatusQuery = useQuery({
+    ...trpc.account.searchApiKeyStatus.queryOptions(),
+    enabled: features.youtube && (youtubeImportStatusQuery.isError || (youtubeImportStatusQuery.isSuccess && !operatorFunded)),
+  });
 
   const applySearchApiKeyStatus = async (hasApiKey: boolean) => {
     await queryClient.cancelQueries(trpc.account.searchApiKeyStatus.queryFilter());
@@ -126,25 +136,26 @@ export default function SettingsPage() {
                 <MessageAlert type="success" message={t('settings.billing.success')} />
               </div>
             )}
-            {user?.subscription_status === 'past_due' && (
+            {auth.status === 'authenticated' && auth.user.subscription_status === 'past_due' && (
               <div className="mb-5">
                 <MessageAlert type="error" message={t('settings.billing.pastDue')} />
               </div>
             )}
+            {auth.status === 'unavailable' ? <AuthUnavailableNotice onRetry={auth.retry} /> : (
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-std-17N-170 text-solid-gray-600">{t('settings.billing.currentPlan')}</p>
-                <p className="text-std-24B-150">{t(`pricing.plans.${user?.plan_code ?? 'free'}.name`)}</p>
+                <p className="text-std-24B-150">{t(`pricing.plans.${planCode}.name`)}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Button asChild variant="outline">
                   <Link href="/pricing">{t('settings.billing.viewPlans')}</Link>
                 </Button>
-                {isPaidPlan(user?.plan_code ?? 'free') ? (
+                {isPaidPlan(planCode) ? (
                   <ManageBillingButton locale={locale} />
                 ) : null}
               </div>
-            </div>
+            </div>)}
           </section>
 
           </>}
@@ -153,9 +164,9 @@ export default function SettingsPage() {
             <div className="mb-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <Heading size="32" className="text-std-24B-150 md:text-std-32B-150">
-                  <HeadingTitle id="youtube-heading" level="h2">{t('settings.searchApiKey.title')}</HeadingTitle>
+                  <HeadingTitle id="youtube-heading" level="h2">{t(operatorFunded ? 'settings.youtubeImport.title' : 'settings.searchApiKey.title')}</HeadingTitle>
                 </Heading>
-                {searchApiKeyStatusQuery.isSuccess && (
+                {!operatorFunded && searchApiKeyStatusQuery.isSuccess && (
                   <ChipLabel variant="filled-1" color={searchApiKeyStatusQuery.data.has_api_key ? 'blue' : 'gray'} className="shrink-0 text-oln-14N-100">
                     {t(searchApiKeyStatusQuery.data.has_api_key ? 'settings.searchApiKey.configured' : 'settings.searchApiKey.notConfigured')}
                   </ChipLabel>
@@ -163,6 +174,16 @@ export default function SettingsPage() {
               </div>
             </div>
 
+            {youtubeImportStatus?.funding === 'operator' && (
+              <div className="space-y-2">
+                <p className="text-sm text-solid-gray-700">{t('settings.youtubeImport.operatorDescription')}</p>
+                <p className="text-std-16B-170">{youtubeImportStatus.limit === null
+                  ? t('settings.youtubeImport.usageUnlimited', { used: youtubeImportStatus.used })
+                  : t('settings.youtubeImport.usage', { used: youtubeImportStatus.used, limit: youtubeImportStatus.limit })}</p>
+                <SupportText>{t('settings.youtubeImport.reset')}</SupportText>
+              </div>
+            )}
+            {!operatorFunded && <>
             {searchApiStatusMessage && (
               <div className="mb-5">
                 <MessageAlert
@@ -172,7 +193,7 @@ export default function SettingsPage() {
               </div>
             )}
 
-            {searchApiKeyStatusQuery.isPending && <LoadingSpinner />}
+            {(youtubeImportStatusQuery.isPending || searchApiKeyStatusQuery.isPending) && <LoadingSpinner />}
             {searchApiKeyStatusQuery.isError && (
               <div className="space-y-3">
                 <ErrorMessage message={t('settings.searchApiKey.errorLoading')} />
@@ -256,8 +277,11 @@ export default function SettingsPage() {
               </div>
               </form>}
             </div>}
+            </>}
           </section>
           </>}
+
+          {features.youtube && <YoutubeChannelsSection result={searchParams.get('youtube_channels')} />}
 
           {/* ── Integration API Keys ─────────────────────────────────── */}
           <section id="integrations" aria-labelledby="integrations-heading" className={SETTINGS_SECTION_CLASS}>

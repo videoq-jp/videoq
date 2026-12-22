@@ -1,0 +1,46 @@
+Browser tab: 1741252824, Title: "計測用の講座 | VideoQ", URL: "http://127.0.0.1:62304/share/resize-candidate".
+0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:62304/share/resize-candidate
+	1 container
+		2 link Description: VideoQ, Value: 127.0.0.1:62304/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text 公開共有リンク
+		6 container
+			7 text 1.00
+			8 container
+				9 button
+				10 button
+				11 pop up button
+				12 slider 動画シークバー
+			13 heading 計測用の講義動画, Value: 2
+				14 text 計測用の講義動画
+			20 tab group 講座の詳細
+				21 tab (selectable, settable, boolean) 概要, Value: 0
+				22 tab (selected, settable, boolean) Q&A, Value: 1
+			39 container Q&A
+				40 heading この講座の質問（0件）, Value: 3
+					41 text この講座の質問（0件）
+				42 container
+					43 heading 質問する, Value: 3
+						44 text 質問する
+					45 text 対象のレクチャー：計測用の講義動画
+					46 container
+						47 text 質問のタイトル
+						48 text field (settable) 質問のタイトル
+					49 text 質問の内容
+					50 text entry area (settable) 質問の内容
+					51 text 投稿は、この講座にアクセスできる人に公開されます。
+					52 button (disabled) 質問を投稿
+					53 button キャンセル
+		16 container
+			17 tab group 講座パネル
+				19 tab (selectable, settable, boolean) 動画一覧, Value: 0
+				32 tab (selected, settable, boolean) AIに質問, Value: 1
+			33 container AIに質問
+				34 text AIアシスタント
+				35 text こんにちは！動画に関する質問にお答えします。何か質問はありますか？
+				36 container
+					37 text field (settable) メッセージを入力...
+					38 button (disabled) 送信
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: 127.0.0.1:62304/share/resize-candidate

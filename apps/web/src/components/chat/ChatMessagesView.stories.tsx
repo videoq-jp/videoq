@@ -6,8 +6,8 @@ import i18n from '@/i18n/config';
 import { applyChatFeedback, getNextChatFeedback } from '@/lib/chatFeedback';
 import { Button } from '@/components/ui/button';
 import { ChatMessagesView } from './ChatMessagesView';
-import { citations, longAnswer, mathAnswer, searching } from '../../../.storybook/fixtures/chat';
-import { conversation, englishAnswerData, englishQuestion, longConversation } from '../../../.storybook/fixtures/chatHistory';
+import { citations, longAnswer, mathAnswer, searching } from '@fixtures/chat';
+import { conversation, englishAnswerData, englishQuestion, longConversation } from '@fixtures/chatHistory';
 
 type MessagesExampleProps = Omit<ComponentProps<typeof ChatMessagesView>, 'messagesContainerRef' | 'messagesEndRef'> & {
   height: number;
@@ -32,7 +32,7 @@ function MessagesExample({ height, showScrollControls, ...props }: MessagesExamp
           onFeedback={async (id, value) => {
             await props.onFeedback(id, value);
             setMessages(current => applyChatFeedback(current, id, getNextChatFeedback(
-              current.find(message => message.chatLogId === id)?.feedback,
+              current.flatMap(message => message.role === 'assistant' && message.chatLogId === id ? [message.feedback] : [])[0],
               value,
             )));
           }}
@@ -82,6 +82,7 @@ export const LongConversation: Story = {
   args: { messages: longConversation, showScrollControls: true, height: 360 },
   globals: { locale: 'ja' },
   play: async ({ canvas, userEvent, args }) => {
+    // eslint-disable-next-line no-restricted-syntax -- unnamed scroll container checked for scrollTop
     const scroller = canvas.getByTestId('messages-frame').querySelector<HTMLDivElement>('.overflow-y-auto')!;
     await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
     await userEvent.click(canvas.getByRole('button', { name: '末尾へ' }));

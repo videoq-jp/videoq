@@ -1,22 +1,34 @@
+import { trpcMock } from '@test/trpc'
+import { courseFixture, courseVideoFixture } from '@test/fixtures'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { trpc } from '@/lib/trpc'
-import SharePage from '../SharePage'
+import SharePage from '@/pages/SharePage'
 
-const getSharedCourse = vi.fn()
+const getSharedCourse = trpcMock('courses.shared')
 
-const mockCourse = {
+// <video> has no role or accessible name, so the player is looked up by tag (TESTING.md exception).
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video>/<iframe> player has no role or accessible name */
+const playerVideo = (container: HTMLElement) => container.querySelector('video')
+// The YouTube player is an embedded <iframe> (third-party content) that shares its title with the video list.
+const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+// The player and details column is a named region and the scroll container whose scrollTop is checked.
+const detailsColumn = () => screen.getByRole('region', { name: 'videos.shared.playerRegion' })
+
+const mockCourse = courseFixture({
   id: 1,
   name: 'Shared Course',
   description: 'Shared Description',
   videos: [
-    { id: 1, title: 'Shared Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', source_type: 'uploaded', order: 0 },
-    { id: 2, title: 'Shared Video 2', description: '', status: 'completed', file: 'video2.mp4', source_type: 'uploaded', order: 1 },
+    courseVideoFixture({ id: 1, title: 'Shared Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', source_type: 'uploaded', order: 0 }),
+    courseVideoFixture({ id: 2, title: 'Shared Video 2', description: '', status: 'completed', file: 'video2.mp4', source_type: 'uploaded', order: 1 }),
   ],
-}
+})
+const mockVideos = mockCourse.videos!
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
+vi.mock('react-router', async () => {
+  const actual = await vi.importActual('react-router')
   return {
     ...actual,
     useParams: () => ({ token: 'test-share-token' }),
@@ -25,7 +37,7 @@ vi.mock('react-router-dom', async () => {
 
 vi.mock('@/components/chat/ChatPanel', () => ({
   ChatPanel: ({ onVideoPlay }: { onVideoPlay: (id: number, time: string) => void }) => (
-    <div data-testid="chat-panel"><button onClick={() => onVideoPlay(1, '00:02:00')}>Play citation</button></div>
+    <div role="region" aria-label="chat-panel"><button onClick={() => onVideoPlay(1, '00:02:00')}>Play citation</button></div>
   ),
 }))
 
@@ -51,14 +63,16 @@ describe('SharePage', () => {
   it('renders malicious course and video metadata as text', async () => {
     const payload = '<img src=x onerror="alert(1)"><script>alert(1)</script>'
     getSharedCourse.mockResolvedValue({ ...mockCourse, name: payload, description: payload,
-      videos: [{ ...mockCourse.videos[0], title: payload, description: payload }] })
+      videos: [{ ...mockVideos[0], title: payload, description: payload }] })
     const { container } = render(<SharePage />)
     await screen.findByRole('heading', { name: payload, level: 1 })
     expect(screen.getAllByText(payload).length).toBeGreaterThan(1)
+    /* eslint-disable no-restricted-syntax, testing-library/no-container, testing-library/no-node-access -- security check that must scan all markup */
     expect(container.querySelector('script,img[src=x],iframe,object,embed')).toBeNull()
     for (const element of container.querySelectorAll('*')) {
       expect(element.getAttributeNames().filter(name => /^on/i.test(name))).toEqual([])
     }
+    /* eslint-enable no-restricted-syntax, testing-library/no-container, testing-library/no-node-access */
   })
 
   it('should render video list', async () => {
@@ -76,19 +90,19 @@ describe('SharePage', () => {
   it('keeps one chat panel mounted across responsive layouts and mobile tabs', async () => {
     render(<SharePage />)
 
-    const panel = await screen.findByTestId('chat-panel')
+    const panel = await screen.findByRole('region', { name: 'chat-panel' })
     try {
       for (const width of [390, 1280, 390]) {
         vi.stubGlobal('innerWidth', width)
         fireEvent(window, new Event('resize'))
-        expect(screen.getByTestId('chat-panel')).toBe(panel)
+        expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(panel)
       }
       vi.stubGlobal('innerWidth', 390)
       fireEvent(window, new Event('resize'))
       for (const tab of ['videos', 'overview', 'assistant']) {
         fireEvent.click(screen.getByRole('tab', { name: `videos.shared.tabs.${tab}` }))
         expect(screen.getByRole('tab', { name: `videos.shared.tabs.${tab}` })).toHaveAttribute('aria-selected', 'true')
-        expect(screen.getByTestId('chat-panel')).toBe(panel)
+        expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(panel)
       }
     } finally {
       vi.unstubAllGlobals()
@@ -103,14 +117,15 @@ describe('SharePage', () => {
     expect(assistant).toHaveAttribute('aria-selected', 'true')
     expect(assistant).toHaveAttribute('tabindex', '0')
     expect(videos).toHaveAttribute('tabindex', '-1')
-    expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.assistant' })).toContainElement(await screen.findByTestId('chat-panel'))
+    expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.assistant' })).toContainElement(await screen.findByRole('region', { name: 'chat-panel' }))
     expect(screen.getByRole('tab', { name: 'videos.shared.tabs.overview' })).toBeInTheDocument()
 
     fireEvent.keyDown(assistant, { key: 'ArrowLeft' })
     expect(videos).toHaveAttribute('aria-selected', 'true')
     expect(videos).toHaveFocus()
     expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.videos' })).not.toHaveClass('invisible')
-    expect(screen.getByTestId('chat-panel').parentElement).toHaveClass('invisible')
+    // The hidden panel stays mounted (the answer and scroll survive tab switches); jsdom has no CSS, so `invisible` is the signal (TESTING.md).
+    expect(screen.getByRole('tabpanel', { name: 'videos.shared.tabs.assistant' })).toHaveClass('invisible')
     fireEvent.keyDown(videos, { key: 'End' })
     expect(assistant).toHaveFocus()
   })
@@ -138,7 +153,7 @@ describe('SharePage', () => {
   })
 
   it('keeps the overview and Q&A tabs when descriptions are empty', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, description: '', videos: [{ ...mockCourse.videos[1] }] })
+    getSharedCourse.mockResolvedValue({ ...mockCourse, description: '', videos: [{ ...mockVideos[1] }] })
     try {
       vi.stubGlobal('innerWidth', 390)
       render(<SharePage />)
@@ -152,12 +167,12 @@ describe('SharePage', () => {
   })
 
   it('scrolls the player back into view when a citation is played', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockCourse.videos.map(video => ({
+    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
-    const { container } = render(<SharePage />)
+    render(<SharePage />)
     const citation = await screen.findByRole('button', { name: 'Play citation' })
-    const details = container.querySelector('main > section')!
+    const details = detailsColumn()
     details.scrollTop = 300
     fireEvent.click(citation)
     expect(details.scrollTop).toBe(0)
@@ -171,55 +186,55 @@ describe('SharePage', () => {
       const titles = screen.getAllByText('Shared Video 1')
       expect(titles.length).toBeGreaterThan(0)
     })
-    const player = container.querySelector('video')!
+    const player = playerVideo(container)!
     expect(new URL(player.src).searchParams.get('share_slug')).toBe('test-share-token')
   })
 
   it('keeps the player and chat mounted while the shared course refreshes', async () => {
     const { result } = renderHook(() => useQueryClient())
     const { container } = render(<SharePage />)
-    const chat = await screen.findByTestId('chat-panel')
-    const player = container.querySelector('video')!
+    const chat = await screen.findByRole('region', { name: 'chat-panel' })
+    const player = playerVideo(container)!
     player.currentTime = 45
     let finish!: (course: typeof mockCourse) => void
     getSharedCourse.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
     let refresh!: Promise<void>
     act(() => { refresh = result.current.invalidateQueries(trpc.courses.shared.pathFilter()) })
     await waitFor(() => expect(getSharedCourse).toHaveBeenCalledTimes(2))
-    expect(container.querySelector('video')).toBe(player)
-    expect(screen.getByTestId('chat-panel')).toBe(chat)
+    expect(playerVideo(container)).toBe(player)
+    expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(chat)
     await act(async () => { finish(mockCourse); await refresh })
-    expect(container.querySelector('video')).toBe(player)
+    expect(playerVideo(container)).toBe(player)
     expect(player.currentTime).toBe(45)
   })
 
   it('clears citation playback when manually selecting another YouTube video', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockCourse.videos.map(video => ({
+    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
     const { container } = render(<SharePage />)
     fireEvent.click(await screen.findByRole('button', { name: 'Play citation' }))
-    expect(container.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube.com/embed/video1?autoplay=1&start=120')
+    expect(playerIframe(container)).toHaveAttribute('src', 'https://www.youtube.com/embed/video1?autoplay=1&start=120')
     fireEvent.click(screen.getByText('Shared Video 2'))
-    expect(container.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube.com/embed/video2')
+    expect(playerIframe(container)).toHaveAttribute('src', 'https://www.youtube.com/embed/video2')
     fireEvent.click(screen.getByText('Shared Video 1'))
-    expect(container.querySelector('iframe')).toHaveAttribute('src', 'https://www.youtube.com/embed/video1')
+    expect(playerIframe(container)).toHaveAttribute('src', 'https://www.youtube.com/embed/video1')
   })
 
   it('restarts YouTube playback each time the same citation is clicked', async () => {
-    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockCourse.videos.map(video => ({
+    getSharedCourse.mockResolvedValue({ ...mockCourse, videos: mockVideos.map(video => ({
       ...video, file: null, source_type: 'youtube', youtube_embed_url: `https://www.youtube.com/embed/video${video.id}`,
     })) })
     const { container, rerender } = render(<SharePage />)
     const citation = await screen.findByRole('button', { name: 'Play citation' })
     for (let attempt = 0; attempt < 3; attempt++) {
-      const previous = container.querySelector('iframe')
+      const previous = playerIframe(container)
       fireEvent.click(citation)
-      const current = container.querySelector('iframe')
+      const current = playerIframe(container)
       expect(current).not.toBe(previous)
       expect(current).toHaveAttribute('src', 'https://www.youtube.com/embed/video1?autoplay=1&start=120')
       rerender(<SharePage />)
-      expect(container.querySelector('iframe')).toBe(current)
+      expect(playerIframe(container)).toBe(current)
     }
   })
 
@@ -235,16 +250,16 @@ describe('SharePage', () => {
     const youtubeCourse = {
       ...mockCourse,
       videos: [
-        {
+        courseVideoFixture({
           id: 1,
           title: 'Shared Video 1',
           description: 'Desc 1',
           status: 'completed',
           file: null,
-          source_type: 'youtube' as const,
+          source_type: 'youtube',
           youtube_embed_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
           order: 0,
-        },
+        }),
       ],
     }
     getSharedCourse.mockResolvedValue(youtubeCourse)
@@ -252,9 +267,7 @@ describe('SharePage', () => {
     const { container } = render(<SharePage />)
 
     await waitFor(() => {
-      const iframe = container.querySelector('iframe')
-      expect(iframe).not.toBeNull()
-      expect(iframe?.getAttribute('src')).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+      expect(playerIframe(container)).toHaveAttribute('src', 'https://www.youtube.com/embed/dQw4w9WgXcQ')
     })
   })
 

@@ -6,15 +6,9 @@ export const CHAT_MAX_MESSAGE_CHARS = 16_000;
 export const CHAT_MAX_TOTAL_CHARS = 64_000;
 /** Includes JSON framing and worst-case UTF-8/escaping overhead. */
 export const CHAT_REQUEST_MAX_BYTES = 512 * 1024;
-/** Shared by the HTTP batch client and server transport. */
-export const TRPC_MAX_BATCH_SIZE = 10;
+export { TRPC_MAX_BATCH_SIZE } from './transport-limits';
 
-/** URL resource IDs must be decimal integers represented without precision loss. */
-export function parseResourceId(value: string | undefined): number | null {
-  if (!value || !/^[0-9]+$/.test(value)) return null;
-  const id = Number(value);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-}
+export { parseResourceId } from './resource-id';
 
 /** JSON and SSE chat requests use the same optional course selection. */
 export const chatCourseIdSchema = z.number().int().positive().nullable().optional();
@@ -91,6 +85,7 @@ export const videoListItemSchema = z.object({
   source_url: z.string().nullable().optional(),
   youtube_video_id: z.string().nullable().optional(),
   youtube_embed_url: z.string().nullable().optional(),
+  youtube_made_for_kids: z.boolean().nullable().optional(),
   title: z.string(),
   description: z.string(),
   uploaded_at: z.string(),
@@ -99,8 +94,17 @@ export const videoListItemSchema = z.object({
   tags: z.array(videoTagSchema).optional(),
 });
 
+export const youtubeDescriptionImportSchema = z.enum(['imported', 'empty', 'unavailable', 'too_large']);
+
 export const videoSchema = videoListItemSchema.extend({
   user: z.string().optional(),
+  youtube_description_import: youtubeDescriptionImportSchema.optional(),
   transcript: z.string().nullable().optional(),
   error_message: z.string().nullable().optional(),
+  youtube_recovery: z.object({
+    automatic_retry_pending: z.boolean().nullable(),
+    automatic_attempts: z.number().int().nonnegative(),
+    manual_attempts_remaining: z.number().int().min(0).max(5),
+    manual_retry_available_at: z.number().int().nonnegative().nullable(),
+  }).optional(),
 });

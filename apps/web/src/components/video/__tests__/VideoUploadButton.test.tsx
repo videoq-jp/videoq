@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { VideoUploadButton } from '../VideoUploadButton'
+import { VideoUploadButton } from '@/components/video/VideoUploadButton'
 
 describe('VideoUploadButton', () => {
   it('should render upload button', () => {

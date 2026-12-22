@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import VideoLibraryPage from '../VideoLibraryPage'
+import VideoLibraryPage from '@/pages/VideoLibraryPage'
 
 const mockVideos = [
   { id: 1, title: 'Video 1', status: 'completed', file: 'test1.mp4', uploaded_at: '2024-01-01' },
@@ -37,6 +37,7 @@ vi.mock('@/hooks/useVideoStats', () => ({
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
+    status: 'authenticated',
     user: { id: 1, username: 'testuser', video_count: 3 },
     isLoading: false,
   }),
@@ -99,6 +100,24 @@ describe('VideoLibraryPage', () => {
 
   afterEach(() => {
     globalThis.__setMockLanguage('en')
+  })
+
+  it('keeps Japanese composition out of the search URL until confirmation', () => {
+    const view = render(<VideoLibraryPage />)
+    const input = screen.getByRole('searchbox')
+    const setSearchParams = globalThis.__getMockSetSearchParams()
+    fireEvent.compositionStart(input)
+    fireEvent.change(input, { target: { value: 'k' } })
+    expect(input).toHaveValue('k')
+    expect(setSearchParams).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: '科学' } })
+    fireEvent.compositionEnd(input)
+    expect(setSearchParams).toHaveBeenCalled()
+    const next = setSearchParams.mock.calls.at(-1)?.[0] as URLSearchParams
+    expect(next.get('q')).toBe('科学')
+    globalThis.__setMockSearchParams(next.toString())
+    view.rerender(<VideoLibraryPage />)
+    expect(input).toHaveValue('科学')
   })
 
   it('should render page title', () => {

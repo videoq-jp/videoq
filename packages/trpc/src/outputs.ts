@@ -1,4 +1,5 @@
 import { qaOutputSchemas } from './qa';
+import { publicCoursesOutputSchemas } from './public-courses';
 import { z } from "zod";
 import type { inputSchemas } from "./inputs";
 import * as models from "./model-schemas";
@@ -17,6 +18,7 @@ export const outputSchemas = {
   'admin.inspectSearchRecovery': recoveryInspection,
   'admin.restartSearchWorkflow': z.object({auditId:z.string(),workflowId:recoveryHash,inspection:recoveryHash,outcome:z.literal('restart_accepted')}),
   ...qaOutputSchemas,
+  ...publicCoursesOutputSchemas,
   "account.me": models.userSchema,
   "account.integrationApiKeys": z.array(z.object({
     id: z.string(), config_id: z.string(), name: z.string(),
@@ -28,6 +30,16 @@ export const outputSchemas = {
     scope: z.string(), issued_at: z.string().nullable(),
   })),
   "account.searchApiKeyStatus": z.object({ has_api_key: z.boolean() }),
+  "account.youtubeImportStatus": z.discriminatedUnion("funding", [
+    z.object({ funding: z.literal("user") }),
+    z.object({
+      funding: z.literal("operator"),
+      used: z.number().int().nonnegative(),
+      /** null: no personal limit (administrators, hand-set allowances). */
+      limit: z.number().int().nonnegative().nullable(),
+      period_start: z.string(),
+    }),
+  ]),
   "account.saveSearchApiKey": successSchema,
   "account.deleteSearchApiKey": successSchema,
 
@@ -49,7 +61,7 @@ export const outputSchemas = {
   "chat.conversation": models.conversationSchema,
   "chat.deleteConversation": successSchema,
   "chat.send": models.chatMessageSchema,
-  "chat.feedback": z.object({ chat_log_id: z.number(), feedback: models.chatFeedbackSchema }),
+  "chat.feedback": z.object({ chat_log_id: z.number(), feedback: models.chatFeedbackSchema, reason: models.chatFeedbackReasonSchema.nullable() }),
   "chat.history": models.pageSchema(models.chatHistoryItemSchema),
   "chat.resetHistory": successSchema,
   "chat.analytics": models.chatAnalyticsSchema,
@@ -64,6 +76,7 @@ export const outputSchemas = {
   "videos.abortUpload": z.object({ success: z.boolean() }),
   "videos.createYoutube": videoSchema,
   "videos.update": videoSchema,
+  "videos.retryYoutube": videoSchema,
   "videos.delete": successSchema,
 
   "courses.list": models.pageSchema(models.courseListItemSchema),

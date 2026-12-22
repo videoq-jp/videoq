@@ -205,20 +205,15 @@ jobs:
               - ".github/scripts/package-managers.py"
       - name: Resolve deploy flags
         id: resolve
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "api=true" >> "$GITHUB_OUTPUT"
-            echo "worker=true" >> "$GITHUB_OUTPUT"
-            echo "migrate=true" >> "$GITHUB_OUTPUT"
-            echo "docs=true" >> "$GITHUB_OUTPUT"
-            echo "web=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "api=${{ steps.filter.outputs.api }}" >> "$GITHUB_OUTPUT"
-            echo "worker=${{ steps.filter.outputs.worker }}" >> "$GITHUB_OUTPUT"
-            echo "migrate=${{ steps.filter.outputs.migrate }}" >> "$GITHUB_OUTPUT"
-            echo "docs=${{ steps.filter.outputs.docs }}" >> "$GITHUB_OUTPUT"
-            echo "web=${{ steps.filter.outputs.web }}" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          RELEASE_EVENT: ${{ github.event_name }}
+          DEPLOYMENT_BASE: ${{ steps.path_base.outputs.sha }}
+          FILTER_API: ${{ steps.filter.outputs.api }}
+          FILTER_WORKER: ${{ steps.filter.outputs.worker }}
+          FILTER_MIGRATE: ${{ steps.filter.outputs.migrate }}
+          FILTER_DOCS: ${{ steps.filter.outputs.docs }}
+          FILTER_WEB: ${{ steps.filter.outputs.web }}
+        run: node .github/scripts/spa-restoration-scope.cjs
 
   application-build:
     name: Build application without production credentials
@@ -233,7 +228,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - uses: ./.github/actions/setup-package-manager
@@ -253,6 +248,7 @@ jobs:
           mkdir -p deploy-artifacts/web/worker
           cp -R apps/web/dist deploy-artifacts/web/assets
           node node_modules/wrangler/bin/wrangler.js deploy --config apps/web/wrangler.jsonc --env production --dry-run --outdir "$GITHUB_WORKSPACE/deploy-artifacts/web/worker"
+          node .github/scripts/spa-release-manifest.cjs create deploy-artifacts "$GITHUB_SHA"
       - name: Build and validate documentation
         if: needs.changes.outputs.docs == 'true'
         run: |
@@ -286,7 +282,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - uses: ./.github/actions/setup-package-manager
@@ -303,7 +299,7 @@ jobs:
           name: application-${{ needs.changes.outputs.sha }}
           path: deploy-artifacts
       - name: Generate upload-only config from trusted main
-        run: node .github/scripts/deployment-config.cjs web deploy-artifacts deployment.json
+        run: node .github/scripts/deployment-config.cjs web deploy-artifacts deployment.json "$GITHUB_SHA"
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.15.1
@@ -313,12 +309,18 @@ jobs:
           access-key-id: ${{ secrets.TF_STATE_R2_ACCESS_KEY_ID }}
           secret-access-key: ${{ secrets.TF_STATE_R2_SECRET_ACCESS_KEY }}
       - name: Apply prebuilt Worker and assets through Terraform
+        id: web-release
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
           node .github/scripts/terraform-cloudflare-release.cjs web deployment.json
+
+      - name: Verify deployed SPA version, private shell and rejected Flight
+        env:
+          WEB_VERSION: ${{ steps.web-release.outputs.version_id }}
+        run: node .github/scripts/check-web-release.cjs https://videoq.jp "$WEB_VERSION" spa
 
   docs-deploy:
     name: Deploy docs (prebuilt Cloudflare artifact)
@@ -336,7 +338,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - uses: ./.github/actions/setup-package-manager
@@ -387,7 +389,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - uses: ./.github/actions/setup-package-manager
@@ -517,13 +519,13 @@ jobs:
       - name: Load image without executing it
         run: zstd -d worker-image.tar.zst --stdout | docker load
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_DEPLOY_ROLE_ARN }}
           role-session-name: videoq-worker-deploy
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Login to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2
       - name: Push prebuilt image and update Lambda
         env:
           SOURCE_SHA: ${{ needs.changes.outputs.sha }}

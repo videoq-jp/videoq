@@ -1,3 +1,4 @@
+import { sha256Hex as digest, randomSecret } from '../shared/crypto';
 import { classroomConfig } from '../features/classroom/config';
 import { getContext } from '../features/classroom/client';
 import { readAccount } from '../features/classroom/oauth';
@@ -6,7 +7,7 @@ import { ltiConfig } from '../features/lti/config';
 import { MaterialsClient } from '../features/lms/connector-client';
 import { ApiError } from '../shared/errors';
 import type { Bindings } from '../types/bindings';
-import { digest, putCredential, randomSecret, readCredential } from '../features/lti/store';
+import { putCredential, readCredential } from '../features/lti/store';
 
 import {ticketSchema,type TeachingTicket} from '../shared/teaching';
 
@@ -31,6 +32,18 @@ function service(env: Bindings) {
       if (frontend.protocol !== 'https:') throw denied();
       return frontend.origin + '/teaching/connect?ticket=' + ticket;
     },
+    async claimTicket(id, userId) {
+      const claimId = 'claim:' + id;
+      try {
+        // The credential id is unique, so exactly one concurrent claimant inserts it.
+        await putCredential(env, claimId, 'teaching-claim', { userId }, 600);
+      } catch (error) {
+        const existing = await readCredential(env, claimId, 'teaching-claim');
+        if (existing && (existing as { userId?: unknown }).userId === userId) return;
+        if (existing) throw denied();
+        throw error;
+      }
+    },
     verifyAuthority: input => verifyTeachingAuthority(env, input),
     connect: async (...args) => (await createTeachingRepository(env)).connect(...args),
   });
@@ -40,6 +53,9 @@ export function issueTeachingTicket(env: Bindings, input: TeachingTicket) {
 }
 export function readTeachingTicket(env: Bindings, ticket: string) {
   return service(env).readTeachingTicket(ticket);
+}
+export function reviewTeachingTicket(env: Bindings, ticket: string, userId: string) {
+  return service(env).reviewTeachingTicket(ticket, userId);
 }
 export function connectTeachingCourse(env: Bindings, ticket: string, ownerUserId: string, selectedCourseId?: number) {
   return service(env).connectTeachingCourse(ticket, ownerUserId, selectedCourseId);

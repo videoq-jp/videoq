@@ -1,0 +1,34 @@
+{
+  "scope": "local HTTP/workerd and AMD64 nginx overlay verification; not final browser/native CI acceptance",
+  "image": "sha256:b021dc1ef3ea01e84ba5fe9df228f86fdb802cd66e2e4c82fc5e67ead8f97310",
+  "platform": "linux/amd64, emulated on ARM",
+  "baseImage": "sha256:1c34fc51fdf893152949846fcd59e7c1e6e1c04d91f0d49ae0c1d5f661c08a55",
+  "sourceSha256": {
+    "apps/web/nginx.conf": "7fa3bcaf6ddb3a297e72b326417de12132c48a4da57152547b404d8b81ef8d40",
+    "apps/web/scripts/rsc-node-server.mjs": "ce9830b96c758912e4359a4601b11dbc68c11edc374ed98cfe70f0c8938dff24",
+    "apps/web/scripts/runtime-security.mjs": "a3ba9bbe0c072f88f37b2b85d891b102011d9a4f28adaf67521d3b2ad46f60ea",
+    "apps/web/src/rsc/entry.rsc.ts": "31d63b581bd731a47a728aafaa6c62b770ed37217d3f59a634d99a0c78d04d31",
+    "apps/web/src/server/public-document.server.ts": "89823b05b53ca6c1a3eea211c57b0cfdbd85c9e50bef466f5fbdff9c4c0f0d80",
+    "apps/web/src/server/document-navigation.ssr.tsx": "777320358e5dbfbcd5dfd2523f09aca5224bedcd7eef8280d0d9e477fbf6448a",
+    "apps/web/worker/index.ts": "63348644c3353dc2c39304419db4df993b3f6a738eca23e7530805b9f2edac85"
+  },
+  "unit": {
+    "files": 139,
+    "tests": 1626,
+    "lineCoveragePercent": 94.46
+  },
+  "nodeTests": 33,
+  "workerd": {
+    "passed": 8,
+    "existingTodo": 1
+  },
+  "nginxRouting": "passed with final cookie matcher",
+  "publicGzipAccountingBytes": 3212,
+  "thresholdsChanged": false,
+  "deployment": false,
+  "assetWorker": {
+    "passed": 19,
+    "browserCasesSkippedLocally": 3,
+    "browserCasesPassed": false
+  }
+}

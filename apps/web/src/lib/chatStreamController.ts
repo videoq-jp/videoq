@@ -1,7 +1,7 @@
-import { ChatStreamController as ApplicationController } from '../application/chat-stream';
-import type { ChatStreamControllerOptions } from '../application/chat-stream';
-export { createInitialChatStreamState, chatStreamReducer } from '../application/chat-stream';
-export type { ChatStreamState, ChatStreamAction, ChatStreamDoneEvent, ChatStreamErrorEvent } from '../application/chat-stream';
+import { ChatStreamController as ApplicationController } from '@/application/chat-stream';
+import type { ChatStreamControllerOptions } from '@/application/chat-stream';
+export { createInitialChatStreamState, chatStreamReducer } from '@/application/chat-stream';
+export type { ChatStreamState, ChatStreamAction, ChatStreamDoneEvent, ChatStreamErrorEvent } from '@/application/chat-stream';
 
 /** Browser scheduling is composed here; application state has no DOM dependency. */
 export class ChatStreamController extends ApplicationController {

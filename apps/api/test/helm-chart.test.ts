@@ -14,6 +14,14 @@ const privateIdentity = ["--set", "ai.embeddingRevision=immutable-test-weights",
 const withHelm = helm ? describe : describe.skip;
 
 withHelm("on-prem Helm distribution", () => {
+  it("serves the SPA without a renderer API binding and probes nginx", () => {
+    const resources = render();
+    const web = resources.find(row => row.kind === "Deployment" && row.metadata.name.endsWith("-web"));
+    const container = web.spec.template.spec.containers[0];
+    expect(container.env.some((entry: { name: string }) => entry.name === "VIDEOQ_API_ORIGIN")).toBe(false);
+    expect(container.readinessProbe.httpGet).toEqual({ path: "/", port: "http" });
+    expect(container.livenessProbe.httpGet).toEqual({ path: "/", port: "http" });
+  });
   it("renders the actual lifecycle lab values with dedicated TypeScript worker queues", () => {
     const script = fileURLToPath(new URL("../../../.github/scripts/onprem-lab.py", import.meta.url));
     const values = spawnSync("python3", ["-c", "import importlib.util,json,sys; s=importlib.util.spec_from_file_location('lab',sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.lab_values()))", script], { encoding: "utf8" });

@@ -1,5 +1,5 @@
 # SQS worker Lambda container image (linux/arm64).
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 FROM public.ecr.aws/lambda/python:3.14@sha256:3ec108c3e910eadd0b2a04ca3189a5932a3c657d18fa533d9b70f34009c9066f AS lambda-base
 
 # CPython has published the source fix, but not Python 3.14.11 or its AWS image.
@@ -26,9 +26,9 @@ RUN python /tmp/install-hashlib-backport.py --install /opt/videoq-runtime/hashli
     && rm /tmp/install-hashlib-backport.py
 
 # BEGIN managed pip
-ARG PIP_VERSION=26.2.2
-ARG PIP_URL=https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl
-ARG PIP_SHA256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70
+ARG PIP_VERSION=26.3.1
+ARG PIP_URL=https://files.pythonhosted.org/packages/81/58/267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/pip-26.3.1-py3-none-any.whl
+ARG PIP_SHA256=5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb
 RUN python -c 'import hashlib,os,pathlib,sys,urllib.request; b=urllib.request.urlopen(os.environ["PIP_URL"],timeout=60).read(); sys.exit("pip integrity mismatch") if hashlib.sha256(b).hexdigest()!=os.environ["PIP_SHA256"] else None; pathlib.Path("/tmp/pip-"+os.environ["PIP_VERSION"]+"-py3-none-any.whl").write_bytes(b)' \
     && PYTHONPATH="/tmp/pip-${PIP_VERSION}-py3-none-any.whl" python -m pip install --no-deps --no-index "/tmp/pip-${PIP_VERSION}-py3-none-any.whl" \
     && rm "/tmp/pip-${PIP_VERSION}-py3-none-any.whl" \
@@ -49,6 +49,12 @@ RUN dnf install -y libstdc++ && dnf clean all \
 
 # Lambda base images can lag Amazon Linux security advisories.
 RUN dnf upgrade -y --releasever=latest && dnf clean all
+
+# DNF updates /usr/lib64, but AWS also bundles a separate SQLite under
+# /var/lang/lib. Preserve its SONAME paths while selecting the verified patched
+# RPM; a fresh Python process proves which native library it actually loads.
+COPY security/verify_lambda_sqlite.py /opt/videoq-runtime/sqlite/verify_lambda_sqlite.py
+RUN python /opt/videoq-runtime/sqlite/verify_lambda_sqlite.py --install
 
 COPY pyproject.toml uv.lock README.md ./
 COPY worker_python ./worker_python

@@ -1,0 +1,46 @@
+Browser tab: 1741252848, Title: "計測用の講座 | VideoQ", URL: "http://videoq-fidelity.localhost:49191/share/resize-stage2".
+0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49191/share/resize-stage2
+	1 container
+		2 link Description: VideoQ, Value: videoq-fidelity.localhost:49191/
+		3 heading 計測用の講座, Value: 1
+			4 text 計測用の講座
+		5 text 公開共有リンク
+		6 container
+			7 text 1.00
+			8 container
+				9 button
+				10 button
+				11 pop up button
+				12 slider 動画シークバー
+			13 heading 計測用の講義動画, Value: 2
+				14 text 計測用の講義動画
+			47 tab group 講座の詳細
+				48 tab (selectable, settable, boolean) 概要, Value: 0
+				49 tab (selected, settable, boolean) Q&A, Value: 1
+			50 container Q&A
+				51 heading この講座の質問（0件）, Value: 3
+					52 text この講座の質問（0件）
+				53 container
+					54 heading 質問する, Value: 3
+						55 text 質問する
+					56 text 対象のレクチャー：計測用の講義動画
+					57 container
+						58 text 質問のタイトル
+						59 text field (settable) 質問のタイトル, Value: 幅変更で保持する質問
+					60 text 質問の内容
+					61 text entry area (settable) 質問の内容, Value: 幅変更で保持する内容
+					62 text 投稿は、この講座にアクセスできる人に公開されます。
+					63 button 質問を投稿
+					64 button キャンセル
+		35 container
+			36 tab group 講座パネル
+				46 tab (selectable, settable, boolean) 動画一覧, Value: 0
+				65 tab (selected, settable, boolean) AIに質問, Value: 1
+			66 container AIに質問
+				67 text AIアシスタント
+				68 text こんにちは！動画に関する質問にお答えします。何か質問はありますか？
+				69 container
+					70 text field (settable) メッセージを入力...
+					71 button (disabled) 送信
+
+The focused UI element is 0 AXWebArea 計測用の講座 | VideoQ, URL: videoq-fidelity.localhost:49191/share/resize-stage2

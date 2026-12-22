@@ -5,13 +5,24 @@
  */
 import type pg from "pg";
 import type { RateLimitBackend } from "../lib/rate-limit";
-import type { LearningAuthorization } from "../features/lti/session-authorization";
+import type { LearningAuthorization } from "../application/lti-authorization";
+import type { OptionalSecret } from "../lib/secret-binding";
 
 type SecretBindings = {
   WORKER_INTERNAL_API_SECRET?: string;
+  /** Optional: the previous worker key, accepted only while rotating (#1973). */
+  WORKER_INTERNAL_API_SECRET_PREVIOUS?: string;
   BETTER_AUTH_SECRET?: string;
   AUTH_JWT_SECRET?: string;
   USER_SECRET_ENCRYPTION_KEY: string;
+  /** Optional rotation predecessor: decrypt-only, never used to encrypt. */
+  USER_SECRET_ENCRYPTION_KEY_PREVIOUS?: string;
+  TRANSCRIPTAPI_API_KEY?: string;
+  /** A Secrets Store binding in production Workers, so the value stays out of Terraform (#1972). */
+  YOUTUBE_DATA_API_KEY?: Exclude<OptionalSecret, undefined>;
+  /** Google OAuth client for YouTube channel verification (#2176); unset disables it. */
+  YOUTUBE_OAUTH_CLIENT_ID?: string;
+  YOUTUBE_OAUTH_CLIENT_SECRET?: string;
   CLASSROOM_CLIENT_ID?: string;
   CLASSROOM_CLIENT_SECRET?: string;
   CLASSROOM_CONFIG?: string;
@@ -45,6 +56,8 @@ type PlatformResources = {
 export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_URL" | "LLM_BASE_URL" | "LLM_MAX_TOKENS"> &
   Omit<PlatformResources, "SCENE_VECTORIZE_1536" | "SCENE_VECTORIZE_768"> &
   SecretBindings & {
+    /** "true" opts in to replacing never-fetched YouTube descriptions (#1963). */
+    YOUTUBE_DESCRIPTION_BACKFILL?: string;
     OPERATIONAL_POLICY_WEBHOOK_URL?: string;
     OPERATIONAL_POLICY_WEBHOOK_TOKEN?: string;
     RUNTIME?: "node";
@@ -62,6 +75,21 @@ export type Bindings = Omit<RuntimeStrings, keyof SecretBindings | "OPENAI_BASE_
     MIGRATION_ALLOW_CLOUD_POSTGRES?: "true";
     /** Unset/running serves traffic; any other value pauses new application work. */
     MIGRATION_TRAFFIC_STATE?: string;
+    /** Comma-separated `upload`/`chat`/`youtube_import`; unset keeps all features running. */
+    FEATURE_KILL_SWITCHES?: string;
+    /** `operator` makes VideoQ pay TranscriptAPI and enforces import allowances (#2174); unset keeps `user`. */
+    YOUTUBE_IMPORT_FUNDING?: string;
+    /** Operator-wide caps on YouTube imports under operator funding; unset means no cap, invalid means zero. */
+    YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT?: string;
+    YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT?: string;
+    /** Public courses rollout (#2175, #2181): `off` (unset), `allowlist` or `open`. */
+    PUBLIC_COURSES_STAGE?: string;
+    /** `on` lets eligible public courses be indexed by search engines; anything else keeps `noindex`. */
+    PUBLIC_COURSES_INDEXING?: string;
+    /** Operator-wide cap on public-course answers per rolling 24 hours (#2177); unset uses the default. */
+    PUBLIC_COURSES_DAILY_ANSWER_LIMIT?: string;
+    /** Stage 2 (#2181): how many courses one owner may have published; unset means no cap. */
+    PUBLIC_COURSES_PER_OWNER_LIMIT?: string;
     /** Only the long-lived Node runtime supplies a shared pool. */
     DATABASE_POOL?: pg.Pool;
     RATE_LIMIT_BACKEND?: RateLimitBackend;

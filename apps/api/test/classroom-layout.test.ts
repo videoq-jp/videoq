@@ -2,7 +2,7 @@
 import { createContext, Script } from 'node:vm';
 import { afterEach, expect, it, vi } from 'vitest';
 import { questionView } from '../src/features/lti/view';
-import { classroomLayoutScript } from '../src/features/classroom/layout';
+import { classroomLayoutScript } from '../src/features/lti/classroom-layout';
 function button(id: string) { return document.getElementById(id) as HTMLButtonElement; }
 function harness(initialMobile = false) {
   document.body.innerHTML = questionView('nonce', '', '', 'ja', [], { bootstrapScript: '', playerScript: '' });

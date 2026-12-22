@@ -1,0 +1,48 @@
+{
+  "source": "0eff32d2afc8b536a6cfdb5bc64a68cbe501cf09",
+  "scope": "Course video membership hook and interaction-only mutation transport; original detail row/confirmation/toast/DND and main Server route still need wiring",
+  "checks": {
+    "focused": {
+      "files": 7,
+      "passed": 63
+    },
+    "coverage": {
+      "files": 179,
+      "passed": 1973,
+      "lines": 95.73,
+      "branches": 86.25
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "fullBuild": "passed",
+    "node": {
+      "passed": 40
+    },
+    "worker": {
+      "passed": 13,
+      "todo": 1,
+      "browserHydration": false
+    },
+    "javascriptRegressionBudgets": "passed, unchanged"
+  },
+  "verified": [
+    "No mutation transport import before removal confirmation",
+    "Shared removal/reorder lock and retained media selection during removal",
+    "Late confirmation and permission/admission/membership rechecks",
+    "Optimistic reorder rollback retains fresh membership",
+    "Saved write is not retried after read failure",
+    "Pre-import membership change cannot send stale reorder",
+    "Owner/course/locale scope changes abort writes and ignore callbacks, including account A to B to A",
+    "Mobile reordering disabled and confirmed mobile removal allowed",
+    "Transport uses existing typed procedures, required ID payload, credentials/locale and cancellation",
+    "HTTP and batch-procedure 401/403 trigger one root check",
+    "Non-JSON diagnostics rejected without body disclosure",
+    "Real drag sensors attach/detach on li and div rows without replacing DOM/focus"
+  ],
+  "notAcceptance": [
+    "Final row UI/confirmation/toast integration",
+    "Actual server writes/physical drag/browser/Flight",
+    "Final detail bundle/performance",
+    "Whole Server detail route and remaining actions/chat"
+  ]
+}

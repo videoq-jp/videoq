@@ -139,3 +139,13 @@ def test_provider_408_recovers_before_saving_failure_or_reserving_quota_twice(se
     reserve.assert_called_once_with(1, 2)
     sleep.assert_called_once_with(1)
     assert http.call_count == 3
+
+
+def test_recovery_delivery_retries_when_persistence_api_is_still_old(setup, monkeypatch):
+    _, calls = setup
+    provider = MagicMock()
+    monkeypatch.setattr(task, 'run_transcription', provider)
+    with pytest.raises(RuntimeError, match='generation-aware persistence API'):
+        task.transcribe_cloud_video(1, retry_generation='12345678-1234-1234-1234-123456789abc')
+    provider.assert_not_called()
+    assert [action for action, _ in calls] == ['transcription/source']

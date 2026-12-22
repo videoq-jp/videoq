@@ -1,0 +1,16 @@
+Browser tab: 1741252824, Title: "動画講座の質問対応を自動化 | VideoQ", URL: "http://127.0.0.1:62305/share/resize-baseline".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 61-73
+~					60 container
++						61 heading 質問する, Value: 3
++							62 text 質問する
++						63 text 対象のレクチャー：計測用の講義動画
++						64 container
++							65 text 質問のタイトル
++							66 text field (settable) 質問のタイトル
++						67 text 質問の内容
++						68 text entry area (settable) 質問の内容
++						69 text 投稿は、この講座にアクセスできる人に公開されます。
++						70 button (disabled) 質問を投稿
++						71 button キャンセル
+The focused UI element is 1 AXWebArea 動画講座の質問対応を自動化 | VideoQ, URL: 127.0.0.1:62305/share/resize-baseline

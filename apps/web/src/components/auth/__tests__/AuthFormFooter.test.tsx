@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { AuthFormFooter } from '../AuthFormFooter'
+import { AuthFormFooter } from '@/components/auth/AuthFormFooter'
 
 describe('AuthFormFooter', () => {
   it('should render question text and link', () => {

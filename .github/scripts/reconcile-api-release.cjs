@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const {isDeepStrictEqual}=require('node:util');
 const {archiveState}=require('../../infra/bin/terraform-r2.cjs');
+const {inspectState}=require('./terraform-secret-guard.cjs');
 const ACCOUNT='12daec56fdba43f677f2766ee26a5a39',WORKER='3dcc0f4ac330413d970b5da7eadec8ea';
 const VERSION='module.release.cloudflare_worker_version.release',DEPLOYMENT='module.release.cloudflare_workers_deployment.active';
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -50,6 +51,8 @@ async function main({env=process.env,run=spawnSync,fetcher=fetch,archive=archive
   tf(work,['import','-input=false',DEPLOYMENT,`${ACCOUNT}/videoq-api/${deployment}`]);
   const adopted=JSON.parse(tf(work,['state','pull'])),next=stateResources(adopted);
   if(adopted.lineage!==original.lineage||adopted.serial<=original.serial||next.version.id!==active||next.deployment.id!==deployment||next.deployment.versions?.length!==1||next.deployment.versions[0].version_id!==active||next.deployment.versions[0].percentage!==100)throw Error('RECONCILE_IMPORTED_STATE_INVALID');
+  // Imports must not add secret material to the release state (#1974).
+  if(inspectState(adopted).findings.length)throw Error('RECONCILE_STATE_WOULD_CONTAIN_SECRET_MATERIAL');
   if(tf(remote,['state','pull'])!==originalText)throw Error('RECONCILE_REMOTE_STATE_CHANGED');
   await assertLive();
   await archive(originalText,'videoq/prod/workers/api.tfstate',env);

@@ -126,16 +126,6 @@ export function videoqAuthSecurity(options: OAuthOptions<string[]>, grants?: OAu
     },
     init(authContext) {
       context = authContext;
-      return {
-        options: {
-          emailAndPassword: {
-            enabled: authContext.options.emailAndPassword?.enabled ?? false,
-            onPasswordReset: async ({ user }) => {
-              await authContext.internalAdapter.updateUser(user.id, { passwordResetRequired: false });
-            },
-          },
-        },
-      };
     },
     hooks: {
       before: [{

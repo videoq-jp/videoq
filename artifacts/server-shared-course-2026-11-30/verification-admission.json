@@ -1,0 +1,39 @@
+{
+  "source": "8ebaf95f",
+  "implemented": [
+    "Separate fail-closed shared capability admission keyed by slug/course/locale; not an authenticated subject",
+    "Prepared subtree hidden and controllers paused on blur/visibility/pagehide/auth notifications; only fresh Server snapshot re-admits",
+    "Retains draft/children through same-scope checking; timeout/retry and obsolete-check protection",
+    "Private and public selection share fetch/playback mechanics but validate distinct subject/slug identities",
+    "Public pause synchronously aborts old fetcher before root revalidation; no Router replay of an old nonce",
+    "Fresh selected noninitial video explicitly fetched once after new Server snapshot",
+    "Missing public failure without courseId triggers visible-route revalidation and prepared initial fallback without unnecessary selection read",
+    "Scope changes and late responses do not revive old selection; pause does not autoplay"
+  ],
+  "checks": {
+    "relatedTests": 45,
+    "files": 201,
+    "tests": 2210,
+    "coverageLines": 96.14,
+    "coverageBranches": 86.86,
+    "webTypecheck": "passed",
+    "changedFileEslint": "passed",
+    "applicationAndRscBuild": "passed",
+    "nodeTests": 43,
+    "workerTests": 14,
+    "workerTodo": 1,
+    "allExistingRegressionCaps": "passed",
+    "initialGzipBytes": {
+      "sharedCourse": 559244,
+      "privateCourseDetailJa": 179158,
+      "privateCourseDetailEn": 178225
+    }
+  },
+  "evidenceScope": "StrictMode JSDOM and real memory-router fetchers/loaders plus actual Node/Worker HTTP verification. Pageshow persistence is simulated; not real browser BFCache.",
+  "remaining": [
+    "Public boundary/selection not yet connected to main shared Server view; page still LegacyApp and shared JS target remains false",
+    "Connect full original Server layout, public chat/QA and identity-safe restored conversation ownership",
+    "Browser fidelity/revocation/account/language change/BFCache/transfer/CPU acceptance",
+    "Remaining video-detail/settings/admin and heavy dependency scope from #1816"
+  ]
+}

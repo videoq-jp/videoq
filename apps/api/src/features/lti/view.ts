@@ -9,8 +9,8 @@ import { tagMarkup, tagStyles, tagClientScript } from './tag-view';
 import { reportMarkup, reportStyles, reportClientScript } from './report-view';
 import { streamClientScript } from "./stream-client";
 import { questionStyles } from "./view-styles";
-import { classroomViewerHeader, classroomPlayerMarkup, classroomDetailsMarkup, classroomSidebarStart, classroomLayoutScript } from "../classroom/layout";
-import { classroomLearningStyles, ownerHistoryStyles } from "../classroom/styles";
+import { classroomViewerHeader, classroomPlayerMarkup, classroomDetailsMarkup, classroomSidebarStart, classroomLayoutScript } from "./classroom-layout";
+import { classroomLearningStyles, ownerHistoryStyles } from "./classroom-styles";
 
 /** Rendered on the API origin so embedding never needs third-party cookies. */
 export function scriptJson(value: unknown): string {

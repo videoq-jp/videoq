@@ -67,3 +67,33 @@ describe("D1 worker transcription snapshots", () => {
     expect(await tasks()).toBe(0);
   });
 });
+
+it('a superseded YouTube attempt cannot begin or finish over a newer manual retry', async () => {
+  await f.database.prepare("UPDATE videos SET source_type='youtube',youtube_video_id='abcdefghijk' WHERE id=1").run();
+  const old = (await repo.readSource(1))!;
+  await repo.begin(old, 'pending');
+  await repo.finish(old, null, 'YOUTUBE_PROVIDER_UNAVAILABLE');
+  expect((await createD1VideoMutationRepository(f.database).retryYoutube(1, 'owner')).accepted).toBe(true);
+  const current = (await repo.readSource(1))!;
+  expect(current).toHaveProperty('retryGeneration', expect.any(String));
+  expect(await repo.begin(current, 'pending')).toBe(true);
+  await repo.finish(old, 'stale result', null);
+  await repo.finish(old, null, 'TRANSCRIPTION_FAILED');
+  expect(await video()).toEqual({ transcript: 'original', status: 'processing', error_message: '' });
+  expect(await repo.begin({ ...current, retryGeneration: old.retryGeneration }, 'processing')).toBe(false);
+  expect(await repo.finish(current, 'current result', null)).toBe('indexing');
+  expect(await video()).toEqual({ transcript: 'current result', status: 'indexing', error_message: '' });
+});
+
+ it('bounds automatic YouTube admission even if a completed delivery is replayed', async () => {
+  await f.database.prepare("UPDATE videos SET source_type='youtube',youtube_video_id='abcdefghijk' WHERE id=1").run();
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const current = (await repo.readSource(1))!;
+    expect(await repo.begin(current, attempt === 1 ? 'pending' : 'error')).toBe(true);
+    await repo.finish(current, null, 'YOUTUBE_PROVIDER_UNAVAILABLE');
+    expect(await repo.readSource(1)).toMatchObject({ automaticAttempts: attempt, automaticRetryPending: attempt < 5 });
+  }
+  expect(await repo.begin((await repo.readSource(1))!, 'error')).toBe(false);
+  expect(await repo.readSource(1)).toMatchObject({ automaticAttempts: 5, automaticRetryPending: false });
+  expect(await video()).toMatchObject({ transcript: 'original', status: 'error' });
+});

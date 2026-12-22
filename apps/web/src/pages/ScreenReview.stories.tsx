@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import App from '@/App';
-import { installUploadFixture } from '../../.storybook/mocks/videoUpload';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { course, detailVideo, libraryVideos } from '../../.storybook/fixtures/detail';
-import { tagPage } from '../../.storybook/fixtures/api';
-import { landingCourse } from '../../.storybook/fixtures/landing';
-import { success, trpcQuery } from '../../.storybook/mocks/network';
+import { installUploadFixture } from '@mocks/videoUpload';
+import { authFixtures } from '@fixtures/auth';
+import { course, detailVideo, libraryVideos } from '@fixtures/detail';
+import { tagPage } from '@fixtures/api';
+import { landingCourse } from '@fixtures/landing';
+import { pending, success, trpcQuery } from '@mocks/network';
 
 // Full route previews cover the library and viewers as well as their surrounding
 // navigation. Keep fixtures local so reviewing the UI never needs live accounts.
@@ -42,4 +42,40 @@ export const SharedCourse: Story = { parameters: { pathname: '/share/sample', ap
 export const Trial: Story = { parameters: { pathname: '/try', api: { ...api, auth: authFixtures.loggedOut } } };
 export const CourseMember: Story = {
   parameters: { pathname: '/videos/courses/42', api: { ...api, trpc: [...api.trpc.filter(mock => mock.path !== 'courses.get'), trpcQuery('courses.get', success({ ...course, access_role: 'member' }))] } },
+};
+
+// The four viewer screens share VIEWER_GRID_CLASS and VIEWER_PLAYER_FRAME_CLASS (layoutTokens.ts).
+// At desktop width each must split 7fr / 3fr with a 22rem minimum side panel.
+const desktop = { viewport: { value: 'desktop', isRotated: false } };
+async function expectViewerGrid(canvasElement: HTMLElement) {
+  const grid = await waitFor(() => {
+    const main = within(canvasElement).queryAllByRole('main').find(element => getComputedStyle(element).display === 'grid');
+    if (!main) throw new Error('viewer grid is not rendered yet');
+    return main;
+  }, { timeout: 15000 });
+  const [player, panel] = getComputedStyle(grid).gridTemplateColumns.split(' ').map(parseFloat);
+  await expect(player + panel).toBeCloseTo(grid.clientWidth, 0);
+  await expect(panel).toBeGreaterThanOrEqual(22 * 16);
+  await expect(player / panel).toBeCloseTo(7 / 3, 1);
+}
+export const VideoViewerLayout: Story = {
+  globals: desktop, parameters: { pathname: '/videos/7' },
+  async play({ canvasElement }) { await expectViewerGrid(canvasElement); },
+};
+export const CourseViewerLayout: Story = {
+  globals: desktop, parameters: { pathname: '/videos/courses/42' },
+  async play({ canvasElement }) { await expectViewerGrid(canvasElement); },
+};
+export const SharedViewerLayout: Story = {
+  globals: desktop, parameters: { pathname: '/share/sample', api: { ...api, auth: authFixtures.loggedOut } },
+  async play({ canvasElement }) { await expectViewerGrid(canvasElement); },
+};
+export const LoadingViewerLayout: Story = {
+  globals: desktop,
+  parameters: { pathname: '/videos/7', api: { ...api, trpc: [...api.trpc.filter(mock => mock.path !== 'videos.get'), trpcQuery('videos.get', pending())] } },
+  async play({ canvasElement }) {
+    // eslint-disable-next-line no-restricted-syntax -- the viewer grid <main> and loading marker are found by computed style or data attribute for layout review
+    await waitFor(() => expect(canvasElement.querySelector('[data-player-loading]')).not.toBeNull(), { timeout: 15000 });
+    await expectViewerGrid(canvasElement);
+  },
 };

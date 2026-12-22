@@ -1,0 +1,18 @@
+{
+  "probe": {
+    "id": "86062218-f27f-4415-912b-3fa79820a207",
+    "events": [
+      {
+        "type": "pagehide",
+        "persisted": true,
+        "time": 362.10000002384186
+      },
+      {
+        "type": "pageshow",
+        "persisted": true,
+        "time": 464.80000001192093
+      }
+    ]
+  },
+  "text": "Failed to load the shared course\n\nBack to home"
+}

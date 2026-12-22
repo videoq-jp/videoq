@@ -1,9 +1,12 @@
+import i18n from '@/i18n/config';
+import enTagEditing from '@/i18n/locales/en/tagEditing.json';
+import jaTagEditing from '@/i18n/locales/ja/tagEditing.json';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import {
   Dialog,
   DialogActions,
@@ -14,7 +17,13 @@ import {
   useDialog,
 } from '@/components/ui/dialog';
 import { useTags } from '@/hooks/useTags';
+import { useRenameTag } from '@/hooks/useRenameTag';
+import { Input } from '@/components/ui/input';
 import { TagBadge } from '@/components/video/TagBadge';
+
+// Keep editor-only copy out of the public-page translation bundle.
+i18n.addResourceBundle('en', 'tagEditing', enTagEditing);
+i18n.addResourceBundle('ja', 'tagEditing', jaTagEditing);
 
 interface TagManagementModalProps {
   isOpen: boolean;
@@ -24,7 +33,13 @@ interface TagManagementModalProps {
 export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps) {
   const { t } = useTranslation();
   // Not `error`: handleDelete's catch clause would shadow it.
-  const { tags, deleteTag, deletingTagId, error: tagsError } = useTags({ enabled: isOpen });
+  const { tags, deleteTag, deletingTagId, error } = useTags({ enabled: isOpen });
+  const { renameTag, isRenaming, error: renameError } = useRenameTag();
+  const tagsError = error ?? renameError;
+  const [renameId, setRenameId] = useState<number | null>(null);
+  const [newName, setNewName] = useState('');
+  const [renamed, setRenamed] = useState(false);
+  const busy = isRenaming || deletingTagId !== null;
   const isDeleting = deletingTagId !== null;
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const deleteButtons = useRef(new Map<number, HTMLButtonElement>());
@@ -38,11 +53,13 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
       if (!open) {
         dialog.dialogProps.ref.current?.close();
         setDeleteConfirmId(null);
+        setRenameId(null);
+        setRenamed(false);
         onClose();
       }
     },
     onRequestClose: (event) => {
-      if (isDeleting) event.preventDefault();
+      if (busy) event.preventDefault();
     },
   });
 
@@ -84,6 +101,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
             {t('tags.management.description', 'Review existing tags and remove tags you no longer need.')}
           </p>
 
+          {renamed && <p role="status">{t('tagEditing:renameSaved')}</p>}
           {/* Outside the scrolling list on purpose: a failure on a tag further
               down would otherwise be reported off screen. */}
           {tagsError ? (
@@ -92,7 +110,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
             </div>
           ) : null}
 
-          <div className="max-h-[60vh] space-y-4 overflow-y-auto py-2">
+          <div role="region" aria-label={t('tags.management.listLabel', 'Tag list')} className="max-h-[60vh] space-y-4 overflow-y-auto py-2">
             {tags.length === 0 ? (
               <div className="py-8 text-center text-std-17N-170 text-solid-gray-600">
                 {t('tags.selector.noTags', 'No tags available')}
@@ -108,6 +126,21 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                       <TagBadge tag={tag} size="sm" />
                     </div>
 
+                    {renameId === tag.id ? (
+                      <form className="flex flex-wrap items-center gap-2" onSubmit={event => {
+                        event.preventDefault();
+                        if (busy || !newName.trim()) return;
+                        setRenamed(false);
+                        void renameTag(tag.id, newName.trim()).then(() => {
+                          setRenameId(null);
+                          setRenamed(true);
+                        }).catch(() => { /* useTags exposes the mutation error above. */ });
+                      }}>
+                        <Input aria-label={t('tags.create.nameLabel')} value={newName} maxLength={50} disabled={busy} onChange={event => setNewName(event.target.value)} />
+                        <Button type="submit" size="sm" disabled={busy || !newName.trim()}>{t('common.actions.save')}</Button>
+                        <Button type="button" variant="text" size="sm" disabled={busy} onClick={() => setRenameId(null)}>{t('common.actions.cancel')}</Button>
+                      </form>
+                    ) : <Button variant="text" size="sm" disabled={busy || deleteConfirmId !== null} aria-label={`${t('tagEditing:rename')}: ${tag.name}`} onClick={() => { setRenameId(tag.id); setNewName(tag.name); setRenamed(false); }}>{t('tagEditing:rename')}</Button>}
                     {deleteConfirmId === tag.id ? (
                       <div className="ml-auto flex shrink-0 items-center gap-2">
                         <Button
@@ -115,9 +148,8 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                           size="sm"
                           className="whitespace-nowrap bg-error-1 hover:bg-red-1000 active:bg-red-1200"
                           onClick={() => { void handleDelete(tag.id); }}
-                          disabled={isDeleting}
+                          disabled={busy || renameId !== null}
                           aria-busy={deletingTagId === tag.id}
-                          data-testid={`confirm-delete-${tag.id}`}
                         >
                           {deletingTagId === tag.id ? <InlineSpinner className="h-4 w-4" /> : null}
                           {t('common.actions.delete', 'Delete')}
@@ -128,8 +160,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                           size="sm"
                           className="whitespace-nowrap"
                           onClick={() => setDeleteConfirmId(null)}
-                          disabled={isDeleting}
-                          data-testid={`cancel-delete-${tag.id}`}
+                          disabled={busy || renameId !== null}
                         >
                           {t('common.actions.cancel', 'Cancel')}
                         </Button>
@@ -144,8 +175,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
                         size="sm"
                         className="min-w-9 px-2 text-solid-gray-600 hover:text-error-1"
                         onClick={() => setDeleteConfirmId(tag.id)}
-                        disabled={isDeleting}
-                        data-testid={`delete-tag-${tag.id}`}
+                        disabled={busy || renameId !== null}
                         aria-label={`${t('common.actions.delete', 'Delete')}: ${tag.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -160,7 +190,7 @@ export function TagManagementModal({ isOpen, onClose }: TagManagementModalProps)
 
         <DialogActions>
           <div className="flex justify-end gap-3">
-            <Button variant="outline" {...dialog.closeButtonProps} disabled={isDeleting}>
+            <Button variant="outline" {...dialog.closeButtonProps} disabled={busy || renameId !== null}>
               {t('common.actions.close', 'Close')}
             </Button>
           </div>

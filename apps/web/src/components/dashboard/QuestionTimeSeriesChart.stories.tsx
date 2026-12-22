@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
-import { manyDays, timeSeries } from '../../../.storybook/fixtures/dashboard';
+import { manyDays, timeSeries } from '@fixtures/dashboard';
 import { QuestionTimeSeriesChart } from './QuestionTimeSeriesChart';
 
 const meta = {

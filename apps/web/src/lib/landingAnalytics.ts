@@ -1,6 +1,7 @@
-import { classifyLandingAudience, classifyLandingAcquisition } from '../application/landing-attribution';
+import { classifyLandingAudience, classifyLandingAcquisition } from '@/application/landing-attribution';
 import { features } from "./deployment";
 import { LANDING_ACQUISITIONS, LANDING_AUDIENCES, LANDING_EVENTS, type LandingAcquisition, type LandingAudience, type LandingEvent, type LandingEventPayload, type LandingPlacement } from './landingEvents';
+import { trackingPausedForKids } from './video/kidsTrackingState';
 
 const STORAGE_KEY = 'videoq.landing.student-v1';
 const VISIT_TTL = 30 * 60_000;
@@ -58,8 +59,11 @@ export function completeSignupTracking(method: 'google' | 'email') {
   if (!enabled()) return;
   try {
     // An ordinary login or a direct visit to the completion page is not a signup.
-    const started = method === 'google' ? 'google_auth_started' : 'email_signup_created';
+    const started = method === 'google' ? 'google_auth_started' : 'email_auth_started';
     if (!readVisit()?.seen.includes(started)) return;
+    // The provider chooses the signup callback only when it creates an account.
+    // A link request alone also serves existing users and must not count signup.
+    if (method === 'email') trackLandingEvent('email_signup_created');
     trackLandingEvent(method === 'google' ? 'google_signup_created' : 'email_verified');
   } catch { /* Analytics must not prevent the post-signup redirect. */ }
 }
@@ -67,6 +71,7 @@ export function completeSignupTracking(method: 'google' | 'email') {
 export function trackLandingEvent(event: LandingEvent, placement: LandingPlacement = 'none') {
   if (!features.marketing) return;
   if (!enabled()) return;
+  if (trackingPausedForKids()) return;
   try {
     const visit = readVisit();
     if (!visit || visit.seen.includes(event)) return;

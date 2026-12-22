@@ -1,6 +1,6 @@
+import { loginFixture } from '../helpers/login-fixture';
 import {inspect} from 'node:util';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {hashPassword} from 'better-auth/crypto';
 import {generateDrizzleJson,generateMigration} from 'drizzle-kit/api';
 import {drizzle} from 'drizzle-orm/node-postgres';
 import * as pgSchema from '../../src/db/schema';
@@ -23,16 +23,16 @@ for(const backend of ['d1','postgres']as const){
     const f=await createD1Fixture();database=f.database;dispose=f.dispose;env={DB:f.database,DEPLOYMENT_EDITION:'cloud'} as Bindings;
     execute=async(sql,args=[])=>{await f.database.prepare(sql).bind(...args.map(v=>typeof v==='boolean'?Number(v):v)).run();};
     rows=async(sql)=>(await f.database.prepare(sql).all<Record<string,unknown>>()).results;
-    signIn=()=>createD1Auth(env,f.database,'browser').api.signInEmail({body:{email:'admin@example.test',password:'Admin-contract-password-123'},asResponse:true});
+    signIn=()=>loginFixture(createD1Auth(env,f.database,'browser'), 'admin@example.test');
    }else{
     const f=await isolatedPostgres(url!);dispose=f.dispose;env={DATABASE_POOL:f.pool,DEPLOYMENT_EDITION:'onprem'} as Bindings;
     await f.pool.query((await generateMigration(generateDrizzleJson({}),generateDrizzleJson({users:pgSchema.users,runtimeRateLimits:pgSchema.runtimeRateLimits,...authSchema}))).map(s=>s.replaceAll('"public".','')).join('\n'));
     execute=async(sql,args=[])=>{let i=0;await f.pool.query(sql.replaceAll('?',()=>`$${++i}`),args);};rows=async(sql)=>(await f.pool.query(sql)).rows;
-    signIn=()=>createAuth(env,drizzle(f.pool,{schema:pgSchema}),'browser').api.signInEmail({body:{email:'admin@example.test',password:'Admin-contract-password-123'},asResponse:true});
+    signIn=()=>loginFixture(createAuth(env,drizzle(f.pool,{schema:pgSchema}),'browser'), 'admin@example.test');
    }
    Object.assign(env,{ENVIRONMENT:'test',BETTER_AUTH_URL:'https://admin-flags.example.test',FRONTEND_URL:'https://admin-flags.example.test',BETTER_AUTH_SECRET:'admin-contract-secret-012345678901234567890'});
    for(const [id,name,role]of [[actor,'admin','admin'],[target,'target','user']])await execute('INSERT INTO users(id,username,email,role,email_verified,is_over_quota,used_ai_answers,used_processing_seconds,used_storage_bytes,password_reset_required) VALUES(?,?,?,?,?,?,0,0,0,?)',[id,name,name+'@example.test',role,true,false,false]);
-   await execute('INSERT INTO account(id,account_id,user_id,provider_id,password) VALUES(?,?,?,?,?)',['account',actor,actor,'credential',await hashPassword('Admin-contract-password-123')]);
+
    const response=await signIn();expect(response.status).toBe(200);headers=new Headers({cookie:response.headers.getSetCookie().map(v=>v.split(';')[0]).join('; ')});
    await execute('INSERT INTO session(id,user_id,token,expires_at) VALUES(?,?,?,?)',['target-session',target,'private-target-token','2099-01-01T00:00:00Z']);
   });

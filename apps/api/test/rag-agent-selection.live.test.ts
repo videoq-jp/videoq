@@ -35,7 +35,7 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
     transcript: `1\n${scene.startTime},000 --> ${scene.endTime},000\n${scene.content}` } : null;
 } }));
 
-const { runRag, streamRag } = await import("../src/lib/rag");
+const { runRag, streamRag } = await import("../src/features/chat/rag");
 
 const SCENES: SceneHit[] = [
   {

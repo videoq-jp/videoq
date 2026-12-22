@@ -1,4 +1,4 @@
-import {runChatRag} from '../../src/lib/conversation-execution';
+import {runChatRag} from '../../src/features/chat/conversation-execution';
 import {chatCompletionResponse} from '../helpers/chat-completion-response';
 import {requestBodyText} from '../helpers/request-body';
 import type {Bindings} from '../../src/types/bindings';

@@ -1,7 +1,51 @@
-import { render, screen } from '@testing-library/react'
-import LandingPage from '../LandingPage'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import LandingPage from '@/pages/LandingPage'
 
 describe('LandingPage', () => {
+  it('renders the original video overlay and audience button layout', () => {
+    const { container } = render(<LandingPage staticDocument />)
+    // <video> has no ARIA role; querying the element is the only way to check its attributes.
+    // eslint-disable-next-line no-restricted-syntax, testing-library/no-container, testing-library/no-node-access
+    const video = container.querySelector('video')
+    expect(video).not.toHaveAttribute('controls')
+    expect(video).toHaveAttribute('preload', 'none')
+    expect(screen.getByRole('button', { name: 'landing.film.play' })).toBeInTheDocument()
+    // Hidden panels are excluded from the accessibility tree, so only one use title is exposed.
+    expect(screen.getAllByRole('heading', { level: 3, name: /^landing\.uses\..*\.title$/ })).toHaveLength(1)
+    expect(within(screen.getByRole('group', { name: 'landing.uses.select' })).getAllByRole('button')).toHaveLength(3)
+    expect(screen.getByText('landing.free.processing')).toBeInTheDocument()
+  })
+
+  it('switches pre-rendered audience content without mounting React', async () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToStaticMarkup(<LandingPage staticDocument />)
+    document.body.append(host)
+    try {
+      await import('@/public-document')
+      const options = within(host).getAllByRole('button', { name: /^landing\.uses\..*\.label$/ })
+      for (const option of options) {
+        // eslint-disable-next-line no-restricted-syntax -- a user clicks the label text inside the button; the click must bubble from the inner span
+        fireEvent.click(option.querySelector('span')!)
+        expect(option).toHaveAttribute('aria-pressed', 'true')
+        // eslint-disable-next-line no-restricted-syntax -- the audience panels are unnamed, role-less containers toggled with `hidden`; the static-document script owns this data attribute
+        const visible = [...host.querySelectorAll<HTMLElement>('[data-public-use-panel]')].filter(panel => !panel.hidden)
+        expect(visible).toHaveLength(1)
+        expect(visible[0].dataset.publicUsePanel).toBe(option.dataset.publicUse)
+        expect([...options].filter(button => button.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+      }
+    } finally { host.remove() }
+  })
+
+  it('keeps the legacy audience selection behavior', () => {
+    render(<LandingPage />)
+    fireEvent.click(screen.getByRole('button', { name: 'landing.uses.training.label' }))
+    expect(screen.getByRole('button', { name: 'landing.uses.training.label' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('heading', { level: 3, name: /^landing\.uses\..*\.title$/ })).toEqual([
+      screen.getByRole('heading', { level: 3, name: 'landing.uses.training.title' }),
+    ])
+  })
+
   it('renders the product heading, not a login heading', () => {
     render(<LandingPage />)
 

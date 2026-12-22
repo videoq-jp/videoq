@@ -1,11 +1,9 @@
 name: Dependency Automation
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, closed, ready_for_review, labeled, unlabeled, edited, converted_to_draft]
   push:
     branches: [main]
   workflow_run:
-    workflows: [CI, Runtime Updates, Claude Dependency Repair Worker]
+    workflows: [CI, Runtime Updates, Claude Dependency Repair Worker, Dependency Events]
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -17,7 +15,6 @@ jobs:
   reconcile:
     if: >-
       github.repository == 'videoq-jp/videoq' && github.ref == 'refs/heads/main' &&
-      (github.event_name != 'pull_request_target' || github.event.pull_request.base.ref == 'main') &&
       vars.DEPENDENCY_AUTOMERGE_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -51,9 +48,11 @@ jobs:
           script: |
             const controller = require('./.github/scripts/native-dependency-queue.cjs');
             const args = { github, writerGithub: new github.constructor({ auth: process.env.APP_TOKEN }), context };
+            const repairWorkflows = new Set(['CI', 'Runtime Updates', 'Claude Dependency Repair Worker']);
             await controller.reconcile({
               ...args,
               repairEnabled: process.env.REPAIR_ENABLED === 'true',
-              authorizeRepair: ['push', 'workflow_run', 'workflow_dispatch'].includes(context.eventName),
+              authorizeRepair: ['push', 'workflow_dispatch'].includes(context.eventName) ||
+                (context.eventName === 'workflow_run' && repairWorkflows.has(context.payload.workflow_run?.name)),
               saveSummary: text => core.summary.addRaw(text).write(),
             });

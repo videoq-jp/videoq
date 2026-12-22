@@ -5,7 +5,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api'
 import { useI18nNavigate } from '@/lib/i18n'
 import { TRPC_UNAUTHORIZED_EVENT } from '@/lib/trpc'
-import { AuthProvider as SessionAuthProvider } from '../AuthProvider'
+import { AuthProvider as SessionAuthProvider } from '@/components/auth/AuthProvider'
 import { useAuthSession } from '@/lib/authSession'
 import * as authSession from '@/lib/authSession'
 import { useAuth } from '@/hooks/useAuth'
@@ -71,7 +71,7 @@ describe('AuthProvider', () => {
     const state = useAuthSession()
     const session = vi.spyOn(authSession, 'useAuthSession').mockReturnValue({
       ...state, data: null, isPending: false,
-      error: { status: 503, statusText: 'Service Unavailable', message: 'Temporary failure' },
+      error: { status: 503, statusText: 'Service Unavailable', message: 'Temporary failure', name: 'BetterFetchError', error: null },
     })
     const { rerender } = render(<AuthProvider><span>Current page</span></AuthProvider>)
     expect(useI18nNavigate()).not.toHaveBeenCalled()

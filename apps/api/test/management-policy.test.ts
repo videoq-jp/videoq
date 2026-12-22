@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import { tagCatalog, refineTagScope } from '../src/features/course-tags/policy';
-import { checkMaterialManagement, materialView, type MaterialPolicyDependencies } from '../src/features/material-management/policy';
+import { tagCatalog, refineTagScope } from '../src/application/course-tags-policy';
+import { checkMaterialManagement, materialView, type MaterialPolicyDependencies } from '../src/application/material-management-policy';
 import type { CourseTagScope } from '../src/persistence/contracts/course-tag-repository';
 import type { ManagedMaterialScope } from '../src/persistence/contracts/material-management-repository';
 import { asApiError } from '../src/shared/errors';
@@ -40,7 +40,7 @@ it('never offers retry for an invalid or already committed transcription job', a
   const deps = dependencies();
   const validate = vi.fn().mockReturnValue(true);
   deps.validTranscriptionMessage = validate;
-  const video = { title: 'Video', description: '', transcript: '', status: 'error', file: 'video.mp4' };
+  const video = { title: 'Video', description: '', transcript: '', status: 'error', file: 'video.mp4', sourceType: 'uploaded' };
   const completed = await materialView(materialScope, video, undefined, { id: 'job', message: {}, dead: false, status: 'completed' }, deps);
   expect(completed.canRetry).toBe(false);
   expect(validate).not.toHaveBeenCalled();

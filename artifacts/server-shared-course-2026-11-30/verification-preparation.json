@@ -1,0 +1,38 @@
+{
+  "source": "a56f3e67",
+  "base": "4db9ff4e (Draft #1836)",
+  "implemented": [
+    "Request-local shared-course API memo, with no session/profile read",
+    "Metadata-only loader helper; course records remain Server-owned",
+    "Fresh authorization on next request detects revoked links",
+    "Selected video must belong to shared API result; no private video endpoint bypass",
+    "Server media presentation preserves API-only share_slug, external signed URLs, original placeholders/iframe and public-demo description cleanup",
+    "Existing legacy share admission gate now uses shared model"
+  ],
+  "checks": {
+    "targetedTests": 26,
+    "coverageFiles": 197,
+    "coverageTests": 2175,
+    "coverageLines": 96.09,
+    "coverageBranches": 86.77,
+    "webTypecheck": "passed",
+    "changedFileEslint": "passed",
+    "fullApplicationAndRscBuild": "passed; RSC rebuilt after final legacy-gate import change",
+    "nodeTests": 42,
+    "workerTests": 13,
+    "workerTodo": 1,
+    "allExistingJavascriptRegressionCaps": "passed",
+    "initialGzipBytes": {
+      "sharedCourse": 559206,
+      "privateCourseDetailJa": 178901,
+      "privateCourseDetailEn": 177971
+    }
+  },
+  "remaining": [
+    "Main shared page still loads LegacyApp and fetches shared data again in browser; final shared JS target remains false",
+    "Connect full original shared Server view and minimal public selection/visibility/authorization controller",
+    "Public chat/QA islands, restored conversations, revocation and account/language transitions",
+    "Full browser fidelity, initial payload/transfer/CPU measurements",
+    "Other video-detail/settings/admin and heavy-dependency work from #1816"
+  ]
+}

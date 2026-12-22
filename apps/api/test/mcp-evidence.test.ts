@@ -128,6 +128,25 @@ describe("MCP evidence contract without LangGraph", () => {
     expect(finishAnswerCostLedger).toHaveBeenCalledWith(env, expect.anything(), { status: "failed", quotaConsumed: false });
     expect(releaseAiAnswerReservation).toHaveBeenCalledWith(env, reservation);
   });
+  it("defaults external searches to fewer scenes and accepts an explicit max_results", async () => {
+    const client = await connect();
+    expect((await client.listTools()).tools.find(t => t.name === "search_scenes")?.description).toMatch(/max_results defaults to 10/);
+    await call(client, "search_scenes", { course_id: 3, query: "topic", video_ids: null });
+    expect(search).toHaveBeenLastCalledWith("topic", undefined, expect.anything(), 10);
+    await call(await connect(), "search_scenes", { course_id: 3, query: "topic", video_ids: null, max_results: 3 });
+    expect(search).toHaveBeenLastCalledWith("topic", undefined, expect.anything(), 3);
+    const rejected = await call(await connect(), "search_scenes", { course_id: 3, query: "topic", video_ids: null, max_results: 21 });
+    expect(rejected.isError).toBe(true);
+  });
+  it("tells external callers that per-scope visual limits do not total across calls", async () => {
+    const client = await connect();
+    const tools = (await client.listTools()).tools;
+    expect(tools.find(t => t.name === "focus_clip")?.description).toMatch(/each call is a separate execution scope/);
+    expect(tools.find(t => t.name === "focus_clip")?.description).not.toMatch(/apply to this execution scope; account limits/);
+    const result = await call(client, "inspect_clip", { course_id: 3, video_id: 42, start_seconds: 0, end_seconds: 5, query: "graph" });
+    expect(result.structuredContent).toMatchObject({ result: { budget: { scope: "this_call_only" } } });
+    expect(JSON.stringify(result.structuredContent)).not.toMatch(/remaining_visual_calls|remaining_images/);
+  });
   it("shares image reservations across MCP calls and keeps answer accounting outside internal tools", async () => {
     const client = await connect(false);
     vi.mocked(inspectVideoClip).mockImplementation(async (_env, _video, start, _end, _query, _signal, options) => ({

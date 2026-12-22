@@ -1,31 +1,22 @@
 import { useMemo, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { parseResourceId } from '@videoq/trpc/schema';
+import { parseResourceId } from '@videoq/trpc/resource-id';
 import { useVideos, IN_PROGRESS_STATUSES, type VideosOrdering } from '@/hooks/useVideos';
 import { useVideoStatusCounts } from '@/hooks/useVideoStats';
 import { VideoUploadModal } from '@/components/video/VideoUploadModal';
 import { VideoList } from '@/components/video/VideoList';
 import { TagManagementModal } from '@/components/video/TagManagementModal';
 import { LoadingSpinner } from '@/components/common/LoadingSpinner';
-import { ErrorMessage } from '@/components/auth/ErrorMessage';
+import { ErrorMessage } from '@/components/common/ErrorMessage';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthUnavailableNotice } from '@/components/common/AuthUnavailableNotice';
 import { useTags } from '@/hooks/useTags';
 import { AppPageHeader } from '@/components/layout/AppPageHeader';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { ChipLabel } from '@/components/ui/chip-label';
-import { resolveTagChipColor } from '@/lib/tagColors';
-import { cn } from '@/lib/digital-agency/cn';
-import { Plus, Search, Tag } from 'lucide-react';
+import { VideoLibrarySort } from '@/components/video/VideoLibrarySort';
+import { VideoLibraryToolbar, LIBRARY_TOOLBAR_LABELS, type LibraryToolbarLabels } from '@/components/video/VideoLibraryToolbar';
+import { Plus, Tag } from 'lucide-react';
 import { Heading, HeadingTitle } from '@/components/ui/heading';
 
 const STATUS_FILTERS = ['all', 'completed', 'processing', 'error'] as const;
@@ -101,7 +92,7 @@ export default function VideoLibraryPage() {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isTagManagementOpen, setIsTagManagementOpen] = useState(false);
   const { t } = useTranslation();
-  const { user, isLoading: userLoading } = useAuth();
+  const auth = useAuth();
   const { tags } = useTags();
 
   const shouldOpenModalFromQuery = searchParams.get('upload') === 'true';
@@ -122,7 +113,7 @@ export default function VideoLibraryPage() {
     }
   };
 
-  const isUploadDisabled = !user || userLoading;
+  const isUploadDisabled = auth.status !== 'authenticated';
   const hasFilters = searchQuery !== '' || statusFilter !== 'all' || selectedTagIds.length > 0;
   // Nothing to search, sort, or count yet: lead with the one useful action.
   const isLibraryEmpty = !isLoading && !error && videos.length === 0 && !hasFilters;
@@ -156,6 +147,8 @@ export default function VideoLibraryPage() {
         )}
       />
 
+      {auth.status === 'unavailable' && <AuthUnavailableNotice className="mb-8" onRetry={auth.retry} />}
+
       {showToolbar && (
         <>
           <dl className="mb-10 grid grid-cols-1 border-t border-solid-gray-420 sm:grid-cols-2 lg:grid-cols-5">
@@ -170,113 +163,14 @@ export default function VideoLibraryPage() {
             ))}
           </dl>
 
-          <section className="mb-10 pt-6">
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="relative flex-grow">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-solid-gray-600 w-4 h-4 z-10" />
-                <Input
-                  className="pl-12"
-                  blockSize="md"
-                  aria-label={t('videos.list.searchPlaceholder')}
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => updateSearchParams({ q: e.target.value })}
-                />
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Label htmlFor="videos-sort" size="sm" className="whitespace-nowrap">
-                  {t('videos.list.sortLabel')}
-                </Label>
-                <Select
-                  value={sortOrder}
-                  onValueChange={(value) => {
-                    const nextOrdering = value as SortOrder;
-                    updateSearchParams({
-                      ordering: nextOrdering === 'uploaded_at_desc' ? null : nextOrdering,
-                    });
-                  }}
-                >
-                  <SelectTrigger id="videos-sort" blockSize="md" className="min-w-[12rem]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="uploaded_at_desc">{t('videos.list.sort.uploadedDesc')}</SelectItem>
-                    <SelectItem value="uploaded_at_asc">{t('videos.list.sort.uploadedAsc')}</SelectItem>
-                    <SelectItem value="title_asc">{t('videos.list.sort.titleAsc')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="my-6" aria-hidden="true" />
-
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {(
-                  [
-                    { key: 'all', label: t('videos.list.filter.all') },
-                    { key: 'completed', label: t('videos.list.filter.completed') },
-                    { key: 'processing', label: t('videos.list.filter.processing') },
-                    { key: 'error', label: t('videos.list.filter.error') },
-                  ] as { key: StatusFilter; label: string }[]
-                ).map(({ key, label }) => (
-                  <Button
-                    key={key}
-                    type="button"
-                    size="sm"
-                    variant={statusFilter === key ? 'solid' : 'outline'}
-                    onClick={() => updateSearchParams({ status: key === 'all' ? null : key })}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </div>
-
-              {tags.length > 0 && (
-                <>
-                  <div className="mx-2 hidden h-6 w-px bg-solid-gray-300 sm:block" />
-                  <div className="flex flex-wrap items-center gap-2">
-                    {tags.map((tag) => {
-                      const isSelected = selectedTagIds.includes(tag.id);
-                      return (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          onClick={() => handleTagToggle(tag.id)}
-                          className={cn(
-                            'rounded-8 transition-opacity focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-black focus-visible:ring-2 focus-visible:ring-yellow-300',
-                            isSelected ? 'ring-2 ring-key-900 ring-offset-2' : 'hover:bg-solid-gray-50',
-                          )}
-                          aria-pressed={isSelected}
-                        >
-                          <ChipLabel
-                            variant={isSelected ? 'filled-1' : 'outlined'}
-                            color={resolveTagChipColor(tag.color)}
-                            className="min-h-0 text-oln-14N-100"
-                          >
-                            {tag.name}
-                            {tag.video_count !== undefined && (
-                              <span className="ml-1">({tag.video_count})</span>
-                            )}
-                          </ChipLabel>
-                        </button>
-                      );
-                    })}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="text"
-                      onClick={() => setIsTagManagementOpen(true)}
-                      className="ml-2"
-                    >
-                      <Tag className="w-3.5 h-3.5 mr-1" />
-                      {t('videos.list.manageTags')}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
-          </section>
+          <VideoLibraryToolbar
+            labels={Object.fromEntries(LIBRARY_TOOLBAR_LABELS.map(key => [key, t(`videos.list.${key}`)])) as LibraryToolbarLabels}
+            searchQuery={searchQuery} sortControl={<VideoLibrarySort value={sortOrder} labels={{ uploadedDesc: t('videos.list.sort.uploadedDesc'), uploadedAsc: t('videos.list.sort.uploadedAsc'), titleAsc: t('videos.list.sort.titleAsc') }} onChange={ordering => updateSearchParams({ ordering: ordering === 'uploaded_at_desc' ? null : ordering })} />} statusFilter={statusFilter} selectedTagIds={selectedTagIds} tags={tags}
+            onSearchChange={q => updateSearchParams({ q })}
+            onStatusChange={status => updateSearchParams({ status: status === 'all' ? null : status })}
+            onTagToggle={handleTagToggle}
+            tagManagement={<Button type="button" size="sm" variant="text" onClick={() => setIsTagManagementOpen(true)} className="ml-2"><Tag className="w-3.5 h-3.5 mr-1" />{t('videos.list.manageTags')}</Button>}
+          />
         </>
       )}
 

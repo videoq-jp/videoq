@@ -61,7 +61,7 @@ describe.skipIf(!databaseUrl)("native verification storage with PostgreSQL", () 
     expect(await stores[1].reserve({ ...proof, key: "new-proof" })).toBe(true);
   });
 
-  it("migrates the custom digest encoding without invalidating outstanding links or unrelated values", async () => {
+  it("retains the historical digest migration without changing unrelated values", async () => {
     const identifier = "reset-password:outstanding-before-migration";
     const digest = createHash("sha256").update(identifier).digest("hex");
     await client.query("INSERT INTO verification (id, identifier, value, expires_at) VALUES ($1, $2, $3, now() + interval '10 minutes')", [
@@ -69,9 +69,9 @@ describe.skipIf(!databaseUrl)("native verification storage with PostgreSQL", () 
     ]);
     const migration = readFileSync(new URL("../drizzle/0022_standard_password_reset_identifiers.sql", import.meta.url), "utf8");
     await client.query(migration);
-    const context = await makeAuth().$context;
-    expect(await context.internalAdapter.consumeVerificationValue(identifier)).toMatchObject({ id: "custom-format" });
-    expect(await context.internalAdapter.consumeVerificationValue(identifier)).toBeNull();
+    expect((await client.query("SELECT identifier FROM verification WHERE id = 'custom-format'")).rows[0].identifier)
+      .toBe(createHash("sha256").update(identifier).digest("base64url"));
+    await client.query("DELETE FROM verification WHERE id = 'custom-format'");
     expect((await client.query("SELECT identifier FROM verification ORDER BY id")).rows).toEqual([
       { identifier: "oauth-code" }, { identifier: "reset-password:three" },
       { identifier: "reset-password:one" }, { identifier: "reset-password:two" },
@@ -80,22 +80,18 @@ describe.skipIf(!databaseUrl)("native verification storage with PostgreSQL", () 
     await client.query(migration);
   });
 
-  it("stores a digest, resolves the original link and consumes it only once", async () => {
+  it("consumes an existing verification value only once", async () => {
     const context = await makeAuth().$context;
     const identifier = "reset-password:isolated-postgres-token";
     const stored = await context.internalAdapter.createVerificationValue({
       identifier, value: "owner", expiresAt: new Date(Date.now() + 60_000),
     });
     const row = (await client.query("SELECT identifier FROM verification WHERE id = $1", [stored.id])).rows[0];
-    expect(row.identifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(row.identifier).not.toContain("isolated-postgres-token");
+    expect(row.identifier).toBe(identifier);
     expect(await context.internalAdapter.findVerificationValue(identifier)).toMatchObject({ id: stored.id });
-    for (const token of [row.identifier, row.identifier.split(":").at(-1)]) {
-      expect(await context.internalAdapter.consumeVerificationValue(`reset-password:${token}`)).toBeNull();
-    }
     expect(await context.internalAdapter.consumeVerificationValue(identifier)).toMatchObject({ id: stored.id });
     expect(await context.internalAdapter.consumeVerificationValue(identifier)).toBeNull();
-    // Deployment does not break unexpired links issued before hashing was enabled.
+    // Internal storage retains historical rows; public reset endpoints are disabled.
     expect(await context.internalAdapter.consumeVerificationValue("reset-password:one")).toMatchObject({ id: "reset-1" });
     expect(await context.internalAdapter.consumeVerificationValue("reset-password:one")).toBeNull();
   });

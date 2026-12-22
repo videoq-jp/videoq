@@ -1,12 +1,12 @@
 /** Exact, bounded read-only provider window; never publishes raw SQL or credentials. */
+import {cloudflareToken} from './cloudflare-token.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {withPrivateWorkspace} from './io-boundary.mjs';
 import {createHash} from 'node:crypto';
 await withPrivateWorkspace(process.env.ACCEPTANCE_PRIVATE_DIR,async workspace=>{
 const config=JSON.parse(workspace.read('wrangler.json'));
 const account='12daec56fdba43f677f2766ee26a5a39',database='ca70322e-c692-44b2-9052-de5d01a60e61';assert.equal(config.name,'videoq-acceptance-20261125-c33d');assert.equal(config.account_id,account);assert.equal(config.d1_databases[0].database_id,database);
-const token=process.env.CLOUDFLARE_API_TOKEN??readFileSync(process.env.HOME+'/Library/Preferences/.wrangler/config/default.toml','utf8').match(/^oauth_token\s*=\s*"([^"]+)"/m)?.[1];if(!token)throw Error('Authentication unavailable');
+const token=cloudflareToken();
 const query=`query getD1QueriesOverviewQuery($accountTag: string, $filter: ZoneWorkersRequestsFilter_InputObject) { viewer { accounts(filter: {accountTag: $accountTag}) { d1QueriesAdaptiveGroups(limit: 20, filter: $filter, orderBy: [sum_queryDurationMs_DESC]) { sum { queryDurationMs rowsRead rowsWritten rowsReturned } avg { queryDurationMs rowsRead rowsWritten rowsReturned } count dimensions { query databaseId } } } } }`;
 const filter={AND:[{datetimeHour_geq:'2026-11-25T02:00:00Z',datetimeHour_leq:'2026-11-25T03:00:00Z',databaseId:database}]};
 const request={query,operationName:'getD1QueriesOverviewQuery',variables:{accountTag:account,filter}};

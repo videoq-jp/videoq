@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { matchRoutes } from 'react-router-dom';
+import { matchRoutes } from 'react-router';
 import { useI18nLocation } from '@/lib/i18n';
 import { AppPageShell } from '@/components/layout/AppPageShell';
 import { AuthLayout } from '@/components/layout/AuthLayout';

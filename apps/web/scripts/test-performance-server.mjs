@@ -43,3 +43,21 @@ test('anonymous fixture never supplies an authenticated session', async () => {
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('native HTML measurement uses the renderer response with the same gzip accounting', async () => {
+  const server = createPerformanceServer({ renderHtml: async url => {
+    assert.equal(url.searchParams.get('interval'), 'year');
+    return new Response('<h1>Live fixture pricing</h1>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' } });
+  } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const response = await fetch(base + '/pricing?interval=year', { headers: { 'Accept-Encoding': 'gzip' } });
+    assert.equal(response.headers.get('content-encoding'), 'gzip');
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(await response.text(), '<h1>Live fixture pricing</h1>');
+    const rows = (await (await fetch(base + '/__fixture/requests')).json()).requests;
+    assert.ok(rows.some(row => row.path === '/pricing' && row.status === 200 && row.encodedResponseBodyBytes > 0));
+  } finally { server.closeAllConnections(); await new Promise(done => server.close(done)); }
+});

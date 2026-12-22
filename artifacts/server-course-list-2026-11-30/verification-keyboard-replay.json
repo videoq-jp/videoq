@@ -1,0 +1,45 @@
+{
+  "sourceCommit": "0e5de51df71d96bfac03b388ef6406a426f99af9",
+  "status": "Keyboard handoff preparation; deferred engine loading still disabled",
+  "checks": {
+    "focusedUnit": {
+      "files": 2,
+      "passed": 9
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "rscBuild": "passed",
+    "nodePassed": 39
+  },
+  "covered": [
+    "Buffered complete Space/ArrowDown/Space invokes the actual sortable sensor and one save",
+    "Disposed owner cannot activate",
+    "Focus loss during handoff cancels before save",
+    "Active keyboard sensor detaches when the ordering route unmounts"
+  ],
+  "browserExecuted": false,
+  "javascriptBudgetRemeasured": false,
+  "remaining": [
+    "Pointer handoff and release/cancel cases",
+    "Deferred module loading and first-input integration",
+    "Loading failure/retry, real pointer/touch/keyboard browser acceptance",
+    "150000-byte target and history/locale retention"
+  ],
+  "logs": {
+    "tests": {
+      "sha256": "d9f1770cc56d68dbde7aa2b537bffe945f7f4675f0e27082f0005b528f53547b"
+    },
+    "typecheck": {
+      "sha256": "ac2265f98a8e4d312855013ccff2e28f0dd49cb0d2590d7d0dfe931ffa095885"
+    },
+    "lint": {
+      "sha256": "7e47388a0f9b14a61dcc8381514029fff2ce2ce6e679f86de2891b86d8307bbb"
+    },
+    "build": {
+      "sha256": "3d5c427d4a864a5fe2d259d2993130d7d1eb1767cd6c463c84b117e8a14260b5"
+    },
+    "node": {
+      "sha256": "af6009ad7157665d749b589ece60e40eb74fd8d16fd1176ce32288b57a1fcf53"
+    }
+  }
+}

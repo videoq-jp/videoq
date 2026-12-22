@@ -71,14 +71,8 @@ export class TaskScheduler extends DurableObject<Bindings> {
       await this.armAt(Date.now() + 60_000);
       return;
     }
-    const [{ MAINTENANCE_WINDOWS }, { getNextMaintenanceWakeup }] = await Promise.all([
-      import("../lib/scheduled-maintenance"),
-      import("../repositories/maintenance-schedule-repository"),
-    ]);
-    const { nextAt, nextFutureAt } = await getNextMaintenanceWakeup(
-      this.env,
-      MAINTENANCE_WINDOWS,
-    );
+    const { nextMaintenanceWakeup } = await import("../integrations/maintenance-wakeup");
+    const { nextAt, nextFutureAt } = await nextMaintenanceWakeup(this.env);
 
     // ここから先は await の合間に他のイベントを挟まない（input gate 内で完結）。
     const previous = (await this.ctx.storage.get<number>(STRIKES_KEY)) ?? 0;

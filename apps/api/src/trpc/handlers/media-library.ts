@@ -115,17 +115,31 @@ export function mediaLibraryHandlers(
       if ("idempotencyConflict" in result) {
         return rpcError("CONFLICT", "Idempotency conflict");
       }
+      if ("youtubeImportRefused" in result) {
+        return result.youtubeImportRefused === "user_limit"
+          ? rpcError("FORBIDDEN", "This month's YouTube import allowance is used up.", { code: "YOUTUBE_IMPORT_LIMIT_EXCEEDED" })
+          : rpcError("TOO_MANY_REQUESTS", "YouTube imports are temporarily unavailable. Try again later.", { code: "YOUTUBE_IMPORT_PAUSED" });
+      }
       if (!result.video) return rpcError("INTERNAL_SERVER_ERROR", "Created video could not be loaded");
       return result.video;
     },
-    "videos.update": async ({ id, ...patch }) => {
-      const result = await videoService.patchUserVideo(c.env, id, userId(), patch);
+    "videos.update": async ({ id, expectedTranscript, ...patch }) => {
+      const result = await videoService.patchUserVideo(c.env, id, userId(), patch, expectedTranscript === undefined ? undefined : { expectedTranscript });
       if ("notFound" in result) return rpcError("NOT_FOUND", "Video not found");
+      if ("conflict" in result) return rpcError("CONFLICT", "The transcript was changed after editing started");
       if ("fieldError" in result) {
         return rpcError("BAD_REQUEST", result.fieldError
           ? firstFieldError(result.fieldError)
           : "Invalid input");
       }
+      return result.video;
+    },
+    "videos.retryYoutube": async ({ id }) => {
+      const result = await videoService.retryUserYoutubeVideo(c.env, id, userId());
+      if ('notFound' in result) return rpcError('NOT_FOUND', 'Video not found');
+      if ('rateLimited' in result) return rpcError('TOO_MANY_REQUESTS', `Retry available in ${result.rateLimited} seconds`, { retryAfterSeconds: result.rateLimited });
+      if ('badState' in result) return rpcError('CONFLICT', 'Only failed YouTube videos can be retried');
+      if (!result.video) return rpcError('NOT_FOUND', 'Video not found');
       return result.video;
     },
     "videos.delete": async ({ id }) => {

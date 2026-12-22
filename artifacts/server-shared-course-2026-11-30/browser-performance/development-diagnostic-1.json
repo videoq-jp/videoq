@@ -1,0 +1,120 @@
+{
+  "errors": [
+    "Uncaught Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <_ slug=\"performance\" courseId={42} locale=\"en\" snapshot=\"8dca66e8-6...\" initial={{kind:\"file\", ...}} videos={[...]} ...>\n      <O>\n        <k template={<div>}>\n          <div data-course-viewer={true} className=\"flex h-dvh...\" ref={{current:null}} style={{...}}>\n            <header>\n            <main className=\"flex min-h...\">\n              <A template={<section>}>\n                <section className=\"shrink-0 l...\" ref={{current:null}}>\n                  <ServerSharedCourseViewerFrame>\n                    <ViewerPlayerFrameView>\n                      <div className=\"min-w-0\">\n                        <j>\n                          <div id=\"_R_2rrdH1_\" className=\"\">\n                            <CoursePlayerPanelView>\n                              <div className=\"flex min-h...\">\n                                <div className=\"w-full asp...\">\n                                  <v>\n+                                   <Suspense fallback={[...]}>\n-                                   <vsc-controller className=\"vsc-controller\" style={{z-index:\"9999999\"}}>\n                        ...\n                  ...\n              ...\n"
+  ],
+  "probe": {
+    "errors": [
+      "Uncaught Error: Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <_ slug=\"performance\" courseId={42} locale=\"en\" snapshot=\"8dca66e8-6...\" initial={{kind:\"file\", ...}} videos={[...]} ...>\n      <O>\n        <k template={<div>}>\n          <div data-course-viewer={true} className=\"flex h-dvh...\" ref={{current:null}} style={{...}}>\n            <header>\n            <main className=\"flex min-h...\">\n              <A template={<section>}>\n                <section className=\"shrink-0 l...\" ref={{current:null}}>\n                  <ServerSharedCourseViewerFrame>\n                    <ViewerPlayerFrameView>\n                      <div className=\"min-w-0\">\n                        <j>\n                          <div id=\"_R_2rrdH1_\" className=\"\">\n                            <CoursePlayerPanelView>\n                              <div className=\"flex min-h...\">\n                                <div className=\"w-full asp...\">\n                                  <v>\n+                                   <Suspense fallback={[...]}>\n-                                   <vsc-controller className=\"vsc-controller\" style={{z-index:\"9999999\"}}>\n                        ...\n                  ...\n              ...\n"
+    ],
+    "longTasks": [
+      {
+        "name": "self",
+        "entryType": "longtask",
+        "startTime": 252.10000002384186,
+        "duration": 70,
+        "navigationId": 4367,
+        "attribution": [
+          {}
+        ]
+      },
+      {
+        "name": "self",
+        "entryType": "longtask",
+        "startTime": 5616.899999976158,
+        "duration": 273,
+        "navigationId": 4367,
+        "attribution": [
+          {}
+        ]
+      },
+      {
+        "name": "self",
+        "entryType": "longtask",
+        "startTime": 6970.300000011921,
+        "duration": 99,
+        "navigationId": 4367,
+        "attribution": [
+          {}
+        ]
+      },
+      {
+        "name": "self",
+        "entryType": "longtask",
+        "startTime": 7670.800000011921,
+        "duration": 136,
+        "navigationId": 4367,
+        "attribution": [
+          {}
+        ]
+      },
+      {
+        "name": "self",
+        "entryType": "longtask",
+        "startTime": 7829.899999976158,
+        "duration": 272,
+        "navigationId": 4367,
+        "attribution": [
+          {}
+        ]
+      }
+    ],
+    "lcp": [
+      {
+        "name": "",
+        "entryType": "largest-contentful-paint",
+        "startTime": 3992,
+        "duration": 0,
+        "navigationId": 4367,
+        "paintTime": 3950.100000023842,
+        "presentationTime": 3992,
+        "size": 13573,
+        "renderTime": 3992,
+        "loadTime": 0,
+        "id": "",
+        "url": ""
+      },
+      {
+        "name": "",
+        "entryType": "largest-contentful-paint",
+        "startTime": 4032,
+        "duration": 0,
+        "navigationId": 4367,
+        "paintTime": 3996.899999976158,
+        "presentationTime": 4032,
+        "size": 49283,
+        "renderTime": 4032,
+        "loadTime": 0,
+        "id": "",
+        "url": "http://127.0.0.1:57673/__fixture/media.webm?share_slug=performance"
+      },
+      {
+        "name": "",
+        "entryType": "largest-contentful-paint",
+        "startTime": 6232,
+        "duration": 0,
+        "navigationId": 4367,
+        "paintTime": 6202.600000023842,
+        "presentationTime": 6232,
+        "size": 89859,
+        "renderTime": 6232,
+        "loadTime": 6192.600000023842,
+        "id": "",
+        "url": "chrome-extension://hehggadaopoacecdllhhajmbjkdcmajg/images/cursor-chat.png"
+      }
+    ],
+    "vsc": [
+      {
+        "time": 6198.800000011921,
+        "action": "observed"
+      }
+    ],
+    "neutralizeVsc": false,
+    "foreignAtError": false
+  },
+  "body": [
+    {
+      "tag": "DIV",
+      "html": "<div><div><div data-course-viewer=\"true\" class=\"flex h-dvh flex-col overflow-hidden bg-white\"><header class=\"flex h-[var(--site-header-height)] shrink-0 items-center gap-x-2 border-b border-border bg-white px-4 text-solid-gray-800 sm:gap-x-4 sm:px-6\"><a class=\"site-header-logo text-std-20B-150\" href=\"/en/\"><span>VideoQ</span></a><span class=\"hidden h-6 w-px shrink-0 bg-solid-gray-420 lg:block\" aria-hidden=\"true\"></span><h1 class=\"min-w-0 flex-1 truncate text-std-17N-170\" title=\"計測用の講座\">計測用の講座</h"
+    }
+  ]
+}

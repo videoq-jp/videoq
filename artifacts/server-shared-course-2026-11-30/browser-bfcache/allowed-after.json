@@ -1,0 +1,19 @@
+{
+  "probe": {
+    "id": "3d28994e-789a-4228-95e8-553babe6ab1f",
+    "events": [
+      {
+        "type": "pagehide",
+        "persisted": true,
+        "time": 417.30000001192093
+      },
+      {
+        "type": "pageshow",
+        "persisted": true,
+        "time": 526.3999999761581
+      }
+    ]
+  },
+  "text": "VideoQ\n計測用の講座\nPublic share link\n計測用の講義動画\nOverview\nQ&A\nOverview\n\n固定データで初期表示と操作を計測します。\n\nAbout this course\n\n固定データの講座です。\n\nVideos\nAsk AI\nAI Assistant\n\nHello! Ask me anything about your videos.",
+  "video": 1
+}

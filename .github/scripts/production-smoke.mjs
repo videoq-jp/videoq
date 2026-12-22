@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { randomUUID, randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(new URL('../operations-tools/package.json', import.meta.url));
@@ -7,7 +7,7 @@ const {postgresSmokeStore,d1SmokeStore}=createRequire(import.meta.url)('./produc
 const { chromium } = require('playwright');
 const { createParser } = require('eventsource-parser');
 const { verifyStream } = createRequire(import.meta.url)('./production-stream-proof.cjs');
-const { hashPassword } = await import(require.resolve('better-auth/crypto'));
+const { signInWithMagicLink, verifyMagicLinkLoginPage } = createRequire(import.meta.url)('./operations-magic-link.cjs');
 const { ORIGIN, synthetic, uploadAllowed, completed, deletable, fixtureValid, waitForCleanup, citedAnswerValid } = createRequire(import.meta.url)('./production-smoke-policy.cjs');
 if(process.env.VIDEOQ_SMOKE_BACKEND!==undefined&&!['postgres','d1'].includes(process.env.VIDEOQ_SMOKE_BACKEND))throw Error('INVALID_SMOKE_BACKEND');
 const db = process.env.VIDEOQ_SMOKE_BACKEND==='d1' ? d1SmokeStore() : postgresSmokeStore(new (require('pg').Client)({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis:15_000,statement_timeout:30_000,application_name:'videoq-operations-smoke' }));
@@ -24,15 +24,9 @@ async function rpc(procedure, input, mutation = false, timeoutMs = 30_000) {
   if (!response.ok || !value.result || value.error) throw new Error('RPC failed');
   return value.result.data;
 }
-async function login(user, password) {
+async function login(user) {
   if (!synthetic(user)) throw new Error('Unsafe synthetic identity');
-  const response = await request('/api/auth/sign-in/email', { method: 'POST',
-    headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: user.email, password }),
-  });
-  if (!response.ok) throw new Error('Synthetic sign-in failed');
-  cookie = response.headers.getSetCookie().map(value => value.split(';', 1)[0]).join('; ');
-  if (!cookie.includes('session_token=')) throw new Error('No signed session');
+  cookie = await signInWithMagicLink({user, issue: digest => db.magicLink(user,digest), request});
   await db.expire(user);
 }
 async function cleanup(user) {
@@ -59,20 +53,15 @@ try {
   const old = await db.oldUsers();
   for (const user of old) {
     if (!synthetic(user)) continue;
-    const password = randomBytes(32).toString('base64url');
-    const hash = await hashPassword(password);
-    await db.password(user,hash);
-    await login(user, password);
+    await login(user);
     if (!await waitForCleanup(() => cleanup(user), delay)) throw new Error('Earlier smoke video still processing; no additional upload');
   }
   const id = randomUUID();
-  const password = randomBytes(32).toString('base64url');
   currentUser = { id, username: 'ops_smoke_' + id, email: id + '@example.invalid',
     name: 'VideoQ automated smoke check', role: 'user', quota_source: 'admin' };
-  const hash = await hashPassword(password);
-  await db.createUser(currentUser,hash,verifyAi);
+  await db.createUser(currentUser,verifyAi);
   progress('synthetic-sign-in');
-  await login(currentUser, password);
+  await login(currentUser);
   progress('upload');
   const bytes = await fs.readFile(new URL('../operations-tools/fixtures/smoke.mp4', import.meta.url));
   if (!fixtureValid(bytes)) throw new Error('Unreviewed fixture');
@@ -125,8 +114,8 @@ try {
   const errors = [];
   page.on('pageerror', () => errors.push(true));
   const publicPage = await page.goto(ORIGIN + '/login', { waitUntil: 'networkidle', timeout: 60_000 });
-  if (!publicPage.ok() || await page.locator('input[name="username"]').count() !== 1 ||
-      await page.locator('input[name="password"]').count() !== 1) throw new Error('Login UI failed');
+  if (!publicPage.ok()) throw new Error('Login UI failed');
+  await verifyMagicLinkLoginPage(page);
   await context.addCookies(cookie.split('; ').map(value => {
     const at = value.indexOf('=');
     return { name: value.slice(0, at), value: value.slice(at + 1), url: ORIGIN, httpOnly: true, secure: true, sameSite: 'Lax' };

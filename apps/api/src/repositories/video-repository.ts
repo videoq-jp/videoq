@@ -1,6 +1,6 @@
 import type { VideoDetail, VideoListItem, VideoListCriteria, VideoStatusCounts, StaleUploadingVideo } from "../persistence/contracts/video-read-repository";
 export type { VideoDetail, VideoListItem, VideoListCriteria, VideoStatusCounts, StaleUploadingVideo } from "../persistence/contracts/video-read-repository";
-export { mapVideoListRow, mapVideoDetailRow } from "./video-mapping";
+export { mapVideoListRow, mapVideoDetailRow } from "../persistence/video-mapping";
 import { createVideoMutationRepository, createVideoReadRepository, createVideoUploadRepository } from "../persistence/factory";
 import type { OutboxedVideoJob, PendingVideoReservation, YoutubeVideoCreation } from "../persistence/contracts/video-upload-repository";
 export type { OutboxedVideoJob, PendingVideoReservation } from "../persistence/contracts/video-upload-repository";
@@ -22,14 +22,17 @@ export async function getVideoMetadata(env: Bindings, videoId: number, userId: s
  * 動画メタデータを更新する。タイトルのベクトルメタデータ同期と、
  * transcript再indexのoutbox作成と応答データの取得も同じtransactionに含める。
  */
-export async function updateVideo(env: Bindings,videoId: number,userId: string,fields: {title?: string;description?: string;transcript?: string}) {
-  return (await createVideoMutationRepository(env)).update(videoId,userId,fields);
+export async function updateVideo(env: Bindings,videoId: number,userId: string,fields: {title?: string;description?: string;transcript?: string},precondition?: {expectedTranscript?: string}) {
+  return (await createVideoMutationRepository(env)).update(videoId,userId,fields,precondition);
 }
 
 /**
  * YouTube 動画レコードを作成する。
  * source_type='youtube', status='pending', file=''。作成した id を返す。
  */
+export async function youtubeCreationRecorded(env: Bindings, userId: string, idempotency: Parameters<import('../persistence/contracts/video-upload-repository').VideoUploadRepository['youtubeCreationRecorded']>[1]) {
+ return (await createVideoUploadRepository(env)).youtubeCreationRecorded(userId, idempotency);
+}
 export async function createYoutubeVideo(env: Bindings, userId: string, params: { sourceUrl: string; youtubeVideoId: string; title: string; description: string }, idempotency?: CreationIdempotency): Promise<YoutubeVideoCreation> {
  return (await createVideoUploadRepository(env)).createYoutube({userId, ...params, idempotency});
 }

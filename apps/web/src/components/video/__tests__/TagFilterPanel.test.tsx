@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { TagFilterPanel } from '../TagFilterPanel'
+import { TagFilterPanel } from '@/components/video/TagFilterPanel'
 
 // Mock icons
 vi.mock('lucide-react', () => ({
@@ -21,8 +21,8 @@ vi.mock('react-i18next', () => ({
 
 describe('TagFilterPanel', () => {
     const mockTags = [
-        { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01' },
-        { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02' },
+        { id: 1, name: 'Tag 1', color: 'red', created_at: '2023-01-01', video_count: 0 },
+        { id: 2, name: 'Tag 2', color: 'green', created_at: '2023-01-02', video_count: 0 },
     ]
     const mockOnToggle = vi.fn()
     const mockOnClear = vi.fn()

@@ -5,9 +5,9 @@ export type MaterialCommand =
   | { action: 'retry'; videoId: number; operationId: string; revision: string };
 export type MaterialView = {
   videoId: number; title: string; description: string; transcript: string; status: string; revision: string;
-  canEdit: boolean; canReindex: boolean; canRetry: boolean; jobState: string;
+  descriptionEditable: boolean; canEdit: boolean; canReindex: boolean; canRetry: boolean; jobState: string;
 };
-export type ManagedVideo={title:string;description:string|null;transcript:string|null;status:string;file:string};
+export type ManagedVideo={title:string;description:string|null;transcript:string|null;status:string;file:string;sourceType:string};
 export type MaterialJob={id:string|number;message:unknown;dead:boolean;status:string|null};
 export type ReadableManagedVideo = ManagedVideo & { description: string; transcript: string };
 export type MaterialTranscriptionMessage = { type: 'transcribe_video'; job_id: string; payload: { video_id: number } };

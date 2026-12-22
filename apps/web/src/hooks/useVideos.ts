@@ -1,13 +1,15 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import type { Video, VideoListItem as VideoListType, VideoStatus } from '@videoq/trpc';
+import { useTranslation } from 'react-i18next';
+import type { Video, VideoListItem as VideoListType } from '@videoq/trpc';
 import { useAuth } from '@/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
+import { isInProgress } from '@/lib/utils/video';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
 const PAGE_SIZE = 24;
 
-export const IN_PROGRESS_STATUSES: VideoStatus[] = ['pending', 'processing', 'indexing', 'uploading'];
+export { IN_PROGRESS_STATUSES } from '@/lib/utils/video';
 
 export type VideosOrdering = 'uploaded_at_desc' | 'uploaded_at_asc' | 'title_asc' | 'title_desc';
 
@@ -67,7 +69,7 @@ export function useVideos(params?: UseVideosParams): UseVideosReturn {
 
   const totalCount = videosQuery.data?.pages[0]?.meta.total ?? 0;
 
-  const sentinelRef = useInfiniteScroll(videosQuery);
+  const sentinelRef = useInfiniteScroll(videosQuery, params?.enabled !== false);
 
   return {
     videos,
@@ -91,20 +93,30 @@ interface UseVideoReturn {
   video: Video | null;
   isLoading: boolean;
   error: string | null;
+  /** Set when the account profile could not be read; the video was not looked up. */
+  retryAuth: (() => void) | null;
 }
 
 export function useVideo(videoId: number | null): UseVideoReturn {
-  const { user, isLoading: authLoading } = useAuth();
+  const auth = useAuth();
+  const { t } = useTranslation();
 
   const videoQuery = useQuery(trpc.videos.get.queryOptions({ id: videoId! }, {
-    enabled: !!videoId && !!user,
+    enabled: !!videoId && auth.status === 'authenticated',
     refetchOnWindowFocus: 'always',
-    refetchInterval: false,
+    refetchInterval: query => {
+      const video = query.state.data;
+      return video?.source_type === 'youtube' && (isInProgress(video.status) || video.youtube_recovery?.automatic_retry_pending === true) ? 5000 : false;
+    },
   }));
 
+  if (auth.status === 'unavailable') {
+    return { video: null, isLoading: false, error: t('auth.unavailable.message'), retryAuth: auth.retry };
+  }
   return {
     video: videoQuery.data || null,
-    isLoading: (!!videoId && authLoading) || videoQuery.isLoading,
+    isLoading: (!!videoId && auth.status === 'loading') || videoQuery.isLoading,
     error: videoQuery.error instanceof Error ? videoQuery.error.message : null,
+    retryAuth: null,
   };
 }

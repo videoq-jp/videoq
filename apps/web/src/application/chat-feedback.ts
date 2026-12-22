@@ -1,8 +1,11 @@
 export type ChatFeedbackValue = 'good' | 'bad' | null;
+export const CHAT_FEEDBACK_REASONS = ['wrong_evidence', 'not_answered', 'incorrect', 'other'] as const;
+export type ChatFeedbackReason = (typeof CHAT_FEEDBACK_REASONS)[number];
 
 interface FeedbackMessage {
   chatLogId?: number;
   feedback?: ChatFeedbackValue;
+  feedbackReason?: ChatFeedbackReason | null;
 }
 
 export function getNextChatFeedback(
@@ -12,14 +15,19 @@ export function getNextChatFeedback(
   return currentFeedback === selectedFeedback ? null : selectedFeedback;
 }
 
-export function applyChatFeedback<T extends FeedbackMessage>(
+/** Only answers carry feedback; other messages (e.g. the user's question) have no `chatLogId`. */
+const answersLog = (message: object, chatLogId: number): message is IssuedFeedbackMessage =>
+  'chatLogId' in message && message.chatLogId === chatLogId;
+
+export function applyChatFeedback<T extends object>(
   messages: T[],
   chatLogId: number,
   feedback: ChatFeedbackValue,
+  feedbackReason: ChatFeedbackReason | null = null,
 ): T[] {
   return messages.map((message) =>
-    message.chatLogId === chatLogId
-      ? { ...message, feedback }
+    answersLog(message, chatLogId)
+      ? { ...message, feedback, feedbackReason }
       : message,
   );
 }
@@ -31,6 +39,7 @@ interface IssuedFeedbackMessage extends FeedbackMessage {
 export interface FeedbackSubmission {
   chatLogId: number;
   feedback: ChatFeedbackValue;
+  reason?: ChatFeedbackReason;
   shareSlug?: string;
   feedbackToken?: string;
 }
@@ -49,7 +58,9 @@ export async function submitChatFeedback<Result extends { feedback: ChatFeedback
   input: {
     chatLogId: number;
     selected: Exclude<ChatFeedbackValue, null>;
-    messages: readonly IssuedFeedbackMessage[];
+    /** Choosing a reason keeps the answer rated bad instead of toggling it off. */
+    reason?: ChatFeedbackReason;
+    messages: readonly object[];
     shareToken?: string;
     courseId?: number;
   },
@@ -57,14 +68,14 @@ export async function submitChatFeedback<Result extends { feedback: ChatFeedback
 ): Promise<void> {
   const { chatLogId, shareToken, courseId } = input;
   if (deps.pending.has(chatLogId)) return;
-  const target = input.messages.find(message => message.chatLogId === chatLogId);
+  const target = input.messages.find((message): message is IssuedFeedbackMessage => answersLog(message, chatLogId));
   if (!target || (shareToken && !target.feedbackToken)) return;
-  const feedback = getNextChatFeedback(target.feedback, input.selected);
+  const feedback = input.reason && input.selected === 'bad' ? 'bad' : getNextChatFeedback(target.feedback, input.selected);
   deps.pending.add(chatLogId);
   deps.pendingChanged();
   try {
     const result = await deps.send({
-      chatLogId, feedback, shareSlug: shareToken,
+      chatLogId, feedback, ...(input.reason && feedback === 'bad' ? { reason: input.reason } : {}), shareSlug: shareToken,
       feedbackToken: shareToken ? target.feedbackToken : undefined,
     });
     deps.apply(chatLogId, result);
@@ -75,4 +86,10 @@ export async function submitChatFeedback<Result extends { feedback: ChatFeedback
     deps.pending.delete(chatLogId);
     deps.pendingChanged();
   }
+}
+
+/** Rated share of answers, as a whole percent; null when there are no answers. */
+export function feedbackRatePercent(data: { good: number; bad: number; none: number }): number | null {
+  const total = data.good + data.bad + data.none;
+  return total ? Math.round((data.good + data.bad) * 100 / total) : null;
 }

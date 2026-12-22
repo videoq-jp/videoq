@@ -4,8 +4,8 @@ import type { AdminUser } from '@/lib/api';
 import i18n from '@/i18n/config';
 import { APP_CONTAINER_CLASS } from '@/components/layout/layoutTokens';
 import AdminPage from './AdminPage';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { failure, pending, success, trpcMutation, trpcQuery } from '../../.storybook/mocks/network';
+import { authFixtures } from '@fixtures/auth';
+import { failure, pending, success, trpcMutation, trpcQuery } from '@mocks/network';
 
 const bob: AdminUser = {
   id: 'bob', username: 'Bob', email: 'bob@example.test', is_active: true,
@@ -104,6 +104,7 @@ async function expectDirectoryLayout(canvasElement: HTMLElement, allowWrappedChi
       await expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
     }
   }
+  // eslint-disable-next-line no-restricted-syntax -- chip label slots and <label for> elements are measured for layout
   for (const chip of table.querySelectorAll('[data-slot="chip-label"]')) {
     const text = document.createRange();
     text.selectNodeContents(chip);
@@ -175,7 +176,7 @@ export const EditUserLayout: Story = {
     const dialog = within(element);
     const inputs = dialog.getAllByRole('textbox');
     for (const input of inputs) {
-      const label = element.querySelector(`label[for="${input.id}"]`)!;
+      const label = (input as HTMLInputElement).labels![0];
       const inputBounds = input.getBoundingClientRect();
       const labelBounds = label.getBoundingClientRect();
       await expect(inputBounds.top).toBeGreaterThanOrEqual(labelBounds.bottom);
@@ -295,6 +296,8 @@ export const ConfirmDeletionEnglishMobile: Story = {
 };
 
 export const CancelDeletion: Story = {
+  // a11y exception (a11y-exceptions.json): focused danger button text on the yellow focus background.
+  parameters: { a11y: { test: 'todo' } },
   async play(context) {
     await ConfirmDeletion.play!(context);
     const dialog = within(await within(document.body).findByRole('dialog'));

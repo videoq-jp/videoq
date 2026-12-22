@@ -1,0 +1,14 @@
+npm notice run @videoq/web@0.0.0 test
+npm notice run vitest run --project unit src/rsc/SharedCourseLearningQa.integration.test.tsx src/rsc/SharedCourseLearning.test.tsx src/rsc/SharedCourseAccess.test.tsx src/rsc/SharedInteractionIsland.test.tsx src/components/video/qa/__tests__/CourseQaPanel.test.tsx --maxWorkers=4 --silent=false
+[vite:react-swc] We recommend switching to `@vitejs/plugin-react` for improved performance as no swc plugins are used. More information at https://vite.dev/rolldown
+(node:24917) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ RUN  v5.0.5 /private/tmp/videoq-rsc-course-detail/apps/web
+
+
+ Test Files  5 passed (5)
+      Tests  51 passed (51)
+   Start at  19:15:44
+   Duration  2.47s (tests 57%, environment 21%, setup 15%, transform 4%, import 2%)
+

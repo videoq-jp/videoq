@@ -1,0 +1,14 @@
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"stream","input":{"messages":[{"role":"user","content":"Browser verification question"}],"conversation_id":"ca774c9b-8a59-4112-b4e1-b3adfc73af04","resume_conversation":false,"course_id":42}}
+{"kind":"trpc","path":"/api/trpc/chat.history","input":"{\"0\":{\"courseId\":42,\"limit\":100,\"offset\":0}}"}
+{"kind":"trpc","path":"/api/trpc/account.me,courses.list","input":"{\"1\":{\"limit\":24,\"cursor\":0}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"trpc","path":"/api/trpc/chat.conversation","input":"{\"0\":{\"courseId\":42,\"conversationId\":\"ca774c9b-8a59-4112-b4e1-b3adfc73af04\",\"limit\":50}}"}
+{"kind":"trpc","path":"/api/trpc/courses.get","input":"{\"0\":{\"id\":42}}"}
+{"kind":"stream","input":{"messages":[{"role":"user","content":"Browser verification question"}],"conversation_id":"6ee31183-26f3-492a-a384-341ecf5c1d0f","resume_conversation":false,"course_id":42}}
+{"kind":"trpc","path":"/api/trpc/chat.history","input":"{\"0\":{\"courseId\":42,\"limit\":100,\"offset\":0}}"}
+{"kind":"trpc","path":"/api/trpc/account.me","input":"{}"}
+{"kind":"trpc","path":"/api/trpc/courses.list","input":"{\"0\":{\"limit\":24,\"cursor\":0,\"direction\":\"forward\"}}"}
+{"kind":"trpc","path":"/api/trpc/chat.conversation,courses.get","input":"{\"0\":{\"courseId\":42,\"conversationId\":\"6ee31183-26f3-492a-a384-341ecf5c1d0f\",\"limit\":50},\"1\":{\"id\":42}}"}

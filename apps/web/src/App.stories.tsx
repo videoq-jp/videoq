@@ -5,14 +5,14 @@ import i18n from './i18n/config';
 import { appQueryClient } from './lib/queryClient';
 import { trpc } from './lib/trpc';
 import { useAuthSession } from './lib/authSession';
-import { authFixtures } from '../.storybook/fixtures/auth';
-import { emptyTagPage } from '../.storybook/fixtures/api';
-import { course, courseVideos, detailVideo } from '../.storybook/fixtures/detail';
-import { uploadedVideo } from '../.storybook/fixtures/videos';
-import { analytics } from '../.storybook/fixtures/dashboard';
-import { installUploadFixture } from '../.storybook/mocks/videoUpload';
-import { failure, pending, success, trpcMutation, trpcQuery } from '../.storybook/mocks/network';
-import { chatRequest, createChatPanelMock } from '../.storybook/mocks/chatPanel';
+import { authFixtures } from '@fixtures/auth';
+import { emptyTagPage } from '@fixtures/api';
+import { course, courseVideos, detailVideo } from '@fixtures/detail';
+import { uploadedVideo } from '@fixtures/videos';
+import { analytics } from '@fixtures/dashboard';
+import { installUploadFixture } from '@mocks/videoUpload';
+import { failure, pending, success, trpcMutation, trpcQuery } from '@mocks/network';
+import { chatRequest, createChatPanelMock } from '@mocks/chatPanel';
 
 const resetQaScenarios: (() => void)[] = [];
 const emptyPage = { data: [], meta: { total: 0, limit: 24, offset: 0 } };
@@ -317,6 +317,7 @@ export const CourseViewerLayout: Story = {
     await expect(await canvas.findByRole('heading', { level: 1, name: course.name })).toBeVisible();
     await expect(canvas.queryByRole('button', { name: i18n.t('navigation.menu') })).not.toBeInTheDocument();
     const brand = canvas.getByRole('link', { name: 'VideoQ' });
+    // eslint-disable-next-line no-restricted-syntax -- an <img> inside the brand link and the embedded <iframe> player have no role or accessible name (TESTING.md exception)
     await expect(brand.querySelector('img')).toBeNull();
     await expect(brand).toHaveAttribute('href', i18n.language.startsWith('en') ? '/en/videos/courses' : '/videos/courses');
     await expect(canvas.getByRole('tab', { name: i18n.t('videos.shared.tabs.assistant') })).toHaveAttribute('aria-selected', 'true');
@@ -409,7 +410,7 @@ function youtubeReplayStory(scope: 'video' | 'course' | 'share'): Story {
       if (scope === 'video') {
         await canvas.findByRole('heading', { level: 1, name: video.title });
         if (globals.viewport?.value === 'mobile') {
-          await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.detail.transcriptSection') }));
+          await userEvent.click(canvas.getByRole('tab', { name: i18n.t('videos.detail.transcriptSection') }));
         }
         replay = await canvas.findByRole('button', { name: /00:00:05/ });
       } else {
@@ -420,6 +421,7 @@ function youtubeReplayStory(scope: 'video' | 'course' | 'share'): Story {
         replay = await canvas.findByRole('button', { name: `${video.title} 00:00:05` });
         await waitFor(() => expect(input).toBeEnabled());
       }
+      // eslint-disable-next-line no-restricted-syntax -- an <img> inside the brand link and the embedded <iframe> player have no role or accessible name (TESTING.md exception)
       const player = () => canvasElement.querySelector('iframe');
       await expect(player()).toHaveAttribute('src', 'about:blank');
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -554,7 +556,7 @@ function videoSaveStory(mode: 'metadata' | 'background' | 'transcript'): Story {
       await expect(await canvas.findByRole('heading', { level: 1, name: detailVideo.title })).toBeVisible();
       if (mode === 'transcript') {
         if (globals.viewport?.value === 'mobile') {
-          await userEvent.click(canvas.getByRole('button', { name: i18n.t('videos.detail.transcriptSection') }));
+          await userEvent.click(canvas.getByRole('tab', { name: i18n.t('videos.detail.transcriptSection') }));
         }
         const header = within(canvas.getByRole('heading', { name: i18n.t('videos.detail.transcriptSection') }).parentElement!.parentElement!);
         await userEvent.click(header.getByRole('button', { name: i18n.t('videos.detail.editTranscriptButton') }));
@@ -566,7 +568,7 @@ function videoSaveStory(mode: 'metadata' | 'background' | 'transcript'): Story {
         await waitFor(() => expect(canvas.queryByRole('textbox')).not.toBeInTheDocument());
         await expect(canvas.getByRole('button', { name: /Saved subtitle/ })).toBeVisible();
         await expect(header.getByRole('button', { name: i18n.t('videos.detail.editTranscriptButton') })).toHaveFocus();
-        await expect(videoEditRequests.update).toHaveBeenCalledWith({ id: detailVideo.id, transcript: savedTranscript });
+        await expect(videoEditRequests.update).toHaveBeenCalledWith({ id: detailVideo.id, transcript: savedTranscript, expectedTranscript: detailVideo.transcript });
       } else {
         const manage = canvas.getByRole('button', { name: i18n.t('videos.detail.manage') });
         await userEvent.click(manage);
@@ -806,12 +808,13 @@ export const LeavePendingHome: Story = {
     const { canvasElement, userEvent } = context;
     const canvas = within(canvasElement);
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
-    // Close the menu and navigate using the desktop link.
+    // Exercise an in-application route; pricing now opens a native document.
+    // Published-document navigation is verified against the Worker assets.
     await userEvent.click(within(header).getByRole('button', { name: i18n.t('navigation.closeMenu'), expanded: true }));
-    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.pricing') }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('pricing.title') });
+    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });
     await expect(header).toBeVisible();
-    await expect(within(header).getByRole('link', { name: i18n.t('navigation.pricing') })).toHaveAttribute('aria-current', 'page');
+    await expect(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') })).toHaveAttribute('aria-current', 'page');
   },
 };
 
@@ -824,8 +827,8 @@ export const FailedLibrary: Story = {
     const canvas = within(canvasElement);
     await canvas.findByText('動画の取得に失敗しました');
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
-    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.pricing') }));
-    await canvas.findByRole('heading', { level: 1, name: i18n.t('pricing.title') });
+    await userEvent.click(within(header).getByRole('link', { name: i18n.t('navigation.coursesNav') }));
+    await canvas.findByRole('heading', { level: 1, name: i18n.t('videos.courses.title') });
     await expect(header).toBeVisible();
   },
 };
@@ -885,7 +888,7 @@ export const VideoMobileLayout: Story = {
   async play({ canvasElement, userEvent }) {
     const canvas = within(canvasElement);
     await canvas.findByRole('heading', { level: 1, name: detailVideo.title });
-    const transcriptTab = canvas.getByRole('button', { name: i18n.t('videos.detail.transcriptSection') });
+    const transcriptTab = canvas.getByRole('tab', { name: i18n.t('videos.detail.transcriptSection') });
     const tabs = transcriptTab.parentElement!;
     const header = canvas.getByRole('link', { name: 'VideoQ' }).closest('header')!;
     await expect(tabs.getBoundingClientRect().left).toBe(0);

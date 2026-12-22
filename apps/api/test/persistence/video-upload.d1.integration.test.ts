@@ -27,6 +27,7 @@ videoUploadContract("D1 (workerd)", async () => {
         tasks: tasks.map(task => { const { message } = JSON.parse(task.payload); return { id: task.id, videoId: message.payload.video_id as number, jobId: message.job_id as string }; }),
         receiptCount: await database.prepare("SELECT count(*) AS count FROM mcp_idempotency_records").first<number>("count") ?? 0 };
     },
+    awaitingDescription: async () => (await database.prepare("SELECT id FROM videos WHERE youtube_description_pending_at IS NOT NULL ORDER BY id").all<{ id: number }>()).results.map(row => row.id),
     dispose,
   };
 });

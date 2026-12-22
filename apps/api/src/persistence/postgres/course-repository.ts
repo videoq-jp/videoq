@@ -38,7 +38,7 @@ import {
   nativeCourseReadableBy,
 } from "./course-authority";
 import { toUtcIso } from "../../shared/datetime";
-import { mapVideoListRow } from "../../repositories/video-mapping";
+import { mapVideoListRow } from "../video-mapping";
 import { videoTagsJson, visualProcessing } from "./video-read-repository";
 import type { Bindings } from "../../types/bindings";
 import {
@@ -175,6 +175,7 @@ async function readCourseMembers(
       source_type: videos.sourceType,
       source_url: videos.sourceUrl,
       youtube_video_id: videos.youtubeVideoId,
+      youtube_made_for_kids: videos.youtubeMadeForKids,
       tags:
         options.includeTags === false
           ? sql<string>`'[]'`.as("tags")

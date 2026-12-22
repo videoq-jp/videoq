@@ -2,7 +2,7 @@ import { nativeLearningService } from "../../integrations/native-learning";
 import { asApiError } from "../../shared/errors";
 import type { LearningAuthorization } from "../lti/session-authorization";
 import { hasCourseAuthority } from './authority';
-import { lmsIdentity } from './contracts';
+import { lmsIdentity } from '../../shared/lms-contracts';
 import { decodeJwt, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { z } from "zod";
 import type { Bindings } from "../../types/bindings";

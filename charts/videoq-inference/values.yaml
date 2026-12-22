@@ -63,13 +63,13 @@ whispercpp:
   images:
     amd64:
       repository: ghcr.io/videoq-jp/videoq-whispercpp-candidate
-      tag: 48d69177d7dfc675c13870457ad172b90c907529-amd64-45540057431-1
-      digest: sha256:fdded4d2d5fd197af632738eb8b9d7ffcd621a806173966d4c90abe9e25112c4
+      tag: 48d69177d7dfc675c13870457ad172b90c907529-amd64-48190143627-1
+      digest: sha256:c9ef2adfd412d79efeb4727437be50ee0811fb24552ae45114ef29f449782ab8
       pullPolicy: IfNotPresent
     arm64:
       repository: ghcr.io/videoq-jp/videoq-whispercpp-candidate
-      tag: 48d69177d7dfc675c13870457ad172b90c907529-arm64-45540057431-1
-      digest: sha256:c4bc8f62d0e07241b8a5f15d00e111836bae240fd4ee4bd54930b14f0d81a27b
+      tag: 48d69177d7dfc675c13870457ad172b90c907529-arm64-48190143627-1
+      digest: sha256:3ebe77bebd847a344a4582fd9864546aa0dd6839ac3b4e3272e8c3d8d236ccfe
       pullPolicy: IfNotPresent
 vllm:
   image:

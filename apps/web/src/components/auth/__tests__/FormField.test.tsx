@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { FormField } from '../FormField'
+import { FormField } from '@/components/auth/FormField'
 
 describe('FormField', () => {
   const defaultProps = {

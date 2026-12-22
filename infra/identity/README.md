@@ -4,7 +4,9 @@ This operator-owned Terraform root uses its own R2 state. It adopts VideoQ OIDC
 roles, policies, existing IAM users/access-key metadata, the shared GitHub OIDC
 provider, retained control SSM parameter metadata and legacy API logs.
 
-Use the [R2 runbook](../TERRAFORM.md). Production identity/storage has
+Use the [R2 runbook](../TERRAFORM.md). Before applying a saved plan, run the
+[secret guard](../../docs/operations/terraform-secrets.md#enforcement) with
+`--root infra/identity`; a plan that would store an access-key secret must not be applied. Production identity/storage has
 `prevent_destroy`. Access keys are observed with data sources; their lifecycle belongs to credential
 rotation. Terraform never regenerates a retired key or recovers its secret half. SSM placeholder values are ignored after import;
 credential rotation owns the actual values. Do not apply placeholders to an

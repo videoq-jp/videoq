@@ -1,10 +1,11 @@
+import { syncLmsResource } from '../../src/integrations/lms-resource';
+import { sha256Hex } from '../../src/shared/crypto';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
 import {createD1Fixture} from './d1-fixture';
 import {seedSyncOwner} from './contracts/lms-resource-sync.contract';
 import {createD1LmsResourceSyncRepository} from '../../src/persistence/d1/lms-resource-sync';
-import {syncLmsResource,getLmsResource} from '../../src/repositories/lms-resource-repository';
-import {digest} from '../../src/features/lti/store';
-import {resourceManifestSchema} from '../../src/features/lms/resource';
+import { getLmsResource } from '../../src/repositories/lms-resource-repository';
+import { resourceManifestSchema } from '../../src/features/lms/resource';
 import {createD1SceneIndexWriter} from '../../src/persistence/d1/scene-index-writer';
 import type {Bindings} from '../../src/types/bindings';
 let f:Awaited<ReturnType<typeof createD1Fixture>>,env:Bindings;
@@ -22,19 +23,19 @@ const count=async(table:string)=>f.database.prepare(`SELECT count(*) AS n FROM $
 describe('D1 LMS sync atomic fences and index cleanup',()=>{
  it('rejects a revoked installation after preparation without allocating or charging',async()=>{
   const database=intercept(async()=>{await f.database.prepare("UPDATE lms_installations SET active=0 WHERE id='school'").run();});
-  const m=manifest();await expect(createD1LmsResourceSyncRepository(database).sync(grant,'source',m,await digest(JSON.stringify(m)))).rejects.toMatchObject({status:403});
+  const m=manifest();await expect(createD1LmsResourceSyncRepository(database).sync(grant,'source',m,await sha256Hex(JSON.stringify(m)))).rejects.toMatchObject({status:403});
   expect(await count('videos')).toBe(0);expect(await count('lms_resources')).toBe(0);expect(await count('mutation_receipts')).toBe(0);
   expect(await f.database.prepare("SELECT used_storage_bytes FROM users WHERE id='owner'").first('used_storage_bytes')).toBe(0);
  });
  it('rereads after a newer generation commits and does not overwrite it',async()=>{
   await syncLmsResource(env,grant,'source',manifest());
   const database=intercept(async()=>{await syncLmsResource(env,grant,'source',manifest(3,'newest'));});
-  const stale=manifest(2,'stale');await expect(createD1LmsResourceSyncRepository(database).sync(grant,'source',stale,await digest(JSON.stringify(stale)))).rejects.toMatchObject({status:409,code:'STALE_GENERATION'});
+  const stale=manifest(2,'stale');await expect(createD1LmsResourceSyncRepository(database).sync(grant,'source',stale,await sha256Hex(JSON.stringify(stale)))).rejects.toMatchObject({status:409,code:'STALE_GENERATION'});
   expect(await getLmsResource(env,grant,'source')).toMatchObject({resource:{generation:3},video:{title:'newest'}});expect(await count('videos')).toBe(1);expect(await count('mutation_receipts')).toBe(0);
  });
  it('uses the latest quota limits when committing prepared allocations',async()=>{
   const database=intercept(async()=>{await f.database.prepare("UPDATE users SET storage_limit_gb=? WHERE id='owner'").bind(99/1073741824).run();});
-  const m=manifest();expect(await createD1LmsResourceSyncRepository(database).sync(grant,'source',m,await digest(JSON.stringify(m)))).toMatchObject({videoId:null,syncError:'STORAGE_LIMIT_EXCEEDED'});
+  const m=manifest();expect(await createD1LmsResourceSyncRepository(database).sync(grant,'source',m,await sha256Hex(JSON.stringify(m)))).toMatchObject({videoId:null,syncError:'STORAGE_LIMIT_EXCEEDED'});
   expect(await count('videos')).toBe(0);expect(await count('video_courses')).toBe(1);
  });
  it('rejects a new shared reference added between preparation and deletion',async()=>{
@@ -44,7 +45,7 @@ describe('D1 LMS sync atomic fences and index cleanup',()=>{
    await f.database.prepare('INSERT INTO video_course_members(course_id,video_id,"order",added_at) VALUES(999,?,0,?)').bind(first.videoId,'2026-11-13').run();
   });
   const deletion=resourceManifestSchema.parse({...manifest(2),enabled:false,deleted:true,file:undefined});
-  await expect(createD1LmsResourceSyncRepository(database).sync(grant,'source',deletion,await digest(JSON.stringify(deletion)))).rejects.toMatchObject({status:409,code:'SHARED_MATERIAL'});
+  await expect(createD1LmsResourceSyncRepository(database).sync(grant,'source',deletion,await sha256Hex(JSON.stringify(deletion)))).rejects.toMatchObject({status:409,code:'SHARED_MATERIAL'});
   expect(await count('videos')).toBe(1);expect(await count('video_course_members')).toBe(2);expect(await count('external_tasks')).toBe(0);expect(await count('mutation_receipts')).toBe(0);
  });
  it('enqueues immutable current and staged vector deletions before cascading source rows',async()=>{

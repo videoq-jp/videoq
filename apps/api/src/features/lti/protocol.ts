@@ -1,5 +1,6 @@
 import { authorizeLtiLaunch } from "./launch-service";
-import { createRemoteJWKSet, type JWTVerifyGetKey } from "jose";
+import { createRemoteJWKSet, customFetch, type JWTVerifyGetKey } from "jose";
+import { assertPublicDestination } from "../../shared/public-https-url";
 import { verifyLearningIdToken } from '../../lib/learning-oidc';
 import { launchLocale } from "./locale";
 import { z } from "zod";
@@ -11,24 +12,32 @@ export const loginRecord = z.object({
   deploymentHint: z.string().optional(),
   locale: z.enum(["ja", "en"]).optional(),
 });
-export const sessionRecord = z.object({
-  transport: z.enum(["native", "classroom"]).optional(),
-  moodleAuthor: z.object({ user_id: z.string(), username: z.string().max(255), email: z.string().max(320) }).optional(),
-  registrationId: z.string(), registrationHash: z.string(), deploymentId: z.string(), contextId: z.string(), resourceLinkId: z.string(),
-  locale: z.enum(["ja", "en"]).default("en"),
-  scopeVideoIds: z.array(z.number().int().positive()).optional(),
-  serviceSubject: z.string().min(1).max(255).optional(),
-  accessProof: z.object({ token: z.string().max(2200), subject: z.string() }).optional(),
-  courseId: z.number().int().positive(), videoId: z.number().int().positive().safe().optional(), resourceGeneration: z.number().int().positive().safe().optional(), subjectHash: z.string(), roles: z.array(z.string()),
-});
 
 // Bound cache size and reuse keys across launches; keys never come from JWT headers.
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
+const MAX_JWKS_BYTES = 64 * 1024;
+
+/** Registered JWKS URLs are still user-influenced: check the destination and bound the body. */
+async function fetchJwks(url: string, options: { headers: Headers; method: "GET"; redirect: "follow" | "error" | "manual"; signal: AbortSignal }) {
+  await assertPublicDestination(url);
+  const response = await fetch(url, { ...options, redirect: "error" });
+  if (!response.ok || !response.body) return response;
+  const reader = response.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
+  const bytes = new Uint8Array(MAX_JWKS_BYTES); let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (total + value.byteLength > MAX_JWKS_BYTES) { await reader.cancel(); throw new Error("JWKS response too large"); }
+    bytes.set(value, total); total += value.byteLength;
+  }
+  return new Response(bytes.slice(0, total), { status: response.status, headers: response.headers });
+}
+
 export function platformKeys(url: string) {
   let keys = keySets.get(url);
   if (!keys) {
     if (keySets.size >= 100) keySets.delete(keySets.keys().next().value!);
-    keys = createRemoteJWKSet(new URL(url), { timeoutDuration: 5000 });
+    keys = createRemoteJWKSet(new URL(url), { timeoutDuration: 5000, [customFetch]: fetchJwks });
     keySets.set(url, keys);
   }
   return keys;

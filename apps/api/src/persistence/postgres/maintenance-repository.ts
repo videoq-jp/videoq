@@ -1,12 +1,10 @@
-import { and, eq, isNull, isNotNull, notExists, sql } from "drizzle-orm";
+import { and, eq, isNull, notExists, sql } from "drizzle-orm";
 import { withDb } from "../../db/pool";
 import {
   externalTasks,
-  lmsInstallations,
   videos,
   videoCourseInvitations as invitations,
 } from "../../db/schema";
-import { ltiMaterialsEnabled } from "../../features/lti/config";
 import type { Bindings } from "../../types/bindings";
 import type {
   MaintenanceWindows,
@@ -29,25 +27,8 @@ export async function getNextMaintenanceWakeup(
       .where(
         and(isNull(externalTasks.completedAt), isNull(externalTasks.deadAt)),
       );
-    const initial = ltiMaterialsEnabled(env)
-      ? tasks.unionAll(
-          db
-            .select({
-              due: sql<string>`${lmsInstallations.nextMaterialsSyncAt}`.as(
-                "due_at",
-              ),
-            })
-            .from(lmsInstallations)
-            .where(
-              and(
-                eq(lmsInstallations.active, true),
-                isNotNull(lmsInstallations.materialsService),
-              ),
-            ),
-        )
-      : tasks;
     const deadlines = db.$with("deadlines").as(
-      initial
+      tasks
         .unionAll(
           db
             .select({

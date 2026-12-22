@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
-import { hashPassword } from "better-auth/crypto";
+import { loginFixture } from "./helpers/login-fixture";
 import type { Db } from "../src/db/pool";
 import type { AppEnv, Bindings } from "../src/types/bindings";
 
@@ -29,13 +29,8 @@ beforeEach(async () => {
   const now = new Date();
   store.data.user.push({ id: "owner", email: "test@example.com", emailVerified: true,
     username: "tester", name: "Tester", role: "user", banned: false, createdAt: now, updatedAt: now });
-  store.data.account.push({ id: "account", userId: "owner", accountId: "owner", providerId: "credential",
-    password: await hashPassword("test-password-123456"), createdAt: now, updatedAt: now });
   const auth = createAuth(env, {} as Db, "browser");
-  const login = await auth.handler(new Request(`${base}/api/auth/sign-in/username`, {
-    method: "POST", headers: { origin: base, "content-type": "application/json" },
-    body: JSON.stringify({ username: "tester", password: "test-password-123456" }),
-  }));
+  const login = await loginFixture(auth, "test@example.com");
   expect(login.status).toBe(200);
   cookie = login.headers.getSetCookie().map(c => c.split(";")[0]).join("; ");
   findUnexpiredUser.mockReset().mockResolvedValue({ id: "owner", banned: false, banExpires: null });

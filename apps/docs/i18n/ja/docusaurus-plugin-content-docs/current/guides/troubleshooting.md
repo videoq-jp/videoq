@@ -29,17 +29,9 @@ curl -i http://localhost/ready
 
 ## ログインできない
 
-メール未設定のローカル環境なら、[セットアップのアカウント昇格](../getting-started/local-setup.md)を確認します。先にサインアップしていないと、昇格対象が見つかりません。
+メールアドレスに届くログインリンクを開いてください。リンクは15分間有効で、1回だけ使えます。期限切れ・使用済みの場合は再送信してください。メールが届かない場合は迷惑メールフォルダーとAPIのMailgun設定を確認します。クラウド版ではパスワードでのログインと再設定画面を廃止しました。
 
-移行済みのローカルアカウントで `Password not found` が出る場合は、次の復旧用コマンドがあります。
-
-```bash
-npm run user:password:local --workspace @videoq/api -- your-username
-```
-
-ローカル用の一時パスワードが表示されます。共有環境や本番のログイン問題にそのまま使わないでください。
-
-ローカルでログイン試行のレート制限に当たった場合は、APIを停止してからRateLimiterのローカル状態をリセットし、APIを再起動します。実行条件は [reset-rate-limit.sh](https://github.com/videoq-jp/videoq/blob/main/apps/api/scripts/reset-rate-limit.sh)を確認してください。
+オンプレミス版はメール送信を使わず、ユーザー名とパスワードでログインします。パスワードを忘れた場合は、管理者に再設定リンクの発行を依頼してください。運用担当者はオンプレミス用の環境変数を設定し、`npx tsx apps/api/scripts/provision-user.ts --reset <user-id>` で発行できます。
 
 ## 動画の処理が進まない
 

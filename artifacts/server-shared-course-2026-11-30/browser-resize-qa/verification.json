@@ -1,0 +1,14 @@
+{
+  "rsc": {
+    "sameDocument": true,
+    "resizeOnly": true,
+    "noNewObservedRequestsDuringResize": true,
+    "draftLost": true
+  },
+  "spa": {
+    "sameDocument": true,
+    "resizeOnly": true,
+    "noNewObservedRequestsDuringResize": true,
+    "draftLost": true
+  }
+}

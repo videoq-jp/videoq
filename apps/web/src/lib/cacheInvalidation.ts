@@ -34,6 +34,7 @@ export async function updateAfterChatFeedback(
   queryClient: QueryClient,
   courseId: number,
   result: RpcOutputMap['chat.feedback'],
+  { refetch = true }: { refetch?: boolean } = {},
 ): Promise<void> {
   const history = trpc.chat.history.queryFilter({ courseId })
   const analytics = trpc.chat.analytics.queryFilter({ courseId })
@@ -42,6 +43,10 @@ export async function updateAfterChatFeedback(
     ...prev,
     data: prev.data.map(item => item.id === result.chat_log_id ? { ...item, feedback: result.feedback } : item),
   } : prev)
+  if (!refetch) {
+    await Promise.all([queryClient.invalidateQueries({ ...history, refetchType: 'none' }), queryClient.invalidateQueries({ ...analytics, refetchType: 'none' })]);
+    return;
+  }
   // Existing history pages are patched without a request. Resume cancelled
   // first loads and refresh aggregates without delaying the feedback controls.
   void Promise.all([

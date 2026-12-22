@@ -27,6 +27,8 @@ export interface VideoUploadRepository {
    userId: string; sourceUrl: string; youtubeVideoId: string; title: string; description: string;
    idempotency?: CreationIdempotency;
  }): Promise<YoutubeVideoCreation>;
+ /** Whether this idempotency key already has a YouTube creation receipt. Read only. */
+ youtubeCreationRecorded(userId: string, idempotency: CreationIdempotency): Promise<boolean>;
  confirmUpload(params: { videoId: number; userId: string; fileKey: string }): Promise<false | OutboxedVideoJob>;
  getUploadState(videoId: number, userId: string): Promise<VideoUploadState>;
 }

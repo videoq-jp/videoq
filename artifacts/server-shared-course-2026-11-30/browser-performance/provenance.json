@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "sha": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+    "snapshot": "/tmp/videoq-perf-baseline-f6b9bb3e",
+    "lockSha256BeforeAndAfter": "6f43abd6eef078e95d85e627362091c503fb93c16760eebc32bcf93fea159b10",
+    "distIndexSha256": "019686e6af26e80e8c317d812efd15350f7464491d2c72e192433f4b983473ea",
+    "npmCi": "passed", "build": "passed"
+  },
+  "candidate": {
+    "sha": "8b38f328854c748bfa90907e03156e067077e420",
+    "snapshot": "/tmp/videoq-perf-candidate-8b38f328",
+    "lockSha256BeforeAndAfter": "e51812c358d2d6134c96e14bb80a6af6f4d526b12a78485cfde4d77b87b0eda3",
+    "distIndexSha256": "8dcdec3cfe3725a0b151c2b550ec7a60af151aba59c9c1f5388b3446fb32cbc7",
+    "rscRelease": "516e0692a27d11a311947f453238591d1f9449904b0ebab35f00a7f123a9a4c6",
+    "npmCi": "passed", "build": "passed"
+  },
+  "node": "26.13.1", "npm": "12.2.3", "cpu": "Apple M4", "os": "macOS 26.5 arm64",
+  "sourceMethod": "git archive of each exact commit; separate npm ci and npm run build --workspace apps/web; immutable lockfiles verified before/after; no shared installed dependencies used for either measured build",
+  "fixture": {
+    "harnessSha256": "01a0b6006b12b1cbef32bd539980eaf2716d6e381de5813256f0a7d2003e19ba",
+    "patch": "Only fixture harness adds opt-in VIDEOQ_FORCE_IDENTITY_ENCODING to force both incoming Accept-Encoding headers to identity; candidate application sources/build output unchanged",
+    "baselinePort": 56920, "candidatePort": 56919,
+    "cloneScript": false, "multiVideo": false,
+    "data": "Same candidate harness API: synthetic member, course42/video7, fixed transcript and SSE Markdown/math/table/citation answer, no real AI or persistence"
+  },
+  "comparisonAccepted": false,
+  "reason": "Original matched group candidate trials 1 and 3 contain React hydration error418; retained and rejected. Development diagnostics twice identify vsc-controller inserted by Video Speed Controller. Separate DOM-removal initial-only diagnostic cohort has 3 trials each, not a general performance acceptance baseline. Operation comparison incomplete; clean context target creation disallowed by Ego API; LCP excluded."
+}

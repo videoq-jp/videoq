@@ -1,3 +1,4 @@
+import { sha256Hex } from '../../shared/crypto';
 import {
   assertMaterialGeneration,
   assertMaterialReferences,
@@ -31,7 +32,6 @@ import { insertJobTask } from "./external-task-repository";
 import { buildJobMessage, type JobMessage } from "../../lib/job-message";
 import { apiNotFound, asApiError } from "../../shared/errors";
 import type { ReadableManagedVideo } from "../../application/material-management";
-import { digest } from "../../features/lti/store";
 import {
   materialConflict as conflict,
   revisionOf,
@@ -55,6 +55,7 @@ async function readVideo(
       title: videos.title,
       file: videos.file,
       status: videos.status,
+      sourceType: videos.sourceType,
       description: sql<
         string | null
       >`${inlineMaterialDescription(sql`${videos.description}`, sql`octet_length(${videos.description})`, contentDrizzleLogic)}`,
@@ -218,7 +219,7 @@ export function createPostgresMaterialManagementRepository(
             await client.query("COMMIT");
             return { material, externalTaskId: null, reused: false };
           }
-          const requestHash = await digest(JSON.stringify(input));
+          const requestHash = await sha256Hex(JSON.stringify(input));
           const freshOperation = await reserveLtiOperation(
             client,
             "material",
@@ -273,7 +274,8 @@ export function createPostgresMaterialManagementRepository(
             await updateDerivedFields(
               db,
               scope.videoId,
-              input.fields,
+              // A YouTube description is never written from client input (#1961).
+              video.sourceType === "youtube" ? { transcript: input.fields.transcript } : input.fields,
               plan.transcriptChanged,
             );
           else

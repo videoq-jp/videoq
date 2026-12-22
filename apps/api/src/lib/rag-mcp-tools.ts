@@ -31,6 +31,9 @@ export function formatEvidenceResult(name: string, value: ToolValue, addSource: 
   if (typeof value === "string") return value;
   const cited = addEvidenceCitations(value, addSource);
   if (name === "search_scenes" && cited && typeof cited === "object" && "scenes" in cited && Array.isArray(cited.scenes)) {
+    // The in-app agent gets the scenes only. The weak_match summary is for
+    // external MCP clients: broad questions such as "summarize this video"
+    // score below the calibrated floor and must not discourage citing (#1995).
     return cited.scenes.map(scene => JSON.stringify(scene)).join("\n\n");
   }
   return JSON.stringify(cited);

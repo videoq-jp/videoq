@@ -4,6 +4,10 @@ import { readFile, stat } from 'node:fs/promises';
 import { unstable_dev } from 'wrangler';
 import { htmlText } from './html-text.mjs';
 import { assertScriptPolicy, auditCsp } from './csp-audit.mjs';
+import { WORKER_FIRST_PATTERNS, APPLICATION_PAGE_PATHS, STATIC_PUBLIC_PATHS } from '../src/lib/pageRoutes.ts';
+import { parse as parseJsonc } from 'jsonc-parser';
+import ts from 'typescript';
+import { createHash } from 'node:crypto';
 
 let worker;
 before(async () => {
@@ -18,6 +22,51 @@ before(async () => {
   });
 });
 after(async () => { await worker?.stop(); });
+
+test('Worker page routing stays synchronized with the page catalog and real routes', async () => {
+  const config = parseJsonc(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.deepEqual(config.assets.run_worker_first, WORKER_FIRST_PATTERNS);
+  assert.equal(config.assets.not_found_handling, 'none');
+  assert.ok(WORKER_FIRST_PATTERNS.length <= 100);
+  const matches = path => WORKER_FIRST_PATTERNS.some(pattern => new RegExp(`^${pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(path));
+  for (const path of ['/', '/en/', '/ja/login', '/en/guides/example', '/login', '/signup/verified', '/videos/7', '/en/share/example', '/use-cases/education', '/api/auth/callback/google', '/.well-known/openid-configuration', '/__health/web', '/health', '/ready', '/demo/student-demo-ja.mp4', '/__events/landing', '/app-shell']) assert.ok(matches(path), path);
+  for (const path of ['/assets/exists.js', '/assets/missing.css', '/favicon.ico', '/robots.txt', '/unknown-page']) assert.equal(matches(path), false, path);
+
+  const declared = new Set(['/', ...STATIC_PUBLIC_PATHS, ...APPLICATION_PAGE_PATHS, '/guides/:slug']);
+  const actual = new Set(['/']);
+  for (const filename of ['../src/App.tsx']) {
+    const source = ts.createSourceFile(filename, await readFile(new URL(filename, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    // LocaleGate is a structural layout, not an independently served page.
+    const add = value => { if (value !== '*' && value !== ':locale') actual.add(`/${value.replace(/^en\/?/, '')}`.replace(/:slug/g, ':token').replace(/\/$/, '') || '/'); };
+    const visit = node => {
+      if (ts.isJsxAttribute(node) && node.name.getText(source) === 'path' && node.initializer && ts.isStringLiteral(node.initializer)) add(node.initializer.text);
+      if (ts.isPropertyAssignment(node) && node.name.getText(source) === 'path' && ts.isStringLiteral(node.initializer)) add(node.initializer.text);
+      if (ts.isCallExpression(node) && node.expression.getText(source) === 'route' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) add(node.arguments[0].text);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  const normalized = new Set([...declared].map(path => path.replace(/:slug/g, ':token')));
+  assert.deepEqual([...actual].sort(), [...normalized].sort());
+});
+
+test('asset misses and unknown file paths are non-HTML 404s without immutable caching', async () => {
+  for (const path of ['/assets/missing-item15.js', '/assets/missing-item15.css', '/assets/missing-item15.png', '/videos/missing.js', '/en/settings/missing.json', '/unknown-file.js']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(path, { method });
+      assert.equal(response.status, 404, path);
+      assert.equal(response.headers.get('cache-control'), 'no-store', path);
+      assert.doesNotMatch(response.headers.get('content-type') ?? '', /html/, path);
+      assert.equal(await response.text(), '', path);
+      securityHeaders(response);
+    }
+  }
+  for (const path of ['/videos/7/unknown-child', '/settings/unknown-child', '/login/unknown-child']) {
+    const response = await worker.fetch(path);
+    assert.equal(response.status, 404, path);
+    assert.match(await response.text(), /name="robots" content="noindex, nofollow"/, path);
+  }
+});
 
 function securityHeaders(response) {
   assertScriptPolicy(response.headers.get('content-security-policy'));
@@ -68,7 +117,8 @@ test('public pages carry their body and metadata in the first HTML', async () =>
     const [h1] = html.match(/<h1[\s\S]*?<\/h1>/) ?? [''];
     assert.ok(htmlText(h1).includes(heading), `${path}: ${h1}`);
     assert.equal(html.match(/<h1[\s>]/g).length, 1, path);
-    assert.doesNotMatch(html, /<noscript>/);
+    assert.match(html, /<a[^>]+href="/); // SPA prerender still exposes native links without JavaScript.
+    assert.doesNotMatch(html, /操作デモの再生にはJavaScriptを有効にしてください/);
     assert.doesNotMatch(html, /<script(?![^>]*(type="application\/ld\+json"|type="module"[^>]*src=))/, path);
   }
   const guide = await (await worker.fetch('/guides/online-course-questions')).text();
@@ -84,6 +134,74 @@ test('application routes start from the empty shell', async () => {
     const html = await response.text();
     assert.match(html, /<div id="root"><\/div>/, path);
   }
+});
+
+test('signed-in visitors opening the home page get the app shell, anonymous ones the landing page', async () => {
+  for (const [path, cookie] of [
+    ['/', 'better-auth.session_token=abc.def'],
+    ['/en/', 'theme=dark; __Secure-better-auth.session_token=abc.def'],
+  ]) {
+    const response = await worker.fetch(path, { headers: { cookie } });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('vary') ?? '', /cookie/i, path);
+    const html = await response.text();
+    assert.match(html, /<div id="root"><\/div>/, path);
+    assert.match(html, /name="robots" content="noindex, nofollow"/, path);
+    // Fixed hint for the first paint; never derived from the cookie value.
+    assert.match(html, /<html[^>]*\sdata-signed-in="1"/, path);
+    assert.doesNotMatch(html, /abc\.def/, path);
+  }
+  // No cookie, an empty value, or an unrelated cookie keeps the static landing page.
+  for (const cookie of [undefined, 'better-auth.session_token=', 'xbetter-auth.session_token=abc', 'theme=dark']) {
+    const response = await worker.fetch('/', cookie ? { headers: { cookie } } : undefined);
+    assert.match(response.headers.get('vary') ?? '', /cookie/i, String(cookie));
+    const html = await response.text();
+    assert.doesNotMatch(html, /<div id="root"><\/div>/, String(cookie));
+    assert.doesNotMatch(html, /data-signed-in/, String(cookie));
+  }
+  // Other public documents ignore the session cookie.
+  for (const path of ['/guides', '/terms', '/en/privacy', '/refund', '/legal']) {
+    const response = await worker.fetch(path, { headers: { cookie: 'better-auth.session_token=abc' } });
+    const html = await response.text();
+    assert.doesNotMatch(html, /<div id="root"><\/div>/, path);
+    assert.doesNotMatch(html, /data-signed-in/, path);
+  }
+});
+
+test('signed-in visitors opening pricing get the app shell, anonymous ones and crawlers the static document', async () => {
+  const cookies = ['better-auth.session_token=abc.def', 'theme=dark; __Secure-better-auth.session_token=abc.def'];
+  for (const path of ['/pricing', '/en/pricing']) {
+    for (const method of ['GET', 'HEAD']) {
+      for (const cookie of cookies) {
+        const response = await worker.fetch(path, { method, headers: { cookie } });
+        const label = `${method} ${path} ${cookie}`;
+        assert.equal(response.status, 200, label);
+        assert.match(response.headers.get('vary') ?? '', /cookie/i, label);
+        assert.equal(response.headers.get('cache-control'), 'private, no-store', label);
+        if (method === 'HEAD') { assert.equal(await response.text(), '', label); continue; }
+        const html = await response.text();
+        assert.match(html, /<div id="root"><\/div>/, label);
+        assert.doesNotMatch(html, /data-pricing-cards/, label);
+        // Stays indexable and carries no first-paint hint (that is only for "/").
+        assert.match(html, /name="robots" content="index, follow"/, label);
+        assert.doesNotMatch(html, /data-signed-in/, label);
+        assert.doesNotMatch(html, /abc\.def/, label);
+      }
+    }
+    // No cookie, an empty value, or an unrelated cookie keeps the static document.
+    for (const cookie of [undefined, 'better-auth.session_token=', 'xbetter-auth.session_token=abc', 'theme=dark']) {
+      const response = await worker.fetch(path, cookie ? { headers: { cookie } } : undefined);
+      const label = `${path} ${String(cookie)}`;
+      assert.match(response.headers.get('vary') ?? '', /cookie/i, label);
+      const html = await response.text();
+      assert.doesNotMatch(html, /<div id="root"><\/div>/, label);
+      assert.match(html, /data-pricing-cards/, label);
+      assert.match(html, /name="robots" content="index, follow"/, label);
+    }
+  }
+  // Only GET/HEAD switch; a POST with a cookie is not served the shell.
+  const post = await worker.fetch('/pricing', { method: 'POST', headers: { cookie: 'better-auth.session_token=abc' } });
+  assert.doesNotMatch(await post.text(), /<div id="root"><\/div>/);
 });
 
 test('unknown paths answer 404 with noindex, and the shell has no URL of its own', async () => {
@@ -238,18 +356,40 @@ test('provider demo suffix ranges and invalid seeks follow HTTP range semantics'
   assert.equal(invalid.headers.get('content-range'), `bytes */${size}`);
 });
 
-test('static files and hashed JavaScript retain content types and security headers', async () => {
+test('static files and hashed JavaScript retain bytes, content types and security headers', async () => {
   const response = await worker.fetch('/');
   const html = await response.text();
   const asset = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   assert.ok(asset, 'Vite entry script must exist');
-  for (const [path, type] of [[asset, /javascript/], ['/robots.txt', /text\/plain/], ['/sitemap.xml', /xml/]]) {
-    const result = await worker.fetch(path);
-    assert.equal(result.status, 200);
-    assert.match(result.headers.get('content-type'), type);
-    securityHeaders(result);
-    assert.doesNotMatch(await result.text(), /<!doctype html>/i);
+  for (const [path, type] of [[asset, /javascript/], ['/favicon.ico', /image\//], ['/apple-touch-icon.png', /image\/png/], ['/robots.txt', /text\/plain/], ['/sitemap.xml', /xml/]]) {
+    const expected = await readFile(new URL(`../dist${path}`, import.meta.url));
+    for (const method of ['GET', 'HEAD']) {
+      const result = await worker.fetch(path, { method });
+      assert.equal(result.status, 200, path);
+      assert.match(result.headers.get('content-type'), type, path);
+      securityHeaders(result);
+      const body = Buffer.from(await result.arrayBuffer());
+      if (method === 'HEAD') assert.equal(body.length, 0, path);
+      else assert.equal(createHash('sha256').update(body).digest('hex'), createHash('sha256').update(expected).digest('hex'), path);
+    }
   }
+});
+
+test('public course pages are canonical, and noindex without course data (#2178)', async () => {
+  const redirect = await worker.fetch('/c/Intro-AI', { redirect: 'manual' });
+  assert.equal(redirect.status, 301);
+  assert.equal(new URL(redirect.headers.get('location')).pathname, '/c/intro-ai');
+  // The local Worker has no API service, so the SPA shell is served but never indexed.
+  const page = await worker.fetch('/en/c/intro-ai');
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /name="robots" content="noindex, nofollow"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/videoq\.jp\/en\/c\/intro-ai"/);
+  assert.equal((await worker.fetch('/c/ab')).status, 404);
+  const sitemap = await worker.fetch('/sitemap-public-courses.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /application\/xml/);
+  assert.match(await sitemap.text(), /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"><\/urlset>/);
 });
 
 test('local development is marked noindex and has no production API access', async () => {

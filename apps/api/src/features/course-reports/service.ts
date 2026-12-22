@@ -1,4 +1,4 @@
-import { checkCourseReport } from './policy';
+import { checkCourseReport } from '../../application/course-report-policy';
 import type { LtiSessionProof } from '../../application/lti-session-proof';
 import type { CourseReportRepository, CourseReportScope, ReportPeriod } from '../../persistence/contracts/course-report-repository';
 

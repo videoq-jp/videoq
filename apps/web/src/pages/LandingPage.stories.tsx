@@ -6,9 +6,9 @@ import { expect, waitFor } from 'storybook/test';
 import i18n from '@/i18n/config';
 import LandingPage from './LandingPage';
 import { APP_CONTAINER_CLASS } from '@/components/layout/layoutTokens';
-import { authFixtures } from '../../.storybook/fixtures/auth';
-import { failure, success, trpcQuery } from '../../.storybook/mocks/network';
-import { landingMedia } from '../../.storybook/mocks/landingMedia';
+import { authFixtures } from '@fixtures/auth';
+import { failure, success, trpcQuery } from '@mocks/network';
+import { landingMedia } from '@mocks/landingMedia';
 
 const freePlan = {
   code: 'free', interval: null, lookup_key: null, unit_amount: 0, currency: 'jpy',
@@ -27,6 +27,7 @@ const meta = {
     await expect(await canvas.findByText(i18n.t('landing.free.minutes', { minutes: 45 }))).toBeVisible();
     await expect(canvas.queryByRole('textbox')).not.toBeInTheDocument();
     await expect(canvas.getByRole('list', { name: i18n.t('landing.film.stepsLabel') }).children).toHaveLength(4);
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     await expect(canvasElement.querySelector('video')).toHaveAttribute('preload', 'none');
   },
 } satisfies Meta<typeof LandingPage>;
@@ -40,11 +41,13 @@ export const LegacyAdShowsDefaultUseCase: Story = {
   parameters: { pathname: '/?audience=training' },
   async play({ canvas }) {
     await expect(canvas.getByRole('button', { name: i18n.t('landing.uses.courses.label') })).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('button', { name: i18n.t('landing.uses.training.label') })).toHaveAttribute('aria-pressed', 'false');
     await expect(canvas.getByRole('heading', { name: i18n.t('landing.uses.courses.title') })).toBeVisible();
   },
 };
 export const WatchDemo: Story = {
   async play({ canvas, canvasElement, userEvent }) {
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     const video = canvasElement.querySelector('video')!;
     video.muted = true;
     const button=canvas.getByRole('button', {name:i18n.t('landing.film.play')});
@@ -65,6 +68,7 @@ export const WatchDemoEnglish: Story = { ...WatchDemo, globals:{locale:'en'} };
 export const VideoUnavailable: Story = {
   parameters:{api:{rest:[http.get('/demo/provider-demo-ja.mp4',()=>new HttpResponse(null,{status:503}))]}},
   async play({canvas,canvasElement,userEvent}) {
+    // eslint-disable-next-line no-restricted-syntax -- <video> has no role or accessible name (TESTING.md exception)
     const video=canvasElement.querySelector('video')!;
     video.muted = true;
     // Isolate this request from the browser's media cache populated by playback stories.
@@ -84,9 +88,11 @@ export const CatalogUnavailable: Story = {
 };
 export const UseCasesAndFaq: Story = {
   async play({canvas,userEvent}) {
-    const training=canvas.getByRole('button',{name:i18n.t('landing.uses.training.label')});
-    training.focus();await userEvent.keyboard(' ');
-    await expect(training).toHaveAttribute('aria-pressed','true');
+    const training=canvas.getByRole('button', { name: i18n.t('landing.uses.training.label') });
+    await userEvent.click(training);
+    await expect(training).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('button', { name: i18n.t('landing.uses.courses.label') })).toHaveAttribute('aria-pressed', 'false');
+    await expect(canvas.queryByRole('heading', { name: i18n.t('landing.uses.courses.title') })).not.toBeInTheDocument();
     await expect(canvas.getByRole('heading',{name:i18n.t('landing.uses.training.title')})).toBeVisible();
     await userEvent.click(canvas.getByText(i18n.t('landing.faq.accounts.question')));
     await expect(canvas.getByText(i18n.t('landing.faq.accounts.answer'))).toBeVisible();

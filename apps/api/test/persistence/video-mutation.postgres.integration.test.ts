@@ -14,7 +14,7 @@ const databaseUrl = process.env.PERSISTENCE_TEST_DATABASE_URL;
         CREATE TABLE videos(id bigserial PRIMARY KEY,user_id text NOT NULL,file text NOT NULL,title text NOT NULL DEFAULT 'Lesson',description text NOT NULL DEFAULT '',
           transcript text NOT NULL DEFAULT 'Original',status text NOT NULL,uploaded_at timestamptz NOT NULL DEFAULT now(),error_message text NOT NULL DEFAULT '',
           source_type text NOT NULL DEFAULT 'uploaded',source_url text NOT NULL DEFAULT '',youtube_video_id text NOT NULL DEFAULT '',
-          multipart_upload jsonb,upload_heartbeat_at timestamptz,upload_usage_period_start timestamptz);
+          multipart_upload jsonb,upload_heartbeat_at timestamptz,upload_usage_period_start timestamptz,youtube_made_for_kids boolean);
         CREATE TABLE tags(id bigint,name text,color text);
         CREATE TABLE video_tags(id bigint PRIMARY KEY,video_id bigint REFERENCES videos(id) ON DELETE CASCADE,tag_id bigint);
         CREATE TABLE video_visual_runs(video_id bigint,run_id text,file_key text,status text,chunk_count int);

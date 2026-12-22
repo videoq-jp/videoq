@@ -1,1 +1,1 @@
-export * from '../application/chat-progress';
+export * from '@/application/chat-progress';

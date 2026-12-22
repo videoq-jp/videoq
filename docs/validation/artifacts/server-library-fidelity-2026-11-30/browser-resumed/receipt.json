@@ -1,0 +1,20 @@
+{
+  "originalSource": "f6b9bb3e6db7248e1b36d252155c2f0907c7f90b",
+  "rscSource": "994c227a",
+  "data": "local synthetic member; 50 videos; Science/Research tags",
+  "baselineBuild": "Original application source extracted from git; shared installed build dependencies, with original react-router-dom 7.18.6 resolved via temporary Vite aliases. Not an original-lockfile performance comparison. No tracked application source was edited.",
+  "passed": [
+    "EN desktop 1440x1000: header/heading/search/first-card computed geometry and font match",
+    "JA and EN mobile 390x844: heading/search/first-card geometry match; no horizontal document overflow",
+    "RSC sorting via ArrowDown/Enter changes order to video 50",
+    "RSC search 49 returns one card",
+    "RSC original tag management dialog opens; close restores Manage tags focus",
+    "RSC physical wheel appends 24 to 48 cards; heading/search/visible route preserved"
+  ],
+  "limits": [
+    "Some emulator screenshots were blank; do not use them as visual proof. Computed DOM measurements are saved.",
+    "Original sort wait expected URL update, but SPA retains its URL; this wait is not an application failure or proof of original sort behavior.",
+    "First JA mobile attempt retained original SPA English preference. It was excluded and repeated through actual Japanese locale link.",
+    "No complete dialog/filter/error/history/BFCache, all-route parity, CPU or transfer acceptance."
+  ]
+}

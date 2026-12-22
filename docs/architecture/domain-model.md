@@ -82,7 +82,7 @@ APIの型検査ではdomain全体もDOMなしでコンパイルする。ESLint�
 
 PR #1701でスキル生成・インストール機能が削除されたため、skillsコンテキストと実行コードは残さない。監査項目 #1712・#1713は削除による対応不要として追跡し、公開APIに再登場しないことを既存のsurface試験と所有先試験で検証する。
 
-`application/material-mutation`、`features/course-tags/policy` に残る呼び出し口は、ドメインの違反を既存のApplicationErrorへ変換する。判定条件のコピーは持たない。タグの非同期判定もこの境界で変換する。セッション証明の検証、DTOの組み立て、Markdownの出力、DBの原子的更新は各外側の責務として残す。
+`application/material-mutation`、`application/course-tags-policy` に残る呼び出し口は、ドメインの違反を既存のApplicationErrorへ変換する。判定条件のコピーは持たない。タグの非同期判定もこの境界で変換する。セッション証明の検証、DTOの組み立て、Markdownの出力、DBの原子的更新は各外側の責務として残す。
 
 `domain-policy-ownership.test.ts` は期間の閾値、画面に提示する操作と状態遷移の整合性、同期・非同期のエラー変換を検証する。`domain-contexts.test.ts` と `architecture-boundaries.test.ts` は新しい所有先も含む全ドメインファイルの依存を検証する。
 

@@ -169,6 +169,76 @@
       "when": 1795600734266,
       "tag": "0023_policy_observation",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796412970593,
+      "tag": "0024_zippy_kree",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796415230337,
+      "tag": "0025_brainy_penance",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1796784530521,
+      "tag": "0026_youtube_description_fetched_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1796920463864,
+      "tag": "0027_chat_feedback_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1797422588032,
+      "tag": "0028_scene_index_maintenance_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1797694397921,
+      "tag": "0029_youtube_imports",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797694458123,
+      "tag": "0030_public_courses",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797694515265,
+      "tag": "0031_public_course_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1797694529395,
+      "tag": "0032_youtube_channel_verifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1797772389265,
+      "tag": "0033_youtube_made_for_kids",
+      "breakpoints": true
     }
   ]
 }

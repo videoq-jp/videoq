@@ -34,7 +34,7 @@ describeWithPostgres("database access and authorization on PostgreSQL", () => {
         title text NOT NULL DEFAULT 'Video', description text NOT NULL DEFAULT '',
         uploaded_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'completed',
         source_type text NOT NULL DEFAULT 'uploaded', source_url text NOT NULL DEFAULT '',
-        youtube_video_id text NOT NULL DEFAULT '', transcript text
+        youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean, transcript text
       );
       CREATE TABLE video_tags (id integer PRIMARY KEY, video_id integer, tag_id integer);
       CREATE TABLE video_courses (id integer PRIMARY KEY, share_slug text UNIQUE);

@@ -2,7 +2,7 @@ import { WORKERS_AI_TRANSCRIPTION_MODEL, transcriptionAudioRequest, transcribeWo
 import { parseBackgroundJob } from '../../application/background-job';
 import { createJobTask } from '../../repositories/external-task-repository';
 import { processExternalTaskById } from '../../lib/external-tasks';
-import { transcriptionFailureAllowed, validTranscriptionPlan, validTranscriptionSegments } from '../../domain/media/transcription-policy';
+import { TRANSCRIPTION_FAILURES, transcriptionFailureAllowed, validTranscriptionPlan, validTranscriptionSegments } from '../../domain/media/transcription-policy';
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -10,7 +10,9 @@ import { embedTexts } from "../../lib/embeddings";
 import { embeddingFingerprint, resolveEmbeddingConfig } from "../../lib/embedding-contract";
 import { armMaintenance } from "../../lib/task-scheduler";
 import type { AppEnv } from "../../types/bindings";
-import { createJobRepository, createWorkerScenePersistence, createProcessingQuotaRepository, createWorkerTranscriptionRepository, createTranscriptionCheckpoints, finishWorkerTranscriptionRun, createVisualCheckpoints, readWorkerReindexPage } from "../../persistence/factory";
+import { createJobRepository, createWorkerScenePersistence, createProcessingQuotaRepository, createWorkerTranscriptionRepository, createTranscriptionCheckpoints, createVisualCheckpoints, createYoutubeTranscriptCacheRepository } from "../../persistence/factory";
+import { YOUTUBE_TRANSCRIPT_CACHE_TTL_DAYS, youtubeImportFunding } from "@videoq/domain/youtube-import";
+import { finishWorkerTranscriptionRun, readWorkerReindexPage } from "../../integrations/worker-maintenance";
 
 const identity = z.object({
   jobId: z.string().min(1).max(128),
@@ -23,9 +25,14 @@ const actions = new Set(["claim", "complete", "fail", "heartbeat", "enqueue"]);
 const encoder = new TextEncoder();
 
 /** Sign the exact bytes, audience and operation. Credentials expire after 60s;
- * replays are fenced by the job identity and repository lease token. */
-export async function verifyWorkerRequest(request: Request, secret: string | undefined, body: string, now = Date.now()): Promise<boolean> {
-  if (!secret || encoder.encode(secret).length < 32) return false;
+ * replays are fenced by the job identity and repository lease token.
+ * `secrets` may list the current key and an optional previous key so the shared
+ * secret can be rotated without downtime; each key is checked with HMAC verify
+ * (constant time) and keys shorter than 32 bytes are ignored. */
+export async function verifyWorkerRequest(request: Request, secrets: string | undefined | readonly (string | undefined)[], body: string, now = Date.now()): Promise<boolean> {
+  const candidates: readonly (string | undefined)[] = typeof secrets === "string" || secrets === undefined ? [secrets] : secrets;
+  const keys = candidates.filter((secret): secret is string => !!secret && encoder.encode(secret).length >= 32);
+  if (!keys.length) return false;
   const timestamp = request.headers.get("x-videoq-worker-timestamp") ?? "";
   const signature = request.headers.get("x-videoq-worker-signature") ?? "";
   if (!/^\d{10}$/.test(timestamp) || !/^[a-f0-9]{64}$/.test(signature)) return false;
@@ -33,10 +40,20 @@ export async function verifyWorkerRequest(request: Request, secret: string | und
   if (age < -5 || age > 60) return false;
   const url = new URL(request.url);
   if (url.search) return false;
-  const message = `videoq-worker-v1\n${timestamp}\n${request.method}\n${url.origin}\n${url.pathname}\n${body}`;
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const message = encoder.encode(`videoq-worker-v1\n${timestamp}\n${request.method}\n${url.origin}\n${url.pathname}\n${body}`);
   const bytes = Uint8Array.from(signature.match(/../g)!, value => parseInt(value, 16));
-  return crypto.subtle.verify("HMAC", key, bytes, encoder.encode(message));
+  let verified = false;
+  for (const secret of keys) {
+    const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    // Check every key so timing does not reveal which key matched.
+    if (await crypto.subtle.verify("HMAC", key, bytes, message)) verified = true;
+  }
+  return verified;
+}
+
+/** The current key first, then the optional key kept only during rotation. */
+export function workerSecrets(env: { WORKER_INTERNAL_API_SECRET?: string; WORKER_INTERNAL_API_SECRET_PREVIOUS?: string }): (string | undefined)[] {
+  return [env.WORKER_INTERNAL_API_SECRET, env.WORKER_INTERNAL_API_SECRET_PREVIOUS];
 }
 
 export const workerInternalRoutes = new Hono<AppEnv>();
@@ -46,7 +63,7 @@ workerInternalRoutes.post("/jobs/:action", async c => {
   const action = c.req.param("action");
   if (!actions.has(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) {
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) {
     return c.json({ error: "UNAUTHORIZED" }, 401);
   }
   let input: unknown;
@@ -104,7 +121,7 @@ workerInternalRoutes.post("/scene-index/:action", async c => {
   const action = c.req.param("action");
   if (!["source", "start", "stage", "publish", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   // Arm before mutations so a dropped request cannot strand durable index tasks.
@@ -144,7 +161,7 @@ workerInternalRoutes.use("/processing/*", bodyLimit({ maxSize: 8192, onError: c 
 workerInternalRoutes.post("/processing/reserve", async c => {
   c.header("Cache-Control", "no-store");
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   const parsed = sourceRequest.extend({ seconds: z.number().int().positive().max(2_147_483_647) }).strict().safeParse(input);
@@ -154,25 +171,49 @@ workerInternalRoutes.post("/processing/reserve", async c => {
 });
 
 
-const transcriptionSnapshot = sourceRequest.extend({ userId, sourceRevision: sourceRevisionToken, fileKey: z.string().max(4096) }).strict();
+const transcriptionSnapshot = sourceRequest.extend({ userId, sourceRevision: sourceRevisionToken, fileKey: z.string().max(4096), retryGeneration: z.string().uuid().nullable().optional() }).strict();
 const transcriptionBegin = transcriptionSnapshot.extend({ expectedStatus: z.enum(["pending", "error", "processing"]) }).strict();
 const transcriptionFinish = transcriptionSnapshot.extend({ transcript: z.string().max(1_800_000).nullable(),
-  errorCode: z.enum(["TRANSCRIPTION_FAILED", "PROCESSING_QUOTA_EXCEEDED"]).nullable(),
+  errorCode: z.enum(TRANSCRIPTION_FAILURES).nullable(),
+}).strict();
+const youtubeVideoIdField = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
+const youtubeCacheGet = z.object({ youtubeVideoId: youtubeVideoIdField }).strict();
+const youtubeCachePut = youtubeCacheGet.extend({
+  transcript: z.string().min(1).max(1_800_000),
+  durationSeconds: z.number().int().nonnegative().max(2_147_483_647),
 }).strict();
 workerInternalRoutes.use("/transcription/*", bodyLimit({ maxSize: 1_900_000, onError: c => c.json({ error: "BODY_TOO_LARGE" }, 413) }));
 workerInternalRoutes.post("/transcription/:action", async c => {
   c.header("Cache-Control", "no-store");
   const action = c.req.param("action");
-  if (!["source", "begin", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
+  if (!["source", "begin", "finish", "youtube-cache-get", "youtube-cache-put"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   if (action === "source") {
     const parsed = sourceRequest.safeParse(input);
     if (!parsed.success) return c.json({ error: "INVALID_REQUEST" }, 400);
     const repo = await createWorkerTranscriptionRepository(c.env);
-    return c.json({ source: await repo.readSource(parsed.data.videoId) });
+    const source = await repo.readSource(parsed.data.videoId);
+    // Under operator funding the worker uses VideoQ's key only, so a saved user key never leaves the API.
+    if (source && youtubeImportFunding(c.env.YOUTUBE_IMPORT_FUNDING) === "operator") source.searchapiKeyEncrypted = null;
+    return c.json({ source });
+  }
+  if (action === "youtube-cache-get" || action === "youtube-cache-put") {
+    // The shared caption cache exists only while VideoQ pays TranscriptAPI (#2174).
+    if (youtubeImportFunding(c.env.YOUTUBE_IMPORT_FUNDING) !== "operator") return c.json({ cached: null, stored: false });
+    const repo = await createYoutubeTranscriptCacheRepository(c.env);
+    if (action === "youtube-cache-get") {
+      const parsed = youtubeCacheGet.safeParse(input);
+      if (!parsed.success) return c.json({ error: "INVALID_REQUEST" }, 400);
+      const freshAfter = new Date(Date.now() - YOUTUBE_TRANSCRIPT_CACHE_TTL_DAYS * 86_400_000).toISOString();
+      return c.json({ cached: await repo.get(parsed.data.youtubeVideoId, freshAfter) });
+    }
+    const parsed = youtubeCachePut.safeParse(input);
+    if (!parsed.success || new TextEncoder().encode(parsed.data.transcript).length > 1_800_000) return c.json({ error: "INVALID_REQUEST" }, 400);
+    await repo.put(parsed.data.youtubeVideoId, { transcript: parsed.data.transcript, durationSeconds: parsed.data.durationSeconds });
+    return c.json({ stored: true });
   }
   if (action === "begin") {
     const parsed = transcriptionBegin.safeParse(input);
@@ -185,7 +226,11 @@ workerInternalRoutes.post("/transcription/:action", async c => {
     (parsed.data.transcript !== null && new TextEncoder().encode(parsed.data.transcript).length > 1_800_000)) return c.json({ error: "INVALID_REQUEST" }, 400);
   if (c.env.TASK_SCHEDULER) await armMaintenance(c.env, Date.now() + 1000);
   const repo = await createWorkerTranscriptionRepository(c.env);
-  return c.json({ status: await repo.finish(parsed.data, parsed.data.transcript, parsed.data.errorCode) });
+  const status = await repo.finish(parsed.data, parsed.data.transcript, parsed.data.errorCode);
+  const source = await repo.readSource(parsed.data.videoId);
+  const sameGeneration = (source?.retryGeneration ?? null) === (parsed.data.retryGeneration ?? null);
+  return c.json({ status, automaticRetryPending: source?.sourceType === 'youtube'
+    ? sameGeneration && source.automaticRetryPending === true : source !== null });
 });
 
 
@@ -203,7 +248,7 @@ workerInternalRoutes.post("/checkpoints/:action", async c => {
   const action = c.req.param("action");
   if (!["load", "initialize", "pending", "state", "save", "failure", "segments", "reject", "finish"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   if (action === "load") {
@@ -264,7 +309,7 @@ workerInternalRoutes.post("/visual/:action", async c => {
   const action = c.req.param("action");
   if (!["load", "initialize", "pending", "chunks", "publish", "ready", "failure", "begin-object"].includes(action)) return c.json({ error: "NOT_FOUND" }, 404);
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   if (action === "load") {
@@ -319,7 +364,7 @@ workerInternalRoutes.use("/reindex/*",bodyLimit({maxSize:8192,onError:c=>c.json(
 workerInternalRoutes.post("/reindex/page",async c=>{
   c.header("Cache-Control","no-store");
   const body=await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw,c.env.WORKER_INTERNAL_API_SECRET,body)) return c.json({error:"UNAUTHORIZED"},401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env),body)) return c.json({error:"UNAUTHORIZED"},401);
   let input:unknown;
   try {input=JSON.parse(body);} catch {return c.json({error:"INVALID_REQUEST"},400);}
   const parsed=z.object({afterId:z.number().int().nonnegative().safe(),dimensions:z.union([z.literal(768),z.literal(1536)]),
@@ -333,7 +378,7 @@ const accountDeletionRequest=lease.extend({userId:z.string().min(1).max(128)}).s
 workerInternalRoutes.use('/account-delete/*',bodyLimit({maxSize:8192,onError:c=>c.json({error:'BODY_TOO_LARGE'},413)}));
 workerInternalRoutes.post('/account-delete/step',async c=>{
  c.header('Cache-Control','no-store');const body=await c.req.text();
- if(!await verifyWorkerRequest(c.req.raw,c.env.WORKER_INTERNAL_API_SECRET,body))return c.json({error:'UNAUTHORIZED'},401);
+ if(!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env),body))return c.json({error:'UNAUTHORIZED'},401);
  let value:unknown;try{value=JSON.parse(body);}catch{return c.json({error:'INVALID_REQUEST'},400);}
  const parsed=accountDeletionRequest.safeParse(value);if(!parsed.success)return c.json({error:'INVALID_REQUEST'},400);
  const {stepWorkerAccountDeletion}=await import('../../persistence/factory');
@@ -349,7 +394,7 @@ workerInternalRoutes.use("/embeddings/*", bodyLimit({ maxSize: 1_900_000, onErro
 workerInternalRoutes.post("/embeddings/generate", async c => {
   c.header("Cache-Control", "no-store");
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   const parsed = z.object({
@@ -376,7 +421,7 @@ workerInternalRoutes.use("/audio/*", bodyLimit({ maxSize: 4_100_000, onError: c 
 workerInternalRoutes.post("/audio/transcribe", async c => {
   c.header("Cache-Control", "no-store");
   const body = await c.req.text();
-  if (!await verifyWorkerRequest(c.req.raw, c.env.WORKER_INTERNAL_API_SECRET, body)) return c.json({ error: "UNAUTHORIZED" }, 401);
+  if (!await verifyWorkerRequest(c.req.raw, workerSecrets(c.env), body)) return c.json({ error: "UNAUTHORIZED" }, 401);
   let input: unknown;
   try { input = JSON.parse(body); } catch { return c.json({ error: "INVALID_REQUEST" }, 400); }
   const parsed = transcriptionAudioRequest.safeParse(input);

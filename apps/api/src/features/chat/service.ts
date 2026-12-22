@@ -1,4 +1,5 @@
 import type { ChatRepository, ChatHistoryExportRow } from '../../persistence/contracts/chat-repository';
+import type { ChatFeedbackReason } from '../../domain/conversation/feedback-reason';
 import { textValueFailure } from '@videoq/domain/text-value';
 import { validationFailure } from '../../application/errors';
 
@@ -26,7 +27,7 @@ export function createChatHistoryService(deps: ChatHistoryDependencies) {
   async function submitFeedback(
     logId: number,
     feedback: "good" | "bad" | null,
-    opts: { userId?: string; shareSlug?: string | null; feedbackToken?: string },
+    opts: { userId?: string; shareSlug?: string | null; feedbackToken?: string; reason?: ChatFeedbackReason | null },
   ) {
     const error = opts.shareSlug == null ? null : textValueFailure(opts.shareSlug);
     if (error) throw validationFailure(error);
@@ -42,6 +43,7 @@ export function createChatHistoryService(deps: ChatHistoryDependencies) {
       ok: true as const,
       chat_log_id: updated.id,
       feedback: updated.feedback,
+      reason: updated.reason,
     };
   }
 

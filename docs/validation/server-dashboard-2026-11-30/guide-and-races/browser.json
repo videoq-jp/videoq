@@ -1,0 +1,46 @@
+{
+  "environment": "Synthetic local workerd fixture",
+  "guide": {
+    "member": {
+      "dismissed": "1",
+      "guideAbsent": true
+    },
+    "admin": {
+      "dismissed": null,
+      "guidePresent": true
+    }
+  },
+  "observedAt": "2026-11-29T15:23:19.943Z",
+  "overlappingAuthRefresh": {
+    "trigger": "Synthetic root refresh and auth storage notification",
+    "baseline": {
+      "active": 0,
+      "finished": 0,
+      "cancelled": 0
+    },
+    "started": {
+      "active": 1,
+      "finished": 0,
+      "cancelled": 0
+    },
+    "during": {
+      "active": 1,
+      "finished": 0,
+      "cancelled": 0
+    },
+    "settled": {
+      "active": 0,
+      "finished": 1,
+      "cancelled": 0
+    },
+    "result": {
+      "h1": "更新後ユーザー",
+      "snapshot": "f4625f82-2ca9-4c19-851b-72ab8c3c9523",
+      "oldPaintObserved": false,
+      "summary": "Overview\nTotal Videos\n2\nAnalysis Completed\n2\nProcessing\n0\nCourses\n1",
+      "routerState": "idle"
+    },
+    "retainedFreshSnapshot": true,
+    "limitation": "The status endpoint proves the old authentication call overlapped the fresh render and then finished. Full completion/delivery of the old Flight stream was not independently instrumented. This does not close all delayed Flight acceptance cases."
+  }
+}

@@ -3,10 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
-import { authFixtures } from '../../../.storybook/fixtures/auth';
-import { tags, englishTags, manyTags } from '../../../.storybook/fixtures/tags';
-import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '../../../.storybook/mocks/network';
-import { installUploadFixture, uploadError, uploadRequest, type UploadScenario } from '../../../.storybook/mocks/videoUpload';
+import { authFixtures } from '@fixtures/auth';
+import { tags, englishTags, manyTags } from '@fixtures/tags';
+import { failure, pending, success, trpcHandler, trpcMutation, trpcQuery } from '@mocks/network';
+import { installUploadFixture, uploadError, uploadRequest, type UploadScenario } from '@mocks/videoUpload';
 import { VideoUploadModal } from './VideoUploadModal';
 
 interface ModalScenario extends UploadScenario { tags?: typeof tags; tagResult?: 'pending' | 'retry' }
@@ -92,6 +92,7 @@ async function assertBusy(context: Context) {
   const dialog = within(element);
   await waitFor(() => expect(dialog.getByRole('button', { name: i18n.t('common.actions.cancel') })).toBeDisabled());
   for (const button of dialog.getAllByRole('button')) await expect(button).toBeDisabled();
+  // eslint-disable-next-line no-restricted-syntax -- every form control, including unlabelled ones, must be disabled while busy
   for (const input of element.querySelectorAll('input, textarea')) await expect(input).toBeDisabled();
   element.dispatchEvent(new Event('cancel', { cancelable: true }));
   await expect(element).toBeVisible();
@@ -119,7 +120,12 @@ export const CancelCompression: Story = {
     await expect(context.args.onClose).not.toHaveBeenCalled();
   },
 };
-export const YoutubeInput: Story = { async play(context) { await fillYoutube(context); } };
+export const YoutubeInput: Story = { async play(context) {
+  const dialog = await fillYoutube(context);
+  await expect(dialog.queryByRole('textbox', { name: new RegExp(i18n.t('videos.upload.descriptionLabel')) })).not.toBeInTheDocument();
+  await waitFor(() => expect(i18n.exists('youtubeDescription:notice')).toBe(true));
+  await expect(await dialog.findByText(i18n.t('youtubeDescription:notice'))).toBeVisible();
+} };
 export const SwitchSource: Story = { async play(context) {
   const dialog = await fillFile(context);
   await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.modes.youtube') }));
@@ -262,7 +268,7 @@ export const LongContentMobile: Story = {
 export const EnglishMobile: Story = {
   globals: { locale: 'en', viewport: { value: 'mobile', isRotated: false } },
   parameters: { uploadModal: { tags: englishTags } satisfies ModalScenario },
-  async play(context) { await fillYoutube(context); },
+  async play(context) { await YoutubeInput.play!(context); },
 };
 export const KeyboardUpload: Story = { async play(context) {
   await meta.play(context);
@@ -300,3 +306,22 @@ export const FilePickerCancelled: Story = { async play(context) {
   await expect(context.canvas.getByRole('dialog')).toBeVisible();
   await expect(context.args.onClose).not.toHaveBeenCalled();
 } };
+
+async function descriptionWarning(context: Context, key: string) {
+  const dialog = await fillYoutube(context);
+  await waitFor(() => expect(i18n.exists('youtubeDescription:notice')).toBe(true));
+  await context.userEvent.click(dialog.getByRole('button', { name: i18n.t('videos.upload.upload') }));
+  await expect(await dialog.findByText(i18n.t('videos.upload.success'))).toBeVisible();
+  await expect(await dialog.findByText(i18n.t(key))).toBeVisible();
+  await expect(context.args.onClose).not.toHaveBeenCalled();
+}
+export const YoutubeDescriptionUnavailable: Story = {
+  args: { autoCloseDelayMs: 2000 },
+  parameters: { uploadModal: { result: 'warning', warning: 'youtubeDescription:unavailable' } satisfies ModalScenario },
+  async play(context) { await descriptionWarning(context, 'youtubeDescription:unavailable'); },
+};
+export const YoutubeDescriptionTooLarge: Story = {
+  args: { autoCloseDelayMs: 2000 },
+  parameters: { uploadModal: { result: 'warning', warning: 'youtubeDescription:tooLarge' } satisfies ModalScenario },
+  async play(context) { await descriptionWarning(context, 'youtubeDescription:tooLarge'); },
+};

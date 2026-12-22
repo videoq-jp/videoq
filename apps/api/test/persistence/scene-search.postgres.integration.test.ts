@@ -23,7 +23,7 @@ const databaseUrl=process.env.PERSISTENCE_TEST_DATABASE_URL;
  });
  afterAll(async()=>{await fixture?.dispose();});
  it('normalizes metadata and filters owner/selection through the actual pgvector store',async()=>{
-  expect(await repository.search({queryEmbedding:embedding,userId:'owner',videoIds:[1,1,3],limit:1})).toEqual([{content:'owned selected',videoId:1,videoTitle:'Synthetic',startTime:'00:01',endTime:'00:02'}]);
+  expect(await repository.search({queryEmbedding:embedding,userId:'owner',videoIds:[1,1,3],limit:1})).toEqual([{content:'owned selected',videoId:1,videoTitle:'Synthetic',startTime:'00:01',endTime:'00:02',relevance:expect.any(Number)}]);
   expect(await repository.search({queryEmbedding:embedding,userId:'other',videoIds:[1],limit:20})).toEqual([]);
   expect(await repository.search({queryEmbedding:embedding,userId:'owner',videoIds:[],limit:20})).toEqual([]);
  });

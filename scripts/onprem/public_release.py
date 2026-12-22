@@ -108,7 +108,7 @@ def verifier_python():
 
 def verifier_ready():
     python = verifier_python()
-    return python.is_file() and subprocess.run([str(python), '-c', 'import importlib.metadata; assert importlib.metadata.version("sigstore") == "4.5.1"'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    return python.is_file() and subprocess.run([str(python), '-c', 'import importlib.metadata; assert importlib.metadata.version("sigstore") == "4.6.0"'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
 def main():

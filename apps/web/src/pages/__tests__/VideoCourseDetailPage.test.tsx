@@ -1,8 +1,11 @@
+import { expectConsoleError } from '@test/console'
+import { trpcMock } from '@test/trpc'
+import { courseFixture, courseVideoFixture } from '@test/fixtures'
 import { act, render, renderHook, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { useQueryClient } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import type { DndContextProps, DragEndEvent } from '@dnd-kit/core'
-import VideoCourseDetailPage from '../VideoCourseDetailPage'
+import VideoCourseDetailPage from '@/pages/VideoCourseDetailPage'
 import { useI18nNavigate } from '@/lib/i18n'
 import { trpc } from '@/lib/trpc'
 
@@ -16,6 +19,20 @@ const courseTrpcMocks = vi.hoisted(() => ({
   participants: vi.fn(),
   leave: vi.fn(),
 }))
+
+// <video> and the YouTube <iframe> player have no role or accessible name that a user could find
+// (TESTING.md exceptions).
+/* eslint-disable no-restricted-syntax, testing-library/no-node-access -- <video>/<iframe> player has no role or accessible name */
+const playerVideo = (container: HTMLElement) => container.querySelector('video')
+const playerIframe = (container: HTMLElement) => container.querySelector('iframe')
+/* eslint-enable no-restricted-syntax, testing-library/no-node-access */
+// The player column is a named region. The page wrapper around the header and main landmark is not a
+// landmark itself, so it stays the one unnamed scroll container whose scrollTop is checked (TESTING.md exception).
+const scrollContainers = () => {
+  // eslint-disable-next-line testing-library/no-node-access -- the viewer root is an unnamed scroll container around the main landmark
+  const page = screen.getByRole('main').parentElement!
+  return { page, playerRegion: screen.getByRole('region', { name: 'videos.courseDetail.playerRegion' }) }
+}
 
 const dragEvents = vi.hoisted(() => ({ onDragEnd: undefined as DndContextProps['onDragEnd'] }))
 vi.mock('@dnd-kit/core', async (importOriginal) => {
@@ -31,19 +48,15 @@ vi.mock('@dnd-kit/core', async (importOriginal) => {
 })
 
 const mockCourse = {
-  id: 1,
-  name: 'Test Course',
-  description: 'Test Description',
-  share_slug: null,
-  access_role: 'owner' as const,
+  ...courseFixture({ id: 1, name: 'Test Course', description: 'Test Description', share_slug: null, access_role: 'owner' }),
   videos: [
-    { id: 1, title: 'Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', source_type: 'uploaded', order: 0 },
-    { id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', source_type: 'uploaded', order: 1 },
+    courseVideoFixture({ id: 1, title: 'Video 1', description: 'Desc 1', status: 'completed', file: 'video1.mp4', order: 0 }),
+    courseVideoFixture({ id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', order: 1 }),
   ],
 }
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
+vi.mock('react-router', async () => {
+  const actual = await vi.importActual('react-router')
   return {
     ...actual,
     useParams: () => ({ id: '1' }),
@@ -58,7 +71,7 @@ vi.mock('@/hooks/useTags', () => ({
 
 vi.mock('@/components/chat/ChatPanel', () => ({
   ChatPanel: ({ onVideoPlay, onComposerFocus }: { onVideoPlay?: (id: number, time: string) => void; onComposerFocus?: () => void }) => (
-    <div data-testid="chat-panel">Chat Panel<button onFocus={onComposerFocus}>Question composer</button><button onClick={() => onVideoPlay?.(2, '00:02:00')}>Play citation</button></div>
+    <div role="region" aria-label="chat-panel">Chat Panel<button onFocus={onComposerFocus}>Question composer</button><button onClick={() => onVideoPlay?.(2, '00:02:00')}>Play citation</button></div>
   ),
 }))
 
@@ -106,9 +119,9 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('opens analytics from the management menu and only fetches it on demand', async () => {
-    const analytics = vi.fn().mockResolvedValue({
+    const analytics = trpcMock('chat.analytics').mockResolvedValue({
       summary: { total_questions: 0, date_range: { first: null, last: null } },
-      time_series: [], feedback: { good: 0, bad: 0, none: 0 },
+      time_series: [], feedback: { good: 0, bad: 0, none: 0, bad_reasons: { wrong_evidence: 0, not_answered: 0, incorrect: 0, other: 0, unspecified: 0 } },
     })
     globalThis.__setTrpcHandler('chat.analytics', analytics)
     render(<VideoCourseDetailPage />)
@@ -128,20 +141,19 @@ describe('VideoCourseDetailPage', () => {
     try {
       const { container } = render(<VideoCourseDetailPage />)
       const citation = await screen.findByRole('button', { name: 'Play citation' })
-      const chat = screen.getByTestId('chat-panel')
-      const page = container.querySelector('main')!.parentElement!
-      const playerRegion = container.querySelector('main > div')!
+      const chat = screen.getByRole('region', { name: 'chat-panel' })
+      const { page, playerRegion } = scrollContainers()
       page.scrollTop = 250
       playerRegion.scrollTop = 150
       fireEvent.click(citation)
-      const video = container.querySelector('video')!
+      const video = playerVideo(container)!
       expect(new URL(video.src).pathname).toBe('/api/video2.mp4')
       fireEvent.canPlay(video)
       expect(video.currentTime).toBe(120)
       expect(play).toHaveBeenCalledOnce()
       expect(page.scrollTop).toBe(0)
       expect(playerRegion.scrollTop).toBe(0)
-      expect(screen.getByTestId('chat-panel')).toBe(chat)
+      expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(chat)
     } finally {
       play.mockRestore()
     }
@@ -152,16 +164,16 @@ describe('VideoCourseDetailPage', () => {
     try {
       const { container } = render(<VideoCourseDetailPage />)
       await screen.findByRole('heading', { level: 1, name: 'Test Course' })
-      const originalVideo = container.querySelector('video')!
+      const originalVideo = playerVideo(container)!
       originalVideo.currentTime = 37
       fireEvent.focus(screen.getByRole('button', { name: 'Question composer' }))
       const toggle = screen.getByRole('button', { name: width < 1024 ? 'videos.shared.showPlayer' : 'videos.shared.hidePlayer' })
       expect(toggle).toHaveAttribute('aria-expanded', String(width >= 1024))
-      expect(container.querySelector('video')).toBe(originalVideo)
+      expect(playerVideo(container)).toBe(originalVideo)
       expect(originalVideo.currentTime).toBe(37)
       fireEvent.click(screen.getByRole('button', { name: 'Play citation' }))
       expect(screen.getByRole('button', { name: 'videos.shared.hidePlayer' })).toHaveAttribute('aria-expanded', 'true')
-      expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video2.mp4')
+      expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video2.mp4')
     } finally {
       vi.unstubAllGlobals()
     }
@@ -186,7 +198,7 @@ describe('VideoCourseDetailPage', () => {
       fireEvent.click(await screen.findByRole('button', { name: question.title }))
       fireEvent.click(await screen.findByRole('button', { name: 'Video 2' }))
       expect(screen.getByRole('button', { name: 'videos.shared.hidePlayer' })).toHaveAttribute('aria-expanded', 'true')
-      expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video2.mp4')
+      expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video2.mp4')
     } finally {
       vi.unstubAllGlobals()
     }
@@ -329,9 +341,10 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('retains selection and exposes the add error before retrying', async () => {
+    expectConsoleError()
     const available = { ...mockCourse.videos[0], id: 3, title: 'New video', uploaded_at: '2026-09-01T00:00:00Z' }
     courseTrpcMocks.listVideos.mockResolvedValue({ data: [available], meta: { total: 1, limit: 100, offset: 0 } })
-    const addVideos = vi.fn().mockRejectedValueOnce(new Error('Add failed')).mockResolvedValue({ message: 'Added', added_count: 1, skipped_count: 0 })
+    const addVideos = trpcMock('memberships.addVideos').mockRejectedValueOnce(new Error('Add failed')).mockResolvedValue({ message: 'Added', added_count: 1, skipped_count: 0 })
     globalThis.__setTrpcHandler('memberships.addVideos', addVideos)
     render(<VideoCourseDetailPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'videos.courseDetail.pickFromLibrary' }))
@@ -341,7 +354,13 @@ describe('VideoCourseDetailPage', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'videos.courseDetail.add' }))
     const error = await dialog.findByRole('alert')
     expect(error).toHaveTextContent('Add failed')
-    await waitFor(() => expect(error.parentElement).toHaveFocus())
+    // Focus moves to the wrapper around the alert: a focusable element (tabindex -1) that contains it,
+    // and neither the dialog itself nor the page body.
+    /* eslint-disable testing-library/no-node-access -- the focus target is an unnamed wrapper with no role, so activeElement is the only way to observe it */
+    await waitFor(() => expect(document.activeElement).toHaveAttribute('tabindex', '-1'))
+    expect(document.activeElement).toContainElement(error)
+    /* eslint-enable testing-library/no-node-access */
+    expect(element).not.toHaveFocus()
     expect(dialog.getByRole('checkbox')).toBeChecked()
     fireEvent.click(dialog.getByRole('button', { name: 'videos.courseDetail.add' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
@@ -354,7 +373,7 @@ describe('VideoCourseDetailPage', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('link', { name: 'VideoQ' })).toHaveAttribute('href', '/videos/courses')
-      expect(screen.getByRole('link', { name: 'VideoQ' }).querySelector('img')).toBeNull()
+      expect(within(screen.getByRole('link', { name: 'VideoQ' })).queryByRole('img')).toBeNull()
       expect(screen.getAllByText('Test Course').length).toBeGreaterThan(0)
     })
   })
@@ -414,6 +433,24 @@ describe('VideoCourseDetailPage', () => {
     })
   })
 
+  it('preserves a newer video selection when an earlier selected video finishes removal', async () => {
+    let resolveRemove!: () => void
+    courseTrpcMocks.removeVideo.mockImplementation(() => new Promise<void>(resolve => { resolveRemove = resolve }))
+    courseTrpcMocks.get.mockResolvedValue({ ...mockCourse, videos: [...mockCourse.videos, { ...mockCourse.videos[0], id: 3, title: 'Video 3', file: 'video3.mp4', order: 2 }] })
+    const { container } = render(<VideoCourseDetailPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Video 2/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1])
+    const dialog = await screen.findByRole('dialog', { name: /videos\.courseDetail\.removeVideoConfirm/ })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'common.actions.confirm' }))
+    await waitFor(() => expect(courseTrpcMocks.removeVideo).toHaveBeenCalledWith({ courseId: 1, videoId: 2 }))
+    fireEvent.click(screen.getByRole('button', { name: /^Video 3/ }))
+    expect(screen.getByRole('button', { name: /^Video 3/ })).toHaveAttribute('aria-pressed', 'true')
+    await act(async () => { resolveRemove() })
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1]).not.toBeDisabled())
+    expect(screen.getByRole('button', { name: /^Video 3/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(playerVideo(container)?.getAttribute('src')).toContain('video3.mp4')
+  })
+
   it('blocks reordering, editing, adding and deleting the course while a video removal is in flight', async () => {
     let resolveRemove: () => void = () => {}
     courseTrpcMocks.removeVideo.mockImplementation(
@@ -422,10 +459,10 @@ describe('VideoCourseDetailPage', () => {
       })
     )
 
-    const { container } = render(<VideoCourseDetailPage />)
+    render(<VideoCourseDetailPage />)
 
     const removeButtons = await screen.findAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })
-    const handles = () => Array.from(container.querySelectorAll('[aria-roledescription="sortable"]'))
+    const handles = () => screen.getAllByRole('button', { name: /^videos\.courses\.dragHandle: / })
     expect(handles()).toHaveLength(2)
     for (const handle of handles()) {
       expect(handle).toHaveAttribute('aria-disabled', 'false')
@@ -477,7 +514,7 @@ describe('VideoCourseDetailPage', () => {
 
     const removeButtons = await screen.findAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })
     await waitFor(() => {
-      expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video1.mp4')
+      expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video1.mp4')
     })
 
     fireEvent.click(removeButtons[0])
@@ -492,7 +529,7 @@ describe('VideoCourseDetailPage', () => {
     // swallowed by the wrapper instead of falling through to the row.
     fireEvent.click(screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' })[1])
 
-    expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video1.mp4')
+    expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video1.mp4')
 
     await act(async () => { resolveRemove() })
     // Finish the mutation and its refetch before the next test replaces handlers.
@@ -508,7 +545,7 @@ describe('VideoCourseDetailPage', () => {
     courseTrpcMocks.reorderVideos.mockImplementation(() => new Promise<void>((resolve) => { finishSave = resolve }))
     const { container } = render(<VideoCourseDetailPage />)
     await screen.findByRole('button', { name: 'videos.courses.dragHandle: Video 1' })
-    const handles = () => Array.from(container.querySelectorAll('[aria-roledescription="sortable"]'))
+    const handles = () => screen.getAllByRole('button', { name: /^videos\.courses\.dragHandle: / })
     await openCourseManagement()
     const editButtons = () => [
       ...screen.getAllByRole('button', { name: 'videos.courseDetail.removeFromCourse' }),
@@ -530,7 +567,7 @@ describe('VideoCourseDetailPage', () => {
     expect(courseTrpcMocks.reorderVideos).toHaveBeenCalledTimes(1)
     // Watching a video is still allowed while order is being saved.
     fireEvent.click(screen.getByRole('button', { name: /Video 2/, pressed: false }))
-    expect(new URL(container.querySelector('video')!.src).pathname).toBe('/api/video2.mp4')
+    expect(new URL(playerVideo(container)!.src).pathname).toBe('/api/video2.mp4')
     act(() => { finishSave() })
     await waitFor(() => { for (const button of editButtons()) expect(button).toBeEnabled() })
     for (const handle of handles()) expect(handle).toHaveAttribute('aria-disabled', 'false')
@@ -538,13 +575,14 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('restores the server order after a failed drag save and allows another drag', async () => {
+    expectConsoleError()
     courseTrpcMocks.reorderVideos.mockRejectedValue(new Error('Order failed'))
-    const { container } = render(<VideoCourseDetailPage />)
+    render(<VideoCourseDetailPage />)
     await screen.findByRole('button', { name: 'videos.courses.dragHandle: Video 1' })
     act(() => { dragEvents.onDragEnd?.({ active: { id: 1 }, over: { id: 2 } } as DragEndEvent) })
     expect(await screen.findByText('Order failed')).toBeInTheDocument()
     expect(courseTrpcMocks.get).toHaveBeenCalledTimes(2)
-    const handles = Array.from(container.querySelectorAll('[aria-roledescription="sortable"]'))
+    const handles = screen.getAllByRole('button', { name: /^videos\.courses\.dragHandle: / })
     expect(handles.map((handle) => handle.getAttribute('aria-label'))).toEqual([
       'videos.courses.dragHandle: Video 1', 'videos.courses.dragHandle: Video 2',
     ])
@@ -552,6 +590,7 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('reports removal failures and re-enables the remove buttons', async () => {
+    expectConsoleError()
     courseTrpcMocks.removeVideo.mockRejectedValue(new Error('boom'))
 
     render(<VideoCourseDetailPage />)
@@ -577,16 +616,16 @@ describe('VideoCourseDetailPage', () => {
   it('keeps one chat panel mounted across responsive layouts and mobile tabs', async () => {
     render(<VideoCourseDetailPage />)
 
-    const panel = await screen.findByTestId('chat-panel')
+    const panel = await screen.findByRole('region', { name: 'chat-panel' })
     try {
       for (const width of [390, 1280, 390]) {
         vi.stubGlobal('innerWidth', width)
         fireEvent(window, new Event('resize'))
-        expect(screen.getByTestId('chat-panel')).toBe(panel)
+        expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(panel)
       }
       for (const tab of ['videos', 'overview', 'assistant']) {
         fireEvent.click(screen.getByRole('tab', { name: `videos.shared.tabs.${tab}` }))
-        expect(screen.getByTestId('chat-panel')).toBe(panel)
+        expect(screen.getByRole('region', { name: 'chat-panel' })).toBe(panel)
       }
     } finally {
       vi.unstubAllGlobals()
@@ -680,12 +719,12 @@ describe('VideoCourseDetailPage', () => {
   })
 
   it('should not render a fixed sub-header below the nav', async () => {
-    const { container } = render(<VideoCourseDetailPage />)
+    render(<VideoCourseDetailPage />)
     await waitFor(() => {
       expect(screen.getAllByText('Test Course').length).toBeGreaterThan(0)
     })
-    const subHeader = container.querySelector('.fixed.top-16.z-40')
-    expect(subHeader).toBeNull()
+    // The title appears once in the page, not again in a duplicated sub-header.
+    expect(screen.getAllByRole('heading', { name: 'Test Course' })).toHaveLength(1)
   })
 
   it('should not autoplay youtube video on initial render', async () => {
@@ -709,9 +748,7 @@ describe('VideoCourseDetailPage', () => {
     const { container } = render(<VideoCourseDetailPage />)
 
     await waitFor(() => {
-      const iframe = container.querySelector('iframe')
-      expect(iframe).not.toBeNull()
-      expect(iframe?.getAttribute('src')).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+      expect(playerIframe(container)).toHaveAttribute('src', 'https://www.youtube.com/embed/dQw4w9WgXcQ')
     })
   })
 
@@ -904,6 +941,7 @@ describe('VideoCourseDetailPage - Delete', () => {
 
     expect(removeButtons).toHaveLength(2)
     removeButtons.forEach((button) => {
+      // No accessible-tree signal exists for hover-only reveal (jsdom has no CSS), so the class is the behavior under test (TESTING.md: toHaveClass allowed then).
       expect(button).not.toHaveClass('opacity-0')
       expect(button).not.toHaveClass('group-hover:opacity-100')
       expect(button).toHaveTextContent('')
@@ -911,6 +949,7 @@ describe('VideoCourseDetailPage - Delete', () => {
   })
 
   it('should show delete error when delete fails', async () => {
+    expectConsoleError()
     courseTrpcMocks.delete.mockRejectedValue(
       new Error('Delete failed'),
     )
@@ -972,7 +1011,7 @@ describe('VideoCourseDetailPage - Delete', () => {
     // that puts V3 first must NOT override autoVideoId with V3.
 
     // Override to 3-video course for this test
-    const video3 = { id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', source_type: 'uploaded', order: 2 }
+    const video3 = courseVideoFixture({ id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', order: 2 })
     currentGroup = { ...mockCourse, videos: [...mockCourse.videos, video3] }
     courseTrpcMocks.update.mockImplementation(async (patch) => {
       currentGroup = { ...currentGroup, ...patch }
@@ -1003,8 +1042,8 @@ describe('VideoCourseDetailPage - Delete', () => {
     currentGroup = {
       ...currentGroup,
       videos: [
-        { id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', source_type: 'uploaded', order: 0 },
-        { id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', source_type: 'uploaded', order: 1 },
+        courseVideoFixture({ id: 3, title: 'Video 3', description: 'Desc 3', status: 'completed', file: 'video3.mp4', order: 0 }),
+        courseVideoFixture({ id: 2, title: 'Video 2', description: 'Desc 2', status: 'processing', file: 'video2.mp4', order: 1 }),
       ],
     }
 
@@ -1023,7 +1062,7 @@ describe('VideoCourseDetailPage - Delete', () => {
     //   selectedVideo → V2 (from autoVideoId)
     //   Player must show video2.mp4, NOT video3.mp4
     await waitFor(() => {
-      const videoEl = container.querySelector('video')
+      const videoEl = playerVideo(container)
       expect(new URL(videoEl!.src).pathname).toBe('/api/video2.mp4')
     })
   })

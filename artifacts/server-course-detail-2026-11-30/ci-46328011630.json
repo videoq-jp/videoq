@@ -1,0 +1,21 @@
+{
+  "headSha": "88da1b9d45302548bdaddc2f01073e0784c48e4b",
+  "conclusion": "",
+  "status": "queued",
+  "url": "https://github.com/videoq-jp/videoq/actions/runs/46328011630",
+  "scope": "Prior delete/leave source; complete workflow not yet terminal at capture, excludes later sharing changes",
+  "actualCheckout": "5baea4fe42f948621319a0da15d499213af53225",
+  "sourceAndCheckoutTree": "e791338f1fa68f292beaa190d8a3c870025f11d5",
+  "treeVerifiedBy": "Local source tree and GitHub checkout commit API; job log downloaded directly by jobs/logs API while workflow unfinished",
+  "storybook": {
+    "job": 141551338273,
+    "conclusion": "success",
+    "filesPassed": 66,
+    "testsPassed": 866
+  },
+  "earlierActiveJob": {
+    "job": 141554039871,
+    "step": "Upload coverage to Codecov",
+    "status": "in_progress in earlier poll; not a full-CI success claim"
+  }
+}

@@ -1,7 +1,9 @@
+import { syncLmsResource } from '../../../src/integrations/lms-resource';
+import type { ResourceManifest } from '../../../src/domain/lms/lms-resource';
 import {features} from '../../../src/lib/deployment';
 import {afterEach,beforeEach,describe,expect,it} from 'vitest';
-import {syncLmsResource,getLmsResource} from '../../../src/repositories/lms-resource-repository';
-import {resourceManifestSchema,type ResourceManifest} from '../../../src/features/lms/resource';
+import { getLmsResource } from '../../../src/repositories/lms-resource-repository';
+import { resourceManifestSchema } from '../../../src/features/lms/resource';
 import type {Bindings} from '../../../src/types/bindings';
 type Fixture={env:Bindings;execute:(sql:string,args?:unknown[])=>Promise<void>;count:(table:string)=>Promise<number>;quota:()=>Promise<{storage:number;upload:number}>;
  tasks:()=>Promise<Array<{kind:string;payload:Record<string,unknown>;dedupeKey:string;availableAt:string}>>;members:(courseId:number)=>Promise<number[]>;failCommit:()=>Promise<void>;dispose:()=>Promise<void>};
@@ -100,7 +102,7 @@ export function lmsResourceSyncContract(name:string,setup:()=>Promise<Fixture>){
   it('creates YouTube jobs without upload/storage admission and preserves idempotence',async()=>{
    if(!features(f.env).youtube)await expect(sync(yt(),'youtube')).rejects.toMatchObject({status:403,code:'YOUTUBE_DISABLED'});
    const syncYoutube=(m:ResourceManifest)=>syncLmsResource({...f.env,DEPLOYMENT_EDITION:'cloud'},grant,'youtube',m);
-   const first=await syncYoutube(yt());expect((await read('youtube'))?.video).toMatchObject({status:'pending',file:'',sourceType:'youtube',youtubeVideoId:'abcdefghijk'});
+   const first=await syncYoutube(yt());expect((await read('youtube'))?.video).toMatchObject({status:'pending',file:'',sourceType:'youtube',youtubeVideoId:'abcdefghijk',youtubeDescriptionPendingAt:expect.any(String)});
    expect(await f.quota()).toEqual({storage:0,upload:0});expect((await f.tasks()).filter(t=>t.kind==='sqs_job')).toHaveLength(1);expect((await f.tasks())[0].payload).toMatchObject({message:{payload:{video_id:first.videoId}}});expect((await syncYoutube(yt())).videoId).toBe(first.videoId);
    const replaced=await syncYoutube(yt(2,'123456789ab'));expect(replaced.videoId).not.toBe(first.videoId);expect((await f.tasks()).filter(t=>t.kind==='sqs_job')).toHaveLength(2);
   });

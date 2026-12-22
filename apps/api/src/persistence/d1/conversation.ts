@@ -55,7 +55,7 @@ import type {
 } from "../contracts/conversation";
 import { toUtcIso } from "../../shared/datetime";
 import { chatAnswerSchema } from "@videoq/trpc/chat";
-import { checkedLtiSubject } from "../../features/lti/identity";
+import { checkedLtiSubject } from "../../shared/lti-identity";
 import { conversationThreadId } from "../../shared/conversation-scope";
 import {
   ConversationBusyError,
