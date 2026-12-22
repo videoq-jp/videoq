@@ -1,0 +1,22 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-glibc-catopen-2026-12-22",
+  "author": "VideoQ",
+  "timestamp": "2026-12-22T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146837"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/wolfi/glibc-2.44@2.44-r39?arch=x86_64&distro=wolfi-20230201"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This CVE concerns glibc catopen(), which accepts LANG values containing '/' or '..' and can then load a message catalog (.cat file) from an arbitrary path (GLIBC-SA-2026-0035, sourceware bug 35137, fixed upstream for glibc 2.45). The on-prem worker image (apps/worker/Dockerfile.onprem, wolfi-base sha256:2784fca8e78c1f0625487a63bc01b0c86c5fe66c1f3f67ed6bbed48aa6f16200, linux/amd64) ships glibc-2.44 2.44-r39, which still contains the function. On 2026-12-22 every ELF file in that image (353 files under /usr, /opt, /app, /lib, /bin, /sbin and /etc) was searched for the symbol name catopen; it appears only in libc.so.6 itself, not in python3.14, the Python extension modules, the /opt/venv wheels, or the statically built ffmpeg/ffprobe. The worker code (apps/worker) and the Python standard library and /opt/venv contain no reference to catopen, catgets, nl_types or ctypes. The worker runs as an unprivileged user and its programs never call catopen, so the vulnerable code is not reached. It does not assess other images (including apps/inference/whisper), other glibc versions or architectures, programs added later, or unknown CVEs. Remove this statement when Wolfi ships a glibc-2.44 build that fixes CVE-2026-146837."
+    }
+  ]
+}
