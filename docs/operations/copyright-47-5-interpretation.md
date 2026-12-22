@@ -26,8 +26,8 @@
 
 | 要素 | 運用 |
 | --- | --- |
-| 1か所の量 | 字幕の抜粋・引用は1か所200文字まで（サーバー側で切り詰める） |
-| 1画面の量 | 公開講座のページの抜粋は1ページ5か所まで |
+| 1か所の量 | 字幕の抜粋・引用は1か所200文字まで（サーバー側で切り詰める）。実装: `packages/domain/src/public-course.ts` の `PUBLIC_QUOTE_MAX_CODE_POINTS`・`truncatePublicQuote`（Unicode のコードポイントで数え、切り詰めたら「…」を付ける） |
+| 1画面の量 | 公開講座のページの抜粋は1ページ5か所まで。実装: 同ファイルの `PUBLIC_QUOTE_MAX_EXCERPTS`・`limitPublicAnswer`・`createPublicQuoteLimiter`。回答（`apps/api/src/features/chat/generation-service.ts`）と会話の再表示（`apps/api/src/features/chat/conversation-service.ts`）で、公開講座のときだけ適用する |
 | 割合 | 動画1本の字幕全体に対して、ページに出す抜粋の合計が小さい割合にとどまるようにする（字幕の全文、または全文を復元できる量は出さない） |
 | 表示の精度 | 抜粋は場面の所在を示すための文字列として出し、元の動画（YouTube の埋め込みと時刻付きリンク）への誘導を必ず付ける |
 | 出さないもの | 他人の動画を含む講座では、字幕の全文と AI 要約を公開ページに出さない |
