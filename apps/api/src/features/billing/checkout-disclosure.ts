@@ -4,7 +4,7 @@ import { PLAN_CATALOG, planCodeFromLookupKey, type PaidLookupKey } from "./catal
 // Date (YYYY-MM-DD) of the latest revision across the terms, privacy and refund pages.
 // Update it together with the "updated" strings of legal.terms / legal.privacy / legal.refund
 // in the web locale files; test/legal-policy-version.test.ts checks that they agree.
-export const LEGAL_POLICY_VERSION = "2026-12-20";
+export const LEGAL_POLICY_VERSION = "2027-02-08";
 
 /** Keep the last confirmation screen consistent with the actual plan allowances. */
 export function checkoutDisclosure(

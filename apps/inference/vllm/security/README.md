@@ -266,3 +266,16 @@ and a tracking issue, and only while it is valid: at most 14 days and never
 past the policy expiry. Accepted findings are reported separately as
 `riskAccepted`, never as `accepted`. Replace it with a hash-locked
 `runtime-overlay` of a fixed orjson or an image update; see #2230.
+
+## 2026-12-21 renewal
+
+The policy window was renewed to `2026-12-21T14:51:27Z`–`2027-01-19T14:50:27Z`
+for the unchanged image, after a fresh scan (run 50818176861 on `c798e5387`:
+1,482 assessed, 3 risk-accepted, 0 unassessed). All 958 kernel primary records
+and 59 FFmpeg/codec/audio records were re-checked against CVEProject
+`b605c111`; only three kernel records changed (CVE-2026-97951, CVE-2026-98231
+and CVE-2026-98890), and all three are now REJECTED, so no affected file moved
+into the installed UAPI headers. The seven dependent reviews were renewed with
+the policy; their rows and evidence are unchanged. orjson 3.13.0 still has no
+fixed release, so its risk acceptance was renewed for 14 days, to
+`2027-01-04T14:50:27Z` (#2230).

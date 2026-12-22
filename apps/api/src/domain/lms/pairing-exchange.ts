@@ -14,10 +14,14 @@ export function matchingPairingPayload(payload: PairingCodePayload | null, input
   return payload?.moodleUrl === input.issuer && payload.mode === input.mode ? payload : null;
 }
 
+/**
+ * `materials` pairing supports PKCE and requires it: the pairing secret alone must never be enough to
+ * exchange. The legacy (VIDEOQ1) code format has no way to carry a challenge, so it stays proof-less.
+ */
 export async function pairingProofMatches(challenge: unknown, verifier: string | undefined,
-  deriveChallenge: (value: string) => Promise<string>): Promise<boolean> {
-  return challenge === undefined ? verifier === undefined
-    : typeof challenge === 'string' && Boolean(verifier) && await deriveChallenge(verifier!) === challenge;
+  deriveChallenge: (value: string) => Promise<string>, mode: PairingMode = 'legacy'): Promise<boolean> {
+  if (challenge === undefined) return mode !== 'materials' && verifier === undefined;
+  return typeof challenge === 'string' && Boolean(verifier) && await deriveChallenge(verifier!) === challenge;
 }
 
 export function validPairingAuthentication(input: Pick<PairingExchangeInput, 'mode' | 'syncToken' | 'materialsService' | 'issuer'>,

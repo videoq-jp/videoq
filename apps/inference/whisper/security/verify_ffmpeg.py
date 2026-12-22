@@ -14,6 +14,14 @@ DISABLED_FILTERS = ('adrawgraph', 'dctdnoiz', 'drawgraph', 'headphone', 'removel
                     'showfreqs', 'showvolume', 'stereo3d', 'v360', 'waveform')
 # Filters the transcription gateway uses; removing them would break decoding.
 REQUIRED_FILTERS = ('aresample', 'dynaudnorm')
+# Allowlist: the build disables every filter and enables only these. They are the gateway's
+# `aresample`/`dynaudnorm`, the buffer/format plumbing a filter graph needs, `scale` for pixel
+# format conversion, and the sources this verification uses to create test media.
+ENABLED_FILTERS = ('abuffer', 'abuffersink', 'aformat', 'anull', 'aresample', 'buffer', 'buffersink',
+                   'color', 'dynaudnorm', 'format', 'null', 'scale', 'sine', 'testsrc')
+# FFmpeg's configure pulls these in as dependencies of the filters above (observed with 9.1).
+DEPENDENCY_FILTERS = ('alphamerge', 'atrim', 'crop', 'hflip', 'rotate', 'transpose', 'trim', 'vflip')
+ALLOWED_FILTERS = frozenset(ENABLED_FILTERS + DEPENDENCY_FILTERS)
 
 
 def require(condition, message):
@@ -39,7 +47,10 @@ def check_inventory(protocols, demuxers, configuration, source, versions, filter
     flags = shlex.split(configuration)
     require('--disable-network' in flags and '--disable-demuxer=rtsp' in flags, 'Missing local-only media build configuration')
     require('--disable-filter=' + ','.join(DISABLED_FILTERS) in flags, 'Missing disabled-filter build configuration')
+    require('--disable-filters' in flags and '--enable-filter=' + ','.join(ENABLED_FILTERS) in flags,
+            'Missing filter allowlist build configuration')
     present = filter_names(filters or '')
+    require(present <= ALLOWED_FILTERS, 'Unexpected media filter outside the allowlist')
     require(set(REQUIRED_FILTERS) <= present, 'Missing required media filter')
     require(not present & set(DISABLED_FILTERS), 'Filters with unfixed vulnerabilities must remain disabled')
     require('Source: https://ffmpeg.org/releases/ffmpeg-' + VERSION + '.tar.xz' in source

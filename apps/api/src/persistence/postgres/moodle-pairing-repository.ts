@@ -32,7 +32,7 @@ export function createPostgresMoodlePairingRepository(env:Bindings,materialsEnab
           const [receipt] = await tx.select().from(ltiCredentials).where(and(eq(ltiCredentials.id, receiptId),
             eq(ltiCredentials.kind, "materials-pairing"), gt(ltiCredentials.expiresAt, new Date())));
           if (receipt && pairingCanReplay(input,receipt.payload)) {
-            await requireProof(receipt.payload.codeChallenge, input.codeVerifier);
+            await requireProof(receipt.payload.codeChallenge, input.codeVerifier, input.mode);
             const [connection] = await tx.select({ id: lmsInstallations.id, ownerUserId: lmsInstallations.ownerUserId }).from(lmsInstallations)
               .innerJoin(users, eq(users.id, lmsInstallations.ownerUserId))
               .where(and(eq(lmsInstallations.id, String(receipt.payload.installationId)), eq(lmsInstallations.active, true), activeLmsOwner()));
@@ -50,7 +50,7 @@ export function createPostgresMoodlePairingRepository(env:Bindings,materialsEnab
         const parsed = pairingPayloadSchema.safeParse(row?.payload);
         const payload = matchingPairingPayload(parsed.success?parsed.data:null,input);
         if (!payload) throw new LmsSyncError(401, "INVALID_PAIRING_CODE");
-        await requireProof(payload.codeChallenge, input.codeVerifier);
+        await requireProof(payload.codeChallenge, input.codeVerifier, input.mode);
         const ownerKey = await digest("moodle-pairing-owner:" + payload.ownerUserId);
         const [owner] = await tx.select({ id: users.id }).from(users)
           .where(and(eq(users.id, payload.ownerUserId), activeLmsOwner())).for("update");

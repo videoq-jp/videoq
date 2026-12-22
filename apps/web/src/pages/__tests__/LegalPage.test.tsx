@@ -18,12 +18,18 @@ describe('LegalPage', () => {
     expect(screen.queryByText('legal.terms.notice.body')).not.toBeInTheDocument()
   })
 
-  it('states the January 4, 2027 effective date and the added sections in both locales', async () => {
-    for (const [locale, date] of [['ja', '2027年1月4日'], ['en', 'January 4, 2027']]) {
+  it('states the February 8, 2027 effective date, the announcement date and the renumbered sections in both locales', async () => {
+    for (const [locale, date, announced] of [
+      ['ja', '2027年2月8日', '2027年1月8日'],
+      ['en', 'February 8, 2027', 'January 8, 2027'],
+    ]) {
       const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
       expect(copy.legal.terms.effective).toContain(date)
       expect(copy.legal.terms.notice.body).toContain(date)
-      for (const n of ['10', '11', '12', '13']) expect(copy.legal.terms.notice.body).toContain(n)
+      expect(copy.legal.terms.notice.title).toContain(announced)
+      expect(copy.legal.terms.notice.body).toContain(announced)
+      expect(copy.legal.terms.notice.body).toContain('548')
+      for (const n of ['8', '13', '14']) expect(copy.legal.terms.notice.body).toContain(n)
     }
   })
 

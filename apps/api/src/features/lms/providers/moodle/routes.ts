@@ -1,3 +1,4 @@
+import { ApplicationError } from '../../../../application/errors';
 import { LmsSyncError } from '../../../../application/lms-sync-error';
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -67,5 +68,11 @@ moodlePairingRoutes.post("/", async c => {
   if (denied) return throttledResponse(c, denied);
   const input = pairingRequestSchema.safeParse(await c.req.json().catch(() => null));
   if (!input.success) return c.json({ error: "INVALID_MOODLE_URL" }, 400);
-  return c.json(await issueMoodlePairing(c.env, c.var.userId!, input.data.moodleUrl, ltiConfig(c.env)!.toolOrigin, input.data.codeChallenge));
+  try {
+    return c.json(await issueMoodlePairing(c.env, c.var.userId!, input.data.moodleUrl, ltiConfig(c.env)!.toolOrigin, input.data.codeChallenge));
+  } catch (error) {
+    // `materials` pairing needs a PKCE challenge; report it as a bad request, not a server error.
+    if (error instanceof ApplicationError && error.code === "PAIRING_PROOF_REQUIRED") return c.json({ error: "PAIRING_PROOF_REQUIRED" }, 400);
+    throw error;
+  }
 });

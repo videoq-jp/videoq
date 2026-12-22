@@ -100,23 +100,29 @@
 - 認可で得たデータ（III.E.4）: 「may store all other types of Authorized Data … for no longer than 30 calendar days. After 30 calendar days, the API Client must either delete or refresh the stored data.」→ チャンネルの所有確認の記録に期限がない。#2202。
 - API キーで得たデータ（III.E.4）: 「may temporarily store limited amounts of Non-Authorized Data … but not longer than 30 calendar days」→ 動画のチャンネル ID・埋め込み可否は、公開講座の判定時に7日より古ければ取り直すだけで、定期的な取り直しがない（概要欄は30日以内に取り直し済み）。#2203。
 - 子ども向けの動画（III.E）: 埋め込む動画ごとに Made For Kids を確認し、該当する動画では追跡を止める → 取得項目に `status/madeForKids` がない。#2204。
+  - 対応（PR #2209、2026-12-21）: `videos.list` で `status/madeForKids` を取得し、`videos.youtube_made_for_kids` に保存する（D1 0033、Postgres 0077）。取り込みの直後に取得し、その後は #2203 の日次の取り直しで更新する。
+  - 「追跡を止める」の範囲:
+    1. 埋め込みは引き続き `youtube-nocookie.com` を使う（`video-mapping.ts`、`learning-playback-service.ts`、Classroom のページの CSP）。
+    2. VideoQ 側の計測は、ファーストパーティの集計イベント（`apps/web/src/lib/landingAnalytics.ts`、送信先 `/__events/landing`）だけである。子ども向けの動画、または子ども向けかどうかまだ分からない動画（`youtube_made_for_kids` が `false` 以外）のプレーヤーを表示している間は、このイベントを送らない（`apps/web/src/lib/video/kidsTracking.ts` の `embedMustNotTrack`）。対象は動画の詳細、講座、共有リンク（公開講座を含む）の画面。Classroom の埋め込みページは計測のスクリプトを読み込まない。
+    3. 埋め込みのパラメータ: YouTube の公式ドキュメント（https://developers.google.com/youtube/player_parameters 、改訂履歴の最新は 2023-08-15）に、追跡・Cookie・個人化を止めるパラメータはない。`rel=0` は関連動画を同じチャンネルのものに絞るだけで追跡は止めず、`modestbranding` は廃止済みで効果がない。このため、パラメータは追加しない。YouTube のプレーヤー自体の追跡は、`youtube-nocookie.com` と YouTube 側の子ども向けの扱いに委ねる。
+  - 公開講座に子ども向けの動画は含めない（2026-12-22 の運営者の決定）。公開講座のページは閲覧者の質問と、回数の上限の管理のための IP アドレスを保存するため、子ども向けの埋め込みで追跡を止める III.E との関係を避ける。`youtube_made_for_kids` が `true` の動画は `MADE_FOR_KIDS`、`null`（未確認）の動画は `METADATA_UNCHECKED` として公開できない（`packages/domain/src/public-course.ts`）。#2209 より前に取り込んだ動画は、公開講座の判定のときに取り直す。非公開の講座・共有リンクでは今までどおり使え、計測だけを止める。要望が出たら見直す。
 - 取り消しと削除: 取り消しの方法を分かりやすく示す。VideoQ の画面で取り消されたら7日以内、Google の設定で取り消されたら30日以内に削除。削除の依頼・アカウント削除は7日以内。
 - 文面（III.A）: YouTube 利用規約へのリンクと拘束される旨、YouTube API Services を使う旨、Google プライバシーポリシーへのリンクは既にある。Google の設定での取り消し方法（https://security.google.com/settings/security/permissions ）と Limited Use の記載がない。#2205。
 - 表示: タイトルなどの動画の情報は変えずに表示し、YouTube が出典であることを示す。登録時に利用者がタイトルを変えられる今の作りを公開講座でどう扱うかは、別に判断する。
 - 利用枠: 既定は1日10,000ユニット。超える前に YouTube の監査を受ける（https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits ）。今の規模では超えない。
 - 出典: https://developers.google.com/youtube/terms/developer-policies 、https://developers.google.com/youtube/terms/api-services-terms-of-service 、https://developers.google.com/terms/api-services-user-data-policy
 
-## B. 弁護士確認（段階2の前提）
-**B1〜B6 が済むまで、段階2（申し込み制のベータ）に進まない（#2181）。**
+## B. 法令の確認（段階2の前提）
+**B1〜B6 が済むまで、段階2（申し込み制のベータ）に進まない（#2181）。** 2026-12-22 の運営者の決定により、弁護士には依頼せず、houritsu で取得した条文に基づいて運営者が判断した（`legal-decisions-2026-12.md` の「公開講座・TranscriptAPI の運営負担化・海外の利用者の判断（2026-12-22）」）。
 
 | # | 確認事項 | 関係する条文 | 確認日 | 結果 |
 | --- | --- | --- | --- | --- |
-| B1 | 他人の動画を含む講座の表示範囲（抜粋の長さ、AI 回答の引用の長さ）が「軽微」に収まるか。`copyright-47-5-interpretation.md` の解釈と運用で、施行規則4条の5の措置として足りるか | 著作権法47条の5第1項、施行令7条の4、施行規則4条の5 | | |
-| B2 | VideoQ が生成する文章（AI 回答、持ち主確認済みの講座の AI 要約）の扱い | 情報流通プラットフォーム対処法3条1項 | | |
-| B3 | TranscriptAPI への送信の整理（EU の事業者、外国の指定の有無） | 個人情報保護法28条1項、同法施行規則15条 | | |
-| B4 | 公開講座が外部送信規律の対象に当たるか | 電気通信事業法27条の12 | | |
-| B5 | 有料プランへの取り込み回数の上限の追加を、合理性による変更として扱ってよいか。周知期間 | 民法548条の4第1項2号・3項 | | |
-| B6 | 規約第6項・第7項の改訂案（#2180） | 著作権法、民法548条の4 | | |
+| B1 | 他人の動画を含む講座の表示範囲（抜粋の長さ、AI 回答の引用の長さ）が「軽微」に収まるか。`copyright-47-5-interpretation.md` の解釈と運用で、施行規則4条の5の措置として足りるか | 著作権法47条の5第1項、施行令7条の4、施行規則4条の5 | 2026-12-22 | 運営の数値（1か所200文字・1ページ5か所など）で行う。数の基準はなく残るリスク（C-1）。施行規則4条の5第1号は書類の閲覧で足り、解釈の書類を確定版にした（C-1-2） |
+| B2 | VideoQ が生成する文章（AI 回答、持ち主確認済みの講座の AI 要約）の扱い | 情報流通プラットフォーム対処法3条1項 | 2026-12-22 | VideoQ が発信者で、3条1項の責任の制限は受けない。申し出を受けたら直ちに止める運用（C-2） |
+| B3 | TranscriptAPI への送信の整理（EU の事業者、外国の指定の有無） | 個人情報保護法28条1項、同法施行規則15条 | 2026-12-22 | 個人データに当たる前提。EEA は告示で「外国」から除かれ、27条の委託として本人の同意は不要（D-3） |
+| B4 | 公開講座が外部送信規律の対象に当たるか | 電気通信事業法27条の12 | 2026-12-22 | 対象（同法施行規則22条の2の27第4号）。プライバシーポリシーの記載と公開講座のページからのリンクで足りる（C-3） |
+| B5 | 有料プランへの取り込み回数の上限の追加を、合理性による変更として扱ってよいか。周知期間 | 民法548条の4第1項2号・3項 | 2026-12-22 | 2号の変更として扱い、効力発生日の30日前に周知する（D-2） |
+| B6 | 規約第6項・第7項の改訂案（#2180） | 著作権法、民法548条の4 | 2026-12-22 | 2号の変更として30日前に周知。日本語版を優先する定めを加える（C-4〜C-6、E-3） |
 
 ## C. 記録の方法
 - 確認したら、上の表に日付・結果・根拠を書き、PR で更新する。

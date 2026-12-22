@@ -1,11 +1,14 @@
 import { courseAuthorityResponse } from '../../../../shared/lms-contracts';
 import { readServiceJson } from '../../connector-client';
+import { assertPublicDestination } from '../../../../shared/public-https-url';
 
 export async function resolveMoodleAuthority(issuer: string, request: {
   contextId: string; resourceLinkId: string; accessProof?: { token: string; subject: string };
 }) {
   if (!request.accessProof) throw new Error('Moodle access proof required');
-  const response = await fetch(issuer.replace(/\/$/, '') + '/local/videoq/access.php', {
+  const target = issuer.replace(/\/$/, '') + '/local/videoq/access.php';
+  await assertPublicDestination(target);
+  const response = await fetch(target, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...request.accessProof, contextId: request.contextId, resourceLinkId: request.resourceLinkId,

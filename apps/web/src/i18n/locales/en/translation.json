@@ -573,7 +573,7 @@
       "editDescription": "Update the course name and description.",
       "shareLinkLabel": "Share link:",
       "shareSlugPlaceholder": "Enter a share link",
-      "shareSlugHelp": "3-64 chars, lowercase letters, numbers, and hyphens only",
+      "shareSlugHelp": "12-64 chars, lowercase letters, numbers, and hyphens only. Anyone with this link can view the course, so a hard-to-guess value is recommended",
       "copyButton": "Copy",
       "removeFromCourse": "Remove from course",
       "deleteError": "Failed to delete the course",
@@ -667,6 +667,7 @@
         "NOT_PUBLIC_ON_YOUTUBE": "{{count}} video(s) are not public on YouTube (unlisted, private or removed).",
         "NOT_EMBEDDABLE": "{{count}} video(s) do not allow embedding on YouTube.",
         "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses.",
+        "MADE_FOR_KIDS": "{{count}} video(s) are set as made for kids on YouTube. Made for kids videos cannot be included in public courses.",
         "OWNER_LIMIT": "Public courses are currently limited per account. Unpublish another public course first."
       },
       "slugLabel": "Public URL name",
@@ -719,6 +720,9 @@
     "consent": {
       "title": "Authorize application",
       "body": "{{name}} is requesting access to your VideoQ account.",
+      "unverifiedTitle": "Unverified application",
+      "unverifiedBody": "VideoQ has not verified this application, and its name was chosen by whoever registered it. Allow access only if you started this request yourself.",
+      "destination": "After you decide, you will be sent to: {{destination}}",
       "permissions": "Requested permissions",
       "readPermission": "View your videos, courses, chat history, and analytics",
       "writePermission": "Upload or register videos and create or update course membership",
@@ -1008,11 +1012,11 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 20, 2026",
-      "effective": "Effective date: January 4, 2027 (the date sections 10 to 12 (now sections 11 to 13, after the public courses section was added) apply to users registered as of December 20, 2026; for new registrations and new paid subscriptions they apply from the posting date)",
+      "updated": "Last updated: February 8, 2027",
+      "effective": "Effective date: February 8, 2027 (the addition of section 8 \"Public courses\" and related changes, announced on January 8, 2027)",
       "notice": {
-        "title": "Notice of changes to the Terms of Service (posted December 20, 2026)",
-        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13 (after the public courses section was added, these are now sections 11 to 13 and the contact section is section 14). They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nFor existing users the changes take effect on January 4, 2027. If you use the Service on or after that date, you are deemed to have agreed to the revised terms. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
+        "title": "Notice of changes to the Terms of Service (posted January 8, 2027)",
+        "body": "On February 8, 2027 we added section 8 \"Public courses\" to these terms and renumbered former sections 8 to 13 as sections 9 to 14. The new section lets you publish a course that meets our conditions as a free \"public course\" that anyone can view and that may appear in search engines, and covers how viewers' questions are handled and how we respond to infringement reports. We also added to section 13 \"Governing law and jurisdiction\" that the Japanese version of these terms prevails. In addition, VideoQ now pays for YouTube caption imports, with a monthly import limit for each plan (see the pricing page and the Specified Commercial Transactions Act disclosure).\nWe announced these changes on this page and by email on January 8, 2027. Under Article 548-4 of the Civil Code of Japan, the changed terms apply from the effective date, February 8, 2027. The full text is on this page (https://videoq.jp/terms). For questions, contact support@videoq.jp."
       },
       "sections": {
         "scope": {
@@ -1057,11 +1061,11 @@
         },
         "minors": {
           "title": "11. Minors",
-          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. If a person under 18 uses the Service or subscribes to a paid plan, they are deemed to have obtained that consent. This does not limit any right to rescind that applicable law provides."
+          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. By registering or subscribing to a paid plan while under 18, you represent that you have obtained that consent. This does not limit any right to rescind that applicable law provides."
         },
         "antisocial": {
           "title": "12. Exclusion of antisocial forces",
-          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you."
+          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you, unless we acted intentionally or negligently."
         },
         "law": {
           "title": "13. Governing law and jurisdiction",
@@ -1075,7 +1079,7 @@
     },
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: December 20, 2026",
+      "updated": "Last updated: February 8, 2027",
       "sections": {
         "controller": {
           "title": "1. Controller",
