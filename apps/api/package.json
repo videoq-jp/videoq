@@ -78,7 +78,7 @@
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.25",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.23",
+    "hono": "^4.13.26",
     "jose": "^6.3.1",
     "js-tiktoken": "1.0.21",
     "langchain": "^1.6.10",
