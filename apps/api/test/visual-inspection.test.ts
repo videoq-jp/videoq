@@ -1,10 +1,10 @@
 import { requestBodyText } from "./helpers/request-body";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { inspectVideoClip, selectClipFrames } from "../src/lib/visual-inspection";
-import { readMediaBytes } from "../src/integrations/media";
+import { readMediaBytes } from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
 
-vi.mock("../src/integrations/media", () => ({ readMediaBytes: vi.fn() }));
+vi.mock("../src/lib/media", () => ({ readMediaBytes: vi.fn() }));
 vi.mock("../src/lib/visual-manifest", async importOriginal => ({
   ...await importOriginal<typeof import("../src/lib/visual-manifest")>(),
   readVisualManifest: vi.fn(async () => null),

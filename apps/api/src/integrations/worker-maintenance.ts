@@ -5,16 +5,17 @@ import {
   createReindexRepository, createTranscriptionCheckpoints, createWorkerTranscriptionRepository,
 } from '../persistence/factory';
 import type { Bindings } from '../types/bindings';
+import type { SceneMaintenanceOptions } from '../features/maintenance/ports';
 
 /** Runtime composition of worker maintenance services with the selected persistence backend. */
-export async function maintainSceneIndex(env: Bindings) {
+export async function maintainSceneIndex(env: Bindings, options: SceneMaintenanceOptions = {}) {
   if (persistenceBackend(env) !== "d1") return { claimed: 0, completed: 0, pending: 0, failed: 0, leaseLost: 0, reconciled: 0, verified: 0, repairQueued: 0 };
   if (!env.DB) throw new Error("D1 DB binding is required");
   const [{ maintainD1SceneIndex }, embedding] = await Promise.all([
     import("./d1-maintenance/scene-index-maintenance"), import("../lib/embedding-contract"),
   ]);
   const dimensions = embedding.embeddingDimensions(embedding.resolveEmbeddingConfig(env)) as 768 | 1536;
-  return maintainD1SceneIndex(env.DB, { 1536: env.SCENE_VECTORIZE_1536, 768: env.SCENE_VECTORIZE_768 }, dimensions, await embedding.embeddingFingerprint(embedding.resolveEmbeddingConfig(env)));
+  return maintainD1SceneIndex(env.DB, { 1536: env.SCENE_VECTORIZE_1536, 768: env.SCENE_VECTORIZE_768 }, dimensions, await embedding.embeddingFingerprint(embedding.resolveEmbeddingConfig(env)), options);
 }
 
 export async function finishWorkerTranscriptionRun(env: Bindings, videoId: number, runId: string, transcript: string | null) {

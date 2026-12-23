@@ -34,7 +34,7 @@ function dependencies(env: Bindings): MaintenanceDependencies {
   return {
     get paused() { return applicationTrafficPaused(env); },
     recoverTasks: () => processExternalTasks(env, { limit: 50, arm: false }),
-    maintainScenes: () => maintainSceneIndex(env), maintainVisuals: () => maintainVisualObjects(env),
+    maintainScenes: options => maintainSceneIndex(env, options), maintainVisuals: () => maintainVisualObjects(env),
     reconcileUploads: () => reconcileAbandonedUploads(env),
     failInvitations: (now, grace) => failInvitationsWithoutLiveDelivery(env, now, grace),
     observePolicy: now => observeOperationalPolicy(env, now),
@@ -42,7 +42,14 @@ function dependencies(env: Bindings): MaintenanceDependencies {
     pruneIdempotency: () => pruneMcpIdempotencyRecords(env), pruneConversations: () => pruneConversations(env),
     pruneCredentials: () => pruneLtiCredentials(env), pruneAudit: now => pruneLtiAudit(env, now),
     refreshYoutubeDescriptions: now => refreshYoutubeDescriptions(env, now),
-    recheckPublicCourses: async () => (await publicCourseService(env)).recheckPublished(),
+    recheckPublicCourses: async () => {
+      const service = await publicCourseService(env);
+      // Expire verifications first so the re-check computes tiers without them (#2202).
+      const expired = await service.expireChannelVerifications();
+      // Refresh or clear old YouTube metadata before the re-check relies on it (#2203).
+      const metadata = await service.refreshStoredMetadata();
+      return { ...await service.recheckPublished(), ...expired, ...metadata };
+    },
     refresh: progressed => refreshMaintenanceSchedule(env, progressed),
     report: (event, results, failed) => { const message = JSON.stringify({ event, ...results }); if (failed) console.error(message); else console.log(message); },
   };

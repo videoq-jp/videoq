@@ -80,11 +80,12 @@ function sweepProgressed(results: Record<string, unknown>): boolean {
 export async function runMaintenanceSweep(
   deps: MaintenanceDependencies,
   now: Date,
+  options: { fullSceneReconcile?: boolean } = {},
 ): Promise<MaintenanceSweepResult> {
   if (deps.paused) return { progressed: false };
   const results = await settleAndReport(deps, "scheduled_delivery_recovery", {
     externalTasks: deps.recoverTasks(),
-    sceneIndex: deps.maintainScenes(),
+    sceneIndex: deps.maintainScenes(options.fullSceneReconcile ? { reconcileObsolete: "always" } : {}),
     visualObjects: deps.maintainVisuals(),
     abandonedUploads: deps.reconcileUploads(),
     staleInvitations: deps.failInvitations(
@@ -122,7 +123,8 @@ export async function runScheduledMaintenance(
       youtubeDescriptions: deps.refreshYoutubeDescriptions(now),
       publicCourses: deps.recheckPublicCourses?.(now) ?? Promise.resolve(null),
     }),
-    runMaintenanceSweep(deps, now),
+    // 日次の cron だけが、全シーンの不要ベクトル照合を毎回行う。
+    runMaintenanceSweep(deps, now, { fullSceneReconcile: true }),
   ]);
 
   // 回復が空振り・失敗でも張り直す。ここを飛ばすと、アラームを失った対象が

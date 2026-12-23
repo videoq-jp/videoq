@@ -15,6 +15,7 @@ import {
 import { Link, useLocale } from '@/lib/i18n';
 import { apiClient, type Tag, type Video } from '@/lib/api';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
+import { embedMustNotTrack, usePauseTrackingForKids } from '@/lib/video/kidsTracking';
 import { formatDate, getVideoDisplayStatus } from '@/lib/utils/video';
 import type { TranscriptSegment } from '@/lib/transcript/srt';
 import { InlineSpinner } from '@/components/common/InlineSpinner';
@@ -120,6 +121,7 @@ function VideoPlayerPanel({
   onVideoLoaded: () => void;
 }) {
   const { t } = useTranslation();
+  usePauseTrackingForKids(features.youtube && video.source_type === 'youtube' && embedMustNotTrack(video));
 
   return (
     <div className="w-full aspect-video overflow-hidden bg-black">

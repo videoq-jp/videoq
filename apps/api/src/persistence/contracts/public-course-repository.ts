@@ -30,6 +30,8 @@ export type YoutubePublicationMetadata = {
   channelId: string | null;
   embeddable: boolean | null;
   privacyStatus: string | null;
+  /** YouTube "Made for Kids" (#2204); null when unknown. */
+  madeForKids: boolean | null;
 };
 
 /** Public courses (#2175). Owner-scoped methods return null/false for other users' courses. */
@@ -46,6 +48,10 @@ export interface PublicCourseRepository {
   publishedCourses(afterCourseId: number, limit: number): Promise<{ courseId: number; ownerId: string }[]>;
   /** YouTube video IDs in the course whose metadata is unchecked or older than `checkedBefore`. */
   staleMetadata(courseId: number, checkedBefore: string): Promise<string[]>;
+  /** YouTube video IDs (any video, any course) whose stored metadata predates `checkedBefore`, oldest first (#2203). */
+  staleStoredMetadata(checkedBefore: string, limit: number): Promise<string[]>;
+  /** Clear stored metadata older than `checkedBefore` (#2203); returns the number of video rows cleared. */
+  clearExpiredMetadata(checkedBefore: string): Promise<number>;
   /** Store metadata on every video row with the same YouTube video ID. */
   recordMetadata(rows: YoutubePublicationMetadata[], checkedAt: string): Promise<void>;
   /** Facts for the owner's videos (e.g. before adding them to a public course), with opted-out channels among them. */
@@ -56,8 +62,10 @@ export interface PublicCourseRepository {
   answerCap(courseId: number): Promise<number | null | undefined>;
   /** Indexable published courses for the sitemap, most recently changed first. */
   indexable(limit: number): Promise<{ slug: string; lastModified: string }[]>;
-  /** Channels the user verified through Google OAuth (#2176). */
-  verifiedChannels(userId: string): Promise<{ channelId: string; verifiedAt: string }[]>;
+  /** Channels the user verified through Google OAuth (#2176) at or after `verifiedSince` (#2202). */
+  verifiedChannels(userId: string, verifiedSince: string): Promise<{ channelId: string; verifiedAt: string }[]>;
+  /** Delete verifications older than `verifiedBefore` (#2202); returns the affected owners. */
+  deleteExpiredVerifications(verifiedBefore: string): Promise<string[]>;
   addVerifiedChannels(userId: string, channelIds: string[]): Promise<void>;
   removeVerifiedChannel(userId: string, channelId: string): Promise<boolean>;
   /** The owner's published courses, to recompute their tier after channel changes. */

@@ -1,0 +1,1 @@
+ALTER TABLE "videos" ADD COLUMN "youtube_made_for_kids" boolean;

@@ -13,7 +13,7 @@ import { fetchYoutubePublicationMetadata } from '../src/integrations/youtube-pub
 
 const video = (over: Partial<PublicCourseVideoFacts> = {}): PublicCourseVideoFacts => ({
   videoId: 1, sourceType: 'youtube', status: 'completed', youtubeVideoId: 'abcdefghijk', youtubeChannelId: 'UCowner',
-  youtubeEmbeddable: true, youtubePrivacyStatus: 'public', youtubeMissing: false, ...over,
+  youtubeEmbeddable: true, youtubePrivacyStatus: 'public', youtubeMadeForKids: false, youtubeMissing: false, ...over,
 });
 const facts = (over: Partial<Parameters<typeof publicCourseFailures>[0]> = {}) => ({
   managedByLms: false, nativeAccessDisabled: false, description: 'A course', videos: [video()],
@@ -59,12 +59,15 @@ describe('public course rules (#2175)', () => {
         video({ videoId: 5, youtubeMissing: true, youtubePrivacyStatus: 'missing', youtubeEmbeddable: null }),
         video({ videoId: 6, youtubeEmbeddable: false }),
         video({ videoId: 7, youtubeChannelId: 'UCblocked' }),
+        video({ videoId: 8, youtubeMadeForKids: true }),
+        video({ videoId: 9, youtubeMadeForKids: null }),
       ],
     }));
     expect(failures).toEqual([
       { code: 'PUBLISHER_NOT_ALLOWED' }, { code: 'LMS_MANAGED' }, { code: 'DESCRIPTION_REQUIRED' },
-      { code: 'NOT_YOUTUBE', videoIds: [1] }, { code: 'NOT_READY', videoIds: [2] }, { code: 'METADATA_UNCHECKED', videoIds: [3] },
+      { code: 'NOT_YOUTUBE', videoIds: [1] }, { code: 'NOT_READY', videoIds: [2] }, { code: 'METADATA_UNCHECKED', videoIds: [3, 9] },
       { code: 'NOT_PUBLIC_ON_YOUTUBE', videoIds: [4, 5] }, { code: 'NOT_EMBEDDABLE', videoIds: [6] }, { code: 'CHANNEL_OPTED_OUT', videoIds: [7] },
+      { code: 'MADE_FOR_KIDS', videoIds: [8] },
     ]);
     expect(publicCourseFailures(facts({ videos: [] }))).toEqual([{ code: 'NO_VIDEOS' }]);
   });
@@ -101,6 +104,9 @@ function fakeRepository(row: PublicCourseFactsRow | null) {
     answerCap: vi.fn(async () => null),
     indexable: vi.fn(async () => []),
     verifiedChannels: vi.fn(async () => []),
+    deleteExpiredVerifications: vi.fn(async (): Promise<string[]> => []),
+    staleStoredMetadata: vi.fn(async (): Promise<string[]> => []),
+    clearExpiredMetadata: vi.fn(async () => 0),
     addVerifiedChannels: vi.fn(async () => undefined),
     removeVerifiedChannel: vi.fn(async () => true),
     publishedCoursesOf: vi.fn(async () => [7]),
@@ -114,7 +120,7 @@ const row = (over: Partial<PublicCourseFactsRow> = {}): PublicCourseFactsRow => 
 function service(repository: PublicCourseRepository, over: Partial<PublicCourseDependencies> = {}) {
   return createPublicCourseService({
     repository, stage: 'allowlist', indexingEnabled: false, verifiedChannels: async () => [], now: () => new Date('2026-12-19T00:00:00Z'),
-    fetchMetadata: vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public' }))),
+    fetchMetadata: vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: false }))),
     ...over,
   });
 }
@@ -122,7 +128,7 @@ function service(repository: PublicCourseRepository, over: Partial<PublicCourseD
 describe('public course service', () => {
   it('refreshes stale metadata, then publishes an eligible course', async () => {
     const repository = fakeRepository(row());
-    const fetchMetadata = vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public' })));
+    const fetchMetadata = vi.fn(async (ids: string[]) => ids.map(id => ({ youtubeVideoId: id, missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: false })));
     const result = await service(repository, { fetchMetadata }).publish('owner', 7, 'Intro-AI');
     expect(fetchMetadata).toHaveBeenCalledWith(['abcdefghijk']);
     expect(repository.recordMetadata).toHaveBeenCalled();
@@ -177,6 +183,39 @@ describe('public course service', () => {
     expect(repository.updateDerived).toHaveBeenCalledWith(7, 'owner_verified', false);
   });
 
+  it('expires channel verifications after 30 days and refreshes the owners (#2202)', async () => {
+    const repository = fakeRepository(row());
+    repository.deleteExpiredVerifications.mockResolvedValue(['owner']);
+    expect(await service(repository).expireChannelVerifications()).toEqual({ expiredOwners: 1 });
+    expect(repository.deleteExpiredVerifications).toHaveBeenCalledWith('2026-11-19T00:00:00.000Z');
+    expect(repository.updateDerived).toHaveBeenCalledWith(7, 'third_party', false);
+  });
+
+  it('refreshes stored YouTube metadata after 20 days and clears it after 30 (#2203)', async () => {
+    const repository = fakeRepository(row());
+    repository.staleStoredMetadata.mockResolvedValue(['abcdefghij0', 'abcdefghij1']);
+    repository.clearExpiredMetadata.mockResolvedValue(3);
+    expect(await service(repository).refreshStoredMetadata()).toEqual({ metadataRefreshed: 2, metadataCleared: 3 });
+    expect(repository.staleStoredMetadata).toHaveBeenCalledWith('2026-11-29T00:00:00.000Z', 1000);
+    expect(repository.recordMetadata).toHaveBeenCalledOnce();
+    expect(repository.clearExpiredMetadata).toHaveBeenCalledWith('2026-11-19T00:00:00.000Z');
+  });
+
+  it('still clears expired metadata when the YouTube Data API is unavailable (#2203)', async () => {
+    const repository = fakeRepository(row());
+    repository.staleStoredMetadata.mockResolvedValue(['abcdefghij0']);
+    const failing = vi.fn(async () => { throw new Error('HTTP_403'); });
+    expect(await service(repository, { fetchMetadata: failing }).refreshStoredMetadata()).toEqual({ metadataRefreshed: 0, metadataCleared: 0 });
+    expect(await service(repository, { fetchMetadata: undefined }).refreshStoredMetadata()).toEqual({ metadataRefreshed: 0, metadataCleared: 0 });
+    expect(repository.clearExpiredMetadata).toHaveBeenCalledTimes(2);
+  });
+
+  it('dates verifications 30 days ahead (#2202)', async () => {
+    const { youtubeChannelVerificationExpiresAt, youtubeChannelVerifiedSince } = await import('@videoq/domain/public-course');
+    expect(youtubeChannelVerifiedSince(new Date('2026-12-31T00:00:00Z'))).toBe('2026-12-01T00:00:00.000Z');
+    expect(youtubeChannelVerificationExpiresAt('2026-12-01T00:00:00.000Z')).toBe('2026-12-31T00:00:00.000Z');
+  });
+
   it('limits how many courses one owner may publish (#2181)', async () => {
     const repository = fakeRepository(row());
     repository.publishedCoursesOf.mockResolvedValue([3]);
@@ -198,13 +237,16 @@ describe('YouTube publication metadata', () => {
   it('reads channel, privacy and embeddable, and marks absent videos missing', async () => {
     const fetcher = vi.fn(async (url: URL) => {
       expect(url.searchParams.get('part')).toBe('snippet,status');
+      expect(url.searchParams.get('fields')).toContain('status/madeForKids');
       return new Response(JSON.stringify({ kind: 'youtube#videoListResponse', items: [
-        { id: 'abcdefghijk', snippet: { channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: false } },
+        { id: 'abcdefghijk', snippet: { channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: false, madeForKids: true } },
+        { id: 'abcdefghijl', snippet: { channelId: 'UCowner' }, status: { privacyStatus: 'public', embeddable: true } },
       ] }), { status: 200 });
     });
-    expect(await fetchYoutubePublicationMetadata(['abcdefghijk', 'missing0001'], 'key', fetcher as typeof fetch)).toEqual([
-      { youtubeVideoId: 'abcdefghijk', missing: false, channelId: 'UCowner', embeddable: false, privacyStatus: 'public' },
-      { youtubeVideoId: 'missing0001', missing: true, channelId: null, embeddable: null, privacyStatus: null },
+    expect(await fetchYoutubePublicationMetadata(['abcdefghijk', 'abcdefghijl', 'missing0001'], 'key', fetcher as typeof fetch)).toEqual([
+      { youtubeVideoId: 'abcdefghijk', missing: false, channelId: 'UCowner', embeddable: false, privacyStatus: 'public', madeForKids: true },
+      { youtubeVideoId: 'abcdefghijl', missing: false, channelId: 'UCowner', embeddable: true, privacyStatus: 'public', madeForKids: null },
+      { youtubeVideoId: 'missing0001', missing: true, channelId: null, embeddable: null, privacyStatus: null, madeForKids: null },
     ]);
   });
 

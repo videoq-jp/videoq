@@ -50,7 +50,7 @@ describeWithPostgres("course metadata and scene selection on PostgreSQL", () => 
         title text NOT NULL, description text NOT NULL DEFAULT '', transcript text NOT NULL DEFAULT '',
         uploaded_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'completed',
         source_type text NOT NULL DEFAULT 'uploaded', source_url text NOT NULL DEFAULT '',
-        youtube_video_id text NOT NULL DEFAULT ''
+        youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean
       );
       CREATE TABLE video_course_members (
         id integer PRIMARY KEY, course_id integer NOT NULL, video_id integer NOT NULL,

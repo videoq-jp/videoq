@@ -3,7 +3,7 @@ import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getVideoDetail, updateVideo } from "../src/repositories/video-repository";
 import { patchUserVideo } from "../src/features/videos/service";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
 
 const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
@@ -26,7 +26,7 @@ const originalTranscript = "Original transcript";
         file text NOT NULL DEFAULT 'videos/example.mp4',
         uploaded_at timestamptz NOT NULL DEFAULT '2026-09-01T00:00:00Z',
         status text NOT NULL DEFAULT 'completed', source_type text NOT NULL DEFAULT 'uploaded',
-        source_url text NOT NULL DEFAULT '', youtube_video_id text NOT NULL DEFAULT '',
+        source_url text NOT NULL DEFAULT '', youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean,
         error_message text NOT NULL DEFAULT ''
       );
       CREATE TABLE tags (id integer PRIMARY KEY, name text NOT NULL, color text NOT NULL);

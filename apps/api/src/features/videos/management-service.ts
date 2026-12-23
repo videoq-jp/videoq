@@ -97,6 +97,7 @@ export function createVideoManagementService(
     // A concurrent replay can still resolve to the earlier video; its import was already counted.
     if (created.reused) await admission?.release();
     const descriptionImport = created.reused ? undefined : await deps.importYoutubeDescription(created.videoId, userId);
+    if (!created.reused) await deps.recordYoutubeMetadata?.(youtubeVideoId);
     if (created.taskId !== null) {
       await deps.dispatch(created.taskId);
     }

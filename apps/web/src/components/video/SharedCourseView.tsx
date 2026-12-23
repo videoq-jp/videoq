@@ -22,6 +22,7 @@ import { useMobileTab } from '@/hooks/useMobileTab';
 import { useSharedCourseQuery } from '@/hooks/useSharePageData';
 import { useI18nNavigate } from '@/lib/i18n';
 import { buildYoutubeEmbedSrc } from '@/lib/video/embed';
+import { embedMustNotTrack, usePauseTrackingForKids } from '@/lib/video/kidsTracking';
 import { VIEWER_GRID_CLASS, VIEWER_PLAYER_FRAME_CLASS } from '@/components/layout/layoutTokens';
 
 // ── Video list item ───────────────────────────────────────────────────────────
@@ -80,6 +81,7 @@ export function SharedCourseView({ shareToken, headerAction, intro, suggestedQue
     selectedVideo,
     onVideoSelect: setSelectedVideoId,
   });
+  usePauseTrackingForKids(selectedVideo?.source_type === 'youtube' && embedMustNotTrack(selectedVideo));
 
   const panelTabs: PanelTab[] = isMobile ? ['assistant', 'videos', 'details'] : ['videos', 'assistant'];
   const activeTab = panelTabs.includes(requestedTab) ? requestedTab : 'assistant';

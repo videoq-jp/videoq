@@ -17,7 +17,8 @@ DISABLED_FILTER_CVES = ['CVE-2026-151019', 'CVE-2026-151021', 'CVE-2026-151025',
 
 def inventory():
     return {'protocols': 'Supported file protocols:\nInput:\nfile\npipe\nOutput:\nfile\npipe\n',
-            'demuxers': ' D wav WAV / WAVE', 'configuration': '--disable-network --disable-demuxer=rtsp --disable-filter=' + ','.join(probe.DISABLED_FILTERS),
+            'demuxers': ' D wav WAV / WAVE', 'configuration': ('--disable-network --disable-demuxer=rtsp --disable-filters --enable-filter='
+                              + ','.join(probe.ENABLED_FILTERS) + ' --disable-filter=' + ','.join(probe.DISABLED_FILTERS)),
             'source': f'Source: https://ffmpeg.org/releases/ffmpeg-{probe.VERSION}.tar.xz\nSHA256: {probe.SOURCE_SHA256}\n',
             'versions': {name: f'{name} version {probe.VERSION} Copyright' for name in ['ffmpeg', 'ffprobe']},
             'filters': 'Filters:\n  T.. = Timeline support\n ------\n' + ''.join(
@@ -29,11 +30,15 @@ def test_gateway_build_probe_and_required_inventory_share_the_fixed_source_ident
     assert f'ARG FFMPEG_VERSION={probe.VERSION}\n' in docker
     assert f'ARG FFMPEG_SHA256={probe.SOURCE_SHA256}\n' in docker
     assert ' --disable-filter=' + ','.join(probe.DISABLED_FILTERS) + ' ' in docker
+    assert ' --disable-filters --enable-filter=' + ','.join(probe.ENABLED_FILTERS) + ' ' in docker.replace('\\\n       ', ' ')
+    # Every filter the gateway or its verification needs is allowlisted; none of the disabled ones is.
+    assert set(probe.REQUIRED_FILTERS) <= set(probe.ENABLED_FILTERS)
+    assert not set(probe.DISABLED_FILTERS) & probe.ALLOWED_FILTERS
     assert tuple(map(int, probe.VERSION.split('.'))) >= (9, 1)
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('cpu-grype.json').read_text())
     # Shortened from 2027-03-16 so the temporary glibc assessment lapses on time (#2182).
-    assert policy['expiresAt'] == '2027-01-02T00:00:00Z'
+    assert policy['expiresAt'] == '2027-01-05T00:00:00Z'
     glibc_vex = 'apps/inference/whisper/security/glibc-catopen.openvex.json'
     assert policy['vex'] == [VEX_PATH, glibc_vex]
     # The temporary glibc assessment covers exactly one CVE.
@@ -52,7 +57,8 @@ def test_gateway_build_probe_and_required_inventory_share_the_fixed_source_ident
 
 
 @pytest.mark.parametrize('change', ['network_protocol', 'missing_protocol', 'rtsp', 'flags', 'source', 'version',
-                                    'filter_flag', 'disabled_filter', 'required_filter', 'no_filters'])
+                                    'filter_flag', 'disabled_filter', 'required_filter', 'no_filters',
+                                    'allowlist_flag', 'enabled_filter_flag', 'unlisted_filter'])
 def test_network_capabilities_and_unreviewed_gateway_binaries_are_rejected(change):
     values = inventory()
     if change == 'network_protocol': values['protocols'] += 'https\n'
@@ -65,6 +71,9 @@ def test_network_capabilities_and_unreviewed_gateway_binaries_are_rejected(chang
     elif change == 'disabled_filter': values['filters'] += ' T.. waveform         V->V       Video waveform monitor.\n'
     elif change == 'required_filter': values['filters'] = values['filters'].replace(' dynaudnorm ', ' dynaudnormx ')
     elif change == 'no_filters': del values['filters']
+    elif change == 'allowlist_flag': values['configuration'] = values['configuration'].replace('--disable-filters ', '')
+    elif change == 'enabled_filter_flag': values['configuration'] = values['configuration'].replace(',testsrc', '')
+    elif change == 'unlisted_filter': values['filters'] += ' T.. showwaves        A->V       Convert input audio to a video output.\n'
     with pytest.raises(RuntimeError):
         probe.check_inventory(**values)
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const failureCode = z.enum([
   "PUBLISHER_NOT_ALLOWED", "LMS_MANAGED", "DESCRIPTION_REQUIRED", "NO_VIDEOS", "NOT_YOUTUBE", "NOT_READY",
-  "METADATA_UNCHECKED", "NOT_PUBLIC_ON_YOUTUBE", "NOT_EMBEDDABLE", "CHANNEL_OPTED_OUT", "OWNER_LIMIT",
+  "METADATA_UNCHECKED", "NOT_PUBLIC_ON_YOUTUBE", "NOT_EMBEDDABLE", "CHANNEL_OPTED_OUT", "MADE_FOR_KIDS", "OWNER_LIMIT",
 ]);
 export const publicCourseFailureSchema = z.object({ code: failureCode, video_ids: z.array(z.number().int()).optional() });
 
@@ -46,7 +46,7 @@ export const publicCoursesOutputSchemas = {
   "admin.publicCourseMetrics": publicCourseMetricsSchema,
   "account.youtubeChannels": z.object({
     available: z.boolean(),
-    channels: z.array(z.object({ channel_id: z.string(), verified_at: z.string(), opted_out: z.boolean() })),
+    channels: z.array(z.object({ channel_id: z.string(), verified_at: z.string(), expires_at: z.string(), opted_out: z.boolean() })),
   }),
   "account.removeYoutubeChannel": z.object({ success: z.literal(true) }),
   "account.optOutYoutubeChannel": z.object({ unpublished: z.number().int().nonnegative() }),

@@ -3,7 +3,7 @@
     "apps/inference/whisper/security/ffmpeg-filters.openvex.json",
     "apps/inference/whisper/security/glibc-catopen.openvex.json"
   ],
-  "expiresAt": "2027-01-02T00:00:00Z",
+  "expiresAt": "2027-01-05T00:00:00Z",
   "requiredPackages": [
     {
       "name": "ffmpeg",

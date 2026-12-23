@@ -45,6 +45,8 @@ export interface VideoManagementDependencies {
     | { admitted: false; reason: 'user_limit' | 'global_daily' | 'global_monthly' }
   >;
   importYoutubeDescription(videoId: number, userId: string): Promise<YoutubeDescriptionImportStatus>;
+  /** Best effort: publication metadata, including Made for Kids (#2204). */
+  recordYoutubeMetadata?(youtubeVideoId: string): Promise<void>;
   storageBytes(fileKey: string | null): Promise<number | null>;
   dispatch(taskId: number): Promise<void>;
 }

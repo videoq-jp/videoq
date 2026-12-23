@@ -152,6 +152,10 @@ export const managementToolSchemas = {
     course_id: intId,
     video_id: intId,
   }),
+  remove_video_from_course: z.strictObject({
+    course_id: intId,
+    video_id: intId,
+  }),
   list_tags: z.strictObject({
     ...listPaginationShape,
   }),
@@ -211,6 +215,7 @@ const compactVideoOutput = z.object({
   source_url: z.string().nullable(),
   youtube_video_id: z.string().nullable(),
   youtube_embed_url: z.string().nullable(),
+  youtube_made_for_kids: z.boolean().nullable().optional(),
   tags: z.array(videoTag),
   error_message: z.string().nullable().optional(),
   transcript_available: z.boolean().optional(),
@@ -329,6 +334,7 @@ export const managementToolOutputSchemas = {
       reused: z.boolean(),
     }),
   },
+  remove_video_from_course: { success: z.literal(true) },
   list_tags: { meta: pageMeta, tags: z.array(tagListItem) },
   create_tag: { tag: tagListItem },
   update_tag: { tag: tagListItem },
@@ -345,6 +351,7 @@ export const MANAGEMENT_WRITE_TOOLS = new Set<ManagementToolName>([
   "create_youtube_video",
   "create_course",
   "add_video_to_course",
+  "remove_video_from_course",
   "create_tag", "update_tag", "delete_tag", "add_tags_to_video", "remove_tag_from_video",
 ]);
 
@@ -358,6 +365,7 @@ export const MANAGEMENT_TOOL_TITLES: Record<ManagementToolName, string> = {
   get_course: "Get course details",
   create_course: "Create course",
   add_video_to_course: "Add video to course",
+  remove_video_from_course: "Remove video from course",
   list_tags: "List tags",
   create_tag: "Create tag", update_tag: "Update tag",
   delete_tag: "Delete tag everywhere",
@@ -388,6 +396,9 @@ export const MANAGEMENT_TOOL_DESCRIPTIONS = {
   create_course: "Idempotently create a video course owned by the authenticated user.",
   add_video_to_course:
     "Idempotently add one of the authenticated user's videos to a course they own.",
+  remove_video_from_course:
+    "Remove one video from one owned course. Only the course membership is removed: the video, its transcript, tags and other course memberships remain. " +
+    "A video that is not in the course, or a missing or other-owner course or video, returns NOT_FOUND; get_course verifies the result.",
   list_tags: "List your tags. Supports limit/offset pagination.",
   create_tag: "Create an owned tag. Names are unique per owner; a duplicate returns conflict without creating another tag. Use list_tags to read back.",
   update_tag: "Rename and/or recolor an owned tag globally: every video using it sees the change. Provide name, color, or both. Does not change attachments.",
@@ -490,6 +501,8 @@ const MANAGEMENT_TOOL_ANNOTATIONS: Record<ManagementToolName, NonNullable<ToolMe
   get_course: readOnly,
   create_course: additiveIdempotent,
   add_video_to_course: additiveIdempotent,
+  // A repeated call returns NOT_FOUND, so it is not idempotent.
+  remove_video_from_course: { ...additiveIdempotent, destructiveHint: true, idempotentHint: false },
   list_tags: readOnly,
   create_tag: { ...additiveIdempotent, idempotentHint: false },
   update_tag: { ...additiveIdempotent, destructiveHint: true },
@@ -812,6 +825,22 @@ export function createManagementTools(ctx: ToolActorContext): ToolDefinition[] {
         });
       }
       return { result };
+    }),
+    define("remove_video_from_course", async args => {
+      requireWrite(ctx);
+      const result = await membershipService.removeVideoFromCourseOne(
+        ctx.env,
+        ctx.userId,
+        args.course_id,
+        args.video_id,
+      );
+      if ("notFound" in result) {
+        throw new ToolError(result.notFound ?? "Resource not found", {
+          status: 404,
+          code: "NOT_FOUND",
+        });
+      }
+      return { success: true };
     }),
     define("list_tags", async args => {
       const { limit, offset } = args;

@@ -12,7 +12,7 @@ const billing = vi.hoisted(() => ({ deleteAccountBilling: vi.fn() }));
 
 vi.mock("../src/repositories/external-task-repository", () => repository);
 vi.mock("../src/lib/sqs", () => sqs);
-vi.mock("../src/integrations/media", () => media);
+vi.mock("../src/lib/media", () => media);
 vi.mock("../src/features/billing/account-deletion", () => billing);
 
 import {

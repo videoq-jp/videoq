@@ -21,8 +21,8 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
          WHERE id = $1 AND ($2::text IS NULL OR user_id = $2)`, [courseId, ownerId])).rows[0];
       if (!course) return null;
       const videos = (await client.query<{ video_id: string; source_type: string; status: string; youtube_video_id: string; youtube_channel_id: string | null;
-        youtube_embeddable: boolean | null; youtube_privacy_status: string | null }>(
-        `SELECT v.id AS video_id, v.source_type, v.status, v.youtube_video_id, v.youtube_channel_id, v.youtube_embeddable, v.youtube_privacy_status
+        youtube_embeddable: boolean | null; youtube_privacy_status: string | null; youtube_made_for_kids: boolean | null }>(
+        `SELECT v.id AS video_id, v.source_type, v.status, v.youtube_video_id, v.youtube_channel_id, v.youtube_embeddable, v.youtube_privacy_status, v.youtube_made_for_kids
          FROM video_course_members m JOIN videos v ON v.id = m.video_id WHERE m.course_id = $1 ORDER BY m."order", m.id`, [courseId])).rows;
       const optedOut = (await client.query<{ channel_id: string }>(
         `SELECT DISTINCT o.channel_id FROM channel_opt_outs o JOIN videos v ON v.youtube_channel_id = o.channel_id
@@ -36,6 +36,7 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
           videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,
           youtubeChannelId: row.youtube_channel_id, youtubeEmbeddable: row.youtube_embeddable,
           youtubePrivacyStatus: row.youtube_privacy_status, youtubeMissing: row.youtube_privacy_status === 'missing',
+          youtubeMadeForKids: row.youtube_made_for_kids,
         })),
         optedOutChannels: optedOut.map(row => row.channel_id),
         publisherAllowed: publisher > 0,
@@ -77,22 +78,30 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
     staleMetadata: (courseId, checkedBefore) => withClient(env, async client => {
       const rows = (await client.query<{ youtube_video_id: string }>(`SELECT DISTINCT v.youtube_video_id FROM video_course_members m JOIN videos v ON v.id = m.video_id
         WHERE m.course_id = $1 AND v.source_type = 'youtube' AND length(v.youtube_video_id) = 11
-          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < $2::timestamptz)`, [courseId, checkedBefore])).rows;
+          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < $2::timestamptz
+            OR (v.youtube_made_for_kids IS NULL AND coalesce(v.youtube_privacy_status, '') <> 'missing'))`, [courseId, checkedBefore])).rows;
       return rows.map(row => row.youtube_video_id);
     }),
+    staleStoredMetadata: (checkedBefore, limit) => withClient(env, async client => (await client.query<{ youtube_video_id: string }>(
+      `SELECT youtube_video_id FROM videos
+       WHERE source_type = 'youtube' AND youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < $1::timestamptz
+       GROUP BY youtube_video_id ORDER BY min(youtube_metadata_checked_at) LIMIT $2`, [checkedBefore, limit])).rows.map(row => row.youtube_video_id)),
+    clearExpiredMetadata: checkedBefore => withClient(env, async client => (await client.query(
+      `UPDATE videos SET youtube_channel_id = NULL, youtube_embeddable = NULL, youtube_privacy_status = NULL, youtube_made_for_kids = NULL, youtube_metadata_checked_at = NULL
+       WHERE youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < $1::timestamptz`, [checkedBefore])).rowCount ?? 0),
     recordMetadata: (rows, checkedAt) => withClient(env, async client => {
       for (const row of rows) {
-        await client.query(`UPDATE videos SET youtube_channel_id = coalesce($2, youtube_channel_id), youtube_embeddable = $3,
-            youtube_privacy_status = $4, youtube_metadata_checked_at = $5::timestamptz
+        await client.query(`UPDATE videos SET youtube_channel_id = $2, youtube_embeddable = $3,
+            youtube_privacy_status = $4, youtube_metadata_checked_at = $5::timestamptz, youtube_made_for_kids = $6
           WHERE source_type = 'youtube' AND youtube_video_id = $1`,
-          [row.youtubeVideoId, row.channelId, row.missing ? null : row.embeddable, row.missing ? 'missing' : row.privacyStatus, checkedAt]);
+          [row.youtubeVideoId, row.channelId, row.missing ? null : row.embeddable, row.missing ? 'missing' : row.privacyStatus, checkedAt, row.missing ? null : row.madeForKids]);
       }
     }),
     videoFacts: (ownerId, videoIds) => withClient(env, async client => {
       if (!videoIds.length) return { videos: [], optedOutChannels: [] };
       const rows = (await client.query<{ video_id: string; source_type: string; status: string; youtube_video_id: string; youtube_channel_id: string | null;
-        youtube_embeddable: boolean | null; youtube_privacy_status: string | null }>(
-        `SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable, youtube_privacy_status
+        youtube_embeddable: boolean | null; youtube_privacy_status: string | null; youtube_made_for_kids: boolean | null }>(
+        `SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable, youtube_privacy_status, youtube_made_for_kids
          FROM videos WHERE user_id = $1 AND id = ANY($2::bigint[])`, [ownerId, videoIds])).rows;
       const channels = [...new Set(rows.map(row => row.youtube_channel_id).filter((id): id is string => id !== null))];
       const optedOut = channels.length ? (await client.query<{ channel_id: string }>('SELECT channel_id FROM channel_opt_outs WHERE verified AND channel_id = ANY($1::text[])', [channels])).rows : [];
@@ -101,6 +110,7 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
           videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,
           youtubeChannelId: row.youtube_channel_id, youtubeEmbeddable: row.youtube_embeddable,
           youtubePrivacyStatus: row.youtube_privacy_status, youtubeMissing: row.youtube_privacy_status === 'missing',
+          youtubeMadeForKids: row.youtube_made_for_kids,
         })),
         optedOutChannels: optedOut.map(row => row.channel_id),
       };
@@ -121,9 +131,12 @@ export function createPostgresPublicCourseRepository(env: Bindings): PublicCours
         FROM public_courses p JOIN video_courses c ON c.id = p.course_id WHERE p.status = 'published' AND p.indexable ORDER BY last_modified DESC LIMIT $1`, [limit])).rows;
       return rows.map(row => ({ slug: row.slug, lastModified: iso(row.last_modified) }));
     }),
-    verifiedChannels: userId => withClient(env, async client => (await client.query<{ channel_id: string; verified_at: Date }>(
-      'SELECT channel_id, verified_at FROM youtube_channel_verifications WHERE user_id = $1 ORDER BY verified_at, channel_id', [userId]))
+    verifiedChannels: (userId, verifiedSince) => withClient(env, async client => (await client.query<{ channel_id: string; verified_at: Date }>(
+      `SELECT channel_id, verified_at FROM youtube_channel_verifications
+       WHERE user_id = $1 AND verified_at >= $2::timestamptz ORDER BY verified_at, channel_id`, [userId, verifiedSince]))
       .rows.map(row => ({ channelId: row.channel_id, verifiedAt: iso(row.verified_at) }))),
+    deleteExpiredVerifications: verifiedBefore => withClient(env, async client => [...new Set((await client.query<{ user_id: string }>(
+      'DELETE FROM youtube_channel_verifications WHERE verified_at < $1::timestamptz RETURNING user_id', [verifiedBefore])).rows.map(row => row.user_id))]),
     addVerifiedChannels: (userId, channelIds) => withClient(env, async client => {
       for (const channelId of channelIds) {
         await client.query(`INSERT INTO youtube_channel_verifications (user_id, channel_id) VALUES ($1, $2)

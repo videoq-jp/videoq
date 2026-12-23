@@ -155,7 +155,8 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
       expect(fetched.structuredContent).toMatchObject({ video: { description: value.video.description } });
       const replay = await call(client, 'create_youtube_video', args);
       expect(replay.structuredContent).toMatchObject({ reused: true, video: { id: value.video.id, description: value.video.description } });
-      expect(metadataRequests).toBe(1);
+      // One request for the description, one for the Made for Kids status (#2204).
+      expect(metadataRequests).toBe(2);
       expect(JSON.stringify(fetched)).not.toContain('metadata-private-key');
       expect((await call(await external(), 'get_video', { video_id: value.video.id })).isError).toBe(true);
     } finally { fetcher.mockRestore(); Object.assign(env, saved); }
@@ -183,7 +184,7 @@ withPostgres("external HTTP MCP with real authentication and PostgreSQL", () => 
   it("discovers all tools and runs search → subtitles → visual inspection without an agent", async () => {
     const client = await external();
     const tools = (await client.listTools()).tools;
-    expect(tools).toHaveLength(24);
+    expect(tools).toHaveLength(25);
     expect(tools.some(tool => tool.name === "get_skill")).toBe(false);
     const scenes = await call(client, "search_scenes", { course_id: 3, query: "red graph", video_ids: null });
     expect(scenes.structuredContent).toMatchObject({ result: { scenes: [{ videoId: 42, text: "A red line rises on the graph." }] } });

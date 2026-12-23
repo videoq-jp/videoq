@@ -13,7 +13,7 @@ import { getVideoEvidence } from '../src/repositories/video-evidence-repository'
 import { readCourseHistory } from '../src/features/lti/history';
 import { sendChatMessage } from '../src/features/chat/message-service';
 import { classroomVideoSummaries, classroomPlaybackVideo } from '../src/features/classroom/repository';
-import { resolveFileUrl } from '../src/integrations/media';
+import { resolveFileUrl } from '../src/lib/media';
 import { materialUri } from '../src/features/classroom/authorization';
 import { classroomConfig } from '../src/features/classroom/config';
 
@@ -33,7 +33,7 @@ vi.mock('../src/features/classroom/oauth', async original => ({
   ...await original<typeof import('../src/features/classroom/oauth')>(), exchangeCode: vi.fn(),
 }));
 vi.mock('../src/repositories/chat-repository', () => ({ getCourseWithMembers: vi.fn(), updateChatLogFeedback: vi.fn() }));
-vi.mock('../src/integrations/media', async original => ({ ...await original<typeof import('../src/integrations/media')>(), resolveFileUrl: vi.fn() }));
+vi.mock('../src/lib/media', async original => ({ ...await original<typeof import('../src/lib/media')>(), resolveFileUrl: vi.fn() }));
 vi.mock('../src/features/classroom/repository', () => ({ classroomVideoSummaries: vi.fn(), classroomPlaybackVideo: vi.fn() }));
 vi.mock('../src/repositories/video-evidence-repository', () => ({ getVideoEvidence: vi.fn() }));
 vi.mock('../src/features/lti/history', () => ({ readCourseHistory: vi.fn(async () => []), appendCourseHistory: vi.fn() }));

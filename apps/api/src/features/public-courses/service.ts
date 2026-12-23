@@ -4,7 +4,10 @@ import {
   publicCourseIndexable,
   publicCourseTier,
   videoFailures,
+  youtubeChannelVerifiedSince,
   PUBLIC_COURSE_METADATA_MAX_AGE_DAYS,
+  YOUTUBE_METADATA_REFRESH_DAYS,
+  YOUTUBE_METADATA_RETENTION_DAYS,
   PUBLIC_SLUG_IN_USE_MESSAGE,
   type PublicCourseFailure,
   type PublicCourseStage,
@@ -43,18 +46,24 @@ export function createPublicCourseService(deps: PublicCourseDependencies) {
   const { repository } = deps;
   const checkedBefore = () => new Date(deps.now().getTime() - PUBLIC_COURSE_METADATA_MAX_AGE_DAYS * 86_400_000).toISOString();
 
-  /** Refresh stale YouTube facts before relying on them; a provider failure keeps the old facts. */
+  /**
+   * Refresh stale YouTube facts before relying on them; a provider failure keeps the old facts.
+   * Returns how many video IDs were refreshed.
+   */
   async function refreshMetadata(youtubeVideoIds: string[]) {
-    if (!deps.fetchMetadata || !youtubeVideoIds.length) return;
+    if (!deps.fetchMetadata || !youtubeVideoIds.length) return 0;
+    let refreshed = 0;
     for (let start = 0; start < youtubeVideoIds.length; start += BATCH) {
       try {
-        const rows = await deps.fetchMetadata(youtubeVideoIds.slice(start, start + BATCH));
-        await repository.recordMetadata(rows, deps.now().toISOString());
+        const batch = youtubeVideoIds.slice(start, start + BATCH);
+        await repository.recordMetadata(await deps.fetchMetadata(batch), deps.now().toISOString());
+        refreshed += batch.length;
       } catch (error) {
         console.warn(JSON.stringify({ event: 'public_course_metadata_failed', code: error instanceof Error ? error.message : 'UNKNOWN' }));
-        return;
+        break;
       }
     }
+    return refreshed;
   }
 
   async function evaluate(courseId: number, ownerId: string | null) {
@@ -151,5 +160,30 @@ export function createPublicCourseService(deps: PublicCourseDependencies) {
     }
   }
 
-  return { status, publish, unpublish, guardAddVideos, recheckPublished, refreshOwnerCourses };
+  /**
+   * Daily: delete channel verifications past their 30 days (#2202) and recompute the owners'
+   * published courses, so a lapsed owner_verified course stops showing descriptions.
+   */
+  async function expireChannelVerifications() {
+    const owners = await repository.deleteExpiredVerifications(youtubeChannelVerifiedSince(deps.now()));
+    for (const ownerId of owners) await refreshOwnerCourses(ownerId);
+    return { expiredOwners: owners.length };
+  }
+
+  /**
+   * Daily: keep stored YouTube metadata within 30 days (#2203). Rows older than the refresh age
+   * are fetched again; whatever is still older than the retention age (no API key, provider
+   * failures, more rows than `limit`) is cleared. Runs even while public courses are off,
+   * because the stored data still has to respect the limit.
+   */
+  async function refreshStoredMetadata(limit = 1000) {
+    const now = deps.now().getTime();
+    const refreshBefore = new Date(now - YOUTUBE_METADATA_REFRESH_DAYS * 86_400_000).toISOString();
+    const retainAfter = new Date(now - YOUTUBE_METADATA_RETENTION_DAYS * 86_400_000).toISOString();
+    const refreshed = await refreshMetadata(await repository.staleStoredMetadata(refreshBefore, limit));
+    const cleared = await repository.clearExpiredMetadata(retainAfter);
+    return { metadataRefreshed: refreshed, metadataCleared: cleared };
+  }
+
+  return { status, publish, unpublish, guardAddVideos, recheckPublished, refreshOwnerCourses, expireChannelVerifications, refreshStoredMetadata };
 }

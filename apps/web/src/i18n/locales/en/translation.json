@@ -573,7 +573,7 @@
       "editDescription": "Update the course name and description.",
       "shareLinkLabel": "Share link:",
       "shareSlugPlaceholder": "Enter a share link",
-      "shareSlugHelp": "3-64 chars, lowercase letters, numbers, and hyphens only",
+      "shareSlugHelp": "12-64 chars, lowercase letters, numbers, and hyphens only. Anyone with this link can view the course, so a hard-to-guess value is recommended",
       "copyButton": "Copy",
       "removeFromCourse": "Remove from course",
       "deleteError": "Failed to delete the course",
@@ -667,6 +667,7 @@
         "NOT_PUBLIC_ON_YOUTUBE": "{{count}} video(s) are not public on YouTube (unlisted, private or removed).",
         "NOT_EMBEDDABLE": "{{count}} video(s) do not allow embedding on YouTube.",
         "CHANNEL_OPTED_OUT": "{{count}} video(s) are from channels whose owners opted out of public courses.",
+        "MADE_FOR_KIDS": "{{count}} video(s) are set as made for kids on YouTube. Made for kids videos cannot be included in public courses.",
         "OWNER_LIMIT": "Public courses are currently limited per account. Unpublish another public course first."
       },
       "slugLabel": "Public URL name",
@@ -719,6 +720,9 @@
     "consent": {
       "title": "Authorize application",
       "body": "{{name}} is requesting access to your VideoQ account.",
+      "unverifiedTitle": "Unverified application",
+      "unverifiedBody": "VideoQ has not verified this application, and its name was chosen by whoever registered it. Allow access only if you started this request yourself.",
+      "destination": "After you decide, you will be sent to: {{destination}}",
       "permissions": "Requested permissions",
       "readPermission": "View your videos, courses, chat history, and analytics",
       "writePermission": "Upload or register videos and create or update course membership",
@@ -1007,11 +1011,11 @@
     "relatedLinks": "Related policies",
     "terms": {
       "title": "Terms of Service",
-      "updated": "Last updated: December 20, 2026",
+      "updated": "Last updated: December 22, 2026",
       "effective": "Effective date: January 4, 2027 (the date sections 10 to 12 apply to users registered as of December 20, 2026; for new registrations and new paid subscriptions they apply from the posting date)",
       "notice": {
-        "title": "Notice of changes to the Terms of Service (posted December 20, 2026)",
-        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nFor existing users the changes take effect on January 4, 2027. If you use the Service on or after that date, you are deemed to have agreed to the revised terms. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
+        "title": "Notice of changes to the Terms of Service (posted December 20, 2026, updated December 22, 2026)",
+        "body": "On December 20, 2026 we added section 10 \"Minors\", section 11 \"Exclusion of antisocial forces\" and section 12 \"Governing law and jurisdiction\" to these terms, and moved the contact section to section 13. They cover guardian consent for users under 18, a representation and warranty that you are not an antisocial force with suspension or termination on breach, and Japanese law with exclusive first-instance jurisdiction.\nOn December 22, 2026 we revised the wording of section 10 (instead of deeming that a user under 18 has guardian consent, we now ask you to represent that you have it) and section 11 (we added that we remain liable if we acted intentionally or negligently), in your favour. These corrections apply from the posting date.\nFor existing users the changes take effect on January 4, 2027. Under Article 548-4 of the Civil Code of Japan, the revised terms apply from that date. Read the full revised terms on this page (https://videoq.jp/en/terms). Questions: support@videoq.jp."
       },
       "sections": {
         "scope": {
@@ -1052,11 +1056,11 @@
         },
         "minors": {
           "title": "10. Minors",
-          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. If a person under 18 uses the Service or subscribes to a paid plan, they are deemed to have obtained that consent. This does not limit any right to rescind that applicable law provides."
+          "body": "If you are under 18, you must obtain the consent of a parent or other legal guardian before registering for or using the Service. The same applies to subscribing to a paid plan. By registering or subscribing to a paid plan while under 18, you represent that you have obtained that consent. This does not limit any right to rescind that applicable law provides."
         },
         "antisocial": {
           "title": "11. Exclusion of antisocial forces",
-          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you."
+          "body": "You represent that you are not, and warrant that you will not become, a member of an organized crime group, a person associated with one, or any other antisocial force (\"Antisocial Forces\"), and that you have no socially condemnable relationship with Antisocial Forces. If we find that you have breached this, we may suspend your use of the Service or terminate the agreement under these terms without notice. In that case, we are not liable for any resulting damage to you, unless we acted intentionally or negligently."
         },
         "law": {
           "title": "12. Governing law and jurisdiction",
@@ -1070,7 +1074,7 @@
     },
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: December 14, 2026",
+      "updated": "Last updated: December 20, 2026",
       "sections": {
         "controller": {
           "title": "1. Controller",
@@ -1091,6 +1095,10 @@
         "share": {
           "title": "5. External services and sharing",
           "body": "We do not sell personal data. We use the following external services as needed to provide VideoQ.\n• Cloudflare: app delivery, API execution, storage of videos and images (R2), database storage of accounts, transcripts, chat history, and other records (D1), and storage and querying of vectors used for search (Vectorize). AWS: processing queues, video processing, and operational logs.\n• Cloudflare Workers AI: Segmented audio extracted from uploaded videos is sent to Cloudflare Workers AI for transcription, which returns a transcript. The complete video, account email address and chat history are not sent for this transcription. Workers AI also processes embeddings of captions and search queries; answers based on questions, relevant captions, and course information; and, when needed, analysis of still frames extracted from videos. Answer generation sends the current question and conversation context, including recent messages and summaries of older exchanges.\n• TranscriptAPI: YouTube video IDs and related parameters for caption retrieval. Google: authentication if you choose Google sign-in. Mailgun: recipient address, subject, and body for verification, invitation, and other service emails. Stripe's handling of payment data is described in section 3.\nData may be processed or routed outside Japan, including in the United States, for the following. AWS video processing runs in the Tokyo region. Cloudflare: videos and images, records such as accounts, transcripts and chat history, and search vectors. Cloudflare Workers AI: audio extracted and segmented from videos, question text, caption and course text, conversation context including recent messages and summaries, and still frames extracted from videos. TranscriptAPI: video IDs and related parameters. Google: identifiers needed for sign-in, and video IDs sent to the YouTube Data API. Mailgun: recipient address, subject and body of emails. Stripe: name, email, billing address, customer ID and plan (section 3). The specific countries or regions may differ by provider and route, and we provide information on overseas handling on request. Apart from disclosures required by law, we limit what we share to the data needed for each operation.\nShared videos and course information are shown according to your sharing settings. Questions and replies published to course Q&A, with displayed author information, are visible to users permitted to view them in that course. Private AI chats are not automatically published to shared Q&A. When you authorize an external application, it receives information within the scope you authorize.\nEmail providers such as Mailgun may also process information under their own privacy policies for message transmission, spam and fraud prevention, network security and legal compliance. Do not include passwords, payment card details or sensitive information in emails.\nConnected learning services exchange information needed to check access and display materials. The connected Google Classroom course owner can view and export questions, answers, citations, feedback, learner identifiers and available names and email addresses as CSV. Disconnecting does not itself delete stored learning history or posts. You can separately revoke Google permissions in your Google account.\nYouTube (Google) may collect browser, device and viewing information through its embedded player. See https://policies.google.com/privacy for Google’s practices.\nVideoQ uses YouTube API Services (the YouTube Data API). When you register a YouTube video, we send the video ID to Google to retrieve its description, store it as the video description, and show it to users who can view that video. We retrieve it again within 30 days and delete it if we cannot. This retrieval does not use information from your Google or YouTube account. See the Google Privacy Policy at https://policies.google.com/privacy."
+        },
+        "googleData": {
+          "title": "5-2. YouTube channel verification and information from Google",
+          "body": "When you verify ownership of a YouTube channel in Settings, we receive the IDs of the channels you own through Google authorization (read-only YouTube access). We use the access token once to get the channel IDs and do not store it.\nWe use the verification record (channel ID and time of verification) only to decide how public courses are shown and to handle requests to keep that channel's videos out of public courses. We delete a verification record 30 days after verification; to keep using it, verify again. If you remove a verification in Settings or delete your account, we delete it at that time. If you ask that a channel's videos not be used in public courses, we keep the record of that request (including the channel ID) so that the request stays in effect.\nYou can revoke VideoQ's access at any time in your Google settings (https://security.google.com/settings/security/permissions ). Because VideoQ does not store the access token, we receive nothing from Google after you revoke it. Stored verification records are deleted within 30 days as described above. To delete them sooner, remove the verification in Settings or email support@videoq.jp; we delete them within 7 days of your request.\nVideoQ's use and transfer to any other app of information received from Google APIs will adhere to Google API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy ), including the Limited Use requirements.\nVideo information obtained through YouTube API Services (channel ID, whether embedding is allowed, privacy status and whether the video is made for kids) is refreshed within 30 days and deleted if it cannot be refreshed."
         },
         "retention": {
           "title": "6. Retention",
@@ -1357,10 +1365,11 @@
       "title": "YouTube channels",
       "description": "Verify your YouTube channels with Google. Public courses made only of your channels' videos can then show transcripts and AI summaries on their public pages, and you can keep your channels' videos out of other people's public courses.",
       "connect": "Verify a channel with Google",
-      "connectHelp": "Uses read-only YouTube access to get your channel IDs only. Google access tokens are not stored.",
+      "connectHelp": "Uses read-only YouTube access to get your channel IDs only. Google access tokens are not stored. A verification lasts 30 days. To keep using it, verify again before it expires.",
       "remove": "Remove verification",
       "optOut": "Keep out of public courses",
       "optedOut": "Kept out of public courses",
+      "expiresAt": "Valid until {{date}}",
       "optOutConfirmTitle": "Keep this channel out of public courses?",
       "optOutConfirm": "Public courses containing this channel's videos (including other people's courses) are unpublished immediately, and its videos can no longer be added to public courses.",
       "actionFailed": "Action failed.",

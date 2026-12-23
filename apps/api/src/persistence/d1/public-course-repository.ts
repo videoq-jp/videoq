@@ -4,7 +4,7 @@ import type { PublicCourseRepository, PublicCourseRow } from '../contracts/publi
 type CourseRecord = { owner_id: string; name: string; description: string; managed_by_lms: number; native_access_disabled: number };
 type VideoRecord = {
   video_id: number; source_type: string; status: string; youtube_video_id: string; youtube_channel_id: string | null;
-  youtube_embeddable: number | null; youtube_privacy_status: string | null; youtube_description_missing_at: string | null;
+  youtube_embeddable: number | null; youtube_privacy_status: string | null; youtube_made_for_kids: number | null; youtube_description_missing_at: string | null;
 };
 type PublicRecord = { course_id: number; slug: string; status: string; tier: string; indexable: number; published_at: string; status_reason: string; status_changed_at: string };
 
@@ -15,6 +15,7 @@ function mapVideo(row: VideoRecord) {
     videoId: Number(row.video_id), sourceType: row.source_type, status: row.status, youtubeVideoId: row.youtube_video_id,
     youtubeChannelId: row.youtube_channel_id, youtubeEmbeddable: row.youtube_embeddable === null ? null : Boolean(row.youtube_embeddable),
     youtubePrivacyStatus: row.youtube_privacy_status, youtubeMissing: row.youtube_privacy_status === 'missing',
+    youtubeMadeForKids: row.youtube_made_for_kids === null ? null : Boolean(row.youtube_made_for_kids),
   };
 }
 
@@ -33,7 +34,7 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
       if (!course) return null;
       const [videos, optedOut, publisher, currentResult] = await database.batch<unknown>([
         database.prepare(`SELECT v.id AS video_id, v.source_type, v.status, v.youtube_video_id, v.youtube_channel_id, v.youtube_embeddable,
-            v.youtube_privacy_status, v.youtube_description_missing_at
+            v.youtube_privacy_status, v.youtube_made_for_kids, v.youtube_description_missing_at
           FROM video_course_members m JOIN videos v ON v.id = m.video_id WHERE m.course_id = ? ORDER BY m."order", m.id`).bind(courseId),
         database.prepare(`SELECT DISTINCT o.channel_id FROM channel_opt_outs o JOIN videos v ON v.youtube_channel_id = o.channel_id
           JOIN video_course_members m ON m.video_id = v.id WHERE m.course_id = ? AND o.verified = 1`).bind(courseId),
@@ -86,21 +87,35 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
     async staleMetadata(courseId, checkedBefore) {
       const { results } = await database.prepare(`SELECT DISTINCT v.youtube_video_id FROM video_course_members m JOIN videos v ON v.id = m.video_id
         WHERE m.course_id = ? AND v.source_type = 'youtube' AND length(v.youtube_video_id) = 11
-          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < ?)`).bind(courseId, checkedBefore).all<{ youtube_video_id: string }>();
+          AND (v.youtube_metadata_checked_at IS NULL OR v.youtube_metadata_checked_at < ?
+            OR (v.youtube_made_for_kids IS NULL AND coalesce(v.youtube_privacy_status, '') <> 'missing'))`).bind(courseId, checkedBefore).all<{ youtube_video_id: string }>();
       return results.map(row => row.youtube_video_id);
+    },
+    async staleStoredMetadata(checkedBefore, limit) {
+      const { results } = await database.prepare(`SELECT youtube_video_id FROM videos
+        WHERE source_type = 'youtube' AND youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < ?
+        GROUP BY youtube_video_id ORDER BY min(youtube_metadata_checked_at) LIMIT ?`).bind(checkedBefore, limit).all<{ youtube_video_id: string }>();
+      return results.map(row => row.youtube_video_id);
+    },
+    async clearExpiredMetadata(checkedBefore) {
+      const result = await database.prepare(`UPDATE videos SET youtube_channel_id = NULL, youtube_embeddable = NULL,
+          youtube_privacy_status = NULL, youtube_made_for_kids = NULL, youtube_metadata_checked_at = NULL
+        WHERE youtube_metadata_checked_at IS NOT NULL AND youtube_metadata_checked_at < ?`).bind(checkedBefore).run();
+      return result.meta.changes ?? 0;
     },
     async recordMetadata(rows, checkedAt) {
       if (!rows.length) return;
-      await database.batch(rows.map(row => database.prepare(`UPDATE videos SET youtube_channel_id = coalesce(?2, youtube_channel_id),
-          youtube_embeddable = ?3, youtube_privacy_status = ?4, youtube_metadata_checked_at = ?5
+      await database.batch(rows.map(row => database.prepare(`UPDATE videos SET youtube_channel_id = ?2,
+          youtube_embeddable = ?3, youtube_privacy_status = ?4, youtube_metadata_checked_at = ?5, youtube_made_for_kids = ?6
         WHERE source_type = 'youtube' AND youtube_video_id = ?1`)
-        .bind(row.youtubeVideoId, row.channelId, row.missing || row.embeddable === null ? null : Number(row.embeddable), row.missing ? 'missing' : row.privacyStatus, checkedAt)));
+        .bind(row.youtubeVideoId, row.channelId, row.missing || row.embeddable === null ? null : Number(row.embeddable), row.missing ? 'missing' : row.privacyStatus, checkedAt,
+          row.missing || row.madeForKids === null ? null : Number(row.madeForKids))));
     },
     async videoFacts(ownerId, videoIds) {
       if (!videoIds.length) return { videos: [], optedOutChannels: [] };
       const placeholders = videoIds.map(() => '?').join(',');
       const { results } = await database.prepare(`SELECT id AS video_id, source_type, status, youtube_video_id, youtube_channel_id, youtube_embeddable,
-          youtube_privacy_status, youtube_description_missing_at FROM videos WHERE user_id = ? AND id IN (${placeholders})`)
+          youtube_privacy_status, youtube_made_for_kids, youtube_description_missing_at FROM videos WHERE user_id = ? AND id IN (${placeholders})`)
         .bind(ownerId, ...videoIds).all<VideoRecord>();
       const channels = [...new Set(results.map(row => row.youtube_channel_id).filter((id): id is string => id !== null))];
       const optedOut = channels.length ? (await database.prepare(`SELECT channel_id FROM channel_opt_outs WHERE verified = 1 AND channel_id IN (${channels.map(() => '?').join(',')})`)
@@ -123,10 +138,16 @@ export function createD1PublicCourseRepository(database: D1Database): PublicCour
         .bind(limit).all<{ slug: string; last_modified: string }>();
       return results.map(row => ({ slug: row.slug, lastModified: new Date(row.last_modified).toISOString() }));
     },
-    async verifiedChannels(userId) {
-      const { results } = await database.prepare('SELECT channel_id, verified_at FROM youtube_channel_verifications WHERE user_id = ? ORDER BY verified_at, channel_id')
-        .bind(userId).all<{ channel_id: string; verified_at: string }>();
+    async verifiedChannels(userId, verifiedSince) {
+      const { results } = await database.prepare(`SELECT channel_id, verified_at FROM youtube_channel_verifications
+        WHERE user_id = ? AND verified_at >= ? ORDER BY verified_at, channel_id`)
+        .bind(userId, verifiedSince).all<{ channel_id: string; verified_at: string }>();
       return results.map(row => ({ channelId: row.channel_id, verifiedAt: row.verified_at }));
+    },
+    async deleteExpiredVerifications(verifiedBefore) {
+      const { results } = await database.prepare('DELETE FROM youtube_channel_verifications WHERE verified_at < ? RETURNING user_id')
+        .bind(verifiedBefore).all<{ user_id: string }>();
+      return [...new Set(results.map(row => row.user_id))];
     },
     async addVerifiedChannels(userId, channelIds) {
       if (!channelIds.length) return;

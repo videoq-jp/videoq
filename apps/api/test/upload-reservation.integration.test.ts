@@ -4,7 +4,7 @@ import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { requestPresignedUpload } from "../src/features/videos/service";
 import { createVideoFromMultipart } from "../src/features/videos/upload-http";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import * as externalTasks from "../src/lib/external-tasks";
 import { reserveAndCreatePendingVideo, deleteVideoCascade, listStaleUploadingVideos } from "../src/repositories/video-repository";
 import { completeMultipartVideoUpload, getMultipartUploadPartUrl } from "../src/repositories/multipart-upload-repository";
@@ -41,7 +41,7 @@ const modes: UploadMode[] = ["presigned", "multipart"];
         status text NOT NULL, source_type text NOT NULL, source_url text NOT NULL,
         youtube_video_id text NOT NULL, transcript text NOT NULL, error_message text NOT NULL,
         youtube_description_fetched_at timestamptz, youtube_description_missing_at timestamptz, youtube_description_pending_at timestamptz,
-        youtube_channel_id text, youtube_embeddable boolean, youtube_privacy_status text, youtube_metadata_checked_at timestamptz,
+        youtube_channel_id text, youtube_embeddable boolean, youtube_made_for_kids boolean, youtube_privacy_status text, youtube_metadata_checked_at timestamptz,
         processing_seconds integer NOT NULL DEFAULT 0, uploaded_at timestamptz NOT NULL,
         transcription_language varchar(3), multipart_upload jsonb, upload_heartbeat_at timestamptz, upload_usage_period_start timestamptz
       );

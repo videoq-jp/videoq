@@ -44,6 +44,8 @@ export type PublicCourseVideoFacts = {
   /** From the YouTube Data API; null until checked. */
   youtubeEmbeddable: boolean | null;
   youtubePrivacyStatus: string | null;
+  /** YouTube's Made for Kids flag (#2204); null until checked. */
+  youtubeMadeForKids: boolean | null;
   /** Set when the YouTube Data API stopped returning the video. */
   youtubeMissing: boolean;
 };
@@ -68,6 +70,8 @@ export type PublicCourseFailure =
   | { code: "NOT_PUBLIC_ON_YOUTUBE"; videoIds: number[] }
   | { code: "NOT_EMBEDDABLE"; videoIds: number[] }
   | { code: "CHANNEL_OPTED_OUT"; videoIds: number[] }
+  /** Made for Kids videos stay out of public courses, which store viewers' questions and IPs (decided 2026-12-22). */
+  | { code: "MADE_FOR_KIDS"; videoIds: number[] }
   /** Stage 2 admits one public course per owner (#2181). */
   | { code: "OWNER_LIMIT" };
 
@@ -78,7 +82,9 @@ const READY_STATUSES = new Set(["completed"]);
  * Every condition that must hold for a course to be public (#2175 §5.2).
  * Only public, embeddable YouTube videos qualify: unlisted and private videos restrict
  * reception (Copyright Act Enforcement Order art. 7-4(1)(i)), and the free tier is
- * limited to YouTube imports. Returns all failures so the owner can fix them at once.
+ * limited to YouTube imports. Made for Kids videos are excluded too: YouTube API Services Developer
+ * Policies III.E forbid tracking on such embeds, and public course pages keep viewers' questions and IPs.
+ * Returns all failures so the owner can fix them at once.
  */
 export function videoFailures(videos: readonly PublicCourseVideoFacts[], optedOut: ReadonlySet<string>): PublicCourseFailure[] {
   const failures: PublicCourseFailure[] = [];
@@ -91,11 +97,12 @@ export function videoFailures(videos: readonly PublicCourseVideoFacts[], optedOu
   pick("NOT_YOUTUBE", video => !youtube(video));
   pick("NOT_READY", video => youtube(video) && !READY_STATUSES.has(video.status));
   pick("METADATA_UNCHECKED", video => youtube(video) && !video.youtubeMissing
-    && (video.youtubeEmbeddable === null || video.youtubePrivacyStatus === null));
+    && (video.youtubeEmbeddable === null || video.youtubePrivacyStatus === null || video.youtubeMadeForKids === null));
   pick("NOT_PUBLIC_ON_YOUTUBE", video => youtube(video)
     && (video.youtubeMissing || (video.youtubePrivacyStatus !== null && video.youtubePrivacyStatus !== "public")));
   pick("NOT_EMBEDDABLE", video => youtube(video) && !video.youtubeMissing && video.youtubeEmbeddable === false);
   pick("CHANNEL_OPTED_OUT", video => video.youtubeChannelId !== null && optedOut.has(video.youtubeChannelId));
+  pick("MADE_FOR_KIDS", video => youtube(video) && !video.youtubeMissing && video.youtubeMadeForKids === true);
   return failures;
 }
 
@@ -138,6 +145,32 @@ export function publicCoursePerOwnerLimit(value: string | undefined | null): num
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
+/**
+ * A channel verification lasts this long (#2202). YouTube API Services Developer Policies
+ * III.E.4 allow Authorized Data for at most 30 days; no token is kept to refresh it, so the
+ * owner verifies again.
+ */
+export const YOUTUBE_CHANNEL_VERIFICATION_DAYS = 30;
+
+/** Verifications at or after this instant are still valid. */
+export function youtubeChannelVerifiedSince(now: Date): string {
+  return new Date(now.getTime() - YOUTUBE_CHANNEL_VERIFICATION_DAYS * 86_400_000).toISOString();
+}
+
+/** When a verification made at `verifiedAt` stops counting. */
+export function youtubeChannelVerificationExpiresAt(verifiedAt: string): string {
+  return new Date(new Date(verifiedAt).getTime() + YOUTUBE_CHANNEL_VERIFICATION_DAYS * 86_400_000).toISOString();
+}
+
+/**
+ * YouTube video metadata fetched with the API key (channel ID, embeddable, privacy) is
+ * Non-Authorized Data: Developer Policies III.E.4 allow it for at most 30 days (#2203).
+ * The daily run refreshes rows older than the refresh age, leaving room for failed days,
+ * and clears whatever is still older than the retention age.
+ */
+export const YOUTUBE_METADATA_REFRESH_DAYS = 20;
+export const YOUTUBE_METADATA_RETENTION_DAYS = 30;
+
 /** Re-check YouTube metadata older than this before relying on it. */
 export const PUBLIC_COURSE_METADATA_MAX_AGE_DAYS = 7;
 
@@ -162,3 +195,70 @@ export function publicSlugFromAccessToken(token: string | null | undefined): str
 export const PUBLIC_COURSE_DAILY_ANSWER_CAP = 200;
 /** Provisional operator-wide daily cap on public-course answers when the env does not set one. */
 export const PUBLIC_COURSES_GLOBAL_DAILY_ANSWER_CAP = 2000;
+
+/**
+ * Quotation limits for public courses (#2196 B1; docs/operations/copyright-47-5-interpretation.md).
+ * Applied on the server to everything a public-course viewer receives: streamed chat events and
+ * redisplayed conversations. Owner courses and share links are not limited here.
+ * Length is counted in Unicode code points (`Array.from`), so a surrogate pair counts once.
+ */
+export const PUBLIC_QUOTE_MAX_CODE_POINTS = 200;
+/** Distinct cited excerpts (sources) shown for one answer on a public course. */
+export const PUBLIC_QUOTE_MAX_EXCERPTS = 5;
+/** Appended when text was cut, so the viewer can tell the quotation is partial. */
+export const PUBLIC_QUOTE_TRUNCATION_MARK = '…';
+
+/** Cuts `text` to the public limit; the mark is added only when something was removed. */
+export function truncatePublicQuote(text: string): { text: string; truncated: boolean } {
+  const points = Array.from(text);
+  if (points.length <= PUBLIC_QUOTE_MAX_CODE_POINTS) return { text, truncated: false };
+  return { text: points.slice(0, PUBLIC_QUOTE_MAX_CODE_POINTS).join('') + PUBLIC_QUOTE_TRUNCATION_MARK, truncated: true };
+}
+
+type QuotedAnswer = { segments: Array<{ text: string; sourceIds: number[] }>; sources: Array<{ id: number; title: string }> };
+
+/**
+ * Keeps the first `PUBLIC_QUOTE_MAX_EXCERPTS` sources in citation order (then source order),
+ * drops citations to the rest and truncates source titles. Answer text is not rewritten.
+ */
+export function limitPublicAnswer<T extends QuotedAnswer>(answer: T): T {
+  const order = [...answer.segments.flatMap(segment => segment.sourceIds), ...answer.sources.map(source => source.id)];
+  const kept = new Set<number>();
+  for (const id of order) if (kept.size < PUBLIC_QUOTE_MAX_EXCERPTS && answer.sources.some(source => source.id === id)) kept.add(id);
+  return {
+    ...answer,
+    segments: answer.segments.map(segment => ({ ...segment, sourceIds: segment.sourceIds.filter(id => kept.has(id)) })),
+    sources: answer.sources.filter(source => kept.has(source.id)).map(source => ({ ...source, title: truncatePublicQuote(source.title).text })),
+  };
+}
+
+type StreamEvent =
+  | { type: 'source'; source: { id: number; title: string } }
+  | { type: 'citation'; segmentIndex: number; sourceId: number }
+  | { type: 'searching'; query: string }
+  | { type: 'searchCompleted'; query: string }
+  | { type: string };
+
+/**
+ * Stateful filter for one streamed answer. Returns the event to send, or null to drop it.
+ * The first `PUBLIC_QUOTE_MAX_EXCERPTS` distinct sources seen (as a source or a citation) are kept.
+ */
+export function createPublicQuoteLimiter() {
+  const kept = new Set<number>();
+  const admit = (id: number) => {
+    if (kept.has(id)) return true;
+    if (kept.size >= PUBLIC_QUOTE_MAX_EXCERPTS) return false;
+    kept.add(id);
+    return true;
+  };
+  return <E extends StreamEvent>(event: E): E | null => {
+    if (event.type === 'source' && 'source' in event) {
+      return admit(event.source.id) ? { ...event, source: { ...event.source, title: truncatePublicQuote(event.source.title).text } } : null;
+    }
+    if (event.type === 'citation' && 'sourceId' in event) return admit(event.sourceId) ? event : null;
+    if ((event.type === 'searching' || event.type === 'searchCompleted') && 'query' in event) {
+      return { ...event, query: truncatePublicQuote(event.query).text };
+    }
+    return event;
+  };
+}

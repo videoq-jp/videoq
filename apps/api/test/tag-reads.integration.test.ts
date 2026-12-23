@@ -2,7 +2,7 @@ import { updateTag } from '../src/integrations/tags';
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTag, EMPTY_NAME_MESSAGE, getTagDetail, INVALID_COLOR_MESSAGE, listTagsPage } from "../src/repositories/tag-repository";
-import * as media from "../src/integrations/media";
+import * as media from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
 import { createUserTag, updateUserTag } from "../src/features/tags/service";
 
@@ -30,7 +30,7 @@ const databaseUrl = process.env.QUOTA_TEST_DATABASE_URL;
         description text NOT NULL DEFAULT '', file text NOT NULL DEFAULT 'videos/example.mp4',
         uploaded_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL DEFAULT 'completed',
         source_type text NOT NULL DEFAULT 'uploaded', source_url text NOT NULL DEFAULT '',
-        youtube_video_id text NOT NULL DEFAULT ''
+        youtube_video_id text NOT NULL DEFAULT '', youtube_made_for_kids boolean
       );
       CREATE TABLE video_tags (
         id bigint PRIMARY KEY, video_id bigint NOT NULL REFERENCES videos ON DELETE CASCADE,
