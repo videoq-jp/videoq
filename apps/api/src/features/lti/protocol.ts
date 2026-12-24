@@ -20,7 +20,7 @@ const MAX_JWKS_BYTES = 64 * 1024;
 /** Registered JWKS URLs are still user-influenced: check the destination and bound the body. */
 async function fetchJwks(url: string, options: { headers: Headers; method: "GET"; redirect: "follow" | "error" | "manual"; signal: AbortSignal }) {
   await assertPublicDestination(url);
-  const response = await fetch(url, { ...options, redirect: "error" });
+  const response = await fetch(url, { ...options, redirect: "manual" });
   if (!response.ok || !response.body) return response;
   const reader = response.body.getReader() as ReadableStreamDefaultReader<Uint8Array>;
   const bytes = new Uint8Array(MAX_JWKS_BYTES); let total = 0;

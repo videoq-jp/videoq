@@ -15,7 +15,7 @@ export function createClassroomOAuthTransport(fetcher: typeof fetch = (...args) 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetcher(url, { ...init, redirect: 'error', signal: controller.signal });
+      const response = await fetcher(url, { ...init, redirect: 'manual', signal: controller.signal });
       if (!response.ok) {
         await response.body?.cancel();
         throw new Error('Google OAuth endpoint failed');
