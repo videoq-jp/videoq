@@ -61,9 +61,14 @@ describe('bounded Google OAuth transport', () => {
     await rejected;
     expect(signal?.aborted).toBe(true);
   });
+  it('treats a redirect from the token endpoint as a failure without following it', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 302, headers: { Location: 'https://example.test/' } }));
+    await expect(createClassroomOAuthTransport(fetcher).exchange(options, 'code', 'verifier', redirectURI)).rejects.toThrow('Google OAuth endpoint failed');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('uses Better Auth client authentication for both grants and refuses redirects', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
-      expect(init!.redirect).toBe('error');
+      expect(init!.redirect).toBe('manual');
       const params = new URLSearchParams(init!.body as URLSearchParams);
       expect(params.get('client_id')).toBe(options.clientId);
       expect(params.get('client_secret')).toBe(options.clientSecret);
