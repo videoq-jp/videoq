@@ -558,7 +558,7 @@ def inspect_serving_audio_boundary(audio_root):
     # No engine/model/weights. Execute the actual installed unbound serving
     # method, with its real decoder and duration implementation.
     server = SimpleNamespace(
-        asr_config=SimpleNamespace(sample_rate=16000, allow_audio_chunking=False),
+        asr_config=SimpleNamespace(sample_rate=16000, allow_audio_chunking=False, audio_resample_method=None),
         max_audio_decode_duration_s=1, max_audio_decode_bytes=1024 * 1024,
     )
     cases = []
