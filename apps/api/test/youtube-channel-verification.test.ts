@@ -9,9 +9,18 @@ const CHANNEL = 'UC' + 'a'.repeat(22);
 afterEach(() => vi.restoreAllMocks());
 
 describe('YouTube channel verification (#2176)', () => {
-  it('is available only with OAuth credentials', () => {
-    expect(youtubeOAuthConfigured({})).toBe(false);
-    expect(youtubeOAuthConfigured(env)).toBe(true);
+  it('is available only with OAuth credentials', async () => {
+    expect(await youtubeOAuthConfigured({})).toBe(false);
+    expect(await youtubeOAuthConfigured(env)).toBe(true);
+  });
+
+  it('reads the credentials from Secrets Store bindings', async () => {
+    const stored = { YOUTUBE_OAUTH_CLIENT_ID: { get: async () => 'client' }, YOUTUBE_OAUTH_CLIENT_SECRET: { get: async () => 'secret' } } as Bindings;
+    expect(await youtubeOAuthConfigured(stored)).toBe(true);
+    const url = new URL(String(await youtubeAuthorizationURL(stored, 'https://videoq.jp', 'state-1', 'verifier-1')));
+    expect(url.searchParams.get('client_id')).toBe('client');
+    const missing = { ...stored, YOUTUBE_OAUTH_CLIENT_SECRET: { get: async () => { throw new Error('not found'); } } } as Bindings;
+    expect(await youtubeOAuthConfigured(missing)).toBe(false);
   });
 
   it('asks only for read-only YouTube access with PKCE and no offline access', async () => {
