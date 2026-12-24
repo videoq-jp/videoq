@@ -2341,40 +2341,8 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
-      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/"
-      ]
-    },
-    {
-      "vulnerability": "CVE-2026-111186",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
-      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/"
-      ]
-    },
-    {
-      "vulnerability": "CVE-2026-120506",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
       "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
@@ -2389,11 +2357,27 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
-      "impactStatement": "Same vulnerability as CVE-2026-111182 (GitHub advisory GHSA-8w9h-qcf8-jg86 lists it as its CVE); the scanner database now reports the GHSA identifier. This entry repeats the 2026-12-21 owner decision for that CVE with the same review time and expiry and does not extend it. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "GHSA-8w9h-qcf8-jg86 is the GitHub advisory ID of CVE-2026-111182 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-111182 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
-        "https://github.com/advisories/GHSA-8w9h-qcf8-jg86",
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/",
+        "https://github.com/advisories/GHSA-8w9h-qcf8-jg86"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-111186",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
         "https://pypi.org/project/orjson/"
       ]
@@ -2406,11 +2390,27 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
-      "impactStatement": "Same vulnerability as CVE-2026-111186 (GitHub advisory GHSA-gxwc-9pfr-x84p lists it as its CVE); the scanner database now reports the GHSA identifier. This entry repeats the 2026-12-21 owner decision for that CVE with the same review time and expiry and does not extend it. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "GHSA-gxwc-9pfr-x84p is the GitHub advisory ID of CVE-2026-111186 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-111186 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
-        "https://github.com/advisories/GHSA-gxwc-9pfr-x84p",
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/",
+        "https://github.com/advisories/GHSA-gxwc-9pfr-x84p"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-120506",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
         "https://pypi.org/project/orjson/"
       ]
@@ -2423,13 +2423,13 @@
       "status": "affected_risk_accepted",
       "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
       "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-21T14:51:27+00:00",
-      "expiresAt": "2027-01-04T14:50:27+00:00",
-      "impactStatement": "Same vulnerability as CVE-2026-120506 (GitHub advisory GHSA-x24x-6cph-g679 lists it as its CVE); the scanner database now reports the GHSA identifier. This entry repeats the 2026-12-21 owner decision for that CVE with the same review time and expiry and does not extend it. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "GHSA-x24x-6cph-g679 is the GitHub advisory ID of CVE-2026-120506 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-120506 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
       "references": [
-        "https://github.com/advisories/GHSA-x24x-6cph-g679",
         "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/"
+        "https://pypi.org/project/orjson/",
+        "https://github.com/advisories/GHSA-x24x-6cph-g679"
       ]
     }
   ],

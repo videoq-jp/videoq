@@ -340,4 +340,44 @@ and CVE-2026-98890), and all three are now REJECTED, so no affected file moved
 into the installed UAPI headers. The seven dependent reviews were renewed with
 the policy; their rows and evidence are unchanged. orjson 3.13.0 still has no
 fixed release, so its risk acceptance was renewed for 14 days, to
-`2027-01-04T14:50:27Z` (#2230).
+`2027-01-05T14:30:00Z` (#2230; renewed on 2026-12-22 because no fixed orjson release exists).
+
+## 2026-12-23 additions
+
+A grype DB update added seven High findings on the unchanged image:
+
+- `linux-libc-dev 6.8.0-147.147`: CVE-2026-146231, 146232, 146233, 146234, 146236 and 146237. Their
+  CVEProject primary records (`310ffe89`) affect only KVM implementation files and the internal
+  `virt/kvm/kvm_mm.h`. Nothing is under `include/` or UAPI. They are added to the generic
+  `kernel-headers` group, and `kernel-cve-review.json` (`additionalReview20261223`) records them.
+- `vllm 0.33.0`: CVE-2026-151508 (MRV1 speculative-decoding DoS, fixed in 0.34.0). In v0.33.0,
+  speculative decoding is enabled only by `--speculative-config` or the `--spec-*` engine arguments,
+  and no request can enable it. None of the 13 `allowedArgs` contains them, and `verifyWorkload`
+  pins every rendered vLLM container to an exact `allowedArgs` entry. Assessed as `unused-tools`
+  (`vulnerable_code_not_in_execute_path`) until the policy expiry. The upgrade is tracked in #1806.
+
+## 2026-12-24 additions
+
+The scanner database now also reports four High/Critical findings by their GitHub advisory IDs:
+
+- `orjson 3.13.0`: GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86 and GHSA-gxwc-9pfr-x84p. These are the
+  advisory IDs of CVE-2026-120506, CVE-2026-111182 and CVE-2026-111186. Each finding's `Aliases`
+  lists both IDs, and the scanner now reports both. Risk acceptances match the exact ID, so each
+  GHSA ID gets its own entry. Each entry repeats the owner decision, review time and expiry
+  (`2027-01-05T14:30:00Z`) of its CVE entry. This is not a new acceptance (#2230).
+- `transformers 5.20.2`: GHSA-p9cj-vqc4-6qf6 (CVE-2026-145808, fixed in 5.25.0). The missing
+  `force_model` check is in the `transformers serve` HTTP handlers. `verifyWorkload` pins every
+  assessed-image container to `['vllm', 'serve']` with a reviewed `allowedArgs` entry. vLLM v0.33.0
+  never imports `transformers.cli`. Assessed as `unused-tools` (`vulnerable_code_not_in_execute_path`)
+  until the policy expiry. The upgrade is tracked in #1806.
+- `ffmpeg 8.1.1` (PyNvVideoCodec and opencv_python_headless.libs): CVE-2026-154752, CVE-2026-154754 and
+  CVE-2026-154760. The findings have the same 26 locations as the existing `masked-native` ffmpeg group,
+  so they join that group. The mandatory empty, read-only masks and the actual-image runtime probe
+  (`security.maskedNative`) apply unchanged. This does not claim an upstream patch.
+- `vllm 0.33.0`: CVE-2026-145037 (GHSA-ghj5-7hx8-v4wp, fixed in 0.34.0). `POST /v1/systemone` accepts
+  `chat_template_kwargs` that skip `validate_chat_template()`, and v0.33.0 always registers the route, so the
+  vulnerable code is reachable. The chart NetworkPolicy (enabled by default, no public ingress) admits only the
+  VideoQ api/worker pods, and no VideoQ code calls that endpoint, but a compromised client pod, a disabled
+  NetworkPolicy or an exposed Service could still exploit it. It is therefore a time-limited risk acceptance
+  (`riskAcceptances`, owner decision 2026-12-25), not a `not_affected` claim, and expires on
+  `2027-01-05T14:30:00Z`. The upgrade is tracked in #1806.

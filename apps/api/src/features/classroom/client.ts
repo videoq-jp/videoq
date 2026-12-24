@@ -7,7 +7,7 @@ export async function googleJson(url: URL, accessToken: string, body?: unknown):
   if (url.origin !== apiOrigin) throw new Error('Invalid Classroom API origin');
   const response = await fetch(url, { method: body === undefined ? 'GET' : 'POST',
     headers: { Authorization: `Bearer ${accessToken}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }), redirect: 'error', signal: AbortSignal.timeout(10_000) });
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }), redirect: 'manual', signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new Error('Classroom API request was denied');
   return response.json();
 }

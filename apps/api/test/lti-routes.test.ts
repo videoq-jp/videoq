@@ -563,7 +563,7 @@ describe("Moodle course permission checks", () => {
     let allowed = ["res", "second", "other"];
     const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
       expect(url).toBe("https://lms.example/local/videoq/access.php");
-      expect(options?.redirect).toBe("error");
+      expect(options?.redirect).toBe("manual");
       expect(JSON.parse(options!.body as string)).toMatchObject({ ...proof, contextId: "ctx", resourceLinkId: "res" });
       return Response.json({ contextId: "ctx", resourceLinkId: "res", resources: allowed.map(id => ({ resourceLinkId: id, lesson: id, title: id })) });
     });

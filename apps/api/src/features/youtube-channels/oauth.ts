@@ -52,7 +52,7 @@ export async function verifiedChannelIds(env: Bindings, origin: string, code: st
   url.searchParams.set('part', 'id');
   url.searchParams.set('mine', 'true');
   url.searchParams.set('maxResults', '50');
-  const response = await fetcher(url, { headers: { Authorization: `Bearer ${tokens.accessToken}`, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(10_000) });
+  const response = await fetcher(url, { headers: { Authorization: `Bearer ${tokens.accessToken}`, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
     await response.body?.cancel();
     throw new Error('YouTube channel lookup failed');

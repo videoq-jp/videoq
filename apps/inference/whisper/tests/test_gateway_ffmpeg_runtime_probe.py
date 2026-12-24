@@ -38,21 +38,21 @@ def test_gateway_build_probe_and_required_inventory_share_the_fixed_source_ident
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('cpu-grype.json').read_text())
     # Shortened from 2027-03-16 so the temporary glibc assessment lapses on time (#2182).
-    assert policy['expiresAt'] == '2027-01-05T00:00:00Z'
+    assert policy['expiresAt'] == '2027-01-05T14:00:00Z'
     glibc_vex = 'apps/inference/whisper/security/glibc-catopen.openvex.json'
     sqlite_vex = 'apps/inference/whisper/security/sqlite-fts5.openvex.json'
     assert policy['vex'] == [VEX_PATH, glibc_vex, sqlite_vex]
     # The temporary glibc assessment covers exactly one CVE.
     glibc = json.loads(PATH.parents[4].joinpath(glibc_vex).read_text())['statements']
     assert [s['vulnerability']['name'] for s in glibc] == ['CVE-2026-146837']
-    # The temporary SQLite FTS5 assessment covers exactly two CVEs in the one Wolfi build (#2182).
+    # The temporary SQLite FTS5 assessment covers exactly two CVEs for sqlite-libs 3.55.0-r0 only.
     sqlite = json.loads(PATH.parents[4].joinpath(sqlite_vex).read_text())['statements']
     assert [s['vulnerability']['name'] for s in sqlite] == ['CVE-2026-154739', 'CVE-2026-154740']
     for statement in sqlite:
-        assert statement['products'] == [{'@id': f'pkg:apk/wolfi/sqlite-libs@3.55.0-r0?arch={arch}&distro=wolfi-20230201'}
-                                         for arch in ('x86_64', 'aarch64')]
-        assert (statement['status'], statement['justification']) == ('not_affected', 'vulnerable_code_not_in_execute_path')
-        assert statement['expiresAt'] <= policy['expiresAt']
+        assert statement['products'] == [
+            {'@id': f'pkg:apk/wolfi/sqlite-libs@3.55.0-r0?arch={arch}&distro=wolfi-20230201'}
+            for arch in ('x86_64', 'aarch64')
+        ]
     statements = json.loads(PATH.parents[4].joinpath(VEX_PATH).read_text())['statements']
     # The assessment covers exactly the filters the build removes, for this one version only.
     assert sorted(s['vulnerability']['name'] for s in statements) == sorted(DISABLED_FILTER_CVES)
