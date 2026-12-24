@@ -28,7 +28,7 @@ PATCHED_AV_URL = ('https://github.com/videoq-jp/videoq/releases/download/'
 
 
 def validate_manifest(manifest):
-    if manifest.get('schemaVersion') != 1 or manifest.get('platform') != 'linux/amd64' or manifest.get('python') != '3.12':
+    if manifest.get('schemaVersion') != 1 or manifest.get('platform') != 'linux/amd64' or manifest.get('python') != '3.14':
         raise ValueError('Unsupported wheel manifest')
     if not re.fullmatch(r'vllm/vllm-openai@sha256:[a-f0-9]{64}', manifest.get('image', '')):
         raise ValueError('An exact upstream vLLM image is required')

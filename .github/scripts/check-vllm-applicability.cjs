@@ -6,7 +6,7 @@ const {join} = require('node:path');
 const checksum = value => createHash('sha256').update(value).digest('hex');
 
 const nativeMasks = Object.freeze(['PyNvVideoCodec', 'opencv_python_headless.libs', 'mooncake', 'torchcodec']
-  .map(name => '/usr/local/lib/python3.12/dist-packages/' + name));
+  .map(name => '/usr/local/lib/python3.14/dist-packages/' + name));
 function verifyWorkload(documents, policy) {
   assert.deepEqual(policy.maskedNativeDirectories, nativeMasks, 'All four exact production native masks are required');
   let servers = 0;
@@ -248,7 +248,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
   assert.equal(actual.pipVendor.sha256, policy.pipVendorBomSha256);
   for (const [name, version] of Object.entries(policy.runtimePython)) {
     assert.equal(actual.python[name].version, version);
-    assert.ok(actual.python[name].modulePath.startsWith('/usr/local/lib/python3.12/dist-packages/'));
+    assert.ok(actual.python[name].modulePath.startsWith('/usr/local/lib/python3.14/dist-packages/'));
     assert.ok(!actual.python[name].modulePath.includes('/pip/_vendor/'));
   }
   assert.equal(profiles.length, 10, 'Review all five NVIDIA profiles before and after offline provisioning');
