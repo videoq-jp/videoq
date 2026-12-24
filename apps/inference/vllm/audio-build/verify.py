@@ -98,8 +98,10 @@ def inspect(serving=False):
     source = json.loads((ROOT / 'source-lock.json').read_text())
     if sha(ROOT / 'source-lock.json') != data['sourceLockSha256']:
         raise ValueError('Candidate source lock/provenance mismatch')
-    if sys.version_info[:2] != (3, 12) or av.__version__ != '19.0.2':
-        raise ValueError('Candidate must preserve Python3.12/PyAV19.0.2 contract')
+    # The abi3 wheel is built and smoked on CPython 3.12 and served by the
+    # upstream vLLM v0.35.0 image on CPython 3.14.
+    if sys.version_info[:2] != ((3, 14) if serving else (3, 12)) or av.__version__ != '19.0.2':
+        raise ValueError('Candidate must preserve the Python 3.12 build / 3.14 serving and PyAV 19.0.2 contract')
     site = Path(av.__file__).resolve().parent.parent
     members = verify_members(site, data['wheel']['members'])
     def library(stem):
@@ -162,7 +164,7 @@ def inspect(serving=False):
         verify_serving_guard(sitecustomize.__file__)
         from types import SimpleNamespace
         from vllm.entrypoints.speech_to_text.base.serving import SpeechToTextBaseServing
-        server = SimpleNamespace(asr_config=SimpleNamespace(sample_rate=16000, allow_audio_chunking=False),
+        server = SimpleNamespace(asr_config=SimpleNamespace(sample_rate=16000, allow_audio_chunking=False, audio_resample_method=None),
                                  max_audio_decode_duration_s=180, max_audio_decode_bytes=128 * 1024 * 1024)
         for name, raw in fixtures:
             chunks, duration = SpeechToTextBaseServing._decode_and_chunk_speech(server, raw)

@@ -300,11 +300,11 @@
     }
   ],
   "servingSources": {
-    "vllm/multimodal/audio.py": "5a3f5c492e5ec6f9c213d0c2898b83573e39179a8cb8b6c9b920347e55ebf476",
-    "vllm/multimodal/media/audio.py": "cd88790d50e7feac9b94b89721cbf58e16dcf569020e4b08fa91da0efd6474e6",
-    "vllm/entrypoints/speech_to_text/base/serving.py": "ea060ce1e3612ea056e1d6a3ef7bbd6291632290f10d48760520e9df22eb9299",
-    "vllm/entrypoints/speech_to_text/transcription/protocol.py": "354579ac9a05b28760f3c5401c367994bf9e84daf9ca833aa383f178efdcbe70",
-    "vllm/entrypoints/speech_to_text/transcription/api_router.py": "a9da965953b4dc1e4e9f40b27c89b2683db0f300a748fbabf84bb278dfe6ec0f",
-    "vllm/entrypoints/speech_to_text/base/utils.py": "ab18a6bdf91d92bd87b86f9df90c8b81ed660b831416db41f3d8c2e80e2096e9"
+    "vllm/multimodal/audio.py": "a2809624fe6155e39388b55c43c8814bdebc71cb7ece054abf3fc438507e2cf4",
+    "vllm/multimodal/media/audio.py": "59dd5e190ddec45da06bcd1e245dbf7e8332460317e6fb3fe8bc660cc2aee5f4",
+    "vllm/entrypoints/speech_to_text/base/serving.py": "183062bae2344a34507d9fa718e42e06e1c9429b4615e4cea07adf5e89647c76",
+    "vllm/entrypoints/speech_to_text/transcription/protocol.py": "2360916b02ac624f4ce64fb4f58122fabe85a69f2dbe084efa299da542f9582a",
+    "vllm/entrypoints/speech_to_text/transcription/api_router.py": "33f23e1923fd6413ea4572ea0a3b524d9834b812757d0bf1200e0370b6f37d13",
+    "vllm/entrypoints/speech_to_text/base/utils.py": "d325dd8064bdd16aeab1f0f901f1667283740c8668675f466763c09401765396"
   }
 }
