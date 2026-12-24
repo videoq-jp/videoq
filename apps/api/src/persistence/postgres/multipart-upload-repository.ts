@@ -6,7 +6,7 @@ import { videos } from "../../db/schema";
 import {
   abortR2MultipartUpload, completeR2MultipartUpload, createR2MultipartUpload,
   getR2ObjectSize, presignR2UploadPart,
-} from "../../integrations/media";
+} from "../../lib/media";
 import { buildJobMessage, JOB_TRANSCRIBE_VIDEO } from "../../lib/job-message";
 import { parseReservedBytesFromFileKey } from "../../domain/media/upload";
 import type { Bindings } from "../../types/bindings";

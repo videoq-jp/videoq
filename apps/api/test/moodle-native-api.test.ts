@@ -14,7 +14,7 @@ import { getCourseWithMembers } from "../src/repositories/chat-repository";
 import { getVideoEvidence } from "../src/repositories/video-evidence-repository";
 import { manageLtiMaterial } from "../src/features/lti/material-management";
 import { classroomPlaybackVideo } from '../src/features/classroom/repository';
-import { resolveFileUrl } from '../src/integrations/media';
+import { resolveFileUrl } from '../src/lib/media';
 import { createMemoryRateLimitBackend, setRateLimitBackendForTests } from "../src/lib/rate-limit";
 
 const keyState = vi.hoisted(() => ({ keys: undefined as JWTVerifyGetKey | undefined }));
@@ -26,8 +26,8 @@ vi.mock("../src/features/lms/native-session", () => ({ ensureNativeSession: vi.f
 vi.mock('../src/features/classroom/repository', async original => ({
   ...await original<typeof import('../src/features/classroom/repository')>(), classroomPlaybackVideo: vi.fn(),
 }));
-vi.mock('../src/integrations/media', async original => ({
-  ...await original<typeof import('../src/integrations/media')>(), resolveFileUrl: vi.fn(),
+vi.mock('../src/lib/media', async original => ({
+  ...await original<typeof import('../src/lib/media')>(), resolveFileUrl: vi.fn(),
 }));
 vi.mock("../src/features/lti/material-management", async original => ({
   ...await original<typeof import("../src/features/lti/material-management")>(), manageLtiMaterial: vi.fn(),

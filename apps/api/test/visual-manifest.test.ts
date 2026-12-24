@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { readVisualManifest, visualChunkKey } from "../src/lib/visual-manifest";
 import { readFocusFrames } from "../src/lib/focus-frames";
-import { readMediaBytes, readMediaRange } from "../src/integrations/media";
+import { readMediaBytes, readMediaRange } from "../src/lib/media";
 import type { Bindings } from "../src/types/bindings";
-vi.mock("../src/integrations/media",()=>({readMediaBytes:vi.fn(),readMediaRange:vi.fn()}));
+vi.mock("../src/lib/media",()=>({readMediaBytes:vi.fn(),readMediaRange:vi.fn()}));
 const env = {} as Bindings;
 const runId = crypto.randomUUID();
 const version = crypto.randomUUID();

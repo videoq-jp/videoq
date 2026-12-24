@@ -15,7 +15,7 @@ import type { Bindings } from "../src/types/bindings";
 const fixture = vi.hoisted(() => ({
   id: 1, title: "", transcript: "", coarse: new Uint8Array(), dense: new Uint8Array(),
 }));
-vi.mock("../src/integrations/media", () => ({
+vi.mock("../src/lib/media", () => ({
   readMediaBytes: async () => fixture.coarse,
   readMediaRange: async (_env: Bindings, _key: string, offset: number, length: number) => ({
     bytes: fixture.dense.slice(offset, offset + length), etag: '"fixture"', size: fixture.dense.length,
