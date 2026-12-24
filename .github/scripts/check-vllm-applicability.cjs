@@ -75,13 +75,14 @@ function verifyAdditionalReviewTime(evidence, policy, now) {
 }
 
 function verifyKernelReview(policy, files, additional = false, now = new Date()) {
-  assert.ok([false, true, 'latest', 'restoration', 'release', 'followup'].includes(additional), 'Unknown kernel review');
+  assert.ok([false, true, 'latest', 'restoration', 'release', 'followup', 'yearend'].includes(additional), 'Unknown kernel review');
+  const yearend = additional === 'yearend';
   const followup = additional === 'followup';
   const release = additional === 'release';
   const latest = additional === 'latest';
   const restoration = additional === 'restoration';
-  const reference = followup ? policy.followupKernelAffectedFileReview : release ? policy.releaseKernelAffectedFileReview : restoration ? policy.restorationKernelAffectedFileReview : latest ? policy.latestKernelAffectedFileReview : additional ? policy.additionalKernelAffectedFileReview : policy.kernelAffectedFileReview;
-  assert.equal(reference.file, followup ? 'kernel-20261209-review.json' : release ? 'kernel-20261205-review.json' : restoration ? 'kernel-20261203-review.json' : latest ? 'kernel-20261202-review.json' : additional ? 'kernel-20261127-additional-review.json' : 'kernel-20261126-review.json');
+  const reference = yearend ? policy.yearendKernelAffectedFileReview : followup ? policy.followupKernelAffectedFileReview : release ? policy.releaseKernelAffectedFileReview : restoration ? policy.restorationKernelAffectedFileReview : latest ? policy.latestKernelAffectedFileReview : additional ? policy.additionalKernelAffectedFileReview : policy.kernelAffectedFileReview;
+  assert.equal(reference.file, yearend ? 'kernel-20261224-review.json' : followup ? 'kernel-20261209-review.json' : release ? 'kernel-20261205-review.json' : restoration ? 'kernel-20261203-review.json' : latest ? 'kernel-20261202-review.json' : additional ? 'kernel-20261127-additional-review.json' : 'kernel-20261126-review.json');
   const bytes = readFileSync(join(__dirname, '../../apps/inference/vllm/security', reference.file));
   assert.equal(checksum(bytes), reference.sha256);
   const evidence = JSON.parse(bytes);
@@ -89,7 +90,7 @@ function verifyKernelReview(policy, files, additional = false, now = new Date())
   assert.equal(evidence.image, policy.image);
   assert.equal(evidence.inventorySha256, policy.kernelHeaderInventorySha256);
   assert.equal(evidence.rows.length, reference.count);
-  assert.equal(reference.count, followup ? 13 : release ? 42 : restoration ? 153 : latest ? 2 : additional ? 34 : 75);
+  assert.equal(reference.count, yearend ? 6 : followup ? 13 : release ? 42 : restoration ? 153 : latest ? 2 : additional ? 34 : 75);
   assert.equal(new Set(evidence.rows.map(row => row.cve)).size, reference.count);
   assert.deepEqual(files, [...evidence.inventoryFiles].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const paths = new Set(files.map(file => file.path));
@@ -152,12 +153,13 @@ function verifyInternalHeaderProof(row, path, files) {
 const maskedFfmpegCves = Object.freeze(['135736', '135742', '135743', '135739', '135722', '135725', '135734', '135740', '135737', '135738', '135723'].map(id => 'CVE-2026-' + id));
 const additionalMaskedFfmpegCves = Object.freeze(['CVE-2026-135706', 'CVE-2026-135709']);
 const latestMaskedFfmpegCves = Object.freeze(['CVE-2026-137907']);
+const yearendMaskedFfmpegCves = Object.freeze(['CVE-2026-154752', 'CVE-2026-154754', 'CVE-2026-154760']);
 function verifyMaskedFfmpegReview(policy, report, native, runtime, review = 'original', now = new Date()) {
-  assert.ok(['original', 'additional', 'latest'].includes(review));
-  const latest = review === 'latest', additional = review !== 'original';
-  const reference = latest ? policy.latestMaskedFfmpegReview : additional ? policy.additionalMaskedFfmpegReview : policy.maskedFfmpegReview;
-  const reviewedCves = latest ? latestMaskedFfmpegCves : additional ? additionalMaskedFfmpegCves : maskedFfmpegCves;
-  assert.equal(reference?.file, latest ? 'masked-ffmpeg-20261128-review.json' : additional ? 'masked-ffmpeg-20261127-additional-review.json' : 'masked-ffmpeg-20261126-review.json');
+  assert.ok(['original', 'additional', 'latest', 'yearend'].includes(review));
+  const yearend = review === 'yearend', latest = review === 'latest', additional = review !== 'original';
+  const reference = yearend ? policy.yearendMaskedFfmpegReview : latest ? policy.latestMaskedFfmpegReview : additional ? policy.additionalMaskedFfmpegReview : policy.maskedFfmpegReview;
+  const reviewedCves = yearend ? yearendMaskedFfmpegCves : latest ? latestMaskedFfmpegCves : additional ? additionalMaskedFfmpegCves : maskedFfmpegCves;
+  assert.equal(reference?.file, yearend ? 'masked-ffmpeg-20261224-review.json' : latest ? 'masked-ffmpeg-20261128-review.json' : additional ? 'masked-ffmpeg-20261127-additional-review.json' : 'masked-ffmpeg-20261126-review.json');
   assert.equal(reference.count, reviewedCves.length);
   const bytes = readFileSync(join(__dirname, '../../apps/inference/vllm/security', reference.file));
   assert.equal(checksum(bytes), reference.sha256);
@@ -204,8 +206,8 @@ function verifyMaskedFfmpegReview(policy, report, native, runtime, review = 'ori
     const record = JSON.parse(row.primaryRecord);
     assert.equal(record.cveMetadata.cveId, row.cve);
     assert.equal(record.cveMetadata.state, 'PUBLISHED');
-    const source = latest ? 'f95ca95c64cd380387c0707726cff2971bbc7c3f' : additional ? 'b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc' : '7e4de3c1bcb5d5a1818ac5b96c2cf5370cad98b8';
-    assert.equal(row.primaryUrl, `https://raw.githubusercontent.com/CVEProject/cvelistV5/${source}/cves/2026/${latest ? '137xxx' : '135xxx'}/${row.cve}.json`);
+    const source = yearend ? 'a0af21702becc80daae4ec59602fc2d2ceee2e98' : latest ? 'f95ca95c64cd380387c0707726cff2971bbc7c3f' : additional ? 'b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc' : '7e4de3c1bcb5d5a1818ac5b96c2cf5370cad98b8';
+    assert.equal(row.primaryUrl, `https://raw.githubusercontent.com/CVEProject/cvelistV5/${source}/cves/2026/${yearend ? '154xxx' : latest ? '137xxx' : '135xxx'}/${row.cve}.json`);
     assert.equal(row.locations.length, 26);
     assert.deepEqual([...row.locations].sort(), [...denial.absoluteLoadsDenied].sort());
     assert.ok(row.locations.every(path => nativeMasks.slice(0, 2).some(mask => path.startsWith(mask + '/'))));
@@ -252,7 +254,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
   assert.equal(profiles.length, 10, 'Review all five NVIDIA profiles before and after offline provisioning');
   profiles.forEach(documents => verifyWorkload(documents, policy));
   const accepted = [], riskAccepted = [], blocking = [];
-  let maskedFfmpegRows, additionalMaskedFfmpegRows, latestMaskedFfmpegRows, latestKernelRows, restorationKernelRows, releaseKernelRows, followupKernelRows;
+  let maskedFfmpegRows, additionalMaskedFfmpegRows, latestMaskedFfmpegRows, yearendMaskedFfmpegRows, latestKernelRows, restorationKernelRows, releaseKernelRows, followupKernelRows, yearendKernelRows;
   for (const result of report.Results) {
     assert.ok(!result.ModifiedFindings?.length && !result.ExperimentalModifiedFindings?.length, 'Use unsuppressed raw findings');
     for (const finding of result.Vulnerabilities || []) {
@@ -263,7 +265,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
       if (group) {
         assert.equal(group.status, 'not_affected');
         assert.ok(group.impactStatement && group.references.length);
-        assert.ok(['kernel-headers', 'unused-tools', 'openssl-unused-protocol', 'pip-vendor', 'runtime-overlay', 'masked-native', 'kernel-headers-exact-files'].includes(group.origin));
+        assert.ok(['kernel-headers', 'unused-tools', 'openssl-unused-protocol', 'pip-vendor', 'runtime-overlay', 'masked-native', 'kernel-headers-exact-files', 'disabled-engine-feature'].includes(group.origin));
       }
       if (group?.origin === 'kernel-headers-exact-files') {
         let row = kernelRows.find(row => row.cve === finding.VulnerabilityID);
@@ -296,16 +298,30 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
             previous.length + followupKernelRows.length, 'Kernel reviews cannot overlap');
           row = followupKernelRows.find(row => row.cve === finding.VulnerabilityID);
         }
+        if (!row && policy.yearendKernelAffectedFileReview) {
+          yearendKernelRows ||= verifyKernelReview(policy, files, 'yearend', now);
+          latestKernelRows ||= policy.latestKernelAffectedFileReview ? verifyKernelReview(policy, files, 'latest', now) : undefined;
+          restorationKernelRows ||= policy.restorationKernelAffectedFileReview ? verifyKernelReview(policy, files, 'restoration', now) : undefined;
+          releaseKernelRows ||= policy.releaseKernelAffectedFileReview ? verifyKernelReview(policy, files, 'release', now) : undefined;
+          followupKernelRows ||= policy.followupKernelAffectedFileReview ? verifyKernelReview(policy, files, 'followup', now) : undefined;
+          const previous = [...kernelRows, ...(latestKernelRows || []), ...(restorationKernelRows || []), ...(releaseKernelRows || []), ...(followupKernelRows || [])];
+          assert.equal(new Set([...previous, ...yearendKernelRows].map(row => row.cve)).size,
+            previous.length + yearendKernelRows.length, 'Kernel reviews cannot overlap');
+          row = yearendKernelRows.find(row => row.cve === finding.VulnerabilityID);
+        }
         assert.ok(row, 'Exact primary CVE evidence required; aliases cannot extend this review');
         assert.equal(finding.PkgName, row.package);
         assert.equal(finding.InstalledVersion, row.version);
         assert.equal(finding.PkgIdentifier.PURL, row.normalizedPurl);
         assert.deepEqual([...finding.Locations].sort(), row.locations);
       }
+      const yearendMasked = yearendMaskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id));
       const latestMasked = latestMaskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id));
       const additionalMasked = additionalMaskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id));
-      if (group && (latestMasked || additionalMasked || maskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id)))) {
-        const rows = latestMasked
+      if (group && (yearendMasked || latestMasked || additionalMasked || maskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id)))) {
+        const rows = yearendMasked
+          ? yearendMaskedFfmpegRows ||= verifyMaskedFfmpegReview(policy, report, native, runtime, 'yearend', now)
+          : latestMasked
           ? latestMaskedFfmpegRows ||= verifyMaskedFfmpegReview(policy, report, native, runtime, 'latest', now)
           : additionalMasked
           ? additionalMaskedFfmpegRows ||= verifyMaskedFfmpegReview(policy, report, native, runtime, 'additional', now)
@@ -323,6 +339,14 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
         assert.deepEqual(runtime.checks['security.maskedNative'].details, policy.maskedNativeDirectories);
         assert.deepEqual([...finding.Locations].sort(), [...group.packages[finding.PkgName].locations].sort());
         assert.ok(finding.Locations.length && finding.Locations.every(path => policy.maskedNativeDirectories.some(directory => path.startsWith(directory + '/'))));
+      }
+      if (group?.origin === 'disabled-engine-feature') {
+        // The vulnerable engine path is reachable only through the listed
+        // arguments. verifyWorkload already pins every rendered command to
+        // allowedArgs, so none of them may enable that feature.
+        assert.ok(group.disabledArgs?.length && group.disabledArgs.every(arg => /^--[a-z0-9-]+$/.test(arg)));
+        assert.ok(policy.allowedArgs.every(args => args.every(arg => !group.disabledArgs.some(disabled => arg === disabled || arg.startsWith(disabled + '=')))),
+          'A reviewed command enables the vulnerable engine feature');
       }
       if (group?.origin === 'pip-vendor') {
         const packages = (result.Packages || []).filter(p => p.Identifier?.PURL === finding.PkgIdentifier.PURL);

@@ -2440,6 +2440,136 @@
         "https://github.com/CVEProject/cvelistV5/blob/43c0f5c12b80fbeaea7f6504557bf899daa488ba/cves/2026/136xxx/CVE-2026-136270.json",
         "https://github.com/videoq-jp/videoq/issues/1806"
       ]
+    },
+    {
+      "type": "ubuntu",
+      "origin": "kernel-headers-exact-files",
+      "status": "not_affected",
+      "impactStatement": "Exact 2026-12-24 CVE primary records identify KVM kernel implementation files absent from the verified user-space header-only package. This does not assess the host kernel. Each identity, location and primary record is checked against kernel-20261224-review.json; raw findings remain retained.",
+      "references": [
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/146xxx/CVE-2026-146231.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/146xxx/CVE-2026-146232.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/146xxx/CVE-2026-146233.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/146xxx/CVE-2026-146234.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/146xxx/CVE-2026-146236.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/146xxx/CVE-2026-146237.json"
+      ],
+      "vulnerabilities": [
+        "CVE-2026-146231",
+        "CVE-2026-146232",
+        "CVE-2026-146233",
+        "CVE-2026-146234",
+        "CVE-2026-146236",
+        "CVE-2026-146237"
+      ],
+      "packages": {
+        "linux-libc-dev": {
+          "version": "6.8.0-147.147",
+          "purl": "pkg:deb/ubuntu/linux-libc-dev@6.8.0-147.147?arch=amd64&distro=ubuntu-24.04"
+        }
+      }
+    },
+    {
+      "type": "binary",
+      "origin": "masked-native",
+      "status": "not_affected",
+      "vulnerabilities": [
+        "CVE-2026-154752",
+        "CVE-2026-154754",
+        "CVE-2026-154760"
+      ],
+      "packages": {
+        "ffmpeg": {
+          "version": "8.1.1",
+          "purl": "pkg:generic/ffmpeg@8.1.1",
+          "locations": [
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.62",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.62.28.101",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so.62",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so.62.3.101",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.11",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.11.14.101",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.62",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.62.12.101",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.60",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.60.26.101",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so.6",
+            "/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so.6.3.101",
+            "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavcodec-c4204469.so.62.28.101",
+            "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavformat-4762a711.so.62.12.101",
+            "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavutil-befbbc48.so.60.26.101",
+            "/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libswresample-2dfded3b.so.6.3.101"
+          ]
+        }
+      },
+      "impactStatement": "FFmpeg 8.1.1 copies bundled with PyNvVideoCodec/OpenCV sit under directories masked by verified empty read-only mounts; the native workflow proves absolute loads of all 26 paths are refused and that serving loads only the hash-pinned FFmpeg 9.1 audio wheel. The ASF demuxer (CVE-2026-154752), D3D12 AV1 hwaccel (CVE-2026-154754) and HLS muxer (CVE-2026-154760) code in these copies is therefore not loaded. Exact identities, locations and primary records are checked against masked-ffmpeg-20261224-review.json; raw findings remain retained.",
+      "references": [
+        "apps/inference/vllm/security/masked-ffmpeg-20261224-review.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/154xxx/CVE-2026-154752.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/154xxx/CVE-2026-154754.json",
+        "https://raw.githubusercontent.com/CVEProject/cvelistV5/a0af21702becc80daae4ec59602fc2d2ceee2e98/cves/2026/154xxx/CVE-2026-154760.json"
+      ],
+      "exactFindingReview": [
+        "CVE-2026-154752",
+        "CVE-2026-154754",
+        "CVE-2026-154760"
+      ]
+    },
+    {
+      "type": "python-pkg",
+      "origin": "disabled-engine-feature",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "vulnerabilities": [
+        "CVE-2026-151508"
+      ],
+      "packages": {
+        "vllm": {
+          "version": "0.33.0",
+          "purl": "pkg:pypi/vllm@0.33.0"
+        }
+      },
+      "disabledArgs": [
+        "--speculative-config"
+      ],
+      "impactStatement": "CVE-2026-151508 (GHSA-55m4-88pw-2875) is a Model Runner V1 crash when grammar-rejected speculative draft tokens are padded with -1. It requires structured speculative decoding, which vLLM enables only with --speculative-config. No reviewed command in allowedArgs passes that argument, and every rendered workload is pinned to allowedArgs, so no draft tokens are produced. Checked against the upstream advisory on 2026-12-24. Replace with the vLLM 0.34.0+ image update (#1806).",
+      "references": [
+        "https://github.com/vllm-project/vllm/security/advisories/GHSA-55m4-88pw-2875",
+        "https://github.com/advisories/GHSA-jmwm-4rp3-4jq2",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-151508"
+      ]
+    },
+    {
+      "type": "python-pkg",
+      "origin": "unused-tools",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "vulnerabilities": [
+        "GHSA-p9cj-vqc4-6qf6",
+        "CVE-2026-145808"
+      ],
+      "packages": {
+        "transformers": {
+          "version": "5.20.2",
+          "purl": "pkg:pypi/transformers@5.20.2"
+        }
+      },
+      "impactStatement": "GHSA-p9cj-vqc4-6qf6 (CVE-2026-145808) is a model-pin bypass in the /load_model and /v1/audio/transcriptions handlers of the `transformers serve` command (transformers/cli/serving). Every reviewed workload runs the fixed command `vllm serve` with allowedArgs, so the transformers serving CLI and its HTTP handlers never start; vLLM uses transformers only as a model/tokenizer library. Checked against the GitHub advisory on 2026-12-24. Replace with the vLLM 0.34.0+ image update (#1806), which ships transformers 5.25.0 or later only if verified.",
+      "references": [
+        "https://github.com/advisories/GHSA-p9cj-vqc4-6qf6",
+        "https://github.com/huggingface/transformers/blob/v5.24.1/src/transformers/cli/serving/server.py#L126-L137",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-145808"
+      ]
     }
   ],
   "runtimeEnv": {
@@ -3423,6 +3553,67 @@
         "https://github.com/videoq-jp/videoq/issues/2230",
         "https://pypi.org/project/orjson/"
       ]
+    },
+    {
+      "vulnerability": "GHSA-8w9h-qcf8-jg86",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "impactStatement": "Same vulnerability as CVE-2026-111182 (GitHub advisory GHSA-8w9h-qcf8-jg86 lists it as its CVE); the scanner database now reports the GHSA identifier. This entry repeats the 2026-12-21 owner decision for that CVE with the same review time and expiry and does not extend it. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/advisories/GHSA-8w9h-qcf8-jg86",
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-gxwc-9pfr-x84p",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "impactStatement": "Same vulnerability as CVE-2026-111186 (GitHub advisory GHSA-gxwc-9pfr-x84p lists it as its CVE); the scanner database now reports the GHSA identifier. This entry repeats the 2026-12-21 owner decision for that CVE with the same review time and expiry and does not extend it. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/advisories/GHSA-gxwc-9pfr-x84p",
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-x24x-6cph-g679",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-21T14:51:27+00:00",
+      "expiresAt": "2027-01-04T14:50:27+00:00",
+      "impactStatement": "Same vulnerability as CVE-2026-120506 (GitHub advisory GHSA-x24x-6cph-g679 lists it as its CVE); the scanner database now reports the GHSA identifier. This entry repeats the 2026-12-21 owner decision for that CVE with the same review time and expiry and does not extend it. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/advisories/GHSA-x24x-6cph-g679",
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/"
+      ]
     }
-  ]
+  ],
+  "yearendKernelAffectedFileReview": {
+    "file": "kernel-20261224-review.json",
+    "sha256": "4d0f1029803d83dc20fb19b5495270931de47f82dd2e7aa834b6cc07bc9cea82",
+    "count": 6
+  },
+  "yearendMaskedFfmpegReview": {
+    "file": "masked-ffmpeg-20261224-review.json",
+    "sha256": "49c62b7fee638349ef5d5d5a464ecef79a1a73672c22e1e38ba3c14fe8896357",
+    "count": 3
+  }
 }

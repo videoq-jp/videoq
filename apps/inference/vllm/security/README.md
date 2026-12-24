@@ -1,3 +1,25 @@
+## 2026-12-24 year-end findings (On-prem Release run 51601153991)
+
+The run stopped on 15 unassessed upstream vLLM findings in the unchanged
+image (artifact 17775635430, same runtime `61ad5170…` and native `3b57e025…`
+evidence as the existing reviews). Policy-wide `reviewedAt`/`expiresAt` are
+unchanged; nothing is waived by extending a date.
+
+| Finding | Result |
+|---|---|
+| linux-libc-dev CVE-2026-146231, 146232, 146233, 146234, 146236, 146237 | `kernel-20261224-review.json`: exact CVEProject `a0af2170` records name only KVM implementation files (`arch/*/kvm`, `virt/kvm`), absent from the header-only package |
+| FFmpeg 8.1.1 CVE-2026-154752, 154754, 154760 | `masked-ffmpeg-20261224-review.json`: same 26 physically masked PyNvVideoCodec/OpenCV paths and runtime proof as the November reviews |
+| vllm CVE-2026-151508 | New `disabled-engine-feature` origin: requires speculative decoding; the evaluator rejects any reviewed command containing `--speculative-config` |
+| transformers GHSA-p9cj-vqc4-6qf6 | `unused-tools`: only the `transformers serve` CLI handlers are affected; workloads are pinned to `vllm serve` |
+| orjson GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p | The scanner now reports the GHSA identifiers of the already risk-accepted CVE-2026-120506, 111182 and 111186. Exact GHSA entries repeat the 2026-12-21 owner decision with the same expiry (#2230) |
+| **vllm CVE-2026-145037** | **Not assessed; still blocking.** `/v1/systemone` is registered unconditionally and affects Qwen3-family models, which the hermes profiles serve. It is reachable by the VideoQ API/worker pods allowed by the NetworkPolicy. Only the vLLM 0.34.0+ image update (#1806) or an explicit owner decision removes it |
+
+Upgrading is not done here: vLLM v0.35.0 (`sha256:2bc6605f…` amd64, released
+2026-12-08) and v0.34.0 exist, but the image change needs the GPU
+qualification tracked in #1806. Local replay of the run's raw scan with ten
+freshly rendered profiles: 1,493 assessed, 6 risk-accepted, 1 unassessed
+(CVE-2026-145037).
+
 ## 2026-12-09 renewal
 
 The applicability window was renewed to `2026-12-30T04:54:46Z` after re-checking a

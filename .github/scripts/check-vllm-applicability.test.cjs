@@ -693,3 +693,86 @@ test('risk acceptance is bounded to 14 days, the policy expiry, reviewed package
   Object.assign(f.policy.riskAcceptances[0], {package: 'urllib3', purl: 'pkg:pypi/urllib3@3.13.0'});
   assert.throws(() => run(f), /limited to reviewed packages/);
 });
+
+// 2026-12-24 year-end reviews (run 51601153991, artifact 17775635430).
+const yearendNow = new Date('2026-12-25T00:00:00Z');
+function yearendKernelFixture() {
+  const f = additionalFindingFixture();
+  const review = require('../../apps/inference/vllm/security/kernel-20261224-review.json');
+  f.report.Results = [{Type: 'ubuntu', Vulnerabilities: review.rows.map(row => ({Severity: 'HIGH',
+    VulnerabilityID: row.cve, PkgName: row.package, InstalledVersion: row.version,
+    PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
+  return f;
+}
+const runYearend = f => assess(f.report, f.policy, f.native, f.profiles, yearendNow, f.runtime);
+test('6 year-end KVM findings require exact primary records and unchanged header-only inventory', () => {
+  const result = runYearend(yearendKernelFixture());
+  assert.equal(result.accepted.length, 6);
+  assert.equal(result.blocking.length, 0);
+});
+test('year-end kernel review rejects absent evidence, changed files, identity, locations and early use', () => {
+  for (const mutate of [
+    f => delete f.policy.yearendKernelAffectedFileReview,
+    f => f.policy.yearendKernelAffectedFileReview.sha256 = '0'.repeat(64),
+    f => f.policy.yearendKernelAffectedFileReview.count = 7,
+    f => f.native.inventory.kernelHeaders.files[0].sha256 = '0'.repeat(64),
+    f => f.report.Results[0].Vulnerabilities[0].Locations.push('/tmp/unreviewed'),
+  ]) { const f = yearendKernelFixture(); mutate(f); assert.throws(() => runYearend(f)); }
+  assert.throws(() => assess(...(f => [f.report, f.policy, f.native, f.profiles, new Date('2026-12-23T00:00:00Z'), f.runtime])(yearendKernelFixture())));
+  for (const mutate of [
+    f => f.report.Results[0].Vulnerabilities[0].VulnerabilityID = 'CVE-unreviewed',
+    f => f.report.Results[0].Vulnerabilities[0].PkgIdentifier.PURL += '&changed=true',
+  ]) { const f = yearendKernelFixture(); mutate(f); assert.equal(runYearend(f).blocking.length, 1); }
+});
+test('year-end masked FFmpeg review is limited to the exact masked image tuples and current runtime proof', () => {
+  const evidence = require('../../apps/inference/vllm/security/masked-ffmpeg-20261224-review.json');
+  const make = () => {
+    const f = exactMaskedFixture(false);
+    f.runtime.checks = structuredClone(evidence.requiredRuntimeChecks);
+    f.native.inventory = structuredClone(evidence.nativeInventory);
+    f.report.Results = [{ Type: 'binary', Vulnerabilities: evidence.rows.map(row => ({
+      Severity: 'HIGH', PkgName: row.package, InstalledVersion: row.version, VulnerabilityID: row.cve,
+      PkgIdentifier: { PURL: row.purl }, Locations: [...row.locations],
+    })) }];
+    return f;
+  };
+  const run = f => assess(f.report, f.policy, f.native, f.profiles, yearendNow, f.runtime);
+  assert.equal(run(make()).accepted.length, 3);
+  assert.equal(evidence.workflowRunId, 51601153991);
+  assert.equal(evidence.rawImageIgnoredMatches, 0);
+  for (const mutate of [
+    f => delete f.policy.yearendMaskedFfmpegReview,
+    f => f.policy.yearendMaskedFfmpegReview.sha256 = '0'.repeat(64),
+    f => f.runtime.checks['security.maskedNativeDenial'].details.absoluteLoadsDenied.pop(),
+    f => f.report.Results[0].Vulnerabilities[0].Locations.push('/unmasked/libavformat.so'),
+  ]) { const f = make(); mutate(f); assert.throws(() => run(f)); }
+  for (const mutate of [v => v.VulnerabilityID = 'CVE-unreviewed', v => v.InstalledVersion = '8.1.2']) {
+    const f = make(); mutate(f.report.Results[0].Vulnerabilities[0]); assert.equal(run(f).blocking.length, 1);
+  }
+});
+test('a disabled engine feature is accepted only while no reviewed command enables it', () => {
+  const make = () => {
+    const f = additionalFindingFixture();
+    f.report.Results = [{Type: 'python-pkg', Vulnerabilities: [{Severity: 'HIGH', VulnerabilityID: 'CVE-2026-151508',
+      PkgName: 'vllm', InstalledVersion: '0.33.0', PkgIdentifier: {PURL: 'pkg:pypi/vllm@0.33.0'}, Locations: []}]}];
+    return f;
+  };
+  assert.equal(runYearend(make()).accepted.length, 1);
+  const enabled = make();
+  enabled.policy.allowedArgs = enabled.policy.allowedArgs.map((args, i) => i ? args : [...args, '--speculative-config', '{}']);
+  assert.throws(() => runYearend(enabled));
+  const empty = make();
+  empty.policy.groups.find(g => g.origin === 'disabled-engine-feature').disabledArgs = [];
+  assert.throws(() => runYearend(empty));
+  const other = make();
+  other.report.Results[0].Vulnerabilities[0].VulnerabilityID = 'CVE-2026-145037';
+  assert.equal(runYearend(other).blocking.length, 1);
+});
+test('orjson GHSA identifiers repeat the existing acceptance without extending it', () => {
+  const policy = require('../../apps/inference/vllm/security/runtime-assessment.json');
+  for (const [cve, ghsa] of [['CVE-2026-120506', 'GHSA-x24x-6cph-g679'], ['CVE-2026-111182', 'GHSA-8w9h-qcf8-jg86'], ['CVE-2026-111186', 'GHSA-gxwc-9pfr-x84p']]) {
+    const original = policy.riskAcceptances.find(a => a.vulnerability === cve);
+    const alias = policy.riskAcceptances.find(a => a.vulnerability === ghsa);
+    for (const key of ['package', 'version', 'purl', 'status', 'acceptedBy', 'tracking', 'reviewedAt', 'expiresAt']) assert.equal(alias[key], original[key]);
+  }
+});
