@@ -1,0 +1,41 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-sqlite-fts5-2026-12-24",
+  "author": "VideoQ",
+  "timestamp": "2026-12-24T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154739"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/wolfi/sqlite-libs@3.55.0-r0?arch=x86_64&distro=wolfi-20230201"
+        },
+        {
+          "@id": "pkg:apk/wolfi/sqlite-libs@3.55.0-r0?arch=aarch64&distro=wolfi-20230201"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-154739 and CVE-2026-154740 are heap buffer overflows in the SQLite FTS5 extension (fts5ExprNearIsMatch and fts5MergePrefixLists), reachable by executing SQL against FTS5 tables or opening a crafted database file. They are fixed upstream (SQLite commits 2f98790d and 2e21a28e, 2026-12-16) but no SQLite release or Wolfi build contains the fix yet; sqlite-libs 3.55.0-r0 is the newest Wolfi build and is compiled with ENABLE_FTS5. On 2026-12-24 the on-prem worker image (apps/worker/Dockerfile.onprem, built from main 3771572ba, linux/amd64) was checked: the only ELF file that references libsqlite3 is Python's _sqlite3 extension module; no Python file in /app or /opt/venv imports sqlite3, dbm or shelve; and importing every worker_python module loads no sqlite or dbm module. The worker stores data through psycopg (PostgreSQL), runs as an unprivileged user, and imports sqlite3 only in a build-time version check, so the vulnerable FTS5 code is not reached. This statement covers only sqlite-libs 3.55.0-r0 (x86_64 and aarch64) in this image and lapses with the policy expiresAt of apps/worker/security/grype.json; any other version, any new user of sqlite3, dbm or shelve, or the expiry makes the finding blocking again. Remove it as soon as Wolfi ships a sqlite-libs build that fixes both CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154740"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/wolfi/sqlite-libs@3.55.0-r0?arch=x86_64&distro=wolfi-20230201"
+        },
+        {
+          "@id": "pkg:apk/wolfi/sqlite-libs@3.55.0-r0?arch=aarch64&distro=wolfi-20230201"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "CVE-2026-154739 and CVE-2026-154740 are heap buffer overflows in the SQLite FTS5 extension (fts5ExprNearIsMatch and fts5MergePrefixLists), reachable by executing SQL against FTS5 tables or opening a crafted database file. They are fixed upstream (SQLite commits 2f98790d and 2e21a28e, 2026-12-16) but no SQLite release or Wolfi build contains the fix yet; sqlite-libs 3.55.0-r0 is the newest Wolfi build and is compiled with ENABLE_FTS5. On 2026-12-24 the on-prem worker image (apps/worker/Dockerfile.onprem, built from main 3771572ba, linux/amd64) was checked: the only ELF file that references libsqlite3 is Python's _sqlite3 extension module; no Python file in /app or /opt/venv imports sqlite3, dbm or shelve; and importing every worker_python module loads no sqlite or dbm module. The worker stores data through psycopg (PostgreSQL), runs as an unprivileged user, and imports sqlite3 only in a build-time version check, so the vulnerable FTS5 code is not reached. This statement covers only sqlite-libs 3.55.0-r0 (x86_64 and aarch64) in this image and lapses with the policy expiresAt of apps/worker/security/grype.json; any other version, any new user of sqlite3, dbm or shelve, or the expiry makes the finding blocking again. Remove it as soon as Wolfi ships a sqlite-libs build that fixes both CVEs."
+    }
+  ]
+}
