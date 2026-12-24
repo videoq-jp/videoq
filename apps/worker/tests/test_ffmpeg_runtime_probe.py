@@ -37,7 +37,7 @@ def test_source_pin_matches_the_actual_build_and_excludes_the_affected_release()
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('grype.json').read_text())
     # Shortened from 2027-03-16 so the temporary glibc assessment lapses on time (#2182).
-    assert policy['expiresAt'] == '2027-01-05T00:00:00Z'
+    assert policy['expiresAt'] == '2027-01-05T14:00:00Z'
     glibc_vex = 'apps/worker/security/glibc-catopen.openvex.json'
     sqlite_vex = 'apps/worker/security/sqlite-fts5.openvex.json'
     assert policy['vex'] == [VEX_PATH, glibc_vex, sqlite_vex]
