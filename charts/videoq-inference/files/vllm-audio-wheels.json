@@ -5,7 +5,7 @@
   "platform": "linux/amd64",
   "basePackages": {
     "vllm": "0.35.0",
-    "numpy": "2.2.6",
+    "numpy": "2.4.6",
     "cffi": "2.1.1",
     "pycparser": "3.12",
     "typing_extensions": "4.16.0"
@@ -51,6 +51,14 @@
       "url": "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl",
       "sha256": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8",
       "size": 360455
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "filename": "urllib3-2.8.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+      "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+      "size": 135717
     }
   ],
   "runtimeGuardSha256": "bb52374777acff1a921c667bd116b3fbe4c010f5a01be13eeea0735c3fbce9a5"
