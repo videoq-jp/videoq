@@ -33,7 +33,36 @@ def test_manual_transcript_http_error_closes_before_automatic_fallback(monkeypat
     assert response.closed
 
 
-@pytest.mark.parametrize("status,attempts", [(401, 1), (402, 1), (403, 1), (404, 1), (408, 3), (429, 3), (503, 3)])
+def test_info_not_found_is_temporary_and_not_retried_inline(monkeypatch, caplog):
+    body = BytesIO(b"private provider body")
+    http = MagicMock(side_effect=HTTPError("https://example.invalid", 404, "Not Found", {}, body))
+    sleep = MagicMock()
+    monkeypatch.setattr(transcription, "urlopen", http)
+    monkeypatch.setattr(transcription.time, "sleep", sleep)
+    with pytest.raises(transcription.YoutubeTranscriptionError) as caught:
+        transcription._fetch_youtube_transcript("video", "key")
+    assert caught.value.code == "YOUTUBE_PROVIDER_UNAVAILABLE"
+    assert caught.value.retryable is True
+    assert http.call_count == 1
+    sleep.assert_not_called()
+    assert body.closed
+    assert "private provider body" not in str(caught.value) + caplog.text
+    assert "operation=info status=404" in caplog.text
+
+
+def test_transcript_not_found_for_every_track_stays_captions_unavailable(monkeypatch):
+    def respond(request, **_kwargs):
+        if urlsplit(request.full_url).path.endswith("/info"):
+            return BytesIO(b'{"available_languages":[{"code":"ja","kind":"manual"}]}')
+        raise HTTPError("https://example.invalid", 404, "Not Found", {}, BytesIO())
+    monkeypatch.setattr(transcription, "urlopen", MagicMock(side_effect=respond))
+    with pytest.raises(transcription.TranscriptApiError) as caught:
+        transcription._fetch_youtube_transcript("video", "key")
+    assert caught.value.code == "YOUTUBE_CAPTIONS_UNAVAILABLE"
+    assert caught.value.retryable is False
+
+
+@pytest.mark.parametrize("status,attempts", [(401, 1), (402, 1), (403, 1), (408, 3), (429, 3), (503, 3)])
 def test_http_errors_close_responses_and_retry_only_documented_statuses(monkeypatch, caplog, status, attempts):
     secret = "private-provider-response-and-token"
     bodies = [BytesIO(secret.encode()) for _ in range(attempts)]

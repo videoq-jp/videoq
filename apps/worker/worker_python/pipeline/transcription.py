@@ -428,7 +428,17 @@ def _fetch_youtube_transcript(youtube_video_id: str, api_key: str) -> list[dict]
 
     # Discover tracks instead of accepting TranscriptAPI's English-first default.
     # Keep the existing manual-first, then automatic caption selection.
-    info = request("info", {"video_url": youtube_video_id})
+    try:
+        info = request("info", {"video_url": youtube_video_id})
+    except TranscriptApiError as exc:
+        if exc.status != 404:
+            raise
+        # TranscriptAPI has answered info 404 for public videos whose captions
+        # YouTube does serve, and later succeeded for the same video. Treat it as
+        # temporary so the bounded automatic retry runs; an empty track list
+        # below still means the video has no captions.
+        raise YoutubeTranscriptionError(
+            "YOUTUBE_PROVIDER_UNAVAILABLE", "TranscriptAPI info HTTP 404", retryable=True) from None
     tracks = [track for track in (info.get("available_languages") or [])
               if isinstance(track, dict)]
     last_error: RuntimeError | None = None

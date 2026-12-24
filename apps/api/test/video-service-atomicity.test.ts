@@ -23,7 +23,7 @@ const externalTasks = vi.hoisted(() => ({
 }));
 
 vi.mock("../src/repositories/video-repository", () => videoRepository);
-vi.mock("../src/integrations/media", () => media);
+vi.mock("../src/lib/media", () => media);
 vi.mock("../src/lib/external-tasks", () => ({
   processExternalTaskById: externalTasks.processExternalTaskById,
 }));

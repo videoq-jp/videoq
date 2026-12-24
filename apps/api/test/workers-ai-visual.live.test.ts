@@ -46,7 +46,7 @@ vi.mock("../src/repositories/video-evidence-repository", () => ({ getVideoEviden
   id: 42, title: "Synthetic shapes", fileKey: "fixture/shapes.mp4", sourceType: "uploaded",
   transcript: "", transcriptTooLarge: false,
 }) }));
-vi.mock("../src/integrations/media", () => ({ readMediaBytes: async (_env: Bindings, key: string) => {
+vi.mock("../src/lib/media", () => ({ readMediaBytes: async (_env: Bindings, key: string) => {
   if (!key.endsWith(".frames-v1.json")) return null;
   return new TextEncoder().encode(JSON.stringify({
     version: 1, video_id: 42, duration_seconds: 10, sampling_interval_seconds: 5,

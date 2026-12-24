@@ -169,7 +169,7 @@ export default [
   },
 
   {
-    // Repository facades pass through to persistence, so persistence must not import them back.
+    // Repository facades and integrations sit above persistence, so persistence must not import them.
     // This block replaces the options above for persistence files, so it repeats the features ban.
     files: ['src/persistence/**/*.ts'],
     rules: {
@@ -180,6 +180,9 @@ export default [
         }, {
           group: ['**/repositories', '**/repositories/**'],
           message: 'Persistence must not import repository facades; they pass through to persistence. Put the shared helper in persistence (as persistence/video-mapping.ts does) and let the facade re-export it.',
+        }, {
+          group: ['**/integrations', '**/integrations/**'],
+          message: 'Persistence must not import integrations; they sit above persistence. Put the storage helper in lib (as lib/media.ts does) and let integrations re-export it.',
         }],
       }],
     },
