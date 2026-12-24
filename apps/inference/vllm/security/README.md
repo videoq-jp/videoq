@@ -308,3 +308,14 @@ The scanner database now also reports four High/Critical findings by their GitHu
   assessed-image container to `['vllm', 'serve']` with a reviewed `allowedArgs` entry. vLLM v0.33.0
   never imports `transformers.cli`. Assessed as `unused-tools` (`vulnerable_code_not_in_execute_path`)
   until the policy expiry. The upgrade is tracked in #1806.
+- `ffmpeg 8.1.1` (PyNvVideoCodec and opencv_python_headless.libs): CVE-2026-154752, CVE-2026-154754 and
+  CVE-2026-154760. The findings have the same 26 locations as the existing `masked-native` ffmpeg group,
+  so they join that group. The mandatory empty, read-only masks and the actual-image runtime probe
+  (`security.maskedNative`) apply unchanged. This does not claim an upstream patch.
+- `vllm 0.33.0`: CVE-2026-145037 (GHSA-ghj5-7hx8-v4wp, fixed in 0.34.0). `POST /v1/systemone` accepts
+  `chat_template_kwargs` that skip `validate_chat_template()`. v0.33.0 always registers the route,
+  so the assessment rests on the callers. The chart NetworkPolicy (enabled by default, no public ingress)
+  admits only the VideoQ api/worker pods. They call vLLM only through the OpenAI SDK's
+  `chat.completions` and `embeddings`, so end-user request data cannot reach that endpoint.
+  Disabling the NetworkPolicy or exposing the Service invalidates this. Assessed as `unused-tools` until
+  the policy expiry. The upgrade is tracked in #1806.
