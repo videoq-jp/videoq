@@ -293,3 +293,18 @@ A grype DB update added seven High findings on the unchanged image:
   and no request can enable it. None of the 13 `allowedArgs` contains them, and `verifyWorkload`
   pins every rendered vLLM container to an exact `allowedArgs` entry. Assessed as `unused-tools`
   (`vulnerable_code_not_in_execute_path`) until the policy expiry. The upgrade is tracked in #1806.
+
+## 2026-12-24 additions
+
+The scanner database now also reports four High/Critical findings by their GitHub advisory IDs:
+
+- `orjson 3.13.0`: GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86 and GHSA-gxwc-9pfr-x84p. These are the
+  advisory IDs of CVE-2026-120506, CVE-2026-111182 and CVE-2026-111186. Each finding's `Aliases`
+  lists both IDs, and the scanner now reports both. Risk acceptances match the exact ID, so each
+  GHSA ID gets its own entry. Each entry repeats the owner decision, review time and expiry
+  (`2027-01-05T14:30:00Z`) of its CVE entry. This is not a new acceptance (#2230).
+- `transformers 5.20.2`: GHSA-p9cj-vqc4-6qf6 (CVE-2026-145808, fixed in 5.25.0). The missing
+  `force_model` check is in the `transformers serve` HTTP handlers. `verifyWorkload` pins every
+  assessed-image container to `['vllm', 'serve']` with a reviewed `allowedArgs` entry. vLLM v0.33.0
+  never imports `transformers.cli`. Assessed as `unused-tools` (`vulnerable_code_not_in_execute_path`)
+  until the policy expiry. The upgrade is tracked in #1806.

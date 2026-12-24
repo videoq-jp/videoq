@@ -2467,6 +2467,29 @@
         "https://www.cve.org/CVERecord?id=CVE-2026-151508",
         "https://github.com/videoq-jp/videoq/issues/1806"
       ]
+    },
+    {
+      "type": "python-pkg",
+      "packages": {
+        "transformers": {
+          "version": "5.20.2",
+          "purl": "pkg:pypi/transformers@5.20.2"
+        }
+      },
+      "vulnerabilities": [
+        "GHSA-p9cj-vqc4-6qf6",
+        "CVE-2026-145808"
+      ],
+      "origin": "unused-tools",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impactStatement": "GHSA-p9cj-vqc4-6qf6 (CVE-2026-145808) is a missing force_model check in the /load_model and /v1/audio/transcriptions handlers of the `transformers serve` command (transformers/cli/serving/server.py and transcription.py). It is reachable only when that CLI HTTP server runs. verifyWorkload requires every rendered container that uses the assessed image, in all ten reviewed profiles, to have command exactly ['vllm', 'serve'] and one of the 13 reviewed allowedArgs, so `transformers serve` is never started. vLLM 0.33.0 (tag v0.33.0, 4ba787ec) does not import transformers.cli or transformers.cli.serving anywhere under vllm/; it uses transformers only as a model and tokenizer library. Reviewed on 2026-12-24; lapses with this policy (2027-01-19T14:50:27Z). The fix (transformers 5.25.0) arrives with an image update tracked in #1806.",
+      "references": [
+        "https://github.com/advisories/GHSA-p9cj-vqc4-6qf6",
+        "https://github.com/huggingface/transformers/blob/v5.24.1/src/transformers/cli/serving/server.py#L126-L137",
+        "https://github.com/vllm-project/vllm/tree/v0.33.0/vllm",
+        "https://github.com/videoq-jp/videoq/issues/1806"
+      ]
     }
   ],
   "runtimeEnv": {
@@ -3420,6 +3443,23 @@
       ]
     },
     {
+      "vulnerability": "GHSA-8w9h-qcf8-jg86",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "GHSA-8w9h-qcf8-jg86 is the GitHub advisory ID of CVE-2026-111182 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-111182 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/",
+        "https://github.com/advisories/GHSA-8w9h-qcf8-jg86"
+      ]
+    },
+    {
       "vulnerability": "CVE-2026-111186",
       "package": "orjson",
       "version": "3.13.0",
@@ -3436,6 +3476,23 @@
       ]
     },
     {
+      "vulnerability": "GHSA-gxwc-9pfr-x84p",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "GHSA-gxwc-9pfr-x84p is the GitHub advisory ID of CVE-2026-111186 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-111186 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/",
+        "https://github.com/advisories/GHSA-gxwc-9pfr-x84p"
+      ]
+    },
+    {
       "vulnerability": "CVE-2026-120506",
       "package": "orjson",
       "version": "3.13.0",
@@ -3449,6 +3506,23 @@
       "references": [
         "https://github.com/videoq-jp/videoq/issues/2230",
         "https://pypi.org/project/orjson/"
+      ]
+    },
+    {
+      "vulnerability": "GHSA-x24x-6cph-g679",
+      "package": "orjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/orjson@3.13.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-21)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
+      "reviewedAt": "2026-12-22T14:31:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "GHSA-x24x-6cph-g679 is the GitHub advisory ID of CVE-2026-120506 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-120506 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806).",
+      "references": [
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "https://pypi.org/project/orjson/",
+        "https://github.com/advisories/GHSA-x24x-6cph-g679"
       ]
     }
   ]
