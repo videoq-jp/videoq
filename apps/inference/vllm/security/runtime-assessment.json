@@ -39,7 +39,7 @@
     "setuptools": "80.10.2",
     "urllib3": "2.8.0"
   },
-  "audioLockSha256": "52827adbd5012f25c7e81f07a070d62ae7531d490cff0806a488aa1ec17efd2d",
+  "audioLockSha256": "46f4cc891a0eb73bfd91a4e1a51ddc5871a572fe17eb3f1cc97666618f0c0f63",
   "inventoryProbeSourceSha256": "fdd5c5887e4c081d276037be1070681da462b6b041a286e919d80a5a88434371",
   "nativeInventoryReferenceSha256": "3b57e02547c502a23b65758fec05a903fd2d342478656de9b047263e8620747e",
   "allowedArgs": [
