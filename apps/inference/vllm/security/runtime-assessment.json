@@ -2493,29 +2493,6 @@
         "https://github.com/vllm-project/vllm/tree/v0.33.0/vllm",
         "https://github.com/videoq-jp/videoq/issues/1806"
       ]
-    },
-    {
-      "type": "python-pkg",
-      "packages": {
-        "vllm": {
-          "version": "0.33.0",
-          "purl": "pkg:pypi/vllm@0.33.0"
-        }
-      },
-      "vulnerabilities": [
-        "CVE-2026-145037"
-      ],
-      "origin": "unused-tools",
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impactStatement": "GHSA-ghj5-7hx8-v4wp: vLLM 0.32.0rc0-<0.34.0 lets a caller of POST /v1/systemone (structured decisions API) pass chat_template_kwargs that skip validate_chat_template(). In v0.33.0 (4ba787ec) the route is registered by vllm/entrypoints/launchers/api_server/routers.py regardless of serve flags, so the assessment does not rely on the route being absent. It relies on who can call it: the chart NetworkPolicy (networkPolicy.enabled=true by default, no public ingress or LoadBalancer) admits only the VideoQ release api/worker/background-worker pods, and those clients reach vLLM only through the OpenAI SDK chat.completions/embeddings calls (apps/api/src/lib/chat-model.ts, visual-inspection.ts); no VideoQ code calls /v1/systemone or forwards chat_template_kwargs, so end-user request data cannot select that endpoint. A deployment that disables the NetworkPolicy or exposes the inference Service invalidates this assessment. The fix (0.34.0) arrives with the image update tracked in #1806. This lapses with this policy (2027-01-19T14:50:27+00:00).",
-      "references": [
-        "https://github.com/advisories/GHSA-ghj5-7hx8-v4wp",
-        "https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/entrypoints/generate/structured_decisions/api_router.py",
-        "https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/entrypoints/launchers/api_server/routers.py",
-        "charts/videoq-inference/templates/networkpolicy.yaml",
-        "https://github.com/videoq-jp/videoq/issues/1806"
-      ]
     }
   ],
   "runtimeEnv": {
@@ -3549,6 +3526,24 @@
         "https://github.com/videoq-jp/videoq/issues/2230",
         "https://pypi.org/project/orjson/",
         "https://github.com/advisories/GHSA-x24x-6cph-g679"
+      ]
+    },
+    {
+      "vulnerability": "CVE-2026-145037",
+      "package": "vllm",
+      "version": "0.33.0",
+      "purl": "pkg:pypi/vllm@0.33.0",
+      "status": "affected_risk_accepted",
+      "acceptedBy": "VideoQ product owner (user decision, 2026-12-25)",
+      "tracking": "https://github.com/videoq-jp/videoq/issues/1806",
+      "reviewedAt": "2026-12-24T15:00:00+00:00",
+      "expiresAt": "2027-01-05T14:30:00+00:00",
+      "impactStatement": "CVE-2026-145037 (GHSA-ghj5-7hx8-v4wp): in vLLM 0.32.0rc0 to before 0.34.0, a caller of POST /v1/systemone (structured decisions API) can pass chat_template_kwargs that skip validate_chat_template() and replace operator-pinned system blocks or inject special tokens. In v0.33.0 (4ba787ec) vllm/entrypoints/launchers/api_server/routers.py registers this route regardless of serve flags, so the vulnerable code is reachable in the running server. Only the VideoQ release api, worker and background-worker pods can connect, because of the chart NetworkPolicy (networkPolicy.enabled=true by default, no public ingress or LoadBalancer), and no VideoQ code calls /v1/systemone or forwards chat_template_kwargs. A compromised client pod, a deployment with the NetworkPolicy disabled, or an exposed inference Service could still exploit it. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with the image update to vLLM 0.34.0 or later tracked in #1806.",
+      "references": [
+        "https://github.com/advisories/GHSA-ghj5-7hx8-v4wp",
+        "https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/entrypoints/launchers/api_server/routers.py",
+        "charts/videoq-inference/templates/networkpolicy.yaml",
+        "https://github.com/videoq-jp/videoq/issues/1806"
       ]
     }
   ]

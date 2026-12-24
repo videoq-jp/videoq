@@ -313,9 +313,9 @@ The scanner database now also reports four High/Critical findings by their GitHu
   so they join that group. The mandatory empty, read-only masks and the actual-image runtime probe
   (`security.maskedNative`) apply unchanged. This does not claim an upstream patch.
 - `vllm 0.33.0`: CVE-2026-145037 (GHSA-ghj5-7hx8-v4wp, fixed in 0.34.0). `POST /v1/systemone` accepts
-  `chat_template_kwargs` that skip `validate_chat_template()`. v0.33.0 always registers the route,
-  so the assessment rests on the callers. The chart NetworkPolicy (enabled by default, no public ingress)
-  admits only the VideoQ api/worker pods. They call vLLM only through the OpenAI SDK's
-  `chat.completions` and `embeddings`, so end-user request data cannot reach that endpoint.
-  Disabling the NetworkPolicy or exposing the Service invalidates this. Assessed as `unused-tools` until
-  the policy expiry. The upgrade is tracked in #1806.
+  `chat_template_kwargs` that skip `validate_chat_template()`, and v0.33.0 always registers the route, so the
+  vulnerable code is reachable. The chart NetworkPolicy (enabled by default, no public ingress) admits only the
+  VideoQ api/worker pods, and no VideoQ code calls that endpoint, but a compromised client pod, a disabled
+  NetworkPolicy or an exposed Service could still exploit it. It is therefore a time-limited risk acceptance
+  (`riskAcceptances`, owner decision 2026-12-25), not a `not_affected` claim, and expires on
+  `2027-01-05T14:30:00Z`. The upgrade is tracked in #1806.
