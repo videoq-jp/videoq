@@ -1,3 +1,43 @@
+## 2026-12-25 upgrade to v0.35.0 (#1806)
+
+VideoQ now uses the unmodified `vllm/vllm-openai` **v0.35.0** Linux amd64 image
+(`sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff`,
+tag commit `4cc0dd4cb95e7cbe783e2532778520cfda95b914`). The update removes, rather
+than assesses, vllm CVE-2026-145037 (`/v1/systemone`, fixed in 0.34.0 by #64503),
+vllm CVE-2026-151508 (Model Runner V1 removed in 0.34.0) and transformers
+GHSA-p9cj-vqc4-6qf6 (not reported in the new image). The base image's dnspython is
+now 2.9.2, so the old dnspython overlay waiver is gone.
+
+Image changes that affect this review (release notes for v0.34.0 and v0.35.0):
+
+| Change | Effect here |
+|---|---|
+| Python 3.14 in official images (#68457) | Native masks, probes and workflows use `/usr/local/lib/python3.14/dist-packages`. scipy uses the cp314 wheel; PyAV, soxr (abi3), soundfile and dnspython wheels are unchanged |
+| linux-libc-dev 6.8.0-155.155 | All 638 kernel findings are re-reviewed against the new header inventory |
+| PyNvVideoCodec FFmpeg 9.0.1, OpenCV FFmpeg 9.0.2 | 11 new masked native paths; absolute loads are denied by the runtime probe |
+| urllib3 1.26.13 in the image | The audio overlay adds hash-locked urllib3 2.8.0; the probe proves urllib3 and requests import it |
+| Extensible KV cache by default, block size 64 | No argument change; GPU co-residency must be re-verified (`docs/verification/vllm-0.35-gpu-acceptance-procedure.md`) |
+| Six reviewed speech/audio source files changed | Diffs reviewed (no new network or file input path; torchcodec stays masked so decoding still uses soundfile then guarded PyAV); new hashes pinned |
+
+Earlier per-date reviews were bound to the v0.33.0 image and are removed; git
+history keeps them. Two consolidated reviews replace them:
+
+- `kernel-v0.35.0-review.json`: 638 exact CVEProject records (commit
+  `a0af21702becc80daae4ec59602fc2d2ceee2e98`), the 990-file header inventory, and
+  for 14 internal headers with an exported namesake, the exported bytes from
+  Ubuntu `linux-libc-dev_6.8.0-155.155_amd64.deb` (hash-matched to the image) and the
+  primary stable fix from the gregkh/linux GitHub mirror of the
+  git.kernel.org/stable commit named in the record. The reviewer-pinned symbols must
+  be in the fix's header hunk and absent from the exported bytes. The legacy
+  `kernel-headers` origin without per-record evidence is no longer accepted.
+- `masked-ffmpeg-v0.35.0-review.json`: 113 findings (59 CVEs in two FFmpeg copies),
+  bound to the exact runtime checks and native inventory of upstream-vllm run
+  51623596328 (artifact 17783218967).
+
+Local replay of that run with ten freshly rendered profiles: 772 assessed,
+6 risk-accepted (orjson, #2230, unchanged expiry), 0 unassessed; audio overlay
+10 assessed, 0 unassessed. GPU execution is **not** verified by CI.
+
 ## 2026-12-24 year-end findings (On-prem Release run 51601153991)
 
 The run stopped on 15 unassessed upstream vLLM findings in the unchanged
