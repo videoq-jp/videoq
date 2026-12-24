@@ -20,7 +20,7 @@ jobs:
       run:
         shell: bash
     env:
-      VLLM_IMAGE: vllm/vllm-openai@sha256:91ee972ab751fb7180bc71c175865e36b091686600dca783d52b2511399810b3
+      VLLM_IMAGE: vllm/vllm-openai@sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,10 +90,10 @@ jobs:
           docker run --rm --platform linux/amd64 --network none --read-only --user 10001:10001 \
             --cpus 4 --memory 8g --memory-swap 8g --tmpfs /tmp:rw,nosuid,size=512m \
             -e HOME=/tmp -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 -e PYTHONPATH=/opt/videoq-audio \
-            --tmpfs /usr/local/lib/python3.12/dist-packages/PyNvVideoCodec:ro,size=1m \
-            --tmpfs /usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs:ro,size=1m \
-            --tmpfs /usr/local/lib/python3.12/dist-packages/mooncake:ro,size=1m \
-            --tmpfs /usr/local/lib/python3.12/dist-packages/torchcodec:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.14/dist-packages/PyNvVideoCodec:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.14/dist-packages/mooncake:ro,size=1m \
+            --tmpfs /usr/local/lib/python3.14/dist-packages/torchcodec:ro,size=1m \
             -v "$RUNNER_TEMP/audio-candidate:/candidate:ro" \
             -v "$RUNNER_TEMP/audio-overlay:/opt/videoq-audio:ro" \
             -v "$RUNNER_TEMP/audio-native:/writable" \
