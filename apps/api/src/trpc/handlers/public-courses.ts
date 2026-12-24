@@ -90,7 +90,7 @@ export function publicCourseHandlers(
       const channels = await repository.verifiedChannels(uid, youtubeChannelVerifiedSince(new Date()));
       const optOuts = new Set((await (await publicCourseModerationService(c.env)).optOuts(1000)).filter(row => row.verified).map(row => row.channelId));
       return {
-        available: youtubeOAuthConfigured(c.env),
+        available: await youtubeOAuthConfigured(c.env),
         channels: channels.map(channel => ({
           channel_id: channel.channelId, verified_at: channel.verifiedAt,
           expires_at: youtubeChannelVerificationExpiresAt(channel.verifiedAt), opted_out: optOuts.has(channel.channelId),
