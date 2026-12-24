@@ -55,7 +55,7 @@ describe('activeSession', () => {
 describe('requests', () => {
   it('reads the catalog from the tRPC query endpoint', async () => {
     const fetchFn = vi.fn(async () => json({ result: { data: [plan('free', null)] } }));
-    expect(await fetchPlans('en', fetchFn as never)).toHaveLength(1);
+    expect(await fetchPlans('en', fetchFn)).toHaveLength(1);
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/trpc\/billing\.plans\?input=%7B%22locale%22%3A%22en%22%7D$/);
     expect(init).toMatchObject({ credentials: 'include' });
@@ -82,7 +82,7 @@ describe('requests', () => {
 
   it('posts checkout and portal inputs as JSON and returns the URL', async () => {
     const fetchFn = vi.fn(async () => json({ result: { data: { url: 'https://stripe.example/session' } } }));
-    expect(await requestBillingUrl('billing.checkout', { lookupKey: 'basic_month', locale: 'ja' }, 'ja', fetchFn as never)).toBe('https://stripe.example/session');
+    expect(await requestBillingUrl('billing.checkout', { lookupKey: 'basic_month', locale: 'ja' }, 'ja', fetchFn)).toBe('https://stripe.example/session');
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/trpc\/billing\.checkout$/);
     expect(init).toMatchObject({ method: 'POST', credentials: 'include' });

@@ -37,8 +37,8 @@ describe('YouTube channel verification (#2176)', () => {
   it('rejects malformed channel lists and failed lookups', async () => {
     vi.spyOn(classroomOAuthTransport, 'exchange').mockResolvedValue({ accessToken: 'token' });
     const malformed = vi.fn(async () => new Response(JSON.stringify({ items: [{ id: 'not-a-channel' }] }), { status: 200 }));
-    await expect(verifiedChannelIds(env, 'https://videoq.jp', 'code', 'verifier', malformed as unknown as typeof fetch)).rejects.toThrow();
+    await expect(verifiedChannelIds(env, 'https://videoq.jp', 'code', 'verifier', malformed)).rejects.toThrow();
     const failed = vi.fn(async () => new Response('', { status: 403 }));
-    await expect(verifiedChannelIds(env, 'https://videoq.jp', 'code', 'verifier', failed as unknown as typeof fetch)).rejects.toThrow('YouTube channel lookup failed');
+    await expect(verifiedChannelIds(env, 'https://videoq.jp', 'code', 'verifier', failed)).rejects.toThrow('YouTube channel lookup failed');
   });
 });
