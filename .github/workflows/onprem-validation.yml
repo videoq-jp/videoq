@@ -79,7 +79,10 @@ jobs:
           npm run typecheck --workspace @videoq/api
           npm run build:node --workspace @videoq/api
           npm run db:migrate --workspace @videoq/api
-          HELM_BIN="$RUNNER_TEMP/helm/helm" npm run test:unit --workspace @videoq/api -- test/node-runtime.test.ts test/node-runtime.integration.test.ts test/onprem-edition.integration.test.ts test/node-storage.test.ts test/helm-chart.test.ts test/inference-chart.test.ts test/local-chat-model.test.ts
+          HELM_BIN="$RUNNER_TEMP/helm/helm" npm run test:unit --workspace @videoq/api -- test/node-runtime.test.ts test/node-storage.test.ts test/helm-chart.test.ts test/inference-chart.test.ts test/local-chat-model.test.ts
+          # Run the PostgreSQL integration files one at a time: CREATE DATABASE and
+          # full migrations in one file otherwise slow the other file's transactions.
+          npm run test:unit --workspace @videoq/api -- --no-file-parallelism test/node-runtime.integration.test.ts test/onprem-edition.integration.test.ts
           "$RUNNER_TEMP/helm/helm" lint charts/videoq --strict -f charts/videoq/examples/site.yaml
           "$RUNNER_TEMP/helm/helm" lint charts/videoq-inference --strict
           "$RUNNER_TEMP/helm/helm" lint charts/videoq-inference --strict -f charts/videoq-inference/examples/whisper-nvidia.yaml
