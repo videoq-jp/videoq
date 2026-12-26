@@ -2,14 +2,14 @@
   "engine": "whispercpp",
   "mode": "strict-no-exceptions",
   "images": {
-    "amd64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:c9ef2adfd412d79efeb4727437be50ee0811fb24552ae45114ef29f449782ab8",
-    "arm64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:3ebe77bebd847a344a4582fd9864546aa0dd6839ac3b4e3272e8c3d8d236ccfe"
+    "amd64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:eda2dea40980ce3e851e464e0f55861a23f4f61c7ab9fb8858b7fcef9f276786",
+    "arm64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:04b23af1ce77895a5a1501af68d3df2b7d65511ea326e2ec3abf0c005e643c8a"
   },
   "configDigests": {
-    "amd64": "sha256:dbcfaa320db6cb42aa4f48d3a66399ff31bfb28075d59411e16f125b66c1ea32",
-    "arm64": "sha256:7f2b5722f0e086d02b11c3d9004f45b1983a41388f78e62a47f4173e23a7bf95"
+    "amd64": "sha256:b9b1b0a49270ce4017e0a113fd8a1158237d5614dd532103e1083434c06606a0",
+    "arm64": "sha256:a9263638904e04cb9ea5d27422135cc19e6082860e862e5ceb81498958afff52"
   },
-  "sourceRevision": "571d9c1214b769a2785e1849f6b0d333c50cbcd6",
+  "sourceRevision": "7fb63508f6fb2db51f927b91e41b003302673b59",
   "upstreamImages": {
     "amd64": "ghcr.io/ggml-org/whisper.cpp@sha256:0b39b82d8febd2708a5abd2e3d8d373620604d558922f2cf921b7f4c365e6c73",
     "arm64": "ghcr.io/ggml-org/whisper.cpp@sha256:f0fed3d3d54565cb37d2995fcaa28ca09a5c9f3ffb7fada2d790099af2bfeee0"
@@ -21,7 +21,7 @@
   "imageEntrypoint": [
     "/app/build/bin/whisper-server"
   ],
-  "nativeSourceRun": 48172494459,
-  "publishedAndAnonymousReadbackRun": 48190143627,
-  "runtimeBase": "cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd"
+  "nativeSourceRun": 51933400842,
+  "publishedAndAnonymousReadbackRun": 51934328639,
+  "runtimeBase": "cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc"
 }
