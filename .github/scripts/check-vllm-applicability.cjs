@@ -51,6 +51,8 @@ function verifyWorkload(documents, policy) {
       assert.equal(container.env.find(e => e.name === "TORCHDYNAMO_DISABLE")?.value,
         policy.runtimeEnv?.[alias]?.TORCHDYNAMO_DISABLE);
       assert.ok(!container.env.some(e => /^(LD_|BASH_ENV|ENV$|PYTHONSTARTUP)/.test(e.name)));
+      // Environment that enables engine features reviewed as disabled (see disabled-engine-feature).
+      assert.ok(!container.env.some(e => forbiddenEngineEnv.includes(e.name)), 'A rendered workload enables a reviewed-disabled engine feature');
       if (policy.maskedNativeDirectories) {
         assert.deepEqual(pod.volumes.find(v => v.name === 'unused-native'), {name: 'unused-native', emptyDir: {sizeLimit: '1Mi'}});
       }
@@ -288,6 +290,14 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
         assert.ok(group.disabledArgs?.length && group.disabledArgs.every(arg => /^--[a-z0-9-]+$/.test(arg)));
         assert.ok(policy.allowedArgs.every(args => args.every(arg => !group.disabledArgs.some(disabled => arg === disabled || arg.startsWith(disabled + '=')))),
           'A reviewed command enables the vulnerable engine feature');
+        if (group.disabledEnv !== undefined) {
+          // Each listed variable must be one verifyWorkload rejects on every
+          // rendered container, and the scanned image must not set it either.
+          assert.ok(Array.isArray(group.disabledEnv) && group.disabledEnv.length && group.disabledEnv.every(name => forbiddenEngineEnv.includes(name)));
+          const imageEnv = report.Metadata.ImageConfig?.config?.Env;
+          assert.ok(Array.isArray(imageEnv), 'Image environment is required to review disabled engine settings');
+          assert.ok(!imageEnv.some(entry => group.disabledEnv.some(name => entry.startsWith(name + '='))), 'The image enables the vulnerable engine feature');
+        }
       }
       if (group?.origin === 'pip-vendor') {
         const packages = (result.Packages || []).filter(p => p.Identifier?.PURL === finding.PkgIdentifier.PURL);
@@ -320,6 +330,9 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
 // An explicit owner decision to accept a reachable finding for a short period.
 // It never claims not_affected, is limited to reviewed packages, and lapses on
 // its own expiry, which may not exceed 14 days or the policy-wide expiry.
+// vLLM reads VLLM_SERVER_DEV_MODE as the default of --enable-scale-out (v0.35.0
+// vllm/entrypoints/common/cli_args.py). verifyWorkload rejects it on every container.
+const forbiddenEngineEnv = Object.freeze(['VLLM_SERVER_DEV_MODE']);
 const riskAcceptablePackages = Object.freeze(['orjson']);
 function findRiskAcceptance(policy, finding, now) {
   const ids = [finding.VulnerabilityID, ...(finding.Aliases || [])];
