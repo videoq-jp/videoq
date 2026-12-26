@@ -69,3 +69,74 @@ test('native model evidence must match exact chart arguments, models, platform, 
   const f=fixture();mutate(f);assert.throws(()=>assess(f));
  }
 });
+
+const {assessPatchedLlamacpp,ociConfigDigest}=require('./onprem-upstream-security.cjs');
+const patched=JSON.parse(readFileSync(join(root,'apps/inference/llamacpp/security/patched-runtime.json')));
+const candidateDigests=['sha256:'+'c'.repeat(64),'sha256:'+'d'.repeat(64)];
+function patchedFixture(architecture='amd64'){
+ const f=fixture(architecture);
+ f.report.Metadata.RepoDigests=[];
+ const os=f.report.Results[0];
+ for(const [Name,Version] of Object.entries(patched.requiredOsPackages)) os.Packages.push({Name,Version,
+  Identifier:{PURL:`pkg:deb/ubuntu/${Name}@${Version}?arch=${architecture}&distro=ubuntu-${policy.os.Name}`},Locations:['/var/lib/dpkg/status']});
+ f.report.Results.push({Class:'lang-pkgs',Type:'go-module',Packages:[{Name:'stdlib',Version:'go1.27.3',Locations:['/usr/local/bin/other']}],Vulnerabilities:[]});
+ f.runtime.candidate={upstream:policy.platformImages[architecture],ubuntuSnapshot:patched.ubuntuSnapshot,imageId:candidateDigests[0],
+  removedPaths:patched.removedPaths,osPackages:patched.requiredOsPackages};
+ for(const server of Object.values(f.runtime.servers)) server.imageId=candidateDigests[0];
+ return f;
+}
+const assessPatched=(f,p=patched,d=candidateDigests)=>assessPatchedLlamacpp(f.report,policy,p,f.architecture,f.profiles,f.runtime,models,d);
+
+test('patched candidate passes on both platforms only with the pinned base, dated fixes and a clean unsuppressed scan',()=>{
+ for(const architecture of ['amd64','arm64']){
+  const f=patchedFixture(architecture);const result=assessPatched(f);
+  assert.equal(result.mode,'strict-no-exceptions');assert.deepEqual(result.accepted,[]);assert.deepEqual(result.blocking,[]);
+  assert.equal(result.upstream,policy.platformImages[architecture]);assert.equal(result.ubuntuSnapshot,patched.ubuntuSnapshot);
+  f.runtime.candidate.imageId=candidateDigests[1];for(const s of Object.values(f.runtime.servers)) s.imageId=candidateDigests[1];
+  assert.deepEqual(assessPatched(f).blocking,[]);
+  for(const Severity of ['HIGH','CRITICAL','UNKNOWN']){
+   const g=patchedFixture(architecture);g.report.Results[0].Vulnerabilities.push({Severity,VulnerabilityID:'CVE-2026-136270',PkgName:'libc6'});
+   assert.equal(assessPatched(g).blocking.length,1);
+  }
+ }
+});
+
+test('patched candidate rejects a different base, snapshot, image, old packages, pebble, suppression or weakened policy',()=>{
+ for(const mutate of [
+  f=>f.runtime.candidate.upstream=policy.platformImages.arm64,
+  f=>f.runtime.candidate.ubuntuSnapshot='20261201T000000Z',
+  f=>{f.runtime.candidate.imageId='sha256:'+'e'.repeat(64);},
+  f=>f.runtime.servers.chat.imageId='sha256:'+'e'.repeat(64),
+  f=>f.runtime.candidate.osPackages={...patched.requiredOsPackages,libc6:'2.43-2ubuntu2.7'},
+  f=>delete f.runtime.candidate,
+  f=>f.report.Results[0].Packages=f.report.Results[0].Packages.filter(p=>p.Name!=='libc6'),
+  f=>f.report.Results[0].Packages.find(p=>p.Name==='passwd').Version='1:4.17.4-2ubuntu3',
+  f=>f.report.Results[1].Packages[0].Locations=['/usr/bin/pebble'],
+  f=>f.report.Results[1].Packages[0].Locations=['/var/lib/pebble/default/layers/x'],
+  f=>f.report.Results[0].ModifiedFindings=[{}],f=>f.report.Results[0].ExperimentalModifiedFindings=[{}],
+  f=>f.report.Metadata.ImageConfig.config.Labels['org.opencontainers.image.revision']='other',
+  f=>f.report.Metadata.ImageConfig.config.Cmd=['--help'],f=>f.report.Metadata.ImageConfig.architecture='arm64',
+  f=>f.runtime.servers.chat.confinement.networkMode='bridge',f=>f.runtime.verifierSha256='stale']){
+  const f=patchedFixture();mutate(f);assert.throws(()=>assessPatched(f));
+ }
+ for(const p of [{...patched,mode:'exceptions'},{...patched,removedPaths:['/usr/bin/pebble']},{...patched,requiredOsPackages:{}},{...patched,ubuntuSnapshot:'latest'}])
+  assert.throws(()=>assessPatched(patchedFixture(),p));
+ assert.throws(()=>assessPatched(patchedFixture(),patched,[candidateDigests[1],'sha256:'+'f'.repeat(64)]));
+});
+
+test('the candidate OCI layout must contain exactly one native manifest with an intact config',()=>{
+ const {mkdtempSync,mkdirSync,writeFileSync,rmSync}=require('node:fs');const {tmpdir}=require('node:os');
+ const dir=mkdtempSync(join(tmpdir(),'llamacpp-oci-'));
+ try{
+  const put=data=>{const digest='sha256:'+createHash('sha256').update(data).digest('hex');mkdirSync(join(dir,'blobs','sha256'),{recursive:true});
+   writeFileSync(join(dir,'blobs','sha256',digest.slice(7)),data);return digest;};
+  const config=put(Buffer.from('{"architecture":"amd64"}'));
+  const manifest=put(Buffer.from(JSON.stringify({config:{digest:config},layers:[]})));
+  writeFileSync(join(dir,'index.json'),JSON.stringify({manifests:[{digest:manifest,platform:{architecture:'amd64',os:'linux'}}]}));
+  assert.deepEqual(ociConfigDigest(dir,'amd64'),[config,manifest]);
+  writeFileSync(join(dir,'blobs','sha256',config.slice(7)),'tampered');
+  assert.throws(()=>ociConfigDigest(dir,'amd64'));
+  writeFileSync(join(dir,'index.json'),JSON.stringify({manifests:[{digest:manifest},{digest:manifest}]}));
+  assert.throws(()=>ociConfigDigest(dir,'amd64'));
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

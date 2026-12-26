@@ -13,6 +13,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[3]
 POLICY = ROOT / 'apps/inference/llamacpp/security/runtime-pins.json'
+PATCHED = ROOT / 'apps/inference/llamacpp/security/patched-runtime.json'
 
 
 def require(condition, message):
@@ -157,12 +158,44 @@ def exercise(image, architecture, server, model, cache, directory):
             command('docker', 'rm', '-f', name, timeout=30)
 
 
+def verify_candidate(candidate, architecture, policy, upstream_multi):
+    patched = json.loads(PATCHED.read_text())
+    require(patched['engine'] == 'llamacpp' and patched['mode'] == 'strict-no-exceptions'
+            and re.fullmatch(r'\d{8}T\d{6}Z', patched['ubuntuSnapshot'])
+            and patched['removedPaths'] == ['/usr/bin/pebble', '/var/lib/pebble'] and patched['requiredOsPackages'], 'Invalid patched runtime policy')
+    upstream = policy['platformImages'][architecture]
+    command('docker', 'pull', '--platform', 'linux/' + architecture, upstream)
+    base = json.loads(command('docker', 'image', 'inspect', upstream))[0]
+    image = json.loads(command('docker', 'image', 'inspect', candidate))[0]
+    require(base['RootFS']['Layers'] == upstream_multi['RootFS']['Layers'], 'Pinned platform image differs from the reviewed multi-platform image')
+    layers = image['RootFS']['Layers']
+    require(len(layers) > len(base['RootFS']['Layers']) and layers[:len(base['RootFS']['Layers'])] == base['RootFS']['Layers'],
+            'Patched candidate is not built on the pinned upstream platform image')
+    config = image['Config']
+    require(image['Architecture'] == architecture and image['Os'] == 'linux' and config['Entrypoint'] == policy['imageEntrypoint']
+            and not config.get('Cmd') and not config.get('OnBuild')
+            and config['Labels']['org.opencontainers.image.revision'] == policy['sourceRevision'], 'Patched candidate provenance differs')
+    def inside(entrypoint, *argv):
+        return command('docker', 'run', '--rm', '--platform', 'linux/' + architecture, '--network', 'none', '--read-only',
+                       '--cap-drop', 'ALL', '--entrypoint', entrypoint, candidate, *argv)
+    for path in patched['removedPaths']:
+        require(subprocess.run(['docker', 'run', '--rm', '--platform', 'linux/' + architecture, '--network', 'none', '--read-only',
+                                '--cap-drop', 'ALL', '--entrypoint', '/usr/bin/test', candidate, '!', '-e', path],
+                               capture_output=True, timeout=60).returncode == 0, 'Removed path still present: ' + path)
+    names = sorted(patched['requiredOsPackages'])
+    installed = dict(line.split(' ', 1) for line in inside('/usr/bin/dpkg-query', '-W', '-f', '${Package} ${Version}\n', *names).splitlines())
+    require(installed == patched['requiredOsPackages'], 'Patched candidate OS packages differ from the reviewed snapshot')
+    return {'upstream': upstream, 'ubuntuSnapshot': patched['ubuntuSnapshot'], 'imageId': image['Id'],
+            'removedPaths': patched['removedPaths'], 'osPackages': installed}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image', required=True)
     parser.add_argument('--architecture', choices=['amd64', 'arm64'], required=True)
     parser.add_argument('--model-cache', type=Path, required=True)
     parser.add_argument('--receipt', type=Path, required=True)
+    parser.add_argument('--candidate', help='Local patched image built from the pinned platform image (apps/inference/llamacpp/Dockerfile)')
     args = parser.parse_args()
     verifier_sha256 = file_sha256(Path(__file__))
     require(not args.receipt.exists(), 'Use a fresh runtime receipt path')
@@ -179,18 +212,24 @@ def main():
     require(inspected['Architecture'] == args.architecture and inspected['Os'] == 'linux'
             and inspected['Config']['Entrypoint'] == policy['imageEntrypoint']
             and inspected['Config']['Labels']['org.opencontainers.image.revision'] == policy['sourceRevision'], 'Native image provenance differs')
+    target, candidate = args.image, None
+    if args.candidate:
+        target, candidate = args.candidate, verify_candidate(args.candidate, args.architecture, policy, inspected)
     inputs = render_inputs()
     require(sorted(s['name'] for s in inputs['servers']) == ['chat', 'embedding']
             and all(s['image'] == args.image for s in inputs['servers']), 'Chart CPU image differs from native verification target')
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     cache = args.model_cache.resolve()
     cache.mkdir(parents=True, exist_ok=True)
-    servers = {server['name']: exercise(args.image, args.architecture, server, inputs['models'][server['name']], cache, args.receipt.parent)
+    servers = {server['name']: exercise(target, args.architecture, server, inputs['models'][server['name']], cache, args.receipt.parent)
                for server in inputs['servers']}
     require(file_sha256(Path(__file__)) == verifier_sha256, 'Native verifier source changed during execution')
     receipt = {'schemaVersion': 1, 'engine': 'llamacpp', 'image': args.image, 'architecture': args.architecture,
                'nativeArchitecture': native, 'platformImage': policy['platformImages'][args.architecture],
                'sourceRevision': policy['sourceRevision'], 'verifierSha256': verifier_sha256, 'servers': servers}
+    if candidate:
+        require(all(server['imageId'] == candidate['imageId'] for server in servers.values()), 'Native servers ran a different image')
+        receipt['candidate'] = candidate
     args.receipt.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + '\n')
     print(json.dumps({'status': 'passed', 'image': args.image, 'architecture': args.architecture, 'servers': list(servers)}))
 

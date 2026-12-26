@@ -106,5 +106,58 @@ class NativeLlamacpp(unittest.TestCase):
             docker.assert_not_called()
 
 
+    def candidate_docker(self, mutate=None):
+        policy = json.loads(runtime.POLICY.read_text())
+        patched = json.loads(runtime.PATCHED.read_text())
+        base_layers = ['sha256:' + c * 64 for c in 'ab']
+        state = {
+            'base': {'RootFS': {'Layers': list(base_layers)}},
+            'image': {'Id': 'sha256:' + 'c' * 64, 'Architecture': 'amd64', 'Os': 'linux',
+                      'RootFS': {'Layers': base_layers + ['sha256:' + 'f' * 64]},
+                      'Config': {'Entrypoint': policy['imageEntrypoint'], 'Cmd': None, 'OnBuild': None,
+                                 'Labels': {'org.opencontainers.image.revision': policy['sourceRevision']}}},
+            'packages': dict(patched['requiredOsPackages']), 'present': set()}
+        if mutate:
+            mutate(state)
+        calls = []
+
+        def command(*args, **kwargs):
+            calls.append(args)
+            if args[:3] == ('docker', 'image', 'inspect'):
+                return json.dumps([state['base'] if args[3] == policy['platformImages']['amd64'] else state['image']])
+            if '/usr/bin/dpkg-query' in args:
+                return ''.join(f'{k} {v}\n' for k, v in sorted(state['packages'].items()))
+            return ''
+
+        def run(argv, **kwargs):
+            return type('Result', (), {'returncode': 1 if argv[-1] in state['present'] else 0})()
+        return policy, patched, state, command, run, calls
+
+    def test_patched_candidate_requires_pinned_base_layers_provenance_dated_fixes_and_no_pebble(self):
+        policy, patched, state, command, run, calls = self.candidate_docker()
+        with patch.object(runtime, 'command', side_effect=command), patch.object(runtime.subprocess, 'run', side_effect=run):
+            result = runtime.verify_candidate('videoq-llamacpp:candidate', 'amd64', policy, state['base'])
+        self.assertEqual(result, {'upstream': policy['platformImages']['amd64'], 'ubuntuSnapshot': patched['ubuntuSnapshot'],
+                                  'imageId': state['image']['Id'], 'removedPaths': patched['removedPaths'],
+                                  'osPackages': patched['requiredOsPackages']})
+        self.assertIn(('docker', 'pull', '--platform', 'linux/amd64', policy['platformImages']['amd64']), calls)
+        mutations = {
+            'not built on the pinned upstream': lambda s: s['image']['RootFS'].update(Layers=['sha256:' + 'e' * 64, 'sha256:' + 'f' * 64]),
+            'not built on the pinned upstream ': lambda s: s['image']['RootFS'].update(Layers=list(s['base']['RootFS']['Layers'])),
+            'provenance differs': lambda s: s['image']['Config']['Labels'].update({'org.opencontainers.image.revision': 'other'}),
+            'provenance differs ': lambda s: s['image']['Config'].update(Cmd=['--help']),
+            'Removed path still present': lambda s: s['present'].add('/usr/bin/pebble'),
+            'OS packages differ': lambda s: s['packages'].update(libc6='2.43-2ubuntu2.7'),
+        }
+        for message, mutate in mutations.items():
+            policy, patched, state, command, run, calls = self.candidate_docker(mutate)
+            with self.subTest(message=message), patch.object(runtime, 'command', side_effect=command), \
+                    patch.object(runtime.subprocess, 'run', side_effect=run), self.assertRaisesRegex(RuntimeError, message.strip()):
+                runtime.verify_candidate('videoq-llamacpp:candidate', 'amd64', policy, state['base'])
+        policy, patched, state, command, run, calls = self.candidate_docker()
+        with patch.object(runtime, 'command', side_effect=command), patch.object(runtime.subprocess, 'run', side_effect=run), \
+                self.assertRaisesRegex(RuntimeError, 'differs from the reviewed multi-platform image'):
+            runtime.verify_candidate('videoq-llamacpp:candidate', 'amd64', policy, {'RootFS': {'Layers': ['sha256:' + '0' * 64]}})
+
 if __name__ == '__main__':
     unittest.main()
