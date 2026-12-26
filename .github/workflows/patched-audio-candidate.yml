@@ -79,7 +79,6 @@ jobs:
         with:
           source: dir:${{ runner.temp }}/audio-overlay
           output: ${{ runner.temp }}/audio-evidence/security.json
-          security-config: apps/inference/vllm/audio-build/candidate-grype.json
           gate: strict
       - name: Exercise exact candidate codecs and real vLLM preprocessing without model weights
         if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
