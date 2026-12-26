@@ -80,6 +80,13 @@ test('the web build disables dependency lifecycle scripts', () => {
 });
 
 
+test('the web runtime image does not ship curl', () => {
+  const dockerfile = readFileSync(join(__dirname, '../../apps/web/Dockerfile'), 'utf8');
+  const runtime = dockerfile.slice(dockerfile.indexOf(' AS runtime'));
+  assert.match(runtime, /^RUN apk del --no-cache curl libcurl && ! apk info --exists curl && ! apk info --exists libcurl$/m);
+  assert.doesNotMatch(runtime, /apk add[^\n]*'(?:lib)?curl/);
+});
+
 test('native basic checks are required when selected and use standard runners', () => {
   const basic = readFileSync(join(__dirname, '../workflows/local-inference-basic.yml'), 'utf8');
   assert.ok(dependencies.includes('local-inference-basic'));
