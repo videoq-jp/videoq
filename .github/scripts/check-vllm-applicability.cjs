@@ -356,7 +356,8 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
 // its own expiry, which may not exceed 14 days or the policy-wide expiry.
 const riskAcceptablePackages = Object.freeze(['orjson', 'vllm']);
 function findRiskAcceptance(policy, finding, now) {
-  const entry = (policy.riskAcceptances || []).find(a => a.vulnerability === finding.VulnerabilityID
+  const ids = [finding.VulnerabilityID, ...(finding.Aliases || [])];
+  const entry = (policy.riskAcceptances || []).find(a => ids.includes(a.vulnerability)
     && a.package === finding.PkgName && a.version === finding.InstalledVersion && a.purl === finding.PkgIdentifier?.PURL);
   if (!entry) return undefined;
   assert.ok(riskAcceptablePackages.includes(entry.package), 'Risk acceptance is limited to reviewed packages');

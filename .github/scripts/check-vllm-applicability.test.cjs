@@ -675,6 +675,17 @@ test('risk acceptance requires an exact tuple and never covers other findings', 
     assert.equal(run(f).blocking.length, 1, key);
   }
 });
+test('risk acceptance matches a CVE listed in the aliases when grype reports the GHSA as the primary ID', () => {
+  const f = riskFixture();
+  Object.assign(f.report.Results.at(-1).Vulnerabilities[0], {VulnerabilityID: 'GHSA-x24x-6cph-g679', Aliases: ['CVE-2026-120506', 'GHSA-x24x-6cph-g679']});
+  const result = run(f);
+  assert.deepEqual(result.riskAccepted.map(x => x.VulnerabilityID), ['GHSA-x24x-6cph-g679']);
+  assert.equal(result.blocking.length, 0);
+  assert.throws(() => assess(f.report, f.policy, f.native, f.profiles, new Date('2026-11-20T00:00:00Z')), /expired/);
+  const other = riskFixture();
+  Object.assign(other.report.Results.at(-1).Vulnerabilities[0], {VulnerabilityID: 'GHSA-8w9h-qcf8-jg86', Aliases: ['CVE-2026-111182', 'GHSA-8w9h-qcf8-jg86']});
+  assert.equal(run(other).blocking.length, 1);
+});
 test('risk acceptance is bounded to 14 days, the policy expiry, reviewed packages and a tracking issue', () => {
   const cases = [
     [a => { a.reviewedAt = '2026-11-01T00:00:00Z'; a.expiresAt = '2026-11-16T00:00:00Z'; }, /14 days/],
