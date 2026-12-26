@@ -174,7 +174,7 @@ withHelm("private local inference deployment", () => {
   it("selects the native upstream CPU image and rejects architecture mismatches", () => {
     const deployment = render("--set", "whispercpp.architecture=arm64").find(r => r.kind === "Deployment" && r.metadata.name.endsWith("-whisper"));
     expect(deployment.spec.template.spec.nodeSelector["kubernetes.io/arch"]).toBe("arm64");
-    expect(deployment.spec.template.spec.containers[1].image).toBe("ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:3ebe77bebd847a344a4582fd9864546aa0dd6839ac3b4e3272e8c3d8d236ccfe");
+    expect(deployment.spec.template.spec.containers[1].image).toBe("ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:04b23af1ce77895a5a1501af68d3df2b7d65511ea326e2ec3abf0c005e643c8a");
     expect(command("--set", "whispercpp.architecture=arm64", "--set-json", 'whisper.nodeSelector={"kubernetes.io/arch":"amd64"}').status).not.toBe(0);
   });
   it("rejects mutable Whisper revisions and unpinned production images", () => {

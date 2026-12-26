@@ -165,8 +165,13 @@ function assessStrictLlamacpp(report, policy, architecture, profiles, runtime, m
   assert.deepEqual(config.config.Entrypoint, policy.imageEntrypoint);
   assert.ok(!config.config.Cmd?.length && !config.config.OnBuild?.length);
   assert.equal(config.config.Labels['org.opencontainers.image.revision'], policy.sourceRevision);
+  assert.equal(config.config.User, '10001:10001', 'The VideoQ runtime must run non-root');
+  assert.equal(config.config.Labels['io.videoq.llamacpp.upstream.image'], policy.upstreamImages[architecture]);
+  assert.equal(config.config.Labels['io.videoq.llamacpp.upstream.revision'], policy.upstreamRevision);
   assert.equal(profiles.length, 3);
   profiles.forEach(documents => verifyRuntime(documents, policy));
+  assert.equal(runtime.candidate, false, 'Use the published image runtime proof, not the candidate proof');
+  assert.equal(runtime.upstreamImage, policy.upstreamImages[architecture]);
   assert.equal(runtime.verifierSha256, createHash('sha256').update(readFileSync(resolve(__dirname, '../../apps/inference/llamacpp/verify_runtime.py'))).digest('hex'), 'Native verifier source differs');
   assert.equal(runtime.schemaVersion, 1); assert.equal(runtime.engine, policy.engine);
   assert.equal(runtime.image, policy.image); assert.equal(runtime.architecture, architecture);
@@ -192,10 +197,12 @@ function assessStrictLlamacpp(report, policy, architecture, profiles, runtime, m
   assert.ok(chat.answer?.includes('確認完了') && chat.streamedAnswer?.includes('確認完了') && chat.streamDone === true);
   assert.equal(embedding.count, 2); assert.deepEqual(embedding.dimensions, [1536, 1536]);
   assert.equal(embedding.finiteNonzero, true); assert.equal(embedding.vectorsDiffer, true);
-  const os = report.Results.filter(r => r.Class === 'os-pkgs' && r.Type === 'ubuntu');
+  const os = report.Results.filter(r => r.Class === 'os-pkgs' && r.Type === policy.os.Family);
   assert.ok(os.length, 'Missing native OS inventory');
+  assert.equal(policy.os.Family, 'wolfi', 'The reviewed llama.cpp runtime uses the maintained wolfi base');
+  const apkArch = { amd64: 'x86_64', arm64: 'aarch64' }[architecture];
   for (const [name, version] of Object.entries(policy.requiredOsPackages)) {
-    const purl = `pkg:deb/ubuntu/${name}@${version}?arch=${architecture}&distro=ubuntu-${policy.os.Name}`;
+    const purl = `pkg:apk/wolfi/${name}@${version}?arch=${apkArch}&distro=wolfi-${policy.os.Name}`;
     assert.ok(os.some(result => result.Packages?.some(p => p.Name === name && p.Version === version && p.Identifier?.PURL === purl)),
       `Missing fixed OS package: ${name}`);
   }

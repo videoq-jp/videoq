@@ -1,11 +1,22 @@
 # Strict CPU inference runtime checks
 
-The chart pins the unchanged official llama.cpp b12826 image from source
-`8e23278c7c36f4429fb237467d50e2935a91e655`. Its Ubuntu 26.04 package inventory
-contains APT and libapt-pkg7.0 3.2.1ubuntu0.1, the published Ubuntu fix for
-[CVE-2026-109518](https://ubuntu.com/security/CVE-2026-109518).
-`runtime-pins.json` records the index, native platform manifests, source, OS and
-required fixed package revisions.
+The chart pins a VideoQ llama.cpp runtime (`ghcr.io/videoq-jp/videoq-llamacpp-candidate`,
+multi-platform index `sha256:70d163d9…`). It copies the unchanged official llama.cpp
+b12826 `/app` files (source `8e23278c7c36f4429fb237467d50e2935a91e655`) byte-for-byte onto a
+digest-pinned wolfi base with glibc 2.44-r39 and OpenSSL 3.6.5-r10, the same method as the
+Whisper CPU runtime (`../Dockerfile`, `../provenance.json`). The official Ubuntu image still
+contained unfixed glibc, shadow (passwd) and pebble Go stdlib findings on 2026-12-26.
+The runtime has no shell, package manager or pebble and runs as UID 10001.
+`runtime-pins.json` records the index, native platform manifests, source and upstream
+images, OS and required fixed package revisions.
+
+Compared with the former official-image check, nothing was removed: the same native chat,
+SSE and embedding proof with the chart's models and arguments, the same confinement and the
+same strict raw scan still apply. Added checks: non-root image user, upstream image and
+revision labels, a published-image (not candidate) runtime proof, exact `/app` byte equality
+with upstream, and a minimal package inventory (`verify_candidate.py`). Candidates are built
+and checked by `llamacpp-runtime-candidate.yml`; publication runs only through the reviewed
+`ci.yml` isolated mode and `llamacpp-candidate-publish.yml`, followed by anonymous read-back.
 
 The previous APT 2.8.3 runtime exception is retired. Its old policy data is kept
 only as a historical regression fixture under `.github/scripts/fixtures/`.
