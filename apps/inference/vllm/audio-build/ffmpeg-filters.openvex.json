@@ -1,0 +1,139 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/vllm-audio-ffmpeg-filters-2026-12-26",
+  "author": "VideoQ",
+  "timestamp": "2026-12-26T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151019"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the drawgraph and adrawgraph filter in FFmpeg libavfilter (libavfilter/f_drawgraph.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/f_drawgraph.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151021"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the v360 filter in FFmpeg libavfilter (libavfilter/vf_v360.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/vf_v360.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151025"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the stereo3d filter in FFmpeg libavfilter (libavfilter/vf_stereo3d.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/vf_stereo3d.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151029"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the showfreqs filter in FFmpeg libavfilter (libavfilter/avf_showfreqs.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/avf_showfreqs.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151034"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the showvolume filter in FFmpeg libavfilter (libavfilter/avf_showvolume.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/avf_showvolume.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151035"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the removelogo filter in FFmpeg libavfilter (libavfilter/vf_removelogo.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/vf_removelogo.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151036"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the waveform filter in FFmpeg libavfilter (libavfilter/vf_waveform.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/vf_waveform.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151040"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the headphone filter in FFmpeg libavfilter (libavfilter/af_headphone.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/af_headphone.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151041"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the dctdnoiz filter in FFmpeg libavfilter (libavfilter/vf_dctdnoiz.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/vf_dctdnoiz.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151042"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/ffmpeg@9.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This CVE (CVEProject record) concerns the dctdnoiz filter in FFmpeg libavfilter (libavfilter/vf_dctdnoiz.c). The patched vLLM audio candidate builds FFmpeg 9.1 from the locked source in apps/inference/vllm/audio-build/source-lock.json with ./configure --disable-everything and only --enable-filter=aformat,aresample (apps/inference/vllm/audio-build/build.sh), so libavfilter/vf_dctdnoiz.c is not compiled into the shipped libavfilter. Operator decision recorded 2026-12-26. This assessment expires on 2027-01-09 and must be removed once a fixed FFmpeg release is pinned. It does not assess other FFmpeg builds, versions, configure flags, filters or unknown CVEs."
+    }
+  ]
+}
