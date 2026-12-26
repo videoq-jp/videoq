@@ -36,8 +36,9 @@ def test_source_pin_matches_the_actual_build_and_excludes_the_affected_release()
     assert tuple(map(int, probe.VERSION.split('.'))) >= (9, 1)
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('grype.json').read_text())
-    # Shortened from 2027-03-16 so the temporary assessments lapse on time (#2182).
-    assert policy['expiresAt'] == '2027-01-05T14:00:00Z'
+    # Kept short of 2027-03-16 so the temporary SQLite FTS5 assessment lapses on time (#2182);
+    # renewed for 14 days after the 2026-12-26 re-check.
+    assert policy['expiresAt'] == '2027-01-19T14:00:00Z'
     sqlite_vex = 'apps/worker/security/sqlite-fts5.openvex.json'
     assert policy['vex'] == [VEX_PATH, sqlite_vex]
     # The temporary SQLite FTS5 assessment covers exactly two CVEs for sqlite-libs 3.55.0-r0 only.
