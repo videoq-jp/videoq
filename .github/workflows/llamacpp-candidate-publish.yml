@@ -1,0 +1,228 @@
+name: Publish Reviewed llama.cpp Candidate
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_revision:
+        description: Exact reviewed commit of the publisher tag
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: llamacpp-candidate-publish
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.repository == 'videoq-jp/videoq' && github.ref == 'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      matrix: ${{ steps.authorize.outputs.matrix }}
+    steps:
+      - name: Require the uniquely reviewed dispatch tag and exact workflow revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_REVISION: ${{ inputs.reviewed_revision }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          [[ "$REVIEWED_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          test "$REVIEWED_REVISION" = "$GITHUB_SHA"
+          test "$REVIEWED_REVISION" = "$WORKFLOW_SHA"
+          actual=$(gh api repos/videoq-jp/videoq/git/ref/tags/videoq-llamacpp-candidate-publisher-20261226-v1 --jq '.object.type+" "+.object.sha')
+          test "$actual" = "commit $REVIEWED_REVISION"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: bae3a6780653d85fa7f684de5b273c5559376571
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Authorize the fixed successful native run and immutable artifact IDs
+        id: authorize
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          matrix=$(python3 .github/scripts/llamacpp-candidate-publication.py --run)
+          echo "matrix={\"include\":$matrix}" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.source.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: bae3a6780653d85fa7f684de5b273c5559376571
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51940992085
+          artifact-ids: ${{ matrix.artifact }}
+          path: candidate
+          merge-multiple: true
+      - name: Revalidate complete OCI content and bind native and scanner receipts before any writer
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: python3 .github/scripts/llamacpp-candidate-publication.py --directory candidate --architecture "$ARCH" > authorization.json
+  publish:
+    # Every architecture has passed the read-only validator before either writer starts.
+    needs: [source, validate]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.source.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    steps:
+      # Never check out or execute the candidate application/PR source in this job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: bae3a6780653d85fa7f684de5b273c5559376571
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51940992085
+          artifact-ids: ${{ matrix.artifact }}
+          path: candidate
+          merge-multiple: true
+      - name: Recheck authorization with immutable trusted code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          python3 .github/scripts/llamacpp-candidate-publication.py --run > reviewed-run.json
+          python3 .github/scripts/llamacpp-candidate-publication.py --directory candidate --architecture "$ARCH" > publication.json
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2
+        with:
+          url: https://github.com/oras-project/oras/releases/download/v1.3.6/oras_1.3.6_linux_amd64.tar.gz
+          checksum: 66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0
+          token: ''
+      - name: Copy only the verified OCI graph into the isolated candidate package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          repository=ghcr.io/videoq-jp/videoq-llamacpp-candidate
+          digest=$(python3 -c 'import json; print(json.load(open("publication.json"))["manifestDigest"])')
+          tag="$repository:6702edf50383b00987aa056468110d9b2515cffd-$ARCH-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/llamacpp-registry"
+          printf '%s' "$GH_TOKEN" | oras login --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras cp --from-oci-layout --to-registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" "candidate/image@$digest" "$tag"
+          test "$(oras resolve --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" "$tag")" = "$digest"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llamacpp-published-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: publication.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Remove the isolated registry login
+        if: always()
+        run: |
+          oras logout --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" ghcr.io || test ! -f "$RUNNER_TEMP/llamacpp-registry/config.json"
+  index:
+    # The chart pins one multi-platform reference, as it did for the official image.
+    needs: [source, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.index.outputs.digest }}
+    steps:
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2
+        with:
+          url: https://github.com/oras-project/oras/releases/download/v1.3.6/oras_1.3.6_linux_amd64.tar.gz
+          checksum: 66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0
+          token: ''
+      - name: Create the index from exactly the two reviewed platform digests
+        id: index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATRIX: ${{ needs.source.outputs.matrix }}
+        run: |
+          repository=ghcr.io/videoq-jp/videoq-llamacpp-candidate
+          amd64=$(jq -r '.[] | select(.arch=="amd64") | .manifest' <<<"$MATRIX")
+          arm64=$(jq -r '.[] | select(.arch=="arm64") | .manifest' <<<"$MATRIX")
+          [[ "$amd64" =~ ^sha256:[a-f0-9]{64}$ && "$arm64" =~ ^sha256:[a-f0-9]{64}$ ]]
+          tag="$repository:6702edf50383b00987aa056468110d9b2515cffd-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/llamacpp-registry"
+          printf '%s' "$GH_TOKEN" | oras login --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras manifest index create --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" "$tag" "$amd64" "$arm64"
+          digest=$(oras resolve --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" "$tag")
+          oras manifest fetch --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" "$repository@$digest" > index.json
+          python3 - "$amd64" "$arm64" <<'PY'
+          import json, sys
+          index = json.load(open('index.json'))
+          found = {(m['platform']['os'], m['platform']['architecture']): m['digest'] for m in index['manifests']}
+          assert found == {('linux', 'amd64'): sys.argv[1], ('linux', 'arm64'): sys.argv[2]}, found
+          PY
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          gh api orgs/videoq-jp/packages/container/videoq-llamacpp-candidate --jq '{name,visibility}' > package-visibility.json || true
+          oras logout --registry-config "$RUNNER_TEMP/llamacpp-registry/config.json" ghcr.io
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llamacpp-published-index-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            index.json
+            package-visibility.json
+          if-no-files-found: error
+          retention-days: 90
+  independent-readback:
+    needs: [source, index]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.source.outputs.matrix) }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Reviewed source with only the provenance verifier and scan action.
+          ref: bae3a6780653d85fa7f684de5b273c5559376571
+          persist-credentials: false
+      - name: Pull the exact published index anonymously and re-verify native provenance
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ matrix.manifest }}
+          INDEX: ${{ needs.index.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/anonymous-docker" evidence
+          export DOCKER_CONFIG="$RUNNER_TEMP/anonymous-docker"
+          index="ghcr.io/videoq-jp/videoq-llamacpp-candidate@$INDEX"
+          docker pull --platform "linux/$ARCH" "$index"
+          test "$(docker image inspect "$index" --format '{{index .RepoDigests 0}}')" != ""
+          docker buildx imagetools inspect "$index" --raw > evidence/index.json
+          python3 -c 'import json,os,sys; m=[x["digest"] for x in json.load(open("evidence/index.json"))["manifests"] if x["platform"]["architecture"]==os.environ["ARCH"]]; sys.exit(m!=[os.environ["DIGEST"]])'
+          python3 apps/inference/llamacpp/verify_candidate.py --candidate "$index" --architecture "$ARCH" --receipt evidence/candidate-receipt.json
+      - name: Independently scan the exact public registry digest without waivers
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/anonymous-docker
+        uses: ./.github/actions/scan-image
+        with:
+          source: registry:ghcr.io/videoq-jp/videoq-llamacpp-candidate@${{ matrix.manifest }}
+          output: evidence/security.json
+          platform: linux/${{ matrix.arch }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: llamacpp-independent-readback-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
