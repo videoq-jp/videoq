@@ -381,3 +381,17 @@ The scanner database now also reports four High/Critical findings by their GitHu
   NetworkPolicy or an exposed Service could still exploit it. It is therefore a time-limited risk acceptance
   (`riskAcceptances`, owner decision 2026-12-25), not a `not_affected` claim, and expires on
   `2027-01-05T14:30:00Z`. The upgrade is tracked in #1806.
+
+## 2026-12-27 additions
+
+- The `orjson 3.13.0` risk acceptances (CVE-2026-120506, CVE-2026-111182, CVE-2026-111186 and their
+  GHSA IDs GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p) were re-reviewed and renewed by
+  owner decision (#2230): `reviewedAt` `2026-12-26T19:10:00Z`, `expiresAt` `2027-01-09T19:10:00Z` (the
+  14-day maximum `findRiskAcceptance` allows; within the policy expiry). No fixed release exists (PyPI
+  3.13.0, no patched version in any advisory), and the assessed v0.35.0 image still ships orjson 3.13.0.
+  CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in the embedding serving:
+  `create_json_response()` (unchanged from 0.33.0 to 0.35.0) writes `/v1/embeddings` responses (nested
+  arrays) with `orjson.dumps()`, so this stays a risk acceptance rather than `not_affected`. CVE-2026-111182:
+  vLLM calls `orjson.loads` only in the unconfigured hf3fs KV-transfer metadata server. Accepted because an
+  attacker controls only the input text, not the numeric arrays the model emits, and the NetworkPolicy admits
+  only the VideoQ api/worker pods. Next review before `2027-01-09T19:10:00Z`.
