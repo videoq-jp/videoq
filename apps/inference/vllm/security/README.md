@@ -13,7 +13,7 @@ Image changes that affect this review (release notes for v0.34.0 and v0.35.0):
 | Change | Effect here |
 |---|---|
 | Python 3.14 in official images (#68457) | Native masks, probes and workflows use `/usr/local/lib/python3.14/dist-packages`. scipy uses the cp314 wheel; PyAV, soxr (abi3), soundfile and dnspython wheels are unchanged |
-| linux-libc-dev 6.8.0-155.155 | All 638 kernel findings are re-reviewed against the new header inventory |
+| linux-libc-dev 6.8.0-155.155 | All 682 kernel findings are reviewed against the new header inventory (44 published after 12/24 were added on 2026-12-26 with operator approval) |
 | PyNvVideoCodec FFmpeg 9.0.1, OpenCV FFmpeg 9.0.2 | 11 new masked native paths; absolute loads are denied by the runtime probe |
 | urllib3 1.26.13 in the image | The audio overlay adds hash-locked urllib3 2.8.0; the probe proves urllib3 and requests import it |
 | Extensible KV cache by default, block size 64 | No argument change; GPU co-residency must be re-verified (`docs/verification/vllm-0.35-gpu-acceptance-procedure.md`) |
@@ -22,8 +22,8 @@ Image changes that affect this review (release notes for v0.34.0 and v0.35.0):
 Earlier per-date reviews were bound to the v0.33.0 image and are removed; git
 history keeps them. Two consolidated reviews replace them:
 
-- `kernel-v0.35.0-review.json`: 638 exact CVEProject records (commit
-  `a0af21702becc80daae4ec59602fc2d2ceee2e98`), the 990-file header inventory, and
+- `kernel-v0.35.0-review.json`: 682 exact CVEProject records (commit
+  `34c2c413d10096a98177926a04846743e57448bd`), the 990-file header inventory, and
   for 14 internal headers with an exported namesake, the exported bytes from
   Ubuntu `linux-libc-dev_6.8.0-155.155_amd64.deb` (hash-matched to the image) and the
   primary stable fix from the gregkh/linux GitHub mirror of the

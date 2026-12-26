@@ -205,7 +205,10 @@ test('risk acceptance is bounded to 14 days, the policy expiry, reviewed package
 // v0.35.0 image reviews. Fixtures come from the committed review evidence,
 // which embeds the actual header inventory, native inventory and runtime proof.
 const activePolicy = require('../../apps/inference/vllm/security/runtime-assessment.json');
-const imageNow = new Date(Date.parse(activePolicy.reviewedAt) + 3600000);
+// Use the latest review time: an additional review can be renewed after the policy.
+const reviewTimes = [activePolicy.reviewedAt, ...['kernel-v0.35.0-review.json', 'masked-ffmpeg-v0.35.0-review.json']
+  .map(file => require('../../apps/inference/vllm/security/' + file).reviewedAt)].map(Date.parse);
+const imageNow = new Date(Math.max(...reviewTimes) + 3600000);
 function imageFixture() {
   const f = fixture();
   const policy = structuredClone(activePolicy);
@@ -230,9 +233,9 @@ function kernelImageFixture() {
     PkgName: row.package, InstalledVersion: row.version, PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
   return f;
 }
-test('638 v0.35.0 kernel findings require exact primary records, the actual header inventory and content proofs', () => {
+test('682 v0.35.0 kernel findings require exact primary records, the actual header inventory and content proofs', () => {
   const result = runImage(kernelImageFixture());
-  assert.equal(result.accepted.length, 638);
+  assert.equal(result.accepted.length, 682);
   assert.equal(result.blocking.length, 0);
   const review = require('../../apps/inference/vllm/security/kernel-v0.35.0-review.json');
   assert.equal(review.rows.filter(row => row.internalHeaderProofs).length, 14);
