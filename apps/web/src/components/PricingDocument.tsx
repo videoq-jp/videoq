@@ -63,6 +63,7 @@ export function PricingDocument() {
         ))}
       </div>
       <p className="mt-6 text-std-17N-170 text-solid-gray-600">{t('pricing.ownerNote')}</p>
+      <p className="mt-2 text-std-17N-170 text-solid-gray-600">{t('pricing.publicCoursesNote')}</p>
     </>
   );
 }
