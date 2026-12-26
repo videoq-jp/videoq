@@ -76,9 +76,9 @@ const candidateDigests=['sha256:'+'c'.repeat(64),'sha256:'+'d'.repeat(64)];
 function patchedFixture(architecture='amd64'){
  const f=fixture(architecture);
  f.report.Metadata.RepoDigests=[];
- const os=f.report.Results[0];
+ const os=f.report.Results[0];os.Packages=[];
  for(const [Name,Version] of Object.entries(patched.requiredOsPackages)) os.Packages.push({Name,Version,
-  Identifier:{PURL:`pkg:deb/ubuntu/${Name}@${Version}?arch=${architecture}&distro=ubuntu-${policy.os.Name}`},Locations:['/var/lib/dpkg/status']});
+  Identifier:{PURL:`pkg:deb/ubuntu/${Name}@${encodeURIComponent(Version)}?arch=${Name==='login.defs'?'all':architecture}&distro=ubuntu-${policy.os.Name}`},Locations:['/var/lib/dpkg/status']});
  f.report.Results.push({Class:'lang-pkgs',Type:'go-module',Packages:[{Name:'stdlib',Version:'go1.27.3',Locations:['/usr/local/bin/other']}],Vulnerabilities:[]});
  f.runtime.candidate={upstream:policy.platformImages[architecture],ubuntuSnapshot:patched.ubuntuSnapshot,imageId:candidateDigests[0],
   removedPaths:patched.removedPaths,osPackages:patched.requiredOsPackages};
@@ -111,6 +111,8 @@ test('patched candidate rejects a different base, snapshot, image, old packages,
   f=>delete f.runtime.candidate,
   f=>f.report.Results[0].Packages=f.report.Results[0].Packages.filter(p=>p.Name!=='libc6'),
   f=>f.report.Results[0].Packages.find(p=>p.Name==='passwd').Version='1:4.17.4-2ubuntu3',
+  f=>f.report.Results[0].Packages.find(p=>p.Name==='passwd').Identifier.PURL=`pkg:deb/ubuntu/passwd@1:4.17.4-2ubuntu3.2?arch=${f.architecture}&distro=ubuntu-26.04`,
+  f=>f.report.Results[0].Packages.find(p=>p.Name==='libc6').Identifier.PURL=`pkg:deb/ubuntu/libc6@2.43-2ubuntu2.9?arch=s390x&distro=ubuntu-26.04`,
   f=>f.report.Results[1].Packages[0].Locations=['/usr/bin/pebble'],
   f=>f.report.Results[1].Packages[0].Locations=['/var/lib/pebble/default/layers/x'],
   f=>f.report.Results[0].ModifiedFindings=[{}],f=>f.report.Results[0].ExperimentalModifiedFindings=[{}],
@@ -119,7 +121,8 @@ test('patched candidate rejects a different base, snapshot, image, old packages,
   f=>f.runtime.servers.chat.confinement.networkMode='bridge',f=>f.runtime.verifierSha256='stale']){
   const f=patchedFixture();mutate(f);assert.throws(()=>assessPatched(f));
  }
- for(const p of [{...patched,mode:'exceptions'},{...patched,removedPaths:['/usr/bin/pebble']},{...patched,requiredOsPackages:{}},{...patched,ubuntuSnapshot:'latest'}])
+ const {apt,...withoutApt}=patched.requiredOsPackages;
+ for(const p of [{...patched,requiredOsPackages:withoutApt},{...patched,mode:'exceptions'},{...patched,removedPaths:['/usr/bin/pebble']},{...patched,requiredOsPackages:{}},{...patched,ubuntuSnapshot:'latest'}])
   assert.throws(()=>assessPatched(patchedFixture(),p));
  assert.throws(()=>assessPatched(patchedFixture(),patched,[candidateDigests[1],'sha256:'+'f'.repeat(64)]));
 });

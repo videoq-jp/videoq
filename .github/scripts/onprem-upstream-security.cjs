@@ -285,9 +285,16 @@ function assessPatchedLlamacpp(report, policy, patched, architecture, profiles, 
   assert.equal(embedding.finiteNonzero, true); assert.equal(embedding.vectorsDiffer, true);
   const os = report.Results.filter(r => r.Class === 'os-pkgs' && r.Type === 'ubuntu');
   assert.ok(os.length, 'Missing native OS inventory');
-  for (const [name, version] of Object.entries({ ...policy.requiredOsPackages, ...patched.requiredOsPackages })) {
-    const purl = `pkg:deb/ubuntu/${name}@${version}?arch=${architecture}&distro=ubuntu-${policy.os.Name}`;
-    assert.ok(os.some(result => result.Packages?.some(p => p.Name === name && p.Version === version && p.Identifier?.PURL === purl)),
+  // Every fixed package the upstream pin requires must also be pinned, at the
+  // snapshot's exact version, for the patched candidate.
+  for (const name of Object.keys(policy.requiredOsPackages)) {
+    assert.ok(Object.hasOwn(patched.requiredOsPackages, name), `Patched runtime must pin the upstream-required package: ${name}`);
+  }
+  for (const [name, version] of Object.entries(patched.requiredOsPackages)) {
+    // PURL versions percent-encode the epoch colon; architecture-independent packages are arch=all.
+    const purls = [architecture, 'all'].map(arch =>
+      `pkg:deb/ubuntu/${name}@${encodeURIComponent(version)}?arch=${arch}&distro=ubuntu-${policy.os.Name}`);
+    assert.ok(os.some(result => result.Packages?.some(p => p.Name === name && p.Version === version && purls.includes(p.Identifier?.PURL))),
       `Missing fixed OS package: ${name}`);
   }
   for (const result of report.Results) {
