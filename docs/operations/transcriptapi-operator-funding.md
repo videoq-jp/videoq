@@ -24,9 +24,13 @@ YouTube 字幕の取得に使う TranscriptAPI の費用を、利用者負担か
 
 ## 効力発生日の手順
 1. マイグレーション（`0073_youtube_imports` / D1 `0028_youtube_imports`）が本番に適用済みであることを確認する。
-2. TranscriptAPI の運営アカウントで発行したキーを、API Worker と worker（Lambda）の両方の `TRANSCRIPTAPI_API_KEY` に設定する（シークレットとして設定し、Terraform の変数・state に値を入れない）。
+2. TranscriptAPI の運営アカウントで発行したキーを、worker（Lambda）の `TRANSCRIPTAPI_API_KEY` に設定する。クラウド版の API Worker はキーを使わない（キーを読むのは worker と、オンプレミス版の API だけ）。
+   - worker は本番で、SSM パラメータ `/videoq/prod/app`（SecureString の JSON）を起動時に読み、`secrets_bootstrap.py` の対応表にある名前だけを環境変数にする。`TRANSCRIPTAPI_API_KEY` と `YOUTUBE_IMPORT_FUNDING` はこの JSON に入れる。Lambda の環境変数（Terraform 管理）には入れない。
+   - キーは端末に表示しない。権限 600 の一時ファイル（非公開の `mktemp -d` の中）にだけ置き、JSON を読み・書き換え・`aws ssm put-parameter --overwrite` で戻したら、一時ファイルをすぐ消す。既存のキー（R2・Stripe など）を消さないよう、JSON は読んでから追記する。
 3. 運営全体の上限を API Worker に設定する（`YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT=300`、`YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT=1000`。2026-12-22 承認の値）。
 4. API Worker と worker の両方に `YOUTUBE_IMPORT_FUNDING=operator` を設定する。片方だけだと、枠の消費とキーの選び方が食い違うため、続けて設定する。
+   - worker: 手順2と同じ JSON に `"YOUTUBE_IMPORT_FUNDING": "operator"` を入れる（キーと一緒に1回の書き換えでよい）。worker は SSM を温まったコンテナごとに1回しか読まないため、書き換えた後に Lambda の環境変数 `DB_CREDENTIAL_GENERATION` の値だけを変えて新しいコンテナに切り替える（Terraform はこの変数の変更を無視する。`update-function-configuration` は環境変数を丸ごと置き換えるので、今の値を読んでから1つだけ変える）。
+   - API Worker: `apps/api/wrangler.jsonc` の `env.production.vars` に `YOUTUBE_IMPORT_FUNDING`・`YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT`・`YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT` を足す PR をマージしてデプロイする（手順3もこの PR で行う）。
 5. 文面 PR をマージしてデプロイする。
 6. 動作確認:
    - 設定画面に「今月の取り込み」が表示され、キーの登録欄が出ない。
@@ -35,7 +39,7 @@ YouTube 字幕の取得に使う TranscriptAPI の費用を、利用者負担か
    - 上限に達したアカウントで取り込むと、「今月のYouTube取り込み回数の上限に達しました」が表示される。
 
 ## 切り戻し
-- `YOUTUBE_IMPORT_FUNDING` を API Worker と worker の両方から外す（または `user` にする）。利用者のキーは、下の削除を行うまで DB に残っているため、従来の動作に戻る。
+- `YOUTUBE_IMPORT_FUNDING` を API Worker と worker の両方から外す（または `user` にする）。worker は SSM の JSON から外し、手順4と同じく `DB_CREDENTIAL_GENERATION` を変えて新しいコンテナに切り替える。`TRANSCRIPTAPI_API_KEY` を JSON に残したままだと、従来の動作でも運営のキーが利用者のキーより優先されるので、あわせて外す。利用者のキーは、下の削除を行うまで DB に残っているため、従来の動作に戻る。
 - 文面も戻す必要があるかを運営者が判断する。
 
 ## 保存済みの利用者キーの削除（切り替えの一定期間後）
