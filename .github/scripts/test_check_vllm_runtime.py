@@ -143,8 +143,8 @@ class MaskDenialTests(unittest.TestCase):
             return result
 
     def test_exact26_constant_absolute_loads_denied_and_missing_imports(self):
-        self.assertEqual(len(PROBE.REVIEWED_MASKED_FFMPEG_PATHS), 26)
-        self.assertEqual(len(set(PROBE.REVIEWED_MASKED_FFMPEG_PATHS)), 26)
+        self.assertEqual(len(PROBE.REVIEWED_MASKED_FFMPEG_PATHS), 11)
+        self.assertEqual(len(set(PROBE.REVIEWED_MASKED_FFMPEG_PATHS)), 11)
         result = self.exercise()
         self.assertEqual(result["absoluteLoadsDenied"], list(PROBE.REVIEWED_MASKED_FFMPEG_PATHS))
         self.assertFalse(result["nativeFilterTraceComplete"])

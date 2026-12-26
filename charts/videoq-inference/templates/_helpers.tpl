@@ -125,8 +125,8 @@ capabilities:
 {{- end -}}
 
 {{- define "inference.vllmNativeMasks" -}}
-- { name: unused-native, mountPath: /usr/local/lib/python3.12/dist-packages/PyNvVideoCodec, readOnly: true }
-- { name: unused-native, mountPath: /usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs, readOnly: true }
-- { name: unused-native, mountPath: /usr/local/lib/python3.12/dist-packages/mooncake, readOnly: true }
-- { name: unused-native, mountPath: /usr/local/lib/python3.12/dist-packages/torchcodec, readOnly: true }
+- { name: unused-native, mountPath: /usr/local/lib/python3.14/dist-packages/PyNvVideoCodec, readOnly: true }
+- { name: unused-native, mountPath: /usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs, readOnly: true }
+- { name: unused-native, mountPath: /usr/local/lib/python3.14/dist-packages/mooncake, readOnly: true }
+- { name: unused-native, mountPath: /usr/local/lib/python3.14/dist-packages/torchcodec, readOnly: true }
 {{- end -}}
