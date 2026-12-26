@@ -319,3 +319,21 @@ The scanner database now also reports four High/Critical findings by their GitHu
   NetworkPolicy or an exposed Service could still exploit it. It is therefore a time-limited risk acceptance
   (`riskAcceptances`, owner decision 2026-12-25), not a `not_affected` claim, and expires on
   `2027-01-05T14:30:00Z`. The upgrade is tracked in #1806.
+
+## 2026-12-26 additions
+
+A grype DB update added 44 findings (4 Critical, 40 High) on the unchanged image, all in
+`linux-libc-dev 6.8.0-147.147`: CVE-2026-146241 to 146394 and CVE-2026-156717 to 157503.
+
+- Their CVEProject primary records (`f675e239`) are PUBLISHED Linux CNA records. The affected program
+  files are kernel implementation files under `drivers/`, `fs/`, `kernel/`, `mm/`, `net/` and `sound/`.
+  CVE-2026-146366 also lists the internal `include/linux/mm_inline.h` and `include/linux/mm_types.h`.
+  Neither exists in v6.8 `include/uapi/linux`, and neither is in the exact 990-file header inventory.
+- The actual-image inventory still has 990 non-executable header and documentation files
+  (`kernelHeaderInventorySha256` unchanged), and no kernel binaries or modules.
+- The CVEs are added to the generic `kernel-headers` group. `kernel-cve-review.json`
+  (`additionalReview20261226`) records them with their source hashes. They lapse with this policy
+  (`2027-01-19T14:50:27Z`).
+- Ubuntu has newer noble kernel sources (6.8.0-155.155 in security, 6.8.0-163.163 in updates). The
+  upstream vLLM image is pinned by digest, so the package cannot be replaced here. The upgrade is
+  tracked in #1806.

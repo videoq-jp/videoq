@@ -28,7 +28,7 @@ and Docker, then run from the repository root with a fresh receipt path:
 
 ```sh
 python3 apps/inference/llamacpp/verify_runtime.py \
-  --image ghcr.io/ggml-org/llama.cpp@sha256:472fde764c6c0d48d76f6563aeef68fedb7bb3514b2e2b5b71997cae26412ccb \
+  --image ghcr.io/videoq-jp/videoq-llamacpp-candidate@sha256:70d163d9eecc768b833632702a91402bad82633cea43065cd9434ec395336241 \
   --architecture arm64 --model-cache /tmp/videoq-llamacpp-models \
   --receipt /tmp/videoq-llamacpp-native/receipt.json
 ```

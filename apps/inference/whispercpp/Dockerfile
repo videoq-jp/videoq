@@ -2,7 +2,7 @@
 ARG UPSTREAM_IMAGE=ghcr.io/ggml-org/whisper.cpp@sha256:0b39b82d8febd2708a5abd2e3d8d373620604d558922f2cf921b7f4c365e6c73
 FROM ${UPSTREAM_IMAGE} AS upstream
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS assembled
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS assembled
 ARG TARGETARCH
 ARG UPSTREAM_IMAGE
 RUN case "$TARGETARCH:$UPSTREAM_IMAGE" in \

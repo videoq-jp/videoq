@@ -13,6 +13,28 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[3]
 POLICY = ROOT / 'apps/inference/llamacpp/security/runtime-pins.json'
+PROVENANCE = ROOT / 'apps/inference/llamacpp/provenance.json'
+# The minimal runtime has no shell or HTTP client. A pinned probe joins only the
+# server's own network namespace (which has no external network).
+PROBE_IMAGE = 'python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b'
+PROBE = r'''import json,sys,time,urllib.error,urllib.request
+mode,target=sys.argv[1],sys.argv[2]
+if mode=='health':
+ deadline=time.monotonic()+float(sys.argv[3])
+ while True:
+  try:
+   with urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3) as r:
+    sys.stdout.write(r.read().decode());break
+  except (OSError,ValueError):
+   if time.monotonic()>=deadline:sys.exit(3)
+   time.sleep(2)
+else:
+ request=urllib.request.Request('http://127.0.0.1:8000'+target,data=sys.stdin.buffer.read(),headers={'Content-Type':'application/json'})
+ try:
+  with urllib.request.urlopen(request,timeout=180) as r:sys.stdout.write(r.read().decode())
+ except urllib.error.HTTPError as e:
+  sys.stderr.write(e.read().decode());sys.exit(22)
+'''
 
 
 def require(condition, message):
@@ -119,23 +141,22 @@ def exercise(image, architecture, server, model, cache, directory):
                 'Serving confinement differs')
         started = time.monotonic()
         probe = server['startupProbe']
-        deadline = started + probe['periodSeconds'] * probe['failureThreshold']
-        while True:
-            health = subprocess.run(['docker', 'exec', name, 'curl', '--silent', '--fail', '--max-time', '3',
-                                     'http://127.0.0.1:8000/health'], capture_output=True, text=True, timeout=10)
-            if health.returncode == 0:
-                require(json.loads(health.stdout) == {'status': 'ok'}, 'Unexpected server health response')
-                break
-            state = json.loads(command('docker', 'inspect', name))[0]['State']
-            require(state['Running'] and time.monotonic() < deadline, 'Native server failed chart startup readiness budget')
-            time.sleep(2)
-        evidence = {'args': server['args'], 'model': identity, 'health': json.loads(health.stdout),
+        budget = probe['periodSeconds'] * probe['failureThreshold']
+
+        def probe_run(*probe_args, payload=None, timeout=240):
+            return command('docker', 'run', '--rm', '-i', '--network', 'container:' + name, '--read-only',
+                           '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--user', '10001:10001',
+                           '--entrypoint', '/usr/local/bin/python', PROBE_IMAGE, '-c', PROBE, *probe_args,
+                           input=payload, timeout=timeout)
+
+        health = probe_run('health', '/health', str(budget), timeout=budget + 60)
+        require(json.loads(command('docker', 'inspect', name))[0]['State']['Running'], 'Native server exited')
+        require(json.loads(health) == {'status': 'ok'}, 'Unexpected server health response')
+        evidence = {'args': server['args'], 'model': identity, 'health': json.loads(health),
                     'confinement': confinement, 'imageId': inspected['Image'], 'readinessSeconds': time.monotonic() - started}
 
         def request(endpoint, payload):
-            return command('docker', 'exec', '-i', name, 'curl', '--silent', '--show-error', '--fail-with-body',
-                           '--max-time', '180', '-H', 'Content-Type: application/json', '--data-binary', '@-',
-                           'http://127.0.0.1:8000' + endpoint, input=json.dumps(payload))
+            return probe_run('post', endpoint, payload=json.dumps(payload))
 
         if role == 'embedding':
             response = json.loads(request('/v1/embeddings', {'model': model['servedModel'], 'input': ['検証用の文章です。', '別の文章です。']}))
@@ -159,7 +180,9 @@ def exercise(image, architecture, server, model, cache, directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--image', required=True)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument('--image', help='Published, pinned multi-platform image')
+    target.add_argument('--candidate', help='Locally built candidate image before publication')
     parser.add_argument('--architecture', choices=['amd64', 'arm64'], required=True)
     parser.add_argument('--model-cache', type=Path, required=True)
     parser.add_argument('--receipt', type=Path, required=True)
@@ -167,32 +190,46 @@ def main():
     verifier_sha256 = file_sha256(Path(__file__))
     require(not args.receipt.exists(), 'Use a fresh runtime receipt path')
     policy = json.loads(POLICY.read_text())
-    require(args.image == policy['image'] and policy['mode'] == 'strict-no-exceptions', 'Unreviewed llama.cpp image')
+    provenance = json.loads(PROVENANCE.read_text())
+    require(policy['mode'] == 'strict-no-exceptions', 'Unreviewed llama.cpp policy')
+    require(bool(args.candidate) or args.image == policy['image'], 'Unreviewed llama.cpp image')
     native = native_architecture(command('docker', 'info', '--format', '{{.Architecture}}'))
     require(native == args.architecture, 'Native CPU runtime verification cannot use cross-architecture emulation')
-    manifests = json.loads(command('docker', 'buildx', 'imagetools', 'inspect', args.image, '--raw'))['manifests']
-    selected = [m for m in manifests if m.get('platform', {}).get('architecture') == args.architecture and m.get('platform', {}).get('os') == 'linux']
-    require(len(selected) == 1 and args.image.split('@')[0] + '@' + selected[0]['digest'] == policy['platformImages'][args.architecture],
-            'Pinned multi-platform image differs from reviewed native manifest')
-    command('docker', 'pull', '--platform', 'linux/' + args.architecture, args.image)
-    inspected = json.loads(command('docker', 'image', 'inspect', args.image))[0]
+    upstream = provenance['binarySourceImages'][args.architecture]
+    if args.candidate:
+        image = args.candidate
+    else:
+        image = args.image
+        manifests = json.loads(command('docker', 'buildx', 'imagetools', 'inspect', image, '--raw'))['manifests']
+        selected = [m for m in manifests if m.get('platform', {}).get('architecture') == args.architecture and m.get('platform', {}).get('os') == 'linux']
+        require(len(selected) == 1 and image.split('@')[0] + '@' + selected[0]['digest'] == policy['platformImages'][args.architecture],
+                'Pinned multi-platform image differs from reviewed native manifest')
+        command('docker', 'pull', '--platform', 'linux/' + args.architecture, image)
+    inspected = json.loads(command('docker', 'image', 'inspect', image))[0]
+    labels = inspected['Config'].get('Labels') or {}
     require(inspected['Architecture'] == args.architecture and inspected['Os'] == 'linux'
             and inspected['Config']['Entrypoint'] == policy['imageEntrypoint']
-            and inspected['Config']['Labels']['org.opencontainers.image.revision'] == policy['sourceRevision'], 'Native image provenance differs')
+            and inspected['Config'].get('User') == '10001:10001'
+            and labels.get('io.videoq.llamacpp.upstream.image') == upstream
+            and (args.candidate or (labels.get('org.opencontainers.image.revision') == policy['sourceRevision']
+                                    and upstream == policy['upstreamImages'][args.architecture])), 'Native image provenance differs')
+    command('docker', 'pull', PROBE_IMAGE, timeout=300)
     inputs = render_inputs()
     require(sorted(s['name'] for s in inputs['servers']) == ['chat', 'embedding']
-            and all(s['image'] == args.image for s in inputs['servers']), 'Chart CPU image differs from native verification target')
+            and (args.candidate or all(s['image'] == image for s in inputs['servers'])), 'Chart CPU image differs from native verification target')
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
     cache = args.model_cache.resolve()
     cache.mkdir(parents=True, exist_ok=True)
-    servers = {server['name']: exercise(args.image, args.architecture, server, inputs['models'][server['name']], cache, args.receipt.parent)
+    servers = {server['name']: exercise(image, args.architecture, server, inputs['models'][server['name']], cache, args.receipt.parent)
                for server in inputs['servers']}
     require(file_sha256(Path(__file__)) == verifier_sha256, 'Native verifier source changed during execution')
-    receipt = {'schemaVersion': 1, 'engine': 'llamacpp', 'image': args.image, 'architecture': args.architecture,
-               'nativeArchitecture': native, 'platformImage': policy['platformImages'][args.architecture],
-               'sourceRevision': policy['sourceRevision'], 'verifierSha256': verifier_sha256, 'servers': servers}
+    receipt = {'schemaVersion': 1, 'engine': 'llamacpp', 'image': image, 'architecture': args.architecture,
+               'nativeArchitecture': native, 'upstreamImage': upstream, 'candidate': bool(args.candidate),
+               'candidateConfigDigest': inspected['Id'], 'verifierSha256': verifier_sha256, 'servers': servers}
+    if not args.candidate:
+        receipt.update(platformImage=policy['platformImages'][args.architecture], sourceRevision=policy['sourceRevision'])
     args.receipt.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + '\n')
-    print(json.dumps({'status': 'passed', 'image': args.image, 'architecture': args.architecture, 'servers': list(servers)}))
+    print(json.dumps({'status': 'passed', 'image': image, 'architecture': args.architecture, 'servers': list(servers)}))
 
 
 if __name__ == '__main__':

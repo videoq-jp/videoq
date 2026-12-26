@@ -211,3 +211,42 @@ def test_openai_compatible_key_is_loaded_from_shared_app_secret(monkeypatch):
     monkeypatch.setitem(__import__("sys").modules, "boto3", SimpleNamespace(client=lambda _: client))
     bootstrap.ensure_secrets_loaded()
     assert os.environ["OPENAI_API_KEY"] == "inference-key"
+
+
+def test_operator_transcriptapi_settings_are_loaded_from_app_secret(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from worker_python.youtube_funding import resolve_transcriptapi_key, youtube_import_funding
+
+    monkeypatch.setenv("APP_PARAM_NAME", "/videoq/prod/app")
+    for key in ("TRANSCRIPTAPI_API_KEY", "YOUTUBE_IMPORT_FUNDING", "DB_PARAM_NAME", "APP_SECRET_ARN", "DB_SECRET_ARN"):
+        monkeypatch.delenv(key, raising=False)
+    payload = {"TRANSCRIPTAPI_API_KEY": "operator-key", "YOUTUBE_IMPORT_FUNDING": "operator"}
+    client = SimpleNamespace(
+        close=lambda: None,
+        get_parameter=lambda **_: {"Parameter": {"Value": json.dumps(payload)}},
+    )
+    monkeypatch.setitem(__import__("sys").modules, "boto3", SimpleNamespace(client=lambda _: client))
+    bootstrap.ensure_secrets_loaded()
+    assert youtube_import_funding() == "operator"
+    assert resolve_transcriptapi_key(lambda: "user-key") == "operator-key"
+
+
+def test_absent_transcriptapi_settings_keep_user_funding(monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from worker_python.youtube_funding import resolve_transcriptapi_key, youtube_import_funding
+
+    monkeypatch.setenv("APP_PARAM_NAME", "/videoq/prod/app")
+    for key in ("TRANSCRIPTAPI_API_KEY", "YOUTUBE_IMPORT_FUNDING", "DB_PARAM_NAME", "APP_SECRET_ARN", "DB_SECRET_ARN"):
+        monkeypatch.delenv(key, raising=False)
+    client = SimpleNamespace(
+        close=lambda: None,
+        get_parameter=lambda **_: {"Parameter": {"Value": json.dumps({"OPENAI_API_KEY": "inference-key"})}},
+    )
+    monkeypatch.setitem(__import__("sys").modules, "boto3", SimpleNamespace(client=lambda _: client))
+    bootstrap.ensure_secrets_loaded()
+    assert youtube_import_funding() == "user"
+    assert resolve_transcriptapi_key(lambda: "user-key") == "user-key"
