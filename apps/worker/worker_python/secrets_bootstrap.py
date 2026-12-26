@@ -33,6 +33,10 @@ _APP_ENV_MAP = {
     "USER_SECRET_ENCRYPTION_KEY": "USER_SECRET_ENCRYPTION_KEY",
     # Optional; present only during a key rotation (decrypt-only fallback).
     "USER_SECRET_ENCRYPTION_KEY_PREVIOUS": "USER_SECRET_ENCRYPTION_KEY_PREVIOUS",
+    # YouTube imports (#2174). The key is VideoQ's own TranscriptAPI key; funding
+    # switches to it on the effective date. Both stay absent until then.
+    "TRANSCRIPTAPI_API_KEY": "TRANSCRIPTAPI_API_KEY",
+    "YOUTUBE_IMPORT_FUNDING": "YOUTUBE_IMPORT_FUNDING",
     "R2_BUCKET_NAME": "R2_BUCKET_NAME",
     "R2_S3_ENDPOINT": "R2_S3_ENDPOINT",
     "R2_S3_REGION": "R2_S3_REGION",

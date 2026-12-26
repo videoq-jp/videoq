@@ -67,8 +67,12 @@ FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513
 # CVE-2026-140044: use the stable repository security revision.
 RUN apk add --no-cache --upgrade 'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 
-# Refresh the pinned base's Brotli, curl, Expat and libxslt security fixes.
-RUN apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' 'curl>=8.23.0-r0' 'libcurl>=8.23.0-r0' 'libexpat>=2.10.0-r0' 'libxslt>=1.1.43-r4'
+# The runtime never calls curl; remove the base image's curl and libcurl so
+# unfixed curl CVEs do not ship in the web image.
+RUN apk del --no-cache curl libcurl && ! apk info --exists curl libcurl
+
+# Refresh the pinned base's Brotli, Expat and libxslt security fixes.
+RUN apk add --no-cache --upgrade 'brotli-libs>=1.2.1-r0' 'libexpat>=2.10.0-r0' 'libxslt>=1.1.43-r4'
 # Install official signed libraries; do not carry a local APK signer into runtime.
 RUN apk add --no-cache --upgrade \
     --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \

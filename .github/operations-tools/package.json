@@ -5,7 +5,7 @@
   "dependencies": {
     "@langchain/langgraph-checkpoint": "1.2.2",
     "aws4fetch": "1.0.20",
-    "better-auth": "1.7.11",
+    "better-auth": "1.7.30",
     "eventsource-parser": "3.1.0",
     "pg": "8.23.1",
     "playwright": "1.64.0",
