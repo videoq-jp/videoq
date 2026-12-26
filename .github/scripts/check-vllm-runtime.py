@@ -13,14 +13,14 @@ import sys
 
 
 
-# Reviewed upstream vLLM tag 0.33.0, commit
-# 4ba787ec9959e566d3b587a796dff07673324da5. Fail closed on image/source drift.
-REVIEWED_VLLM_SOURCES = {'vllm/entrypoints/speech_to_text/base/serving.py': 'ea060ce1e3612ea056e1d6a3ef7bbd6291632290f10d48760520e9df22eb9299',
- 'vllm/entrypoints/speech_to_text/base/utils.py': 'ab18a6bdf91d92bd87b86f9df90c8b81ed660b831416db41f3d8c2e80e2096e9',
- 'vllm/entrypoints/speech_to_text/transcription/api_router.py': 'a9da965953b4dc1e4e9f40b27c89b2683db0f300a748fbabf84bb278dfe6ec0f',
- 'vllm/entrypoints/speech_to_text/transcription/protocol.py': '354579ac9a05b28760f3c5401c367994bf9e84daf9ca833aa383f178efdcbe70',
- 'vllm/multimodal/audio.py': '5a3f5c492e5ec6f9c213d0c2898b83573e39179a8cb8b6c9b920347e55ebf476',
- 'vllm/multimodal/media/audio.py': 'cd88790d50e7feac9b94b89721cbf58e16dcf569020e4b08fa91da0efd6474e6'}
+# Reviewed upstream vLLM tag 0.35.0, commit
+# 4cc0dd4cb95e7cbe783e2532778520cfda95b914. Fail closed on image/source drift.
+REVIEWED_VLLM_SOURCES = {'vllm/entrypoints/speech_to_text/base/serving.py': '183062bae2344a34507d9fa718e42e06e1c9429b4615e4cea07adf5e89647c76',
+ 'vllm/entrypoints/speech_to_text/base/utils.py': 'd325dd8064bdd16aeab1f0f901f1667283740c8668675f466763c09401765396',
+ 'vllm/entrypoints/speech_to_text/transcription/api_router.py': '33f23e1923fd6413ea4572ea0a3b524d9834b812757d0bf1200e0370b6f37d13',
+ 'vllm/entrypoints/speech_to_text/transcription/protocol.py': '2360916b02ac624f4ce64fb4f58122fabe85a69f2dbe084efa299da542f9582a',
+ 'vllm/multimodal/audio.py': 'a2809624fe6155e39388b55c43c8814bdebc71cb7ece054abf3fc438507e2cf4',
+ 'vllm/multimodal/media/audio.py': '59dd5e190ddec45da06bcd1e245dbf7e8332460317e6fb3fe8bc660cc2aee5f4'}
 # Reviewed production startup adapter; source/lock changes require explicit review.
 REVIEWED_AUDIO_GUARD_SHA256 = "bb52374777acff1a921c667bd116b3fbe4c010f5a01be13eeea0735c3fbce9a5"
 # Reviewed published PyAV19.0.2 rebuilt against FFmpeg9.1; all227
@@ -305,8 +305,8 @@ class AudioBoundary:
         raise ValueError(f"Unexpected PyAV API at serving boundary: {name}")
 
 
-REVIEWED_MASKED_FFMPEG_PATHS = ('/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.62', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavcodec.so.62.28.101', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so.62', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavdevice.so.62.3.101', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.11', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavfilter.so.11.14.101', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.62', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavformat.so.62.12.101', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.60', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libavutil.so.60.26.101', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so.6', '/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec/libswresample.so.6.3.101', '/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavcodec-c4204469.so.62.28.101', '/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavformat-4762a711.so.62.12.101', '/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libavutil-befbbc48.so.60.26.101', '/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs/libswresample-2dfded3b.so.6.3.101')
-REVIEWED_NATIVE_MASKS = ('/usr/local/lib/python3.12/dist-packages/PyNvVideoCodec', '/usr/local/lib/python3.12/dist-packages/opencv_python_headless.libs', '/usr/local/lib/python3.12/dist-packages/mooncake', '/usr/local/lib/python3.12/dist-packages/torchcodec')
+REVIEWED_MASKED_FFMPEG_PATHS = ('/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec/libavformat.so', '/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec/libavformat.so.63', '/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec/libavformat.so.63.1.101', '/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec/libavutil.so', '/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec/libavutil.so.61', '/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec/libavutil.so.61.1.101', '/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs/libavcodec-e863e0e1.so.63.1.102', '/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs/libavformat-8812387e.so.63.1.102', '/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs/libavutil-9a3cc128.so.61.1.102', '/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs/libswresample-6cca5b1f.so.7.1.102', '/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs/libswscale-e2f2e790.so.10.1.102')
+REVIEWED_NATIVE_MASKS = ('/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec', '/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs', '/usr/local/lib/python3.14/dist-packages/mooncake', '/usr/local/lib/python3.14/dist-packages/torchcodec')
 
 
 def verify_native_masks():
@@ -558,7 +558,7 @@ def inspect_serving_audio_boundary(audio_root):
     # No engine/model/weights. Execute the actual installed unbound serving
     # method, with its real decoder and duration implementation.
     server = SimpleNamespace(
-        asr_config=SimpleNamespace(sample_rate=16000, allow_audio_chunking=False),
+        asr_config=SimpleNamespace(sample_rate=16000, allow_audio_chunking=False, audio_resample_method=None),
         max_audio_decode_duration_s=1, max_audio_decode_bytes=1024 * 1024,
     )
     cases = []
@@ -660,6 +660,21 @@ def inspect_patched_dns(audio_root):
     raise ValueError("Patched DNS parser did not reject an out-of-range service")
 
 
+def inspect_patched_urllib3(audio_root):
+    # The v0.35.0 image ships urllib3 1.26.13; the locked read-only overlay
+    # must shadow it with 2.8.0, which fixes GHSA-2xpw-w6gg-jr37,
+    # GHSA-38jv-5279-wg99, GHSA-8988-9cw3-xx77, GHSA-gm62-xv2j-4w53,
+    # GHSA-qccp-gfcp-xxvc, GHSA-v845-jxx5-vc9f and GHSA-vxq7-64xx-v4gw.
+    import urllib3
+    import requests.adapters
+    path = Path(urllib3.__file__).resolve()
+    if urllib3.__version__ != "2.8.0" or importlib.metadata.version("urllib3") != "2.8.0" or path != audio_root / "urllib3/__init__.py":
+        raise ValueError("The pinned patched urllib3 package must resolve from the read-only runtime volume")
+    if Path(sys.modules[requests.adapters.PoolManager.__module__].__file__).resolve().parent != path.parent:
+        raise ValueError("requests must use the patched urllib3")
+    return {"version": "2.8.0", "modulePath": str(path)}
+
+
 def inspect_runtime():
     checks = {}
 
@@ -674,8 +689,8 @@ def inspect_runtime():
 
     def version():
         value = importlib.metadata.version("vllm")
-        if value != "0.33.0":
-            raise ValueError(f"Expected pinned vLLM 0.33.0, found {value}")
+        if value != "0.35.0":
+            raise ValueError(f"Expected pinned vLLM 0.35.0, found {value}")
         return value
 
     check("version", version)
@@ -693,6 +708,7 @@ def inspect_runtime():
 
     check("audioLock", audio_lock)
     check("security.dnspython", lambda: inspect_patched_dns(audio_root))
+    check("security.urllib3", lambda: inspect_patched_urllib3(audio_root))
     for module in ("av", "soxr", "soundfile", "scipy"):
         def audio_import(module=module):
             loaded = importlib.import_module(module)
