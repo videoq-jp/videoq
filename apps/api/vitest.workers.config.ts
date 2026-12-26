@@ -16,6 +16,18 @@ export default defineConfig({
             if (id === "redirect001") return Response.redirect("https://metadata-redirect.example/forbidden", 302);
             if (id === "abcdefghijk") return Response.json({ kind: "youtube#videoListResponse", items: [{ id, snippet: { description: "日本語 😀\n00:00 Intro\nhttps://example.test?a=1&b=2" } }] });
           }
+          if (url.origin === "https://oauth2.googleapis.com" && url.pathname === "/token" && request.method === "POST") {
+            const form = new URLSearchParams(await request.text());
+            if (form.get("code") === "worker-youtube-code" && form.get("client_secret") === "worker-youtube-secret") {
+              return Response.json({ access_token: "worker-youtube-token", token_type: "Bearer", expires_in: 60,
+                scope: "https://www.googleapis.com/auth/youtube.readonly" });
+            }
+            return new Response("Invalid grant", { status: 400 });
+          }
+          if (url.origin === "https://www.googleapis.com" && url.pathname === "/youtube/v3/channels" &&
+              url.searchParams.get("mine") === "true" && request.headers.get("Authorization") === "Bearer worker-youtube-token") {
+            return Response.json({ items: [{ id: "UC" + "w".repeat(22) }] });
+          }
           if (url.origin !== "https://materials.example" || request.method !== "POST") {
             return new Response("Unexpected test request", { status: 500 });
           }

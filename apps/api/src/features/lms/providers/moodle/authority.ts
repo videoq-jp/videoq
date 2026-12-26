@@ -9,7 +9,7 @@ export async function resolveMoodleAuthority(issuer: string, request: {
   const target = issuer.replace(/\/$/, '') + '/local/videoq/access.php';
   await assertPublicDestination(target);
   const response = await fetch(target, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(5000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...request.accessProof, contextId: request.contextId, resourceLinkId: request.resourceLinkId,
       includePermissions: true, includeContentManagement: true, includeCourseEntries: true, includeReports: true,

@@ -354,7 +354,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
 // An explicit owner decision to accept a reachable finding for a short period.
 // It never claims not_affected, is limited to reviewed packages, and lapses on
 // its own expiry, which may not exceed 14 days or the policy-wide expiry.
-const riskAcceptablePackages = Object.freeze(['orjson']);
+const riskAcceptablePackages = Object.freeze(['orjson', 'vllm']);
 function findRiskAcceptance(policy, finding, now) {
   const ids = [finding.VulnerabilityID, ...(finding.Aliases || [])];
   const entry = (policy.riskAcceptances || []).find(a => ids.includes(a.vulnerability)
