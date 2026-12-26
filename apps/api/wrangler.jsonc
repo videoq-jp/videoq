@@ -141,6 +141,11 @@
         "DEFAULT_PROCESSING_LIMIT_MINUTES": "45",
         "DEFAULT_AI_ANSWERS_LIMIT": "30",
         "STRIPE_AUTOMATIC_TAX": "false",
+        // VideoQ pays TranscriptAPI from 2027-02-08 (#2196). The worker reads the
+        // same switch and the key from SSM; see transcriptapi-operator-funding.md.
+        "YOUTUBE_IMPORT_FUNDING": "operator",
+        "YOUTUBE_IMPORT_GLOBAL_DAILY_LIMIT": "300",
+        "YOUTUBE_IMPORT_GLOBAL_MONTHLY_LIMIT": "1000",
         // Workers AI chat/vision is independent of the media worker and embeddings.
         "AWS_REGION": "ap-northeast-1",
         "EMBEDDING_PROVIDER": "workers-ai",
