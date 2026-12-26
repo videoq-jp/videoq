@@ -9,9 +9,9 @@ const tag='refs/tags/videoq-whisper-candidate-publisher-20261226-v1';
 function job(text,name){return text.split(`\n  ${name}:\n`)[1].split(/\n  [a-z][a-z-]*:\n/)[0];}
 function condition(name,context){let expression=job(ci,name).match(/^    if: (.+)$/m)[1].replace(/^\$\{\{\s*|\s*\}\}$/g,'');return vm.runInNewContext(expression,{github:context,inputs:{mode:context.mode},always:()=>true});}
 test('isolated mode cannot skip required PR, push, merge-group or normal dispatch checks',()=>{
- for(const event of ['pull_request','push','merge_group','workflow_dispatch'])for(const mode of ['', 'normal','whisper-candidate-publish'])for(const ref of ['refs/heads/main','refs/pull/1685/merge','refs/tags/videoq-whisper-candidate-publisher-20261125-v1','refs/tags/videoq-whisper-candidate-publisher-20261128-v1','refs/tags/videoq-whisper-candidate-publisher-20261209-v1','refs/tags/unreviewed',tag]){
+ for(const event of ['pull_request','push','merge_group','workflow_dispatch'])for(const mode of ['', 'normal','whisper-candidate-publish','llamacpp-candidate-publish'])for(const ref of ['refs/heads/main','refs/pull/1685/merge','refs/tags/videoq-whisper-candidate-publisher-20261125-v1','refs/tags/videoq-whisper-candidate-publisher-20261128-v1','refs/tags/videoq-whisper-candidate-publisher-20261209-v1','refs/tags/unreviewed',tag,'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v1']){
   const context={repository:'videoq-jp/videoq',event_name:event,ref,mode};
-  const isolated=event==='workflow_dispatch'&&mode==='whisper-candidate-publish'&&ref===tag;
+  const isolated=event==='workflow_dispatch'&&((mode==='whisper-candidate-publish'&&ref===tag)||(mode==='llamacpp-candidate-publish'&&ref==='refs/tags/videoq-llamacpp-candidate-publisher-20261226-v1'));
   for(const name of ['supply-chain','workflow-security','delivery-regression','changes','ci-success','container-result','terraform-result'])assert.equal(condition(name,context),!isolated,`${name}/${event}/${mode}/${ref}`);
  }
 });

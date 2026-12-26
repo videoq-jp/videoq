@@ -1,18 +1,11 @@
 name: Publish Reviewed llama.cpp Candidate
 on:
-  workflow_dispatch:
-    inputs:
-      reviewed_revision:
-        description: Exact reviewed commit of the publisher tag
-        required: true
+  workflow_call:
 permissions:
   contents: read
-concurrency:
-  group: llamacpp-candidate-publish
-  cancel-in-progress: false
 jobs:
   source:
-    if: github.repository == 'videoq-jp/videoq' && github.ref == 'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v1'
+    if: github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'llamacpp-candidate-publish' && github.ref == 'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -24,7 +17,7 @@ jobs:
       - name: Require the uniquely reviewed dispatch tag and exact workflow revision
         env:
           GH_TOKEN: ${{ github.token }}
-          REVIEWED_REVISION: ${{ inputs.reviewed_revision }}
+          REVIEWED_REVISION: ${{ github.event.inputs.reviewed_revision }}
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           [[ "$REVIEWED_REVISION" =~ ^[a-f0-9]{40}$ ]]

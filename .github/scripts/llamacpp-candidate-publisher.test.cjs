@@ -5,9 +5,9 @@ const publisher=readFileSync('.github/workflows/llamacpp-candidate-publish.yml',
 const script=readFileSync('.github/scripts/llamacpp-candidate-publication.py','utf8');
 function job(text,name){return text.split(`\n  ${name}:\n`)[1].split(/\n  [a-z][a-z-]*:\n/)[0];}
 test('publisher runs only from its uniquely reviewed tag and exact revision',()=>{
- assert.match(publisher,/^on:\n  workflow_dispatch:\n/m);
- assert.doesNotMatch(publisher,/pull_request|push:|schedule:|workflow_run:|pull_request_target/);
- assert.match(job(publisher,'source'),/github\.ref == 'refs\/tags\/videoq-llamacpp-candidate-publisher-20261226-v1'/);
+ assert.match(publisher,/^on:\n  workflow_call:\n/m);
+ assert.doesNotMatch(publisher,/pull_request|push:|schedule:|workflow_run:|pull_request_target|workflow_dispatch:/);
+ assert.match(job(publisher,'source'),/inputs\.mode == 'llamacpp-candidate-publish' && github\.ref == 'refs\/tags\/videoq-llamacpp-candidate-publisher-20261226-v1'/);
  assert.match(job(publisher,'source'),/test "\$REVIEWED_REVISION" = "\$GITHUB_SHA"/);
  assert.match(job(publisher,'source'),/test "\$REVIEWED_REVISION" = "\$WORKFLOW_SHA"/);
 });
