@@ -1,3 +1,65 @@
+## 2026-12-25 upgrade to v0.35.0 (#1806)
+
+VideoQ now uses the unmodified `vllm/vllm-openai` **v0.35.0** Linux amd64 image
+(`sha256:2bc6605febd23ee04e059289f098f85346c403fb43c674df16279ed1aeb7d9ff`,
+tag commit `4cc0dd4cb95e7cbe783e2532778520cfda95b914`). The update removes, rather
+than assesses, vllm CVE-2026-145037 (`/v1/systemone`, fixed in 0.34.0 by #64503),
+vllm CVE-2026-151508 (Model Runner V1 removed in 0.34.0) and transformers
+GHSA-p9cj-vqc4-6qf6 (not reported in the new image). The base image's dnspython is
+now 2.9.2, so the old dnspython overlay waiver is gone.
+
+Image changes that affect this review (release notes for v0.34.0 and v0.35.0):
+
+| Change | Effect here |
+|---|---|
+| Python 3.14 in official images (#68457) | Native masks, probes and workflows use `/usr/local/lib/python3.14/dist-packages`. scipy uses the cp314 wheel; PyAV, soxr (abi3), soundfile and dnspython wheels are unchanged |
+| linux-libc-dev 6.8.0-155.155 | All 682 kernel findings are reviewed against the new header inventory (44 published after 12/24 were added on 2026-12-26 with operator approval) |
+| PyNvVideoCodec FFmpeg 9.0.1, OpenCV FFmpeg 9.0.2 | 11 new masked native paths; absolute loads are denied by the runtime probe |
+| urllib3 1.26.13 in the image | The audio overlay adds hash-locked urllib3 2.8.0; the probe proves urllib3 and requests import it |
+| Extensible KV cache by default, block size 64 | No argument change; GPU co-residency must be re-verified (`docs/verification/vllm-0.35-gpu-acceptance-procedure.md`) |
+| Six reviewed speech/audio source files changed | Diffs reviewed (no new network or file input path; torchcodec stays masked so decoding still uses soundfile then guarded PyAV); new hashes pinned |
+
+Earlier per-date reviews were bound to the v0.33.0 image and are removed; git
+history keeps them. Two consolidated reviews replace them:
+
+- `kernel-v0.35.0-review.json`: 682 exact CVEProject records (commit
+  `34c2c413d10096a98177926a04846743e57448bd`), the 990-file header inventory, and
+  for 14 internal headers with an exported namesake, the exported bytes from
+  Ubuntu `linux-libc-dev_6.8.0-155.155_amd64.deb` (hash-matched to the image) and the
+  primary stable fix from the gregkh/linux GitHub mirror of the
+  git.kernel.org/stable commit named in the record. The reviewer-pinned symbols must
+  be in the fix's header hunk and absent from the exported bytes. The legacy
+  `kernel-headers` origin without per-record evidence is no longer accepted.
+- `masked-ffmpeg-v0.35.0-review.json`: 113 findings (59 CVEs in two FFmpeg copies),
+  bound to the exact runtime checks and native inventory of upstream-vllm run
+  51623596328 (artifact 17783218967).
+
+Local replay of that run with ten freshly rendered profiles: 772 assessed,
+6 risk-accepted (orjson, #2230, unchanged expiry), 0 unassessed; audio overlay
+10 assessed, 0 unassessed. GPU execution is **not** verified by CI.
+
+## 2026-12-24 year-end findings (On-prem Release run 51601153991)
+
+The run stopped on 15 unassessed upstream vLLM findings in the unchanged
+image (artifact 17775635430, same runtime `61ad5170…` and native `3b57e025…`
+evidence as the existing reviews). Policy-wide `reviewedAt`/`expiresAt` are
+unchanged; nothing is waived by extending a date.
+
+| Finding | Result |
+|---|---|
+| linux-libc-dev CVE-2026-146231, 146232, 146233, 146234, 146236, 146237 | `kernel-20261224-review.json`: exact CVEProject `a0af2170` records name only KVM implementation files (`arch/*/kvm`, `virt/kvm`), absent from the header-only package |
+| FFmpeg 8.1.1 CVE-2026-154752, 154754, 154760 | `masked-ffmpeg-20261224-review.json`: same 26 physically masked PyNvVideoCodec/OpenCV paths and runtime proof as the November reviews |
+| vllm CVE-2026-151508 | New `disabled-engine-feature` origin: requires speculative decoding; the evaluator rejects any reviewed command containing `--speculative-config` |
+| transformers GHSA-p9cj-vqc4-6qf6 | `unused-tools`: only the `transformers serve` CLI handlers are affected; workloads are pinned to `vllm serve` |
+| orjson GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p | The scanner now reports the GHSA identifiers of the already risk-accepted CVE-2026-120506, 111182 and 111186. Exact GHSA entries repeat the 2026-12-21 owner decision with the same expiry (#2230) |
+| **vllm CVE-2026-145037** | **Not assessed; still blocking.** `/v1/systemone` is registered unconditionally and affects Qwen3-family models, which the hermes profiles serve. It is reachable by the VideoQ API/worker pods allowed by the NetworkPolicy. Only the vLLM 0.34.0+ image update (#1806) or an explicit owner decision removes it |
+
+Upgrading is not done here: vLLM v0.35.0 (`sha256:2bc6605f…` amd64, released
+2026-12-08) and v0.34.0 exist, but the image change needs the GPU
+qualification tracked in #1806. Local replay of the run's raw scan with ten
+freshly rendered profiles: 1,493 assessed, 6 risk-accepted, 1 unassessed
+(CVE-2026-145037).
+
 ## 2026-12-09 renewal
 
 The applicability window was renewed to `2026-12-30T04:54:46Z` after re-checking a
@@ -319,21 +381,3 @@ The scanner database now also reports four High/Critical findings by their GitHu
   NetworkPolicy or an exposed Service could still exploit it. It is therefore a time-limited risk acceptance
   (`riskAcceptances`, owner decision 2026-12-25), not a `not_affected` claim, and expires on
   `2027-01-05T14:30:00Z`. The upgrade is tracked in #1806.
-
-## 2026-12-26 additions
-
-A grype DB update added 44 findings (4 Critical, 40 High) on the unchanged image, all in
-`linux-libc-dev 6.8.0-147.147`: CVE-2026-146241 to 146394 and CVE-2026-156717 to 157503.
-
-- Their CVEProject primary records (`f675e239`) are PUBLISHED Linux CNA records. The affected program
-  files are kernel implementation files under `drivers/`, `fs/`, `kernel/`, `mm/`, `net/` and `sound/`.
-  CVE-2026-146366 also lists the internal `include/linux/mm_inline.h` and `include/linux/mm_types.h`.
-  Neither exists in v6.8 `include/uapi/linux`, and neither is in the exact 990-file header inventory.
-- The actual-image inventory still has 990 non-executable header and documentation files
-  (`kernelHeaderInventorySha256` unchanged), and no kernel binaries or modules.
-- The CVEs are added to the generic `kernel-headers` group. `kernel-cve-review.json`
-  (`additionalReview20261226`) records them with their source hashes. They lapse with this policy
-  (`2027-01-19T14:50:27Z`).
-- Ubuntu has newer noble kernel sources (6.8.0-155.155 in security, 6.8.0-163.163 in updates). The
-  upstream vLLM image is pinned by digest, so the package cannot be replaced here. The upgrade is
-  tracked in #1806.

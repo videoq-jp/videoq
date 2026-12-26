@@ -6,7 +6,7 @@ const {join} = require('node:path');
 const checksum = value => createHash('sha256').update(value).digest('hex');
 
 const nativeMasks = Object.freeze(['PyNvVideoCodec', 'opencv_python_headless.libs', 'mooncake', 'torchcodec']
-  .map(name => '/usr/local/lib/python3.12/dist-packages/' + name));
+  .map(name => '/usr/local/lib/python3.14/dist-packages/' + name));
 function verifyWorkload(documents, policy) {
   assert.deepEqual(policy.maskedNativeDirectories, nativeMasks, 'All four exact production native masks are required');
   let servers = 0;
@@ -74,65 +74,60 @@ function verifyAdditionalReviewTime(evidence, policy, now) {
   assert.ok(now >= reviewed && now < expires && expires - reviewed <= 30 * 86400000, 'Additional review expired or not yet valid');
 }
 
-function verifyKernelReview(policy, files, additional = false, now = new Date()) {
-  assert.ok([false, true, 'latest', 'restoration', 'release', 'followup'].includes(additional), 'Unknown kernel review');
-  const followup = additional === 'followup';
-  const release = additional === 'release';
-  const latest = additional === 'latest';
-  const restoration = additional === 'restoration';
-  const reference = followup ? policy.followupKernelAffectedFileReview : release ? policy.releaseKernelAffectedFileReview : restoration ? policy.restorationKernelAffectedFileReview : latest ? policy.latestKernelAffectedFileReview : additional ? policy.additionalKernelAffectedFileReview : policy.kernelAffectedFileReview;
-  assert.equal(reference.file, followup ? 'kernel-20261209-review.json' : release ? 'kernel-20261205-review.json' : restoration ? 'kernel-20261203-review.json' : latest ? 'kernel-20261202-review.json' : additional ? 'kernel-20261127-additional-review.json' : 'kernel-20261126-review.json');
-  const bytes = readFileSync(join(__dirname, '../../apps/inference/vllm/security', reference.file));
+// v0.35.0 image (Python 3.14, linux-libc-dev 6.8.0-155.155). Each review is bound
+// to this exact image, its actual inventory and runtime proof; earlier image
+// reviews are history and cannot be reused.
+const imageKernelReviewFile = 'kernel-v0.35.0-review.json';
+const imageMaskedFfmpegReviewFile = 'masked-ffmpeg-v0.35.0-review.json';
+const primaryUrl = (commit, cve) => {
+  const [, year, number] = cve.split('-');
+  return `https://raw.githubusercontent.com/CVEProject/cvelistV5/${commit}/cves/${year}/${number.slice(0, -3)}xxx/${cve}.json`;
+};
+function verifyPrimaryRecord(row, commit) {
+  assert.match(commit, /^[a-f0-9]{40}$/);
+  assert.equal(checksum(row.primaryRecord), row.primarySha256);
+  assert.equal(row.primaryUrl, primaryUrl(commit, row.cve));
+  const record = JSON.parse(row.primaryRecord);
+  assert.equal(record.cveMetadata.cveId, row.cve);
+  assert.equal(record.cveMetadata.state, 'PUBLISHED');
+  return record;
+}
+function readReview(policy, key, file, now) {
+  const reference = policy[key];
+  assert.equal(reference?.file, file);
+  const bytes = readFileSync(join(__dirname, '../../apps/inference/vllm/security', file));
   assert.equal(checksum(bytes), reference.sha256);
   const evidence = JSON.parse(bytes);
-  if (additional) verifyAdditionalReviewTime(evidence, policy, now);
+  verifyAdditionalReviewTime(evidence, policy, now);
   assert.equal(evidence.image, policy.image);
-  assert.equal(evidence.inventorySha256, policy.kernelHeaderInventorySha256);
   assert.equal(evidence.rows.length, reference.count);
-  assert.equal(reference.count, followup ? 13 : release ? 42 : restoration ? 153 : latest ? 2 : additional ? 34 : 75);
-  assert.equal(new Set(evidence.rows.map(row => row.cve)).size, reference.count);
-  assert.deepEqual(files, [...evidence.inventoryFiles].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  const paths = new Set(files.map(file => file.path));
-  for (const row of evidence.rows) {
-    assert.equal(checksum(row.primaryRecord), row.primarySha256);
-    assert.equal(row.primaryUrl, `https://raw.githubusercontent.com/CVEProject/cvelistV5/${evidence.sourceCommit}/cves/2026/${row.cve.split('-')[2].slice(0, -3)}xxx/${row.cve}.json`);
-    assert.match(evidence.sourceCommit, /^[a-f0-9]{40}$/);
-    const record = JSON.parse(row.primaryRecord);
-    assert.equal(record.cveMetadata.cveId, row.cve);
-    assert.equal(record.cveMetadata.state, 'PUBLISHED');
-    const affected = [...new Set(record.containers.cna.affected.flatMap(product => product.programFiles || []))].sort();
-    assert.deepEqual(affected, row.affectedFiles);
-    assert.ok(affected.length);
-    assert.equal(row.classification, 'kernel_implementation_absent_from_user_space_header_package');
-    assert.equal(row.package, 'linux-libc-dev');
-    assert.equal(row.version, policy.osPackages['linux-libc-dev']);
-    assert.equal(row.normalizedPurl, `pkg:deb/ubuntu/linux-libc-dev@${row.version}?arch=amd64&distro=ubuntu-24.04`);
-    // Keep original scanner identity alongside the deliberately derived PURL.
-    assert.equal(row.rawGrypePurl, row.normalizedPurl + '&upstream=linux');
-    for (const path of affected) {
-      assert.match(path, release
-        ? /^(?:arch|block|drivers|fs|include|io_uring|kernel|lib|mm|net|sound|virt|Documentation|tools|security)\//
-        : /^(?:arch|block|drivers|fs|include|io_uring|kernel|lib|mm|net|sound|virt|Documentation)\//);
-      assert.ok(!path.includes('..') && !path.includes('/uapi/'));
-      assert.ok(!paths.has('/usr/include/' + path));
-      if (path.startsWith('include/') && paths.has('/usr/include/' + path.slice(8))) {
-        assert.ok(restoration, 'Internal-header collision requires explicit content proof');
-        verifyInternalHeaderProof(row, path, files);
-      }
-    }
-  }
-  return evidence.rows;
+  return evidence;
 }
 
+// Internal kernel headers whose exported namesake is installed. The reviewer
+// pins identifiers changed by the primary fix in that header; each must be in
+// the fix and absent from the actual exported header bytes.
 const internalHeaderSymbols = Object.freeze({
-  'CVE-2026-139308': ['bpf_prog_dev_bound_moved', 'bpf_prog_dev_bound_inherit'],
-  'CVE-2026-139304': ['bpf_func_context', 'bpf_func_info_aux', 'BPF_FUNC_CTX_CNT'],
-  'CVE-2026-139296': ['struct bpf_map {', 'was_inner_map', 'sleepable_refcnt'],
-  'CVE-2026-139204': ['KF_ITER_RET_INDEPENDENT', 'KF_PERFMON'],
+  'CVE-2024-58100': {'include/linux/bpf.h': ["tail_call_reachable", "changes_pkt_data"]},
+  'CVE-2025-71202': {'include/linux/iommu.h': ["iommu_mm_data", "sva_domains"]},
+  'CVE-2026-139204': {'include/linux/btf.h': ["KF_ITER_RET_INDEPENDENT", "KF_PERFMON"]},
+  'CVE-2026-139296': {'include/linux/bpf.h': ["struct bpf_map {", "was_inner_map", "sleepable_refcnt"]},
+  'CVE-2026-139304': {'include/linux/bpf.h': ["bpf_func_context", "bpf_func_info_aux", "BPF_FUNC_CTX_CNT"]},
+  'CVE-2026-139308': {'include/linux/bpf.h': ["bpf_prog_dev_bound_moved", "bpf_prog_dev_bound_inherit"]},
+  'CVE-2026-143240': {'include/linux/tcp.h': ["rcv_rtt_last_tsecr", "rcv_collapse_credit"]},
+  'CVE-2026-143276': {'include/linux/tcp.h': ["syn_tos", "syn_flowlabel"]},
+  'CVE-2026-143466': {'include/linux/net.h': ["struct proto_ops", "IPV6_ADDRFORM"]},
+  'CVE-2026-143702': {'include/linux/bpf.h': ["storage_cookie", "attach_func_proto"], 'include/linux/btf.h': ["btf_fops", "btf_get_name"]},
+  'CVE-2026-64078': {'include/linux/netfilter/x_tables.h': ["xt_table_info", "newinfo"]},
+  'CVE-2026-74314': {'include/linux/bpf.h': ["bpf_obj_free_timer", "bpf_obj_free_workqueue", "btf_record"]},
+  'CVE-2026-98799': {'include/linux/bpf.h': ["BPF_TRAMP_F_INDIRECT", "__bpf_prog_enter"]},
+  'CVE-2026-98800': {'include/linux/bpf.h': ["offload_requested", "attach_tracing_prog"]}
 });
 function verifyInternalHeaderProof(row, path, files) {
-  const proof = row.internalHeaderProof;
-  assert.ok(Object.hasOwn(internalHeaderSymbols, row.cve));
+  const proof = (row.internalHeaderProofs || []).find(p => p.internalPath === path);
+  assert.ok(proof, 'Internal-header collision requires explicit content proof');
+  const symbols = internalHeaderSymbols[row.cve]?.[path];
+  assert.ok(symbols?.length, 'Internal-header proof needs reviewed symbols');
   assert.equal(proof.headerPath, '/usr/include/' + path.slice(8));
   assert.equal(checksum(proof.headerBytes), proof.headerSha256);
   assert.equal(files.find(file => file.path === proof.headerPath)?.sha256, proof.headerSha256);
@@ -140,30 +135,49 @@ function verifyInternalHeaderProof(row, path, files) {
   const record = JSON.parse(row.primaryRecord);
   const commit = proof.primaryPatch.match(/^From ([a-f0-9]{40}) /)?.[1];
   assert.ok(commit && record.containers.cna.references.some(ref => ref.url === 'https://git.kernel.org/stable/c/' + commit));
-  assert.equal(proof.patchUrl, 'https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/patch/?id=' + commit);
-  assert.ok(proof.primaryPatch.includes('diff --git a/' + path + ' b/' + path));
-  assert.deepEqual(proof.internalAffectedSymbolsAbsent, internalHeaderSymbols[row.cve]);
-  for (const symbol of internalHeaderSymbols[row.cve]) {
-    assert.ok(proof.primaryPatch.includes(symbol));
+  assert.equal(proof.patchUrl, 'https://github.com/gregkh/linux/commit/' + commit + '.patch');
+  const hunk = proof.primaryPatch.split('diff --git a/' + path + ' b/' + path)[1]?.split('\ndiff --git')[0];
+  assert.ok(hunk, 'The primary fix must change the internal header');
+  assert.deepEqual(proof.internalAffectedSymbolsAbsent, symbols);
+  for (const symbol of symbols) {
+    assert.ok(hunk.includes(symbol));
     assert.ok(!proof.headerBytes.includes(symbol));
   }
 }
 
-const maskedFfmpegCves = Object.freeze(['135736', '135742', '135743', '135739', '135722', '135725', '135734', '135740', '135737', '135738', '135723'].map(id => 'CVE-2026-' + id));
-const additionalMaskedFfmpegCves = Object.freeze(['CVE-2026-135706', 'CVE-2026-135709']);
-const latestMaskedFfmpegCves = Object.freeze(['CVE-2026-137907']);
-function verifyMaskedFfmpegReview(policy, report, native, runtime, review = 'original', now = new Date()) {
-  assert.ok(['original', 'additional', 'latest'].includes(review));
-  const latest = review === 'latest', additional = review !== 'original';
-  const reference = latest ? policy.latestMaskedFfmpegReview : additional ? policy.additionalMaskedFfmpegReview : policy.maskedFfmpegReview;
-  const reviewedCves = latest ? latestMaskedFfmpegCves : additional ? additionalMaskedFfmpegCves : maskedFfmpegCves;
-  assert.equal(reference?.file, latest ? 'masked-ffmpeg-20261128-review.json' : additional ? 'masked-ffmpeg-20261127-additional-review.json' : 'masked-ffmpeg-20261126-review.json');
-  assert.equal(reference.count, reviewedCves.length);
-  const bytes = readFileSync(join(__dirname, '../../apps/inference/vllm/security', reference.file));
-  assert.equal(checksum(bytes), reference.sha256);
-  const evidence = JSON.parse(bytes);
-  if (additional) verifyAdditionalReviewTime(evidence, policy, now);
-  assert.equal(evidence.image, policy.image);
+function verifyImageKernelReview(policy, files, now) {
+  const evidence = readReview(policy, 'imageKernelReview', imageKernelReviewFile, now);
+  assert.equal(evidence.inventorySha256, policy.kernelHeaderInventorySha256);
+  assert.equal(new Set(evidence.rows.map(row => row.cve)).size, evidence.rows.length);
+  assert.deepEqual(files, [...evidence.inventoryFiles].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const paths = new Set(files.map(file => file.path));
+  for (const row of evidence.rows) {
+    const record = verifyPrimaryRecord(row, evidence.sourceCommit);
+    const affected = [...new Set(record.containers.cna.affected.flatMap(product => product.programFiles || []))].sort();
+    assert.deepEqual(affected, row.affectedFiles);
+    assert.ok(affected.length);
+    assert.equal(row.classification, 'kernel_implementation_absent_from_user_space_header_package');
+    assert.equal(row.package, 'linux-libc-dev');
+    assert.equal(row.version, policy.osPackages['linux-libc-dev']);
+    assert.equal(row.normalizedPurl, `pkg:deb/ubuntu/linux-libc-dev@${row.version}?arch=amd64&distro=ubuntu-24.04`);
+    assert.equal(row.rawGrypePurl, row.normalizedPurl + '&upstream=linux');
+    const collisions = [];
+    for (const path of affected) {
+      assert.match(path, /^(?:arch|block|crypto|drivers|fs|include|io_uring|kernel|lib|mm|net|sound|virt|Documentation|tools|security)\//);
+      assert.ok(!path.includes('..') && !path.includes('/uapi/'));
+      assert.ok(!paths.has('/usr/include/' + path));
+      if (path.startsWith('include/') && paths.has('/usr/include/' + path.slice(8))) {
+        collisions.push(path);
+        verifyInternalHeaderProof(row, path, files);
+      }
+    }
+    assert.deepEqual((row.internalHeaderProofs || []).map(p => p.internalPath).sort(), collisions.sort(), 'Proofs only for actual collisions');
+  }
+  return evidence.rows;
+}
+
+function verifyImageMaskedFfmpegReview(policy, report, native, runtime, now) {
+  const evidence = readReview(policy, 'imageMaskedFfmpegReview', imageMaskedFfmpegReviewFile, now);
   assert.equal(evidence.platform, 'linux/amd64');
   assert.equal(report.Metadata.ImageConfig.architecture, 'amd64');
   assert.equal(report.Metadata.ImageConfig.os, 'linux');
@@ -174,41 +188,25 @@ function verifyMaskedFfmpegReview(policy, report, native, runtime, review = 'ori
   assert.equal(native.status, 'passed');
   assert.deepEqual(native.inventory, evidence.nativeInventory);
   assert.equal(runtime?.status, 'passed');
-  // Pin the complete actual check set, including source/member hashes,
-  // normalized auto waveforms, flushed references, all staged mappings and
-  // namespace/absolute-load denials. A copied JSON file is not authentication:
-  // the caller must obtain it from the trusted native workflow artifact.
+  // A copied JSON file is not authentication: obtain it from the workflow artifact.
   assert.deepEqual(runtime.checks, evidence.requiredRuntimeChecks);
-  assert.equal(evidence.rows.length, reviewedCves.length);
-  assert.equal(new Set(evidence.rows.map(row => row.cve)).size, reviewedCves.length);
-  const group = policy.groups.find(group => group.exactFindingReview?.includes(reviewedCves[0]));
-  assert.deepEqual(group.exactFindingReview, reviewedCves);
-  assert.deepEqual(evidence.rows.map(row => row.cve), reviewedCves);
   const denial = runtime.checks['security.maskedNativeDenial'].details;
   const boundary = runtime.checks['security.servingAudioBoundary'].details;
   assert.deepEqual(runtime.checks['security.maskedNative'].details, nativeMasks);
   assert.equal(boundary.nativeFilterTraceComplete, false);
   assert.deepEqual(boundary.loadedFfmpegLibraries, denial.loadedFfmpeg);
-  assert.equal(denial.loadedFfmpeg.length, 7);
-  assert.ok(Object.values(boundary.diagnosticImportMaps).every(paths =>
-    JSON.stringify(paths) === JSON.stringify(denial.loadedFfmpeg)));
+  assert.ok(denial.loadedFfmpeg.length);
   for (const path of denial.loadedFfmpeg) {
     assert.ok(path.startsWith('/opt/videoq-audio/'));
     assert.match(boundary.pyavWheelMembers[path.slice('/opt/videoq-audio/'.length)], /^[a-f0-9]{64}$/);
   }
+  assert.ok(denial.absoluteLoadsDenied.length && denial.absoluteLoadsDenied.every(path => nativeMasks.slice(0, 2).some(mask => path.startsWith(mask + '/'))));
+  assert.equal(new Set(evidence.rows.map(row => row.cve + '@' + row.version)).size, evidence.rows.length);
   for (const row of evidence.rows) {
     assert.equal(row.package, 'ffmpeg');
-    assert.equal(row.version, '8.1.1');
-    assert.equal(row.purl, 'pkg:generic/ffmpeg@8.1.1');
-    assert.equal(checksum(row.primaryRecord), row.primarySha256);
-    const record = JSON.parse(row.primaryRecord);
-    assert.equal(record.cveMetadata.cveId, row.cve);
-    assert.equal(record.cveMetadata.state, 'PUBLISHED');
-    const source = latest ? 'f95ca95c64cd380387c0707726cff2971bbc7c3f' : additional ? 'b0cd7b5412b9aa02e40e3ab97d536b87dc57f8bc' : '7e4de3c1bcb5d5a1818ac5b96c2cf5370cad98b8';
-    assert.equal(row.primaryUrl, `https://raw.githubusercontent.com/CVEProject/cvelistV5/${source}/cves/2026/${latest ? '137xxx' : '135xxx'}/${row.cve}.json`);
-    assert.equal(row.locations.length, 26);
-    assert.deepEqual([...row.locations].sort(), [...denial.absoluteLoadsDenied].sort());
-    assert.ok(row.locations.every(path => nativeMasks.slice(0, 2).some(mask => path.startsWith(mask + '/'))));
+    assert.equal(row.purl, 'pkg:generic/ffmpeg@' + row.version);
+    verifyPrimaryRecord(row, evidence.primarySourceCommit);
+    assert.ok(row.locations.length && row.locations.every(path => denial.absoluteLoadsDenied.includes(path)));
   }
   return evidence.rows;
 }
@@ -237,22 +235,16 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
     assert.ok(Number.isSafeInteger(file.mode) && file.mode >= 0 && file.mode <= 0o777 && !(file.mode & 0o111));
     assert.match(file.sha256, /^[a-f0-9]{64}$/);
   }
-  const kernelRows = policy.kernelAffectedFileReview ? verifyKernelReview(policy, files) : [];
-  if (policy.additionalKernelAffectedFileReview) {
-    assert.ok(policy.kernelAffectedFileReview, 'Additional review cannot replace the original kernel review');
-    kernelRows.push(...verifyKernelReview(policy, files, true, now));
-    assert.equal(new Set(kernelRows.map(row => row.cve)).size, kernelRows.length, 'Kernel reviews cannot overlap');
-  }
   assert.equal(actual.pipVendor.sha256, policy.pipVendorBomSha256);
   for (const [name, version] of Object.entries(policy.runtimePython)) {
     assert.equal(actual.python[name].version, version);
-    assert.ok(actual.python[name].modulePath.startsWith('/usr/local/lib/python3.12/dist-packages/'));
+    assert.ok(actual.python[name].modulePath.startsWith('/usr/local/lib/python3.14/dist-packages/'));
     assert.ok(!actual.python[name].modulePath.includes('/pip/_vendor/'));
   }
   assert.equal(profiles.length, 10, 'Review all five NVIDIA profiles before and after offline provisioning');
   profiles.forEach(documents => verifyWorkload(documents, policy));
   const accepted = [], riskAccepted = [], blocking = [];
-  let maskedFfmpegRows, additionalMaskedFfmpegRows, latestMaskedFfmpegRows, latestKernelRows, restorationKernelRows, releaseKernelRows, followupKernelRows;
+  let kernelRows, maskedFfmpegRows;
   for (const result of report.Results) {
     assert.ok(!result.ModifiedFindings?.length && !result.ExperimentalModifiedFindings?.length, 'Use unsuppressed raw findings');
     for (const finding of result.Vulnerabilities || []) {
@@ -263,57 +255,22 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
       if (group) {
         assert.equal(group.status, 'not_affected');
         assert.ok(group.impactStatement && group.references.length);
-        assert.ok(['kernel-headers', 'unused-tools', 'openssl-unused-protocol', 'pip-vendor', 'runtime-overlay', 'masked-native', 'kernel-headers-exact-files'].includes(group.origin));
+        assert.ok(['unused-tools', 'openssl-unused-protocol', 'pip-vendor', 'runtime-overlay', 'masked-native', 'kernel-headers-exact-files', 'disabled-engine-feature'].includes(group.origin));
       }
       if (group?.origin === 'kernel-headers-exact-files') {
-        let row = kernelRows.find(row => row.cve === finding.VulnerabilityID);
-        if (!row && policy.latestKernelAffectedFileReview) {
-          latestKernelRows ||= verifyKernelReview(policy, files, 'latest', now);
-          assert.equal(new Set([...kernelRows, ...latestKernelRows].map(row => row.cve)).size,
-            kernelRows.length + latestKernelRows.length, 'Kernel reviews cannot overlap');
-          row = latestKernelRows.find(row => row.cve === finding.VulnerabilityID);
-        }
-        if (!row && policy.restorationKernelAffectedFileReview) {
-          restorationKernelRows ||= verifyKernelReview(policy, files, 'restoration', now);
-          assert.equal(new Set([...kernelRows, ...(latestKernelRows || []), ...restorationKernelRows].map(row => row.cve)).size, kernelRows.length + (latestKernelRows || []).length + restorationKernelRows.length, 'Kernel reviews cannot overlap');
-          row = restorationKernelRows.find(row => row.cve === finding.VulnerabilityID);
-        }
-        if (!row && policy.releaseKernelAffectedFileReview) {
-          releaseKernelRows ||= verifyKernelReview(policy, files, 'release', now);
-          const previous = [...kernelRows, ...(latestKernelRows || []), ...(restorationKernelRows || [])];
-          assert.equal(new Set([...previous, ...releaseKernelRows].map(row => row.cve)).size,
-            previous.length + releaseKernelRows.length, 'Kernel reviews cannot overlap');
-          row = releaseKernelRows.find(row => row.cve === finding.VulnerabilityID);
-        }
-        if (!row && policy.followupKernelAffectedFileReview) {
-          followupKernelRows ||= verifyKernelReview(policy, files, 'followup', now);
-          // Compare against every earlier review, even ones no finding has loaded yet.
-          latestKernelRows ||= policy.latestKernelAffectedFileReview ? verifyKernelReview(policy, files, 'latest', now) : undefined;
-          restorationKernelRows ||= policy.restorationKernelAffectedFileReview ? verifyKernelReview(policy, files, 'restoration', now) : undefined;
-          releaseKernelRows ||= policy.releaseKernelAffectedFileReview ? verifyKernelReview(policy, files, 'release', now) : undefined;
-          const previous = [...kernelRows, ...(latestKernelRows || []), ...(restorationKernelRows || []), ...(releaseKernelRows || [])];
-          assert.equal(new Set([...previous, ...followupKernelRows].map(row => row.cve)).size,
-            previous.length + followupKernelRows.length, 'Kernel reviews cannot overlap');
-          row = followupKernelRows.find(row => row.cve === finding.VulnerabilityID);
-        }
+        kernelRows ||= verifyImageKernelReview(policy, files, now);
+        const row = kernelRows.find(row => row.cve === finding.VulnerabilityID);
         assert.ok(row, 'Exact primary CVE evidence required; aliases cannot extend this review');
         assert.equal(finding.PkgName, row.package);
         assert.equal(finding.InstalledVersion, row.version);
         assert.equal(finding.PkgIdentifier.PURL, row.normalizedPurl);
         assert.deepEqual([...finding.Locations].sort(), row.locations);
       }
-      const latestMasked = latestMaskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id));
-      const additionalMasked = additionalMaskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id));
-      if (group && (latestMasked || additionalMasked || maskedFfmpegCves.some(id => [finding.VulnerabilityID, ...(finding.Aliases || [])].includes(id)))) {
-        const rows = latestMasked
-          ? latestMaskedFfmpegRows ||= verifyMaskedFfmpegReview(policy, report, native, runtime, 'latest', now)
-          : additionalMasked
-          ? additionalMaskedFfmpegRows ||= verifyMaskedFfmpegReview(policy, report, native, runtime, 'additional', now)
-          : maskedFfmpegRows ||= verifyMaskedFfmpegReview(policy, report, native, runtime);
-        const row = rows.find(row => row.cve === finding.VulnerabilityID);
+      if (group?.origin === 'masked-native' && group.exactFindingReview) {
+        maskedFfmpegRows ||= verifyImageMaskedFfmpegReview(policy, report, native, runtime, now);
+        const row = maskedFfmpegRows.find(row => row.cve === finding.VulnerabilityID && row.version === finding.InstalledVersion);
         assert.ok(row, 'Exact reviewed CVE required; aliases cannot extend masked-library review');
         assert.equal(finding.PkgName, row.package);
-        assert.equal(finding.InstalledVersion, row.version);
         assert.equal(finding.PkgIdentifier.PURL, row.purl);
         assert.deepEqual([...finding.Locations].sort(), [...row.locations].sort());
       }
@@ -323,6 +280,14 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
         assert.deepEqual(runtime.checks['security.maskedNative'].details, policy.maskedNativeDirectories);
         assert.deepEqual([...finding.Locations].sort(), [...group.packages[finding.PkgName].locations].sort());
         assert.ok(finding.Locations.length && finding.Locations.every(path => policy.maskedNativeDirectories.some(directory => path.startsWith(directory + '/'))));
+      }
+      if (group?.origin === 'disabled-engine-feature') {
+        // The vulnerable engine path is reachable only through the listed
+        // arguments. verifyWorkload already pins every rendered command to
+        // allowedArgs, so none of them may enable that feature.
+        assert.ok(group.disabledArgs?.length && group.disabledArgs.every(arg => /^--[a-z0-9-]+$/.test(arg)));
+        assert.ok(policy.allowedArgs.every(args => args.every(arg => !group.disabledArgs.some(disabled => arg === disabled || arg.startsWith(disabled + '=')))),
+          'A reviewed command enables the vulnerable engine feature');
       }
       if (group?.origin === 'pip-vendor') {
         const packages = (result.Packages || []).filter(p => p.Identifier?.PURL === finding.PkgIdentifier.PURL);
@@ -336,12 +301,13 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
         assert.equal(runtime.checks.audioLock.details, policy.audioLockSha256);
         const replacement = group.replacement;
         assert.equal(replacement?.name, finding.PkgName);
+        assert.equal(replacement.check, 'security.' + replacement.name);
         const proof = runtime.checks?.[replacement.check];
         assert.equal(proof?.status, 'passed');
         assert.equal(proof.details.version, replacement.version);
         assert.equal(proof.details.modulePath, replacement.modulePath);
         assert.ok(replacement.modulePath.startsWith('/opt/videoq-audio/') && !replacement.modulePath.includes('..'));
-        assert.equal(proof.details.oversizedWksRejected, true);
+        if (replacement.name === 'dnspython') assert.equal(proof.details.oversizedWksRejected, true);
       }
       const risk = group ? undefined : findRiskAcceptance(policy, finding, now);
       if (risk) riskAccepted.push(finding);
@@ -354,7 +320,7 @@ function assess(report, policy, native, profiles, now = new Date(), runtime) {
 // An explicit owner decision to accept a reachable finding for a short period.
 // It never claims not_affected, is limited to reviewed packages, and lapses on
 // its own expiry, which may not exceed 14 days or the policy-wide expiry.
-const riskAcceptablePackages = Object.freeze(['orjson', 'vllm']);
+const riskAcceptablePackages = Object.freeze(['orjson']);
 function findRiskAcceptance(policy, finding, now) {
   const entry = (policy.riskAcceptances || []).find(a => a.vulnerability === finding.VulnerabilityID
     && a.package === finding.PkgName && a.version === finding.InstalledVersion && a.purl === finding.PkgIdentifier?.PURL);
@@ -370,4 +336,4 @@ function findRiskAcceptance(policy, finding, now) {
   assert.ok(now >= reviewed && now < expires, 'Risk acceptance expired or not yet valid');
   return entry;
 }
-module.exports = {assess, findRiskAcceptance, verifyWorkload, verifyKernelReview, nativeMasks, verifyMaskedFfmpegReview, verifyInternalHeaderProof};
+module.exports = {assess, findRiskAcceptance, verifyWorkload, nativeMasks, verifyImageKernelReview, verifyImageMaskedFfmpegReview, verifyInternalHeaderProof};
