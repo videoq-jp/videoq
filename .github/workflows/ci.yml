@@ -568,6 +568,21 @@ jobs:
     needs: changes
     if: needs.changes.outputs.inference == 'true'
     uses: ./.github/workflows/local-inference-basic.yml
+    with:
+      platforms: linux
+    permissions:
+      contents: read
+
+  # macOS-15 still runs and reports its own check, but it is not a CI Success dependency:
+  # on 2026-12-26 hosted macOS runners were not assigned seven times (cancelled, 0 steps),
+  # which failed CI Success and blocked main releases and the merge queue.
+  local-inference-basic-macos:
+    name: Local Inference Basic Checks (macOS, advisory)
+    needs: changes
+    if: needs.changes.outputs.inference == 'true'
+    uses: ./.github/workflows/local-inference-basic.yml
+    with:
+      platforms: macos
     permissions:
       contents: read
 

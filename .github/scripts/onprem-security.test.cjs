@@ -87,7 +87,18 @@ test('native basic checks are required when selected and use standard runners', 
   assert.equal(result(false, 'skipped', 'skipped'), 0);
   assert.equal(result(true, 'success', 'skipped', false), 0);
   for (const status of ['failure', 'cancelled', 'skipped']) assert.equal(result(false, 'skipped', status, true), 1);
-  for (const runner of ['ubuntu-24.04', 'ubuntu-24.04-arm', 'macos-15']) assert.ok(basic.includes(`runner: ${runner},`));
+  for (const runner of ['ubuntu-24.04', 'ubuntu-24.04-arm', 'macos-15']) assert.ok(basic.includes(`"runner":"${runner}"`));
+  // CI requires the Linux runners; macOS-15 runs as a separate advisory check outside CI Success.
+  const job = id => ci.split(`\n  ${id}:\n`)[1].split(/\n  [a-z][\w-]*:\n/)[0];
+  assert.match(job('local-inference-basic'), /platforms: linux/);
+  assert.match(job('local-inference-basic-macos'), /platforms: macos/);
+  assert.match(job('local-inference-basic-macos'), /if: needs\.changes\.outputs\.inference == 'true'/);
+  assert.ok(!dependencies.includes('local-inference-basic-macos'));
+  assert.match(basic, /inputs\.platforms == 'linux' && '\[[^\]]*ubuntu-24\.04[^\]]*ubuntu-24\.04-arm[^\]]*\]'/);
+  assert.doesNotMatch(basic.match(/inputs\.platforms == 'linux' && '(\[[^\]]*\])'/)[1], /macos/);
+  assert.match(basic, /default: all/);
+  // The Linux and macOS calls run in the same CI run; separate groups keep one from cancelling the other.
+  assert.match(basic, /group: inference-basic-\$\{\{ inputs\.platforms \}\}-/);
   assert.ok(basic.indexOf('brew update') < basic.indexOf('brew install --force-bottle'));
   assert.match(basic, /workflow_call:/);
   assert.doesNotMatch(basic, /workflow_dispatch:|schedule:/);
