@@ -1,7 +1,6 @@
 {
   "vex": [
     "apps/inference/whisper/security/ffmpeg-filters.openvex.json",
-    "apps/inference/whisper/security/glibc-catopen.openvex.json",
     "apps/inference/whisper/security/sqlite-fts5.openvex.json"
   ],
   "expiresAt": "2027-01-05T14:00:00Z",
