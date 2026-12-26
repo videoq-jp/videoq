@@ -68,8 +68,8 @@ def test_cpu_image_transcribes_public_speech_and_silence_offline(record_property
         # Match the gateway's architecture; upstream publishes separate image tags.
         arch = docker("image", "inspect", IMAGE, "--format", "{{.Architecture}}")
         engines = {
-            "amd64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:c9ef2adfd412d79efeb4727437be50ee0811fb24552ae45114ef29f449782ab8",
-            "arm64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:3ebe77bebd847a344a4582fd9864546aa0dd6839ac3b4e3272e8c3d8d236ccfe",
+            "amd64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:eda2dea40980ce3e851e464e0f55861a23f4f61c7ab9fb8858b7fcef9f276786",
+            "arm64": "ghcr.io/videoq-jp/videoq-whispercpp-candidate@sha256:04b23af1ce77895a5a1501af68d3df2b7d65511ea326e2ec3abf0c005e643c8a",
         }
         engine_args = ["--model", f"/models/{REVISION}/{MODEL}",
                        "--host", "127.0.0.1", "--port", "8081", "--inference-path", "/v1/audio/transcriptions",

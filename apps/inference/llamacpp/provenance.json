@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "method": "Copy the exact existing upstream llama.cpp server, tool binary and shared ELF libraries; do not recompile or copy its operating system",
+  "upstreamRepository": "https://github.com/ggml-org/llama.cpp",
+  "upstreamRelease": "b12826",
+  "upstreamRevision": "8e23278c7c36f4429fb237467d50e2935a91e655",
+  "upstreamSourceCommitAttested": false,
+  "binarySourceImages": {
+    "amd64": "ghcr.io/ggml-org/llama.cpp@sha256:181ebfa64413d71bb941175b0691dec12fb32021b5be77cb8ab6a54c38a5c4ca",
+    "arm64": "ghcr.io/ggml-org/llama.cpp@sha256:7a95296c159e6352d46a8d138dc40625d017e42289500abcb33356e1ada7a23c"
+  },
+  "runtimeBase": "cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc",
+  "runtimePackages": ["wolfi-baselayout", "glibc", "libgcc", "libstdc++", "libgomp", "so:libssl.so.3", "so:libcrypto.so.3"],
+  "runtimeExecutable": "/app/llama-server",
+  "runtimeIdentity": "10001:10001",
+  "verificationRequired": ["native amd64 and arm64", "exact /app file hashes equal to the upstream image", "dynamic loader dependency closure", "no shell, package manager, development or header packages", "chart startup arguments with the pinned chat and embedding models, native chat, SSE and embeddings", "full final-image security scans without VEX or waivers", "immutable published digest before consumer pin change"]
+}
