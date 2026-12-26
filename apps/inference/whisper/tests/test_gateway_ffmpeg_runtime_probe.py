@@ -37,14 +37,10 @@ def test_gateway_build_probe_and_required_inventory_share_the_fixed_source_ident
     assert tuple(map(int, probe.VERSION.split('.'))) >= (9, 1)
     probe.check_inventory(**inventory())
     policy = json.loads(PATH.with_name('cpu-grype.json').read_text())
-    # Shortened from 2027-03-16 so the temporary glibc assessment lapses on time (#2182).
+    # Shortened from 2027-03-16 so the temporary assessments lapse on time (#2182).
     assert policy['expiresAt'] == '2027-01-05T14:00:00Z'
-    glibc_vex = 'apps/inference/whisper/security/glibc-catopen.openvex.json'
     sqlite_vex = 'apps/inference/whisper/security/sqlite-fts5.openvex.json'
-    assert policy['vex'] == [VEX_PATH, glibc_vex, sqlite_vex]
-    # The temporary glibc assessment covers exactly one CVE.
-    glibc = json.loads(PATH.parents[4].joinpath(glibc_vex).read_text())['statements']
-    assert [s['vulnerability']['name'] for s in glibc] == ['CVE-2026-146837']
+    assert policy['vex'] == [VEX_PATH, sqlite_vex]
     # The temporary SQLite FTS5 assessment covers exactly two CVEs for sqlite-libs 3.55.0-r0 only.
     sqlite = json.loads(PATH.parents[4].joinpath(sqlite_vex).read_text())['statements']
     assert [s['vulnerability']['name'] for s in sqlite] == ['CVE-2026-154739', 'CVE-2026-154740']

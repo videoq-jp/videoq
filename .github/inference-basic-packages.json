@@ -3,11 +3,11 @@
     "images": {
       "amd64": {
         "repository": "ghcr.io/videoq-jp/videoq-whispercpp-candidate",
-        "digest": "sha256:c9ef2adfd412d79efeb4727437be50ee0811fb24552ae45114ef29f449782ab8"
+        "digest": "sha256:eda2dea40980ce3e851e464e0f55861a23f4f61c7ab9fb8858b7fcef9f276786"
       },
       "arm64": {
         "repository": "ghcr.io/videoq-jp/videoq-whispercpp-candidate",
-        "digest": "sha256:3ebe77bebd847a344a4582fd9864546aa0dd6839ac3b4e3272e8c3d8d236ccfe"
+        "digest": "sha256:04b23af1ce77895a5a1501af68d3df2b7d65511ea326e2ec3abf0c005e643c8a"
       }
     }
   }

@@ -1,0 +1,6 @@
+{
+  "vex": [
+    "apps/inference/vllm/audio-build/ffmpeg-filters.openvex.json"
+  ],
+  "expiresAt": "2027-01-09T00:00:00Z"
+}
