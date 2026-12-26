@@ -337,3 +337,22 @@ A grype DB update added 44 findings (4 Critical, 40 High) on the unchanged image
 - Ubuntu has newer noble kernel sources (6.8.0-155.155 in security, 6.8.0-163.163 in updates). The
   upstream vLLM image is pinned by digest, so the package cannot be replaced here. The upgrade is
   tracked in #1806.
+
+## 2026-12-27 additions
+
+- The `orjson 3.13.0` risk acceptances (CVE-2026-120506, CVE-2026-111182 and CVE-2026-111186, plus their
+  GHSA IDs GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86 and GHSA-gxwc-9pfr-x84p) were re-reviewed and renewed
+  by owner decision (#2230).
+  - New dates: `reviewedAt` is `2026-12-26T19:10:00Z` and `expiresAt` is `2027-01-09T19:10:00Z`. That is
+    the 14-day maximum that `findRiskAcceptance` allows, and it stays within the policy expiry.
+  - Fixes: none. PyPI's latest release is 3.13.0, no advisory lists a patched version, and the vLLM
+    v0.35.0 image (#2267) still ships orjson 3.13.0.
+  - Reachability: CVE-2026-120506 is reachable in the embedding serving, and CVE-2026-111186 cannot be
+    shown unreachable. In vLLM 0.33.0, `create_json_response()` writes `/v1/embeddings` responses (nested
+    arrays) with `orjson.dumps()`. This is why it stays a risk acceptance rather than `not_affected`.
+  - CVE-2026-111182: vLLM calls `orjson.loads` only in the hf3fs KV-transfer metadata server, which
+    VideoQ does not configure.
+  - Basis for acceptance: an attacker controls only the input text, not the numeric arrays the model
+    emits. The NetworkPolicy admits only the VideoQ api and worker pods.
+  - Next review is due before `2027-01-09T19:10:00Z`.
+- `vllm 0.33.0` CVE-2026-145037 is unchanged and still expires on `2027-01-05T14:30:00Z`.
