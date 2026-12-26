@@ -192,6 +192,7 @@ def main():
     policy = json.loads(POLICY.read_text())
     provenance = json.loads(PROVENANCE.read_text())
     require(policy['mode'] == 'strict-no-exceptions', 'Unreviewed llama.cpp policy')
+    require(bool(args.candidate) or args.image == policy['image'], 'Unreviewed llama.cpp image')
     native = native_architecture(command('docker', 'info', '--format', '{{.Architecture}}'))
     require(native == args.architecture, 'Native CPU runtime verification cannot use cross-architecture emulation')
     upstream = provenance['binarySourceImages'][args.architecture]
@@ -199,7 +200,6 @@ def main():
         image = args.candidate
     else:
         image = args.image
-        require(image == policy['image'], 'Unreviewed llama.cpp image')
         manifests = json.loads(command('docker', 'buildx', 'imagetools', 'inspect', image, '--raw'))['manifests']
         selected = [m for m in manifests if m.get('platform', {}).get('architecture') == args.architecture and m.get('platform', {}).get('os') == 'linux']
         require(len(selected) == 1 and image.split('@')[0] + '@' + selected[0]['digest'] == policy['platformImages'][args.architecture],
