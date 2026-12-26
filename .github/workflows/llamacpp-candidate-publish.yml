@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   source:
-    if: github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'llamacpp-candidate-publish' && github.ref == 'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v1'
+    if: github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'llamacpp-candidate-publish' && github.ref == 'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v2'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -23,7 +23,7 @@ jobs:
           [[ "$REVIEWED_REVISION" =~ ^[a-f0-9]{40}$ ]]
           test "$REVIEWED_REVISION" = "$GITHUB_SHA"
           test "$REVIEWED_REVISION" = "$WORKFLOW_SHA"
-          actual=$(gh api repos/videoq-jp/videoq/git/ref/tags/videoq-llamacpp-candidate-publisher-20261226-v1 --jq '.object.type+" "+.object.sha')
+          actual=$(gh api repos/videoq-jp/videoq/git/ref/tags/videoq-llamacpp-candidate-publisher-20261226-v2 --jq '.object.type+" "+.object.sha')
           test "$actual" = "commit $REVIEWED_REVISION"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,8 +148,8 @@ jobs:
           MATRIX: ${{ needs.source.outputs.matrix }}
         run: |
           repository=ghcr.io/videoq-jp/videoq-llamacpp-candidate
-          amd64=$(jq -r '.[] | select(.arch=="amd64") | .manifest' <<<"$MATRIX")
-          arm64=$(jq -r '.[] | select(.arch=="arm64") | .manifest' <<<"$MATRIX")
+          amd64=$(jq -r '.include[] | select(.arch=="amd64") | .manifest' <<<"$MATRIX")
+          arm64=$(jq -r '.include[] | select(.arch=="arm64") | .manifest' <<<"$MATRIX")
           [[ "$amd64" =~ ^sha256:[a-f0-9]{64}$ && "$arm64" =~ ^sha256:[a-f0-9]{64}$ ]]
           tag="$repository:6702edf50383b00987aa056468110d9b2515cffd-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           umask 077
