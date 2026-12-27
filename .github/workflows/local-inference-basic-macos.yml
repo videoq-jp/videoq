@@ -1,0 +1,71 @@
+name: Local Inference Basic (macOS, advisory)
+# macOS-15 runs outside the CI workflow on purpose. Hosted macOS runners were not
+# assigned seven times on 2026-12-26 (cancelled, 0 steps). Inside CI that made the
+# whole CI run conclude as failure, which the On-prem Release source gate rejects.
+# A failure here stays visible as this workflow's own result; workflow_run consumers
+# (On-prem Release, DB maintenance CD, dependency queue) listen to "CI", not this.
+# Paths mirror the `inference` filter in ci.yml.
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'apps/inference/**'
+      - 'charts/videoq-inference/**'
+      - '.github/inference-basic-packages.json'
+      - '.github/workflows/local-inference-basic.yml'
+      - '.github/scripts/onprem-basic-packages.py'
+      - '.github/scripts/install-helm.sh'
+      - '.github/scripts/install-uv.sh'
+      - 'apps/api/src/lib/chat-model.ts'
+      - 'apps/api/src/lib/structured-answer.ts'
+      - 'apps/api/test/local-chat-model.test.ts'
+      - 'apps/worker/worker_python/pipeline/transcription*.py'
+      - 'apps/worker/worker_python/use_cases/*transcription*.py'
+      - 'apps/worker/worker_python/domain/srt.py'
+      - 'apps/worker/worker_python/pipeline/*embedding*.py'
+      - 'apps/worker/worker_python/pipeline/ai_connection.py'
+      - 'apps/worker/tests/test_transcription_whisper.py'
+      - 'apps/worker/tests/test_embeddings.py'
+      - 'apps/worker/pyproject.toml'
+      - 'apps/worker/uv.lock'
+      - '.github/runtime-versions.json'
+      - '.node-version'
+      - '.python-version'
+      - '.github/workflows/local-inference-basic-macos.yml'
+  pull_request:
+    paths:
+      - 'apps/inference/**'
+      - 'charts/videoq-inference/**'
+      - '.github/inference-basic-packages.json'
+      - '.github/workflows/local-inference-basic.yml'
+      - '.github/scripts/onprem-basic-packages.py'
+      - '.github/scripts/install-helm.sh'
+      - '.github/scripts/install-uv.sh'
+      - 'apps/api/src/lib/chat-model.ts'
+      - 'apps/api/src/lib/structured-answer.ts'
+      - 'apps/api/test/local-chat-model.test.ts'
+      - 'apps/worker/worker_python/pipeline/transcription*.py'
+      - 'apps/worker/worker_python/use_cases/*transcription*.py'
+      - 'apps/worker/worker_python/domain/srt.py'
+      - 'apps/worker/worker_python/pipeline/*embedding*.py'
+      - 'apps/worker/worker_python/pipeline/ai_connection.py'
+      - 'apps/worker/tests/test_transcription_whisper.py'
+      - 'apps/worker/tests/test_embeddings.py'
+      - 'apps/worker/pyproject.toml'
+      - 'apps/worker/uv.lock'
+      - '.github/runtime-versions.json'
+      - '.node-version'
+      - '.python-version'
+      - '.github/workflows/local-inference-basic-macos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  local-inference-basic-macos:
+    name: Local Inference Basic Checks (macOS, advisory)
+    uses: ./.github/workflows/local-inference-basic.yml
+    with:
+      platforms: macos
+    permissions:
+      contents: read
