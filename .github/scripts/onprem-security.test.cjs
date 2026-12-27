@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 
@@ -91,13 +91,29 @@ test('native basic checks are required when selected and use standard runners', 
   // CI requires the Linux runners; macOS-15 runs as a separate advisory check outside CI Success.
   const job = id => ci.split(`\n  ${id}:\n`)[1].split(/\n  [a-z][\w-]*:\n/)[0];
   assert.match(job('local-inference-basic'), /platforms: linux/);
-  assert.match(job('local-inference-basic-macos'), /platforms: macos/);
-  assert.match(job('local-inference-basic-macos'), /if: needs\.changes\.outputs\.inference == 'true'/);
+  // macOS-15 lives in its own workflow so a cancelled hosted runner cannot fail the CI run
+  // conclusion that the On-prem Release source gate requires.
+  assert.doesNotMatch(ci, /platforms: macos|local-inference-basic-macos:/);
   assert.ok(!dependencies.includes('local-inference-basic-macos'));
+  const macos = readFileSync(join(__dirname, '../workflows/local-inference-basic-macos.yml'), 'utf8');
+  assert.match(macos, /^name: Local Inference Basic \(macOS, advisory\)$/m);
+  assert.match(macos, /uses: \.\/\.github\/workflows\/local-inference-basic\.yml\n    with:\n      platforms: macos/);
+  assert.doesNotMatch(macos, /\bif:/);
+  assert.match(macos, /push:\n    branches: \[main, develop\]\n    paths:/);
+  assert.match(macos, /pull_request:\n    paths:/);
+  const inferencePaths = ci.split('\n            inference:\n')[1].split(/\n            \w+:\n/)[0]
+    .split('\n').map(line => line.trim()).filter(Boolean);
+  const listAfter = block => { const lines = block.split('\n').map(line => line.trim()); const end = lines.findIndex(line => !line.startsWith('- ')); return lines.slice(0, end); };
+  const [pushPaths, prPaths] = macos.split(/\n    paths:\n/).slice(1).map(listAfter);
+  for (const paths of [pushPaths, prPaths]) assert.deepEqual(paths, [...inferencePaths, "- '.github/workflows/local-inference-basic-macos.yml'"]);
+  const releaseTriggers = readdirSync(join(__dirname, '../workflows')).map(name => readFileSync(join(__dirname, '../workflows', name), 'utf8'))
+    .filter(text => /workflow_run:/.test(text));
+  assert.ok(releaseTriggers.length > 0);
+  for (const text of releaseTriggers) assert.doesNotMatch(text, /Local Inference Basic/);
   assert.match(basic, /inputs\.platforms == 'linux' && '\[[^\]]*ubuntu-24\.04[^\]]*ubuntu-24\.04-arm[^\]]*\]'/);
   assert.doesNotMatch(basic.match(/inputs\.platforms == 'linux' && '(\[[^\]]*\])'/)[1], /macos/);
   assert.match(basic, /default: all/);
-  // The Linux and macOS calls run in the same CI run; separate groups keep one from cancelling the other.
+  // Separate groups keep the Linux and macOS calls from cancelling each other.
   assert.match(basic, /group: inference-basic-\$\{\{ inputs\.platforms \}\}-/);
   assert.ok(basic.indexOf('brew update') < basic.indexOf('brew install --force-bottle'));
   assert.match(basic, /workflow_call:/);
