@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 interface InfiniteScrollQuery {
   hasNextPage: boolean;
@@ -12,7 +12,7 @@ export function useInfiniteScroll({
   isFetching,
   isFetchNextPageError,
   fetchNextPage,
-}: InfiniteScrollQuery, enabled = true): RefCallback<HTMLElement> {
+}: InfiniteScrollQuery, enabled = true): (node: HTMLElement | null) => void {
   const [sentinelNode, setSentinelNode] = useState<HTMLElement | null>(null);
 
   const admitted = useRef(enabled);
