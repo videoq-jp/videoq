@@ -33,7 +33,7 @@
     "@docusaurus/plugin-content-docs": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "wrangler": "^4.173.1",
     "@typescript/native": "npm:typescript@^7.0.2"
