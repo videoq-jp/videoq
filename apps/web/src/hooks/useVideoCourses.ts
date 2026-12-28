@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, type RefCallback } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CourseListItem } from '@videoq/trpc';
 import { useAuth } from '@/hooks/useAuth';
@@ -15,7 +15,7 @@ interface UseVideoCoursesReturn {
   isFetchingNextPage: boolean;
   isFetching: boolean;
   retry: () => Promise<unknown>;
-  sentinelRef: RefCallback<HTMLElement>;
+  sentinelRef: (node: HTMLElement | null) => void;
 }
 
 /**
