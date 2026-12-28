@@ -20,7 +20,7 @@ type SelectTriggerProps = React.ComponentPropsWithoutRef<
   }
 
 const SelectTrigger = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Trigger>,
+  HTMLButtonElement,
   SelectTriggerProps
 >(({ className, children, isError, blockSize = "lg", ...props }, ref) => (
   <SelectPrimitive.Trigger
