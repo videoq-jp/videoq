@@ -21,7 +21,7 @@ RUN test ! -e "/tmp/ffmpeg-${FFMPEG_VERSION}/libavformat/rtsp.o"
 RUN cd "/tmp/ffmpeg-${FFMPEG_VERSION}" && for o in libavfilter/f_drawgraph.o libavfilter/vf_v360.o libavfilter/vf_stereo3d.o libavfilter/avf_showfreqs.o libavfilter/avf_showvolume.o libavfilter/vf_removelogo.o libavfilter/vf_waveform.o libavfilter/af_headphone.o libavfilter/vf_dctdnoiz.o; do test -e "${o%.o}.c" && test ! -e "$o" || exit 1; done
 
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS dependencies
+FROM python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS dependencies
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
