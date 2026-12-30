@@ -22,8 +22,8 @@ Image changes that affect this review (release notes for v0.34.0 and v0.35.0):
 Earlier per-date reviews were bound to the v0.33.0 image and are removed; git
 history keeps them. Two consolidated reviews replace them:
 
-- `kernel-v0.35.0-review.json`: 682 exact CVEProject records (commit
-  `34c2c413d10096a98177926a04846743e57448bd`), the 990-file header inventory, and
+- `kernel-v0.35.0-review.json`: 715 exact CVEProject records (commit
+  `a9ef33099a63847a08cec159098860778d4a3136`), the 990-file header inventory, and
   for 14 internal headers with an exported namesake, the exported bytes from
   Ubuntu `linux-libc-dev_6.8.0-155.155_amd64.deb` (hash-matched to the image) and the
   primary stable fix from the gregkh/linux GitHub mirror of the
@@ -416,3 +416,18 @@ The scanner database now also reports four High/Critical findings by their GitHu
   113 rows are unchanged. Policy-wide `reviewedAt`/`expiresAt` and every other group are unchanged.
 - Not verified: GPU serving and throughput with the overlay. See section 4b of
   `docs/verification/vllm-0.35-gpu-acceptance-procedure.md`.
+
+## 2026-12-30: 33 new linux-libc-dev findings
+
+The inspection of #2299 (run 52672355078, artifact 18208813416) stopped on 33 new findings in the unchanged
+`linux-libc-dev 6.8.0-155.155`: CVE-2026-157508, CVE-2026-157513, CVE-2026-157517, CVE-2026-157527, CVE-2026-157529, CVE-2026-157530, CVE-2026-157541, CVE-2026-157545, CVE-2026-157551, CVE-2026-157561, CVE-2026-157562, CVE-2026-157566, CVE-2026-157574, CVE-2026-157576, CVE-2026-157585, CVE-2026-157594, CVE-2026-157596, CVE-2026-157597, CVE-2026-157598, CVE-2026-157599, CVE-2026-157600, CVE-2026-157603, CVE-2026-157606, CVE-2026-157638, CVE-2026-157639, CVE-2026-157643, CVE-2026-157651, CVE-2026-157659, CVE-2026-157664, CVE-2026-157671, CVE-2026-157678, CVE-2026-157680, CVE-2026-157694. They appeared after the last successful main
+inspection (2026-12-28).
+
+- All 715 rows (the 682 existing and the 33 new) are re-pinned to CVEProject cvelistV5 commit
+  `a9ef33099a63847a08cec159098860778d4a3136`. The existing rows' affected program files are unchanged.
+- Every new record is `PUBLISHED` and lists only kernel implementation or internal paths, under
+  Documentation/networking, drivers/infiniband, drivers/net, drivers/usb, fs/ext4, include/net, kernel/events, lib/xarray.c, mm/mremap.c, net/bluetooth, net/core, net/ipv4, net/ipv6, net/mac80211, net/netfilter, net/sctp. None is installed under `/usr/include`, none is UAPI, and none collides with an
+  exported header, so no new internal-header proof is needed. The 14 existing proofs are unchanged.
+- The 33 IDs join the `kernel-headers-exact-files` group. The review's `reviewedAt` is 2026-12-30T04:10Z,
+  and its `expiresAt` stays at the policy expiry. No evaluator change, no host-kernel claim.
+- Local replay of that run's raw scan with this policy: 849 assessed, 6 risk-accepted (orjson), 0 unassessed.
