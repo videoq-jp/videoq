@@ -177,6 +177,56 @@ test('normal on-prem validation reserves disk before building images or starting
   assert.ok(onprem.indexOf(reserve) < onprem.indexOf('      - uses: actions/setup-node@'));
 });
 
+// API and web carry no assessments except the 2026-12-30 interim not_affected
+// statements for two unfixed Alpine CVEs, limited to the detected purls and a
+// short mandatory expiry. Every other CVE, package or status stays blocking.
+const interimAlpine = Object.freeze({
+  'CVE-2026-157324': {justification: 'vulnerable_code_not_present', packages: {busybox: '1.37.0-r35', 'busybox-binsh': '1.37.0-r35', ssl_client: '1.38.0-r13'}},
+  'CVE-2026-120664': {justification: 'vulnerable_code_not_in_execute_path', packages: {libssl3: '3.5.10-r0', libcrypto3: '3.5.10-r0'}},
+});
+function checkInterimAlpinePolicy(component, policy, readVex = path => JSON.parse(readFileSync(join(__dirname, '../..', path), 'utf8')), now = new Date()) {
+  assert.deepEqual(Object.keys(policy).sort(), ['expiresAt', 'vex']);
+  assert.deepEqual(policy.vex, [`apps/${component}/security/alpine-busybox-openssl.openvex.json`]);
+  const expiry = new Date(policy.expiresAt);
+  assert.ok(!Number.isNaN(expiry.valueOf()) && expiry > now, 'Interim Alpine assessment expired or invalid');
+  const doc = readVex(policy.vex[0]);
+  const reviewed = new Date(doc.timestamp);
+  assert.ok(expiry - reviewed > 0 && expiry - reviewed <= 14 * 86400000, 'Interim Alpine assessment must expire within 14 days of review');
+  assert.deepEqual(doc.statements.map(s => s.vulnerability.name).sort(), Object.keys(interimAlpine).sort());
+  for (const statement of doc.statements) {
+    const rule = interimAlpine[statement.vulnerability.name];
+    assert.equal(statement.status, 'not_affected');
+    assert.equal(statement.justification, rule.justification);
+    assert.ok(statement.impact_statement);
+    const products = statement.products.map(p => p['@id']);
+    const expected = Object.entries(rule.packages).flatMap(([name, version]) => ['x86_64', 'aarch64']
+      .map(arch => `pkg:apk/alpine/${name}@${version}?arch=${arch}&distro=alpine-3.24.4`));
+    assert.deepEqual([...products].sort(), expected.sort());
+  }
+}
+test('interim Alpine assessments reject anything beyond the two reviewed CVEs and purls', () => {
+  for (const component of ['api', 'web']) {
+    const policy = JSON.parse(readFileSync(join(__dirname, `../../apps/${component}/security/grype.json`), 'utf8'));
+    const doc = JSON.parse(readFileSync(join(__dirname, '../..', policy.vex[0]), 'utf8'));
+    const run = (p, d, now) => checkInterimAlpinePolicy(component, p, () => d, now);
+    run(policy, doc);
+    const clone = () => [structuredClone(policy), structuredClone(doc)];
+    const cases = [
+      ([p, d]) => { delete p.expiresAt; return [p, d]; },
+      ([p, d]) => [p, d, new Date(new Date(p.expiresAt).valueOf() + 1)],
+      ([p, d]) => { p.expiresAt = new Date(new Date(d.timestamp).valueOf() + 15 * 86400000).toISOString(); return [p, d]; },
+      ([p, d]) => { p.ignore = []; return [p, d]; },
+      ([p, d]) => { p.vex.push('apps/security/openssl/backports.openvex.json'); return [p, d]; },
+      ([p, d]) => { d.statements[0].status = 'fixed'; return [p, d]; },
+      ([p, d]) => { d.statements[0].justification = 'component_not_present'; return [p, d]; },
+      ([p, d]) => { d.statements[0].vulnerability.name = 'CVE-2026-000001'; return [p, d]; },
+      ([p, d]) => { d.statements.push(structuredClone(d.statements[0])); d.statements.at(-1).vulnerability.name = 'CVE-2026-000002'; return [p, d]; },
+      ([p, d]) => { d.statements[0].products.push({'@id': 'pkg:apk/alpine/musl@1.2.6-r9?arch=x86_64&distro=alpine-3.24.4'}); return [p, d]; },
+      ([p, d]) => { d.statements[1].products[0]['@id'] = d.statements[1].products[0]['@id'].replace('3.5.10-r0', '3.5.11-r0'); return [p, d]; },
+    ];
+    for (const mutate of cases) assert.throws(() => run(...mutate(clone())));
+  }
+});
 test('API and web install signed official OpenSSL without legacy assessments in CI and releases', () => {
   const release = readFileSync(join(__dirname, '../workflows/onprem-release.yml'), 'utf8');
   const repair = require('./claude-dependency-repair.cjs');
@@ -187,7 +237,7 @@ test('API and web install signed official OpenSSL without legacy assessments in 
     assert.equal(repository.pathname, '/alpine/edge/main');
     assert.match(docker, /'libssl3=3\.5\.10-r0' 'libcrypto3=3\.5\.10-r0'/);
     assert.doesNotMatch(docker, /abuild-keygen|--allow-untrusted|security-packages/);
-    assert.deepEqual(JSON.parse(readFileSync(join(__dirname, `../../apps/${component}/security/grype.json`), 'utf8')), {});
+    checkInterimAlpinePolicy(component, JSON.parse(readFileSync(join(__dirname, `../../apps/${component}/security/grype.json`), 'utf8')));
     assert.ok(onprem.includes(`security-config: apps/${component}/security/grype.json`));
     assert.ok(release.includes(`'apps/${component}/security/grype.json'`));
     assert.equal(repair.sourceFile(`apps/${component}/security/grype.json`), false);

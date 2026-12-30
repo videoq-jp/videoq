@@ -1,0 +1,25 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/worker-wolfi-busybox-2026-12-30",
+  "author": "VideoQ maintainers",
+  "timestamp": "2026-12-30T15:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157324"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/wolfi/busybox@1.38.0-r4?arch=x86_64&distro=wolfi-20230201"
+        },
+        {
+          "@id": "pkg:apk/wolfi/busybox@1.38.0-r4?arch=aarch64&distro=wolfi-20230201"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "BusyBox httpd is not compiled in. Wolfi os busybox/busyboxconfig (busybox 1.38.0 epoch 4) sets \"# CONFIG_HTTPD is not set\" and \"# CONFIG_FEATURE_HTTPD_CGI is not set\" and the Wolfi busybox 1.38.0-r4 binary contains none of the httpd strings (/cgi-bin/, httpd.conf, REMOTE_ADDR) found in Alpine busybox-extras. Sources: https://www.cve.org/CVERecord?id=CVE-2026-157324 ; https://github.com/wolfi-dev/os/blob/main/busybox/busyboxconfig ; checked 2026-12-30: no fixed busybox in Alpine secdb or APKINDEX for v3.24 or edge; Wolfi busybox remains 1.38.0-r4."
+    }
+  ]
+}

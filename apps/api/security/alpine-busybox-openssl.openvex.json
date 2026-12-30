@@ -1,0 +1,59 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/videoq-jp/videoq/security/vex/api-alpine-busybox-openssl-2026-12-30",
+  "author": "VideoQ maintainers",
+  "timestamp": "2026-12-30T15:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157324"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.37.0-r35?arch=x86_64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox@1.37.0-r35?arch=aarch64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r35?arch=x86_64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r35?arch=aarch64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client@1.38.0-r13?arch=x86_64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/ssl_client@1.38.0-r13?arch=aarch64&distro=alpine-3.24.4"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "BusyBox httpd is not compiled in. Alpine aports 3.24-stable main/busybox/busyboxconfig sets \"# CONFIG_HTTPD is not set\" and \"# CONFIG_FEATURE_HTTPD_CGI is not set\" (httpd ships only in the separate busybox-extras package, which is not installed); the busybox 1.37.0-r35 binary contains none of the httpd strings (/cgi-bin/, httpd.conf, REMOTE_ADDR) found in busybox-extras 1.37.0-r35. busybox-binsh only provides /bin/sh to that binary. ssl_client is the standalone aports main/busybox/ssl_client.c TLS helper and contains no httpd code. Sources: https://www.cve.org/CVERecord?id=CVE-2026-157324 ; https://gitlab.alpinelinux.org/alpine/aports/-/blob/3.24-stable/main/busybox/busyboxconfig ; checked 2026-12-30: no fixed busybox in Alpine secdb or APKINDEX for v3.24 or edge."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120664"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/libssl3@3.5.10-r0?arch=x86_64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/libssl3@3.5.10-r0?arch=aarch64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3@3.5.10-r0?arch=x86_64&distro=alpine-3.24.4"
+        },
+        {
+          "@id": "pkg:apk/alpine/libcrypto3@3.5.10-r0?arch=aarch64&distro=alpine-3.24.4"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The API image runs node, which does not link libssl.so.3 (ELF NEEDED: libatomic, libstdc++, libgcc_s, musl; it bundles its own OpenSSL), so no runtime TLS client uses this libssl3/libcrypto3. OpenSSL advisory 20261222 (https://openssl-library.org/news/secadv/20261222.txt): the quadratic RFC 3779 cost is reachable only when an application verify callback accepts verification errors. ssl_client uses the default callback (SSL_set_verify(ssl, SSL_VERIFY_PEER, NULL) in aports main/busybox/ssl_client.c) and is not invoked by the image; apk-tools is not run at runtime (non-root user). Checked 2026-12-30: no OpenSSL 3.5.11 in Alpine secdb or APKINDEX for v3.24 or edge."
+    }
+  ]
+}
