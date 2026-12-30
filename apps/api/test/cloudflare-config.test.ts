@@ -18,9 +18,16 @@ describe("Cloudflare production configuration", () => {
     expect(config).toContain('"name": "RATE_LIMITER"');
   });
 
-  it("uses Mailgun without an unrestricted Email Sending binding", () => {
+  it("pins the only Email Sending binding to the invitation sender and keeps Mailgun", () => {
     const config = readFileSync(`${apiRoot}/wrangler.jsonc`, "utf8");
-    expect(config).not.toContain("send_email");
+    // Only one send_email block, in production, for invitations. A binding
+    // without allowed_sender_addresses could send as any address on the domain.
+    expect(config.match(/"send_email"/g)).toHaveLength(1);
+    expect(config).toContain(
+      '{ "name": "INVITATION_EMAIL", "allowed_sender_addresses": ["noreply@videoq.jp"] }',
+    );
+    expect(config).toContain('"INVITATION_EMAIL_FROM": "noreply@videoq.jp"');
+    // Sign-in and verification mail still go through Mailgun.
     expect(config).toContain('"MAILGUN_SENDER_DOMAIN": "mg.videoq.jp"');
   });
 

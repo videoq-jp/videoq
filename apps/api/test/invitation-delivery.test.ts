@@ -44,6 +44,8 @@ describe("deliverInvitationEmail", () => {
     const token = lines.match(/course-invitations\/([^\s]+)/)?.[1];
     expect(token).toBeTruthy();
     expect(lines).not.toContain(storedHash);
+    // 送信経路の切り替え（Cloudflare / Mailgun）は招待メールだけが対象。
+    expect(mail.sendMail.mock.calls[0][4]).toEqual({ purpose: "invitation" });
 
     expect(repo.recordInvitationDeliveryOutcomes).toHaveBeenCalledWith(
       ENV,
