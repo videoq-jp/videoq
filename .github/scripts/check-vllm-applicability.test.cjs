@@ -244,9 +244,9 @@ function kernelImageFixture() {
     PkgName: row.package, InstalledVersion: row.version, PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
   return f;
 }
-test('682 v0.35.0 kernel findings require exact primary records, the actual header inventory and content proofs', () => {
+test('715 v0.35.0 kernel findings require exact primary records, the actual header inventory and content proofs', () => {
   const result = runImage(kernelImageFixture());
-  assert.equal(result.accepted.length, 682);
+  assert.equal(result.accepted.length, 715);
   assert.equal(result.blocking.length, 0);
   const review = require('../../apps/inference/vllm/security/kernel-v0.35.0-review.json');
   assert.equal(review.rows.filter(row => row.internalHeaderProofs).length, 14);
