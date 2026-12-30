@@ -20,6 +20,7 @@ Cloudflare全製品の未対応API一覧ではなく、この本番構成に関�
 - Durable Objectのnamespace IDはWorkerのclass/migrationからCloudflareが生成する。既存4 namespaceはreleaseのbindingでIDを維持する。
 - Worker secretsは公式Worker versionの`inherit`で継承する。値を読んでstateへ保存しない。外部ローテーション後は実際のversion/deployment IDとTerraformの所有権を照合する。
 - Cloudflareが作成する読み取り専用DNS（Workers custom domainやEmail Routingの内部レコード）は元の機能を管理し、DNS resourceとして二重所有しない。
+- Email Sendingの`cf-bounce`（MX・SPF・DKIM）はAPIで`read_only`と返る読み取り専用レコードで、送信ドメイン設定が所有する。オンボーディング時に作られる`_dmarc`は編集可能な通常レコードで、Cloudflareは既存のDMARCを上書きしないため、Terraform（`cloudflare/email-authentication.tf`）が所有する。
 - API tokenの初期発行、アカウント権限、GitHub Secretの値は認証情報の管理元で保持する。
 - PagesはVideoQ本番では使っていない。WebとDocsはWorkersで配信している。共有アカウント内の別プロジェクトのPagesは対象外。
 
