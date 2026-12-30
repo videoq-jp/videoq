@@ -22,8 +22,8 @@ Image changes that affect this review (release notes for v0.34.0 and v0.35.0):
 Earlier per-date reviews were bound to the v0.33.0 image and are removed; git
 history keeps them. Two consolidated reviews replace them:
 
-- `kernel-v0.35.0-review.json`: 682 exact CVEProject records (commit
-  `34c2c413d10096a98177926a04846743e57448bd`), the 990-file header inventory, and
+- `kernel-v0.35.0-review.json`: 715 exact CVEProject records (commit
+  `a9ef33099a63847a08cec159098860778d4a3136`), the 990-file header inventory, and
   for 14 internal headers with an exported namesake, the exported bytes from
   Ubuntu `linux-libc-dev_6.8.0-155.155_amd64.deb` (hash-matched to the image) and the
   primary stable fix from the gregkh/linux GitHub mirror of the
@@ -32,7 +32,7 @@ history keeps them. Two consolidated reviews replace them:
   `kernel-headers` origin without per-record evidence is no longer accepted.
 - `masked-ffmpeg-v0.35.0-review.json`: 113 findings (59 CVEs in two FFmpeg copies),
   bound to the exact runtime checks and native inventory of upstream-vllm run
-  51623596328 (artifact 17783218967).
+  51623596328 (artifact 17783218967); since 2026-12-30 the runtime checks come from run 52672355078 (artifact 18208813416).
 
 Local replay of that run with ten freshly rendered profiles: 772 assessed,
 6 risk-accepted (orjson, #2230, unchanged expiry), 0 unassessed; audio overlay
@@ -381,3 +381,53 @@ The scanner database now also reports four High/Critical findings by their GitHu
   NetworkPolicy or an exposed Service could still exploit it. It is therefore a time-limited risk acceptance
   (`riskAcceptances`, owner decision 2026-12-25), not a `not_affected` claim, and expires on
   `2027-01-05T14:30:00Z`. The upgrade is tracked in #1806.
+
+## 2026-12-27 additions
+
+- The `orjson 3.13.0` risk acceptances (CVE-2026-120506, CVE-2026-111182, CVE-2026-111186 and their
+  GHSA IDs GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p) were re-reviewed and renewed by
+  owner decision (#2230): `reviewedAt` `2026-12-26T19:10:00Z`, `expiresAt` `2027-01-09T19:10:00Z` (the
+  14-day maximum `findRiskAcceptance` allows; within the policy expiry). No fixed release exists (PyPI
+  3.13.0, no patched version in any advisory), and the assessed v0.35.0 image still ships orjson 3.13.0.
+  CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in the embedding serving:
+  `create_json_response()` (unchanged from 0.33.0 to 0.35.0) writes `/v1/embeddings` responses (nested
+  arrays) with `orjson.dumps()`, so this stays a risk acceptance rather than `not_affected`. CVE-2026-111182:
+  vLLM calls `orjson.loads` only in the unconfigured hf3fs KV-transfer metadata server. Accepted because an
+  attacker controls only the input text, not the numeric arrays the model emits, and the NetworkPolicy admits
+  only the VideoQ api/worker pods. Next review before `2027-01-09T19:10:00Z`.
+
+## 2026-12-30: orjson replaced by a locked pure-Python overlay
+
+- No fixed orjson exists (PyPI latest 3.13.0, released 2026-10-07; GHSA-x24x-6cph-g679,
+  GHSA-8w9h-qcf8-jg86 and GHSA-gxwc-9pfr-x84p list no patched version on 2026-12-30). No unaffected
+  cp314 wheel exists either: CVE-2026-120506 affects 3.10.6 through 3.13.0, and cp314 wheels start at 3.11.1.
+- The six orjson risk acceptances are removed. Instead, `provision_audio.py` installs
+  `apps/inference/whisper/orjson_overlay.py` as `/opt/videoq-audio/orjson/__init__.py`, verified against
+  `orjsonOverlaySha256` in `files/vllm-audio-wheels.json`. It is a stand-in built on the standard `json`
+  module, **not a fixed orjson**: vLLM no longer imports the native Rust serializer and parser where all three
+  flaws live. The native orjson 3.13.0 stays in the image and in the raw scan, and is assessed as
+  `runtime-overlay` (`not_affected`) only while the actual-image probe `security.orjson` proves the following:
+  `import orjson` and vLLM `create_json_response()` resolve the overlay by path, version (`videoq-overlay-1`)
+  and SHA-256; its output for embedding responses, NumPy arrays (float16/32/64, integers, booleans),
+  non-string keys and `loads` is byte-identical to the image's native module; and out-of-range integers
+  still take vLLM's `JSONResponse` fallback.
+- The probe change and the new lock hash refresh `masked-ffmpeg-v0.35.0-review.json`. Its
+  `requiredRuntimeChecks` and `probeSourceSha256` now come from the inspection run of this change, and its
+  113 rows are unchanged. Policy-wide `reviewedAt`/`expiresAt` and every other group are unchanged.
+- Not verified: GPU serving and throughput with the overlay. See section 4b of
+  `docs/verification/vllm-0.35-gpu-acceptance-procedure.md`.
+
+## 2026-12-30: 33 new linux-libc-dev findings
+
+The inspection of #2299 (run 52672355078, artifact 18208813416) stopped on 33 new findings in the unchanged
+`linux-libc-dev 6.8.0-155.155`: CVE-2026-157508, CVE-2026-157513, CVE-2026-157517, CVE-2026-157527, CVE-2026-157529, CVE-2026-157530, CVE-2026-157541, CVE-2026-157545, CVE-2026-157551, CVE-2026-157561, CVE-2026-157562, CVE-2026-157566, CVE-2026-157574, CVE-2026-157576, CVE-2026-157585, CVE-2026-157594, CVE-2026-157596, CVE-2026-157597, CVE-2026-157598, CVE-2026-157599, CVE-2026-157600, CVE-2026-157603, CVE-2026-157606, CVE-2026-157638, CVE-2026-157639, CVE-2026-157643, CVE-2026-157651, CVE-2026-157659, CVE-2026-157664, CVE-2026-157671, CVE-2026-157678, CVE-2026-157680, CVE-2026-157694. They appeared after the last successful main
+inspection (2026-12-28).
+
+- All 715 rows (the 682 existing and the 33 new) are re-pinned to CVEProject cvelistV5 commit
+  `a9ef33099a63847a08cec159098860778d4a3136`. The existing rows' affected program files are unchanged.
+- Every new record is `PUBLISHED` and lists only kernel implementation or internal paths, under
+  Documentation/networking, drivers/infiniband, drivers/net, drivers/usb, fs/ext4, include/net, kernel/events, lib/xarray.c, mm/mremap.c, net/bluetooth, net/core, net/ipv4, net/ipv6, net/mac80211, net/netfilter, net/sctp. None is installed under `/usr/include`, none is UAPI, and none collides with an
+  exported header, so no new internal-header proof is needed. The 14 existing proofs are unchanged.
+- The 33 IDs join the `kernel-headers-exact-files` group. The review's `reviewedAt` is 2026-12-30T04:10Z,
+  and its `expiresAt` stays at the policy expiry. No evaluator change, no host-kernel claim.
+- Local replay of that run's raw scan with this policy: 849 assessed, 6 risk-accepted (orjson), 0 unassessed.

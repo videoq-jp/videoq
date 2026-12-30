@@ -87,6 +87,25 @@ GPT-OSS は `/v1/systemone` の対象のモデル（Qwen3 系など）ではな�
 curl -s -o /dev/null -w '%{http_code}\n' localhost:18000/v1/systemone -H 'Content-Type: application/json' -d '{}'
 ```
 
+## 4b. orjson の差し替え（#2230）
+
+vLLM の Pod は、ネイティブの orjson 3.13.0 の代わりに、overlay の純 Python 版（`/opt/videoq-audio/orjson`、`apps/inference/whisper/orjson_overlay.py`）を読み込みます。CPU の CI では、実際のイメージで出力がネイティブ版と1バイトも違わないことを確かめています。GPU で実際に動かしたときの次の点は、まだ確かめていません。
+
+```sh
+# 差し替えが効いていること（3つの Pod すべて）
+kubectl exec -n videoq-inference deploy/<Pod の名前> -- python3 -c 'import orjson; print(orjson.__version__, orjson.__file__)'
+# 期待: videoq-overlay-1 /opt/videoq-audio/orjson/__init__.py
+
+# embedding の応答の速さ（32件 × 768次元を10回）
+time (for i in $(seq 10); do curl -s -o /dev/null localhost:18001/v1/embeddings -H 'Content-Type: application/json' \
+  -d "{\"model\":\"embeddinggemma-2-f9972ac\",\"input\":[$(printf '"バックアップの保存期間",%.0s' $(seq 31))\"今日は晴れです\"]}"; done)
+```
+
+期待する結果:
+- 3つの Pod すべてで `videoq-overlay-1` と overlay のパスが表示される。
+- 3 の embedding の結果（次元、ノルム、類似度）が変わらない。
+- 1回あたりの応答時間を記録する。VideoQ の取り込みや検索で問題になる遅さなら、#2230 に書く。
+
 ## 5. 記録
 
 `docs/verification/vllm-0.35-gpu-acceptance-<日付>.json` に、次を残します。値は実際の結果だけを書きます。
@@ -95,6 +114,7 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:18000/v1/systemone -H 'Conten
 - GPU のメモリ（合計と、エンジンごと）
 - chat、ツールの呼び出し、embedding（次元、ノルム、類似度）、Whisper（文字とセグメント）の結果
 - `/v1/systemone` の応答のコード
+- orjson の差し替えの確認（3つの Pod の版とパス、embedding の応答時間）
 - 確かめなかったこと（最大の文脈長での負荷、VideoQ の画面での取り込みなど）
 
 どれか1つでも期待と違えば、更新をマージせず、ログと一緒に #1806 に書きます。元に戻すときは、main の chart で `helm upgrade` をやり直します。

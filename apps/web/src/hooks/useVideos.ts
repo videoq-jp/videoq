@@ -35,7 +35,7 @@ interface UseVideosReturn {
   isFetchNextPageError: boolean;
   refetch: () => Promise<unknown>;
   totalCount: number;
-  sentinelRef: React.RefCallback<HTMLElement>;
+  sentinelRef: (node: HTMLElement | null) => void;
 }
 
 export function useVideos(params?: UseVideosParams): UseVideosReturn {

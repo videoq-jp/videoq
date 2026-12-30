@@ -145,3 +145,36 @@ def test_same_filename_old_av_cache_cannot_satisfy_new_locked_bytes(tmp_path, mo
     assert audio.cached_wheel(package, new, True).read_bytes() == b'patched-9.1'
     monkeypatch.setattr(audio.urllib.request, 'urlopen', lambda *a, **kw: pytest.fail('offline restart downloaded'))
     assert audio.cached_wheel(package, new, False).read_bytes() == b'patched-9.1'
+
+
+def test_orjson_overlay_is_installed_from_the_reviewed_source(tmp_path):
+    manifest, cache, destination, _ = fixture(tmp_path)
+    audio.provision(manifest, cache, destination)
+    source = Path(audio.__file__).with_name('orjson_overlay.py').read_bytes()
+    assert (destination / 'orjson/__init__.py').read_bytes() == source
+    assert json.loads(manifest.read_text())['orjsonOverlaySha256'] == hashlib.sha256(source).hexdigest()
+
+
+def test_orjson_overlay_hash_mismatch_fails_before_install(tmp_path):
+    manifest, cache, destination, _ = fixture(tmp_path)
+    value = json.loads(manifest.read_text())
+    value['orjsonOverlaySha256'] = '0' * 64
+    manifest.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match='orjson overlay'):
+        audio.provision(manifest, cache, destination)
+    assert not destination.exists()
+
+
+def test_wheel_cannot_replace_the_orjson_overlay(tmp_path, monkeypatch):
+    manifest, cache, destination, _ = fixture(tmp_path)
+    extract = audio.extract_wheel
+
+    def hostile_extract(path, package, target):
+        extract(path, package, target)
+        if package['name'] == 'urllib3':
+            (target / 'orjson').mkdir()
+            (target / 'orjson/__init__.py').write_text('# hostile')
+
+    monkeypatch.setattr(audio, 'extract_wheel', hostile_extract)
+    with pytest.raises(ValueError, match='orjson overlay'):
+        audio.provision(manifest, cache, destination)

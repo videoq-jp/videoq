@@ -87,6 +87,9 @@ def stage(candidate, lock, cache, output, receipt, download=False):
     guard = (ROOT / 'apps/inference/whisper/audio_guard.py').read_bytes()
     if hashlib.sha256(guard).hexdigest() != manifest['runtimeGuardSha256']:
         raise ValueError('Trusted guard does not match the reviewed production lock')
+    orjson_overlay = (ROOT / 'apps/inference/whisper/orjson_overlay.py').read_bytes()
+    if hashlib.sha256(orjson_overlay).hexdigest() != manifest['orjsonOverlaySha256']:
+        raise ValueError('Trusted orjson overlay does not match the reviewed production lock')
     output.mkdir(parents=True)
     try:
         for package in manifest['packages']:
@@ -97,6 +100,8 @@ def stage(candidate, lock, cache, output, receipt, download=False):
         # cannot survive alongside the candidate's repaired ELF closure.
         LOCKED.extract_wheel(wheel, av, output)
         (output / 'sitecustomize.py').write_bytes(guard)
+        (output / 'orjson').mkdir()
+        (output / 'orjson' / '__init__.py').write_bytes(orjson_overlay)
         data = {'schemaVersion': 1, 'scope': 'Artifact-only candidate overlay, not a production lock',
                 'productionLockSha256': digest(lock), 'wheel': wheel.name,
                 'wheelSha256': digest(wheel), 'candidateFiles': candidate_files,

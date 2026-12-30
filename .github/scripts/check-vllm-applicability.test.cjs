@@ -244,9 +244,9 @@ function kernelImageFixture() {
     PkgName: row.package, InstalledVersion: row.version, PkgIdentifier: {PURL: row.normalizedPurl}, Locations: [...row.locations]}))}];
   return f;
 }
-test('682 v0.35.0 kernel findings require exact primary records, the actual header inventory and content proofs', () => {
+test('715 v0.35.0 kernel findings require exact primary records, the actual header inventory and content proofs', () => {
   const result = runImage(kernelImageFixture());
-  assert.equal(result.accepted.length, 682);
+  assert.equal(result.accepted.length, 715);
   assert.equal(result.blocking.length, 0);
   const review = require('../../apps/inference/vllm/security/kernel-v0.35.0-review.json');
   assert.equal(review.rows.filter(row => row.internalHeaderProofs).length, 14);
@@ -405,10 +405,35 @@ test('no rendered vLLM workload may set VLLM_SERVER_DEV_MODE', () => {
   container.env.push({name: 'VLLM_SERVER_DEV_MODE', value: '1'});
   assert.throws(() => runImage(f), /reviewed-disabled engine feature/);
 });
-test('orjson GHSA identifiers repeat the existing acceptance without extending it', () => {
-  for (const [cve, ghsa] of [['CVE-2026-120506', 'GHSA-x24x-6cph-g679'], ['CVE-2026-111182', 'GHSA-8w9h-qcf8-jg86'], ['CVE-2026-111186', 'GHSA-gxwc-9pfr-x84p']]) {
-    const original = activePolicy.riskAcceptances.find(a => a.vulnerability === cve);
-    const alias = activePolicy.riskAcceptances.find(a => a.vulnerability === ghsa);
-    for (const key of ['package', 'version', 'purl', 'status', 'acceptedBy', 'tracking', 'reviewedAt', 'expiresAt']) assert.equal(alias[key], original[key]);
-  }
+test('orjson 3.13.0 is accepted only while the probe proves the locked pure-Python overlay replaces it', () => {
+  // No fixed orjson exists; the overlay is a stand-in, not a patched release,
+  // and the six findings are no longer risk-accepted.
+  assert.equal(activePolicy.riskAcceptances, undefined);
+  const group = activePolicy.groups.find(g => g.origin === 'runtime-overlay' && g.packages.orjson);
+  assert.deepEqual([...group.vulnerabilities].sort(), ['CVE-2026-111182', 'CVE-2026-111186', 'CVE-2026-120506',
+    'GHSA-8w9h-qcf8-jg86', 'GHSA-gxwc-9pfr-x84p', 'GHSA-x24x-6cph-g679']);
+  assert.deepEqual(group.replacement, {name: 'orjson', version: 'videoq-overlay-1', modulePath: '/opt/videoq-audio/orjson/__init__.py', check: 'security.orjson'});
+  assert.match(group.impactStatement, /not a fixed orjson/);
+  const lock = JSON.parse(require('node:fs').readFileSync('charts/videoq-inference/files/vllm-audio-wheels.json', 'utf8'));
+  const overlay = hash(require('node:fs').readFileSync('apps/inference/whisper/orjson_overlay.py'));
+  assert.equal(lock.orjsonOverlaySha256, overlay);
+  const make = () => {
+    const f = imageFixture();
+    f.report.Results = [{Type: 'python-pkg', Vulnerabilities: group.vulnerabilities.map(id => ({Severity: 'CRITICAL', VulnerabilityID: id,
+      PkgName: 'orjson', InstalledVersion: '3.13.0', PkgIdentifier: {PURL: 'pkg:pypi/orjson@3.13.0'}, Locations: []}))}];
+    return f;
+  };
+  const result = runImage(make());
+  assert.equal(result.accepted.length, 6);
+  assert.equal(result.riskAccepted.length, 0);
+  assert.equal(make().runtime.checks['security.orjson'].details.sha256, overlay);
+  for (const mutate of [
+    f => f.runtime.checks['security.orjson'].status = 'failed',
+    f => f.runtime.checks['security.orjson'].details.version = '3.13.0',
+    f => f.runtime.checks['security.orjson'].details.modulePath = '/usr/local/lib/python3.14/dist-packages/orjson/__init__.py',
+    f => f.runtime.checks.audioLock.details = 'old-lock',
+  ]) { const f = make(); mutate(f); assert.throws(() => runImage(f)); }
+  const other = make(); other.report.Results[0].Vulnerabilities[0].InstalledVersion = '3.13.1';
+  other.report.Results[0].Vulnerabilities[0].PkgIdentifier.PURL = 'pkg:pypi/orjson@3.13.1';
+  assert.equal(runImage(other).blocking.length, 1);
 });
