@@ -32,7 +32,7 @@ history keeps them. Two consolidated reviews replace them:
   `kernel-headers` origin without per-record evidence is no longer accepted.
 - `masked-ffmpeg-v0.35.0-review.json`: 113 findings (59 CVEs in two FFmpeg copies),
   bound to the exact runtime checks and native inventory of upstream-vllm run
-  51623596328 (artifact 17783218967).
+  51623596328 (artifact 17783218967); since 2026-12-30 the runtime checks come from run 52672355078 (artifact 18208813416).
 
 Local replay of that run with ten freshly rendered profiles: 772 assessed,
 6 risk-accepted (orjson, #2230, unchanged expiry), 0 unassessed; audio overlay
