@@ -140,11 +140,12 @@
         "FRONTEND_URL": "https://videoq.jp",
         "DEFAULT_FROM_EMAIL": "noreply@mg.videoq.jp",
         "MAILGUN_SENDER_DOMAIN": "mg.videoq.jp",
-        // Course invitations go through Cloudflare Email Service; sign-in and
-        // verification mail stays on Mailgun while Email Sending is beta.
-        // Onboard videoq.jp for Email Sending before deploying this.
-        // Roll back by removing INVITATION_EMAIL_TRANSPORT.
-        "INVITATION_EMAIL_TRANSPORT": "cloudflare",
+        // "cloudflare" sends course invitations through the INVITATION_EMAIL
+        // binding; anything else uses Mailgun. Kept on Mailgun until the release
+        // script (.github/scripts/terraform-cloudflare-release.cjs) carries
+        // send_email bindings: it dropped INVITATION_EMAIL from the 2026-12-30
+        // deploy, so every invitation failed for lack of the binding.
+        "INVITATION_EMAIL_TRANSPORT": "mailgun",
         "INVITATION_EMAIL_FROM": "noreply@videoq.jp",
         "COURSE_INVITATION_BATCH_LIMIT": "50",
         "MAX_VIDEO_UPLOAD_SIZE_MB": "200",
