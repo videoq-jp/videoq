@@ -409,6 +409,9 @@ jobs:
               - '.github/onprem-lab/**'
             onprem:
               - '.github/scripts/build-onprem-measured.py'
+              - 'apps/api/security/**'
+              - 'apps/web/security/**'
+              - 'apps/worker/security/**'
               - 'apps/security/openssl/**'
               - '.github/actions/scan-image/**'
               - '.github/scripts/grype-scan.py'
