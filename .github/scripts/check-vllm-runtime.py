@@ -23,6 +23,9 @@ REVIEWED_VLLM_SOURCES = {'vllm/entrypoints/speech_to_text/base/serving.py': '183
  'vllm/multimodal/media/audio.py': '59dd5e190ddec45da06bcd1e245dbf7e8332460317e6fb3fe8bc660cc2aee5f4'}
 # Reviewed production startup adapter; source/lock changes require explicit review.
 REVIEWED_AUDIO_GUARD_SHA256 = "bb52374777acff1a921c667bd116b3fbe4c010f5a01be13eeea0735c3fbce9a5"
+# Reviewed pure-Python orjson stand-in (apps/inference/whisper/orjson_overlay.py).
+REVIEWED_ORJSON_OVERLAY_SHA256 = "8941f86c0ee238eff85915f18db52cd34f7c3ed8c92abf388fde700567bdceb0"
+REVIEWED_ORJSON_OVERLAY_VERSION = "videoq-overlay-1"
 # Reviewed published PyAV19.0.2 rebuilt against FFmpeg9.1; all227
 # installed av/ and av.libs/ members are pinned from the exact wheel bytes.
 REVIEWED_PYAV_WHEEL_SHA256 = "75fd08d21f054bd7e1ca800f32799131926b43857e8fa2ffe43f8bc755043ffa"
@@ -675,6 +678,71 @@ def inspect_patched_urllib3(audio_root):
     return {"version": "2.8.0", "modulePath": str(path)}
 
 
+def inspect_orjson_overlay(audio_root):
+    # orjson 3.13.0 in the v0.35.0 image is affected by CVE-2026-120506,
+    # CVE-2026-111182 and CVE-2026-111186 with no fixed release. The locked
+    # overlay replaces it with a pure-Python stand-in (not a fixed orjson), so
+    # vLLM must import the overlay and produce the native module's exact bytes.
+    import importlib.machinery
+    import importlib.util
+    import orjson
+    import numpy as np
+    from fastapi.responses import JSONResponse
+    from vllm.entrypoints.serve.utils import api_utils
+    path = Path(orjson.__file__).resolve()
+    receipt = json.loads((audio_root / ".videoq-audio.json").read_text())
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if path != audio_root / "orjson/__init__.py" or orjson.__version__ != REVIEWED_ORJSON_OVERLAY_VERSION:
+        raise ValueError("orjson must resolve to the reviewed read-only overlay")
+    if digest != REVIEWED_ORJSON_OVERLAY_SHA256 or digest != receipt["manifest"].get("orjsonOverlaySha256"):
+        raise ValueError("orjson overlay identity changed")
+    if api_utils.orjson is not orjson:
+        raise ValueError("vLLM create_json_response must use the orjson overlay")
+    native_files = [file for file in importlib.metadata.distribution("orjson").files or []
+                    if file.name.startswith("orjson.") and file.name.endswith(".so")]
+    if len(native_files) != 1:
+        raise ValueError("Expected exactly one native orjson extension in the base image")
+    native_path = Path(native_files[0].locate()).resolve()
+    if native_path.is_relative_to(audio_root):
+        raise ValueError("The native comparison module must come from the base image")
+    loader = importlib.machinery.ExtensionFileLoader("orjson", str(native_path))
+    native = importlib.util.module_from_spec(importlib.util.spec_from_file_location("orjson", native_path, loader=loader))
+    loader.exec_module(native)
+    option = native.OPT_NON_STR_KEYS | native.OPT_SERIALIZE_NUMPY
+    rng = np.random.default_rng(20261230)
+    cases = [
+        {"id": "embd-probe", "object": "list", "created": 1, "model": "probe",
+         "data": [{"index": i, "object": "embedding", "embedding": rng.standard_normal(768).astype(np.float32)} for i in range(4)],
+         "usage": {"prompt_tokens": 8, "total_tokens": 8, "completion_tokens": 0, "prompt_tokens_details": None}},
+        {"data": [{"index": 0, "object": "embedding", "embedding": rng.standard_normal(768).astype(np.float32).tolist()}]},
+        [rng.standard_normal((3, 4)).astype(np.float16), rng.standard_normal(5), np.arange(6, dtype=np.int64).reshape(2, 3),
+         np.array([np.nan, np.inf, -np.inf], dtype=np.float32), np.float32(0.1), np.uint64(2**64 - 1), np.bool_(True)],
+        {"a": 1.0, "b": 1e-7, "c": float("nan"), "d": 1e20, "e": -0.0, "f": "\u00e9\u2028\"\\\n\x00\U0001f600",
+         1: [[[[]]], ["s", 1, "t", 2.5, ["u", 3]]], None: True, 1.5: [2**64 - 1, -2**63]},
+    ]
+    for case in cases:
+        expected = native.dumps(case, option=option)
+        if orjson.dumps(case, option=option) != expected:
+            raise ValueError("orjson overlay output differs from native orjson")
+        response = api_utils.create_json_response(case if isinstance(case, dict) else {"value": case})
+        if isinstance(case, dict) and bytes(response.body) != expected:
+            raise ValueError("vLLM create_json_response output differs from native orjson")
+    fallback = api_utils.create_json_response({"value": 2**64})
+    if not isinstance(fallback, JSONResponse):
+        raise ValueError("Out-of-range integers must keep vLLM's JSONResponse fallback")
+    for text in (b'{"a":[1,2,{"b":null}],"c":"\\u00e9"}', b"[1.5e3,-0.0,true]"):
+        if orjson.loads(text) != native.loads(text):
+            raise ValueError("orjson overlay loads differs from native orjson")
+    for invalid in (b"NaN", b"[1,]", b"\xff"):
+        try:
+            orjson.loads(invalid)
+        except orjson.JSONDecodeError:
+            continue
+        raise ValueError("orjson overlay accepted invalid JSON")
+    return {"version": REVIEWED_ORJSON_OVERLAY_VERSION, "modulePath": str(path), "sha256": digest,
+            "nativeVersion": importlib.metadata.version("orjson"), "nativeComparedCases": len(cases)}
+
+
 def inspect_runtime():
     checks = {}
 
@@ -709,6 +777,7 @@ def inspect_runtime():
     check("audioLock", audio_lock)
     check("security.dnspython", lambda: inspect_patched_dns(audio_root))
     check("security.urllib3", lambda: inspect_patched_urllib3(audio_root))
+    check("security.orjson", lambda: inspect_orjson_overlay(audio_root))
     for module in ("av", "soxr", "soundfile", "scipy"):
         def audio_import(module=module):
             loaded = importlib.import_module(module)

@@ -4,7 +4,7 @@
   "reviewedAt": "2026-12-24T16:26:00+00:00",
   "expiresAt": "2027-01-19T14:50:27+00:00",
   "primarySourceCommit": "f556d65a97e7f3e65a453825f70cdaa0f1e7005f",
-  "probeSourceSha256": "363a151bab21e66e9a69ca9d6d888418cf17bf22df2501b15c03c77004de6a19",
+  "probeSourceSha256": "bc739cbeb18bd246df7723fdb65d7e556b27de800d99c627cffdb1e0bd4549d1",
   "inventoryProbeSourceSha256": "fdd5c5887e4c081d276037be1070681da462b6b041a286e919d80a5a88434371",
   "requiredRuntimeChecks": {
     "version": {
@@ -13,7 +13,7 @@
     },
     "audioLock": {
       "status": "passed",
-      "details": "46f4cc891a0eb73bfd91a4e1a51ddc5871a572fe17eb3f1cc97666618f0c0f63"
+      "details": "b46a150a75bfe2ff8d8c610c6da774b72ef1e7496857277b37b2b0338f254c6a"
     },
     "security.dnspython": {
       "status": "passed",
@@ -28,6 +28,16 @@
       "details": {
         "version": "2.8.0",
         "modulePath": "/opt/videoq-audio/urllib3/__init__.py"
+      }
+    },
+    "security.orjson": {
+      "status": "passed",
+      "details": {
+        "version": "videoq-overlay-1",
+        "modulePath": "/opt/videoq-audio/orjson/__init__.py",
+        "sha256": "8941f86c0ee238eff85915f18db52cd34f7c3ed8c92abf388fde700567bdceb0",
+        "nativeVersion": "3.13.0",
+        "nativeComparedCases": 4
       }
     },
     "audio.av": {

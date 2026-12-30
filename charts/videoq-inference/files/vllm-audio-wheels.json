@@ -61,5 +61,6 @@
       "size": 135717
     }
   ],
-  "runtimeGuardSha256": "bb52374777acff1a921c667bd116b3fbe4c010f5a01be13eeea0735c3fbce9a5"
+  "runtimeGuardSha256": "bb52374777acff1a921c667bd116b3fbe4c010f5a01be13eeea0735c3fbce9a5",
+  "orjsonOverlaySha256": "8941f86c0ee238eff85915f18db52cd34f7c3ed8c92abf388fde700567bdceb0"
 }

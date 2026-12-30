@@ -39,7 +39,7 @@
     "setuptools": "80.10.2",
     "urllib3": "1.26.13"
   },
-  "audioLockSha256": "46f4cc891a0eb73bfd91a4e1a51ddc5871a572fe17eb3f1cc97666618f0c0f63",
+  "audioLockSha256": "b46a150a75bfe2ff8d8c610c6da774b72ef1e7496857277b37b2b0338f254c6a",
   "inventoryProbeSourceSha256": "fdd5c5887e4c081d276037be1070681da462b6b041a286e919d80a5a88434371",
   "nativeInventoryReferenceSha256": "3afd89029cdc755ef3d828127e2ddb56cb9a20eee1f9d2da3e7f51a19646ff75",
   "allowedArgs": [
@@ -1486,6 +1486,39 @@
         "https://github.com/advisories/GHSA-vxq7-64xx-v4gw",
         "https://pypi.org/project/urllib3/2.8.0/"
       ]
+    },
+    {
+      "type": "python-pkg",
+      "origin": "runtime-overlay",
+      "status": "not_affected",
+      "vulnerabilities": [
+        "CVE-2026-111182",
+        "GHSA-8w9h-qcf8-jg86",
+        "CVE-2026-111186",
+        "GHSA-gxwc-9pfr-x84p",
+        "CVE-2026-120506",
+        "GHSA-x24x-6cph-g679"
+      ],
+      "packages": {
+        "orjson": {
+          "version": "3.13.0",
+          "purl": "pkg:pypi/orjson@3.13.0"
+        }
+      },
+      "replacement": {
+        "name": "orjson",
+        "version": "videoq-overlay-1",
+        "modulePath": "/opt/videoq-audio/orjson/__init__.py",
+        "check": "security.orjson"
+      },
+      "impactStatement": "This is not a fixed orjson: no fixed release exists (PyPI latest 3.13.0; no patched version in GHSA-x24x-6cph-g679, GHSA-8w9h-qcf8-jg86 or GHSA-gxwc-9pfr-x84p, checked 2026-12-30). The v0.35.0 image still installs the vulnerable native orjson 3.13.0, and that finding stays in the raw scan. The hash-locked read-only overlay installs a pure-Python stand-in (apps/inference/whisper/orjson_overlay.py, built on the standard json module) as /opt/videoq-audio/orjson, so vLLM never imports the native Rust serializer and parser where all three flaws live (compact serializer buffer handling for CVE-2026-120506 and CVE-2026-111186; the loads key cache for CVE-2026-111182). The actual-image runtime probe proves that orjson and vLLM create_json_response resolve the overlay by path, version and SHA-256, and that its output for embedding responses, NumPy arrays, non-string keys and loads is byte-identical to the image's native module, with out-of-range integers still taking vLLM's JSONResponse fallback. GPU serving and throughput with the overlay are not yet verified; see docs/verification/vllm-0.35-gpu-acceptance-procedure.md.",
+      "references": [
+        "https://github.com/advisories/GHSA-x24x-6cph-g679",
+        "https://github.com/advisories/GHSA-8w9h-qcf8-jg86",
+        "https://github.com/advisories/GHSA-gxwc-9pfr-x84p",
+        "https://github.com/videoq-jp/videoq/issues/2230",
+        "apps/inference/whisper/orjson_overlay.py"
+      ]
     }
   ],
   "runtimeEnv": {
@@ -1493,7 +1526,7 @@
       "TORCHDYNAMO_DISABLE": "1"
     }
   },
-  "runtimeProbeSourceSha256": "363a151bab21e66e9a69ca9d6d888418cf17bf22df2501b15c03c77004de6a19",
+  "runtimeProbeSourceSha256": "bc739cbeb18bd246df7723fdb65d7e556b27de800d99c627cffdb1e0bd4549d1",
   "maskedNativeDirectories": [
     "/usr/local/lib/python3.14/dist-packages/PyNvVideoCodec",
     "/usr/local/lib/python3.14/dist-packages/opencv_python_headless.libs",
@@ -2376,107 +2409,6 @@
       ]
     }
   ],
-  "riskAcceptances": [
-    {
-      "vulnerability": "CVE-2026-111182",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision 2026-12-21; renewed 2026-12-27)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-26T19:10:00+00:00",
-      "expiresAt": "2027-01-09T19:10:00+00:00",
-      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806). Re-reviewed 2026-12-27 (JST) by owner decision: no fixed orjson release exists (PyPI 3.13.0; no patched version in any advisory), and the assessed vLLM v0.35.0 image still ships orjson 3.13.0. CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in VideoQ's embedding serving: vLLM create_json_response() (entrypoints/serve/utils/api_utils.py, unchanged from 0.33.0 to 0.35.0) serializes /v1/embeddings responses (nested arrays) with orjson.dumps(). CVE-2026-111182's orjson.loads is used in vLLM only by the unconfigured hf3fs KV-transfer metadata server. The attacker controls only input text, not the numeric arrays emitted, and the NetworkPolicy admits only the VideoQ api/worker pods; the risk is accepted on that basis until the next review.",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/"
-      ]
-    },
-    {
-      "vulnerability": "GHSA-8w9h-qcf8-jg86",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision 2026-12-21; renewed 2026-12-27)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-26T19:10:00+00:00",
-      "expiresAt": "2027-01-09T19:10:00+00:00",
-      "impactStatement": "GHSA-8w9h-qcf8-jg86 is the GitHub advisory ID of CVE-2026-111182 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-111182 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806). Re-reviewed 2026-12-27 (JST) by owner decision: no fixed orjson release exists (PyPI 3.13.0; no patched version in any advisory), and the assessed vLLM v0.35.0 image still ships orjson 3.13.0. CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in VideoQ's embedding serving: vLLM create_json_response() (entrypoints/serve/utils/api_utils.py, unchanged from 0.33.0 to 0.35.0) serializes /v1/embeddings responses (nested arrays) with orjson.dumps(). CVE-2026-111182's orjson.loads is used in vLLM only by the unconfigured hf3fs KV-transfer metadata server. The attacker controls only input text, not the numeric arrays emitted, and the NetworkPolicy admits only the VideoQ api/worker pods; the risk is accepted on that basis until the next review.",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/",
-        "https://github.com/advisories/GHSA-8w9h-qcf8-jg86"
-      ]
-    },
-    {
-      "vulnerability": "CVE-2026-111186",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision 2026-12-21; renewed 2026-12-27)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-26T19:10:00+00:00",
-      "expiresAt": "2027-01-09T19:10:00+00:00",
-      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806). Re-reviewed 2026-12-27 (JST) by owner decision: no fixed orjson release exists (PyPI 3.13.0; no patched version in any advisory), and the assessed vLLM v0.35.0 image still ships orjson 3.13.0. CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in VideoQ's embedding serving: vLLM create_json_response() (entrypoints/serve/utils/api_utils.py, unchanged from 0.33.0 to 0.35.0) serializes /v1/embeddings responses (nested arrays) with orjson.dumps(). CVE-2026-111182's orjson.loads is used in vLLM only by the unconfigured hf3fs KV-transfer metadata server. The attacker controls only input text, not the numeric arrays emitted, and the NetworkPolicy admits only the VideoQ api/worker pods; the risk is accepted on that basis until the next review.",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/"
-      ]
-    },
-    {
-      "vulnerability": "GHSA-gxwc-9pfr-x84p",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision 2026-12-21; renewed 2026-12-27)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-26T19:10:00+00:00",
-      "expiresAt": "2027-01-09T19:10:00+00:00",
-      "impactStatement": "GHSA-gxwc-9pfr-x84p is the GitHub advisory ID of CVE-2026-111186 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-111186 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806). Re-reviewed 2026-12-27 (JST) by owner decision: no fixed orjson release exists (PyPI 3.13.0; no patched version in any advisory), and the assessed vLLM v0.35.0 image still ships orjson 3.13.0. CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in VideoQ's embedding serving: vLLM create_json_response() (entrypoints/serve/utils/api_utils.py, unchanged from 0.33.0 to 0.35.0) serializes /v1/embeddings responses (nested arrays) with orjson.dumps(). CVE-2026-111182's orjson.loads is used in vLLM only by the unconfigured hf3fs KV-transfer metadata server. The attacker controls only input text, not the numeric arrays emitted, and the NetworkPolicy admits only the VideoQ api/worker pods; the risk is accepted on that basis until the next review.",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/",
-        "https://github.com/advisories/GHSA-gxwc-9pfr-x84p"
-      ]
-    },
-    {
-      "vulnerability": "CVE-2026-120506",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision 2026-12-21; renewed 2026-12-27)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-26T19:10:00+00:00",
-      "expiresAt": "2027-01-09T19:10:00+00:00",
-      "impactStatement": "No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806). Re-reviewed 2026-12-27 (JST) by owner decision: no fixed orjson release exists (PyPI 3.13.0; no patched version in any advisory), and the assessed vLLM v0.35.0 image still ships orjson 3.13.0. CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in VideoQ's embedding serving: vLLM create_json_response() (entrypoints/serve/utils/api_utils.py, unchanged from 0.33.0 to 0.35.0) serializes /v1/embeddings responses (nested arrays) with orjson.dumps(). CVE-2026-111182's orjson.loads is used in vLLM only by the unconfigured hf3fs KV-transfer metadata server. The attacker controls only input text, not the numeric arrays emitted, and the NetworkPolicy admits only the VideoQ api/worker pods; the risk is accepted on that basis until the next review.",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/"
-      ]
-    },
-    {
-      "vulnerability": "GHSA-x24x-6cph-g679",
-      "package": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "status": "affected_risk_accepted",
-      "acceptedBy": "VideoQ product owner (user decision 2026-12-21; renewed 2026-12-27)",
-      "tracking": "https://github.com/videoq-jp/videoq/issues/2230",
-      "reviewedAt": "2026-12-26T19:10:00+00:00",
-      "expiresAt": "2027-01-09T19:10:00+00:00",
-      "impactStatement": "GHSA-x24x-6cph-g679 is the GitHub advisory ID of CVE-2026-120506 (its Aliases list both IDs). The scanner database now reports this vulnerability under both IDs, and risk acceptances match the exact ID, so the same owner decision, review time and expiry as the CVE-2026-120506 entry apply. This is not a new acceptance. No fixed orjson release exists (PyPI latest is 3.13.0). Embedding responses from /v1/embeddings are serialized by vllm/entrypoints/serve/utils/api_utils.py create_json_response with orjson.dumps, so request-derived data can reach the compact serializer. This is an explicit, time-limited risk acceptance, not a not_affected claim; replace it with a hash-locked runtime-overlay of a fixed orjson (see #2230) or an image update (#1806). Re-reviewed 2026-12-27 (JST) by owner decision: no fixed orjson release exists (PyPI 3.13.0; no patched version in any advisory), and the assessed vLLM v0.35.0 image still ships orjson 3.13.0. CVE-2026-120506 is reachable (and CVE-2026-111186 cannot be shown unreachable) in VideoQ's embedding serving: vLLM create_json_response() (entrypoints/serve/utils/api_utils.py, unchanged from 0.33.0 to 0.35.0) serializes /v1/embeddings responses (nested arrays) with orjson.dumps(). CVE-2026-111182's orjson.loads is used in vLLM only by the unconfigured hf3fs KV-transfer metadata server. The attacker controls only input text, not the numeric arrays emitted, and the NetworkPolicy admits only the VideoQ api/worker pods; the risk is accepted on that basis until the next review.",
-      "references": [
-        "https://github.com/videoq-jp/videoq/issues/2230",
-        "https://pypi.org/project/orjson/",
-        "https://github.com/advisories/GHSA-x24x-6cph-g679"
-      ]
-    }
-  ],
   "imageKernelReview": {
     "file": "kernel-v0.35.0-review.json",
     "sha256": "b27c16f0956094ac312f9c8b16a394f0f7897199a5f013ca96f39438e14bfbfa",
@@ -2484,7 +2416,7 @@
   },
   "imageMaskedFfmpegReview": {
     "file": "masked-ffmpeg-v0.35.0-review.json",
-    "sha256": "7c6ea9b9588513c9b42b348a9dfb1f72207f36281495dc2be41aa8862bb00e27",
+    "sha256": "c05fa36dd31edbcf8d6d65b154ada9c4bc82da943ef60e4a5e941633d8fb8597",
     "count": 113
   }
 }

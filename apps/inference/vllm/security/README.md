@@ -395,3 +395,24 @@ The scanner database now also reports four High/Critical findings by their GitHu
   vLLM calls `orjson.loads` only in the unconfigured hf3fs KV-transfer metadata server. Accepted because an
   attacker controls only the input text, not the numeric arrays the model emits, and the NetworkPolicy admits
   only the VideoQ api/worker pods. Next review before `2027-01-09T19:10:00Z`.
+
+## 2026-12-30: orjson replaced by a locked pure-Python overlay
+
+- No fixed orjson exists (PyPI latest 3.13.0, released 2026-10-07; GHSA-x24x-6cph-g679,
+  GHSA-8w9h-qcf8-jg86 and GHSA-gxwc-9pfr-x84p list no patched version on 2026-12-30). No unaffected
+  cp314 wheel exists either: CVE-2026-120506 affects 3.10.6 through 3.13.0, and cp314 wheels start at 3.11.1.
+- The six orjson risk acceptances are removed. Instead, `provision_audio.py` installs
+  `apps/inference/whisper/orjson_overlay.py` as `/opt/videoq-audio/orjson/__init__.py`, verified against
+  `orjsonOverlaySha256` in `files/vllm-audio-wheels.json`. It is a stand-in built on the standard `json`
+  module, **not a fixed orjson**: vLLM no longer imports the native Rust serializer and parser where all three
+  flaws live. The native orjson 3.13.0 stays in the image and in the raw scan, and is assessed as
+  `runtime-overlay` (`not_affected`) only while the actual-image probe `security.orjson` proves the following:
+  `import orjson` and vLLM `create_json_response()` resolve the overlay by path, version (`videoq-overlay-1`)
+  and SHA-256; its output for embedding responses, NumPy arrays (float16/32/64, integers, booleans),
+  non-string keys and `loads` is byte-identical to the image's native module; and out-of-range integers
+  still take vLLM's `JSONResponse` fallback.
+- The probe change and the new lock hash refresh `masked-ffmpeg-v0.35.0-review.json`. Its
+  `requiredRuntimeChecks` and `probeSourceSha256` now come from the inspection run of this change, and its
+  113 rows are unchanged. Policy-wide `reviewedAt`/`expiresAt` and every other group are unchanged.
+- Not verified: GPU serving and throughput with the overlay. See section 4b of
+  `docs/verification/vllm-0.35-gpu-acceptance-procedure.md`.

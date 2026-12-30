@@ -116,6 +116,11 @@ def provision(manifest_path, cache_root, destination, download=False):
     guard = Path(__file__).with_name('audio_guard.py').read_bytes()
     if hashlib.sha256(guard).hexdigest() != manifest.get('runtimeGuardSha256'):
         raise ValueError('Audio guard does not match the reviewed manifest')
+    # Pure-Python stand-in that keeps vLLM from importing the vulnerable native
+    # orjson 3.13.0 (no fixed release exists); see orjson_overlay.py.
+    orjson_overlay = Path(__file__).with_name('orjson_overlay.py').read_bytes()
+    if hashlib.sha256(orjson_overlay).hexdigest() != manifest.get('orjsonOverlaySha256'):
+        raise ValueError('orjson overlay does not match the reviewed manifest')
     lock = hashlib.sha256(raw).hexdigest()
     cache = cache_root / '.videoq-vllm-audio' / lock
     paths = [(p, cached_wheel(p, cache, download)) for p in manifest['packages']]
@@ -127,7 +132,11 @@ def provision(manifest_path, cache_root, destination, download=False):
         extract_wheel(path, package, destination)
     if (destination / 'sitecustomize.py').exists():
         raise ValueError('Wheel must not override the trusted audio guard')
+    if (destination / 'orjson').exists():
+        raise ValueError('Wheel must not override the trusted orjson overlay')
     (destination / 'sitecustomize.py').write_bytes(guard)
+    (destination / 'orjson').mkdir()
+    (destination / 'orjson' / '__init__.py').write_bytes(orjson_overlay)
     (destination / '.videoq-audio.json').write_text(json.dumps({'lockSha256': lock, 'manifest': manifest}))
     return lock
 
