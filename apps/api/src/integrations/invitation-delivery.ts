@@ -38,6 +38,7 @@ export function deliverInvitationEmail(env: Bindings, invitationId: number, leas
       record: (...args) => recordInvitationDeliveryOutcomes(env, ...args),
     },
     send: (recipient, token) => sendMail(env, recipient.email, `[VideoQ] 「${recipient.courseName}」への招待`,
-      invitationMessage(recipient.courseName, recipient.inviterName, invitationUrl(env, token))),
+      invitationMessage(recipient.courseName, recipient.inviterName, invitationUrl(env, token)),
+      { purpose: 'invitation' }),
   }, invitationId, lease, now);
 }

@@ -122,6 +122,11 @@
         "traces": { "enabled": true, "head_sampling_rate": 0.05 }
       },
       "ai": { "binding": "AI" },
+      // Restricted to INVITATION_EMAIL_FROM so the binding cannot send as any
+      // other address on the domain.
+      "send_email": [
+        { "name": "INVITATION_EMAIL", "allowed_sender_addresses": ["noreply@videoq.jp"] }
+      ],
       "vars": {
         // Legacy consumers remain available until their SQS messages are drained.
         "ACCOUNT_JOB_BACKEND": "cloudflare",
@@ -135,6 +140,12 @@
         "FRONTEND_URL": "https://videoq.jp",
         "DEFAULT_FROM_EMAIL": "noreply@mg.videoq.jp",
         "MAILGUN_SENDER_DOMAIN": "mg.videoq.jp",
+        // Course invitations go through Cloudflare Email Service; sign-in and
+        // verification mail stays on Mailgun while Email Sending is beta.
+        // Onboard videoq.jp for Email Sending before deploying this.
+        // Roll back by removing INVITATION_EMAIL_TRANSPORT.
+        "INVITATION_EMAIL_TRANSPORT": "cloudflare",
+        "INVITATION_EMAIL_FROM": "noreply@videoq.jp",
         "COURSE_INVITATION_BATCH_LIMIT": "50",
         "MAX_VIDEO_UPLOAD_SIZE_MB": "200",
         "DEFAULT_STORAGE_LIMIT_GB": "1",
