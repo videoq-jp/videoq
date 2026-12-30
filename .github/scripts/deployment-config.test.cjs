@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { mkdtempSync, symlinkSync, rmSync } = require('node:fs');
 const { join } = require('node:path');
 const { tmpdir } = require('node:os');
-const { deploymentConfig, rejectSymlinks } = require('./deployment-config.cjs');
+const { deploymentConfig, rejectSymlinks, BINDING_KEYS, RELEASED_BINDING_KEYS } = require('./deployment-config.cjs');
 
 test('production bindings survive while build hooks and arbitrary entrypoints do not', () => {
   const result = deploymentConfig({
@@ -99,4 +99,50 @@ test('prebuilt API uploads retain production queues and Workflows without inheri
   const omitted = deploymentConfig(original, 'api', '/artifacts');
   assert.equal(omitted.queues, undefined);
   assert.equal(omitted.workflows, undefined);
+});
+
+test('production send_email and service bindings reach the release instead of being dropped', () => {
+  const api = deploymentConfig({
+    name: 'videoq-api-dev', send_email: [{ name: 'DEV_EMAIL' }],
+    env: { production: { name: 'videoq-api',
+      send_email: [{ name: 'INVITATION_EMAIL', allowed_sender_addresses: ['noreply@videoq.jp'] }] } },
+  }, 'api', '/artifacts');
+  assert.deepEqual(api.send_email, [{ name: 'INVITATION_EMAIL', allowed_sender_addresses: ['noreply@videoq.jp'] }]);
+  const web = deploymentConfig({
+    name: 'videoq-web-dev', services: [{ binding: 'API', service: 'videoq-api-dev' }],
+    env: { production: { name: 'videoq-web', services: [{ binding: 'API', service: 'videoq-api' }] } },
+  }, 'web', '/artifacts');
+  assert.deepEqual(web.services, [{ binding: 'API', service: 'videoq-api' }]);
+  // Non-inheritable: a development binding never becomes the production one.
+  const omitted = deploymentConfig({ name: 'videoq-api-dev', send_email: [{ name: 'DEV_EMAIL' }],
+    services: [{ binding: 'API', service: 'videoq-api-dev' }], env: { production: { name: 'videoq-api' } } }, 'api', '/artifacts');
+  assert.equal(omitted.send_email, undefined);
+  assert.equal(omitted.services, undefined);
+});
+
+test('a production binding the release cannot carry stops the deployment', () => {
+  for (const [key, value] of [['kv_namespaces', [{ binding: 'KV', id: 'x' }]], ['browser', { binding: 'BROWSER' }],
+    ['unsafe', { bindings: [{ name: 'X', type: 'x' }] }], ['ratelimits', [{ name: 'LIMIT' }]]]) {
+    assert.throws(() => deploymentConfig({ name: 'videoq-api-dev', env: { production: { name: 'videoq-api', [key]: value } } }, 'api', '/artifacts'),
+      new RegExp(`Unsupported production binding: ${key}`));
+    assert.throws(() => deploymentConfig({ name: 'videoq-docs', [key]: value }, 'docs', '/artifacts'),
+      new RegExp(`Unsupported production binding: ${key}`));
+  }
+  // Empty declarations and development-only bindings do not reach production.
+  assert.doesNotThrow(() => deploymentConfig({ name: 'videoq-api-dev', kv_namespaces: [{ binding: 'KV', id: 'dev' }],
+    env: { production: { name: 'videoq-api', kv_namespaces: [], unsafe: {} } } }, 'api', '/artifacts'));
+});
+
+test('every released binding key is copied and every other binding key is rejected', () => {
+  for (const key of RELEASED_BINDING_KEYS) assert.ok(BINDING_KEYS.includes(key), key);
+  const production = Object.fromEntries(RELEASED_BINDING_KEYS.map(key => [key, key === 'ai' || key === 'version_metadata' ? { binding: 'X' }
+    : key === 'durable_objects' ? { bindings: [{ name: 'X', class_name: 'X' }] } : [{ binding: 'X' }]]));
+  const result = deploymentConfig({ name: 'videoq-api-dev', env: { production: { name: 'videoq-api', ...production } } }, 'api', '/artifacts');
+  for (const key of RELEASED_BINDING_KEYS) assert.deepEqual(result[key], production[key], key);
+});
+
+test('the production API and web configs declare the bindings the release must carry', () => {
+  const production = file => { const source = require('node:fs').readFileSync(file, 'utf8'); return source.slice(source.indexOf('"production": {')); };
+  assert.match(production('apps/api/wrangler.jsonc'), /"send_email"[\s\S]*"name": "INVITATION_EMAIL"/);
+  assert.match(production('apps/web/wrangler.jsonc'), /"services": \[\{ "binding": "API", "service": "videoq-api" \}\]/);
 });

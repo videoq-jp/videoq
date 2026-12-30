@@ -141,3 +141,13 @@ test('Secrets Store references replace legacy secrets by name and carry no value
  assert.throws(()=>releaseVersion(config,{bindings:[...settings.bindings,{name:'YOUTUBE_DATA_API_KEY',type:'plain_text',text:'x'}]},'deployed-version','v1',stored),/NAME_CONFLICT/);
  assert.throws(()=>releaseVersion({...config,vars:{...config.vars,YOUTUBE_DATA_API_KEY:'x'}},settings,'deployed-version','v1',stored),/SECRET_BINDING_CANNOT_BECOME_PLAINTEXT/);
 });
+test('send_email bindings keep their sender restriction through the Terraform translation',()=>{
+ const result=releaseVersion({send_email:[{name:'INVITATION_EMAIL',allowed_sender_addresses:['noreply@videoq.jp']}]},{bindings:[]},'version');
+ assert.deepEqual(result.bindings,[{type:'send_email',name:'INVITATION_EMAIL',allowed_sender_addresses:['noreply@videoq.jp']}]);
+ const full=releaseVersion({send_email:[{name:'ALERTS',destination_address:'ops@example.com',allowed_destination_addresses:['ops@example.com']}]},{bindings:[]},'version');
+ assert.deepEqual(full.bindings,[{type:'send_email',name:'ALERTS',destination_address:'ops@example.com',allowed_destination_addresses:['ops@example.com']}]);
+ for(const binding of [{},{name:''},{name:'E',allowed_sender_addresses:[]},{name:'E',allowed_sender_addresses:'noreply@videoq.jp'},
+   {name:'E',allowed_destination_addresses:[1]},{name:'E',destination_address:''}])
+  assert.throws(()=>releaseVersion({send_email:[binding]},{bindings:[]},'version'),/INVALID_SEND_EMAIL_BINDING/);
+ assert.throws(()=>releaseVersion({vars:{INVITATION_EMAIL:'x'},send_email:[{name:'INVITATION_EMAIL'}]},{bindings:[]},'version'),/DUPLICATE_BINDING/);
+});

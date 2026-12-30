@@ -81,6 +81,16 @@ function releaseVersion(config, settings, versionId, migrationTag, stored=[]) {
       ...(binding.entrypoint ? {entrypoint:binding.entrypoint}:{})});
   }
   if (config.version_metadata) add({type:'version_metadata',name:config.version_metadata.binding});
+  // cloudflare_worker_version 5.29.0: send_email with optional sender/destination restrictions.
+  for (const binding of config.send_email || []) {
+    const addresses = value => value === undefined || (Array.isArray(value) && value.length > 0 && value.every(item => typeof item === 'string' && item.length > 0));
+    if (typeof binding.name !== 'string' || !binding.name || !addresses(binding.allowed_sender_addresses) || !addresses(binding.allowed_destination_addresses)
+      || (binding.destination_address !== undefined && (typeof binding.destination_address !== 'string' || !binding.destination_address))) throw Error('INVALID_SEND_EMAIL_BINDING');
+    add({type:'send_email',name:binding.name,
+      ...(binding.destination_address ? {destination_address:binding.destination_address}:{}),
+      ...(binding.allowed_destination_addresses ? {allowed_destination_addresses:binding.allowed_destination_addresses}:{}),
+      ...(binding.allowed_sender_addresses ? {allowed_sender_addresses:binding.allowed_sender_addresses}:{})});
+  }
   if (config.hyperdrive?.length || config.kv_namespaces?.length) throw Error('UNREVIEWED_BINDING_TYPE');
   const crons=config.triggers?.crons || [];
   const expected=config.name==='videoq-api'?['17 3 * * *']:[];
