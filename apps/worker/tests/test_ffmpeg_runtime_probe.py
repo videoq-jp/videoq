@@ -40,7 +40,14 @@ def test_source_pin_matches_the_actual_build_and_excludes_the_affected_release()
     # renewed for 14 days after the 2026-12-26 re-check.
     assert policy['expiresAt'] == '2027-01-19T14:00:00Z'
     sqlite_vex = 'apps/worker/security/sqlite-fts5.openvex.json'
-    assert policy['vex'] == [VEX_PATH, sqlite_vex]
+    # 2026-12-30 interim: Wolfi busybox has no httpd applet (CVE-2026-157324), exact purls only.
+    busybox_vex = 'apps/worker/security/wolfi-busybox.openvex.json'
+    assert policy['vex'] == [VEX_PATH, sqlite_vex, busybox_vex]
+    busybox = json.loads(PATH.parents[3].joinpath(busybox_vex).read_text())['statements']
+    assert [(s['vulnerability']['name'], s['status'], s['justification']) for s in busybox] == [
+        ('CVE-2026-157324', 'not_affected', 'vulnerable_code_not_present')]
+    assert busybox[0]['products'] == [
+        {'@id': f'pkg:apk/wolfi/busybox@1.38.0-r4?arch={arch}&distro=wolfi-20230201'} for arch in ('x86_64', 'aarch64')]
     # The temporary SQLite FTS5 assessment covers exactly two CVEs for sqlite-libs 3.55.0-r0 only.
     sqlite = json.loads(PATH.parents[3].joinpath(sqlite_vex).read_text())['statements']
     assert [s['vulnerability']['name'] for s in sqlite] == ['CVE-2026-154739', 'CVE-2026-154740']
