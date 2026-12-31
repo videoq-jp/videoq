@@ -235,9 +235,8 @@ resource "cloudflare_worker" "videoq_api" {
       persist            = true
     }
     traces = {
-      enabled = true
-      # Production samples every trace (set outside Terraform, adopted 2026-12-31).
-      head_sampling_rate = 1
+      enabled            = true
+      head_sampling_rate = 0.05
       persist            = true
       propagation_policy = "authenticated"
     }
@@ -246,8 +245,7 @@ resource "cloudflare_worker" "videoq_api" {
     enabled          = false
     previews_enabled = false
   }
-  # Tags Wrangler attached before Terraform owned releases (adopted 2026-12-31).
-  tags = ["cf:service=videoq-api-dev", "cf:environment=production"]
+  tags = []
   tail_consumers = [
   ]
 }
