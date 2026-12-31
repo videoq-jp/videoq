@@ -1,10 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { decide, BASE, SECURITY_INPUTS, admittedProtectedChanges } = require('./spa-restoration-scope.cjs');
-const normal = { api: 'true', worker: 'true', migrate: 'true', docs: 'true', web: 'true' };
+const normal = { api: 'true', worker: 'true', migrate: 'true', docs: 'true', web: 'true', support_mail: 'true' };
 test('initial restore suppresses unrelated release only after unchanged runtime proof', () => {
   const input = { event: 'workflow_run', deploymentBase: BASE, protectedUnchanged: true };
-  assert.deepEqual(decide(input, normal), { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true' });
+  assert.deepEqual(decide(input, normal), { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true', support_mail: 'false' });
   assert.throws(() => decide({ ...input, protectedUnchanged: false }, normal), /UNRELATED_RUNTIME_CHANGED/);
   assert.deepEqual(decide({ ...input, deploymentBase: 'later-main' }, normal), normal);
   assert.deepEqual(decide({ ...input, event: 'workflow_dispatch' }, normal), normal);
@@ -28,7 +28,7 @@ test('only exact reviewed security inputs can accompany Web-only restore', () =>
   assert.equal(admittedProtectedChanges(changes.filter(name => name !== "apps/api/scripts/acceptance/cloudflare-token.mjs"), removed), false);
   const admitted = admittedProtectedChanges(changes, entries);
   assert.deepEqual(decide({ event: 'workflow_run', deploymentBase: BASE, protectedUnchanged: admitted }, normal),
-    { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true' });
+    { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true', support_mail: 'false' });
 });
 
 test("a later main commit still suppresses DB work before first SPA deployment", () => {
@@ -44,7 +44,7 @@ test("CLI requires an existing ancestor deployment commit", () => {
   const dir = mkdtempSync(join(tmpdir(), "spa-base-"));
   const git = args => execFileSync("git", args, { encoding: "utf8" }).trim();
   const env = { ...process.env, RELEASE_EVENT: "workflow_run", GITHUB_OUTPUT: join(dir, "output") };
-  for (const key of ["API", "WORKER", "MIGRATE", "DOCS", "WEB"]) env["FILTER_" + key] = "true";
+  for (const key of ["API", "WORKER", "MIGRATE", "DOCS", "WEB", "SUPPORT_MAIL"]) env["FILTER_" + key] = "true";
   const run = base => spawnSync(process.execPath, [require.resolve("./spa-restoration-scope.cjs")], { env: { ...env, DEPLOYMENT_BASE: base }, encoding: "utf8" });
   try {
     const ancestor = git(["rev-parse", "HEAD"]);

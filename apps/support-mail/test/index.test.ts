@@ -42,6 +42,14 @@ describe("handleEmail", () => {
     expect(options.params).toMatchObject({ text: "使い方を教えてください", messageId: "<q1@example.com>" });
   });
 
+  it("resolves the destination from a Secrets Store reference", async () => {
+    const { message } = mail();
+    const { env } = environment();
+    (env as { FORWARD_TO: unknown }).FORWARD_TO = { get: () => Promise.resolve("store@example.com") };
+    await handleEmail(message as never, env);
+    expect(message.forward).toHaveBeenCalledWith("store@example.com");
+  });
+
   it("rejects other recipients without forwarding", async () => {
     const { message, events } = mail({ to: "random@videoq.jp" });
     await handleEmail(message as never, environment().env);

@@ -1,6 +1,6 @@
 # サポート窓口メールの受信と AI 下書き
 
-Status: アプリと CI は実装済み。本番リソースの作成と Email Routing の切り替えは未実施。
+Status: アプリ・CI・CD・Worker 本体の Terraform は実装済み。リリース用の root、Workflow の有効化、Email Routing の切り替えは未実施。
 
 サポート窓口のアドレス（`SUPPORT_ADDRESS`）に届いたメールを Email Worker `videoq-support-mail`
 （`apps/support-mail`）が受ける。元のメールは今までどおり運営者の Gmail へ転送する。
@@ -44,32 +44,45 @@ SupportTriageWorkflow
 | `SUPPORT_ADDRESS` | var | サポート窓口のアドレス。これ以外の宛先は拒否する |
 | `SUPPORT_LLM_MODEL` | var | `@cf/google/gemma-4-26b-a4b-it`（API と同じモデル） |
 | `MAILGUN_SENDER_DOMAIN` | var | `mg.videoq.jp` |
-| `FORWARD_TO` | secret | Email Routing で確認済みの転送先。公開リポジトリに書かない |
-| `MAILGUN_API_KEY` | secret | mg.videoq.jp の送信用キー |
+| `FORWARD_TO` | Secrets Store `VIDEOQ_SUPPORT_MAIL_FORWARD_TO` | Email Routing で確認済みの転送先。公開リポジトリに書かない |
+| `MAILGUN_API_KEY` | Secrets Store `VIDEOQ_SUPPORT_MAIL_MAILGUN_API_KEY` | mg.videoq.jp の送信用キー |
 
-secret は Terraform に持たせない（[terraform-secrets.md](terraform-secrets.md)）。
+secret の値は Terraform に持たせない（[terraform-secrets.md](terraform-secrets.md)）。
+アカウントの Secrets Store（`videoq`）に作り、リリーススクリプトが名前で参照する（`SECRETS_STORE['support-mail']`）。
+最初のバージョンには引き継ぐ secret がないため、Worker の secret ではなく Secrets Store を使う。
+ローカル開発では `.dev.vars` に文字列で置く（コードは両方に対応している）。
 
-## 本番への導入手順（未実施）
+## 本番への導入手順
 
 各段階で plan を確認してから apply する。
 
-1. **Worker 本体**：`infra/cloudflare/foundation.tf` に `cloudflare_worker.videoq_support_mail` を追加する。
-   observability は `videoq_docs` を参考にする。
-2. **secret**：`FORWARD_TO` と `MAILGUN_API_KEY` を Terraform の外で登録する。
-3. **リリース**：
-   - `infra/cloudflare-releases/support-mail/main.tf` を docs と同じ形で作る（worker_id は手順 1 の結果）。
-   - `.github/scripts/terraform-cloudflare-release.cjs` の `WORKERS` に `support:'videoq-support-mail'` を足す。
-   - `cd.yml` に変更検知・ビルド・デプロイのジョブを足す。
-4. **Workflow**：`videoq-support-mail-triage` を作る。
-   - Terraform の Worker バージョンからのデプロイで Workflow が自動作成されるかは未確認。
-   - されない場合は `cloudflare_workflow`（`search_index` と同じ形）を追加する。
-5. **テスト用アドレスで確認**：本番ドメインのテスト用アドレスを1つ作り、そのルールを Worker に向ける。
-   - このとき `SUPPORT_ADDRESS` もテスト用アドレスにしておく。
+**段階 1（実装済み、apply は未実施）**
+- `infra/cloudflare/support-mail.tf`：`cloudflare_worker.videoq_support_mail` をコードなしで作る。
+  Workflow は `support_mail_workflow_enabled = false` で止めてある。
+- CD：`support-mail-deploy` ジョブを追加した。
+  `infra/cloudflare-releases/support-mail/main.tf` がない間はスキップする。
+- リリーススクリプト：`FIRST_RELEASE_WORKERS` に入れた Worker だけ、空の state から最初のバージョンを作れる。
+  条件は、Cloudflare 側にデプロイがまだ1つもないこと。
+  既存の Worker で state が空なら、state を失ったとみなして止める。
+  最初のリリースの plan は、作成以外の変更を含んでいたら止める。
+
+手順：
+1. Secrets Store に `VIDEOQ_SUPPORT_MAIL_FORWARD_TO` と `VIDEOQ_SUPPORT_MAIL_MAILGUN_API_KEY` を作る。
+2. foundation を apply して Worker を作り、出力 `support_mail_worker_id` を控える。
+
+**段階 2（次の変更）**
+- `infra/cloudflare-releases/support-mail/main.tf` を docs と同じ形で作る。backend key は `videoq/prod/workers/support-mail.tfstate`、`worker_id` は段階 1 の値。
+- `.github/workflows/terraform-plan.yml` の root の一覧に足す。
+- merge すると、CD が最初のバージョンとデプロイを作る。
+
+**段階 3（その次の変更）**
+1. `support_mail_workflow_enabled = true` にして foundation を apply し、Workflow を作る。
+2. テスト用のアドレスを1つ作り、そのルールを Worker に向ける。このとき `SUPPORT_ADDRESS` もテスト用アドレスにしておく。
    - 確認すること：通常のメール、ISO-2022-JP のメール、HTML だけのメール、添付付き、自動返信、営業メール。
      それぞれで転送と下書きが期待どおりに動くか。
    - `message.raw` を読む前に `forward()` を呼んでいる。この順でも本文を読めるかを、ここで確かめる。
      読めない場合は件名だけで分類する作りになっている。
-6. **切り替え**：`infra/cloudflare/email-cron.tf` のサポート窓口のルールの action を
+3. `SUPPORT_ADDRESS` をサポート窓口に戻す。`infra/cloudflare/email-cron.tf` のサポート窓口のルールの action を
    `{ type = "worker", value = ["videoq-support-mail"] }` に変える。
 
 ## 戻し方

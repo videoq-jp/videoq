@@ -151,3 +151,31 @@ test('send_email bindings keep their sender restriction through the Terraform tr
   assert.throws(()=>releaseVersion({send_email:[binding]},{bindings:[]},'version'),/INVALID_SEND_EMAIL_BINDING/);
  assert.throws(()=>releaseVersion({vars:{INVITATION_EMAIL:'x'},send_email:[{name:'INVITATION_EMAIL'}]},{bindings:[]},'version'),/DUPLICATE_BINDING/);
 });
+test('only the support mail Worker may create its first version, and only while nothing is deployed',()=>{
+ const {isFirstRelease,releaseResourceCount,WORKERS}=require('./terraform-cloudflare-release.cjs');
+ const empty={resources:[]};
+ const released={resources:[{type:'cloudflare_worker_version',instances:[{attributes:{id:'v1'}}]},{type:'cloudflare_workers_deployment',instances:[{attributes:{id:'d1'}}]}]};
+ assert.equal(WORKERS['support-mail'],'videoq-support-mail');
+ assert.equal(releaseResourceCount(empty),0);
+ assert.equal(releaseResourceCount(released),2);
+ assert.equal(isFirstRelease('support-mail',empty,[]),true);
+ assert.equal(isFirstRelease('support-mail',released,[]),false);
+ // Lost state for an existing Worker must never turn into a fresh release.
+ for (const component of ['api','web','docs','maintenance'])assert.throws(()=>isFirstRelease(component,empty,[]),/MUST_HAVE_ONE_CURRENT_VERSION/);
+ // A version deployed outside Terraform must be imported, not shadowed.
+ assert.throws(()=>isFirstRelease('support-mail',empty,[{id:'out-of-band'}]),/REQUIRES_UNDEPLOYED_WORKER/);
+ assert.throws(()=>isFirstRelease('support-mail',empty,undefined),/REQUIRES_UNDEPLOYED_WORKER/);
+ // A deposed leftover alone still counts as empty.
+ assert.equal(releaseResourceCount({resources:[{type:'cloudflare_worker_version',instances:[{deposed:'x',attributes:{id:'old'}}]}]}),0);
+});
+test('the first support mail version binds its secrets by reference and inherits nothing',()=>{
+ const {secretsStoreBindings,assertNoSecretValues}=require('./terraform-cloudflare-release.cjs');
+ const stored=secretsStoreBindings('support-mail');
+ assert.deepEqual(stored.map(b=>[b.name,b.secret_name]),[['FORWARD_TO','VIDEOQ_SUPPORT_MAIL_FORWARD_TO'],['MAILGUN_API_KEY','VIDEOQ_SUPPORT_MAIL_MAILGUN_API_KEY']]);
+ const version=releaseVersion({compatibility_date:'2026-12-01',vars:{SUPPORT_ADDRESS:'support@example.com'},ai:{binding:'AI'},
+  workflows:[{binding:'TRIAGE_WORKFLOW',name:'videoq-support-mail-triage',class_name:'SupportTriageWorkflow'}]},{bindings:[]},undefined,undefined,stored);
+ assert.equal(version.bindings.some(b=>b.type==='inherit'),false);
+ assert.deepEqual(version.bindings.find(b=>b.name==='TRIAGE_WORKFLOW'),{type:'workflow',name:'TRIAGE_WORKFLOW',workflow_name:'videoq-support-mail-triage',class_name:'SupportTriageWorkflow'});
+ assertNoSecretValues(version.bindings);
+ assert.throws(()=>releaseVersion({compatibility_date:'2026-12-01',vars:{FORWARD_TO:'x@example.com'}},{bindings:[]},undefined,undefined,stored),/SECRET_BINDING_CANNOT_BECOME_PLAINTEXT/);
+});

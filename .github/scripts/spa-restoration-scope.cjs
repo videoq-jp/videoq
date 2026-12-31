@@ -26,7 +26,7 @@ function admittedProtectedChanges(changes, entries) {
 function decide({ event, deploymentBase, protectedUnchanged }, normal) {
   if (event === 'workflow_run' && deploymentBase === BASE) {
     if (!protectedUnchanged) throw Error('SPA_RESTORATION_UNRELATED_RUNTIME_CHANGED');
-    return { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true' };
+    return { api: 'false', worker: 'false', migrate: 'false', docs: 'false', web: 'true', support_mail: 'false' };
   }
   return normal;
 }
@@ -44,7 +44,7 @@ if (require.main === module) {
       throw Error('INVALID_DEPLOYMENT_BASE_ANCESTRY');
     }
   }
-  const names = ['api', 'worker', 'migrate', 'docs', 'web'];
+  const names = ['api', 'worker', 'migrate', 'docs', 'web', 'support_mail'];
   const normal = Object.fromEntries(names.map(name => [name, process.env.RELEASE_EVENT === 'workflow_dispatch' ? 'true' : process.env[`FILTER_${name.toUpperCase()}`]]));
   if (Object.values(normal).some(value => !['true', 'false'].includes(value))) throw Error('INVALID_RELEASE_FILTER');
   const changes = deploymentBase === BASE ? git(['diff', '--name-only', BASE, 'HEAD', '--', ...PROTECTED]).split('\n').filter(Boolean) : [];

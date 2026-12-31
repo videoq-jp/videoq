@@ -146,3 +146,25 @@ test('the production API and web configs declare the bindings the release must c
   assert.match(production('apps/api/wrangler.jsonc'), /"send_email"[\s\S]*"name": "INVITATION_EMAIL"/);
   assert.match(production('apps/web/wrangler.jsonc'), /"services": \[\{ "binding": "API", "service": "videoq-api" \}\]/);
 });
+
+test('the support mail Worker releases its top-level config with AI and its Workflow only', () => {
+  // The security test job does not install .github/deploy-tools; this config only has full-line comments.
+  const source = require('node:fs').readFileSync('apps/support-mail/wrangler.jsonc', 'utf8');
+  const original = JSON.parse(source.replace(/^\s*\/\/.*$/gm, ''));
+  const result = deploymentConfig(original, 'support-mail', '/artifacts');
+  assert.equal(result.name, 'videoq-support-mail');
+  assert.equal(result.main, '/artifacts/support-mail/worker/index.js');
+  assert.deepEqual(result.ai, { binding: 'AI' });
+  assert.deepEqual(result.workflows, [{ binding: 'TRIAGE_WORKFLOW', name: 'videoq-support-mail-triage', class_name: 'SupportTriageWorkflow' }]);
+  assert.equal(result.vars.SUPPORT_ADDRESS.endsWith('@videoq.jp'), true);
+  // Secrets come from Secrets Store references added by the release script, never from this config.
+  assert.equal(Object.hasOwn(result, 'secrets_store_secrets'), false);
+  assert.equal(result.no_bundle, true);
+});
+
+test('a single-environment Worker cannot smuggle bindings through env', () => {
+  assert.throws(() => deploymentConfig({ name: 'videoq-support-mail', env: { production: { ai: { binding: 'AI' } } } }, 'support-mail', '/artifacts'),
+    /must not declare env/);
+  assert.throws(() => deploymentConfig({ name: 'videoq-support-mail', kv_namespaces: [{ binding: 'X', id: 'x' }] }, 'support-mail', '/artifacts'),
+    /Unsupported production binding: kv_namespaces/);
+});
