@@ -59,7 +59,7 @@ jobs:
       - name: Validate Cloudflare foundation, releases, and R2 state infrastructure
         working-directory: .
         run: |
-          for root in infra/cloudflare infra/r2-state infra/cloudflare-releases/api infra/cloudflare-releases/web infra/cloudflare-releases/docs infra/cloudflare-releases/maintenance infra/identity infra/search-evaluation; do
+          for root in infra/cloudflare infra/r2-state infra/cloudflare-releases/api infra/cloudflare-releases/web infra/cloudflare-releases/docs infra/cloudflare-releases/maintenance infra/cloudflare-releases/support-mail infra/identity infra/search-evaluation; do
             terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$root" validate -no-color
           done

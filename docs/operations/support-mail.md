@@ -1,6 +1,6 @@
 # サポート窓口メールの受信と AI 下書き
 
-Status: アプリ・CI・CD・Worker 本体の Terraform は実装済み。リリース用の root、Workflow の有効化、Email Routing の切り替えは未実施。
+Status: Worker 本体は作成済み（2026-12-31、ID `e788dfb3454341e496310093847ff180`）。リリース用の root を追加。Workflow の有効化と Email Routing の切り替えは未実施。
 
 サポート窓口のアドレス（`SUPPORT_ADDRESS`）に届いたメールを Email Worker `videoq-support-mail`
 （`apps/support-mail`）が受ける。元のメールは今までどおり運営者の Gmail へ転送する。
@@ -56,7 +56,7 @@ secret の値は Terraform に持たせない（[terraform-secrets.md](terraform
 
 各段階で plan を確認してから apply する。
 
-**段階 1（実装済み、apply は未実施）**
+**段階 1（完了。foundation の apply は 2026-12-31）**
 - `infra/cloudflare/support-mail.tf`：`cloudflare_worker.videoq_support_mail` をコードなしで作る。
   Workflow は `support_mail_workflow_enabled = false` で止めてある。
 - CD：`support-mail-deploy` ジョブを追加した。
@@ -70,7 +70,7 @@ secret の値は Terraform に持たせない（[terraform-secrets.md](terraform
 1. Secrets Store に `VIDEOQ_SUPPORT_MAIL_FORWARD_TO` と `VIDEOQ_SUPPORT_MAIL_MAILGUN_API_KEY` を作る。
 2. foundation を apply して Worker を作り、出力 `support_mail_worker_id` を控える。
 
-**段階 2（次の変更）**
+**段階 2（リリース用の root を追加）**
 - `infra/cloudflare-releases/support-mail/main.tf` を docs と同じ形で作る。backend key は `videoq/prod/workers/support-mail.tfstate`、`worker_id` は段階 1 の値。
 - `.github/workflows/terraform-plan.yml` の root の一覧に足す。
 - merge すると、CD が最初のバージョンとデプロイを作る。

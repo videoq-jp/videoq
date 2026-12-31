@@ -155,6 +155,7 @@ updates:
       - /infra/cloudflare-releases/web
       - /infra/cloudflare-releases/docs
       - /infra/cloudflare-releases/maintenance
+      - /infra/cloudflare-releases/support-mail
       - /infra/identity
       - /infra/search-evaluation
     schedule:

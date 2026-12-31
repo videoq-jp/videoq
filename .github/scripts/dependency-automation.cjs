@@ -35,7 +35,7 @@ const ecosystemFiles = {
     'infra/versions.tf', 'infra/.terraform.lock.hcl',
     'infra/bootstrap/main.tf', 'infra/bootstrap/.terraform.lock.hcl',
     ...['r2-state', 'cloudflare', 'cloudflare-releases/api', 'cloudflare-releases/web',
-      'cloudflare-releases/docs', 'cloudflare-releases/maintenance', 'identity', 'search-evaluation']
+      'cloudflare-releases/docs', 'cloudflare-releases/maintenance', 'cloudflare-releases/support-mail', 'identity', 'search-evaluation']
       .flatMap(directory => [`infra/${directory}/versions.tf`, `infra/${directory}/.terraform.lock.hcl`]),
     'infra/db-maintenance/terraform/versions.tf', 'infra/db-maintenance/terraform/.terraform.lock.hcl',
   ],
