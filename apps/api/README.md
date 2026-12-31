@@ -642,7 +642,7 @@ See `wrangler.jsonc` and `.dev.vars.example` for R2's S3-compatible endpoint, SQ
 LLM/embedding settings, the OAuth issuer, and related configuration.
 Production authentication emails require `MAILGUN_API_KEY`. Course invitation
 emails use the `INVITATION_EMAIL` Email Sending binding when
-`INVITATION_EMAIL_TRANSPORT` is `cloudflare` (production currently uses `mailgun`); the binding may only
+`INVITATION_EMAIL_TRANSPORT` is `cloudflare` (production); the binding may only
 send as `INVITATION_EMAIL_FROM`. Without that setting, invitations also use
 Mailgun. KV is not used. If email is not configured locally,
 promote the account using the README instructions.
