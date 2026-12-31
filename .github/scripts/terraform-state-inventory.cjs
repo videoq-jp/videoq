@@ -21,6 +21,7 @@ const STATE_ROOTS = {
   'videoq/prod/workers/web.tfstate': 'infra/cloudflare-releases/web',
   'videoq/prod/workers/docs.tfstate': 'infra/cloudflare-releases/docs',
   'videoq/prod/workers/maintenance.tfstate': 'infra/cloudflare-releases/maintenance',
+  'videoq/prod/workers/support-mail.tfstate': 'infra/cloudflare-releases/support-mail',
   'videoq/prod/identity.tfstate': 'infra/identity',
   'videoq/prod/search-evaluation.tfstate': 'infra/search-evaluation',
 };
