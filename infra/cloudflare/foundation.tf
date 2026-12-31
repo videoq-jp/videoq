@@ -235,8 +235,9 @@ resource "cloudflare_worker" "videoq_api" {
       persist            = true
     }
     traces = {
-      enabled            = true
-      head_sampling_rate = 0.05
+      enabled = true
+      # Production samples every trace (set outside Terraform, adopted 2026-12-31).
+      head_sampling_rate = 1
       persist            = true
       propagation_policy = "authenticated"
     }
