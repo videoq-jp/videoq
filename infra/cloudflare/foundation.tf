@@ -246,7 +246,8 @@ resource "cloudflare_worker" "videoq_api" {
     enabled          = false
     previews_enabled = false
   }
-  tags = []
+  # Tags Wrangler attached before Terraform owned releases (adopted 2026-12-31).
+  tags = ["cf:service=videoq-api-dev", "cf:environment=production"]
   tail_consumers = [
   ]
 }
