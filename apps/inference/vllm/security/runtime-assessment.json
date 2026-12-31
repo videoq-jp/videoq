@@ -472,7 +472,7 @@
       "type": "ubuntu",
       "origin": "kernel-headers-exact-files",
       "status": "not_affected",
-      "impactStatement": "Exact primary CVE records identify kernel implementation files absent from the verified user-space header-only linux-libc-dev 6.8.0-155.155 package of the v0.35.0 image. This does not assess the host kernel. Each identity, location, primary record and internal-header content proof is checked against kernel-v0.35.0-review.json; raw findings remain retained.",
+      "impactStatement": "Exact primary CVE records identify kernel implementation files absent from the verified user-space header-only linux-libc-dev 6.8.0-155.155 package of the v0.35.0 image. This does not assess the host kernel. Each identity, location, primary record and internal-header content proof is checked against kernel-v0.35.0-review.json; raw findings remain retained. Ubuntu has released linux 6.8.0-163.163 with the fix for CVE-2026-157694 (mm/mremap.c, Ubuntu CVE Tracker, checked 2026-12-30); the upstream v0.35.0 image still ships linux-libc-dev 6.8.0-155.155, which contains no mm/mremap.c code, so the status is unchanged and the fixed package arrives with an upstream image update.",
       "references": [
         "apps/inference/vllm/security/kernel-v0.35.0-review.json",
         "https://packages.ubuntu.com/noble/linux-libc-dev"
