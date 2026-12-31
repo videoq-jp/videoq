@@ -81,6 +81,12 @@ export default function LegalPage({ page }: { page: LegalPageId }) {
 
       {page === 'terms' && (
         <>
+          {/* Pre-effective notice for the 2027-02-08 revision (#2194, #2185). Remove it when #2194 is merged on that date. */}
+          <NotificationBanner bannerStyle="standard" type="info1" title={t('legal.terms.upcomingNotice.title')} headingLevel="h2" className="mb-10">
+            <NotificationBannerBody>
+              <p className="whitespace-pre-line">{withLinks(t('legal.terms.upcomingNotice.body'))}</p>
+            </NotificationBannerBody>
+          </NotificationBanner>
           <p className="mb-6 text-std-16N-170 text-solid-gray-700">{t('legal.terms.effective')}</p>
           <NotificationBanner bannerStyle="standard" type="info1" title={t('legal.terms.notice.title')} headingLevel="h2" className="mb-10">
             <NotificationBannerBody>

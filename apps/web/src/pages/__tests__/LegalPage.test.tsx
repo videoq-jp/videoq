@@ -27,6 +27,27 @@ describe('LegalPage', () => {
     }
   })
 
+  it('shows the notice of the February 8, 2027 revision above the current notice (#2196)', () => {
+    render(<LegalPage page="terms" />)
+    const headings = screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent ?? '')
+    const upcoming = headings.findIndex(h => h.includes('legal.terms.upcomingNotice.title'))
+    expect(upcoming).toBeGreaterThanOrEqual(0)
+    expect(upcoming).toBeLessThan(headings.findIndex(h => h.includes('legal.terms.notice.title')))
+    expect(screen.getByText('legal.terms.upcomingNotice.body')).toBeInTheDocument()
+  })
+
+  it('states the February 8, 2027 revision, its sections and import limits in both locales without an email address', async () => {
+    for (const [locale, posted, effective] of [['ja', '2027年1月8日', '2027年2月8日'], ['en', 'January 8, 2027', 'February 8, 2027']]) {
+      const { title, body } = (await import(`../../i18n/locales/${locale}/translation.json`)).default.legal.terms.upcomingNotice
+      expect(title).toContain(posted)
+      expect(body).toContain(effective)
+      for (const n of ['8', '9', '13', '14']) expect(body).toContain(n)
+      for (const limit of ['5', '50', '300']) expect(body).toContain(limit)
+      expect(body).toContain('548')
+      expect(body).not.toMatch(/@/)
+    }
+  })
+
   it('renders the Specified Commercial Transactions notice as a definition list', () => {
     render(<LegalPage page="scta" />)
     expect(screen.getByRole('heading', { name: 'legal.scta.title' })).toBeInTheDocument()
