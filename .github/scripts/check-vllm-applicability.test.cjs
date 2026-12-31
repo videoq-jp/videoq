@@ -333,7 +333,9 @@ test('urllib3 1.26.13 is accepted only while the probe proves the locked 2.8.0 o
 });
 test('the pre-exact kernel-headers origin and vLLM/transformers waivers are gone from the v0.35.0 policy', () => {
   assert.ok(!activePolicy.groups.some(g => g.origin === 'kernel-headers'));
-  assert.ok(!activePolicy.groups.some(g => g.packages.vllm || g.packages.transformers || g.packages.dnspython));
+  // vLLM itself may only be covered by a disabled-engine-feature review of the exact pinned version.
+  assert.ok(!activePolicy.groups.some(g => (g.packages.vllm && g.origin !== 'disabled-engine-feature') || g.packages.transformers || g.packages.dnspython));
+  assert.ok(activePolicy.groups.filter(g => g.packages.vllm).every(g => g.packages.vllm.version === activePolicy.runtimePython?.vllm || g.packages.vllm.version === '0.35.0'));
   const f = imageFixture();
   f.policy.groups.push({type: 'ubuntu', origin: 'kernel-headers', status: 'not_affected', impactStatement: 'legacy', references: ['x'],
     vulnerabilities: ['CVE-legacy'], packages: {'linux-libc-dev': {version: '6.8.0-155.155', purl: 'pkg:deb/ubuntu/linux-libc-dev@6.8.0-155.155?arch=amd64&distro=ubuntu-24.04'}}});
@@ -357,6 +359,51 @@ test('a disabled engine feature is accepted only while no reviewed command enabl
   assert.throws(() => runImage(enabled));
   const empty = make(); empty.policy.groups.at(-1).disabledArgs = [];
   assert.throws(() => runImage(empty));
+});
+test('scale-out and P2P advisories are accepted only without the enabling arguments or environment', () => {
+  const group = activePolicy.groups.find(g => g.vulnerabilities.includes('GHSA-2rf8-f35p-g6xh'));
+  assert.deepEqual(group.vulnerabilities, ['GHSA-2rf8-f35p-g6xh', 'GHSA-h27m-wg45-v2gf']);
+  assert.equal(group.origin, 'disabled-engine-feature');
+  assert.deepEqual(group.disabledArgs, ['--enable-scale-out', '--tokens-only', '--kv-transfer-config', '--kv-offloading-size']);
+  assert.deepEqual(group.disabledEnv, ['VLLM_SERVER_DEV_MODE']);
+  const make = () => {
+    const f = imageFixture();
+    f.policy.groups = f.policy.groups.filter(g => !g.vulnerabilities.includes('GHSA-2rf8-f35p-g6xh'));
+    f.policy.groups.push(structuredClone(group));
+    f.report.Metadata.ImageConfig = {config: {Env: ['PATH=/usr/bin', 'UV_LINK_MODE=copy']}};
+    f.report.Results = ['GHSA-2rf8-f35p-g6xh', 'GHSA-h27m-wg45-v2gf'].map(id => ({Type: 'python-pkg', Vulnerabilities: [{Severity: 'HIGH', VulnerabilityID: id,
+      PkgName: 'vllm', InstalledVersion: '0.35.0', PkgIdentifier: {PURL: 'pkg:pypi/vllm@0.35.0'}, Locations: []}]}));
+    return f;
+  };
+  assert.equal(runImage(make()).accepted.length, 2);
+  for (const arg of group.disabledArgs) {
+    for (const extra of [[arg], [arg, '{}'], [arg + '=1']]) {
+      const f = make();
+      f.policy.allowedArgs = f.policy.allowedArgs.map((args, i) => i ? args : [...args, ...extra]);
+      assert.throws(() => runImage(f), undefined, arg);
+    }
+  }
+  const imageEnv = make(); imageEnv.report.Metadata.ImageConfig.config.Env.push('VLLM_SERVER_DEV_MODE=1');
+  assert.throws(() => runImage(imageEnv), /image enables/);
+  const noImageEnv = make(); delete noImageEnv.report.Metadata.ImageConfig;
+  assert.throws(() => runImage(noImageEnv), /Image environment/);
+  const unknownEnv = make(); unknownEnv.policy.groups.at(-1).disabledEnv = ['VLLM_OTHER'];
+  assert.throws(() => runImage(unknownEnv));
+  const emptyEnv = make(); emptyEnv.policy.groups.at(-1).disabledEnv = [];
+  assert.throws(() => runImage(emptyEnv));
+  const otherVersion = make(); otherVersion.report.Results[0].Vulnerabilities[0].InstalledVersion = '0.36.0';
+  otherVersion.report.Results[0].Vulnerabilities[0].PkgIdentifier.PURL = 'pkg:pypi/vllm@0.36.0';
+  const unmatched = runImage(otherVersion);
+  assert.equal(unmatched.accepted.length, 1);
+  assert.deepEqual(unmatched.blocking.map(f => f.InstalledVersion), ['0.36.0']);
+});
+test('no rendered vLLM workload may set VLLM_SERVER_DEV_MODE', () => {
+  const f = imageFixture();
+  const docs = f.profiles[0];
+  const container = docs.find(d => d?.kind === 'Deployment' && d.spec.template.spec.containers.some(c => c.image === f.policy.image))
+    .spec.template.spec.containers.find(c => c.image === f.policy.image);
+  container.env.push({name: 'VLLM_SERVER_DEV_MODE', value: '1'});
+  assert.throws(() => runImage(f), /reviewed-disabled engine feature/);
 });
 test('orjson 3.13.0 is accepted only while the probe proves the locked pure-Python overlay replaces it', () => {
   // No fixed orjson exists; the overlay is a stand-in, not a patched release,

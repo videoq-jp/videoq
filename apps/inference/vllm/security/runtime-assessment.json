@@ -1522,6 +1522,41 @@
     },
     {
       "type": "python-pkg",
+      "packages": {
+        "vllm": {
+          "version": "0.35.0",
+          "purl": "pkg:pypi/vllm@0.35.0"
+        }
+      },
+      "vulnerabilities": [
+        "GHSA-2rf8-f35p-g6xh",
+        "GHSA-h27m-wg45-v2gf"
+      ],
+      "origin": "disabled-engine-feature",
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "disabledArgs": [
+        "--enable-scale-out",
+        "--tokens-only",
+        "--kv-transfer-config",
+        "--kv-offloading-size"
+      ],
+      "disabledEnv": [
+        "VLLM_SERVER_DEV_MODE"
+      ],
+      "impactStatement": "GHSA-2rf8-f35p-g6xh needs the Python scale-out generate endpoint; in v0.35.0 it is registered only with --enable-scale-out (default VLLM_SERVER_DEV_MODE), --tokens-only or the render deployment mode (vllm/entrypoints/common/cli_args.py enable_scale_out; vllm/entrypoints/scale_out/factories.py register_scale_out_api_routers returns 403 otherwise). GHSA-h27m-wg45-v2gf needs the P2P KV-offload secondary tier, configured only through --kv-transfer-config kv_connector_extra_config.secondary_tiers (vllm/v1/kv_offload/tiering/spec.py); --kv-offloading-size is also excluded. Every rendered command is pinned to vllm serve with reviewed allowedArgs that contain none of these arguments, the evaluator rejects VLLM_SERVER_DEV_MODE on every container and in the scanned image environment, and multimodal scale-out input is therefore unreachable. Both are fixed in 0.36.0; replace this assessment with the upgrade before the policy expiry.",
+      "references": [
+        "https://github.com/vllm-project/vllm/security/advisories/GHSA-2rf8-f35p-g6xh",
+        "https://github.com/vllm-project/vllm/security/advisories/GHSA-h27m-wg45-v2gf",
+        "https://github.com/vllm-project/vllm/pull/66237",
+        "https://github.com/vllm-project/vllm/pull/56471",
+        "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/entrypoints/common/cli_args.py",
+        "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/entrypoints/scale_out/factories.py",
+        "https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/kv_offload/tiering/spec.py"
+      ]
+    },
+    {
+      "type": "python-pkg",
       "origin": "runtime-overlay",
       "status": "not_affected",
       "vulnerabilities": [
