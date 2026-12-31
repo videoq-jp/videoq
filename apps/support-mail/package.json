@@ -1,0 +1,17 @@
+{
+  "name": "@videoq/support-mail",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "node ../../.github/scripts/request-terraform-deployment.cjs support",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@videoq/domain": "0.1.0",
+    "postal-mime": "4.3.0"
+  }
+}
