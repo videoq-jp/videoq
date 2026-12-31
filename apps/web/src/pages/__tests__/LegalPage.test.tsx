@@ -18,12 +18,24 @@ describe('LegalPage', () => {
     expect(screen.queryByText('legal.terms.notice.body')).not.toBeInTheDocument()
   })
 
-  it('states the January 4, 2027 effective date and the added sections in both locales', async () => {
+  it('states the January 4, 2027 effective date in both locales', async () => {
     for (const [locale, date] of [['ja', '2027年1月4日'], ['en', 'January 4, 2027']]) {
       const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
       expect(copy.legal.terms.effective).toContain(date)
       expect(copy.legal.terms.notice.body).toContain(date)
-      for (const n of ['10', '11', '12', '13']) expect(copy.legal.terms.notice.body).toContain(n)
+    }
+  })
+
+  it('announces the February 8, 2027 changes in the terms notice in both locales', async () => {
+    for (const [locale, posted, effective, limits] of [
+      ['ja', '2027年1月8日', '2027年2月8日', ['5回', '50回', '300回']],
+      ['en', 'January 8, 2027', 'February 8, 2027', ['5 on the Free plan', '50 on Basic', '300 on Pro']],
+    ] as const) {
+      const copy = (await import(`../../i18n/locales/${locale}/translation.json`)).default
+      expect(copy.legal.terms.notice.title).toContain(posted)
+      expect(copy.legal.terms.notice.body).toContain(effective)
+      expect(copy.legal.terms.notice.body).toContain('548')
+      for (const limit of limits) expect(copy.legal.terms.notice.body).toContain(limit)
     }
   })
 
