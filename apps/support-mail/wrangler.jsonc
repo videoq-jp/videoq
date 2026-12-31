@@ -1,0 +1,27 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // support@videoq.jp を受ける Email Worker。元のメールを必ず転送し、
+  // AI による分類・要約・返信の下書きを別メールで同じスレッドに届ける。
+  // 送信は人が Gmail から行う。この Worker は顧客へ一切送信しない。
+  "name": "videoq-support-mail",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "workflows": [
+    {
+      "binding": "TRIAGE_WORKFLOW",
+      "name": "videoq-support-mail-triage",
+      "class_name": "SupportTriageWorkflow"
+    }
+  ],
+  "vars": {
+    "SUPPORT_ADDRESS": "support@videoq.jp",
+    "SUPPORT_LLM_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "MAILGUN_SENDER_DOMAIN": "mg.videoq.jp"
+  }
+  // Secrets (set outside Terraform and this file):
+  //   FORWARD_TO       verified Email Routing destination (private address)
+  //   MAILGUN_API_KEY  Mailgun sending key for mg.videoq.jp
+}

@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ always() && !(github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && inputs.mode == 'whisper-candidate-publish' && github.ref == 'refs/tags/videoq-whisper-candidate-publisher-20261226-v1') && !(github.repository == 'videoq-jp/videoq' && github.event_name == 'workflow_dispatch' && inputs.mode == 'llamacpp-candidate-publish' && github.ref == 'refs/tags/videoq-llamacpp-candidate-publisher-20261226-v2') }}
-    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, whisper-image, moodle-installed, hono-test, hono-unit, ownership-controls, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build]
+    needs: [changes, delivery-regression, lab-gitops, supply-chain, workflow-security, container-result, terraform-result, operations-fixture, onprem-validation, local-inference-basic, whisper-image, moodle-installed, hono-test, hono-unit, ownership-controls, worker-test, worker-backport-amd64, frontend-lint, frontend-test, frontend-coverage, frontend-build, frontend-storybook, docs-build, support-mail-test]
     steps:
       - name: Require every selected CI job to pass
         env:
@@ -166,6 +166,7 @@ jobs:
       worker: ${{ steps.filter.outputs.worker }}
       frontend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.frontend == 'true' }}
       docs: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.docs == 'true' }}
+      support_mail: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.support_mail == 'true' }}
       worker_matrix: ${{ steps.runtimes.outputs.matrix }}
       # Image security checks and destructive lifecycle rehearsals have separate scopes.
       onprem: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.onprem == 'true' || steps.filter.outputs.onprem_lifecycle == 'true' || steps.filter.outputs.whisper_gpu == 'true' || steps.filter.outputs.upstream_images == 'true' }}
@@ -531,6 +532,16 @@ jobs:
               - ".github/actions/setup-package-manager/**"
               - ".github/scripts/runtime-versions.py"
               - ".github/scripts/package-managers.py"
+            support_mail:
+              - 'eslint.shared.mjs'
+              - 'apps/support-mail/**'
+              - 'packages/domain/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/ci.yml'
+              - ".github/runtime-versions.json"
+              - ".node-version"
+              - ".github/actions/setup-package-manager/**"
             docs:
               - 'eslint.shared.mjs'
               - 'apps/docs/**'
@@ -1268,6 +1279,34 @@ jobs:
           name: documentation-build
           path: apps/docs/build
           retention-days: 7
+
+  support-mail-test:
+    name: Support Mail Worker
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.support_mail == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: ./.github/actions/setup-package-manager
+        with:
+          manager: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --workspace @videoq/support-mail --workspace @videoq/domain --include-workspace-root
+      - name: Lint
+        run: npm run lint --workspace @videoq/support-mail
+      - name: Type check
+        run: npm run typecheck --workspace @videoq/support-mail
+      - name: Test
+        run: npm run test --workspace @videoq/support-mail
+      - name: Bundle
+        run: npm exec --workspace @videoq/support-mail -- wrangler deploy --dry-run --outdir "$RUNNER_TEMP/support-mail"
 
   container-checks:
     needs: changes
