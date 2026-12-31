@@ -6,7 +6,22 @@ const os = require('node:os');
 const {spawnSync} = require('node:child_process');
 const {assertPlanFree} = require('./terraform-secret-guard.cjs');
 const ACCOUNT = '12daec56fdba43f677f2766ee26a5a39';
-const WORKERS = {api:'videoq-api',web:'videoq-web',docs:'videoq-docs',maintenance:'videoq-maintenance-prod'};
+const WORKERS = {api:'videoq-api',web:'videoq-web',docs:'videoq-docs',maintenance:'videoq-maintenance-prod','support-mail':'videoq-support-mail'};
+// Workers created by Terraform foundation without code. Only these may have their
+// first version created from an empty release state; for any other Worker an
+// empty state means lost state, and creating a version would bypass review.
+const FIRST_RELEASE_WORKERS = new Set(['support-mail']);
+function releaseResourceCount(state) {
+  return (state.resources || []).filter(resource=>['cloudflare_worker_version','cloudflare_workers_deployment'].includes(resource.type))
+    .flatMap(resource=>resource.instances || []).filter(instance=>!instance.deposed).length;
+}
+// A first release needs an empty state, an allowed Worker and no live deployment.
+function isFirstRelease(component, state, liveDeployments) {
+  if (releaseResourceCount(state) !== 0) return false;
+  if (!FIRST_RELEASE_WORKERS.has(component)) throw Error('TERRAFORM_RELEASE_MUST_HAVE_ONE_CURRENT_VERSION');
+  if (!Array.isArray(liveDeployments) || liveDeployments.length !== 0) throw Error('FIRST_RELEASE_REQUIRES_UNDEPLOYED_WORKER');
+  return true;
+}
 function singleReleaseVersion(state) {
   const versions=(state.resources || []).filter(resource=>resource.type==='cloudflare_worker_version')
     .flatMap(resource=>resource.instances || []).filter(instance=>!instance.deposed);
@@ -21,7 +36,9 @@ function singleReleaseVersion(state) {
 // values are created and rotated outside Terraform.
 // Account store "videoq" (created 2026-12-10, #1972). An empty store_id falls
 // back to inheriting the deployed Worker secret of the same name.
-const SECRETS_STORE = {api:{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY',YOUTUBE_OAUTH_CLIENT_ID:'VIDEOQ_YOUTUBE_OAUTH_CLIENT_ID',YOUTUBE_OAUTH_CLIENT_SECRET:'VIDEOQ_YOUTUBE_OAUTH_CLIENT_SECRET'}}};
+const SECRETS_STORE = {api:{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{YOUTUBE_DATA_API_KEY:'VIDEOQ_YOUTUBE_DATA_API_KEY',YOUTUBE_OAUTH_CLIENT_ID:'VIDEOQ_YOUTUBE_OAUTH_CLIENT_ID',YOUTUBE_OAUTH_CLIENT_SECRET:'VIDEOQ_YOUTUBE_OAUTH_CLIENT_SECRET'}},
+  // The support mail Worker has no deployed version to inherit secrets from.
+  'support-mail':{store_id:'b5ef76e887814f76aedd98a32d23bfd5',secrets:{FORWARD_TO:'VIDEOQ_SUPPORT_MAIL_FORWARD_TO',MAILGUN_API_KEY:'VIDEOQ_SUPPORT_MAIL_MAILGUN_API_KEY'}}};
 const SECRET_BINDING_TYPES = new Set(['secret_text','secret_key']);
 const SECRET_VALUE_FIELDS = ['text','key_base64','key_jwk'];
 function secretsStoreBindings(component, catalog=SECRETS_STORE) {
@@ -154,17 +171,30 @@ async function main() {
     const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/scripts/${name}/${suffix}`,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error',signal:AbortSignal.timeout(30000)});
     if(!response.ok)throw Error('CLOUDFLARE_DEPLOYMENT_READ_FAILED');const data=await response.json();if(!data.success)throw Error('CLOUDFLARE_API_ERROR');return data.result;
   }
+  // A Worker created without code may have no script-level deployment list yet.
+  async function liveDeployments() {
+    const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/scripts/${name}/deployments`,{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN},redirect:'error',signal:AbortSignal.timeout(30000)});
+    if(response.status===404){await response.body?.cancel();return [];}
+    if(!response.ok)throw Error('CLOUDFLARE_DEPLOYMENT_READ_FAILED');const data=await response.json();if(!data.success)throw Error('CLOUDFLARE_API_ERROR');return data.result.deployments;
+  }
   try {
     tf(['init','-lockfile=readonly','-input=false']);
     const state=tf(['state','pull'],{json:true});
-    const version=singleReleaseVersion(state);
+    const first=releaseResourceCount(state)===0 && isFirstRelease(component,state,await liveDeployments());
+    const version=first?null:singleReleaseVersion(state);
     async function assertActive() {
+      if(first) {
+        if((await liveDeployments()).length!==0)throw Error('FIRST_RELEASE_REQUIRES_UNDEPLOYED_WORKER');
+        return;
+      }
       const live=await api('deployments');const active=live.deployments[0]?.versions;
       if(active?.length!==1 || active[0].version_id!==version.id || active[0].percentage!==100)throw Error('ACTIVE_VERSION_DRIFT_REQUIRES_RECONCILIATION');
     }
     await assertActive();
-    const migrationTag=releaseMigrationTag(version,await api('versions/'+version.id));
-    const release={version:releaseVersion(config,await api('settings'),version.id,migrationTag,secretsStoreBindings(component))};
+    const migrationTag=first?undefined:releaseMigrationTag(version,await api('versions/'+version.id));
+    // Nothing is deployed yet, so there are no secrets or Durable Objects to inherit.
+    const settings=first?{bindings:[]}:await api('settings');
+    const release={version:releaseVersion(config,settings,version?.id,migrationTag,secretsStoreBindings(component))};
     assertNoSecretValues(release.version.bindings);
     if(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||''))release.version.annotations={workers_tag:process.env.GITHUB_SHA,workers_message:'VideoQ reviewed main '+process.env.GITHUB_SHA};
     const variables=path.join(work,'release.tfvars.json');fs.writeFileSync(variables,JSON.stringify({release}),{mode:0o600});
@@ -176,6 +206,7 @@ async function main() {
     assertPlanFree(proposed,{root:'infra/cloudflare-releases/'+component});
     for(const resource of proposed.resource_changes || []) {
       if(!['module.release.cloudflare_worker_version.release','module.release.cloudflare_workers_deployment.active'].includes(resource.address))throw Error('UNEXPECTED_RELEASE_RESOURCE');
+      if(first && resource.change.actions.join()!=='create')throw Error('FIRST_RELEASE_MAY_ONLY_CREATE');
       if(resource.change.actions.includes('delete') && !['cloudflare_worker_version','cloudflare_workers_deployment'].includes(resource.type))throw Error('UNEXPECTED_INFRASTRUCTURE_DELETION');
     }
     await assertActive();
@@ -188,4 +219,4 @@ async function main() {
   } finally {fs.rmSync(work,{recursive:true,force:true});}
 }
 if(require.main===module)main().catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={releaseVersion,secretsStoreBindings,assertNoSecretValues,assertPlanHasNoSecretValues,releaseMigrationTag,singleReleaseVersion,SECRETS_STORE};
+module.exports={releaseVersion,secretsStoreBindings,assertNoSecretValues,assertPlanHasNoSecretValues,releaseMigrationTag,singleReleaseVersion,isFirstRelease,releaseResourceCount,SECRETS_STORE,WORKERS};

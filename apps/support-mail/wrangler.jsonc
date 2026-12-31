@@ -21,7 +21,9 @@
     "SUPPORT_LLM_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "MAILGUN_SENDER_DOMAIN": "mg.videoq.jp"
   }
-  // Secrets (set outside Terraform and this file):
-  //   FORWARD_TO       verified Email Routing destination (private address)
-  //   MAILGUN_API_KEY  Mailgun sending key for mg.videoq.jp
+  // Secrets are bound in production from the account Secrets Store by
+  // .github/scripts/terraform-cloudflare-release.cjs (values never reach Terraform):
+  //   FORWARD_TO       <- VIDEOQ_SUPPORT_MAIL_FORWARD_TO (verified Email Routing destination)
+  //   MAILGUN_API_KEY  <- VIDEOQ_SUPPORT_MAIL_MAILGUN_API_KEY (Mailgun key for mg.videoq.jp)
+  // For local development, put plain values in .dev.vars.
 }

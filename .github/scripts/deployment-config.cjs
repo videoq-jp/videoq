@@ -23,17 +23,22 @@ const RELEASED_BINDING_KEYS = ['hyperdrive', 'r2_buckets', 'durable_objects', 'd
 const configured = value => Array.isArray(value) ? value.length > 0
   : value !== undefined && value !== null && (typeof value !== 'object' || Object.keys(value).length > 0);
 
+// Workers whose wrangler.jsonc has no environments: the top level is production.
+const SINGLE_ENVIRONMENT = ['docs', 'support-mail'];
+
 function deploymentConfig(original, component, artifactRoot) {
-  if (!['api', 'web', 'docs'].includes(component)) throw new Error('Unknown component');
-  const production = component === 'docs' ? original : { ...original, ...original.env?.production };
+  if (!['api', 'web', 'docs', 'support-mail'].includes(component)) throw new Error('Unknown component');
+  const single = SINGLE_ENVIRONMENT.includes(component);
+  if (single && original.env) throw new Error('Single-environment Worker must not declare env');
+  const production = single ? original : { ...original, ...original.env?.production };
   // Non-inheritable keys apply to production only when env.production sets them.
-  const productionSource = component === 'docs' ? original : (original.env?.production ?? {});
+  const productionSource = single ? original : (original.env?.production ?? {});
   for (const key of BINDING_KEYS) {
     if (!RELEASED_BINDING_KEYS.includes(key) && configured(productionSource[key])) {
       throw new Error(`Unsupported production binding: ${key}`);
     }
   }
-  if (component !== 'docs') {
+  if (!single) {
     // Wrangler bindings are non-inheritable. A development database must never
     // become the production target merely because env.production omits it.
     for (const key of ['vars', 'hyperdrive', 'r2_buckets', 'durable_objects', 'd1_databases', 'vectorize', 'ai', 'queues', 'workflows', 'send_email', 'services']) {
@@ -71,7 +76,7 @@ function rejectSymlinks(directory) {
 
 if (require.main === module) {
   const [component, artifactDirectory, destination] = process.argv.slice(2);
-  if (!['api', 'web', 'docs'].includes(component)) throw new Error('Unknown component');
+  if (!['api', 'web', 'docs', 'support-mail'].includes(component)) throw new Error('Unknown component');
   const { parse } = require('../deploy-tools/node_modules/jsonc-parser');
   const errors = [];
   const original = parse(readFileSync(`apps/${component}/wrangler.jsonc`, 'utf8'), errors);

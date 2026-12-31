@@ -1,4 +1,4 @@
-import type { Env } from "./env";
+import { secret, type Env } from "./env";
 import { instanceId, skipReason, toTriageParams } from "./message";
 
 export { SupportTriageWorkflow } from "./workflow";
@@ -14,7 +14,7 @@ export async function handleEmail(message: InboundMail, env: Env): Promise<void>
   }
   // Deliver the original first. A failure propagates as a transient SMTP error,
   // so the sender retries instead of the mail being dropped.
-  await message.forward(env.FORWARD_TO);
+  await message.forward(await secret(env.FORWARD_TO, "FORWARD_TO"));
 
   // Nothing after this point may throw: a thrown error would make the sender
   // retry and forward the same mail again. Keep this short; work passed to

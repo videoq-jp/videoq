@@ -1,6 +1,6 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { NonRetryableError } from "cloudflare:workflows";
-import type { Env } from "./env";
+import { secret, type Env } from "./env";
 import { isPermanentMailgunError, sendNote } from "./mailgun";
 import type { TriageParams } from "./message";
 import { buildNote, draftTriage, fallbackTriage } from "./pipeline";
@@ -29,7 +29,11 @@ export class SupportTriageWorkflow extends WorkflowEntrypoint<Env, TriageParams>
       timeout: "1 minute",
     }, async () => {
       try {
-        await sendNote(this.env, buildNote(this.env.FORWARD_TO, params, triage));
+        const config = {
+          MAILGUN_API_KEY: await secret(this.env.MAILGUN_API_KEY, "MAILGUN_API_KEY"),
+          MAILGUN_SENDER_DOMAIN: this.env.MAILGUN_SENDER_DOMAIN,
+        };
+        await sendNote(config, buildNote(await secret(this.env.FORWARD_TO, "FORWARD_TO"), params, triage));
       } catch (error) {
         if (isPermanentMailgunError(error)) throw new NonRetryableError((error as Error).message);
         throw error;
