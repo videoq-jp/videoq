@@ -37,11 +37,26 @@ function truncate(text: string): { text: string; truncated: boolean } {
     : { text: normalized, truncated: false };
 }
 
-function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6])>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
+/** Apply a removal until it no longer changes the text, so nested fragments cannot reassemble. */
+function removeUntilStable(text: string, pattern: RegExp): string {
+  let current = text;
+  for (;;) {
+    const next = current.replace(pattern, "");
+    if (next === current) return next;
+    current = next;
+  }
+}
+
+/**
+ * Plain text for the model and a text/plain note; the result is never rendered
+ * as HTML. Tags are stripped repeatedly, and angle brackets left over from
+ * broken markup are dropped before entities are decoded.
+ */
+export function htmlToText(html: string): string {
+  let text = removeUntilStable(html, /<(script|style)\b[\s\S]*?<\/\1\s*>/gi);
+  text = text.replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6])\s*>/gi, "\n");
+  text = removeUntilStable(text, /<[^<>]*>/g).replace(/[<>]/g, "");
+  return text
     .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
     .replace(/\n{3,}/g, "\n\n");

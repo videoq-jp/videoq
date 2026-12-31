@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_BODY_CHARS, instanceId, skipReason, toTriageParams } from "../src/message";
+import { MAX_BODY_CHARS, htmlToText, instanceId, skipReason, toTriageParams } from "../src/message";
 
 import { headers } from "./headers";
 const encode = (text: string) => new TextEncoder().encode(text).buffer;
@@ -104,5 +104,17 @@ describe("instanceId", () => {
     const base = { messageId: null, from: "a@example.com", subject: "s", date: "Thu, 31 Dec 2026" };
     expect(await instanceId(base)).toBe(await instanceId({ ...base }));
     expect(await instanceId(base)).not.toBe(await instanceId({ ...base, subject: "t" }));
+  });
+});
+
+describe("htmlToText", () => {
+  it("does not let nested fragments reassemble into a tag", () => {
+    expect(htmlToText("<scr<script>x</script>ipt>alert(1)</script>ok")).not.toMatch(/<\s*script/i);
+    expect(htmlToText("<<b>script>alert(1)<</b>/script>")).not.toMatch(/[<>]/);
+    expect(htmlToText("<style>p{}</style ><p>本文</p>")).toBe("本文\n");
+  });
+
+  it("decodes entities once, after markup is gone", () => {
+    expect(htmlToText("<p>a &lt;b&gt; &amp;lt;</p>")).toBe("a <b> &lt;\n");
   });
 });
