@@ -23,7 +23,7 @@ export async function youtubeImportContract(repository: YoutubeImportRepository)
   expect(await repository.used('owner', 'plan', PERIOD)).toBe(2);
   expect(await repository.used('owner', 'public', PERIOD)).toBe(0);
   // Imports before the period do not count.
-  expect(await repository.used('owner', 'plan', '2027-01-01T00:00:00.000Z')).toBe(0);
+  expect(await repository.used('owner', 'plan', '2999-01-01T00:00:00.000Z')).toBe(0);
 
   // Releasing an admission restores one import.
   await repository.release((second as { id: number }).id);
